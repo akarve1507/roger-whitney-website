@@ -1,0 +1,215 @@
+<?xml version="1.0"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title></title>
+    <link rel="stylesheet" type="text/css" media="screen" href="SDWitter_files/SDWitter.css" />
+  </head>
+  <body style="margin: 0pt 0pt 72pt 0pt;">
+    <div style="margin : 0pt 0pt 0pt 0pt; ">
+      <p style="padding-top: 0pt; vertical-align: 0.000000em; " class="CourseHeader ">CS 580 Client-Server Programming</p>
+      <p class="CourseHeader " style="vertical-align: 0.000000em; ">Spring Semester, 2009</p>
+      <p class="CourseHeader " style="vertical-align: 0.000000em; ">Assignment</p>
+      <p class="CourseHeader ">
+        <a href="http://www.eli.sdsu.edu/courses/spring09/cs580/assignments/index.html" style="color: #0f0397; text-decoration: underline; vertical-align: 0.000000em; ">Assignment Index</a>
+        <span style="vertical-align: 0.000000em; "></span>
+      </p>
+      <p class="CourseHeader " style="font-family: 'ArialMT', 'Arial'; letter-spacing:     0.02em; line-height: 1.17; vertical-align: 0.000000em; ">&#xA9; 2009, All Rights Reserved, SDSU &amp; Roger Whitney </p>
+      <p class="CourseHeader ">
+        <span style="color: #000000; font-family: 'ArialMT', 'Arial'; letter-spacing:     0.02em; line-height: 1.17; vertical-align: 0.000000em; ">&#xA0;San Diego State University -- This page last updated </span>
+        <span style="color: #000000; font-family: 'ArialMT', 'Arial'; letter-spacing:     0.02em; line-height: 1.17; vertical-align: 0.000000em; ">2/3/09</span>
+        <span style="vertical-align: 0.000000em; "></span>
+      </p>
+    </div>
+    <div style="margin : 18pt 54pt 0pt 54pt; ">
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-top: 0pt; text-align: center; " class="Body ">SDwitter Description</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">You will be writing a small client-server system. &#xA0;The system is modeled after Twitter. In Twitter people send small messages (up to 140 characters) which anyone can read. In our system, SDwitter, anyone can read the posted messages, but you have to be logged in to send messages. A user of SDwitter has a screen name and a password. A screen name has to be unique. When you read messages you can see the text of the message, who sent the message and when it was sent.</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">The protocol for the system is as follows. The client can send 6 commands to the server: "login", "messages", "newUser", "quit", "screenName", "transmitMessage". Connections to the server have state. The connection starts in the "start" state. In this state only commands "login", "messages", "newUser", "quit", and &#xA0;"screenName" can be sent. After &#xA0;a successful "login" command the connection is in the "authenticated" state. In this state only the commands "messages", &#xA0;"quit", "screenName", and "transmitMessage" can be sent.</p>
+      <p class="Sub_heading " style="vertical-align: 0.000000em; ">Commands</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">Two characters: ":" and ";" are used as meta characters in commands. The meta character ":" is used to separate keys and values in a command. The meta character ";" is used to end command parts (headers) and to end a message. A command always ends in two ";" characters, one to end the last part and one to end the command. Whitespace (spaces, tabs, line feeds and character returns) can be be used immediately before and after a meta character. So the following versions of the login command are both valid.</p>
+      <p class="code " style="vertical-align: 0.000000em; ">login;screenName:foo;password:bar;;</p>
+      <p class="code " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">login;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">screenName : foo;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">password : bar;;</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">Values, which follow the meta character ":", may contain ":" or ":". In order that these characters are not confused as meta characters they must be escaped with a "\". Since the character "\" has special meaning it too must be escaped if it occurs in a value. If a user's password is "a:b;c\d" then it must be converted to "a\:b\;c\\d" before is it sent as part of the login command. The server removes the extra "\" characters.</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">Anytime there is an error on the server side the server return with an error message. The format is:</p>
+      <p class="code " style="vertical-align: 0.000000em; ">error:ErrorString;;</p>
+      <p class="code " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">ErrorString is a description of the error. If it contains special characters it will be escaped.</p>
+      <p class="Sub_heading " style="vertical-align: 0.000000em; ">login</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">Use to authenticate a user. The format of the command is:</p>
+      <p class="code " style="vertical-align: 0.000000em; ">login;screenName:aScreenName;password:aPassword;;</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">Where aScreenName and aPassword are strings that can contain any ascii character. They need to be escaped if they contain ":", "\" or ";".</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">The server response with one of the following:</p>
+      <p class="code " style="vertical-align: 0.000000em; ">ok:success;;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">error:No such user;;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">error:Invalid password;;</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">If the command is successful the connection moves into the "authenticated" state. Otherwise it remains in the "start" state.</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Sub_heading " style="vertical-align: 0.000000em; ">quit</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">The format of the "quit" command is:</p>
+      <p class="code " style="vertical-align: 0.000000em; ">quit;;</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">The server responds with result below and closes the connection with the client.</p>
+      <p class="code " style="vertical-align: 0.000000em; ">ok:quit;;</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Sub_heading " style="vertical-align: 0.000000em; ">screenName</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">This command is used to determine if a screen name is in use. The format of the command is:</p>
+      <p class="code " style="vertical-align: 0.000000em; ">screenName:aString;;</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">The server responds with one of the two responses below. If the screen name is not used be a user already the first response is returned. If a user has already selected that screen name the later response is sent.</p>
+      <p class="code " style="vertical-align: 0.000000em; ">ok:available;;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">ok:used;;</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Sub_heading " style="vertical-align: 0.000000em; ">newUser</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">This command is use to register a new user. If the command is successful the connection moves to the "authenticated" state. The format of the command is:</p>
+      <p class="code " style="vertical-align: 0.000000em; ">newUser;screenName:aScreenNameString;password:aPasswordString;;</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">aScreenNameString and aPasswordString are strings determined by a user. They need to be escaped if they contain ":", "\" or ";". The server responds with one of the following messages:</p>
+      <p class="code " style="vertical-align: 0.000000em; ">ok:success;;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">error:ReasonForFailure;;</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">ReasonForFailure may contain ":", "\" or ";". If it does the characters will be escaped.</p>
+      <p class="Sub_heading " style="vertical-align: 0.000000em; ">transmitMessage</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">This command is used to send a message to the server. It can only be sent when the connection is in the "authenticated" state. The format of the command is:</p>
+      <p class="code " style="vertical-align: 0.000000em; ">transmitMessage:messageString;;</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">messageString is the text the user wishes to send as a message. It needs to be escaped if it contains ":", "\" or ";". The server responds with one of the following messages:</p>
+      <p class="code " style="vertical-align: 0.000000em; ">ok:success;;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">error:ReasonForFailure;;</p>
+      <p class="code " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">ReasonForFailure may contain ":", "\" or ";". If it does the characters will be escaped.</p>
+      <p class="Sub_heading " style="vertical-align: 0.000000em; ">messages</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">This command is used to get a list of messages from the server. The format of the command is one of:</p>
+      <p class="code " style="vertical-align: 0.000000em; ">messages;block:N;sender:aScreenName;;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">messages;block:N;;</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">aScreenName is the screen name of a SDwitter user. It needs to be escaped if it contains ":", "\" or ";". If the first form of the command is used only the messages sent by that user are returned. Messages are returned in blocks of 20. If N is 1 then the most recent 20 messages are returned. If N is 2 then the next most recent 20 messages are returned. When N is large enough there will be no messages to return. If successful the server response is:</p>
+      <p class="code " style="vertical-align: 0.000000em; ">ok:K;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">&#xA0;&#xA0; text:aString1:sender:aScreenName1:time:aTimestamp1;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">&#xA0;&#xA0; text:aString2:sender:aScreenName2:time:aTimestamp2;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">&#xA0;&#xA0; text:aString3:sender:aScreenName3:time:aTimestamp3;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">&#xA0;&#xA0; ...</p>
+      <p class="code " style="vertical-align: 0.000000em; ">&#xA0;&#xA0; text:aStringK:sender:aScreenNameK:time:aTimestampK;;</p>
+      <p class="code " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">or</p>
+      <p class="code " style="vertical-align: 0.000000em; ">ok:0;;</p>
+      <p class="code " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">K is the number of messages being returned. aStringM is the text of the M'th returned message. It will be escaped if needed. The most recent message is listed first. aScreenNameM is the screen name of the sender of the M'th message. It will be escaped if needed. aTimestampM is the time the M'th message was sent. The format for the time is:</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="code " style="vertical-align: 0.000000em; ">mm/dd/yyyy hh:mm:ss</p>
+      <p class="code " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">As the string contains ":" it is escaped. Time uses the 24 hour clock. Month (mm) is always two digits as is the day (dd). The year (yyyy) is given in 4 digits. </p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="code " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p class="Sub_heading " style="vertical-align: 0.000000em; ">Sample Interaction</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">The interaction below assumes that the use with screen name foo has already registered and no one has sent any messages to the server yet.</p>
+      <div class="Body ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <th style="border: 1.00pt #000000 solid; height: 26pt; vertical-align: top; width: 251pt; " class="Normal table_header_row_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Sub_heading ">Client Command</p>
+              </div>
+            </th>
+            <th style="border: 1.00pt #000000 solid; height: 26pt; vertical-align: top; width: 251pt; " class="Normal table_header_row_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Sub_heading ">Server Response</p>
+              </div>
+            </th>
+          </tr>
+          <tr>
+            <td style="border: 1.00pt #000000 solid; height: 26pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Body ">login;screenName:foo;password:bar;;</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 26pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Free_Form ">ok:success;;</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 26pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Free_Form ">transmitMessage:Hello World;;</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 26pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Free_Form ">ok:success;;</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 26pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Free_Form ">transmitMessage:Hello \\2;;</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 26pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Free_Form ">ok:success;;</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 82pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Free_Form ">messages;block:1;;</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 82pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt; vertical-align: 0.000000em; " class="Free_Form ">ok:2;</p>
+                <p class="Free_Form " style="vertical-align: 0.000000em; ">text:Hello \\2:sender:foo:time:02/03/2009 13\:29\:45;</p>
+                <p style="padding-bottom: 0pt; vertical-align: 0.000000em; " class="Free_Form ">text:Hello World:sender:foo:time:02/03/2009 13\:29\:42;;</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="border: 1.00pt #000000 solid; height: 26pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Body ">fuss;;</p>
+              </div>
+            </td>
+            <td style="border: 1.00pt #000000 solid; height: 26pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Body ">error:Invalid command f;;</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 26pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Free_Form ">quit;;</p>
+              </div>
+            </td>
+            <td style="border: 1.00pt #000000 solid; height: 26pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Body ">ok:quit;;</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+        <span style="vertical-align: 0.000000em; "></span>
+      </div>
+      <p style="padding-bottom: 0pt; " class="Body "></p>
+    </div>
+  </body>
+</html>

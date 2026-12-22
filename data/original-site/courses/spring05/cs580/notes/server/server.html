@@ -1,0 +1,1086 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 	Original document create with Word X on MacOS X
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.14 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS580: Doc 6, Server Options </title> 
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+
+
+
+<table border="0" width="100%">
+   <tr>
+      <td width="30">
+         <a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+      </td>
+      <th>
+         Client-Server Programming
+         <br />
+         Spring Semester, 2005
+         <br />
+         Server Intro 
+      </th>
+      <td width="30">
+      </td>
+   </tr>
+   <tr>
+      <td>
+      </td>
+      <td>
+         <center>
+<A HREF="../parsing/parsing.html">Previous</A>
+            &nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<A HREF="../sockets/sockets.html">Next</A>
+            &nbsp;&nbsp;&nbsp;&nbsp;
+            <br />
+            &copy; 2005, All Rights Reserved, SDSU &amp; Roger Whitney
+            <br />
+            San Diego State University<i> -- This page last updated 10-Feb-05</i> 
+         </center>
+      </td>
+      <td>
+      </td>
+   </tr>
+</table>
+<hr />
+ 
+<p>
+</p>
+
+<p class="extraText">
+CS
+580 Client-Server Programming
+Spring
+Semester, 2005
+<a name="OLE_LINK1"></a>Doc
+6 Server Intro
+</p>
+
+<h4>
+Contents
+</h4>
+
+<p class="toc1"><a href="#aa_Toc506540598">What is a Server?</a></p>
+<p class="toc1"><a href="#aa_Toc506540599">Sockets</a></p>
+
+<p class="toc2"><a href="#aa_Toc506540600">Java TCP Sockets</a></p>
+
+<p class="toc3"><a href="#aa_Toc506540601">A Simple Date Server</a></p>
+
+<p class="toc1"><a href="#aa_Toc506540602">Simple Server Issues</a></p>
+
+<p class="toc2"><a href="#aa_Toc506540603">Backlog</a></p>
+<p class="toc2"><a href="#aa_Toc506540604">Multi-homed Machines</a></p>
+<p class="toc2"><a href="#aa_Toc506540605">Reusing a Port</a></p>
+<p class="toc2"><a href="#aa_Toc506540606">End of Line</a></p>
+<p class="toc2"><a href="#aa_Toc506540607">End of File</a></p>
+<p class="toc2"><a href="#aa_Toc506540608">End of Message</a></p>
+<p class="toc2"><a href="#aa_Toc506540609">Buffers</a></p>
+
+<p>
+</p>
+
+<p class="extraText">
+<b>Copyright
+</b>&#169;,
+All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San
+Diego, CA 92182-7700 USA. OpenContent (
+<a href="http://www.opencontent.org/opl.shtml">http://www.opencontent.org/opl.shtml</a>)
+license defines the copyright on this document.
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide2">Doc 6, Server Intro Slide # 2</a></td></tr></table></div>
+
+<h4>
+References
+</h4>
+
+<p>
+
+</p><p>Java
+Network Programming, Harold
+
+</p><p>VisualWorks
+Internet Client Developer's Guide
+
+</p><p>java.net.ServerSocket
+&amp; Socket. See 
+<a href="http://java.sun.com/j2se/1.4.2/docs/api/">http://java.sun.com/j2se/1.4.2/docs/api/</a></p>
+
+<h4>
+Reading
+AssignmentJava
+
+</h4>
+
+<p>
+Java
+Network Programming, Harold
+
+</p><p>
+
+</p><p>Basic
+Network Concepts, Chapter 2 
+</p>
+
+<ul class="level1"><li>
+If
+you are not familiar with basic networking
+</li></ul>
+
+<p>
+
+</p><p>Java
+I/O Chapter 4
+</p>
+
+<ul class="level1"><li>
+If
+you are weak on Streams, Readers and Writers
+</li></ul>
+
+<p>
+
+</p><p>Sockets
+for Servers Chapter 10
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide3">Doc 6, Server Intro Slide # 3</a></td></tr></table></div><a name="aa_Toc431552045"></a><a name="aa_Toc506540598"></a></p>
+<a name="Heading1"></a><h1>
+What is a Server?
+</h1>
+
+<p>
+
+</p><p><b>Server</b></p>
+
+<ul class="bullet1"><li>
+
+Any
+program that waits for incoming communication requests from a client
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet1"><li>
+
+Extracts
+requested information from data and return to client
+</li></ul>
+
+<p>
+
+</p><p>Basic
+algorithm: 
+</p>
+
+<pre class="code">
+   while (true) {
+     Wait for an incoming request;
+     Perform whatever actions are requested;
+   }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide4">Doc 6, Server Intro Slide # 4</a></td></tr></table></div>
+
+<h4>
+Example
+- Echo Server
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+| server |
+server := SocketAccessor newTCPserverAtPort: 9009.
+server listenFor: 5.
+   
+ [ | acceptedSocket |
+   "wait for a new connection"
+   acceptedSocket := server accept.
+   
+   "fork off processing of the new stream socket"
+   [ | stream char |
+      stream := acceptedSocket readAppendStream.
+      stream lineEndTransparent.
+      [ (char := stream next) isNil ] whileFalse: [
+         stream nextPut: char; commit ].
+      stream close. 
+   ] forkAt: Processor userSchedulingPriority -1.
+] repeat. 
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide5">Doc 6, Server Intro Slide # 5</a></td></tr></table></div>
+
+<h4>
+Some
+Basic Server Issues
+
+</h4>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+How
+to wait for an incoming request?
+</li>
+<li>
+How
+to know when there is a request?
+</li>
+<li>
+What
+happens when there are multiple requests?
+</li>
+<li>
+How
+do clients know how to contact server?
+</li>
+<li>
+How
+to parse client request?
+</li>
+<li>
+How
+do we know when the server has the entire request?
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide6">Doc 6, Server Intro Slide # 6</a></td></tr></table></div><a name="aa_Toc431552046"></a><a name="aa_Toc506540599"></a></p>
+<a name="Heading2"></a><h1>
+Sockets
+</h1>
+
+<h4>
+Streams
+verses Buffers
+
+</h4>
+
+<p>
+
+</p><p>Both
+Java &amp; Smalltalk provide access to socket data via
+</p>
+
+<ul class="bullet1"><li>
+
+Streams</li>
+<li>
+Buffers</li></ul>
+
+<p>
+
+</p><p>Stream
+access is easier
+
+</p><p>Buffer
+access can be faster
+
+</p><p>We
+will cover Stream access first
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide7">Doc 6, Server Intro Slide # 7</a></td></tr></table></div><a name="aa_Toc431552047"></a><a name="aa_Toc506540600"></a></p>
+<a name="Heading3"></a><h2>
+Java
+TCP Sockets
+
+</h2>
+
+<h4>
+Main
+Classes
+
+</h4>
+
+<p>
+ServerSocket</p>
+
+<p class="text1">
+Used
+by servers to listen for clients
+</p>
+
+<p>
+Socket</p>
+
+<p class="text1">
+Used
+by clients to talk to servers
+Used
+by servers to talk to clients
+</p>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p>
+ServerSocket
+basic methods
+</p>
+
+<pre class="code">
+public ServerSocket(int port) //port = 0 gives random port
+public ServerSocket(int port, int backlog)
+public ServerSocket(int port, int backlog, InetAddress bindAddress)
+   
+public Socket accept() throws IOException
+public void close() throws IOException
+public int getLocalPort()
+</pre>
+
+<p>
+
+</p><p>Socket
+basic methods
+</p>
+
+<pre class="code">
+public InputStream getInputStream() throws IOException
+public OutputStream getOutputStream() throws IOException
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide8">Doc 6, Server Intro Slide # 8</a></td></tr></table></div><a name="aa_Toc431552048"></a><a name="aa_Toc506540601"></a></p>
+<a name="Heading4"></a><h3>
+A
+Simple Date Server
+</h3>
+
+<p>
+</p>
+
+<pre class="code">
+public class DateServer {
+   private static Logger log = Logger.getLogger("dateLogger");
+   
+    public static void main (String args[]) throws IOException {
+      ProgramProperties flags = new ProgramProperties( args);
+      int port = flags.getInt( "port" , 8765);
+      new DateServer().run(port);
+    }
+   
+   public void run(int port) throws IOException {
+      ServerSocket input = new ServerSocket( port );
+      log.info("Server running on port " + input.getLocalPort());
+   
+      while (true) {
+         Socket client = input.accept();
+         log.info("Request from " + client.getInetAddress());
+         processRequest( 
+            client.getInputStream(),
+            client.getOutputStream());
+         client.close();
+      }
+   }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide9">Doc 6, Server Intro Slide # 9</a></td></tr></table></div>
+
+<h4>
+Processing
+Client Request
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+   void processRequest(InputStream in,OutputStream out)
+      throws IOException {
+      
+      BufferedReader parsedInput = 
+            new BufferedReader(new InputStreamReader(in));
+   
+      boolean autoflushOn = true;
+      PrintWriter parsedOutput = new PrintWriter(out,autoflushOn);
+   
+      String inputLine = parsedInput.readLine();
+   
+      if (inputLine.startsWith("date")) {
+         Date now = new Date();
+         parsedOutput.println(now.toString());
+      }
+   }
+}
+</pre>
+
+<p>
+</p>
+
+<p class="extraText">
+Note:
+This server is just a first example. It needs a lot of work. We will be working
+on improving it in later lectures.
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide10">Doc 6, Server Intro Slide # 10</a></td></tr></table></div>
+
+<h4>
+Running
+the Server
+
+</h4>
+
+<p>
+
+</p><p>Sample
+run of DateServer.
+
+</p><p>(I
+typed everything appearing in bold font here.) 
+</p>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="234">
+      <col width="72">
+      <col width="18">
+      <col width="197">
+</colgroup>
+<tr>
+<td width=306 colspan=2 rowspan=1 valign=TOP>
+
+<p>
+rohan
+16-&gt; 
+<b>java
+-jar DateServer.jar
+</b>
+
+</p><p>Feb
+19, 2004 10:56:59 AM DateServer run
+
+</p><p>INFO:
+Server running on port 8765
+</p>
+</td>
+<td width=215 colspan=2 rowspan=1 valign=TOP>
+<br></td>
+</tr>
+<tr>
+<td width=234 colspan=1 rowspan=1 valign=TOP>
+<br></td>
+<td width=287 colspan=3 rowspan=1 valign=TOP>
+
+<p>
+Al
+13-&gt;
+<b>telnet
+rohan.sdsu.edu 8765
+</b>
+</p><p>Trying
+130.191.3.100...
+
+</p><p>Connected
+to rohan.sdsu.edu.
+
+</p><p>Escape
+character is '^]'.
+</p>
+</td>
+</tr>
+<tr>
+<td width=324 colspan=3 rowspan=1 valign=TOP>
+
+<p>
+Feb
+19, 2004 10:57:34 AM DateServer run
+
+</p><p>INFO:
+Request from /68.7.92.191
+</p>
+</td>
+<td width=197 colspan=1 rowspan=1 valign=TOP>
+<br></td>
+</tr>
+<tr>
+<td width=234 colspan=1 rowspan=1 valign=TOP>
+<br></td>
+<td width=287 colspan=3 rowspan=1 valign=TOP>
+
+<p>
+<b>date</b>
+</p><p>Thu
+Feb 19 10:57:39 PST 2004
+
+</p><p>Connection
+closed by foreign host.
+</p>
+</td>
+</tr>
+</table></div>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide11">Doc 6, Server Intro Slide # 11</a></td></tr></table></div>
+
+<h4>
+Warning
+About telnet Usage
+
+</h4>
+
+<p>
+
+</p><p>Using
+telnet to interact with a server is
+</p>
+
+<ul class="bullet1"><li>
+
+Useful
+as development tool
+</li>
+<li>
+Useful
+in debugging
+</li>
+<li>
+Not
+for end-users
+</li></ul>
+
+<p>
+
+</p><p>Don&#8217;t
+design server assuming it interacts directly with a human!
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide12">Doc 6, Server Intro Slide # 12</a></td></tr></table></div><a name="aa_Toc431552051"></a><a name="aa_Toc506540602"></a></p>
+<a name="Heading5"></a><h1>
+Simple Server Issues 
+</h1>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+How
+do we test our server?
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet1"><li>
+
+Request
+processing blocks any other connections. 
+</li></ul>
+
+<p>
+
+</p><p>Using
+our SimpleDateServer 
+</p>
+
+<pre class="code">
+      Client A builds connection to server, 
+      Client A goes to lunch 
+      Client B builds connection to server and ... :-( 
+</pre>
+
+<p>
+
+</p><p>Solution:
+</p><p>Multiple
+connections need to be accepted concurrently. 
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide13">Doc 6, Server Intro Slide # 13</a></td></tr></table></div><a name="aa_Toc431552052"></a><a name="aa_Toc506540603"></a></p>
+<a name="Heading6"></a><h2>
+Backlog
+</h2>
+
+<p>
+
+</p><p>TCP
+accepts connections before the server is ready
+
+</p><p>TCP
+keeps a backlog queue of connections server has not accepted 
+
+</p><p>Java
+ServerSocket constructor 
+</p>
+
+<ul class="bullet1"><li>
+
+Allows
+you to request a maximum size of the backlog queue
+</li>
+<li>
+The
+OS will not exceed its maximum TCP backlog queue size
+</li>
+<li>
+The
+OS silently reduces your request to it maximum
+</li></ul>
+
+<p>
+
+</p><p>There
+is no reasonable way to find out:
+</p>
+
+<ul class="bullet1"><li>
+
+OS&#8217;s
+maximum TCP backlog queue size
+</li>
+<li><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide14">Doc 6, Server Intro Slide # 14</a></td></tr></table></div></li></ul>
+
+<h4>
+Backlog
+Experiment
+
+</h4>
+
+<p>
+
+</p><p>Start
+the SimpleDateServer
+
+</p><p>Connect
+to the server using telnet
+
+</p><p>While
+the server is waiting for you to type something
+
+</p><p>Connect
+to the server with a second telnet session
+
+</p><p>In
+the second session type &#8220;date&#8221; and return
+
+</p><p>What
+happens?
+
+</p><p>Now
+type &#8220;date&#8221; and return in the first session
+
+</p><p>What
+happens?
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide15">Doc 6, Server Intro Slide # 15</a></td></tr></table></div><a name="aa_Toc431552053"></a><a name="aa_Toc506540604"></a></p>
+<a name="Heading7"></a><h2>
+Multi-homed
+Machines
+
+</h2>
+
+<p>
+
+</p><p>Some
+machines have two or more physical network interface
+</p>
+
+<ul class="bullet1"><li>
+
+Rohan
+has two ethernet cards
+</li>
+<li>
+Some
+laptops have ethernet &amp; 802.11a
+</li></ul>
+
+<p>
+
+</p><p>Each
+network interface has its own IP address
+</p>
+
+<ul class="bullet1"><li>
+</li></ul>
+
+<pre class="code">
+public ServerSocket(int port)
+</pre>
+
+<ul class="bullet1"><li>
+</li>
+<li>
+Listens
+to the give port on all IP addresses for the machine
+</li></ul>
+
+<pre class="code">
+public ServerSocket(int port, int backlog, InetAddress bindAddress)
+</pre>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Listens
+to the give port only on the one IP address
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide16">Doc 6, Server Intro Slide # 16</a></td></tr></table></div><a name="aa_Toc431552054"></a><a name="aa_Toc506540605"></a></p>
+<a name="Heading8"></a><h2>
+Reusing
+a Port
+
+</h2>
+
+<p>
+
+</p><p>Closing
+TCP connections can remain for several minutes
+
+</p><p>TCP
+may block use of the port until the connection is gone
+
+</p><p>This
+can be annoying in development
+</p>
+
+<pre class="code">
+ServerSocket method setReuseAddress(boolean on)
+</pre>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+   Allows
+the port to be resued
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide17">Doc 6, Server Intro Slide # 17</a></td></tr></table></div><a name="aa_Toc431552055"></a><a name="aa_Toc506540606"></a></p>
+<a name="Heading9"></a><h2>
+End
+of Line
+
+</h2>
+
+<p>
+</p>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="261">
+      <col width="261">
+</colgroup>
+<tr>
+<td width=261 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Platform</p>
+</td>
+<td width=261 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+End
+of Line Convention 
+</p>
+</td>
+</tr>
+<tr>
+<td width=261 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Unix</p>
+</td>
+<td width=261 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Line
+Feed (LF)
+</p>
+</td>
+</tr>
+<tr>
+<td width=261 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Macintosh
+OS 9
+</p>
+</td>
+<td width=261 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Carriage
+return (CR)
+</p>
+</td>
+</tr>
+<tr>
+<td width=261 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Windows</p>
+</td>
+<td width=261 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+CR-LF</p>
+</td>
+</tr>
+</table></div>
+
+<p>
+
+</p><p>LF
+is ASCII character 10
+
+</p><p>CR
+is ASCII character 13
+
+</p><p>A
+server should not make assumptions about a client&#8217;s platform
+
+</p><p>A
+client should not make assumptions about a server&#8217;s platform
+
+</p><p>Client-server
+protocol should specify which characters are used
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide18">Doc 6, Server Intro Slide # 18</a></td></tr></table></div>
+
+<h4>
+End
+of Line &amp; Smalltalk
+
+</h4>
+
+<p>
+
+</p><p>Java
+and Smalltalk programs run on all major platforms
+
+</p><p>Smalltalk
+assumes files use platform&#8217;s end of line convention
+
+</p><p>Smalltalk
+input streams convert platforms end of line to CR
+
+</p><p>Smalltalk
+output streams convert CR to platform&#8217;s end of line
+
+</p><p>This
+makes writing cross platform programs easier
+
+</p><p>Don&#8217;t
+want this to happen socket streams
+</p>
+
+<pre class="code">
+BufferedExternalStream&gt;&gt; lineEndTransparent
+</pre>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+   Turns
+off converstion between CR &amp; end of line
+</li></ul>
+
+<p>
+
+</p><p>How
+does Java handle this?
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide19">Doc 6, Server Intro Slide # 19</a></td></tr></table></div><a name="aa_Toc431552056"></a><a name="aa_Toc506540607"></a></p>
+<a name="Heading10"></a><h2>
+End
+of File
+
+</h2>
+
+<p>
+
+</p><p>On
+a stream connected to a socket
+
+</p><p>End
+of file indicates that the connection has been closed!
+
+</p><p>Don&#8217;t
+use end of file to determine when other end is done talking!
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide20">Doc 6, Server Intro Slide # 20</a></td></tr></table></div><a name="aa_Toc431552057"></a><a name="aa_Toc506540608"></a></p>
+<a name="Heading11"></a><h2>
+End
+of Message
+
+</h2>
+
+<p>
+
+</p><p>How
+do we know when we are at the end of a message? 
+</p>
+
+<pre class="code">
+BufferedReader parsedInput = 
+      new BufferedReader(new InputStreamReader(in));
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+char[] message = new char[500];
+int sizeRead = parsedInput.read(message, 0, 500);
+   
+</pre>
+
+<p>
+If
+</p>
+
+<ul class="bullet1"><li>
+
+client&#8217;s
+message is less than 500 characters and
+</li></ul>
+
+<pre class="code">
+
+</pre>
+
+<ul class="bullet1"><li>
+
+Above
+read returns
+</li></ul>
+
+<p>
+
+</p><p>We
+still may not have the entire message!
+
+</p><p>Why?
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide21">Doc 6, Server Intro Slide # 21</a></td></tr></table></div>
+
+<h4>
+End
+of Message
+
+</h4>
+
+<p>
+
+</p><p>A
+good client-server protocol specifies
+</p>
+
+<ul class="bullet1"><li>
+
+How
+to determine the end of a message
+</li></ul>
+
+<p>
+
+</p><p>Main
+methods used:
+</p>
+
+<ul class="bullet1"><li>
+
+Include
+the length of the message
+</li>
+<li>
+Specify
+end of message character sequence
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide22">Doc 6, Server Intro Slide # 22</a></td></tr></table></div><a name="aa_Toc431552058"></a><a name="aa_Toc506540609"></a></p>
+<a name="Heading12"></a><h2>
+Buffers
+</h2>
+
+<p>
+
+</p><p>Java
+&amp; Smalltalk streams are buffered
+
+</p><p>TCP
+buffers output before sending
+
+</p><p>A
+server cannot read bytes left in a client&#8217;s buffer
+
+</p><p>PrintWriter
+flush();
+</p>
+
+<ul class="bullet1"><li>
+
+   Sends
+data in stream to OS
+</li></ul>
+
+<p>
+</p>
+
+ 
+<div class="copyright">
+   <p>
+      Copyright &copy;, All rights reserved. 
+   </p>
+   <p>
+      2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+   </p>
+   <p>
+      <a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+   </p>
+</div>
+<div class="counter">
+<A HREF="../parsing/parsing.html">Previous</A>
+   &nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2Fspring05%2Fcs683%2Fnotes%2Fserver%2Fserver.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since 10-Feb-05 &nbsp;&nbsp;&nbsp;
+<!NextDoc>
+   &nbsp;&nbsp;&nbsp; 
+</div>
+ 
+
+
+</body>
+</html>

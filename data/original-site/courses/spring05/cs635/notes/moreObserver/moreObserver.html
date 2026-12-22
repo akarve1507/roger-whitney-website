@@ -1,0 +1,229 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS635: Doc 11, More Observer </title> 
+	<link rel="Stylesheet" href="moreObserver_files/moreObserver.css" type="text/css" media="all" />
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Advanced Object-Oriented Design & Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			More Observer 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<a href="../observer/observer.html">Previous</a>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<a href="../command/command.html">Next</a>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005 All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated March 10, 2005</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+<div style="margin : 0 0 0 0; ">
+<p  class="CB ">Doc 11 More Observer</p>
+<p class="CB "><span >Contents</span><span ></span></p>
+<p class="Body " >&nbsp;</p>
+<p  class="TOC_Heading_1 "><a href="#TOC381"><span >Observer Issues&nbsp;&nbsp;&nbsp;&nbsp;</span><span ></span></a></p>
+<p  class="TOC_Heading_2 "><a href="#TOC1008"><span >More Liabilities of Observer Pattern&nbsp;&nbsp;&nbsp;&nbsp;</span><span ></span></a></p>
+<p  class="TOC_Heading_1 "><a href="#TOC1398"><span >Small Subjects&nbsp;&nbsp;&nbsp;&nbsp;</span><span ></span></a></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide2">Doc 11, More Observer Slide # 2</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >References</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Refactoring to Patterns, Joshua Kerievsky, 2005, pp 236-246</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide3">Doc 11, More Observer Slide # 3</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H1 "><a name="TOC381" >Observer Issues</a></p>
+<p class="CB " >What Methods/Classes are used Here?</p>
+<p class="Body " >&nbsp;</p>
+<p class="Code " >public class Subject {</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;Window display;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;public void someMethod() {</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.modifyMyStateSomeHow();</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;display.addText( this.text() );</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Code " >}</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >How hard will it be to follow the flow of control?</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide4">Doc 11, More Observer Slide # 4</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >What Methods/Classes are used Here?</p>
+<p class="Body " >&nbsp;</p>
+<p class="Code " >public class Subject {</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;ArrayList observers = new ArrayList();</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;public void someMethod() {</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.modifyMyStateSomeHow();</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;changed();</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;private void changed() {</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Iterator needsUpdate = observers.iterator();</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while (needsUpdate.hasNext() )</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;needsUpdate.next().update( this );</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Code " >}</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >How hard will it be to follow the flow of control?</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide5">Doc 11, More Observer Slide # 5</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H2 "><a name="TOC1008"><span style="font-family: 'Arial-BoldMT', 'Arial'; font-weight: bold; line-height: 1.15;  ">More Liabilities of Observer Pattern</span><span ></span></a></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >More complex than hard-coded notification</p>
+<p class="Body " >Memory leaks if observers are not removed from subject</p>
+<p class="Body " >Cascading notifications are hard to follow</p>
+<p class="Body " >&nbsp;</p>
+<p style="  text-align: center; " class="Body "><img src="moreObserver_files/droppedImage-11.png" width="444.00pt" height="188.00pt"></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide6">Doc 11, More Observer Slide # 6</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Words of Advice</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >The observer pattern is used often. Because it isn't difficult to implement, you may be tempted to use this pattern before it's actually needed. Resist that temptation.</p>
+<p class="in " >Joshua Kerievsky</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide7">Doc 11, More Observer Slide # 7</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H1 "><a name="TOC1398" >Small Subjects</a></p>
+<p class="CB " >ValueModel with Java-like Syntax</p>
+<p class="Body " >&nbsp;</p>
+<p class="Code " >public class ValueModel {</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;ArrayList observers = new ArrayList&lt;Observer&gt;();</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;Object subject;</p>
+<p class="Code " >&nbsp;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;public Object add(Observer newObserver) {</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;observers.add(newObserver);</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Code " >&nbsp;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;private void changed() {</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for (Observer each : observers)</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;each.update();</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="Code " >&nbsp;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;public void value(Object newSubject) {</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;subject = newSubject;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.changed();</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Code " >&nbsp;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;public Object value() {</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return subject;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Code " >}</p>
+<p class="Body " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="Body " >Now a String can be a subject</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide8">Doc 11, More Observer Slide # 8</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >ValueModel provides Interface for Observers</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >GUI widgets tend to observer:</p>
+<ol class="B1 " start="1">
+<li>
+<p style="  text-indent: 9.400001pt; " class="Body ">Strings</p>
+</ol>
+<ol class="B1 " start="2">
+<li>
+<p style="  text-indent: 9.400001pt; " class="Body ">Numbers</p>
+</ol>
+<ol class="B1 " start="3">
+<li>
+<p style="  text-indent: 9.400001pt; " class="Body ">Lists</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p  class="Free_Form "><img src="moreObserver_files/droppedImage-2.png.png" width="504.00pt" height="167.71pt"></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Generic GUI widgets can observe value models</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide9">Doc 11, More Observer Slide # 9</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >What if application does not want to use ValueModels?</p>
+<p class="Body " >&nbsp;</p>
+<p class="Code " >public class TimeDateClient</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;String server;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;int serverPort;</p>
+<p class="Code " >&nbsp;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;public TimeDateClient(String serverNameOrIP, int port)</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;server = serverNameOrIP;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;serverPort = port;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Code " >&nbsp;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;public String date() throws IOException</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return sendMessage("date");</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Code " >&nbsp;</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;public String time() throws IOException</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return sendMessage("time");</p>
+<p class="Code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="Body "></p>
+</div> 
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<a href="../observer/observer.html">Previous</a>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2FSpring2005%2Fcs683%2Fnotes%2FmoreObserver.html%2FmoreObserver.html.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since March 10, 2005 &nbsp;&nbsp;&nbsp;
+<a href="../command/command.html">Next</a>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

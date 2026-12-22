@@ -1,0 +1,1749 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS580: Doc 17, JDBC </title> 
+	<link rel="Stylesheet" href="jdbc_files/jdbc.css" type="text/css" media="all" />
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Client-Server Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			JDBC 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<a href="../sql/sql.html">Previous</a>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<a href="../sql2/sql2.html">Next</a>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005 All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated April 14, 2005</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+
+    <div style="margin : 0pt 0pt 0pt 0pt; ">
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-top: 0pt; text-align: center; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17; " class="Body ">CS 580 Client-Server Programming</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17; " class="Body ">Spring Semester, 2004</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17; " class="Body ">Doc 17 JDBC</p>
+      <p class="CB " >Contents</p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC895" >SQL and Java&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC1649" >JDBC&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC3306" >JDBC Architecture&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC4817" >Using JDBC&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC5658" >JDBC Drivers&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC8336" >Queries&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC10447" >SQL Data Types and Java&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC12042" >Threads &amp; Connections&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC12435" >Transactions&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC14671" >PreparedStatement&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC15955" >Batch Updates&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC16508" >CallableStatement&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Text_t ">
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.15;  ">Copyright </span>
+        <span >&#xA9;, All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. OpenContent (</span>
+        <a href="http://www.opencontent.org/opl.shtml"  class="Hyperlink ">http://www.opencontent.org/opl.shtml</a>
+        <span >) license defines the copyright on this document.</span>
+      </p>
+      <p class="Free_Form " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide2">Doc 17, JDBC Slide # 2</a></td></tr></table></div>
+      <p class="Free_Form "></p>
+      <p class="Free_Form " >&#xA0;</p>
+      <p class="CB " >References</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <a href="http://java.sun.com/j2se/1.5.0/docs/guide/jdbc/index.html" style="color: #000099;   text-decoration: underline;  " class="Hyperlink ">http://java.sun.com/j2se/1.5/docs/guide/jdbc/index.html</a>
+        <span > &#xA0;Sun's on-line JDBC Tutorial &amp; Documentation</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Body ">Client/Server Programming with Java and CORBA, Orfali and Harkey, John Wiley and Sons, Inc. 1997</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body ">
+        <span >Connector-J, MySql JDBC Driver Documentation, </span>
+        <a href="http://www.mysql.com/documentation/connector-j/index.html" style="color: #0000ff;   text-decoration: underline;  " class="Hyperlink ">http://www.mysql.com/documentation/connector-j/index.html</a>
+        <span ></span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body ">
+        <span >PostgreSQL JDBC Documentation,</span>
+        <a href="http://jdbc.postgresql.org/documentation/docs.html" style="color: #000099;   text-decoration: underline;  ">http://jdbc.postgresql.org/documentation/docs.html</a>
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide3">Doc 17, JDBC Slide # 3</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC895"  id="TOC895">SQL and Java</a>
+      </p>
+      <p class="CB " >Some Jargon</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >SQL Access Group (SAG) - multivendor "Standards" group</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >SQL Call Level Interface (CLI) </p>
+      <p class="Indent " >SAG standard for remote connects to a database</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >CLI uses drivers to the database</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Program uses a driver manager to talk to the driver</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The driver is database specific</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="TOC_1 " >In 1994 X/Open adopted SQL CLI to produce X/Open CLI</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >In 1996 X/Open CLI was adapted by ISO to become ISO 9075-3 Call level Interface</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide4">Doc 17, JDBC Slide # 4</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Microsoft's Open Database Connectivity (ODBC) </p>
+      <p class="Indent " >&#xA0;</p>
+      <p class="Body " >Extension of the SAG CLI</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >ODBC 2.0 (32 bit) has three conformance levels</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Core</p>
+        </li>
+      </ol>
+      <p class="Indent " >23 API calls for basic SQL stuff</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="2">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Level 1 </p>
+        </li>
+      </ol>
+      <p class="Indent " >19 API calls for large objects (BLOBs) and driver-specific</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="3">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Level 2</p>
+        </li>
+      </ol>
+      <p class="Indent " >19 API calls for scrolling (cursors)</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >ODBC 3.0</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="4">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Unicode</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="5">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Aligns ODBC closer to ISO SQL-92 CLI </p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide5">Doc 17, JDBC Slide # 5</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC1649"  id="TOC1649">JDBC </a>
+      </p>
+      <p class="CB " >Java Database Connectivity</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Sun states</p>
+      <p class="Indent " >JDBC is a trademark and </p>
+      <p class="Indent " >Not an abbreviation for Java Database Connectivity</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >JDBC is a portable SQL CLI written in Java.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Versions of JDBC</p>
+      <ol class="List_5 " start="6">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">JDBC 1.x</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="7">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">JDBC 2.x</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="8">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">JDBC 3.0 (In JDK 1.4)</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="9">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">JDBC 4.0</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >JDBC 1.x</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Basic SQL functionality</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide6">Doc 17, JDBC Slide # 6</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >JDBC 2.1 Core</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Standard part of JDK 1.2</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >JDBC drivers must implement JDBC 2.x before you can use it</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >MySQL driver for JDBC 2.x is in pre-beta release</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Additional Features</p>
+      <ol class="List_5 " start="10">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Scrollable result sets</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="11">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Updateable result sets</p>
+        </li>
+      </ol>
+      <p class="Indent " >Can change the result of a query locally &amp; in database</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Indent ">&#xA0;</p>
+      <ol class="List_5 " start="12">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Batch updates</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="13">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">BLOB, CLOB support</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide7">Doc 17, JDBC Slide # 7</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >JDBC 2.0 Package </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >Now java.sql</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Once was optional Java package javax.sql</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="14">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Java Naming and Directory Interface (JNDI) support</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="15">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Connection pooling</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="16">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Distributed transactions</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="17">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">JavaBean RowSets</p>
+        </li>
+      </ol>
+      <p class="Indent " >Access any tabular data (files, spreadsheets)</p>
+      <p class="Indent " >Make old drivers scrollable &amp; updateable</p>
+      <p class="Indent " >Wraps JDBC driver for use in GUI</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide8">Doc 17, JDBC Slide # 8</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >JDBC 3.0</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >java.sql &amp; javax.sql in JDK 1.4</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Most advanced features are in javax.sql</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="18">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Set, release, or rollback a transaction to designated savepoints</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="19">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Reuse of prepared statements by connection pools</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="20">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Connection pool configuration</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="21">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Retrieval of parameter metadata</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="22">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Retrieval of auto-generated keys</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="23">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Ability to have multiple open ResultSet objects</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="24">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Passing parameters to CallableStatement objects by name</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="25">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Holdable cursor support</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="26">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">BOOLEAN data type</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="27">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Making internal updates to the data in Blob and Clob objects</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="28">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Retrieving and updating the object referenced by a Ref object</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="29">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Updating of columns containing BLOB, CLOB, ARRAY and REF types</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="30">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">DATALINK/URL data type</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="31">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Transform groups and type mapping</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="32">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">DatabaseMetadata APIs</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Note Database must support a feature for JDBC can use it</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide9">Doc 17, JDBC Slide # 9</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC3306"  id="TOC3306">JDBC Architecture</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="jdbc_files/image-61.png" alt="image-6.pict" width="432.00pt" height="242.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >JDBC driver provides connections to database via drivers</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide10">Doc 17, JDBC Slide # 10</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >JDBC Drivers, JDBC Versions &amp; Java API</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >java.sql.* is mainly interfaces for JDBC Drivers</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The driver for the database determines the actual functionality</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide11">Doc 17, JDBC Slide # 11</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Sample JDBC Use</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code ">
+        <span style="color: #760f50;  ">import</span>
+        <span > java.sql.*;</span>
+      </p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code ">
+        <span style="color: #760f50;  ">public</span>
+        <span > </span>
+        <span style="color: #760f50;  ">class</span>
+        <span > SampleConnection </span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0; &#xA0;</span>
+        <span style="color: #760f50;  ">public</span>
+        <span > </span>
+        <span style="color: #760f50;  ">static</span>
+        <span > </span>
+        <span style="color: #760f50;  ">void</span>
+        <span > main (String args[]) </span>
+        <span style="color: #760f50;  ">throws</span>
+        <span > Exception</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String dbUrl = </span>
+        <span >"jdbc:mysql://rugby.sdsu.edu:8777/test"</span>
+        <span style="color: #000000;  ">;</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String user = </span>
+        <span >"whitney"</span>
+        <span style="color: #000000;  ">;</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 14.40pt; margin-top: 0.000000pt; text-indent: -14.40pt; " class="Code ">
+        <span style="color: #000000; ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String password = </span>
+        <span>"mylittleSecret"</span>
+        <span style="color: #000000; ">;</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println(</span>
+        <span >"Load Driver!"</span>
+        <span style="color: #000000;  ">);</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Code ">&#xA0;</p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Class.forName(</span>
+        <span >"com.mysql.jdbc.Driver"</span>
+        <span style="color: #000000;  ">);</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Connection rugby;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby = DriverManager.getConnection( dbUrl, user, password);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Statement getTables = rugby.createStatement();</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ResultSet tableList = </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;getTables.executeQuery(</span>
+        <span >"SELECT * FROM name"</span>
+        <span style="color: #000000;  ">);</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;  ">while</span>
+        <span style="color: #000000;  "> (tableList.next() )</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println(</span>
+        <span >"Last Name: "</span>
+        <span style="color: #000000;  "> + tableList.getString(</span>
+        <span style="color: #0000ff;  ">1</span>
+        <span style="color: #000000;  ">) + </span>
+        <span style="color: #0000ff;  ">'\t'</span>
+        <span style="color: #000000;  "> + </span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >"First Name: "</span>
+        <span style="color: #000000;  "> + tableList.getString( </span>
+        <span >"first_name"</span>
+        <span style="color: #000000;  ">));</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby.close();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide12">Doc 17, JDBC Slide # 12</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >DownLoading the MySQl JDBC Driver</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <a href="http://www.mysql.com/downloads/api-jdbc-stable.html"  class="Hyperlink ">http://www.mysql.com/downloads/api-jdbc-stable.html</a>
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Contains the jar file mysql-connector-java-3.0.10-stable-bin.jar</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Needs to be in your classpath</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Implements JDBC 3.0, but some of the advance features are not functional</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >See the documentation at:</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <a href="http://www.mysql.com/documentation/connector-j/index.html"  class="Hyperlink ">http://www.mysql.com/documentation/connector-j/index.html</a>
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Free_Form " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide13">Doc 17, JDBC Slide # 13</a></td></tr></table></div>
+      <p class="Free_Form "></p>
+      <p class="Free_Form " >&#xA0;</p>
+      <p class="CB " >Downloading PostgreSQL JDBC Driver</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <a href="http://jdbc.postgresql.org/index.html" style="color: #000099; text-decoration: underline;  ">PostgreSQL JDBC Driver web site</a>
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <a href="http://jdbc.postgresql.org/download.html" style="color: #000099; text-decoration: underline;  ">Download site</a>
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Course accounts use PostgreSQL 7.4</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >So use: pg74.215.jdbc3.jar</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Driver 8.0-311 JDBC 3 also seems to work</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide14">Doc 17, JDBC Slide # 14</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC4817"  id="TOC4817">Using JDBC</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Step 1. Load the driver(s)</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Step 2. Connect to the database</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Step 3. Issue queries and receive results</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide15">Doc 17, JDBC Slide # 15</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Loading a Driver</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >The most commonly used way</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A well-written JDBC driver is loaded using Class.forName</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >To load the Oracle driver</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >import java.sql.*; </p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >class JdbcTest</p>
+      <p class="Code " >{ </p>
+      <p class="Code " >&#xA0;&#xA0; public static void main (String args []) &#xA0;throws</p>
+      <p class="Code " >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0;ClassNotFoundException</p>
+      <p class="Code " >&#xA0;&#xA0; { </p>
+      <p class="Code " >&#xA0;&#xA0; &#xA0; &#xA0;Class.forName ("oracle.jdbc.OracleDriver");</p>
+      <p class="Code " >&#xA0;&#xA0; }</p>
+      <p class="Code " >}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >This requires that oracle package be in your path</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A properly written driver will register itself with the DriverManager class</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide16">Doc 17, JDBC Slide # 16</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Loading a Driver</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >The Recommended Way</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Use the command line to specify the driver</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >java &#x2013;Djdbc.drivers=org.postgresql.Driver yourProgramName</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Makes it easier to change database vendors with out recompiling the code</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Long command lines need script to run</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide17">Doc 17, JDBC Slide # 17</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC5658"  id="TOC5658">JDBC Drivers</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Java supports four types of JDBC drivers</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_6 " start="1">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="N1 ">JDBC-ODBC bridge plus ODBC driver</p>
+        </li>
+      </ol>
+      <p class="Indent " >Java code access ODBC native binary drivers</p>
+      <p class="Indent " >ODBC driver accesses databases</p>
+      <p class="Indent " >ODBC drivers must be installed on each client</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_6 " start="2">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="N1 ">Native-API partly-Java driver</p>
+        </li>
+      </ol>
+      <p class="Indent " >Java code accesses database specific native binary drivers</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_6 " start="3">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="N1 ">JDBC-Net pure Java driver </p>
+        </li>
+      </ol>
+      <p class="Indent " >Java code accesses database via DBMS-independent net protocol</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_6 " start="4">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="N1 ">Native-protocol pure Java driver</p>
+        </li>
+      </ol>
+      <p class="Indent " >Java code accesses database via DBMS-specific net protocol</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide18">Doc 17, JDBC Slide # 18</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >JDBC URL Structure</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >jdbc:&lt;subprotocol&gt;:&lt;subname&gt;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&lt;subprotocol&gt; </p>
+      <p class="Indent " >Name of the driver or database connectivity mechanism</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&lt;subname&gt; </p>
+      <p class="Indent " >Depends on the &lt;subprotocol&gt;, can vary with vender</p>
+      <p class="Indent " >&#xA0;</p>
+      <p class="Indent " >If connection goes over Internet subname is to contain net URL</p>
+      <p class="Indent " >&#xA0;</p>
+      <p class="Indent " >jdbc:mysql://fargo.sdsu.edu:5555/WHITNEYR</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >ODBC Subprotocol</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >jdbc:odbc:&lt;data-source-name&gt;[;&lt;attribute-name&gt;=&lt;attribute-value&gt;]*</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Examples</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >jdbc:odbc:qeor7</p>
+      <p class="Code " >jdbc:odbc:wombat</p>
+      <p class="Code " >jdbc:odbc:wombat;CacheSize=20;ExtensionCase=LOWER</p>
+      <p class="Code " >jdbc:odbc:qeora;UID=kgh;PWD=fooey</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide19">Doc 17, JDBC Slide # 19</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >PostgreSQL Subprotocol</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; font-family: 'TimesNewRomanMS', 'Times New Roman';   line-height: 1.12;    " class="Body ">&#xA0;</p>
+      <p class="Code ">
+        <span >jdbc:postgresql:</span>
+        <span style="font-style: italic;  ">database</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'TimesNewRomanMS', 'Times New Roman';   line-height: 1.12;    " class="Code ">&#xA0;</p>
+      <p class="Code ">
+        <span >jdbc:postgresql://</span>
+        <span style="font-style: italic;  ">host</span>
+        <span >/</span>
+        <span style="font-style: italic;  ">database</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'TimesNewRomanMS', 'Times New Roman';   line-height: 1.12;    " class="Code ">&#xA0;</p>
+      <p class="Code ">
+        <span >jdbc:postgresql://</span>
+        <span style="font-style: italic;  ">host</span>
+        <span >:</span>
+        <span style="font-style: italic;  ">port</span>
+        <span >/</span>
+        <span style="font-style: italic;  ">database</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >MySQL Subprotocol</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Courier', 'Courier';   line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p class="Code " >jdbc:mysql://[host][,failoverhost...][:port]/[database]</p>
+      <p class="Code " >[?propertyName1][=propertyValue1][&amp;propertyName2][=propertyValue2]...</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >hostname defaults to 127.0.0.1</p>
+      <p class="Body " >port defaults to 3306</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Legal values for properties can be found at:</p>
+      <p class="Body ">
+        <a href="http://www.mysql.com/documentation/connector-j/index.html#id2800782"  class="Hyperlink ">http://www.mysql.com/documentation/connector-j/index.html#id2800782</a>
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide20">Doc 17, JDBC Slide # 20</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >DriverManager.getConnection - Using JDBC URL</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Three forms:</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >getConnection(URL, Properties) </p>
+      <p class="Code " >getConnection(URL, userName, Password) </p>
+      <p class="Code " >getConnection(URLWithUsernamePassword) </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Form 1</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;static String ARS_URL = "jdbc:oracle:@PutDatabaseNameHere";</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;DriverManager.getConnection(ARS_URL, "whitney","secret");</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Body " >Form 2</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;DriverManager.getConnection(</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;"jdbc:oracle:whitney/secret@PutDatabaseNameHere");</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Body " >Form 3</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;java.util.Properties info = new java.util.Properties();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;info.addProperty ("user", "whitney");</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;info.addProperty ("password","secret");</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;DriverManager getConnection (ARS_URL ,info );</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide21">Doc 17, JDBC Slide # 21</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >java.sql.DriverManager</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Driver related methods</p>
+      <ol class="List_5 " start="33">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">deregisterDriver(Driver) </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="34">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">getDriver(String) </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="35">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">getDrivers() </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="36">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">registerDriver(Driver) </p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Connecting to a database</p>
+      <ol class="List_5 " start="37">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">getConnection(String, Properties) </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="38">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">getConnection(String, String, String) </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="39">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">getConnection(String) </p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="40">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">getLoginTimeout() </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="41">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">setLoginTimeout(int)</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Logging/tracing/Debugging</p>
+      <ol class="List_5 " start="42">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">getLogStream() </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="43">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">setLogStream(PrintStream) </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="44">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">println(String) </p>
+        </li>
+      </ol>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;Print a message to the current JDBC log stream </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide22">Doc 17, JDBC Slide # 22</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >DataSource</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The current recommended way to get a connection is using a DataSource</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >In theory DataSource supports connection pooling</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >DataSources are optional in JDBC 2.0</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >MySql DataSource is a wrapper for DriverManager</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide23">Doc 17, JDBC Slide # 23</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC8336"  id="TOC8336">Queries</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0; &#xA0; &#xA0;Connection toFargo = </p>
+      <p class="Code " >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0; DriverManager.getConnection(database, user, password);</p>
+      <p class="Code " >&#xA0;&#xA0; &#xA0; &#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0; &#xA0; &#xA0;Statement namesTable = toFargo.createStatement();</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0; &#xA0; &#xA0;ResultSet namesFound = </p>
+      <p class="Code " >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0; namesTable.executeQuery("SELECT * FROM name");</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >executeUpdate</p>
+      <p class="Indent " >Use for INSERT, UPDATE, DELETE or SQL that return nothing</p>
+      <p class="Indent " >&#xA0;</p>
+      <p class="Body " >executeQuery</p>
+      <p class="Indent " >Use for SQL (SELECT) that return a result set</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >execute</p>
+      <p class="Indent " >Use for SQL that return multiple result sets</p>
+      <p class="Indent " >Uncommon</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide24">Doc 17, JDBC Slide # 24</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >ExecuteUpdate Example</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; font-family: 'Monaco', 'Monaco';   line-height: 1.36; " class="CB ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; font-family: 'Monaco', 'Monaco';   line-height: 1.36;    " class="Body ">&#xA0;</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;  ">public</span>
+        <span > </span>
+        <span style="color: #760f50;  ">static</span>
+        <span > </span>
+        <span style="color: #760f50;  ">void</span>
+        <span > main (String args[]) &#xA0;</span>
+        <span style="color: #760f50;  ">throws</span>
+        <span > Exception</span>
+      </p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String dbUrl = </span>
+        <span style="color: #891315;  ">"jdbc:mysql://rugby.sdsu.edu:8777/test"</span>
+        <span >;</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String user = </span>
+        <span style="color: #891315;  ">"whitney"</span>
+        <span >;</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String password = </span>
+        <span style="color: #891315;  ">"SCECmysql"</span>
+        <span >;</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println(</span>
+        <span style="color: #891315;  ">"Load Driver!"</span>
+        <span >);</span>
+      </p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Class.forName(</span>
+        <span style="color: #891315;  ">"com.mysql.jdbc.Driver"</span>
+        <span >);</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Connection rugby;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby = DriverManager.getConnection( dbUrl, user, password);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Statement getTables = rugby.createStatement();</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;  ">int</span>
+        <span > rowsModified = </span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;getTables.executeUpdate(</span>
+        <span style="color: #891315;  ">"UPDATE name </span>
+      </p>
+      <p class="Code ">
+        <span style="color: #891315;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;SET first_name = 'foo' WHERE last_name='Whitney'"</span>
+        <span >);</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println( </span>
+        <span style="color: #891315;  ">"Number of rows modified: "</span>
+        <span > + rowsModified);</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby.close();</p>
+      <p class="Code " >&#xA0;&#xA0; &#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indent " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide25">Doc 17, JDBC Slide # 25</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >ResultSet - Result of a Query</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >JDBC returns a ResultSet as a result of a query</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A ResultSet contains all the rows and columns that satisfy the SQL statement</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A cursor is maintained to the current row of the data</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The cursor is valid until the ResultSet object or its Statement object is closed</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >next() method advances the cursor to the next row</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >You can access columns of the current row by index or name</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >ResultSet has getXXX methods that:</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;&#xA0;&#xA0;&#xA0;have either a column name or column index as argument</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;&#xA0;&#xA0;&#xA0;return the data in that column converted to type XXX</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide26">Doc 17, JDBC Slide # 26</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >getObject</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A replacement for the getXXX methods</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Rather than</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ResultSet tableList = </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;getTables.executeQuery("SELECT * FROM name");</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String firstName = tableList.getString( 1);</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Can use</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ResultSet tableList = </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;getTables.executeQuery("SELECT * FROM name");</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String firstName = (String) tableList.getObject( 1);</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >getObject( int k) returns the object in the k&#x2019;th column of the current row</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >getObject( String columnName) returns the object in the named column</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide27">Doc 17, JDBC Slide # 27</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC10447"  id="TOC10447">SQL Data Types and Java</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">SQL type</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Java type</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">CHAR</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">String</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">VARCHAR</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">String </p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">LONGVARCHAR</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">String</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">NUMERIC</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">java.math.BigDecimal</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">DECIMAL</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">java.math.BigDecimal</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">BIT</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">boolean</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">TINYINT</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">byte</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">SMALLINT</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">short</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">INTEGER</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">int</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">BIGINT</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">long</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">REAL</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">float</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">FLOAT</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">double</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">DOUBLE</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">double</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">BINARY</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">byte[]</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">VARBINARY</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">byte[]</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">LONGVARBINARY</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">byte[]</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">DATE</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">java.sql.Date</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">TIME</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">java.sql.Time</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 212pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">TIMESTAMP</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">java.sql.Timestamp</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide28">Doc 17, JDBC Slide # 28</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Some Result Set Issues</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >What happens when we call next() too many times?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >What happens if we try to access data before we call next?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >In both cases an java.sql.SQLException is thrown</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide29">Doc 17, JDBC Slide # 29</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Mixing ResultSets</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Can't have two active result sets on same statement</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >Statement namesTable = toFargo.createStatement();</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Connection rugby;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby = DriverManager.getConnection( dbUrl, user, password);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Statement getTables = rugby.createStatement();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ResultSet count = </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;getTables.executeQuery(</span>
+        <span style="color: #891315;  ">"SELECT COUNT(*) FROM name"</span>
+        <span >);</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ResultSet tableList = </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;getTables.executeQuery(</span>
+        <span style="color: #891315;  ">"SELECT * FROM name"</span>
+        <span >);</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;  ">while</span>
+        <span > (tableList.next() )</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println(</span>
+        <span style="color: #891315;  ">"Last Name: "</span>
+        <span > + tableList.getObject(</span>
+        <span style="color: #0000ff;  ">1</span>
+        <span >) + </span>
+        <span style="color: #0000ff;  ">'\t'</span>
+        <span > + </span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0; &#xA0;</span>
+        <span style="color: #891315;  ">"First Name: "</span>
+        <span > + tableList.getObject( </span>
+        <span style="color: #891315;  ">"first_name"</span>
+        <span >));</span>
+      </p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;// Raises java.sql.SQLException</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;count.getObject(</span>
+        <span style="color: #0000ff;  ">1</span>
+        <span >);</span>
+      </p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby.close();</p>
+      <p class="CB " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >this can happen two threads have access to the same statement</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide30">Doc 17, JDBC Slide # 30</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Two Statements on one Connection work</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Connection rugby;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby = DriverManager.getConnection( dbUrl, user, password);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Statement getTables = rugby.createStatement();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Statement tableSize = rugby.createStatement();</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ResultSet count = </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;getTables.executeQuery(</span>
+        <span style="color: #891315;  ">"SELECT COUNT(*) FROM name"</span>
+        <span >);</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ResultSet tableList = </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;tableSize.executeQuery(</span>
+        <span style="color: #891315;  ">"SELECT * FROM name"</span>
+        <span >);</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;  ">while</span>
+        <span > (tableList.next() )</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println(</span>
+        <span style="color: #891315;  ">"Last Name: "</span>
+        <span > + tableList.getObject(</span>
+        <span style="color: #0000ff;  ">1</span>
+        <span >) + </span>
+        <span style="color: #0000ff;  ">'\t'</span>
+        <span > + </span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0; &#xA0;</span>
+        <span style="color: #891315;  ">"First Name: "</span>
+        <span > + tableList.getObject( </span>
+        <span style="color: #891315;  ">"first_name"</span>
+        <span >));</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;count.next();</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println(</span>
+        <span style="color: #891315;  ">"Count: "</span>
+        <span > + count.getObject(</span>
+        <span style="color: #0000ff;  ">1</span>
+        <span >) );</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;count.close();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;tableList.close();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby.close();</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide31">Doc 17, JDBC Slide # 31</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC12042"  id="TOC12042">Threads &amp; Connections</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Some JDBC drivers are not thread safe</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indent " >If two threads access the same connection results may get mixed up</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >PostgreSQL &amp; MySql drivers are thread safe</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >When two threads make a request on the same connection</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="45">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">The second thread blocks until the first thread get it its results</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Can use more than one connection but</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="46">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Each connection requires a process on the database</p>
+        </li>
+      </ol>
+      <p class="TOC_1 " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide32">Doc 17, JDBC Slide # 32</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC12435"  id="TOC12435">Transactions</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A transaction consists of one or more statements that have been executed and completed</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A transaction ends when a commit or rollback is sent</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Connections are opened in auto commit mode: </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indent " >when a statement is completed, it is committed</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Transactions and Concurrency</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >What happens to data that is changed in a transaction, but not yet committed?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Can other programs access the old or new values?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Use setTransactionIsolation(int) in Connection class to set access levels</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Access levels are given as static fields of Connection class</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;TRANSACTION_NONE </p>
+      <p class="Body " >&#xA0;TRANSACTION_READ_COMMITTED </p>
+      <p class="Body " >&#xA0;TRANSACTION_READ_UNCOMMITTED </p>
+      <p class="Body " >&#xA0;TRANSACTION_REPEATABLE_READ </p>
+      <p class="Body " >&#xA0;TRANSACTION_SERIALIZABLE </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide33">Doc 17, JDBC Slide # 33</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Transaction Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >import java.sql.*; </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p class="Code ">
+        <span style="color: #760f50;  ">public</span>
+        <span > </span>
+        <span style="color: #760f50;  ">static</span>
+        <span > </span>
+        <span style="color: #760f50;  ">void</span>
+        <span > main (String args[]) &#xA0;</span>
+        <span style="color: #760f50;  ">throws</span>
+        <span > Exception</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="font-family: 'ArialMT', 'Arial';   line-height: 1.12;  ">String dbUrl = </span>
+        <span style="color: #891315; font-family: 'ArialMT', 'Arial';   line-height: 1.12;  ">"jdbc:mysql://rugby.sdsu.edu:8777/test"</span>
+        <span style="font-family: 'ArialMT', 'Arial';   line-height: 1.12;  ">;</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String user = </span>
+        <span style="color: #891315;  ">"whitney"</span>
+        <span >;</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String password = </span>
+        <span style="color: #891315;  ">"SCECmysql"</span>
+        <span >;</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println(</span>
+        <span style="color: #891315;  ">"Load Driver!"</span>
+        <span >);</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Class.forName(</span>
+        <span style="color: #891315;  ">"com.mysql.jdbc.Driver"</span>
+        <span >);</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Connection rugby;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby = DriverManager.getConnection( dbUrl, user, password);</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby.setAutoCommit(</span>
+        <span style="color: #760f50;  ">false</span>
+        <span >);</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Statement update &#xA0;= rugby.createStatement();</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;update.executeUpdate(</span>
+        <span style="color: #891315;  ">"INSERT INTO name </span>
+      </p>
+      <p class="Code ">
+        <span style="color: #891315;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;(first_name, last_name) VALUES ( 'Donald', 'Duck') "</span>
+        <span >);</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;update.executeUpdate(</span>
+        <span style="color: #891315;  ">"INSERT INTO name </span>
+      </p>
+      <p class="Code ">
+        <span style="color: #891315;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;(first_name, last_name) VALUES ( 'Micky', 'Mouse') "</span>
+        <span >);</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby.rollback();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;update.close();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Statement getTables &#xA0;= rugby.createStatement();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ResultSet tableList = </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;getTables.executeQuery(</span>
+        <span style="color: #891315;  ">"SELECT * FROM name"</span>
+        <span >);</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;  ">while</span>
+        <span > (tableList.next() )</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println(</span>
+        <span style="color: #891315;  ">"Last Name: "</span>
+        <span > + tableList.getObject(</span>
+        <span style="color: #0000ff;  ">1</span>
+        <span >) + </span>
+        <span style="color: #0000ff;  ">'\t'</span>
+        <span > + </span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0; &#xA0;</span>
+        <span style="color: #891315;  ">"First Name: "</span>
+        <span > + tableList.getObject( </span>
+        <span style="color: #891315;  ">"first_name"</span>
+        <span >));</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby.close();</p>
+      <p class="Code " >&#xA0;&#xA0; &#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide34">Doc 17, JDBC Slide # 34</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >MySql &amp; Transactions</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Note that MySql does not support transactions unless it is a recent version and is configured to do so. </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >There is a test to see if the database supports transactions</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >However, it did return the incorrect answer when I tested the code</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Connection rugby;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby = DriverManager.getConnection( dbUrl, user, password);</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby.setAutoCommit(</span>
+        <span style="color: #760f50;  ">false</span>
+        <span >);</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;  ">boolean</span>
+        <span > hasTransactions = </span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;((com.mysql.jdbc.Connection)rugby).supportsTransactions();</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println( </span>
+        <span style="color: #891315;  ">"Supports transctions? "</span>
+        <span > + hasTransactions);</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide35">Doc 17, JDBC Slide # 35</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC14671"  id="TOC14671">PreparedStatement</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >PreparedStatement objects contain SQL statements that have been sent to the database to be prepared for execution</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The SQL statements contains variables (IN parameters) which are given values before statement is executed</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Only makes sense to use if database and driver keeps statements open after they have been committed</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >IN parameters are indicated by a ?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Values are set by position</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >String flightOut = &#xA0; &#xA0;"SELECT * FROM AirlineSchedule </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;WHERE from = ?";</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide36">Doc 17, JDBC Slide # 36</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >PreparedStatement Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >import java.sql.*; </p>
+      <p class="Code " >import java.io.*; </p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Connection rugby;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby = DriverManager.getConnection( dbUrl, user, password);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String findPerson = </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #891315;  ">"SELECT * FROM name WHERE last_name = ?"</span>
+        <span >;</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;PreparedStatement &#xA0;find &#xA0;= rugby.prepareStatement( findPerson );</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;find.setObject( </span>
+        <span style="color: #0000ff;  ">1</span>
+        <span >, </span>
+        <span style="color: #891315;  ">"whitney"</span>
+        <span > );</span>
+      </p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ResultSet person = &#xA0;find.executeQuery();</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;  ">while</span>
+        <span > (person.next() )</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println(</span>
+        <span style="color: #891315;  ">"Last Name: "</span>
+        <span > + person.getObject(</span>
+        <span style="color: #0000ff;  ">1</span>
+        <span >) + </span>
+        <span style="color: #0000ff;  ">'\t'</span>
+        <span > + </span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0; &#xA0;</span>
+        <span style="color: #891315;  ">"First Name: "</span>
+        <span > + person.getObject( </span>
+        <span style="color: #891315;  ">"first_name"</span>
+        <span >));</span>
+      </p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;find.clearParameters();</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;find.setObject( </span>
+        <span style="color: #0000ff;  ">1</span>
+        <span >, </span>
+        <span style="color: #891315;  ">"olson"</span>
+        <span > );</span>
+      </p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;person = find.executeQuery();</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;  ">while</span>
+        <span > (person.next() )</span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println(</span>
+        <span style="color: #891315;  ">"Last Name: "</span>
+        <span > + person.getObject(</span>
+        <span style="color: #0000ff;  ">1</span>
+        <span >) + </span>
+        <span style="color: #0000ff;  ">'\t'</span>
+        <span > + </span>
+      </p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0; &#xA0;</span>
+        <span style="color: #891315;  ">"First Name: "</span>
+        <span > + person.getObject( </span>
+        <span style="color: #891315;  ">"first_name"</span>
+        <span >));</span>
+      </p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;rugby.close();</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Works in MySql</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide37">Doc 17, JDBC Slide # 37</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC15955"  id="TOC15955">Batch Updates</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Allows one to send a batch of updates in one request</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;Connection rugby;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;rugby = DriverManager.getConnection( dbUrl, user, password);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;Statement &#xA0;batch &#xA0;= rugby.createStatement();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;batch.addBatch("INSERT INTO name (first_name, last_name) </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;VALUES ('Lion', 'King')");</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;batch.addBatch("INSERT INTO name (first_name, last_name) </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;VALUES ('Little', 'Nemo')");</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;int[] updates = batch.executeBatch();</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;for( int k = 0; k &lt; updates.length;k++)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println( "Update " + k + " rows affected " + updates[k]);</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;rugby.close();</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide38">Doc 17, JDBC Slide # 38</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC16508"  id="TOC16508">CallableStatement</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Some databases have stored procedures (a procedure of SQL statements)</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >CallableStatement allows a Java program to invoke a stored procedure in a database</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >DatabaseMetaData</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The class DatabaseMetaData allows you to obtain information about the database</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="padding-bottom: 0pt;  " class="Body ">The 113 methods in DatabaseMetaData give you more information than you thought possible</p>
+    </div>
+   
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<a href="../sql/sql.html">Previous</a>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2FSpring2005%2Fcs683%2Fnotes%2Fjdbc.html%2Fjdbc.html.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since April 14, 2005 &nbsp;&nbsp;&nbsp;
+<a href="../sql2/sql2.html">Next</a>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

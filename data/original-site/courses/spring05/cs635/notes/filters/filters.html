@@ -1,0 +1,1113 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS635: Doc 18, Pipe Filters and Broker </title> 
+	<link rel="Stylesheet" href="filters_files/filters.css" type="text/css" media="all" />
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Advanced Object-Oriented Design & Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Pipe Filters and Broker 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<a href="../bridge/bridge.html">Previous</a>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<!NextDoc>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005 All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated May 3, 2005</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+
+    <div style="margin : 0pt 0pt 0pt 0pt; ">
+      <p style="padding-top: 0pt;     " class="Body ">&#xA0;</p>
+      <p class="CB " >CS 635 Advanced Object-Oriented Design &amp; Programming</p>
+      <p class="CB " >Spring Semester, 2005</p>
+      <p class="CB " >Doc 18 Pipe Filters and Broker</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="CB ">Contents</p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC661" >Architectural Patterns&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC769" >Pipes &amp; Filters&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC3995" >The Broker Pattern&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC4496" >Dynamics&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC4561" >Variants&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC5499" >Known Uses&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC5560" >Consequences&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC6719" >Some RMI&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC6803" >The Remote Interface&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC6934" >The Server Implementation&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC8408" >The Client Code&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC8880" >Running The Example&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC8900" >Server Side&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC9782" >Client Side&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC10212" >Proxies&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p class="CB " >&#xA0;</p>
+      <p class="CB " >Reference</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Pattern-Oriented Software Architecture, Buschmann et al., 1996, Wiley, pp 53-70, 99-122</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span >Copyright</span>
+        <span style="font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.17;  "> </span>
+        <span >&#xA9;, All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. OpenContent (</span>
+        <a href="http://www.opencontent.org/opl.shtml" style="color: #0000ff;   text-decoration: underline;  " class="Hyperlink ">http://www.opencontent.org/opl.shtml</a>
+        <span >) license defines the copyright on this document.</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide2">Doc 18, Pipe Filters and Broker Slide # 2</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC661"  id="TOC661">Architectural Patterns</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Deal with basic structure of an application</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Specify subsections of an application</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Observer verses MVC</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Observer indicates how to solve a problem in your code</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >MVC specifies components of a GUI application</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide3">Doc 18, Pipe Filters and Broker Slide # 3</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC769"  id="TOC769">Pipes &amp; Filters</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Unix Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code ">
+        <span style="font-family: 'ArialMT', 'Arial';   line-height: 1.12;  ">ls | grep -i b | wc -l</span>
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Context</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Processing data streams</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Problem</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Building a system that processes or transforms a stream of data </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Forces</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Small processing steps are easier to reuse than large components</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="2">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Non-adjacent processing steps do not share information</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="3">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">System changes should be possible by exchanging or recombining processing steps, even by users</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="4">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Final results should be presented or stored in different ways</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide4">Doc 18, Pipe Filters and Broker Slide # 4</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Solution</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Divide task into multiple sequential processing steps or filter components</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Output of one filter is the input of the next filter</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Filters process data incrementally</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="5">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Filter does not wait to get all the data before processing</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Data source &#x2013; input to the system</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Data sink &#x2013; output of the system</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Pipes &#xA0;- connect the data source, filters and data sink</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >Pipe implements the data flow between adjacent processes steps</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Processing pipeline &#x2013; sequence of filters and pipes</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >Pipeline can process batches of data</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide5">Doc 18, Pipe Filters and Broker Slide # 5</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Structure</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <img src="filters_files/image-01.png" alt="image-0.pict" width="489.00pt" height="48.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A Filter can be triggered by:</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="6">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Subsequent pipeline element pulls output from the filter</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="7">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Previous pipeline element pushes new data into filter</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="8">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Active Filter &#x2013; pulls data from input and pushes data down the pipeline</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >If two active filters are adjacent the pipe between them synchronizes them</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide6">Doc 18, Pipe Filters and Broker Slide # 6</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Some Implementation issues</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Dividing the system into separate tasks</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Data format passed between filters</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >This may require filters to convert from common format to a usable format</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Implementing the pipes</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Filter could directly push/pull data from another filter</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Using a separate pipe mechanism</p>
+      <ol class="List_5 " start="9">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">More flexible</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="10">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Makes it easier to test filters</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="11">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Permits active filters</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide7">Doc 18, Pipe Filters and Broker Slide # 7</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Error handling</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >What happens if 1/2 data is processed when one filter has a runtime exception?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >How does one inform the other filters?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Can one restart the pipeline to process the next batch of data?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide8">Doc 18, Pipe Filters and Broker Slide # 8</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Simple Java Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >SharedQueue for Java Pipe</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code ">
+        <span style="color: #760f50;    ">import</span>
+        <span > java.util.ArrayList;</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #760f50;    ">public</span>
+        <span > </span>
+        <span style="color: #760f50;    ">class</span>
+        <span > SharedQueue </span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;ArrayList elements = </span>
+        <span style="color: #760f50;    ">new</span>
+        <span > ArrayList(); </span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;    ">public</span>
+        <span > </span>
+        <span style="color: #760f50;    ">synchronized</span>
+        <span > </span>
+        <span style="color: #760f50;    ">void</span>
+        <span > append( Object item ) </span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;elements.add( item);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;notify();</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;    ">public</span>
+        <span > </span>
+        <span style="color: #760f50;    ">synchronized</span>
+        <span > Object get( ) </span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;    ">try</span>
+        <span > </span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;    ">while</span>
+        <span > ( elements.isEmpty() )</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;wait();</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;    ">catch</span>
+        <span > (InterruptedException threadIsDone ) </span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;    ">return</span>
+        <span > </span>
+        <span style="color: #760f50;    ">null</span>
+        <span >;</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;    ">return</span>
+        <span > elements.remove( </span>
+        <span style="color: #0000ff;    ">0</span>
+        <span >);</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;    ">public</span>
+        <span > </span>
+        <span style="color: #760f50;    ">int</span>
+        <span > size()</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #760f50;    ">return</span>
+        <span > elements.size();</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide9">Doc 18, Pipe Filters and Broker Slide # 9</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >public class Source extends Thread</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private static final char END_OF_PIPELINE = '@';</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;String in;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;SharedQueue out;</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Source(String input, SharedQueue output)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;in = input;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;out = output;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public void run()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;for (int k = 0; k &lt; in.length(); k++)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;out.append(new Character(in.charAt(k)));</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide10">Doc 18, Pipe Filters and Broker Slide # 10</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >public class UpperCaseFilter extends Thread</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private static final char END_OF_PIPELINE = '@';</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;SharedQueue in;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;SharedQueue out;</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public UpperCaseFilter(SharedQueue input, SharedQueue output)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;in = input;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;out = output;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public void run()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Character currentObject = (Character) in.get();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;char current = currentObject.charValue();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;while (current != END_OF_PIPELINE)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;out.append(new Character(Character.toUpperCase(current)));</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;currentObject = (Character) in.get();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;current = currentObject.charValue();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Free_Form " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide11">Doc 18, Pipe Filters and Broker Slide # 11</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >public class Display extends Thread</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private static final char END_OF_PIPELINE = '@';</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;SharedQueue in;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;SharedQueue out;</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Display(SharedQueue input, SharedQueue output)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;in = input;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;out = output;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public void run()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Character currentObject = (Character) in.get();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;char current = currentObject.charValue();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;while (current != END_OF_PIPELINE)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println(current);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;currentObject = (Character) in.get();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;current = currentObject.charValue();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide12">Doc 18, Pipe Filters and Broker Slide # 12</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Running the Example</p>
+      <p class="Code " >public class Example</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public static void main(String[] args) throws IOException,</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;NoSuchAlgorithmException</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;SharedQueue first = new SharedQueue();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;SharedQueue second = new SharedQueue();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Source start = new Source("cat man@", first);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;UpperCaseFilter filter = new UpperCaseFilter(first, second);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Display end = new Display(second, null);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;start.start();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;filter.start();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;end.start();</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide13">Doc 18, Pipe Filters and Broker Slide # 13</a></td></tr></table></div>
+      <p class="Code "></p>
+      <p class="Code " >&#xA0;</p>
+      <p class="CB " >Smalltalk Version</p>
+      <p class="Code " >endOfPipeline := $@.</p>
+      <p class="Body " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >upperCaseFilter := </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;[:input :output | </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;| nextCharacter |</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;[nextCharacter := input next.</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;nextCharacter ~= endOfPipeline] </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;whileTrue: [output nextPut: nextCharacter asUppercase]].</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >noBeesFilter := </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;[:input :output | </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;| nextCharacter |</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;[nextCharacter := input next.</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;nextCharacter ~= endOfPipeline] </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;whileTrue: </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;[nextCharacter ~= $B </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ifTrue: [output nextPut: nextCharacter]]].</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >display := </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;[:input | </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;| nextCharacter |</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;[nextCharacter := input next.</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;nextCharacter ~= endOfPipeline] </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;whileTrue: [Transcript nextPut: nextCharacter; flush]].</p>
+      <p class="Body " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide14">Doc 18, Pipe Filters and Broker Slide # 14</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Running Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >dataStream :='Hi Mom. How is Bob@' readStream.</p>
+      <p class="Code " >pipeA := SharedQueue new.</p>
+      <p class="Code " >pipeB := SharedQueue new.</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >[upperCaseFilter value: dataStream value: pipeA] fork.</p>
+      <p class="Code " >[noBeesFilter value: pipeA value: pipeB] fork.</p>
+      <p class="Code " >[display value: pipeB ] fork.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide15">Doc 18, Pipe Filters and Broker Slide # 15</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >But this example not an Application!</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >How does it differ from using Streams?</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide16">Doc 18, Pipe Filters and Broker Slide # 16</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC3995"  id="TOC3995">The Broker Pattern</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <img src="filters_files/image-11.png" alt="image-1.pict" width="510.00pt" height="317.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide17">Doc 18, Pipe Filters and Broker Slide # 17</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >A broker </p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="12">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Handles the transmission of requests from clients to servers</p>
+        </li>
+      </ol>
+      <p class="Indented " >&#xA0;</p>
+      <ol class="List_5 " start="13">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Handles the transmission of responses from servers to clients</p>
+        </li>
+      </ol>
+      <p class="Indented " >&#xA0;</p>
+      <ol class="List_5 " start="14">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Must have some means to identify and locate server</p>
+        </li>
+      </ol>
+      <p class="Indented " >&#xA0;</p>
+      <ol class="List_5 " start="15">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">If server is hosted by different broker, forwards the request to other broker</p>
+        </li>
+      </ol>
+      <p class="Indented " >&#xA0;</p>
+      <ol class="List_5 " start="16">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">If server is inactive, active the server</p>
+        </li>
+      </ol>
+      <p class="Indented " >&#xA0;</p>
+      <ol class="List_5 " start="17">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Provides APIs for registering servers and invoking server methods</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Bridge</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="18">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Optional components used for hiding implementation details when two brokers interoperate</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide18">Doc 18, Pipe Filters and Broker Slide # 18</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC4496"  id="TOC4496">Dynamics</a>
+      </p>
+      <p class="CB " >Registering Server</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Body ">
+        <img src="filters_files/image-21.png" alt="image-2.pict" width="409.00pt" height="241.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide19">Doc 18, Pipe Filters and Broker Slide # 19</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Client Server Interaction</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <img src="filters_files/image-31.png" alt="image-3.pict" width="510.00pt" height="361.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide20">Doc 18, Pipe Filters and Broker Slide # 20</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC4561"  id="TOC4561">Variants</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Direct Communication Broker System</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <ol class="List_5 " start="19">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Broker gives the client a communication channel to the server</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Indented ">&#xA0;</p>
+      <ol class="List_5 " start="20">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Client and server interact directly</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Indented ">&#xA0;</p>
+      <ol class="List_5 " start="21">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Many CORBA implementation use this variant</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Message Passing Broker System</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <ol class="List_5 " start="22">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Clients and servers pass messages rather than services (methods)</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Trader System</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <ol class="List_5 " start="23">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Clients request a service, not a server</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Indented ">&#xA0;</p>
+      <ol class="List_5 " start="24">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Broker forwards the request to a server that provides the service</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Adapter Broker System</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <ol class="List_5 " start="25">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Hide the interface of the broker component to the servers using an additional layer</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Indented ">&#xA0;</p>
+      <ol class="List_5 " start="26">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">The adapter layer is responsible for registering servers and interacting with servers</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <ol class="List_5 " start="27">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">For example if all server objects are on the same machine as application a special adapter could link the objects to the application directly</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide21">Doc 18, Pipe Filters and Broker Slide # 21</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Callback Broker System</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="28">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Eliminate the difference between clients and servers</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="29">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">When an event is registered with a broker, it calls the component that is registered to handle the event</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <img src="filters_files/image-41.png" alt="image-4.pict" width="510.00pt" height="361.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide22">Doc 18, Pipe Filters and Broker Slide # 22</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC5499"  id="TOC5499">Known Uses</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >CORBA</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >IBM's SOM/DSOM</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >Mircosoft OLE 2.x</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >RMI</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide23">Doc 18, Pipe Filters and Broker Slide # 23</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC5560"  id="TOC5560">Consequences</a>
+      </p>
+      <p class="CB " >Benefits</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Location Transparency</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >Clients (servers) do not care where servers (clients)are located</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Changeability and extensibility of components</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >Changes to server implementations are transparent to clients if they don't change interfaces</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Indented ">&#xA0;</p>
+      <p class="Body " >Changes to internal broker implementation does not affect clients and servers</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Indented ">&#xA0;</p>
+      <p class="Body " >One can change communication mechanisms without changing client and server code</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Portability of Broker System</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >Porting client &amp; servers to a new system usually just requires recompiling the code</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide24">Doc 18, Pipe Filters and Broker Slide # 24</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Benefits - Continued</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Interoperability between different Broker System</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >Different broker systems may interoperate if they have a common protocol for the exchange of messages</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Indented ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Indented ">&#xA0;</p>
+      <p class="Body " >DCOM and CORBA interoperate</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Indented ">&#xA0;</p>
+      <p class="Body " >DCOM and RMI interoperate</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >RMI and CORBA interoperate</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Reusability</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >In building new clients you can reuse existing services</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide25">Doc 18, Pipe Filters and Broker Slide # 25</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Liabilities</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Restricted Efficiency</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Lower fault tolerance compared to non-distributed software</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Benefits and Liabilities</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Testing and Debugging</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >A client application using tested services is easier to test than creating the software from scratch</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Indented ">&#xA0;</p>
+      <p class="Body " >Debugging a Broker system can be difficult</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide26">Doc 18, Pipe Filters and Broker Slide # 26</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC6719"  id="TOC6719">Some RMI</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >A First Program - Hello World</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Modified from "Getting Started Using RMI"</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC6803"  id="TOC6803">The Remote Interface</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >public interface Hello extends java.rmi.Remote </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;String sayHello() throws java.rmi.RemoteException;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide27">Doc 18, Pipe Filters and Broker Slide # 27</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC6934"  id="TOC6934">The Server Implementation</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >// Required for Remote Implementation</p>
+      <p class="Code " >import java.rmi.*;</p>
+      <p class="Code " >import java.rmi.server.UnicastRemoteObject;</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >// Used in method getUnixHostName</p>
+      <p class="Code " >import java.io.BufferedReader;</p>
+      <p class="Code " >import java.io.IOException;</p>
+      <p class="Code " >import java.io.InputStreamReader;</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >public class HelloServer </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;extends UnicastRemoteObject</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;implements Hello</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public HelloServer() throws RemoteException </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;// The actual remote sayHello</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public String sayHello() throws RemoteException </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return &#xA0;"Hello World from " + getUnixHostName();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide28">Doc 18, Pipe Filters and Broker Slide # 28</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >// Works only on UNIX machines</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;protected String getUnixHostName()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;try</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Process &#xA0;hostName;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;BufferedReader &#xA0;answer;</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;hostName = Runtime.getRuntime().exec( "hostname" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;answer = new BufferedReader( </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;new InputStreamReader( </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;hostName.getInputStream()) );</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;hostName.waitFor();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return answer.readLine().trim();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;catch (Exception noName)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return "Nameless";</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide29">Doc 18, Pipe Filters and Broker Slide # 29</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >// Main that registers with Server with Registry</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public static void main(String args[])</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;// Create and install a security manager</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.setSecurityManager(new RMISecurityManager());</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;try </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;HelloServer serverObject = new HelloServer ();</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Naming.rebind("//roswell.sdsu.edu/HelloServer", </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;serverObject );</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println("HelloServer bound in registry");</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;} </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;catch (Exception error) </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println("HelloServer err: ");</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;error.printStackTrace();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide30">Doc 18, Pipe Filters and Broker Slide # 30</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC8408"  id="TOC8408">The Client Code</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Code " >import java.rmi.*;</p>
+      <p class="Code " >import java.net.MalformedURLException;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p class="Code " >public class HelloClient </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public static void main(String args[]) </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;try {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Hello remote = (Hello) Naming.lookup( </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;"//roswell.sdsu.edu/HelloServer");</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String message = remote.sayHello();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println( message );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;} </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;catch ( Exception error)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;error.printStackTrace();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Body " >Note the multiple catches are to illustrate which exceptions are thrown</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide31">Doc 18, Pipe Filters and Broker Slide # 31</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC8880"  id="TOC8880">Running The Example</a>
+      </p>
+      <p class="H3 ">
+        <a name="TOC8900"  id="TOC8900">Server Side</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">Step 1</span>
+        <span >. Compile the source code</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >Server side needs interface Hello and class HelloServer</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >javac Hello.java &#xA0;HelloServer.java</p>
+      <p class="Indented " >&#xA0;</p>
+      <p class="Indented " >&#xA0;</p>
+      <p class="Body ">
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">Step 2</span>
+        <span >. Generate Stubs and Skeletons (to be explained later)</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The rmi compiler generates the stubs and skeletons</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >rmic &#xA0; HelloServer</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >This produces the files:</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >HelloServer_Skel.class</p>
+      <p class="Indented " >HelloServer_Stub.class</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The Stub is used by the client and server</p>
+      <p class="Body " >The Skel is used by the server</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The normal command is:</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >rmic &#xA0; fullClassname</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;     ">&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide32">Doc 18, Pipe Filters and Broker Slide # 32</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;     ">&#xA0;</p>
+      <p class="Body ">
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">Step 3</span>
+        <span >. Insure that the RMI Registry is running</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >For the default port number</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >rmiregistry &amp;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >For a specific port number</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >rmiregistry portNumber &amp;</p>
+      <p class="Indented " >&#xA0;</p>
+      <p class="Body " >On a UNIX machine the rmiregistry will run in the background and will continue to run after you log out</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >This means you manually kill the rmiregistry </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">Step 4.</span>
+        <span > Register the server object with the rmiregistry by running HelloServer.main()</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >java HelloServer &amp;</p>
+      <p class="Indented " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide33">Doc 18, Pipe Filters and Broker Slide # 33</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC9782"  id="TOC9782">Client Side</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The client can be run on the same machine or a different machine than the server</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">Step 1</span>
+        <span >. Compile the source code</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >Client side needs interface Hello and class HelloClient</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >javac Hello.java HelloClient.java</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">Step 2.</span>
+        <span > Make the HelloServer_Stub.class is available</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >Either copy the file from the server machine</p>
+      <p class="Indented " >&#xA0;</p>
+      <p class="Indented " >or</p>
+      <p class="Indented " >&#xA0;</p>
+      <p class="Indented " >Compile HelloServer.java on client machine and rum rmic</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">Step 3.</span>
+        <span > Run the client code</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indented " >java HelloClient</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide34">Doc 18, Pipe Filters and Broker Slide # 34</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC10212"  id="TOC10212">Proxies</a>
+      </p>
+      <p class="CB " >How do HelloClient and HelloSever communicate?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="filters_files/image-51.png" alt="image-5.pict" width="407.00pt" height="159.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Client talks to a Stub that relays the request to the server over a network</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Server responds via a skeleton that relays the response to the Client</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Body ">
+        <img src="filters_files/image-61.png" alt="image-6.pict" width="407.00pt" height="159.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p style="padding-bottom: 0pt; " class="Body "></p>
+    </div>
+   
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<a href="../bridge/bridge.html">Previous</a>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2FSpring2005%2Fcs683%2Fnotes%2Ffilters.html%2Ffilters.html.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since May 3, 2005 &nbsp;&nbsp;&nbsp;
+<!NextDoc>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

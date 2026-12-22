@@ -1,0 +1,1013 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS635: Doc 16, Model-View-Controller </title> 
+	<link rel="Stylesheet" href="mvc_files/mvc.css" type="text/css" media="all" />
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Advanced Object-Oriented Design & Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Model-View-Controller 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<a href="../builder/builder.html">Previous</a>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<a href="../bridge/bridge.html">Next</a>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005 All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated April 21, 2005</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+
+    <div style="margin : 0pt 0pt 0pt 0pt; ">
+      <p style="padding-top: 0pt;  " class="CB ">CS 635 Advanced Object-Oriented Design &amp; Programming</p>
+      <p class="CB " >Spring Semester, 2005</p>
+      <p class="CB " >Doc 16 Model-View-Controller</p>
+      <p class="CB " >Contents</p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC599" >Model-View-Controller (MVC)&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC628" >Pattern&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC636" >Context&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC700" >Forces&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC1018" >Solution&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC1655" >MVC Class Structure&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC1830" >Example Counter &amp; View&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC2065" >First Attempt&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC4195" >Second Example&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC8276" >Smart UI Pattern&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC9009" >MVC &amp; Web Applications&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span >Copyright</span>
+        <span style="font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.17;  "> </span>
+        <span >&#xA9;, All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. OpenContent (</span>
+        <a href="http://www.opencontent.org/opl.shtml" style="color: #0000ff;   text-decoration: underline;  " class="Hyperlink ">http://www.opencontent.org/opl.shtml</a>
+        <span >) license defines the copyright on this document.</span>
+      </p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide2">Doc 16, Model-View-Controller Slide # 2</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >References</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Pattern-Oriented Software Architecture: A System of Patterns v1, Buschman, Meunier, Rohnert, Sommerlad, Stal, 1996, pp 125-143</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Domain-Driven Design, Eric Evans, 2004, Addison-Wesley</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide3">Doc 16, Model-View-Controller Slide # 3</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC599"  id="TOC599">Model-View-Controller (MVC) </a>
+      </p>
+      <p class="H2 ">
+        <a name="TOC628"  id="TOC628">Pattern</a>
+      </p>
+      <p class="H3 ">
+        <a name="TOC636"  id="TOC636">Context</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Interactive application with human-computer interface</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC700"  id="TOC700">Forces</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Same data may be displayed differently</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="2">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Display &amp; application must reflect data changes immediately</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="3">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">UI changes should be easy and even possible at runtime</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="4">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">UI changes &amp; additions should not affect core application code</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="5">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Changing look &amp; feel or port to other platforms should not affect core application code</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC1018"  id="TOC1018">Solution</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Divide application into three parts:</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="6">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Model (core application)</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="7">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">View (display, output)</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="8">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Controller (user input)</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide4">Doc 16, Model-View-Controller Slide # 4</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Model</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Core application code</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Contains a list of observers (view &amp; controller)</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Has a broadcast mechanism to inform views of a change</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Same mechanism as subject in Observer pattern</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide5">Doc 16, Model-View-Controller Slide # 5</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >View</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Creates &amp; initializes its controller</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Displays information to user</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Implements the update procedure</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Obtains data from model</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide6">Doc 16, Model-View-Controller Slide # 6</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Controller</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Handles input from user as events</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="9">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Keystrokes</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="10">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Mouse clicks</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="11">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Mouse movements</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Maps each event to proper action on model and/or view</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Many people misinterpret what a controller does</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide7">Doc 16, Model-View-Controller Slide # 7</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC1655"  id="TOC1655">MVC Class Structure</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Body ">
+        <img src="mvc_files/image-0.png" alt="image-0.pict" width="486.00pt" height="615.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+      </p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide8">Doc 16, Model-View-Controller Slide # 8</a></td></tr></table></div>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Body "></p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center;   " class="Body ">&#xA0;</p>
+      <p class="CB " >Controller</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Make up the user interface</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Most (all?) GUI frameworks combine these</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >VW Smalltalk contains both, but hides controller from programmer</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 510pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="CB ">Some Existing Smalltalk Controllers &amp; Views </p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 259pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="CB ">Controllers</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="CB ">Views</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 399pt; vertical-align: top; width: 259pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;  " class="Body ">ApplicationDialogController</p>
+                <p class="Body " >BasicButtonController</p>
+                <p class="Body " >ClickWidgetController</p>
+                <p class="Body " >ColoredAreaController</p>
+                <p class="Body " >ComboBoxButtonController</p>
+                <p class="Body " >ComboBoxInputBoxController</p>
+                <p class="Body " >ComboBoxListController</p>
+                <p class="Body " >ControllerWithMenu</p>
+                <p class="Body " >ControllerWithSelectMenu</p>
+                <p class="Body " >DataSetController</p>
+                <p class="Body " >DataSetControllerProxy</p>
+                <p class="Body " >DelayingWidgetController</p>
+                <p class="Body " >DrawingController</p>
+                <p class="Body " >DropDownListController</p>
+                <p class="Body " >EmulatedDataSetController</p>
+                <p class="Body " >EmulatedSequenceController</p>
+                <p class="Body " >EmulationScrollBarController</p>
+                <p class="Body " >HierarchicalSequenceController</p>
+                <p style="padding-bottom: 0pt;  " class="Body ">InputBoxController</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 399pt; vertical-align: top; width: 251pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;  " class="Body ">ActionButtonView</p>
+                <p class="Body " >AutoScrollingView</p>
+                <p class="Body " >BasicButtonView</p>
+                <p class="Body " >BooleanWidgetView</p>
+                <p class="Body " >CheckButtonView</p>
+                <p class="Body " >ClickWidget</p>
+                <p class="Body " >ComboBoxButtonView</p>
+                <p class="Body " >ComboBoxInputFieldView</p>
+                <p class="Body " >ComboBoxListView</p>
+                <p class="Body " >ComposedTextView</p>
+                <p class="Body " >DataSetView</p>
+                <p class="Body " >DefaultLookCheckButtonView</p>
+                <p class="Body " >DefaultLookRadioButtonView</p>
+                <p class="Body " >EmulationScrollBar</p>
+                <p class="Body " >GeneralSelectionTableView</p>
+                <p class="Body " >HierarchicalSequenceView</p>
+                <p class="Body " >HorizontalTabBarView</p>
+                <p class="Body " >HorizontalTopTabBarView</p>
+                <p style="padding-bottom: 0pt;  " class="Body ">InputFieldView</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide9">Doc 16, Model-View-Controller Slide # 9</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC1830"  id="TOC1830">Example Counter &amp; View</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="code " >public class Counter</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private int count = 0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public void increase() { count++;}</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public void decrease() { count--;}</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public String toString() { return String.valueOf(count);}</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Create a view like:</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center;   " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Body ">
+        <img src="mvc_files/droppedImage-2.png" alt="droppedImage.tiff" width="201.00pt" height="101.00pt" />
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Free_Form " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide10">Doc 16, Model-View-Controller Slide # 10</a></td></tr></table></div>
+      <p class="Free_Form "></p>
+      <p class="Free_Form " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC2065"  id="TOC2065">First Attempt</a>
+      </p>
+      <p class="code " >import java.awt.Button;</p>
+      <p class="code " >import java.awt.FlowLayout;</p>
+      <p class="code " >import java.awt.Frame;</p>
+      <p class="code " >import java.awt.GridLayout;</p>
+      <p class="code " >import java.awt.Panel;</p>
+      <p class="code " >import java.awt.TextField;</p>
+      <p class="code " >import java.awt.event.ActionEvent;</p>
+      <p class="code " >import java.awt.event.ActionListener;</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >public class Counter extends Frame implements ActionListener</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private static final int NUMBER_OF_COLUMNS = 10;</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private TextField value = new TextField(NUMBER_OF_COLUMNS);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private Button increase = new Button("Increase");</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private Button decrease = new Button("Decrease");</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private int count = 0;</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public static void main(String[] args)</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;new Counter(200, 100);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public Counter(int widthInPixels, int heightInPixels)</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;configureWindowFrame(widthInPixels, heightInPixels);</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;add(textPanel());</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;add(buttonPanel());</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;initializeGuiWidgets();</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;show();</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide11">Doc 16, Model-View-Controller Slide # 11</a></td></tr></table></div>
+      <p class="code "></p>
+      <p class="code " >&#xA0;</p>
+      <p class="CB " >First Attempt Continued</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private void configureWindowFrame(</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;int widthInPixels, int heightInPixels)</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;setTitle("Counter");</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;setSize(widthInPixels, heightInPixels);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;setLayout(new GridLayout(2, 1));</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private void initializeGuiWidgets()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;// Make Model observer of GUI widgets?</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;increase.addActionListener(this);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;decrease.addActionListener(this);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;value.addActionListener(this);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;value.setText(this.toString());</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private Panel buttonPanel()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Panel buttons = new Panel(new FlowLayout());</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;buttons.add(increase);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;buttons.add(decrease);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return buttons;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private Panel textPanel()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Panel text = new Panel(new FlowLayout());</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;text.add(value);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;value.setText(toString());</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return text;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide12">Doc 16, Model-View-Controller Slide # 12</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >First Attempt Continued</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public void increase()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;count++;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public void decrease()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;count--;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public String toString()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return String.valueOf(count);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public void actionPerformed(ActionEvent event)</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Object source = event.getSource();</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if (source == increase)</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;increase();</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;else if (source == decrease)</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;decrease();</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;value.setText(toString());</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide13">Doc 16, Model-View-Controller Slide # 13</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >First Attempt Summary</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >What was model </p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="12">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Now is listener (observer) to GUI widgets</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="13">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Knows about each GUI widget</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="14">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Adding more GUI widgets requires changing class</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Not an example of MVC</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide14">Doc 16, Model-View-Controller Slide # 14</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC4195"  id="TOC4195">Second Example</a>
+      </p>
+      <p class="CB " >Model</p>
+      <p class="code " >import java.util.Observable;</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >public class Counter extends Observable</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private int count = 0;</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public void increase()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;count++;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;changed();</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public void decrease()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;count--;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;changed();</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public String toString()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return String.valueOf(count);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private void changed()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;setChanged();</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0; &#xA0; notifyObservers();</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide15">Doc 16, Model-View-Controller Slide # 15</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >View</p>
+      <p class="code " >import java.awt.*;</p>
+      <p class="code " >import java.awt.event.*;</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >public class CounterView extends Frame implements Observer</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private static final int NUMBER_OF_COLUMNS = 10;</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private TextField value = new TextField(NUMBER_OF_COLUMNS);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private Button increase = new Button("Increase");</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private Button decrease = new Button("Decrease");</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private Counter model;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public CounterView(</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;int widthInPixels, int heightInPixels, Counter count)</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;model = count;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;model.addObserver(this);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;configureWindowFrame(widthInPixels, heightInPixels);</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;add(textPanel());</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;add(buttonPanel());</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;initializeGuiWidgets();</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;show();</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;public void update(Observable arg0, Object arg1)</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;value.setText(model.toString());</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide16">Doc 16, Model-View-Controller Slide # 16</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >View Continued</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private void configureWindowFrame(</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;int widthInPixels, int heightInPixels)</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;setTitle("Counter");</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;setSize(widthInPixels, heightInPixels);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;setLayout(new GridLayout(2, 1));</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private void initializeGuiWidgets()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;increase.addActionListener(new ActionListener() {</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;public void actionPerformed( ActionEvent event) {</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;model.increase();</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;});</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;decrease.addActionListener(new ActionListener() {</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;public void actionPerformed( ActionEvent event) {</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;model.decrease();</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;});</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private Panel buttonPanel()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Panel buttons = new Panel(new FlowLayout());</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;buttons.add(increase);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;buttons.add(decrease);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return buttons;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide17">Doc 16, Model-View-Controller Slide # 17</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >View Continued</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private Panel textPanel()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Panel text = new Panel(new FlowLayout());</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;text.add(value);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;value.setText(model.toString());</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return text;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide18">Doc 16, Model-View-Controller Slide # 18</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Running an Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >One View</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;public static void main(String [] args)</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Counter sampleModel = new Counter();</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;new CounterView(200, 100, sampleModel);</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Two Views - Same Model</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;public static void main(String [] args)</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Counter sampleModel = new Counter();</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;new CounterView(200, 100, sampleModel);</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;new CounterView(200, 100, sampleModel);</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center;   " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Body ">
+        <img src="mvc_files/droppedImage-3.png" alt="droppedImage.tiff" width="419.00pt" height="96.00pt" />
+      </p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide19">Doc 16, Model-View-Controller Slide # 19</a></td></tr></table></div>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Body "></p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center;   " class="Body ">&#xA0;</p>
+      <p class="CB " >Another View</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A view that shows how many times a counter calls increase</p>
+      <p class="code " >import java.awt.FlowLayout;</p>
+      <p class="code " >import java.awt.Frame;</p>
+      <p class="code " >import java.awt.TextField;</p>
+      <p class="code " >import java.util.Observable;</p>
+      <p class="code " >import java.util.Observer;</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >public class IncreaseCountView extends Frame implements Observer</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private TextField value = new TextField(10);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private int increases = 0;</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public IncreaseCountView( Counter count)</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;count.addObserver(this);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;setTitle("Counter Increases");</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;setSize(100, 50);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;setLayout(new FlowLayout());</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;add(value);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;value.setText(String.valueOf(increases));</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;show();</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public void update(Observable subject, Object changeType)</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if (changeType.equals("INCREASE"))</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;increases++;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;value.setText(String.valueOf(increases));</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide20">Doc 16, Model-View-Controller Slide # 20</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Changes Needed in the Model</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="code " >public class Counter extends Observable</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private int count = 0;</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public void increase()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;count++;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;changed("INCREASE");&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;//Note change</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public void decrease()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;count--;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;changed("DECREASE");&#xA0;&#xA0;&#xA0;&#xA0;//Note change</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;public String toString()</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return String.valueOf(count);</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;private void changed(String type)&#xA0;&#xA0;&#xA0;&#xA0;//Note change</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;setChanged();</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0; &#xA0; notifyObservers(type);&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;//Note change</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide21">Doc 16, Model-View-Controller Slide # 21</a></td></tr></table></div>
+      <p class="code "></p>
+      <p class="code " >&#xA0;</p>
+      <p class="CB " >Running an Example</p>
+      <p class="CB " >Two Views - Same Model</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;public static void main(String [] args)</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Counter sampleModel = new Counter();</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;new CounterView(200, 100, sampleModel);</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;new IncreaseCountView( sampleModel);</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 17.10pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center;   " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center;   " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Header___Footer ">
+        <img src="mvc_files/droppedImage-4.png" alt="droppedImage.tiff" width="404.00pt" height="102.00pt" />
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide22">Doc 16, Model-View-Controller Slide # 22</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Comments</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Model had to be changed to:</p>
+      <ol class="List_5 " start="15">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Notify observers</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="16">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Indicate type of change</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Model is not completely independent of the views</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >View</p>
+      <ol class="List_5 " start="17">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Is observer of model</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="18">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Is observer of GUI widgets</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide23">Doc 16, Model-View-Controller Slide # 23</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Aspect-Oriented Programming </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Allows models to be completely independent of views</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Body ">More on Aspects</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="19">
+        <li>
+          <p style="text-indent: 14.000000pt; " class="B1 ">
+            <a href="http://eclipse.org/aspectj/" style="color: #000099; text-decoration: underline;  ">AspectJ</a>
+            <span > - aspects for Java</span>
+          </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="20">
+        <li>
+          <p style="text-indent: 14.000000pt; " class="B1 ">
+            <a href="http://www.prakinf.tu-ilmenau.de/~hirsch/Projects/Squeak/AspectS/" style="color: #000099; text-decoration: underline;  ">AspectS</a>
+            <span > - aspects for Smalltalk</span>
+          </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="21">
+        <li>
+          <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide24">Doc 16, Model-View-Controller Slide # 24</a></td></tr></table></div>
+        </li>
+      </ol>
+      <ol class="List_5 " start="22">
+        <li>
+          <p style="text-indent: 14.000000pt; " class="B1 "></p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="23">
+        <li>
+          <p style="text-indent: 14.000000pt;     " class="B1 ">&#xA0;</p>
+        </li>
+      </ol>
+      <p class="H1 ">
+        <a name="TOC8276"  id="TOC8276">Smart UI Pattern</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#x201C;the separation of UI and domain is so often attempted and so seldom accomplished that its negation deserves a discussion&#x201D;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="i " >Eric Evans, Domain-Driven Design</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >The Pattern</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Put all business logic into user interface</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Divide the application into different small user interfaces</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Use relational databases as back end</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Use automated UI building and visual programming tools</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide25">Doc 16, Model-View-Controller Slide # 25</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Advantages</p>
+      <p class="CB " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 8.000000pt; " class="B1 ">High and immediate productivity for simple applications</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 8.000000pt; " class="B1 ">Little training need by the developer</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 8.000000pt; " class="B1 ">Short development time for small modules</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Disadvantages</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 8.000000pt; " class="B1 ">No reuse &#x2013; code gets duplicated </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 8.000000pt; " class="B1 ">Integration of applications difficult</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 8.000000pt; " class="B1 ">Very difficult to add new functionality to existing application</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 8.000000pt; " class="B1 ">Difficult to build complex applications</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide26">Doc 16, Model-View-Controller Slide # 26</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC9009"  id="TOC9009">MVC &amp; Web Applications</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Server pages embeds code into the veiw</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Server Pages</p>
+      <p class="CB " >Java</p>
+      <p class="code " >&lt;html&gt;</p>
+      <p class="code " >&lt;body&gt;</p>
+      <p class="code " >&lt;%! int x = 1; %&gt;</p>
+      <p class="code " >&lt;%! int y = 2; %&gt;</p>
+      <p class="code " >If we add &lt;%= x %&gt; to &lt;%= y %&gt; we will get &lt;%= x + y %&gt;</p>
+      <p class="code " >&lt;/body&gt;</p>
+      <p class="code " >&lt;/html&gt;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Smalltalk</p>
+      <p class="code ">
+        <a name="OLE_LINK1"  id="OLE_LINK1">&lt;HTML&gt;</a>
+      </p>
+      <p class="code " >&lt;BODY&gt;</p>
+      <p class="code " >&lt;%</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;x :=1.</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;y :=2.</p>
+      <p class="code " >%&gt;</p>
+      <p class="code " >&lt;p&gt;</p>
+      <p class="code " >When we add &lt;%= x %&gt; to &lt;%= y %&gt; we get &lt;%= x + y %&gt;</p>
+      <p class="code " >&lt;/p&gt;</p>
+      <p class="code " >&lt;/BODY&gt;</p>
+      <p class="code " >&lt;/HTML&gt;</p>
+      <p class="code " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide27">Doc 16, Model-View-Controller Slide # 27</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Servlets</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Embed the view in code</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Java</p>
+      <p class="code ">
+        <span style="color: #0000ff;  ">import</span>
+        <span > java.io.*;</span>
+      </p>
+      <p class="code ">
+        <span style="color: #0000ff;  ">import</span>
+        <span > javax.servlet.*;</span>
+      </p>
+      <p class="code ">
+        <span style="color: #0000ff;  ">import</span>
+        <span > javax.servlet.http.*;</span>
+      </p>
+      <p class="code " >&#xA0;</p>
+      <p class="code ">
+        <span style="color: #0000ff;  ">public class</span>
+        <span > HelloWorld </span>
+        <span style="color: #0000ff;  ">extends</span>
+        <span > HttpServlet {</span>
+      </p>
+      <p class="code " >&#xA0;</p>
+      <p class="code ">
+        <span >&#xA0;&#xA0; &#xA0;</span>
+        <span style="color: #0000ff;  ">public void</span>
+        <span > doGet(HttpServletRequest request, </span>
+      </p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;HttpServletResponse response)</p>
+      <p class="code ">
+        <span >&#xA0;&#xA0; &#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #0000ff;  ">throws</span>
+        <span > IOException, ServletException</span>
+      </p>
+      <p class="code " >&#xA0;&#xA0; &#xA0;{</p>
+      <p class="code ">
+        <span >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;response.setContentType("</span>
+        <span style="color: #009900;  ">text/html</span>
+        <span >");</span>
+      </p>
+      <p class="code " >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;PrintWriter out = response.getWriter();</p>
+      <p class="code ">
+        <span >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;out.println("</span>
+        <span style="color: #009900;  ">&lt;html&gt;</span>
+        <span >");</span>
+      </p>
+      <p class="code ">
+        <span >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;out.println("</span>
+        <span style="color: #009900;  ">&lt;body&gt;</span>
+        <span >");</span>
+      </p>
+      <p class="code ">
+        <span >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;out.println("</span>
+        <span style="color: #009900;  ">&lt;head&gt;</span>
+        <span >");</span>
+      </p>
+      <p class="code ">
+        <span >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;out.println("</span>
+        <span style="color: #009900;  ">&lt;title&gt;Hello World!&lt;/title&gt;</span>
+        <span >");</span>
+      </p>
+      <p class="code ">
+        <span >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;out.println("</span>
+        <span style="color: #009900;  ">&lt;/head&gt;</span>
+        <span >");</span>
+      </p>
+      <p class="code ">
+        <span >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;out.println("</span>
+        <span style="color: #009900;  ">&lt;body&gt;</span>
+        <span >");</span>
+      </p>
+      <p class="code ">
+        <span >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;out.println("</span>
+        <span style="color: #009900;  ">&lt;h1&gt;Hello World!&lt;/h1&gt;</span>
+        <span >");</span>
+      </p>
+      <p class="code ">
+        <span >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;out.println("</span>
+        <span style="color: #009900;  ">&lt;/body&gt;</span>
+        <span >");</span>
+      </p>
+      <p class="code ">
+        <span >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;out.println("</span>
+        <span style="color: #009900;  ">&lt;/html&gt;</span>
+        <span >");</span>
+      </p>
+      <p class="code " >&#xA0;&#xA0; &#xA0;}</p>
+      <p class="code " >}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Courier', 'Courier';   line-height: 1.19;    " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide28">Doc 16, Model-View-Controller Slide # 28</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Some New Web Frameworks Using MVC</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_6 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B2 ">Seaside</p>
+        </li>
+      </ol>
+      <ol class="List_6 " start="2">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B2 ">Cocoon</p>
+        </li>
+      </ol>
+      <ol class="List_6 " start="3">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B2 ">Ruby on Rails</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p style="padding-bottom: 0pt; " class="Body "></p>
+    </div>
+   
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<a href="../builder/builder.html">Previous</a>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2FSpring2005%2Fcs683%2Fnotes%2Fmvc.html%2Fmvc.html.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since April 21, 2005 &nbsp;&nbsp;&nbsp;
+<a href="../bridge/bridge.html">Next</a>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

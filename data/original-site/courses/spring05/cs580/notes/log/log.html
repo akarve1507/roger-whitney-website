@@ -1,0 +1,1589 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 	Original document create with Word X on MacOS X
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.14 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS580: Doc 12, Configuration Files & Logging </title> 
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Client-Server Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Configuration Files & Logging 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<A HREF="../gui/gui.html">Previous</A>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<a href="../guiIssues/guiIssues.html">Next</a>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005, All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated 02-Mar-05</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+ 
+
+<a name="Heading1"></a><h4>
+Doc
+12 Configuration Files &amp; Logging
+</44>
+
+<h4>
+Contents
+</h4>
+
+<p>
+</p>
+
+<p class="toc1"><a href="#a_Toc508278766">Application Parameters &amp; Configuration Files</a></p>
+
+<p class="toc3"><a href="#a_Toc508278767">sdsu.util.ProgramProperties</a></p>
+
+<p class="toc1"><a href="#a_Toc508278768">Why logging?</a></p>
+
+<p class="toc2"><a href="#a_Toc508278769">Log File Examples</a></p>
+<p class="toc2"><a href="#a_Toc508278770">JDK 1.4 Logging</a></p>
+
+<p class="toc3"><a href="#a_Toc508278771">Log Levels</a></p>
+<p class="toc3"><a href="#a_Toc508278772">SimpleExample</a></p>
+<p class="toc3"><a href="#a_Toc508278773">Example of Different Message Types</a></p>
+<p class="toc3"><a href="#a_Toc508278774">Logger Names</a></p>
+<p class="toc3"><a href="#a_Toc508278775">Sample Configuration File</a></p>
+
+<p>
+</p>
+
+<p class="extraText">
+<b>Copyright
+</b>&#169;,
+All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San
+Diego, CA 92182-7700 USA. OpenContent (
+<a href="http://www.opencontent.org/opl.shtml">http://www.opencontent.org/opl.shtml</a>)
+license defines the copyright on this document.
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide2">Doc 12, Configuration Files & Logging Slide # 2</a></td></tr></table></div>
+
+<h4>
+References
+</h4>
+
+<p>
+
+</p><p>SDSU
+Java Library, 
+<a href="http://www.eli.sdsu.edu/java-SDSU/docs/">http://www.eli.sdsu.edu/java-SDSU/docs/</a>
+</p><p>Java
+Logging Overview,
+http://java.sun.com/j2se/1.4.2/docs/guide/util/logging/overview.html
+
+</p><p>Java
+Logging API 
+<a href="http://java.sun.com/j2se/1.4.2/docs/api/java/util/logging/package-summary.html">http://java.sun.com/j2se/1.4.2/docs/api/java/util/logging/package-summary.html</a>
+</p><p>Patterns
+for Logging Diagnostic Messages by Neil Harrison in Pattern Languages of
+Program Design 3 Eds Martin, Riehle, Buschman, 1998, pp 277-289
+
+</p><p>SDSU
+Java Library, 
+<a href="http://www.eli.sdsu.edu/java-SDSU/docs/">http://www.eli.sdsu.edu/java-SDSU/docs/</a>
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide3">Doc 12, Configuration Files & Logging Slide # 3</a></td></tr></table></div><a name="a_Toc508278766"></a>
+<a name="Heading2"></a><h1>
+Application Parameters &amp; Configuration Files
+</h1>
+
+<p>
+
+</p><p>Applications
+normal have configuration files to store
+</p>
+
+<ul class="bullet1"><li>
+
+User
+preferences
+</li>
+<li>
+Cached
+values
+</li>
+<li>
+Window
+settings
+</li>
+<li>
+Port
+numbers
+</li>
+<li>
+Database
+connection information
+</li>
+<li>
+Log
+file information
+</li>
+<li>
+Recent
+documents/web pages
+</li>
+<li>
+Cookies</li>
+<li>
+Values
+that need changing without recompiling
+</li></ul>
+
+<p>
+
+</p><p>Some
+programs use environment variables
+</p>
+
+<pre class="code">
+   cvs co assignment2
+</pre>
+
+<p>
+
+</p><p>Command
+line program/servers/utilities have flags
+</p>
+
+<pre class="code">
+   ls -la
+   ps -aux
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide4">Doc 12, Configuration Files & Logging Slide # 4</a></td></tr></table></div>
+
+<h4>
+Servers
+</h4>
+
+<p>
+
+</p><p>Servers
+normally use configuration files &amp; command line flags
+
+</p><p>Environment
+variables are uses much in servers (why?)
+</p>
+
+<ul class="bullet1"><li>
+
+Flag
+values override configuration file values
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Configuration
+file values override defaults in the code
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide5">Doc 12, Configuration Files & Logging Slide # 5</a></td></tr></table></div>
+
+<h4>
+Java
+</h4>
+
+<p>
+
+</p><p>Some
+systems have libraries to handle config files &amp; command line arguments
+
+</p><p>JDK
+does not seem to have such classes
+
+</p><p>There
+should be a number of Java libraries that provide such support
+
+</p><p>sdsu
+Java library is one such library
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide6">Doc 12, Configuration Files & Logging Slide # 6</a></td></tr></table></div><a name="a_Toc508278767"></a>
+<a name="Heading3"></a><h3>
+sdsu.util.ProgramProperties</h3>
+
+<p>
+
+</p><p>Parses
+</p>
+
+<p class="text1">
+Configuration
+files
+Command
+line arguments
+</p>
+
+<p>
+Command
+Line argument
+</p>
+
+<p class="text1">
+-flag=value-flag
+value
+-flag--xyz--
+(ignore rest of the command line )
+</p>
+
+<p>
+</p>
+
+<h4>
+File
+Formats
+
+</h4>
+
+<p>
+properties
+format
+</p>
+
+<p class="text1">
+
+<ul class="level2"><li>
+#A
+comment to the end of the line
+</li>
+<li>key1=value1</li>
+<li>key2=value2
+    with spaces
+</li>
+<li>key3
+with spaces=value3 #part of the value
+</li></ul>
+</p>
+
+<p>
+sdsu.util.LabeledData
+format
+</p>
+
+<p class="text1">
+
+<ul class="level2"><li>
+#A
+comment to the end of the line,
+</li>
+<li>key1
+= value1;
+</li>
+<li>key2='value2
+   with spaces';
+</li>
+<li>'key3
+with spaces'=value3;              # a comment
+</li></ul>
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide7">Doc 12, Configuration Files & Logging Slide # 7</a></td></tr></table></div>
+<p><b>Simple
+Example
+</b></p>
+
+<pre class="code">
+import sdsu.util.ProgramProperties;
+   
+public class ConfigurationExample {
+   
+   public static void main(String args[]) {
+      try
+         {
+         ProgramProperties flags = 
+            new ProgramProperties( args, "configurationFile");
+         String nameValue = 
+            flags.getString( "name" , "No name given");
+         int size = flags.getInt( "size", 0);
+         boolean switchOn = flags.containsKey( "s");
+         System.out.println( " nameValue: " + nameValue);
+         System.out.println( " size: " + size);
+         System.out.println( " switchOn: " + switchOn);
+         
+         }
+      catch (java.io.IOException readParseProblem)
+         {
+         System.err.println( "Program aborted on error " + 
+         readParseProblem);
+         }
+   }
+}
+</pre>
+
+<p>
+</p>
+
+<h4>
+File
+"configurationFile.labeledData"
+
+</h4>
+
+<pre class="code">
+name=Roger;
+size=12;
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide8">Doc 12, Configuration Files & Logging Slide # 8</a></td></tr></table></div>
+
+<h4>
+Sample
+Runs
+
+</h4>
+
+<p>
+
+</p><p>java
+ConfigurationExample 
+</p>
+
+<h4>
+Output
+</h4>
+
+<p>
+nameValue:
+Roger
+
+</p><p>size:
+12
+
+</p><p>switchOn:
+false
+
+</p><p>java
+ConfigurationExample -s -name Pete
+</p>
+
+<h4>
+Output
+</h4>
+
+<p>
+nameValue:
+Pete
+
+</p><p>size:
+12
+
+</p><p>switchOn:
+true
+
+</p><p>java
+ConfigurationExample -conf=otherFile
+</p>
+
+<h4>
+Output
+</h4>
+
+<p>
+nameValue:
+Sam
+
+</p><p>size:
+8
+
+</p><p>switchOn:
+true
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide9">Doc 12, Configuration Files & Logging Slide # 9</a></td></tr></table></div><a name="a_Toc475511836"></a><a name="a_Toc508278768"></a></p>
+<a name="Heading4"></a><h1>
+Why logging?
+</h1>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Performance
+tuning 
+</li>
+<li>
+Upgrade
+justification 
+</li>
+<li>
+Problem
+tracking 
+</li>
+<li>
+Access
+counting
+</li></ul>
+
+<p>
+
+</p><p>How
+many times was the assignment 1 server accessed?
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide10">Doc 12, Configuration Files & Logging Slide # 10</a></td></tr></table></div>
+
+<h4>
+What
+should be logged?
+
+</h4>
+
+<p>
+
+</p><p>Normally
+a log entry contains several pieces of information:
+</p>
+
+<ul class="bullet1"><li>
+
+Date
+and time 
+</li>
+<li>
+Service
+that caused the entry 
+</li>
+<li>
+Client
+address that caused the entry 
+</li>
+<li>
+Host
+on which the server runs 
+</li>
+<li>
+Event</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide11">Doc 12, Configuration Files & Logging Slide # 11</a></td></tr></table></div><a name="a_Toc475511837"></a><a name="a_Toc508278769"></a></p>
+<a name="Heading5"></a><h2>
+Log
+File Examples
+
+</h2>
+
+<pre class="code">
+
+</pre>
+
+<h4>
+ApacheAccess
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+211.90.88.43 - - [21/Oct/2002:08:33:29 -0700] "GET /scripts/..%25%35%63../winnt/system32/cmd.exe?/c+dir HTTP/1.0" 404 303
+211.90.88.43 - - [21/Oct/2002:08:33:30 -0700] "GET /scripts/..%252f../winnt/system32/cmd.exe?/c+dir HTTP/1.0" 404 303
+</pre>
+
+<p>
+</p>
+
+<h4>
+Error
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+[Mon Oct 21 08:33:29 2002] [error] [client 211.90.88.43] File does not exist: /opt/etc/apache-1.3.26/htdocs/scripts/..%5c../winnt/system32/cmd.exe
+[Mon Oct 21 08:33:30 2002] [error] [client 211.90.88.43] File does not exist: /opt/etc/apache-1.3.26/htdocs/scripts/..%2f../winnt/system32/cmd.exe
+</pre>
+
+<p>
+
+</p><p>Note
+that the log files contain the client IP address not the name of the machine
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide12">Doc 12, Configuration Files & Logging Slide # 12</a></td></tr></table></div>
+
+<h4>
+Dnews
+&#8211; A News Server
+
+</h4>
+
+<p>
+
+</p><p>Log
+files
+</p>
+
+<ul class="bullet1"><li>
+
+dnews.in</li>
+<li>
+dnews.log</li>
+<li>
+dnews.out</li>
+<li>
+dnews_post.log</li>
+<li>
+expire.log</li>
+<li>
+status.log</li>
+<li>
+users.log</li></ul>
+
+<p>
+
+</p><p>Configuration
+files
+</p>
+
+<ul class="bullet1"><li>
+
+access.conf</li>
+<li>
+control.conf</li>
+<li>
+expire.conf</li>
+<li>
+fts.conf</li>
+<li>
+hp.conf</li>
+<li>
+moderators.conf</li>
+<li>
+newsfeeds.conf</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide13">Doc 12, Configuration Files & Logging Slide # 13</a></td></tr></table></div>
+
+<h4>
+Dnews
+Log file examplesusers.log
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+Mon Oct 21 04:50:23 Bytes Read,  Current Connections,  Area/IPrange
+Mon Oct 21 04:50:23       197k           1   194.170.42.68 
+Mon Oct 21 04:50:23       197k           1   byu 
+Mon Oct 21 04:50:23    0mb          2   Grand Totals
+</pre>
+
+<p>
+</p>
+
+<h4>
+dnews.log
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+21 09:41:27  :info: db_piles_trim called
+21 09:42:08  :info: db_pile_status
+21 09:42:08  :info: db_pile_status_done
+21 09:42:08  :info: dnews_status 1
+21 09:42:08  :info: dnews_status 2
+21 09:42:08  :info: dnews_status 3
+21 09:42:08  :info: Timezone Offset 25200 dst 3600
+21 09:42:16  :info: Writing list of read groups to a file for this slave
+21 09:42:16  :info: Wrote 17 records
+21 09:42:28  :info: db_piles_trim called
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide14">Doc 12, Configuration Files & Logging Slide # 14</a></td></tr></table></div>
+
+<h4>
+Log
+file formats
+
+</h4>
+
+<p>
+
+</p><p>Log
+files get big
+
+</p><p>Assignment1
+log file was 12.8MB
+
+</p><p>Web
+server logs get 10 - 100 Mbs before rotating the file
+
+</p><p>Make
+the log file machine parsable!
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide15">Doc 12, Configuration Files & Logging Slide # 15</a></td></tr></table></div>
+
+<h4>
+How
+should clients and servers log? 
+
+</h4>
+
+<p>
+
+</p><p>Basic
+choices:
+</p>
+
+<ul class="bullet1"><li>
+
+Appending
+to a log file 
+</li>
+<li>
+System
+logging facility
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide16">Doc 12, Configuration Files & Logging Slide # 16</a></td></tr></table></div>
+
+<h4>
+Simple
+appending problems 
+
+</h4>
+
+<p>
+
+</p><p>This
+simplistic approach can cause problems with the following:
+</p>
+
+<ul class="bullet1"><li>
+
+Concurrency</li></ul>
+
+<p class="text1">
+Two
+server threads concurrently writing to the same logfile 
+</p>
+
+<ul class="bullet1"><li>
+
+Performance</li></ul>
+
+<p>
+
+<ul class="level2"><li>
+Every
+log entry requires lots of overhead 
+</li>
+<li>(opening
+and closing the logfile)
+</li></ul>
+
+</p><p>
+</p><p>Some
+solutions:
+</p>
+
+<ul class="bullet1"><li>
+
+Rely
+on the OS to perform atomic appends to the log file. 
+</li></ul>
+
+<p class="text1">
+(One
+unbuffered write per log entry) 
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Use
+a dedicated logging thread (Keep the log file open) 
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Synchronize
+the writing to the log file.
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide17">Doc 12, Configuration Files & Logging Slide # 17</a></td></tr></table></div><a name="a_Toc475511842"></a><a name="a_Toc508278770"></a></p>
+<a name="Heading6"></a><h2>
+JDK
+1.4 Logging
+
+</h2>
+
+<p>
+
+</p><p>Starting
+with JDK 1.4 Java API has a logging system
+
+</p><p>Supports
+</p>
+
+<ul class="bullet1"><li>
+
+Multiple
+log levels
+</li>
+<li>
+Multiple
+output formats
+</li>
+<li>
+Output
+to different IO devices
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Filters
+for additional filtering of message to accept
+</li>
+<li>
+ResourceBundles
+for localization of log messages
+</li>
+<li>
+Initialization
+of loggers by configuration file
+</li>
+<li>
+Hierarchical
+loggers in one program 
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide18">Doc 12, Configuration Files & Logging Slide # 18</a></td></tr></table></div><a name="a_Toc475511843"></a><a name="a_Toc508278771"></a></p>
+<a name="Heading7"></a><h3>
+Log
+Levels
+</h3>
+
+<ul class="bullet1"><li>
+
+ALL</li>
+<li>
+SEVERE
+(highest value) 
+</li>
+<li>
+WARNING
+</li>
+<li>
+INFO
+ (usual default)
+</li>
+<li>
+CONFIG
+</li>
+<li>
+FINE
+</li>
+<li>
+FINER
+</li>
+<li>
+FINEST
+(lowest value) 
+</li>
+<li>
+OFF</li></ul>
+
+<p>
+</p>
+
+<h4>
+Output
+formats
+
+</h4>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+XML
+(default for files output)
+</li>
+<li>
+Normal
+Text (default for screen output)
+</li></ul>
+
+<p>
+</p>
+
+<h4>
+Output
+devices
+
+</h4>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Stream</li>
+<li>
+System.err</li>
+<li>
+File
+or rotating set of files
+</li>
+<li>
+Socket
+for network logging
+</li>
+<li>
+Memory</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide19">Doc 12, Configuration Files & Logging Slide # 19</a></td></tr></table></div><a name="a_Toc475511844"></a><a name="a_Toc508278772"></a></p>
+<a name="Heading8"></a><h3>
+SimpleExample</h3>
+
+<p>
+</p>
+
+<pre class="code">
+import java.util.logging.*;
+   
+public class SimpleLoggingExample 
+   {
+   private static Logger logger = Logger.getLogger("edu.sdsu.cs580");
+      
+    public static void main (String args[]) 
+      {
+      new SimpleLoggingExample().someLogMessages();
+      }
+   
+   public void someLogMessages()
+      {
+      logger.severe( "A severe log message");
+      Logger.getLogger("edu.sdsu.cs580").fine( "A fine message");
+      logger.warning( "Be careful" ); 
+      }
+   }
+</pre>
+
+<h4>
+Output
+To System.err
+
+</h4>
+
+<p>
+</p>
+
+<p class="toc1">Feb 16, 2004 10:51:37 PM Logging someLogMessages</p>
+<p class="toc1">SEVERE: A severe log message</p>
+<p class="toc1">Feb 16, 2004 10:51:37 PM Logging someLogMessages</p>
+<p class="toc1">WARNING: Be careful</p>
+
+<h4>
+Default
+Settings
+
+</h4>
+
+<p>
+
+</p><p>Use
+a ConsoleHandler
+
+</p><p>Level
+set to INFO
+
+</p><p>System
+administrator can change default settings
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide20">Doc 12, Configuration Files & Logging Slide # 20</a></td></tr></table></div>
+
+<h4>
+Five
+Categories of Logging MessagesConvenience Methods
+
+</h4>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+severe(
+String message); 
+</li>
+<li>
+warning(
+String message); 
+</li>
+<li>
+info(
+String message);
+</li>
+<li>
+config(
+String message);
+</li>
+<li>
+fine(
+String message);
+</li>
+<li>
+finer(
+String message);
+</li>
+<li>
+finest(
+String message);
+</li></ul>
+
+<p>
+</p>
+
+<h4>
+Convenience
+Methods for Tracing Methods
+
+</h4>
+
+<p>
+
+</p><p>entering(String
+sourceClass, String sourceMethod);
+
+</p><p>entering(String
+sourceClass, String sourceMethod, Object parameter);
+
+</p><p>entering(String
+sourceClass, String sourceMethod, Object[] parameters);
+
+</p><p>exiting(String
+sourceClass, String sourceMethod);
+
+</p><p>exiting(String
+sourceClass, String sourceMethod, Object result);
+</p>
+
+<h4>
+Log
+Methods
+
+</h4>
+
+<p>
+
+</p><p>log(Level
+logLevel, String message);
+
+</p><p>log(Level
+logLevel, String message, Object parameter);
+
+</p><p>log(Level
+logLevel, String message, Object[] parameters);
+
+</p><p>log(Level
+logLevel, String message, Throwable exception);
+
+</p><p>Currently
+parameters argument is ignored
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide21">Doc 12, Configuration Files & Logging Slide # 21</a></td></tr></table></div>
+
+<h4>
+Precise
+Log Methods
+
+</h4>
+
+<p>
+
+</p><p>Add
+class and method to log messages
+
+</p><p>logp(Level
+logLevel, String class, String method,String message);
+
+</p><p>etc.</p>
+
+<h4>
+Logs
+with Resource Bundles
+
+</h4>
+
+<p>
+
+</p><p>Add
+resource bundle to logp messages
+
+</p><p>logrb(Level
+logLevel, String class, String method, String bundlename, 
+
+</p><p>String
+message);
+
+</p><p>etc.
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide22">Doc 12, Configuration Files & Logging Slide # 22</a></td></tr></table></div><a name="a_Toc475511845"></a><a name="a_Toc508278773"></a></p>
+<a name="Heading9"></a><h3>
+Example
+of Different Message Types
+</h3>
+
+<p>
+</p>
+
+<pre class="code">
+import java.io.*;
+import java.util.Vector;
+import java.util.logging.*;
+   
+public class MessageTypes 
+   {
+   private static Logger logger = Logger.getLogger("edu.sdsu.cs580");
+   
+   static
+      {
+      try
+         {
+         Handler textLog = new FileHandler("textLog.txt");
+         textLog.setFormatter( new SimpleFormatter());
+         textLog.setLevel(Level.ALL);
+         Handler xmlLog = new FileHandler("xmlLog.txt");
+         xmlLog.setFormatter( new XMLFormatter());
+         xmlLog.setLevel(Level.ALL);
+   
+         logger.addHandler(textLog);
+         logger.addHandler(xmlLog);
+         logger.setLevel(Level.ALL);
+         }
+      catch (IOException fileError)
+         {
+         System.err.println( "Could not open log files");
+         }
+      }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide23">Doc 12, Configuration Files & Logging Slide # 23</a></td></tr></table></div>
+
+<h4>
+Example
+Continued 
+
+</h4>
+
+<pre class="code">
+public static void main (String args[]) 
+      {
+      new MessageTypes().someLogMessages();
+      }
+   
+   public void someLogMessages()
+      {
+      logger.entering("MessageTypes", "someLogMessages");
+         Vector data = new Vector();
+      data.add( "Cat");
+      logger.log(Level.SEVERE, "Show Vector", data); 
+      logger.severe( "A severe log message");
+      logger.logp(Level.SEVERE, "MessageTypes", "someLogMessages", "Logp example");
+      try
+         {
+         int zeroDivide = 1/ (1 - 1);
+         }
+      catch (Exception zeroDivide)
+         {
+         logger.log(Level.SEVERE, "Exception example", zeroDivide);
+         }
+    logger.exiting("MessageTypes", "someLogMessages");
+      }
+   }
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide24">Doc 12, Configuration Files & Logging Slide # 24</a></td></tr></table></div>
+</pre>
+
+<h4>
+SimpleFormatter
+Output
+
+</h4>
+
+<p>
+
+</p><p>Feb
+16, 2004 11:01:53 PM MessageTypes someLogMessages
+
+</p><p>FINER:
+ENTRY
+
+</p><p>Feb
+16, 2004 11:01:53 PM MessageTypes someLogMessages
+
+</p><p>SEVERE:
+Show Vector
+
+</p><p>Feb
+16, 2004 11:01:53 PM MessageTypes someLogMessages
+
+</p><p>SEVERE:
+A severe log message
+
+</p><p>Feb
+16, 2004 11:01:54 PM MessageTypes someLogMessages
+
+</p><p>SEVERE:
+Logp example
+
+</p><p>Feb
+16, 2004 11:01:54 PM MessageTypes someLogMessages
+
+</p><p>SEVERE:
+Exception example
+
+</p><p>java.lang.ArithmeticException:
+/ by zero
+
+</p><p>
+       at MessageTypes.someLogMessages(MessageTypes.java:45)
+
+</p><p>
+       at MessageTypes.main(MessageTypes.java:32)
+
+</p><p>Feb
+16, 2004 11:01:54 PM MessageTypes someLogMessages
+
+</p><p>FINER:
+RETURN
+</p>
+
+<h4>
+XMLFormatter
+Sample Output
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+&lt;?xml version="1.0" encoding="US-ASCII" standalone="no"?&gt;
+&lt;!DOCTYPE log SYSTEM "logger.dtd"&gt;
+&lt;log&gt;
+&lt;record&gt;
+  &lt;date&gt;2004-02-16T23:01:53&lt;/date&gt;
+  &lt;millis&gt;1077001313695&lt;/millis&gt;
+  &lt;sequence&gt;0&lt;/sequence&gt;
+  &lt;logger&gt;edu.sdsu.cs580&lt;/logger&gt;
+  &lt;level&gt;FINER&lt;/level&gt;
+  &lt;class&gt;MessageTypes&lt;/class&gt;
+  &lt;method&gt;someLogMessages&lt;/method&gt;
+  &lt;thread&gt;10&lt;/thread&gt;
+  &lt;message&gt;ENTRY&lt;/message&gt;
+&lt;/record&gt;
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide25">Doc 12, Configuration Files & Logging Slide # 25</a></td></tr></table></div>
+
+<h4>
+FileHandlers
+</h4>
+
+<p>
+
+</p><p>Can
+be set to rotate files
+
+</p><p>Can
+be located in temp directory
+
+</p><p>Can
+be set to 
+</p>
+
+<ul class="bullet1"><li>
+
+Append
+existing files
+</li>
+<li>
+Overwrite
+existing files (default)
+</li></ul>
+
+<p>
+
+</p><p>To
+change append setting either
+</p>
+
+<ul class="bullet1"><li>
+
+Use
+constructor
+</li></ul>
+
+<p>
+</p>
+
+<pre class="code">
+      FileHandler(String&#160;pattern, boolean&#160;append) 
+   
+</pre>
+
+<ul class="bullet1"><li>
+
+Or
+use configuration file
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide26">Doc 12, Configuration Files & Logging Slide # 26</a></td></tr></table></div>
+
+<h4>
+Loggers
+</h4>
+
+<p>
+
+</p><p>Can
+have 
+</p>
+
+<ul class="bullet1"><li>
+
+Multiple
+handlers
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Multiple
+handlers of same type
+</li></ul>
+
+<p>
+
+</p><p>Loggers
+and handlers have differ log levels
+
+</p><p>Logger
+</p>
+
+<ul class="bullet1"><li>
+
+Drops
+all messages below it log level
+</li>
+<li>
+Passes
+remaining messages to all handlers
+</li>
+<li>
+Handler
+can further drop more messages
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide27">Doc 12, Configuration Files & Logging Slide # 27</a></td></tr></table></div><a name="a_Toc475511846"></a><a name="a_Toc508278774"></a></p>
+<a name="Heading10"></a><h3>
+Logger
+Names
+</h3>
+
+<p>
+
+</p><p>Logger
+names are arbitrary
+</p>
+
+<pre class="code">
+   Logger.getLogger("edu.sdsu.cs580")
+   Logger.getLogger("foo")
+   Logger.getLogger("")
+</pre>
+
+<p>
+
+</p><p>Sun
+recommends using hierarchical names with format
+
+</p><p>"domain.package"
+</p><p>"domain.package.class"
+</p><p>Loggers
+inherit settings from &#8220;parent&#8221; logger
+
+</p><p>Logger
+"edu.sdsu.cs580" would inherit settings of "edu.sdsu"
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide28">Doc 12, Configuration Files & Logging Slide # 28</a></td></tr></table></div>
+
+<h4>
+Debug
+Example
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+import java.io.*;
+import java.util.logging.*;
+public class Logging 
+   {
+   private static Logger logger = Logger.getLogger("edu.sdsu.cs580");
+   private static Logger debug = Logger.getLogger("debug");
+   // screen loging is default, as in INFO level
+   
+   static
+      {
+      try
+         {
+         // Parent sends log to the screen
+         logger.setUseParentHandlers( false);
+   
+         Handler textLog = new FileHandler("textLog.txt");
+         textLog.setLevel(Level.ALL);
+      
+         logger.addHandler(textLog);
+         logger.setLevel(Level.ALL);
+            
+         debug.setUseParentHandlers( false);
+         Handler screenLog = new ConsoleHandler();
+         debug.addHandler( screenLog);
+         debug.setLevel( Level.INFO );
+         }
+      catch (IOException fileError)
+         {
+         System.err.println( "Could not open log files");
+         }
+      }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide29">Doc 12, Configuration Files & Logging Slide # 29</a></td></tr></table></div>
+
+<h4>
+Example
+continued
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+   public static void main (String args[]) 
+      {
+      new Logging().someLogMessages();
+      }
+      
+   public void someLogMessages()
+      {
+      logger.info( "A severe log message");
+      debug.info( "this is a debug statement");      
+      }
+   }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide30">Doc 12, Configuration Files & Logging Slide # 30</a></td></tr></table></div>
+
+<h4>
+Logger
+Scope
+
+</h4>
+
+<p>
+
+</p><p>Logger
+settings can be defined in
+</p>
+
+<ul class="bullet1"><li>
+
+Program</li>
+<li>
+Configuration
+File
+</li></ul>
+
+<p>
+
+</p><p>Logger
+settings defined in a program exist only in that program
+
+</p><p>Logger
+settings defined in a configuration file can be used by multiple programs
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide31">Doc 12, Configuration Files & Logging Slide # 31</a></td></tr></table></div><a name="a_Toc475511847"></a><a name="a_Toc508278775"></a></p>
+<a name="Heading11"></a><h3>
+Sample
+Configuration File
+</h3>
+
+<p>
+</p>
+
+<pre class="code">
+# Use two loggers
+handlers= java.util.logging.FileHandler, java.util.logging.ConsoleHandler
+   
+# Default global logging level.
+.level= WARNING 
+   
+# File logger default settings
+# Default file output is in user's home directory (%h/).
+# %g &#8211; use generation numbers to distinguish rotated logs
+# limit = max size of each log file
+# count = number of output files to cycle through
+java.util.logging.FileHandler.pattern = %h/cs580Server%g.log
+java.util.logging.FileHandler.limit = 50000
+java.util.logging.FileHandler.count = 3
+java.util.logging.FileHandler.formatter = java.util.logging.XMLFormatter
+   
+# Limit the message that are printed on the console to INFO and above.
+java.util.logging.ConsoleHandler.level = INFO
+java.util.logging.ConsoleHandler.formatter = java.util.logging.SimpleFormatter
+   
+# Set levels of specific loggers
+edu.sdsu.level = SEVERE
+edu.sdsu.cs580.level = INFO
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide32">Doc 12, Configuration Files & Logging Slide # 32</a></td></tr></table></div>
+
+<h4>
+Using
+the Configuration File
+
+</h4>
+
+<p>
+
+</p><p>Assume
+that configuration file is in 
+</p>
+
+<ul class="bullet1"><li>
+
+Local
+directory
+</li>
+<li>
+In
+a file called cs580Log.properties
+</li></ul>
+
+<p>
+
+</p><p>The
+following command will use the configuration file
+</p>
+
+<pre class="code">
+java -Djava.util.logging.config.file=cs580Log.properties  yourClassGoesHere
+</pre>
+
+<p>
+</p>
+
+ 
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<A HREF="../gui/gui.html">Previous</A>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2Fspring05%2Fcs683%2Fnotes%2Flog%2Flog.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since 02-Mar-05 &nbsp;&nbsp;&nbsp;
+<a href="../guiIssues/guiIssues.html">Next</a>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

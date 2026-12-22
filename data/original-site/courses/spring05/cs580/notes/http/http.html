@@ -1,0 +1,1504 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS580: Doc 14, HTTP & POP </title> 
+	<link rel="Stylesheet" href="http_files/http.css" type="text/css" media="all" />
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Client-Server Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			HTTP & POP 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<a href="../guiIssues/guiIssues.html">Previous</a>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<a href="../gnutella/gnutella.html">Next</a>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005 All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated March 22, 2005</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+
+    <div style="margin : 0pt 0pt 0pt 0pt; ">
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-top: 0pt; text-align: center; font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.17; " class="Body ">CS 580 Client-Server Programming</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.17; " class="Body ">Spring Semester, 2005</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="CB ">Doc 14 HTTP &amp; POP</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="CB ">Contents</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="TOC_1 ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC1220">HTTP&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC1596">HTTP Message Format&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC2065">Client Request&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC2587">Full-Request&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC4028">Server Response&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC6766">Request Methods&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC8217">POP3 Protocol&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC8339">Command Format&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC9026">States&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC9260">Commands&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC11620">Optional POP3 Commands&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">Copyright </span>
+        <span >&#xA9;, All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. OpenContent (</span>
+        <a href="http://www.opencontent.org/opl.shtml"  class="Hyperlink ">http://www.opencontent.org/opl.shtml</a>
+        <span >) license defines the copyright on this document.</span>
+      </p>
+      <p class="Free_Form " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide2">Doc 14, HTTP & POP Slide # 2</a></td></tr></table></div>
+      <p class="Free_Form "></p>
+      <p class="Free_Form " >&#xA0;</p>
+      <p class="CB " >References</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body ">
+        <span >Hypertext Transfer Protocol - HTTP/1.0, Berners-Lee, Fielding, Nielson, rfc1945, </span>
+        <a href="http://www.w3.org/Protocols/rfc1945/rfc1945" >http://www.w3.org/Protocols/rfc1945/rfc1945</a>
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span >Hypertext Transfer Protocol -- HTTP/1.1, Fielding, Gettys, Mogul, Masinter, Leach, Berners-Lee, rfc2616, </span>
+        <a href="http://www.w3.org/Protocols/rfc2616/rfc2616.html" >http://www.w3.org/Protocols/rfc2616/rfc2616.html</a>
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span >Uniform Resource Identifiers (URI): Generic Syntax, Berners-Lee, Fielding, Masinter, rfc2396 </span>
+        <a href="http://www.ietf.org/rfc/rfc2396.txt" >http://www.ietf.org/rfc/rfc2396.txt</a>
+        <span > </span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="Body ">
+        <span style="font-family: 'ArialMS', 'Arial'; line-height: 1.17; ">RFC 1939, </span>
+        <a href="http://www.ietf.org/rfc/rfc1939.txt" style="color: #000099; font-family: 'ArialMS', 'Arial'; line-height: 1.17; text-decoration: underline; ">http://www.ietf.org/rfc/rfc1939.txt</a>
+        <span style="font-family: 'ArialMS', 'Arial'; line-height: 1.17; "></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="CB " >Reading</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body ">
+        <span >HTTP/1.0 rfc1945, </span>
+        <a href="http://ftp.ics.uci.edu/pub/ietf/http/rfc1945.html" style="color: #000099; text-decoration: underline;  ">http://ftp.ics.uci.edu/pub/ietf/http/rfc1945.html</a>
+        <span ></span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body ">
+        <span style="font-family: 'ArialMT', 'Arial'; line-height: 1.17;  ">Post Office Protocol RFC 1939,</span>
+        <span > </span>
+        <a href="http://www.ietf.org/rfc/rfc1939.txt"  class="Hyperlink ">http://www.ietf.org/rfc/rfc1939.txt</a>
+        <span ></span>
+      </p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide3">Doc 14, HTTP & POP Slide # 3</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC1220"  id="TOC1220">HTTP</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Stateless (http 1.0)</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="2">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Object-oriented protocol</p>
+        </li>
+      </ol>
+      <p class="i " >&#xA0;</p>
+      <p class="ii " >The typing and negotiation of data representation, allows systems to be built independently of the data being transferred</p>
+      <p class="i " >&#xA0;</p>
+      <p class="Body " >Assigned port 80</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Basic Server-Client Interaction (http 1.0)</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Client:&#xA0;&#xA0;&#xA0;&#xA0;Open connection</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Server: &#xA0;&#xA0;&#xA0;&#xA0;Accept/Reject connection</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Client:&#xA0;&#xA0;&#xA0;&#xA0;Send request</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Server:&#xA0;&#xA0;&#xA0;&#xA0;Send response to request</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Connection closed</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-top: 12.000000pt;   " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide4">Doc 14, HTTP & POP Slide # 4</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC1596"  id="TOC1596">HTTP Message Format</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">HTTP-message &#xA0; =&#xA0;&#xA0;&#xA0;&#xA0;Simple-Request&#xA0;&#xA0;&#xA0;&#xA0; &#xA0;&#xA0;&#xA0;&#xA0;(HTTP/0.9 messages)</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;| Simple-Response</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;| Full-Request&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;(HTTP/1.0 messages)</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;| Full-Response</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="code " >Full-Request &#xA0; =&#xA0;&#xA0;&#xA0;&#xA0;Request-Line </p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;*( General-Header &#xA0; | Request-Header &#xA0;| Entity-Header ) </p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;CRLF</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;[ Entity-Body ]</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="code " >Full-Response &#xA0;= &#xA0;&#xA0;&#xA0;&#xA0;Status-Line &#xA0; &#xA0; &#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;*( General-Header &#xA0; | Request-Header &#xA0; | Entity-Header ) </p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;CRLF</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;[ Entity-Body ]</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">HTTP-header&#xA0;&#xA0;&#xA0;&#xA0;= field-name ":" [ field-value ] CRLF</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="code " >Entity-Body&#xA0;&#xA0;&#xA0;&#xA0;= *OCTET</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide5">Doc 14, HTTP & POP Slide # 5</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC2065"  id="TOC2065">Client Request</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="code " >Request &#xA0; &#xA0;= Simple-Request | Full-Request</p>
+      <p class="code " >Simple-Request = "GET" SP Request-URI CRLF</p>
+      <p class="code " >&#xA0;</p>
+      <p class="CB " >Simple-Request Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="i ">
+        <span >rohan 11-&gt; </span>
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">telnet www.eli.sdsu.edu 80</span>
+      </p>
+      <p class="i " >Trying 130.191.226.80...</p>
+      <p class="i " >Connected to www.eli.sdsu.edu.</p>
+      <p class="i " >Escape character is '^]'.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17; " class="i ">GET /courses/fall00/cs580/index.html</p>
+      <p class="i " >&lt;HTML&gt;</p>
+      <p class="i " >&lt;HEAD&gt;</p>
+      <p class="i " >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;&lt;TITLE&gt;CS 580: Course Web Site&lt;/TITLE&gt;</p>
+      <p class="i " >&lt;/HEAD&gt;</p>
+      <p class="i " >&lt;BODY BGCOLOR="#FFFFFF"&gt;</p>
+      <p class="i " >&#xA0;</p>
+      <p class="i " >&lt;TABLE BORDER=0 WIDTH="100%"&gt;</p>
+      <p class="i " >&#xA0;</p>
+      <p class="i " >&#x2026;stuff removed&#x2026;</p>
+      <p class="i " >&#xA0;</p>
+      <p class="i " >&lt;/sub&gt;Visitors since 21-Aug-00</p>
+      <p class="i " >&lt;/center&gt;</p>
+      <p class="i " >&lt;/BODY&gt;</p>
+      <p class="i " >&lt;/HTML&gt;</p>
+      <p class="i " >Connection closed by foreign host.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide6">Doc 14, HTTP & POP Slide # 6</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC2587"  id="TOC2587">Full-Request</a>
+      </p>
+      <p class="code " >Full-Request &#xA0; =&#xA0;&#xA0;&#xA0;&#xA0;Request-Line </p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;*( General-Header &#xA0; | Request-Header &#xA0; | Entity-Header ) </p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;CRLF</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;[ Entity-Body ]</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="code " >Request-Line &#xA0; = Method SP URI SP HTTP-Version CRLF</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="i ">
+        <span >rohan 13-&gt; </span>
+        <span style="font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.12;  ">telnet www.eli.sdsu.edu 80</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">Trying 130.191.226.80...</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">Connected to www.eli.sdsu.edu.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">Escape character is '^]'.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.12; " class="i ">GET /courses/fall00/cs580/index.html HTTP/1.0</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="i ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">HTTP/1.1 200 OK</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">Date: Tue, 05 Sep 2000 19:31:14 GMT</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">Server: Apache/1.3.9 (Unix) PHP/3.0.12</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">Last-Modified: Mon, 04 Sep 2000 21:03:56 GMT</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">ETag: "14c199-7e8-39b40e3c"</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">Accept-Ranges: bytes</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">Content-Length: 2024</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">Connection: close</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">Content-Type: text/html</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">X-Pad: avoid browser bug</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="i ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">&lt;HTML&gt;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">&lt;HEAD&gt;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;&lt;TITLE&gt;CS 580: Course Web Site&lt;/TITLE&gt;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">&lt;/HTML&gt;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">&#x2026; stuff removed here&#x2026;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="i ">Connection closed by foreign host.</p>
+      <p class="Body " >Note 2 CRLF are needed to end the full request</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide7">Doc 14, HTTP & POP Slide # 7</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >HTTP 1.1 Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="i ">
+        <span >rohan 14-&gt; </span>
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">telnet www.eli.sdsu.edu 80</span>
+      </p>
+      <p class="i " >Trying 130.191.226.80...</p>
+      <p class="i " >Connected to www.eli.sdsu.edu.</p>
+      <p class="i " >Escape character is '^]'.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17; " class="i ">GET /courses/fall00/cs580/index.html HTTP/1.1</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17; " class="i ">Connection: close</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17; " class="i ">Host: www.eli.sdsu.edu</p>
+      <p class="i " >&#xA0;</p>
+      <p class="i " >HTTP/1.1 200 OK</p>
+      <p class="i " >Date: Tue, 05 Sep 2000 22:41:26 GMT</p>
+      <p class="i " >Server: Apache/1.3.9 (Unix) PHP/3.0.12</p>
+      <p class="i " >Last-Modified: Mon, 04 Sep 2000 21:03:56 GMT</p>
+      <p class="i " >ETag: "14c199-7e8-39b40e3c"</p>
+      <p class="i " >Accept-Ranges: bytes</p>
+      <p class="i " >Content-Length: 2024</p>
+      <p class="i " >Connection: close</p>
+      <p class="i " >Content-Type: text/html</p>
+      <p class="i " >X-Pad: avoid browser bug</p>
+      <p class="i " >&#xA0;</p>
+      <p class="i " >&lt;HTML&gt;</p>
+      <p class="i " >&lt;HEAD&gt;</p>
+      <p class="i " >&#xA0;&#xA0; &#xA0; &#xA0; &#xA0;&lt;TITLE&gt;CS 580: Course Web Site&lt;/TITLE&gt;</p>
+      <p class="i " >&lt;/HEAD&gt;</p>
+      <p class="i " >&#x2026;stuff removed here&#x2026;</p>
+      <p class="i " >&lt;/BODY&gt;</p>
+      <p class="i " >&lt;/HTML&gt;</p>
+      <p class="i " >Connection closed by foreign host.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide8">Doc 14, HTTP & POP Slide # 8</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC4028"  id="TOC4028">Server Response</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Example Full-response</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="i " >HTTP/1.0 200 Document follows</p>
+      <p class="i " >MIME-Version: 1.0</p>
+      <p class="i " >Server: CERN/3.0</p>
+      <p class="i " >Date: Thursday, 21-Mar-96 17:00:45 GMT</p>
+      <p class="i " >Content-Type: text/html</p>
+      <p class="i " >Content-Length: 2686</p>
+      <p class="i " >Last-Modified: Tuesday, 27-Feb-96 05:34:12 GMT</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 145pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; " class="table_t1 ">field-name</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 356pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; " class="table_t1 ">field-value</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 145pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="table_t1 ">MIME-Version:</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 356pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="table_t1 ">1.0</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 145pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="table_t1 ">Server:</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 356pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="table_t1 ">CERN/3.0</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 145pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="table_t1 ">Date:</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 356pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="table_t1 ">Thursday, 21-Mar-96 17:00:45 GMT</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 145pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="table_t1 ">Content-Type:</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 356pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="table_t1 ">text/html</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 145pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="table_t1 ">Content-Length:</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 356pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="table_t1 ">2686</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 145pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="table_t1 ">Last-Modified:</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 356pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="table_t1 ">Tuesday, 27-Feb-96 05:34:12 GMT</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide9">Doc 14, HTTP & POP Slide # 9</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >What is the big Deal?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <img src="http_files/image-0.png" alt="image-0.pict" width="503.00pt" height="159.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >What are the data fields in this?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="i " >1.0; CERN/3.0; Thursday, 21-Mar-96 17:00:45 GMT; text/html; 2686; Tuesday, 27-Feb-96 05:34:12 GMT</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >What are the data fields in this?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="i " >MIME-Version: 1.0</p>
+      <p class="i " >Server: CERN/3.0</p>
+      <p class="i " >Date: Thursday, 21-Mar-96 17:00:45 GMT</p>
+      <p class="i " >Content-Type: text/html</p>
+      <p class="i " >Content-Length: 2686</p>
+      <p class="i " >Last-Modified: Tuesday, 27-Feb-96 05:34:12 GMT</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Which is Safer?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Which is Easier to Parse?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide10">Doc 14, HTTP & POP Slide # 10</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Name -Value Pairs are Good</p>
+      <p class="CB " >&#xA0;</p>
+      <p class="CB " >Does Order Matter?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="i " >MIME-Version: 1.0</p>
+      <p class="i " >Server: CERN/3.0</p>
+      <p class="i " >Date: Thursday, 21-Mar-96 17:00:45 GMT</p>
+      <p class="i " >Content-Type: text/html</p>
+      <p class="i " >Content-Length: 2686</p>
+      <p class="i " >Last-Modified: Tuesday, 27-Feb-96 05:34:12 GMT</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="i " >Server: CERN/3.0</p>
+      <p class="i " >Content-Type: text/html</p>
+      <p class="i " >MIME-Version: 1.0</p>
+      <p class="i " >Content-Length: 2686</p>
+      <p class="i " >Last-Modified: Tuesday, 27-Feb-96 05:34:12 GMT</p>
+      <p class="i " >Date: Thursday, 21-Mar-96 17:00:45 GMT</p>
+      <p class="i " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide11">Doc 14, HTTP & POP Slide # 11</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Extending Protocols</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="i " >MIME-Version: 1.0</p>
+      <p class="i " >Server: CERN/3.0</p>
+      <p class="i " >Date: Thursday, 21-Mar-96 17:00:45 GMT</p>
+      <p class="i " >Content-Type: text/html</p>
+      <p class="i ">
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">Forwarded:</span>
+        <span > by http://rohan.sdsu.edu/ for cs.sdsu.edu</span>
+      </p>
+      <p class="i " >Content-Length: 2686</p>
+      <p class="i ">
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">WhitneyInfo</span>
+        <span >: Hi Mom</span>
+      </p>
+      <p class="i " >Last-Modified: Tuesday, 27-Feb-96 05:34:12 GMT</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Cookies were added to HTTP by adding a new name-value pair</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Clients/servers that were not programmed for cookies ignored the new name-value pair</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide12">Doc 14, HTTP & POP Slide # 12</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Name -Value Pairs are Everywhere</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Data Files</p>
+      <p class="CB " >Which is easier for a program to parse?</p>
+      <p class="CB " >Which is safer</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 122pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">Allen, Sally</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">87</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">92</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">85</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">55</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 46pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">74</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 54pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">10</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 122pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">Battista, Joe</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">92</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">98</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">98</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">55</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 46pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">78</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 54pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">10</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 122pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">Biag, Sam</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">83</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">91</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">78</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">51</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 46pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">72</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 54pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">8</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 122pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">Chen, Pete</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">89</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">92</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">89</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">57</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 46pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">79</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 54pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">10</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 122pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">Chen, Roger</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">74</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">68</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">59</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 29pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">61</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 46pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">55</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 24pt; vertical-align: top; width: 54pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; " class="code ">10</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 28pt; vertical-align: top; width: 105pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">name</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 28pt; vertical-align: top; width: 62pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">course</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 28pt; vertical-align: top; width: 62pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">hwork</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 28pt; vertical-align: top; width: 58pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">exam1</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 28pt; vertical-align: top; width: 53pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">exam2</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 28pt; vertical-align: top; width: 37pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">final</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 28pt; vertical-align: top; width: 38pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">as1</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 105pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">Allen, Sally</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 62pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">87</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 62pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">92</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 58pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">85</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 53pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">55</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 37pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">74</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 38pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">10</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 105pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">Battista, Joe</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 62pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">92</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 62pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">98</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 58pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">98</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 53pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">55</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 37pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">78</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 38pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">10</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 105pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">Biag, Sam</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 62pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">83</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 62pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">91</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 58pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">78</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 53pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">51</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 37pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">72</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 38pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">8</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 105pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">Chen, Pete</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 62pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">89</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 62pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">92</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 58pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">89</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 53pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">57</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 37pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">79</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 38pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">10</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 105pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">Chen, Roger</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 62pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">74</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 62pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">68</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 58pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">59</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 53pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">61</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 37pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">55</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 29pt; vertical-align: top; width: 38pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; font-family: 'Times-Roman', 'Times'; line-height: 1.28; " class="table_t1 ">10</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Times-Roman', 'Times';   " class="Body ">lastName:Allen, lastName:Sally, course:87, hwork:92, exam1:85, exam2:55, final:74, as1:10</p>
+      <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Times-Roman', 'Times';   " class="Body ">lastName:Battista, lastName:Joe, course:92, hwork:98, exam1:98, exam2:55, final:78, as1:10</p>
+      <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Times-Roman', 'Times';   " class="Body ">lastName:Baig, lastName:Sam, course:83, hwork:91, exam1:78, exam2:51, final:72, as1:8</p>
+      <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Times-Roman', 'Times';   " class="Body ">lastName:Chen, lastName:Pete, course:89, hwork:92, exam1:89, exam2:57, final:79, as1:10</p>
+      <p style="line-height: 24pt; margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Times-Roman', 'Times';   " class="Body ">lastName:Chen, lastName:Roger, course:74, hwork:68, exam1:59, exam2:61, final:55, as1:10</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide13">Doc 14, HTTP & POP Slide # 13</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Name-Value Pairs and Parameters</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Most languages use positional matching for parameters</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="code " >&#x201C;The cat in the hat came back&#x201D;.substring( 2, 6);</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Smallktalk uses name-value pairs</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="code " >&#xA0;&#x2018;The cat in the hat came back&#x2019; copyFrom: 2 to: 6</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >copyFrom:to: is on method</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 252pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Keyword (name)</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 252pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Parameter (value)</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 252pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">copyFrom:</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 252pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">2</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 252pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">to:</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 252pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">6</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide14">Doc 14, HTTP & POP Slide # 14</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Name -Value Pairs are Your Friends</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="CB ">Don't program without them</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide15">Doc 14, HTTP & POP Slide # 15</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Big Issue: In-line data</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >If we send binary data or data of unknown format how does receiver know when the data ends?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >POP solution</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Use termination sequence</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Insure that termination sequence does not occur in data</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >HTTP Solution</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">Full-Response &#xA0;= Status-Line</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;*General-Header &#xA0; &#xA0; &#xA0; &#xA0; </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;*Response-Header &#xA0; &#xA0; &#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;*Entity-Header &#xA0; &#xA0; &#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;CRLF</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;[ Entity-Body ] &#xA0; &#xA0; &#xA0; &#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Send length of data to be sent in header</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide16">Doc 14, HTTP & POP Slide # 16</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC6766"  id="TOC6766">Request Methods</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">Method &#xA0; &#xA0; &#xA0; &#xA0; = "GET" | "HEAD" | "PUT" | "POST"</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;| "DELETE" | "LINK" | "UNLINK"</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="code ">&#xA0;&#xA0;&#xA0;&#xA0;| extension-method</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >All HTTP/1.0 servers must support GET and HEAD</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Servers should return the Status-Code </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="i " >"501 Not Implemented" </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >if the method is unknown.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >GET</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Retrieves whatever item is identified by the URI. </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The URI can refer to a data-producing process, or a script </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The produced data which shall be returned as the Entity-Body</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >HEAD</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Identical to GET except that the server must not return any Entity-Body in the response</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide17">Doc 14, HTTP & POP Slide # 17</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >POST</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Request that the origin server accept the item enclosed in the request as a new subordinate of the resource identified by the URI</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Allows a uniform function to:</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="3">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Annotation of existing documents;</p>
+        </li>
+      </ol>
+      <p class="i " >&#xA0;</p>
+      <ol class="List_5 " start="4">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Posting a message to a bulletin board topic, newsgroup, mailing list, or similar group of articles;</p>
+        </li>
+      </ol>
+      <p class="i " >&#xA0;</p>
+      <ol class="List_5 " start="5">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Providing a block of data (usually a form) to a data-handling process, or a script, which can be run by such a process;</p>
+        </li>
+      </ol>
+      <p class="i " >&#xA0;</p>
+      <ol class="List_5 " start="6">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Extending a document during authorship</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide18">Doc 14, HTTP & POP Slide # 18</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >These are not always supported</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Why?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >PUT</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The enclosed item in the request is to be stored under the supplied URI</p>
+      <p class="CB " >&#xA0;</p>
+      <p class="CB " >DELETE</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Requests that the server delete the resource identified by the given URI</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >LINK</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Establishes one or more Link relationships between the existing resource identified by the URI and other existing resources</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >UNLINK</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >UNLINK method removes one or more Link relationships from the existing resource identified by the URI</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide19">Doc 14, HTTP & POP Slide # 19</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="H1 ">
+        <a name="TOC8217" id="TOC8217">POP3 Protocol</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Purpose: &#xA0;Allow PC's, Macs, etc. to download mail from server</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Port number 110</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Protocol uses ASCII only</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;       " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide20">Doc 14, HTTP & POP Slide # 20</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="H2 ">
+        <a name="TOC8339" id="TOC8339">Command Format</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="CB ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">Format of commands to server</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="Body ">
+        <span style="font-family: 'ArialMS', 'Arial'; line-height: 1.17; ">keyword &#xA0;blank &#xA0;argument</span>
+        <span style="font-family: 'ArialMS', 'Arial';   line-height: 1.17; vertical-align: -0.142857em; ">1</span>
+        <span style="font-family: 'ArialMS', 'Arial'; line-height: 1.17; "> &#xA0;[ blank argument</span>
+        <span style="font-family: 'ArialMS', 'Arial';   line-height: 1.17; vertical-align: -0.142857em; ">k</span>
+        <span style="font-family: 'ArialMS', 'Arial'; line-height: 1.17; "> ] &#xA0;CRLF</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="i ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">| keyword &#xA0;| = 3, 4 characters</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.14;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">| argument | &#xA0;&lt;= 40 characters</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.14;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">keyword &#xA0;and arguments are separated by single space character</p>
+      <p class="i " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">Server Response</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="i ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Status &#xA0;keyword &#xA0;additionalInfo</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Status is either "+OK" or "-ERR0.3."</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.14;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">A single line response ends in CRLF</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.14;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">If response requires more than one line:</p>
+      <p class="i " >&#xA0;</p>
+      <ol class="List_5 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Each line ends in a CRLF</p>
+        </li>
+      </ol>
+      <ol class="List_6 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt;     " class="B2 ">&#xA0;</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="2">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">The response ends in CRLF.CRLF &#xA0;</p>
+        </li>
+      </ol>
+      <ol class="List_6 " start="2">
+        <li>
+          <p style="text-indent: 14.000000pt;     " class="B2 ">&#xA0;</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="3">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">If a line starts with a "." prepend a "." to it</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide21">Doc 14, HTTP & POP Slide # 21</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">Timeouts</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">A POP3 server may have an autologout timer</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">A server must wait at least 10 minutes before timing out a client </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">The POP3 server on cs.sdsu.edu times out in 2 minutes</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide22">Doc 14, HTTP & POP Slide # 22</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="H2 ">
+        <a name="TOC9026" id="TOC9026">States</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">AUTHORIZATION</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p class="i " >Must log in with password before entering transaction state</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">TRANSACTION</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p class="i " >Client can request actions of server, get mail for example</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">UPDATE</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p class="i " >Updates mail box to reflect actions taken in transaction state</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide23">Doc 14, HTTP & POP Slide # 23</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="H2 ">
+        <a name="TOC9260" id="TOC9260">Commands</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">AUTHORIZATION</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Server acknowledges connection from client with</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;+OK &#xA0;"message"</p>
+      <p class="code " >&#xA0;</p>
+      <p class="code " >&#xA0;&#xA0;&#xA0;&#xA0;+OK UCB Pop server (version 2.1.2-R3) at sciences.sdsu.edu starting.</p>
+      <p class="i " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Commands: &#xA0;USER, &#xA0;PASS, &#xA0;APOP, &#xA0;QUIT</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide24">Doc 14, HTTP & POP Slide # 24</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">USER PASS</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Combination is used to progress to transaction state</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">USER must come first</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">PASS or QUIT must come after USER</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">Example</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="Body ">
+        <span style="font-family: 'ArialMS', 'Arial'; line-height: 1.17; ">Ti 38-&gt;</span>
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17; ">telnet cs.sdsu.edu 110</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Trying 130.191.226.116...</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Connected to cs.sdsu.edu.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Escape character is '^]'.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">+OK QPOP (version 3.1.2) at sciences.sdsu.edu starting. &#xA0;</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'Arial-BoldMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: bold; letter-spacing: 0; line-height: 1.17;    " class="Body ">USER whitney</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">+OK Password required for whitney.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">PASS typeYourPasswordHere</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">+OK whitney has 116 visible messages (0 hidden) in 640516 octets.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide25">Doc 14, HTTP & POP Slide # 25</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">TRANSACTION</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Commands: STAT, LIST, RETR, RSET, QUIT</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">STAT</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Arguments: none</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Returns "+OK" numberOfMessages SizeOfMail</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Example</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17; " class="i ">STAT</p>
+      <p class="i " >+OK 22 45595</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">LIST</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Arguments: a message-number ( optional )</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Returns: size of message in octets</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Examples:</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'Arial-BoldMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: bold; letter-spacing: 0; line-height: 1.17;    " class="Body ">LIST 2</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">+OK 2 3064</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'Arial-BoldMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: bold; letter-spacing: 0; line-height: 1.17;    " class="Body ">LIST</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">+OK 116 visible messages (640516 octets)</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">1 2980</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">2 3064&#xA0;&#xA0;&#xA0;&#xA0;( message 3 - 116 deleted to save space )</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">116 1290</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">.</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide26">Doc 14, HTTP & POP Slide # 26</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">RETR</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Arguments: a message-number </p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Returns: the message</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Example:</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'Arial-BoldMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: bold; letter-spacing: 0; line-height: 1.17;    " class="Body ">RETR 21</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    " class="Body ">+OK 825 octets</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Body ">Received: from [130.191.9.18] (ebb2p9.sdsu.edu [130.191.9.18]) by sciences.sdsu.edu</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="Body ">
+        <span >&#xA0;(4.1/8.6.10) with SMTP id UAA29486 for &lt;</span>
+        <a href="mailto:whitney@saturn.sdsu.edu" style="color: #000099;   text-decoration: underline; ">whitney@saturn.sdsu.edu</a>
+        <span >&gt;; Mon, 11 Mar</span>
+      </p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    " class="Body ">1996 20:16:07 -0800 (PST)</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; " class="Body ">
+        <span style="color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    ">X-Sender: </span>
+        <a href="mailto:whitney@cs.sdsu.edu" style="color: #000099; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12; text-decoration: underline;   ">whitney@cs.sdsu.edu</a>
+        <span style="color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    "> (Unverified)</span>
+      </p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    " class="Body ">Message-Id: &lt;v02110100ad6aaaf097b6@[130.191.9.70]&gt;</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    " class="Body ">Mime-Version: 1.0</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    " class="Body ">Content-Type: text/plain; charset="us-ascii"</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    " class="Body ">Date: Mon, 11 Mar 1996 20:16:50 -0800</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; " class="Body ">
+        <span style="color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    ">To: </span>
+        <a href="mailto:whitney@saturn.sdsu.edu" style="color: #000099; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12; text-decoration: underline;   ">whitney@saturn.sdsu.edu</a>
+        <span style="color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    "></span>
+      </p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; " class="Body ">
+        <span style="color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    ">From: </span>
+        <a href="mailto:whitney@saturn.sdsu.edu" style="color: #000099; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12; text-decoration: underline;   ">whitney@saturn.sdsu.edu</a>
+        <span style="color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    "> (Roger Whitney)</span>
+      </p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    " class="Body ">Subject: Sample Mail</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;    " class="Body ">X-UIDL: 826604201.000</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.12;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">this is a test</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">..</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">the end</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">---</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Roger Whitney &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; Math &amp; Computer Science Dept.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="Body ">
+        <a href="mailto:whitney@cs.sdsu.edu" style="color: #000099; font-family: 'ArialMS', 'Arial'; line-height: 1.17; text-decoration: underline; ">whitney@cs.sdsu.edu</a>
+        <span style="font-family: 'ArialMS', 'Arial'; line-height: 1.17; "> &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0;San Diego State University</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="Body ">
+        <a href="http://www.eli.sdsu.edu" style="color: #000099; font-family: 'ArialMS', 'Arial'; line-height: 1.17; text-decoration: underline; ">http://www.eli.sdsu.edu</a>
+        <span style="font-family: 'ArialMS', 'Arial'; line-height: 1.17; "> &#xA0; &#xA0; &#xA0; San Diego, CA 92182-7720</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">(619) 594-3535</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">(619) 594-6746 (fax)</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">.</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide27">Doc 14, HTTP & POP Slide # 27</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">DELE</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Arguments: a message-number to delete</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Returns: a confirmation of deletion</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Marks a message to be deleted</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">NOOP</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Arguments: none</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Returns: a positive response</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Does nothing</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">QUIT</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Arguments: none</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Returns: a positive response</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Send POP3 server to UPDATE state</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">UPDATE State</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Updates mail box to reflect transactions taken during the transaction state, then logs user out</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">If session ends by any method except the QUIT command during the transaction state, the update state is not entered</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide28">Doc 14, HTTP & POP Slide # 28</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="H2 ">
+        <a name="TOC11620" id="TOC11620">Optional POP3 Commands</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">TOP</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Arguments: a message-number and number of lines to return</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Returns: Requested lines of indicated message</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">State allowed in: &#xA0;transaction</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">UIDL</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Arguments: a message-number ( optional )</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Returns: a unique-id listing for message</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">State allowed in: &#xA0;transaction</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Examples:</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'Arial-BoldMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: bold; letter-spacing: 0; line-height: 1.17;    " class="Body ">UIDL 1</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">+OK 1 826312760.001</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'Arial-BoldMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: bold; letter-spacing: 0; line-height: 1.17;    " class="Body ">UIDL</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">+OK uidl command accepted.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">1 826312760.001</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">2 826312760.006</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">3 826493796.004</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">etc.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">.</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.20;       " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide29">Doc 14, HTTP & POP Slide # 29</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="CB ">APOP</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Arguments: a mailbox and a MD5 digest string</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="line-height: 1.00; margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-right: 0.00pt; margin-top: 0.000000pt; padding-bottom: 0.000000pt; padding-top: 0.000000pt; text-align: left; text-indent: 0.00pt; color: #000000; font-family: 'ArialMS', 'Arial';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.11;       " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">State allowed in: &#xA0;authorization</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17; " class="Body ">Action: If MD5 string is correct move to transaction state</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMS', 'Arial'; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p style="padding-bottom: 0pt; " class="Body "></p>
+    </div>
+   
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<a href="../guiIssues/guiIssues.html">Previous</a>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2FSpring2005%2Fcs683%2Fnotes%2Fhttp.html%2Fhttp.html.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since March 22, 2005 &nbsp;&nbsp;&nbsp;
+<a href="../gnutella/gnutella.html">Next</a>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

@@ -1,0 +1,603 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS635: Doc 15, Prototype & Builder </title> 
+	<link rel="Stylesheet" href="builder_files/builder.css" type="text/css" media="all" />
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Advanced Object-Oriented Design & Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Prototype & Builder 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<a href="../fly/fly.html">Previous</a>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<a href="../mvc/mvc.html">Next</a>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005 All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated April 19, 2005</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+
+    <div style="margin : 0pt 0pt 0pt 0pt; ">
+      <p style="padding-top: 0pt;  " class="CB ">CS 635 Advanced Object-Oriented Design &amp; Programming</p>
+      <p class="CB " >Spring Semester, 2005</p>
+      <p class="CB " >Doc 15 Prototype &amp; Builder</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="CB ">Contents</p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC1044" >Prototype&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC1054" >Intent&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC1183" >Applicability&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC1939" >Copying Issues&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC1954" >Shallow Copy Verse Deep Copy&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC2160" >Cloning Issues&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC3574" >Consequences&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC3815" >Implementation Issues&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC3921" >Builder&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC4083" >Applicability&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC4672" >Example &#x2013; XML Parser&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC5681" >Consequences&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span >Copyright</span>
+        <span style="font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.17;  "> </span>
+        <span >&#xA9;, All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. OpenContent (</span>
+        <a href="http://www.opencontent.org/opl.shtml" style="color: #0000ff;   text-decoration: underline;  " class="Hyperlink ">http://www.opencontent.org/opl.shtml</a>
+        <span >) license defines the copyright on this document.</span>
+      </p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide2">Doc 15, Prototype & Builder Slide # 2</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="CB ">References</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Body ">Design Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson, Vlissides, Addison-Wesley, 1995, pp. 117-126, 97-106</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Body ">The Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, Addision-Wesley, 1998, pp. 77-90, 47-62</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide3">Doc 15, Prototype & Builder Slide # 3</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC1044"  id="TOC1044">Prototype</a>
+      </p>
+      <p class="H2 ">
+        <a name="TOC1054"  id="TOC1054">Intent</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Specify the kinds of objects to create using a prototypical instance, and create new objects by copying this prototype</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC1183"  id="TOC1183">Applicability</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Use the Prototype pattern when</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt; " class="B1 ">
+            <span >A system should be independent of how its products are created, composed, and represented; </span>
+            <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">and</span>
+          </p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="2">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">When the classes to instantiate are specified at run-time; or</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="3">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">To avoid building a class hierarchy of factories that parallels the class hierarchy of products; or</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="4">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">When instances of a class can have one of only a few different combinations of state. </p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indent " >It may be easier to have the proper number of prototypes and clone them rather than instantiating the class manually each time</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide4">Doc 15, Prototype & Builder Slide # 4</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Insurance Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Insurance agents start with a standard policy and customize it</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Two basic strategies:</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="5">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Copy the original and edit the copy</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="6">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Store only the differences between original and the customize version in a decorator</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide5">Doc 15, Prototype & Builder Slide # 5</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC1939"  id="TOC1939">Copying Issues</a>
+      </p>
+      <p class="H3 ">
+        <a name="TOC1954"  id="TOC1954">Shallow Copy Verse Deep Copy</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Original Objects</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="builder_files/image-8.png" alt="image-8.pict" width="333.00pt" height="99.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Shallow Copy</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="builder_files/image-9.png" alt="image-9.pict" width="335.00pt" height="218.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide6">Doc 15, Prototype & Builder Slide # 6</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <a name="OLE_LINK6"  id="OLE_LINK6">Shallow Copy Verse Deep Copy</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Original Objects</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <a name="OLE_LINK4" id="OLE_LINK4"></a>
+        <img src="builder_files/image-81.png" alt="image-8.pict" width="333.00pt" height="99.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <a name="OLE_LINK3"  id="OLE_LINK3">&#xA0;</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Deep Copy</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="builder_files/image-11.png" alt="image-11.pict" width="333.00pt" height="214.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span style="font-family: 'ArialMS', 'Arial'; line-height: 1.17;  "></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide7">Doc 15, Prototype & Builder Slide # 7</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Shallow Copy Verse Deep Copy</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: left;   " class="CB ">&#xA0;</p>
+      <p class="CB " >Original Objects</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="builder_files/image-82.png" alt="image-8.pict" width="333.00pt" height="99.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Deeper Copy</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="builder_files/image-13.png" alt="image-13.pict" width="333.00pt" height="214.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide8">Doc 15, Prototype & Builder Slide # 8</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body ">
+        <a name="TOC2160"  id="TOC2160"> </a>
+      </p>
+      <p class="H2 " >Cloning Issues</p>
+      <p class="CB " >How to in C++ - Copy Constructors</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >class Door </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public:</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Door();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Door( const Door&amp;);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;virtual Door* clone() const;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;virtual void Initialize( Room*, Room* );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;// stuff not shown</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private:</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Room* room1;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Room* room2;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >Door::Door ( const Door&amp; other ) //Copy constructor</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;room1 = other.room1;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;room2 = other.room2;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >Door* Door::clone() &#xA0;const </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;return new Door( *this );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide9">Doc 15, Prototype & Builder Slide # 9</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >How to in Java - Object clone()</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >protected Object clone() throws CloneNotSupportedException</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indent " >Default is shallow copy </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Returns: A clone of this Object. </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Throws: OutOfMemoryError </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Throws: CloneNotSupportedException </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >class Door implements Cloneable {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public void Initialize( Room a, Room b) </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ room1 = a; room2 = b; }</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Object clone() throws</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0; CloneNotSupportedException {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;// modify this method for deep copy</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;// no need to implement this method for shallow copy</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return super.clone();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;Room room1;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;Room room2;</p>
+      <p class="Code " >}</p>
+      <p class="Body ">
+        <a name="OLE_LINK2"  id="OLE_LINK2">&#xA0;</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide10">Doc 15, Prototype & Builder Slide # 10</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >VisualWorks Smalltalk</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >Object&gt;&gt;shallowCopy</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;Does a shallowCopy of the receiver</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >Object&gt;&gt;copy</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;^self shallowCopy postCopy</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#x201C;Template method for copy&#x201D;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Copy is the primary method for copying an object</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Classes override postCopy to do more than shallow copyDoor</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >Smalltalk.CS635 defineClass: #Door</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;superclass: #{Core.Object}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;indexedType: #none</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private: false</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;instanceVariableNames: 'room1 room2 '</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >postCopy</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;room1 := room1 copy.</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;room2 := room2 copy. </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide11">Doc 15, Prototype & Builder Slide # 11</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC3574"  id="TOC3574">Consequences</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="7">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Adding and removing products at run-time</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="8">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Specifying new objects by varying values</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="9">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Specifying new objects by varying structure</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="10">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Reducing subclassing (from factory method)</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="11">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Configuring an application with classes dynamically</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC3815"  id="TOC3815">Implementation Issues</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="12">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Using a prototype manager</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="13">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Implementing the Clone operation</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="14">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Initializing clones</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide12">Doc 15, Prototype & Builder Slide # 12</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC3921"  id="TOC3921">Builder</a>
+      </p>
+      <p class="CB " >Intent</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Separate the construction of a complex object from its representation so that the same construction process can create different representations</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC4083"  id="TOC4083">Applicability</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Use the Builder pattern when </p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="15">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">The algorithm for creating a complex object should be independent of the parts that make up the object and how they're assembled</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="16">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">The construction process must allow different representations for the object that's constructed</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide13">Doc 15, Prototype & Builder Slide # 13</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Collaborations</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The client creates the Director object and configures it with the desired Builder object</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Director notifies the builder whenever a part of the product should be built</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Builder handles requests from the director and adds parts to the product</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The client retrieves the product from the builder</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <img src="builder_files/image-33.png" alt="image-33.pict" width="423.00pt" height="301.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide14">Doc 15, Prototype & Builder Slide # 14</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC4672"  id="TOC4672">Example &#x2013; XML Parser</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Director</p>
+      <p class="Indent " >XML Parser</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Abstract Builder Class</p>
+      <p class="Indent " >XML.SAXDriver (Smalltalk)</p>
+      <p class="Indent " >org.xml.sax.helpers.DefaultHandler (Java)</p>
+      <p class="Indent " >DefaultHandler (C++)</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Concrete Builder Class</p>
+      <p class="Indent " >Your subclass of the abstract builder</p>
+      <p class="Indent " >&#xA0;</p>
+      <p class="Body " >Client</p>
+      <p class="Body " >&#xA0;&#xA0;&#xA0;&#xA0;Your code that uses the tree built</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide15">Doc 15, Prototype & Builder Slide # 15</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Java Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public static void main(String argv[])</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;SAXDriverExample handler = new SAXDriverExample();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;// Use the default (non-validating) parser</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;SAXParserFactory factory = SAXParserFactory.newInstance();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;try </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;SAXParser saxParser = factory.newSAXParser();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;saxParser.parse( new File("sample"), handler );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;} </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;catch (Throwable t) </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;t.printStackTrace();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println( handler.root());</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide16">Doc 15, Prototype & Builder Slide # 16</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Smalltalk Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >| builder exampleDispatcher |</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >builder := SAXDriverExample new.</p>
+      <p class="Code " >exampleDispatcher := SAXDispatcher new contentHandler: builder.</p>
+      <p class="Code " >XMLParser </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;processDocumentInFilename: 'page' </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;beforeScanDo: </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;[:parser | </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;parser</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;saxDriver:(exampleDispatcher); </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;validate: true].</p>
+      <p class="Code " >builder root.</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide17">Doc 15, Prototype & Builder Slide # 17</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC5681"  id="TOC5681">Consequences</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="17">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">It lets you vary a product's internal representation</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="18">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">It isolates code for construction and representation</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="19">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">It gives you finer control over the construction process</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Implementation</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="20">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Assembly and construction interface</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indent " >Builder may have to pass parts back to director, who will then pass them back to builder</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="21">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Why no abstract classes for products</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="22">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Empty methods as default in Builder</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: left; " class="CB ">&#xA0;</p>
+      <p style="padding-bottom: 0pt; " class="Body "></p>
+    </div>
+   
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<a href="../fly/fly.html">Previous</a>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2FSpring2005%2Fcs683%2Fnotes%2Fbuilder.html%2Fbuilder.html.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since April 19, 2005 &nbsp;&nbsp;&nbsp;
+<a href="../mvc/mvc.html">Next</a>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

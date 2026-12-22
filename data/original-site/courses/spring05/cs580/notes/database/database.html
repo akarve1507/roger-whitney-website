@@ -1,0 +1,1458 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS580: Doc 19, Databases & Architecture </title> 
+	<link rel="Stylesheet" href="database_files/database.css" type="text/css" media="all" />
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Client-Server Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Databases & Architecture 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<a href="../sql2/sql2.html">Previous</a>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<a href="../rpc/rpc.html">Next</a>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005 All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated April 28, 2005</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+
+    <div style="margin : 0pt 0pt 0pt 0pt; ">
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-top: 0pt; text-align: center; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17; " class="Body ">CS 580 Client-Server Programming</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17; " class="Body ">Spring Semester, 2005</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Body ">
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17; ">Doc 19 </span>
+        <span>Databases &amp; Architecture</span>
+      </p>
+      <p class="CB " >Contents</p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC708" >Databases &amp; Architecture&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC1949" >Organizing Domain Logic&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC2128" >Transaction Script&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC2718" >Domain Model&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC3116" >Table Module&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC3426" >Organizing Access to Database&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC3521" >Table Data Gateway&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC5475" >Row Data Gateway&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC6202" >Active Record&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC7726" >Object-Relational Mapping Layers&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC8111" >Hibernate Simple Example&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC10831" >Object Databases&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p class="CB " >&#xA0;</p>
+      <p class="CB " >References</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Patterns of Enterprise Application Architecture, Martin Folwer, Addison-Wesley, 2003</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span >CS 683 Lecture document 27 Hibernate Example, Fall 2005, </span>
+        <a href="http://www.eli.sdsu.edu/courses/fall04/cs683/notes/hibernate/hibernate.html" style="color: #000099; text-decoration: underline;  ">http://www.eli.sdsu.edu/courses/fall04/cs683/notes/hibernate/hibernate.html</a>
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span >Copyright</span>
+        <span style="font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.17;  "> </span>
+        <span >&#xA9;, All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. OpenContent (</span>
+        <a href="http://www.opencontent.org/opl.shtml" style="color: #0000ff;   text-decoration: underline;  " class="Hyperlink ">http://www.opencontent.org/opl.shtml</a>
+        <span >) license defines the copyright on this document.</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide2">Doc 19, Databases & Architecture Slide # 2</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC708"  id="TOC708">Databases &amp; Architecture</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >How to keep SQL isolated?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >How to isolate database connection details?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >How to keep dealing with the database under control?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >How to structure programs that use databases?</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide3">Doc 19, Databases & Architecture Slide # 3</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Example &#x2013; Office Hours</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Common Operations</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Find Office hours for instructor X</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="2">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Find office hours of any graduate advisor</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="3">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Find office hours of any undergraduate advisor</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="4">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Find office hours of any TA</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="5">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Who has office hours at time X</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="6">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">What times are there no office hours</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="7">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Add office hours</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="8">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Modify office hours</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Tables</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td colspan="4" style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 510pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Body ">Faculty</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Id</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Name</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Office</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Phone</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">1</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Eckberg</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">GMCS-543</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">594-6834</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">2</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Donald</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">GMCS-541</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">594-7248</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">3</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Carroll</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">GMCS-537</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 128pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">594-7242</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td colspan="5" style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 510pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Body ">OfficeHours</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Id</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">StartTime</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">EndTime</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Day</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">FacultyId</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">1</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">10:00</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">11:00</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Tuesday</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">1</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">2</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">10:00</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">11:00</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Thursday</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 102pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">1</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 102pt; " class="table_cell_style_default">&#xA0;</td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 102pt; " class="table_cell_style_default">&#xA0;</td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 102pt; " class="table_cell_style_default">&#xA0;</td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 102pt; " class="table_cell_style_default">&#xA0;</td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 102pt; " class="table_cell_style_default">&#xA0;</td>
+          </tr>
+        </table>
+      </div>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide4">Doc 19, Databases & Architecture Slide # 4</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 510pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Body ">RoleTypes</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">ID</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Role</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">1</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Undergraduate Advisor</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">2</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Graduate Advisor</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">3</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">TA</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 510pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Body ">Roles</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">FacultyId</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">TypeId</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">1</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">2</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">2</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">2</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">3</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 255pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">1</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide5">Doc 19, Databases & Architecture Slide # 5</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >DatabaseConnector</p>
+      <p class="Body " >Hides username and password</p>
+      <p class="Body " >Can we hide the connections completely?</p>
+      <p class="Body " >Should we hide connections?</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Code " style="font-family: 'ArialMT', 'Arial'; line-height: 1.12;  ">public class DatabaseConnector {</p>
+      <p class="Code " style="font-family: 'ArialMT', 'Arial'; line-height: 1.12;  ">&#xA0;&#xA0;&#xA0;&#xA0;private String databaseUrl;</p>
+      <p class="Code " style="font-family: 'ArialMT', 'Arial'; line-height: 1.12;  ">&#xA0;&#xA0;&#xA0;&#xA0;private String user;</p>
+      <p class="Code " style="font-family: 'ArialMT', 'Arial'; line-height: 1.12;  ">&#xA0;&#xA0;&#xA0;&#xA0;private String password;</p>
+      <p class="Code " style="font-family: 'ArialMT', 'Arial'; line-height: 1.12;  ">&#xA0;&#xA0;&#xA0;&#xA0;private ArrayList connectionPool;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;private static DatabaseConnector instance =</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;DatabaseConnector(&#x201C;filename&#x201D;);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;public static DatabaseConnector instance() {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return instance;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;private DatabaseConnector(String filename) {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;read file for database info</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;set private fields</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;public ResultSet executeQuery( String sql ) {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return getStatement().executeQuery( sql);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;public Statement getStatement() {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return getConnection().createStatement();</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;}<br /></p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;private Connection getConnection() { return a connection}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;etc</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide6">Doc 19, Databases & Architecture Slide # 6</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC1949"  id="TOC1949">Organizing Domain Logic</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >How to organize an application that uses a database</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Fowler provides the following methods</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="9">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Transaction Script</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="10">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Domain Model</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="11">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Table Module</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="12">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Service Layer</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide7">Doc 19, Databases & Architecture Slide # 7</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC2128"  id="TOC2128">Transaction Script</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Identify different transactions to be performed by the application</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Each transaction is handled by a separate method</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Consequences</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="13">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Very simple to implement</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="14">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">As application grows in complexity, becomes overly complex and hard to manage</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="background: #d8d8d8; margin-bottom: 0.000000pt; margin-left: 18.00pt; margin-right: 13.50pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Code ">public class TorrentData {</p>
+      <p style="background: #d8d8d8; margin-bottom: 0.000000pt; margin-left: 18.00pt; margin-right: 13.50pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;public MetaData getFile(String id) { </p>
+      <p style="background: #d8d8d8; margin-bottom: 0.000000pt; margin-left: 18.00pt; margin-right: 13.50pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;code &amp; SQl to get file from database }</p>
+      <p style="background: #d8d8d8; margin-bottom: 0.000000pt; margin-left: 18.00pt; margin-right: 13.50pt; margin-top: 0.000000pt; text-indent: 0.00pt;      " class="Code ">&#xA0;</p>
+      <p style="background: #d8d8d8; margin-bottom: 0.000000pt; margin-left: 18.00pt; margin-right: 13.50pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;public byte[] getPiece(String fileId, int pieceIndex) { </p>
+      <p style="background: #d8d8d8; margin-bottom: 0.000000pt; margin-left: 18.00pt; margin-right: 13.50pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >code &amp; SQl to get </span>
+        <span >piece</span>
+        <span > from database</span>
+        <span >}</span>
+      </p>
+      <p style="background: #d8d8d8; margin-bottom: 0.000000pt; margin-left: 18.00pt; margin-right: 13.50pt; margin-top: 0.000000pt; text-indent: 0.00pt;      " class="Code ">&#xA0;</p>
+      <p style="background: #d8d8d8; margin-bottom: 0.000000pt; margin-left: 18.00pt; margin-right: 13.50pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >public</span>
+        <span > void</span>
+        <span > </span>
+        <span >s</span>
+        <span >etPiece(String fileId, int pieceIndex, </span>
+      </p>
+      <p style="background: #d8d8d8; margin-bottom: 0.000000pt; margin-left: 18.00pt; margin-right: 13.50pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;byte[] peice) { </p>
+      <p style="background: #d8d8d8; margin-bottom: 0.000000pt; margin-left: 18.00pt; margin-right: 13.50pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;code &amp; SQl to </span>
+        <span >put piece into d</span>
+        <span >atabase}</span>
+      </p>
+      <p style="background: #d8d8d8; margin-bottom: 0.000000pt; margin-left: 18.00pt; margin-right: 13.50pt; margin-top: 0.000000pt; text-indent: 0.00pt;      " class="Code ">&#xA0;</p>
+      <p style="background: #d8d8d8; margin-bottom: 0.000000pt; margin-left: 18.00pt; margin-right: 13.50pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;etc.</span>
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide8">Doc 19, Databases & Architecture Slide # 8</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC2718"  id="TOC2718">Domain Model</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Implement classes that incorporates both behavior &amp; data</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Classes represent objects in the domain</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Program becomes collection of interacting objects</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Objects map to tables</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="15">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">A single object may span many tables</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="16">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">A table row may contain multiple objects</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Consequences</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Overly complex for simple applications</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Scales well to complex applications</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Database organizes data differently</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide9">Doc 19, Databases & Architecture Slide # 9</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC3116"  id="TOC3116">Table Module</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >For each table (or view) implement a class</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Each class holds the business logic related to the data in the table</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Consequences</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Classes are organized around database structure rather than OO principles</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Handles more complex situations than Transaction Script</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Not as scalable as Domain Model</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide10">Doc 19, Databases & Architecture Slide # 10</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC3426"  id="TOC3426">Organizing Access to Database</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="17">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Table Data Gateway</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="18">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Row Data Gateway</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="19">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Active Record</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="20">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Data Mapper</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide11">Doc 19, Databases & Architecture Slide # 11</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC3521"  id="TOC3521">Table Data Gateway</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >One object handles all the rows in a table or view</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Each table has one class that knows the table</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >One object represents the table &#x2013; all the rows</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Gateway hides all the Sql from the rest of the program</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Works well with</p>
+      <ol class="List_5 " start="21">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Table Module</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="22">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Transaction Script</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="23">
+        <li>
+          <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide12">Doc 19, Databases & Architecture Slide # 12</a></td></tr></table></div>
+        </li>
+      </ol>
+      <ol class="List_5 " start="24">
+        <li>
+          <p style="text-indent: 14.000000pt; " class="B1 "></p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="25">
+        <li>
+          <p style="text-indent: 14.000000pt;     " class="B1 ">&#xA0;</p>
+        </li>
+      </ol>
+      <p class="CB " >OfficeHoursGateway</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">public class OfficeHoursGateway {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;private static &#xA0;&#xA0;&#xA0;&#xA0;String addOfficeHoursSql =</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#x201C;INSERT </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0; &#xA0;INTO officeHours ( startTime, endTime, day, facultyId )</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0; &#xA0;VALUES ( ? , ?, &#x2018;?&#x2019;, ?)&#x201D;;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;Private static String officeHoursSql =</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#x201C;SELECT startTime, endTime, day</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0; &#xA0;FROM officeHours </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0; &#xA0;WHERE facultyId = ?&#x201D;;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;public ResultSet officeHoursFor(int facultyId,) {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Statement hoursStatement = DatabaseConnector.instance().</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;prepareStatement(officeHoursSql);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;hoursStatement.setObject( 1, facultyId);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return hoursStatement.executeQuery();</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;public int setOfficeHoursFor(int facultyId, Time start, Time end, String day) {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Statement addOfficeHours = DatabaseConnector.instance().</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;prepareStatement(addOfficeHoursSql);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;addOfficeHours.setObject(1, start);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;addOfficeHours.setObject(2, end);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;addOfficeHours.setObject(3, day);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;addOfficeHours.setObject(4, facutlyId);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return addOfficeHours.executeQuery();</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide13">Doc 19, Databases & Architecture Slide # 13</a></td></tr></table></div>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="Code "></p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p class="CB " >Transaction Script + Table Gateway</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">public class OfficeHoursServer {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;private OfficeHoursGateway officeHours;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;private FacultyGateway faculty;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;etc.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;public Vector officeHoursFor(String facultyName) {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;int facultyId = faculty.idFor(facultyName,);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ResultSet officeHoursRows = officeHours.officeHoursFor( facultyId);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Vector officeHours = new Vector();</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;while (officeHoursRows.next() ) {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Dictionary officeHour = new Dictionary();</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;officeHour.put( &#x201C;start&#x201D;, officeHoursRows.getObject( &#x201C;start&#x201D;));</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;officeHour.put( &#x201C;end&#x201D;, officeHoursRows.getObject( &#x201C;end&#x201D;));</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;officeHour.put( &#x201C;day&#x201D;, officeHoursRows.getObject( &#x201C;day&#x201D;));</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;officeHours.add( officeHour);</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;officeHoursRows.close();</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return officeHours;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;etc.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide14">Doc 19, Databases & Architecture Slide # 14</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC5475"  id="TOC5475">Row Data Gateway</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >One object handles or represents a single row in a table or view</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Each table has one class that knows the table</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Gateway hides all the Sql from the rest of the program</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A class provides just accessor methods to data in a row</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Works well with Transaction script</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide15">Doc 19, Databases & Architecture Slide # 15</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <a href="http://www.eli.sdsu.edu/java-SDSU/docs/sdsu/sql/DatabaseTable.html" style="color: #000099; text-decoration: underline;  ">sdsu.sql.DatabaseTable</a>
+        <span ></span>
+      </p>
+      <p class="CB " >Utility for Row Access</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span >Part of </span>
+        <a href="http://www.eli.sdsu.edu/java-SDSU/" style="color: #000099; text-decoration: underline;  ">SDSU Java library</a>
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Some Creation methods</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >Connection db;</p>
+      <p class="Code " >db = DriverManager.getConnection( dbUrl, user, password);</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >DatabaseTable rows;</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >//Get rows from table Faculty with column Name = Donald</p>
+      <p class="Code ">
+        <span >rows = DatabaseTable.getRow("Faculty", "Name", "Donald", db</span>
+        <span >);</span>
+      </p>
+      <p class="Code " >rows.elementAt(rowIndex, "Office");</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >// Get rows returned from a SQL select statment</p>
+      <p style="margin-bottom: 0.000000pt; margin-left: 12.60pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Code ">
+        <span>rows = DatabaseTable.fromSQL("a SQL select", db</span>
+        <span>);</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide16">Doc 19, Databases & Architecture Slide # 16</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC6202"  id="TOC6202">Active Record</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Each domain object know how add/remove/find it state in the database</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >In simple cases </p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="26">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Class for each table</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="27">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">An object represents one row in the table</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="28">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Similar to Row Data Gateway with domain logic</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide17">Doc 19, Databases & Architecture Slide # 17</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Faculty</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >public class Facutly {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;String name;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;String phoneNumber;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;int id;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;etc.</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private final static String findByNameSql =</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#x201C;SELECT *</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0; &#xA0;FROM faculty</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0; WHERE name = &#x2018;?&#x2019;&#x201D;;</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public static Faculty findByName(String name ) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Statement find = </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;dabaseConnnector.prepareStatement(findByNameSql);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;find.setObject( 1, name);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ResultSet facultyRow = find.executeQuery();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return load(facultyRow);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public static Faculty load( ResultSet facultyRow) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;create faculty object.&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;get data out of Resultset.</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Put data into faculty object.</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Return faculty object.</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide18">Doc 19, Databases & Architecture Slide # 18</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public boolean hasOfficeHoursAt(Time anHour) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Iterator hours = officeHours().iterator();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;while (hours.hasNext() ) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;OfficeHour officeHour = (OfficeHour) hours.next();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if (officeHour.contains( anHour) ) return true;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return false;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public ArrayList officeHours() {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if( officeHours = nil ) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;officeHours = OfficeHour.findFor( id );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return officeHours;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide19">Doc 19, Databases & Architecture Slide # 19</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Domain Model + Active Record</p>
+      <p class="TOC_1 " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">public class OfficeHoursServer {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;public Vector officeHoursFor(String facultyName) {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Faculty X = Faculty.</span>
+        <span >findByName</span>
+        <span > (facultyName,);</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ArrayList officeHours = X.officeHours();</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Convert contents of officeHOurs to XML-RPC acceptable types</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return vector of valid XML-RPC types;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;etc.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide20">Doc 19, Databases & Architecture Slide # 20</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC7726"  id="TOC7726">Object-Relational Mapping Layers</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Implementing a good object-relational layer is a lot of work</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Use existing tools to save a lot of time</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Read/Write objects from tables without SQL</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Some existing object-relational layers</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="B1 ">
+        <a href="http://www.jdocentral.com/" style="color: #000099;   text-decoration: underline; ">JDO</a>
+        <span > &#x2013; Java Data Object (Java framework)</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="B1 ">
+        <a href="http://www.oracle.com/technology/products/ias/toplink/index.html" style="color: #000099;   text-decoration: underline; ">TopLink</a>
+        <span > (Commercial - Java)</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="B1 ">
+        <a href="http://www.hibernate.org/" style="color: #000099;   text-decoration: underline; ">Hibernate</a>
+        <span > (Open source - Java)</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="B1 ">
+        <a href="http://objectstyle.org/cayenne/" style="color: #000099;   text-decoration: underline; ">Cayenne</a>
+        <span > (Open source - Java)</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="B1 ">
+        <a href="http://glorp.org/" style="color: #000099;   text-decoration: underline; ">GLORP</a>
+        <span > (Open source - Smalltalk)</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide21">Doc 19, Databases & Architecture Slide # 21</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC8111"  id="TOC8111">Hibernate Simple Example</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Storing Person objects in table</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Database</p>
+      <p class="CB " >Table</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 170pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">id </p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 170pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">first_name </p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 170pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">last_name</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 170pt; " class="table_cell_style_default">&#xA0;</td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 170pt; " class="table_cell_style_default">&#xA0;</td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 170pt; " class="table_cell_style_default">&#xA0;</td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >SQL Used to Create Table</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >CREATE TABLE PEOPLE </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;(FIRST_NAME varchar(50) NULL ,</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;LAST_NAME varchar(50) NULL ,</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;ID int NOT NULL , </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;PRIMARY KEY &#xA0;(id));</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide22">Doc 19, Databases & Architecture Slide # 22</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >People Class</p>
+      <p class="Code " >package sample;</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >public class People {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;String firstName;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;String lastName;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;long id;</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public People () {super(); }</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public People(String first, String last) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;firstName = first;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;lastName = last;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public String getLastName() { return lastName; }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public String getFirstName() { return firstName; }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public void setFirstName( String name) { firstName = name; }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public void setLastName( String name) { lastName = name; }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public long getId() { return id; }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public void setId(long l) {id = l; }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public String toString() {return firstName + " " + lastName + id;}</p>
+      <p class="Code " >}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide23">Doc 19, Databases & Architecture Slide # 23</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Mapping &#x2013; People.hbm.xml</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Indicates how to map object fields to table columns</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code ">
+        <span >&lt;?xml</span>
+        <span style="color: #000000;  "> </span>
+        <span >version=</span>
+        <span style="color: #000080;  ">"1.0"</span>
+        <span >?&gt;</span>
+      </p>
+      <p class="Code ">
+        <span >&lt;!DOCTYPE</span>
+        <span style="color: #000000;  "> </span>
+        <span >hibernate-mapping</span>
+        <span style="color: #000000;  "> </span>
+        <span >PUBLIC</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #000080;  ">"-//Hibernate/Hibernate Mapping DTD//EN"</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span style="color: #000080;  ">"</span>
+        <a href="http://hibernate.sourceforge.net/hibernate-mapping-2.0.dtd" style="color: #000099; text-decoration: underline;  ">http://hibernate.sourceforge.net/hibernate-mapping-2.0.dtd</a>
+        <span style="color: #000080;  ">"</span>
+        <span style="color: #000000;  "> </span>
+        <span >&gt;</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p class="Code ">
+        <span >&lt;hibernate-mapping</span>
+        <span style="color: #000000;  "> </span>
+        <span >package=</span>
+        <span style="color: #000080;  ">"sample"</span>
+        <span >&gt;</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >&lt;class</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >name=</span>
+        <span style="color: #000080;  ">"People"</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >table=</span>
+        <span style="color: #000080;  ">"people"</span>
+        <span > &gt;</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >&lt;id</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >name=</span>
+        <span style="color: #000080;  ">"id"</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >type=</span>
+        <span style="color: #000080;  ">"java.lang.Long"</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >column=</span>
+        <span style="color: #000080;  ">"id"</span>
+        <span > &gt;</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >&lt;generator</span>
+        <span style="color: #000000;  "> </span>
+        <span >class=</span>
+        <span style="color: #000080;  ">"assigned"</span>
+        <span >/&gt;</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >&lt;/id&gt;</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Code ">&#xA0;</p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >&lt;property</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >name=</span>
+        <span style="color: #000080;  ">"lastName"</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >column=</span>
+        <span style="color: #000080;  ">"last_name"</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >type=</span>
+        <span style="color: #000080;  ">"string"</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >not-null=</span>
+        <span style="color: #000080;  ">"false"</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >length=</span>
+        <span style="color: #000080;  ">"50"</span>
+        <span > /&gt;</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >&lt;property</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >name=</span>
+        <span style="color: #000080;  ">"firstName"</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >column=</span>
+        <span style="color: #000080;  ">"first_name"</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >type=</span>
+        <span style="color: #000080;  ">"string"</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >not-null=</span>
+        <span style="color: #000080;  ">"false"</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >length=</span>
+        <span style="color: #000080;  ">"50"</span>
+        <span > /&gt;</span>
+      </p>
+      <p class="Code ">
+        <span style="color: #000000;  ">&#xA0;&#xA0;&#xA0;&#xA0;</span>
+        <span >&lt;/class&gt;</span>
+      </p>
+      <p class="Code " >&lt;/hibernate-mapping&gt;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide24">Doc 19, Databases & Architecture Slide # 24</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Sample Connection</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >import lots of stuff;</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >public class Main {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public static void main(String[] args) throws Exception {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;sampleRead();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;sampleWrite();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;static Session getHibernateSession() throws </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;MappingException, HibernateException, Exception {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;some code to get HibernateSession</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;static void sampleWrite() throws </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;MappingException, HibernateException, Exception {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Session session = getHibernateSession();&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Transaction save = session.beginTransaction();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;People newPerson = new People("Jack", "Frost");</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;newPerson.setId(1);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;session.save(newPerson);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;newPerson = new People("Jack", "Ripper");</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;newPerson.setId(2);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;session.save(newPerson);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;save.commit();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;session.close();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide25">Doc 19, Databases & Architecture Slide # 25</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Sample Connection Continued</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;static void sampleRead() throws </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;MappingException, HibernateException, Exception {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Session session = getHibernateSession();&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Query getByLastName = </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;session.createQuery(</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;"from People p where p.lastName = :var");</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;getByLastName.setString("var", "Frost");</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;List result = getByLastName.list();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println("Number of Objects: " + result.size());</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;People frost = (People) result.get( 0);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;System.out.println(frost);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;session.close();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >}</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide26">Doc 19, Databases & Architecture Slide # 26</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC10831"  id="TOC10831">Object Databases</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="29">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Stores objects without tables</p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="30">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Stores references to objects</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A partial list</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="31">
+        <li>
+          <p style="text-indent: 14.000000pt; " class="B1 ">
+            <span >Gemstone (</span>
+            <a href="http://www.gemstone.com/"  class="Hyperlink ">http://www.gemstone.com/</a>
+            <span >)</span>
+          </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="32">
+        <li>
+          <p style="text-indent: 14.000000pt; " class="B1 ">
+            <span >Objectivity (</span>
+            <a href="http://www.objectivity.com/"  class="Hyperlink ">http://www.objectivity.com/</a>
+            <span >)</span>
+          </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="33">
+        <li>
+          <p style="text-indent: 14.000000pt; " class="B1 ">
+            <span >Matisse (</span>
+            <a href="http://www.matisse.com/"  class="Hyperlink ">http://www.matisse.com/</a>
+            <span >)</span>
+          </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="34">
+        <li>
+          <p style="text-indent: 14.000000pt; " class="B1 ">
+            <span >OmniBase (</span>
+            <a href="http://www.gorisek.com/homepage/index.html"  class="Hyperlink ">http://www.gorisek.com/homepage/index.html</a>
+            <span >)</span>
+          </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="35">
+        <li>
+          <p style="text-indent: 14.000000pt; " class="B1 ">
+            <span >Versant (</span>
+            <a href="http://www.versant.com/index"  class="Hyperlink ">http://www.versant.com/index</a>
+            <span >)</span>
+          </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="36">
+        <li>
+          <p style="text-indent: 14.000000pt; " class="B1 ">
+            <span >ObjectStore (</span>
+            <a href="http://www.objectstore.net/index.ssp"  class="Hyperlink ">http://www.objectstore.net/index.ssp</a>
+            <span >)</span>
+          </p>
+        </li>
+      </ol>
+      <ol class="List_5 " start="37">
+        <li>
+          <p style="text-indent: 14.000000pt; " class="B1 ">
+            <span >Zope Object Database (</span>
+            <a href="http://zope.org/Wikis/ZODB/FrontPage"  class="Hyperlink ">http://zope.org/Wikis/ZODB/FrontPage</a>
+            <span >)</span>
+          </p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >No need to convert between objects and sql</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide27">Doc 19, Databases & Architecture Slide # 27</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >OmniBase Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Create the Database</p>
+      <p class="Code " >database :=OmniBase createOn: 'bittorrent'.</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >[OmniBase root</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;at: 'files'</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;put: Set newPersistent</p>
+      <p class="Code " >] evaluateAndCommitIn: database newTransaction.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >OmniBase root is a Dictionary</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Entry point to data</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Adding a new file</p>
+      <p class="Code " >Server&gt;&gt;add: aMetaFile</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;[types := OmniBase root at: 'files'.</p>
+      <p class="Code ">
+        <span >&#xA0;&#xA0;&#xA0;&#xA0;types add: </span>
+        <span >aMetaFile</span>
+        <span >.</span>
+      </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;types markDirty] evaluateAndCommitIn: database newTransaction.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Finding files by name</p>
+      <p class="Code " >Server&gt;&gt;filesWithName: aString</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;[^(OmniBase root at: 'files') </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;select: [:each | aString match: each name ] </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;evaluateIn: database newTransaction.</p>
+      <p style="padding-bottom: 0pt; " class="Body "></p>
+    </div>
+   
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<a href="../sql2/sql2.html">Previous</a>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2FSpring2005%2Fcs683%2Fnotes%2Fdatabase.html%2Fdatabase.html.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since April 28, 2005 &nbsp;&nbsp;&nbsp;
+<a href="../rpc/rpc.html">Next</a>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

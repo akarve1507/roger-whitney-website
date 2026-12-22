@@ -1,0 +1,1929 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 	Original document create with Word X on MacOS X
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.14 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS635: Doc 2, Testing </title> 
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Advanced Object-Oriented Design & Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Testing 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<A HREF="../intro/intro.html">Previous</A>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<A HREF="../iterator/iterator.html">Next</A>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005, All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated 25-Jan-05</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+ 
+<p class="extraText">
+<b>CS
+635 Advanced Object-Oriented Programming
+</b><b>Spring
+Semester, 2005
+</b><a name="OLE_LINK5"></a><b>Doc
+2 Testing
+</b><a name="a_Toc494453298"></a></p>
+
+<h4>
+Contents
+</h4>
+
+<p>
+</p>
+
+<p class="toc1"><a href="#a_Toc505150753">Testing</a></p>
+
+<p class="toc2"><a href="#a_Toc505150754">Johnson's Law</a></p>
+<p class="toc2"><a href="#a_Toc505150755">Why Unit Testing</a></p>
+<p class="toc2"><a href="#a_Toc505150756">When to Write Unit Tests</a></p>
+<p class="toc2"><a href="#a_Toc505150757">What to Test</a></p>
+
+<p class="toc1"><a href="#a_Toc505150758">SUnit &amp; JUnit</a></p>
+
+<p class="toc2"><a href="#a_Toc505150759">How to Use SUnit</a></p>
+
+<p class="toc3"><a href="#a_Toc505150760">TestCase methods of interest</a></p>
+
+<p class="toc2"><a href="#a_Toc505150761">Using JUnit</a></p>
+
+<p class="toc3"><a href="#a_Toc505150762">Running JUnit Using Eclipse</a></p>
+<p class="toc3"><a href="#a_Toc505150763">assert Methods</a></p>
+<p class="toc3"><a href="#a_Toc505150764">Testing the Tests</a></p>
+<p class="toc3"><a href="#a_Toc505150765">Test Fixtures</a></p>
+<p class="toc3"><a href="#a_Toc505150766">Suites &#8211; Multiple Test Classes</a></p>
+<p class="toc3"><a href="#a_Toc505150767">How to Test Exceptions</a></p>
+
+<p class="toc1"><a href="#a_Toc505150768">Testing and Hidden Methods/State</a></p>
+
+<p class="toc2"><a href="#a_Toc505150769">How to Test Hidden Methods Directly?</a></p>
+
+<p class="toc3"><a href="#a_Toc505150770">Method 1: Relax the protection level</a></p>
+<p class="toc3"><a href="#a_Toc505150771">Method 2: Use inner classes</a></p>
+<p class="toc3"><a href="#a_Toc505150772">Method 3: Use reflection</a></p>
+
+<p class="toc1"><a href="#a_Toc505150773">Running JUnit without Eclipse</a></p>
+
+<p>
+</p>
+
+<p class="extraText">
+Copyright<b>
+</b>&#169;,
+All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San
+Diego, CA 92182-7700 USA. OpenContent (
+<a href="http://www.opencontent.org/opl.shtml">http://www.opencontent.org/opl.shtml</a>)
+license defines the copyright on this document
+</p>
+
+<p>
+.
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide2">Doc 2, Testing Slide # 2</a></td></tr></table></div>
+
+<h4>
+References
+</h4>
+
+<p>
+
+</p><p>JUnit
+Cookbook 
+<a href="http://junit.sourceforge.net/doc/cookbook/cookbook.htm">http://junit.sourceforge.net/doc/cookbook/cookbook.htm</a>
+</p><p>JUnit
+Test Infected: Programmers Love Writing Tests 
+<a href="http://junit.sourceforge.net/doc/testinfected/testing.htm">http://junit.sourceforge.net/doc/testinfected/testing.htm</a>
+</p><p>JUnit
+Javadoc: 
+<a href="http://www.eli.sdsu.edu/java-SDSU/docs/">http://www.eli.sdsu.edu/java-SDSU/docs/</a>
+</p><p>Brian
+Marick&#8217;s Testing Web Site: http://www.testing.com/
+
+</p><p>Testing
+for Programmers, Brian Marick, Available at: http://www.testing.com/writings.html
+</p>
+
+<h4>
+JUnit
+Reading
+
+</h4>
+
+<p>
+
+</p><p>Test
+Infected - Programmers Love Writing Tests, 
+<a href="http://junit.sourceforge.net/doc/testinfected/testing.htm">http://junit.sourceforge.net/doc/testinfected/testing.htm</a>
+</p><p>JUnit
+FAQ, 
+<a href="http://junit.sourceforge.net/doc/faq/faq.htm">http://junit.sourceforge.net/doc/faq/faq.htm</a>
+</p><p>Programming
+with Assertions, 
+<a href="http://java.sun.com/j2se/1.4/docs/guide/lang/assert.html">http://java.sun.com/j2se/1.4/docs/guide/lang/assert.html</a>
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide3">Doc 2, Testing Slide # 3</a></td></tr></table></div><a name="a_Toc505150753"></a>
+<a name="Heading1"></a><h1>
+Testing
+</h1>
+
+<p>
+<a name="a_Toc505150754"></a></p>
+<a name="Heading2"></a><h2>
+Johnson's
+Law
+
+</h2>
+
+<p>
+
+</p><p>If
+it is not tested it does not work
+</p>
+
+<h4>
+Types
+of tests
+
+</h4>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Unit
+Tests
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+Tests
+individual code segments
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Functional
+Tests
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+Test
+functionality of an application
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide4">Doc 2, Testing Slide # 4</a></td></tr></table></div><a name="a_Toc505150755"></a>
+<a name="Heading3"></a><h2>
+Why
+Unit Testing
+
+</h2>
+
+<p>
+
+</p><p>If
+it is not tested it does not work
+
+</p><p>The
+more time between coding and testing
+</p>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet2"><li>
+
+More
+effort is needed to write tests
+</li>
+<li>
+More
+effort is needed to find bugs
+</li>
+<li>
+Fewer
+bugs are found
+</li>
+<li>
+Time
+is wasted working with buggy code
+</li>
+<li>
+Development
+time increases
+</li>
+<li>
+Quality
+decreases
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p>
+
+</p><p>Without
+unit tests
+</p>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet2"><li>
+
+Code
+integration is a nightmare
+</li>
+<li>
+Changing
+code is a nightmare
+</li></ul>
+
+<ul class="level1"><li>
+</li>
+<li><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide5">Doc 2, Testing Slide # 5</a></td></tr></table></div></li></ul>
+
+<h4>
+Why
+Automated Tests?
+
+</h4>
+
+<p>
+
+</p><p>What
+wrong with:
+</p>
+
+<ul class="bullet1"><li>
+
+Using
+print statements
+</li>
+<li>
+Writing
+driver program in main
+</li>
+<li>
+Writing
+small sample programs to run code
+</li>
+<li>
+Running
+program and testing it be using it
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide6">Doc 2, Testing Slide # 6</a></td></tr></table></div>
+
+<h4>
+Repeatability
+&amp; Scalability
+
+</h4>
+
+<p>
+
+</p><p>Need
+testing methods that:
+</p>
+
+<ul class="bullet1"><li>
+
+Work
+with N programmers working for K months (years)
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Help
+when modify code 6 months after it was written
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Check
+impact of code changes in rest of system
+</li></ul>
+
+<p>
+
+</p><p>Practices
+that work in a school project may not be usable in industry
+
+</p><p>Standard
+industry practices may seem overkill in a school project
+
+</p><p>Work
+on building good habits and skills
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide7">Doc 2, Testing Slide # 7</a></td></tr></table></div>
+
+<h4>
+We
+have a QA Team, so why should I write tests?
+
+</h4>
+
+<p>
+
+</p><p>How
+long does it take QA to test your code?
+
+</p><p>How
+much time does your team spend working around bugs before QA tests?
+
+</p><p>How
+easy is it to find &amp; correct the errors after QA finds them?
+
+</p><p>Most
+programmers have an informal testing process 
+
+</p><p>With
+a little more work you can develop a useful test suite
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide8">Doc 2, Testing Slide # 8</a></td></tr></table></div><a name="a_Toc505150756"></a>
+<a name="Heading4"></a><h2>
+When
+to Write Unit Tests
+
+</h2>
+
+<p>
+
+</p><p>First
+write the tests
+
+</p><p>Then
+write the code to be tested
+
+</p><p>Writing
+tests first saves time
+</p>
+
+<ul class="bullet2"><li>
+
+Makes
+you clear of the interface &amp; functionality of the code 
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet2"><li>
+
+Removes
+temptation to skip tests
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide9">Doc 2, Testing Slide # 9</a></td></tr></table></div><a name="a_Toc505150757"></a>
+<a name="Heading5"></a><h2>
+What
+to Test
+
+</h2>
+
+<p>
+
+</p><p>Everything
+that could possibly break
+
+</p><p>Test
+values
+</p>
+
+<p class="text1">
+Inside
+valid range
+Outside
+valid range
+On
+the boundary between valid/invalid 
+</p>
+
+<p>
+
+</p><p>GUIs
+are very hard to test
+</p>
+
+<p class="text1">
+Keep
+GUI layer very thin
+Unit
+test program behind the GUI, not the GUI
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide10">Doc 2, Testing Slide # 10</a></td></tr></table></div>
+
+<h4>
+Common
+Things that Programs Handle Incorrectly
+
+</h4>
+
+<p>
+
+</p><p>Adapted
+with permission from &#8220;A Short Catalog of Test Ideas&#8221; by Brian
+Marick, 
+<a href="http://www.testing.com/writings.html">http://www.testing.com/writings.html</a></p>
+
+<h4>
+Strings
+</h4>
+
+<p>
+
+</p><p>Test
+using empty String
+</p>
+
+<h4>
+Collections
+</h4>
+
+<p>
+
+</p><p>Test
+using:
+</p>
+
+<ul class="bullet1"><li>
+
+Empty
+Collection
+</li>
+<li>
+Collection
+with one element
+</li>
+<li>
+Collection
+with duplicate elements
+</li>
+<li>
+Collections
+with maximum possible size
+</li></ul>
+
+<p>
+</p>
+
+<h4>
+Numbers
+</h4>
+
+<p>
+
+</p><p>Test
+using:
+</p>
+
+<ul class="bullet1"><li>
+
+Zero</li>
+<li>
+The
+smallest number
+</li>
+<li>
+Just
+below the smallest number
+</li>
+<li>
+The
+largest number
+</li>
+<li>
+Just
+above the largest number
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide11">Doc 2, Testing Slide # 11</a></td></tr></table></div><a name="a_Toc505150758"></a>
+<a name="Heading6"></a><h1>
+SUnit &amp; JUnit
+</h1>
+
+<p>
+
+</p><p>Free
+frameworks for Unit testing
+
+</p><p>SUnit
+originally written by Kent Beck 1994
+</p>
+
+<ul class="bullet1"><li>
+
+Built
+into VisualWorks 7.x
+</li></ul>
+
+<p>
+
+</p><p>JUnit
+written by Kent Beck &amp; Erich Gamma
+</p>
+
+<ul class="bullet1"><li>
+
+Available
+at: 
+<a href="http://www.junit.org/">http://www.junit.org/</a></li></ul>
+
+<p>
+
+</p><p>Ports
+are available in 
+</p>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="126">
+      <col width="126">
+      <col width="126">
+      <col width="126">
+</colgroup>
+<tr>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+.NET</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Ada</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+AppleScript</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+C</p>
+</td>
+</tr>
+<tr>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+C#</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+C++</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Curl</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Delphi</p>
+</td>
+</tr>
+<tr>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Eiffel</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Eiffel</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Flash</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Forte
+4GL
+</p>
+</td>
+</tr>
+<tr>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Gemstone/S</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Haskell</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+HTML</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Jade</p>
+</td>
+</tr>
+<tr>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+LISP</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Objective-C</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Oracle</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Palm</p>
+</td>
+</tr>
+<tr>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Perl</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Php</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+PowerBuilder</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Python</p>
+</td>
+</tr>
+<tr>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Ruby</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Scheme</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Smalltalk</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Visual
+Basic
+</p>
+</td>
+</tr>
+<tr>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+XML</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+XSLT</p>
+</td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+<br></td>
+<td width=126 colspan=1 rowspan=1 valign=TOP>
+<br></td>
+</tr>
+</table></div>
+
+<p>
+
+</p><p>See
+<a href="http://www.xprogramming.com/software.htm">http://www.xprogramming.com/software.htm</a>
+to download ports
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide12">Doc 2, Testing Slide # 12</a></td></tr></table></div><a name="a_Toc505150759"></a>
+<a name="Heading7"></a><h2>
+How
+to Use SUnit
+
+</h2>
+
+<p>
+
+</p><p>1.
+Make test class a subclass of TestCase
+
+</p><p>2.
+Make test methods
+</p>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p class="text1">
+The
+framework treats methods starting with 'test' as test methods
+</p>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p>
+
+</p><p>3.
+Run the tests
+</p>
+
+<ul class="level1"><li>
+You
+can run the test using TestRunner
+</li></ul>
+
+<pre class="code">
+      TestRunner open
+</pre>
+
+<ul class="level1"><li>
+</li>
+<li>Use
+Browser SUnit Extensions
+</li>
+<li>Load
+parcel/RBSUnitExtensions.pcl to run the tests from the browser
+</li>
+<li><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide13">Doc 2, Testing Slide # 13</a></td></tr></table></div></li></ul>
+
+<h4>
+Broswer
+SUnit Extensions
+
+</h4>
+
+<p>
+
+</p><p><img height=361 width=493 src="testing00.gif">
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide14">Doc 2, Testing Slide # 14</a></td></tr></table></div>
+
+<h4>
+Sample
+TestClass
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+Smalltalk.CS535 defineClass: #TestCounter
+   superclass: #{XProgramming.SUnit.TestCase}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'counter '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Course-Examples'
+</pre>
+
+<p>
+
+</p><p>CS535.TestCounter
+methodsFor: 'testing'
+</p>
+
+<pre class="code">
+setUp
+   counter := Counter new.
+   
+tearDown
+   counter := nil.
+   
+testDecrease
+   counter decrease.
+   self assert: counter count = -1.
+   
+testDecreaseWithShould
+   "Just an example to show should: syntax"
+   counter decrease.
+   self should: [counter count = -1].
+   
+testIncrease
+   self deny: counter isNil.
+   counter increase.
+   self assert: counter count = 1.
+   
+testZeroDivide
+   "Just an example to show should:raise: syntax"
+   self 
+      should: [1/0]
+      raise: ZeroDivide.
+   
+   self 
+      shouldnt: [1/2]
+      raise: ZeroDivide
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide15">Doc 2, Testing Slide # 15</a></td></tr></table></div><a name="a_Toc507320632"></a><a name="a_Toc526228699"></a></p>
+<a name="Heading8"></a><h3>
+
+<a name="a_Toc505150760"></a>TestCase
+methods of interest
+</h3>
+
+<p>
+
+</p><p>Methods
+to assert conditions:
+</p>
+
+<pre class="code">
+   assert: aBooleanExpression
+   assert: aBooleanExpression description: aString
+   deny: aBooleanExpression
+   deny: aBooleanExpression description: aString
+   
+   should: [aBooleanExpression]
+   should: [aBooleanExpression] raise: AnExceptionClass
+   
+   shouldnt: [aBooleanExpression]
+   shouldnt: [aBooleanExpression] raise: AnExceptionClass
+   
+   signalFailure: aString
+</pre>
+
+<p>
+
+</p>
+
+</p><p>setUp</p>
+
+<p class="text1">
+Called
+before running each test method in the class.
+</p>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p class="text1">
+Used
+to:
+</p>
+
+<p class="text2">
+Open
+files
+Open
+database connections
+Create
+objects needed for test methods
+</p>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p>
+tearDown</p>
+
+<p class="text1">
+Called
+after running each test method in the class.
+</p>
+
+<p>
+</p>
+
+<p class="text1">
+Used
+to:
+</p>
+
+<p class="text2">
+Close
+files
+Close
+database connections
+Nil
+out references to objects 
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide16">Doc 2, Testing Slide # 16</a></td></tr></table></div><a name="a_Toc505150761"></a>
+<a name="Heading9"></a><h2>
+Using
+JUnit
+
+</h2>
+
+<h4>
+Example
+</h4>
+
+<p>
+</p>
+
+<p>
+Goal:
+Implement a Stack containing integers.
+
+</p><p>Tests:</p>
+
+<ul class="bullet1"><li>
+
+Subclass
+junit.framework.TestCase
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Methods
+starting with 'test" are run by TestRunner
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p>
+First
+tests for the constructors:
+</p>
+
+<pre class="code">
+public class  TestStack extends TestCase {
+   
+   
+   public void testDefaultConstructor() {
+      Stack test = new Stack();
+      assertTrue("Default constructor", test.isEmpty() );
+   }
+      
+   public void testSizeConstructor() {
+      Stack test = new Stack(5);
+      assertTrue( test.isEmpty() );
+   }
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide17">Doc 2, Testing Slide # 17</a></td></tr></table></div>
+
+<h4>
+First
+part of the Stack
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+package example;
+   
+public class Stack  {
+   int[] elements;
+   int topElement = -1;
+   
+   public Stack() {
+    this(10); 
+   }
+   
+   public Stack(int size) { 
+      elements = new int[size]; 
+   }
+   
+   public boolean isEmpty() {
+      return topElement == -1;
+   }
+}
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide18">Doc 2, Testing Slide # 18</a></td></tr></table></div><a name="a_Toc505150762"></a>
+</pre>
+<a name="Heading10"></a><h3>
+Running
+JUnit Using Eclipse
+</h3>
+
+<p>
+Select
+JUnit Test Case 
+</p>
+
+<p class="extraText1">
+There
+seems to be at least three different menus one can use to create a test case in
+eclipse. In the Java perspective after creating the class you create test case
+class by selecting the &#8220;JUnit Test Case&#8221; item in the
+&#8220;New&#8221; submenu of the &#8220;File&#8221; menu. Or you can select the
+&#8220;JUnit Test Case&#8221; item in the &#8220;New Class&#8221; popup menu
+obtained by clicking on the new class icon (see below)
+</p>
+
+<p>
+<img height=97 width=178 src="testing01.gif"></p>
+
+<p>
+When
+you ask eclipse to create a test case you get dialog window like:
+</p>
+
+<p>
+<img height=333 width=495 src="testing02.gif">
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide19">Doc 2, Testing Slide # 19</a></td></tr></table></div>
+<p>Run
+the Test
+</p>
+
+<p class="extraText1">
+The
+default settings in the above dialog are good enough for this example. Click on
+the finish button at the bottom of the window. Add the two methods to the test
+class. Then run the class as a JUnit test. You do this by in the
+&#8220;Run&#8221; menu select the &#8220;Run as...&#8221; item and then
+selecting the &#8220;JUnit Test&#8221; item in the submenu. After the test case
+runs you will see a new panel that displays the results of the run.
+</p>
+
+<p>
+</p><p><img height=88 width=222 src="testing03.gif">
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide20">Doc 2, Testing Slide # 20</a></td></tr></table></div><a name="a_Toc505150763"></a>
+<a name="Heading11"></a><h3>
+assert
+Methods
+</h3>
+
+<p>
+</p>
+
+<pre class="code">
+assertTrue()
+assertFalse()
+assertEquals()
+assertNotEquals()
+assertSame()
+assertNotSame()
+assertNull()
+assertNotNull()
+fail()
+</pre>
+
+<p>
+
+</p><p>For
+a complete list of the assert methods &amp; arguments see
+
+</p><p>
+<a href="http://www.junit.org/junit/javadoc/3.8/index.htm/allclasses-frame.html/junit/junit/framework/Assert.html/Assert.html">http://www.junit.org/junit/javadoc/3.8/index.htm/allclasses-frame.html/junit/junit/framework/Assert.html/Assert.html</a>
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide21">Doc 2, Testing Slide # 21</a></td></tr></table></div>
+
+<h4>
+JUnit,
+Java 1.4 &amp; assert
+
+</h4>
+
+<p>
+
+</p><p>JUnit
+had a method called assert()
+
+</p><p>Java
+1.4 makes assert a reserved word
+
+</p><p>JUnit
+starting 3.7 replaces assert() with assertTrue()
+
+</p><p>Use
+JUnit 3.7 or later with JDK 1.4
+
+</p><p>To
+use JDK 1.4 asserts:
+</p>
+
+<ul class="bullet1"><li>
+
+Compile
+with option -source 1.4 
+</li></ul>
+
+<p>
+</p>
+
+<pre class="code">
+   java -source 1.4 programFile.java
+</pre>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Run
+with the option -ea 
+</li></ul>
+
+<p>
+</p>
+
+<pre class="code">
+   java -ea programFile
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide22">Doc 2, Testing Slide # 22</a></td></tr></table></div><a name="a_Toc505150764"></a>
+<a name="Heading12"></a><h3>
+Testing
+the Tests
+</h3>
+
+<p>
+
+</p><p>If
+can be useful to modify the code to break the tests
+</p>
+
+<pre class="code">
+package example;
+   
+public class Stack  {
+   int[] elements;
+   int topElement = -1;
+   
+   etc.
+   
+   public boolean isEmpty() {
+      return topElement == 1;
+   }
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide23">Doc 2, Testing Slide # 23</a></td></tr></table></div>
+
+<h4>
+Why
+Test the Tests?
+
+</h4>
+
+<p>
+</p>
+
+<p>
+One
+company had an automatic build and test cycle that ran at night. The daily
+build was created and all the tests were run at night. The test results were
+available first thing in the morning. One night the build process crashed, so
+the daily build was not made. Hence there was no code to test. Still 70% of the
+tests passed. If they had tested their tests, they would have discovered
+immediately that their tests were broken.
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide24">Doc 2, Testing Slide # 24</a></td></tr></table></div><a name="a_Toc505150765"></a>
+<a name="Heading13"></a><h3>
+Test
+Fixtures
+</h3>
+
+<p>
+
+</p><p>Before
+each test setUp() is run
+
+</p><p>After
+each test tearDown() is run
+</p>
+
+<pre class="code">
+package example;
+   
+import junit.framework.TestCase;
+   
+public class  StackTest extends TestCase {
+   Stack test;
+      
+   public void setUp() {
+      test = new Stack(5);
+      for (int k = 1; k &lt;=5;k++)
+         test.push( k);   
+   }
+   
+   public void testPushPop() {
+   
+      for (int k = 5; k &gt;= 1; k--)
+         assertEquals( "Pop fail on element " + k,  test.pop() , k);
+   }
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide25">Doc 2, Testing Slide # 25</a></td></tr></table></div>
+<a name="Heading14"></a><h3>
+
+<a name="a_Toc505150766"></a>Suites
+&#8211; Multiple Test Classes
+</h3>
+
+<p>
+
+</p><p>Multiple
+test classes can be run at the same time
+
+</p><p>Add
+Queue &amp; TestQueue to Stack classes
+</p>
+
+<pre class="code">
+package example;
+   
+import junit.framework.TestCase;
+   
+public class TestQueue extends TestCase{
+   
+   public void testConstructor() {
+      Queue test = new Queue();
+      assertTrue( test.isEmpty());
+   }
+}
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+package example;
+   
+import java.util.Vector;
+   
+public class  Queue{
+   Vector elements = new Vector();
+   public boolean isEmpty() {
+      return elements.isEmpty();
+   }
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide26">Doc 2, Testing Slide # 26</a></td></tr></table></div>
+
+<h4>
+Using
+a Suite to Run Multiple Test Classes
+
+</h4>
+
+<p>
+
+</p><p>Running
+AllTests runs the tests in
+</p>
+
+<ul class="level1"><li>
+StackTest</li>
+<li>QueueTest</li></ul>
+
+<p>
+</p>
+
+<pre class="code">
+package example;
+import junit.framework.Test;
+import junit.framework.TestSuite;
+   
+public class AllTests  {
+   static public void main(String[] args) {
+       TestRunner.run( example.AllTests.suite());;
+   }
+   
+   public static Test suite(){
+      TestSuite suite = new TestSuite("Test for example");
+      suite.addTestSuite(StackTest.class);
+      suite.addTestSuite(QueueTest.class);
+      return suite;
+   }
+}
+</pre>
+
+<p>
+
+</p><p>Eclipse
+will generate the above class for you. In the file menu select
+&#8220;New&#8221;, then in the submenu select &#8220;other&#8221;. In the
+dialog window select &#8220;JUnit Test Suite&#8221; which is under Java and
+then under JUnit.
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide27">Doc 2, Testing Slide # 27</a></td></tr></table></div><a name="a_Toc495306554"></a><a name="a_Toc505150767"></a></p>
+<a name="Heading15"></a><h3>
+How
+to Test Exceptions
+</h3>
+
+<p>
+
+</p><p>At
+times you may wish to test input to methods that will cause an exception to be
+thrown
+
+</p><p>Here
+is an example of a test that 
+</p>
+
+<ul class="bullet1"><li>
+
+passes
+when an exception is thrown
+</li>
+<li>
+fails
+when the exception is not thrown
+</li></ul>
+
+<p>
+&#160;
+</p><p>Example
+is from the JUnit FAQ
+</p>
+
+<pre class="code">
+public void testIndexOutOfBoundsException() {
+      
+    ArrayList list = new ArrayList(10);
+      
+    try {
+   
+        Object o = list.get(11);
+   
+        fail("Should raise an IndexOutOfBoundsException");
+   
+    } catch (IndexOutOfBoundsException success) {}
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide28">Doc 2, Testing Slide # 28</a></td></tr></table></div><a name="a_Toc505150768"></a>
+<a name="Heading16"></a><h1>
+Testing and Hidden Methods/State
+</h1>
+
+<p>
+
+</p><p>Issues:</p>
+
+<ul class="bullet1"><li>
+
+How
+does one test hidden methods?
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Direct
+access to an object's state can reduce the time needed to write a test
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide29">Doc 2, Testing Slide # 29</a></td></tr></table></div>
+
+<h4>
+Testing
+Hidden Methods One Position Don't Do it
+
+</h4>
+
+<p>
+
+</p><p>Pro:</p>
+
+<ul class="bullet1"><li>
+
+Can
+not test everything
+</li>
+<li>
+Clients
+of an object only care if public interface works correctly
+</li>
+<li>
+Testing
+public interface also tests hidden methods
+</li>
+<li>
+Hidden
+methods are more likely to change, requiring changes to the tests
+</li></ul>
+
+<p>
+</p>
+
+<p class="extraText">
+The
+basic idea is to work smarter not harder. One cannot completely test each
+class, and one does not have infinite time two write tests one should write the
+most effective tests possible. Tests of the public interface of class will also
+test hidden methods of the class. Bugs in hidden methods that never affect the
+public methods are not a problem. Since the most important thing is that the
+pubic interface works correctly, concentrate your tests on the public interface.
+</p>
+
+<p>
+</p>
+
+<p>
+Con:</p>
+
+<ul class="bullet1"><li>
+
+The
+closer the test is to the code it tests the easier the test
+</li>
+<li>
+Bugs
+in hidden methods can make it hard to debug public methods
+</li></ul>
+
+<p>
+</p>
+
+<p class="extraText">
+My
+experience is that the more code I write without tests, the more time I spend
+on finding and correcting bugs. How many times have you spent hours (days?)
+tracking down a bug that turned out to a simple bug in some simple untested
+method, which would have been easy to test? The argument that one cannot test
+everything and must make effective use of ones testing time is correct. Given
+the differences in programmer skill level, programmer experience, etc. everyone
+has to work out their own solution to this. The XP solution is to try to test
+everything that could possible break. Since most students are not used to
+testing, you have to fight the habit of not testing and testing after you have
+completely finished coding. Given the current state of affairs in commercial
+software, the industry has a lot to learn about testing. 
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide30">Doc 2, Testing Slide # 30</a></td></tr></table></div><a name="a_Toc495306555"></a><a name="a_Toc505150769"></a></p>
+<a name="Heading17"></a><h2>
+How
+to Test Hidden Methods Directly?
+<a name="a_Toc495306556"></a><a name="a_Toc505150770"></a>
+</h2>
+<a name="Heading18"></a><h3>
+Method
+1: Relax the protection level
+</h3>
+
+<p>
+
+</p><p>In
+Java one can 
+</p>
+
+<ul class="bullet1"><li>
+
+Make
+the method package level access
+</li>
+<li>
+Place
+the test class in the same package as the tested code
+</li></ul>
+
+<p>
+
+</p><p>Pro:</p>
+
+<ul class="bullet1"><li>
+
+Makes
+it possible to test the hidden method
+</li>
+<li>
+Clients
+outside the package can not access the method
+</li></ul>
+
+<p>
+
+</p><p>Con:</p>
+
+<ul class="bullet1"><li>
+
+Clients
+in the package may then use the method
+</li>
+<li>
+Requires
+organizational discipline to avoid using the method
+</li></ul>
+
+<p>
+</p>
+
+<p class="extraText">
+You
+should comment the method to inform the clients that the method is not to be used
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide31">Doc 2, Testing Slide # 31</a></td></tr></table></div>
+
+<h4>
+How
+to Test Hidden Methods Directly?
+<a name="a_Toc495306557"></a><a name="a_Toc505150771"></a>
+</h4>
+<a name="Heading19"></a><h3>
+Method
+2: Use inner classes
+</h3>
+
+<p>
+</p>
+
+<pre class="code">
+import junit.framework.TestCase;
+   
+public class Foo {
+    private int value;
+   
+    private void bar() {
+        value = 10;
+    }
+   
+    public static class FooTest extends TestCase {
+        public FooTest(String name) {
+            super(name );
+        }
+   
+        public void testBar() {
+            Foo a = new Foo();
+            a.bar();
+            assert( 10 == a.value );
+        }
+    }
+}
+</pre>
+
+<p>
+
+</p><p>Pro:</p>
+
+<ul class="bullet1"><li>
+
+Provides
+access to all methods/fields
+</li>
+<li>
+Test
+does not have to be shipped with production code
+</li>
+<li>
+Test
+stays with tested class
+</li></ul>
+
+<p>
+
+</p><p>Con:</p>
+
+<ul class="bullet1"><li>
+
+Source
+files are bit harder to read
+</li>
+<li>
+Must
+remove all inner $class files from production code 
+</li>
+<li>
+Test
+not with other test classes
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide32">Doc 2, Testing Slide # 32</a></td></tr></table></div>
+
+<h4>
+How
+to Test Hidden Methods Directly?
+<a name="a_Toc495306558"></a><a name="a_Toc505150772"></a>
+</h4>
+<a name="Heading20"></a><h3>
+Method
+3: Use reflection
+</h3>
+
+<p>
+
+</p><p>Pro:</p>
+
+<ul class="bullet1"><li>
+
+Java
+reflection provides access to all methods/fields of a class
+</li>
+<li>
+Does
+not require any changes to tested class
+</li></ul>
+
+<p>
+
+</p><p>Con:</p>
+
+<ul class="bullet1"><li>
+
+Reflection
+can be slow
+</li>
+<li>
+Reflection
+is cumbersome to use
+</li>
+<li>
+Requires
+setting permission files
+</li></ul>
+
+<p>
+
+</p><p>See
+<a href="http://www.eli.sdsu.edu/courses/fall98/cs596/notes/reflection/reflection.html">http://www.eli.sdsu.edu/courses/fall98/cs596/notes/reflection/reflection.html</a>
+for more information about reflection
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide33">Doc 2, Testing Slide # 33</a></td></tr></table></div><a name="a_Toc505150773"></a>
+<a name="Heading21"></a><h1>
+Running JUnit without Eclipse
+</h1>
+
+<p>
+
+</p><p>JUnit
+has three interfaces
+</p>
+
+<ul class="bullet1"><li>
+
+Text      (junit.textui.*)</li></ul>
+
+<p class="text1">
+Fastest
+to run
+</p>
+
+<ul class="bullet1"><li>
+
+AWT      (junit.ui.*)</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Swing      (junit.swingui.*)</li></ul>
+
+<p class="text1">
+Can
+reload class files so you can 
+Run
+TestRunner once
+Recompile
+program until it passes tests 
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide34">Doc 2, Testing Slide # 34</a></td></tr></table></div>
+
+<h4>
+Starting
+Swingui TestRunner
+
+</h4>
+
+<p>
+
+</p><p>Make
+sure your classpath includes the code to tested
+
+</p><p>On
+Rohan use:
+</p>
+
+<pre class="code">
+java  junit.swingui.TestRunner
+   
+</pre>
+
+<p>
+You
+get a window similar to that on the next page
+</p>
+
+<pre class="code">
+
+</pre>
+
+<p>
+Enter
+the full name of the test class 
+
+</p><p>Click
+on the Run button
+
+</p><p>If
+there are errors/failures select one 
+
+</p><p>You
+will see a stack trace of the error
+</p>
+
+<pre class="code">
+
+</pre>
+
+<p>
+The
+&#8220;...&#8221; button will search for all test classes in your classpath
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide35">Doc 2, Testing Slide # 35</a></td></tr></table></div>
+
+<h4>
+Swing
+version of JUnit TestRunner
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+<img height=387 width=499 src="testing04.gif">
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide36">Doc 2, Testing Slide # 36</a></td></tr></table></div>
+
+<h4>
+Running
+the textui TestRunner
+
+</h4>
+
+<p>
+
+</p><p>Sample
+Program using main
+</p>
+
+<pre class="code">
+public class Testing {
+   public static void main (String args[]) {
+      junit.textui.TestRunner.run( example.TestStack.class);
+   }
+}
+</pre>
+
+<p>
+</p>
+
+<h4>
+Output
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+..
+Time: 0.067
+   
+OK (2 tests)
+   
+java has exited with status 0.
+</pre>
+
+<p>
+</p>
+
+ 
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<A HREF="../intro/intro.html">Previous</A>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2Fspring05%2Fcs683%2Fnotes%2Ftesting%2Ftesting.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since 25-Jan-05 &nbsp;&nbsp;&nbsp;
+<A HREF="../iterator/iterator.html">Next</A>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

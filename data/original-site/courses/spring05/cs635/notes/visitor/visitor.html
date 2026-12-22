@@ -1,0 +1,961 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 	Original document create with Word X on MacOS X
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.14 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS635: Doc 5, Composite & Visitor </title> 
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Advanced Object-Oriented Design & Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Composite & Visitor 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<A HREF="../template/template.html">Previous</A>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<A HREF="../decorator/decorator.html">Next</A>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005, All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated 10-Feb-05</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+ 
+<p>
+</p>
+
+<p class="extraText">
+CS
+635 Advanced Object-Oriented Design &amp; Programming
+Spring
+Semester, 2005
+Doc
+5 Composite &amp; Visitor
+</p>
+
+<h4>
+Contents
+
+</h4>
+
+<p class="toc1"><a href="#a_Toc506541241">Composite</a></p>
+
+<p class="toc2"><a href="#a_Toc506541242">Example - Motivation</a></p>
+<p class="toc2"><a href="#a_Toc506541243">The Composite Pattern</a></p>
+<p class="toc2"><a href="#a_Toc506541244">Issue: WidgetContainer Operations</a></p>
+<p class="toc2"><a href="#a_Toc506541245">Explicit Parent References</a></p>
+<p class="toc2"><a href="#a_Toc506541246">More Issues</a></p>
+<p class="toc2"><a href="#a_Toc506541247">Applicability</a></p>
+
+<p class="toc1"><a href="#a_Toc506541248">Visitor</a></p>
+
+<p class="toc2"><a href="#a_Toc506541249">Structure</a></p>
+<p class="toc2"><a href="#a_Toc506541250">When to Use Visitor</a></p>
+<p class="toc2"><a href="#a_Toc506541251">Consequences</a></p>
+
+<p>
+</p>
+
+<h4>
+References
+</h4>
+
+<p>
+Design
+Patterns: Elements of Resuable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, Addison-Wesley, 1995, pp. 163-174, 331-344
+
+</p><p>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, Addison-Wesley,
+1995, pp. 371-386
+</p>
+
+<p class="extraText">
+Copyright<b>
+</b>&#169;,
+All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San
+Diego, CA 92182-7700 USA. OpenContent (
+<a href="http://www.opencontent.org/opl.shtml">http://www.opencontent.org/opl.shtml</a>)
+license defines the copyright on this document.
+</p>
+
+<p>
+<a name="a_Toc512136125"></a>
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide2">Doc 5, Composite & Visitor Slide # 2</a></td></tr></table></div><a name="a_Toc506541241"></a>
+<a name="Heading1"></a><h1>
+Composite<a name="a_Toc512136126"></a><a name="a_Toc506541242"></a>
+</h1>
+<a name="Heading2"></a><h2>
+Example
+- Motivation
+
+</h2>
+
+<h4>
+GUI
+Windows and GUI elements
+
+</h4>
+
+<p>
+</p>
+
+<h4>
+<img height=195 width=481 src="visitor00.gif">
+</h4>
+
+<p>
+
+</p><p>How
+does the window hold and deal with the different items it has to manage?
+
+</p><p>Widgets
+are different that WidgetContainers
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide3">Doc 5, Composite & Visitor Slide # 3</a></td></tr></table></div>
+
+<h4>
+Bad
+News Implementation
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+class Window
+   {
+   Buttons[] myButtons;
+   Menus[] myMenus;
+   TextAreas[] myTextAreas;
+   WidgetContainer[] myContainers;
+   
+   public void update()
+      {
+      if ( myButtons != null )
+         for ( int k = 0; k &lt; myButtons.length(); k++ )
+            myButtons[k].refresh();
+      if ( myMenus != null )
+         for ( int k = 0; k &lt; myMenus.length(); k++ )
+            myMenus[k].display();
+      if ( myTextAreas != null )
+         for ( int k = 0; k &lt; myButtons.length(); k++ )
+            myTextAreas[k].refresh();
+      if ( myContainers != null )
+         for ( int k = 0; k &lt; myContainers.length(); k++ )
+            myContainers[k].updateElements();
+      etc.
+      }
+   public void fooOperation()
+      {
+      if ( blah ) etc.
+      }
+   }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide4">Doc 5, Composite & Visitor Slide # 4</a></td></tr></table></div>
+
+<h4>
+A
+Better Idea - Program to an interface
+
+</h4>
+
+<p>
+</p>
+
+<h4>
+<img height=143 width=455 src="visitor01.gif">
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+class Window
+   {
+   GUIWidgets[] myWidgets;
+   WidgetContainer[] myContainers;
+   
+   public void update()
+      {
+      if ( myWidgets != null )
+         for ( int k = 0; k &lt; myWidgets.length(); k++ )
+            myWidgets[k].update();
+      if ( myContainers != null )
+         for ( int k = 0; k &lt; myContainers.length(); k++ )
+            myContainers[k].updateElements();
+      etc.
+      }
+   }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide5">Doc 5, Composite & Visitor Slide # 5</a></td></tr></table></div><a name="a_Toc512136127"></a><a name="a_Toc506541243"></a></p>
+<a name="Heading3"></a><h2>
+The
+Composite Pattern
+
+</h2>
+
+<p>
+</p>
+
+<h4>
+<img height=179 width=443 src="visitor02.gif">
+</h4>
+
+<p>
+
+</p><p>Component
+implements default behavior for widgets when possible
+
+</p><p>Button,
+Menu, etc overrides Component methods when needed
+
+</p><p>WidgetContainer
+will have to overrides all widgetOperations
+</p>
+
+<pre class="code">
+class WidgetContainer
+   {
+   Component[] myComponents;
+   
+   public void update()
+      {
+      if ( myComponents != null )
+         for ( int k = 0; k &lt; myComponents.length(); k++ )
+            myComponents[k].update();
+      }
+   }
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide6">Doc 5, Composite & Visitor Slide # 6</a></td></tr></table></div><a name="a_Toc512136128"></a><a name="a_Toc506541244"></a>
+</pre>
+<a name="Heading4"></a><h2>
+Issue:
+WidgetContainer Operations
+
+</h2>
+
+<p>
+
+</p><p>WidgetContainer
+operations tend to relate to adding, deleting and managing widgets
+
+</p><p>Should
+the WidgetContainer operations be declared in Component?
+</p>
+
+<h4>
+Pro
+- Transparency
+
+</h4>
+
+<p>
+
+</p><p>Declaring
+them in the Component gives all subclasses the same interface
+
+</p><p>All
+subclasses can be treated alike. (?)
+</p>
+
+<h4>
+Con
+- Safety
+
+</h4>
+
+<p>
+
+</p><p>Declaring
+them in WidgetContainer is safer
+
+</p><p>Adding
+or removing widgets to non-WidgetContainers is an error
+
+</p><p>What
+should be the proper response to adding a TextArea to a button? Throw an
+exception?
+
+</p><p>One
+out is to check the type of the object before using a WidgetContainer operation
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide7">Doc 5, Composite & Visitor Slide # 7</a></td></tr></table></div><a name="a_Toc512136129"></a><a name="a_Toc506541245"></a></p>
+<a name="Heading5"></a><h2>
+Explicit
+Parent References
+
+</h2>
+
+<p>
+
+</p><p>Aid
+in traversing the structure
+</p>
+
+<pre class="code">
+class WidgetContainer
+   {
+   Component[] myComponents;
+   
+   public void update()
+      {
+      if ( myComponents != null )
+         for ( int k = 0; k &lt; myComponents.length(); k++ )
+            myComponents[k].update();
+      }
+   public add( Component aComponent )
+      {
+      myComponents.append( aComponent );
+      aComponent.setParent( this );
+      }
+   }
+   
+class Button extends Component
+   {
+   private Component parent;
+   public void setParent( Component myParent)
+      {
+      parent = myParent;
+      }
+   
+   etc.
+   }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide8">Doc 5, Composite & Visitor Slide # 8</a></td></tr></table></div><a name="a_Toc512136130"></a><a name="a_Toc506541246"></a></p>
+<a name="Heading6"></a><h2>
+More
+Issues
+
+</h2>
+
+<p>
+
+</p><p>Should
+Component implement a list of Components?
+</p>
+
+<p class="text1">
+The
+button etc. will have a useless data member
+</p>
+
+<p>
+
+</p><p>Child
+ordering is important in some cases
+
+</p><p>Who
+should delete components?
+</p>
+
+<p class="text1">
+If
+there is no garbage collection Container is best bet
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide9">Doc 5, Composite & Visitor Slide # 9</a></td></tr></table></div><a name="a_Toc512136131"></a><a name="a_Toc506541247"></a></p>
+<a name="Heading7"></a><h2>
+Applicability
+</h2>
+
+<p>
+
+</p><p>Use
+Composite pattern when you want
+</p>
+
+<ul class="bullet1"><li>
+
+To
+represent part-whole hierarchies of objects
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Clients
+to be able to ignore the difference between compositions of objects and
+individual objects
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide10">Doc 5, Composite & Visitor Slide # 10</a></td></tr></table></div>
+
+<h4>
+Java
+Use of Composite - AWT Widgets
+
+</h4>
+
+<p>
+</p>
+
+<h4>
+<img height=446 width=451 src="visitor03.gif">
+</h4>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide11">Doc 5, Composite & Visitor Slide # 11</a></td></tr></table></div>
+
+<h4>
+Specialized
+Java Containers
+
+</h4>
+
+<p>
+</p>
+
+<h4>
+<img height=289 width=447 src="visitor04.gif">
+</h4>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide12">Doc 5, Composite & Visitor Slide # 12</a></td></tr></table></div><a name="a_Toc507767748"></a><a name="a_Toc506541248"></a></p>
+<a name="Heading8"></a><h1>
+Visitor
+</h1>
+
+<h4>
+Example
+- Trees
+
+</h4>
+
+<p>
+</p>
+
+<h4>
+<img height=210 width=331 src="visitor05.gif">
+</h4>
+
+<p>
+
+</p><p>What
+about preorder visit, postorder visit?
+
+</p><p>What
+about an HTML print?
+
+</p><p>What
+about printing a 2D representation?
+
+</p><p>What
+if this was an expression tree - evaluation?
+
+</p><p>What
+if this was a binary search tree - adding, deleting
+
+</p><p>What
+about balancing the binary search tree -
+</p>
+
+<ul class="level1"><li>
+AVL</li>
+<li>Red-Black</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide13">Doc 5, Composite & Visitor Slide # 13</a></td></tr></table></div>
+
+<h4>
+Solution
+1
+
+</h4>
+
+<p>
+
+</p><p>Build
+all the operations into the tree structure
+
+</p><p>This
+works in many situations
+
+</p><p>If
+you need to add a lot of operations the classes can become cluttered
+</p>
+
+<pre class="code">
+class BinaryTree {
+   public String htmlPrint() { blah}
+   public String 2DPrint() { blah}
+   public String preorderTraversal() { blah}
+   public String postorderTraversal() { blah}
+   public String avlAdd() { blah}
+   public String RedBlackAdd() { blah}
+   etc.
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide14">Doc 5, Composite & Visitor Slide # 14</a></td></tr></table></div>
+
+<h4>
+Solution
+2
+
+</h4>
+
+<p>
+
+</p><p>Use
+different classes or subclasses for the different types of trees
+
+</p><p>Does
+not work in classes we want to be able to mix all combinations
+</p>
+
+<pre class="code">
+class BinaryTree {
+   blah
+}
+   
+class AVLTree extends BinaryTree {
+   blah
+}
+   
+class RedBlackTree extends BinaryTree {
+   blah
+}
+   
+class PreorderTree extends BinayrTree {
+   blah
+}
+   
+etc.
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide15">Doc 5, Composite & Visitor Slide # 15</a></td></tr></table></div>
+
+<h4>
+Solution
+3
+
+</h4>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+Put operations into separate object - a visitor
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+Pass the visitor to each element in the structure 
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+The element then calls activates the visitor
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+Visitor performs its operation on the element
+</li></ul>
+
+<p>
+</p>
+
+<pre class="code">
+class BinaryTreeNode extends Node {
+   public void accept(Visitor aVisitor) {
+      aVisitor.visitBinaryTreeNode( this );
+   }
+   etc.
+}
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+class BinaryTreeLeaf extends Node {
+   public void accept(Visitor aVisitor) {
+      aVisitor.visitBinaryTreeLeaf( this );
+   }
+   etc.
+}
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+abstract class Visitor {
+   abstract void visitBinaryTreeNode( BinaryTreeNode );
+   abstract void visitBinaryTreeLeaf( BinaryTreeLeaf );
+}
+   
+class <a name="OLE_LINK11"></a><a name="OLE_LINK12"></a>HTMLPrintVisitor extends Visitor {
+   public void visitBinaryTreeNode( BinaryTreeNode ) {
+      HTML print code here
+   }
+   etc.
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide16">Doc 5, Composite & Visitor Slide # 16</a></td></tr></table></div>
+
+<h4>
+Double
+Dispatch
+
+</h4>
+
+<p>
+
+</p><p>Note
+that a visit to one node requires two method calls
+</p>
+
+<pre class="code">
+Node example = new BinaryTreeLeaf();
+   
+Visitor traveler = new HTMLPrintVisitor();
+      
+example.accept( traveler );
+</pre>
+
+<p>
+
+</p><p>example.accept()
+calls aVisitor.visitBinaryTreeNode(this);
+</p>
+
+<pre class="code">
+
+</pre>
+
+<p>
+The
+first method selects the correct method in the Visitor class
+
+</p><p>The
+second method selects the correct Visitor class
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide17">Doc 5, Composite & Visitor Slide # 17</a></td></tr></table></div><a name="a_Toc507767749"></a><a name="a_Toc506541249"></a></p>
+<a name="Heading9"></a><h2>
+Structure
+</h2>
+
+<p>
+
+</p><p><img height=393 width=500 src="visitor06.gif">
+</p><p>This
+is more complex than solutions 1 &amp; 2
+
+</p><p>The
+structure, an iterator, or the visitor can do the traversal
+</p>
+
+<ul class="bullet1"><li>
+
+Usually
+the traversal is done by the structure
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Having
+the traversal in the visitor can lead to duplicated code
+</li></ul>
+
+<p>
+
+</p><p>The
+visitor is told what type it is acting on, so using the wrong visitor will be a
+compile error
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide18">Doc 5, Composite & Visitor Slide # 18</a></td></tr></table></div><a name="a_Toc507767750"></a><a name="a_Toc506541250"></a></p>
+<a name="Heading10"></a><h2>
+When
+to Use Visitor
+
+</h2>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+When an object structure contains many classes of objects with differing
+interfaces, and you want to perform operations on these objects that depend on
+their concrete classes
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+When many distinct and unrelated operations need to be preformed on objects in
+an object structure and you want to avoid cluttering the classes with these
+operations
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+When the classes defining the structure rarely change, but you often want to
+define new operations over the structure
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide19">Doc 5, Composite & Visitor Slide # 19</a></td></tr></table></div><a name="a_Toc507767751"></a><a name="a_Toc506541251"></a></p>
+<a name="Heading11"></a><h2>
+Consequences
+</h2>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+Visitors makes adding new operations easier
+</li></ul>
+
+<p>
+</p>
+
+<ul class="level1"><li>
+If
+the structure involves many different classes then adding a new operation to
+the structure requires changing all those classes
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+Visitors gathers related operations, separates unrelated ones
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+Adding new ConcreteElement classes is hard
+</li></ul>
+
+<p>
+</p>
+
+<ul class="level1"><li>
+To
+add a new ConcreteElement you need to change all existing visitors
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+Visiting across class hierarchies
+</li></ul>
+
+<p>
+</p>
+
+<ul class="level1"><li>
+Text
+claims iterators cannot iterate through structure containing unrelated classes
+</li></ul>
+
+<p>
+</p>
+
+<ul class="level1"><li>
+However,
+the visitor assumes that each element in the structure contains a visit method,
+which implies at least a common visit interface for all elements
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+Accumulating state
+</li></ul>
+
+<p>
+</p>
+
+<ul class="level1"><li>
+Visitor
+can accumulate information
+</li></ul>
+
+<ul class="bullet1"><li>
+Breaking encapsulation
+</li></ul>
+
+<p>
+</p>
+
+<ul class="level1"><li>
+The
+visitor may force you to provide public operations in the elements that you
+would not otherwise make public
+</li></ul>
+
+<p>
+</p>
+
+<ul class="level1"><li>
+C++
+friends are useful here
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide20">Doc 5, Composite & Visitor Slide # 20</a></td></tr></table></div>
+
+<h4>
+Avoiding
+the Accept Method
+
+</h4>
+
+<p>
+
+</p><p>Visitor
+pattern requires elements to have an accept method
+
+</p><p>Sometimes
+this is not possible
+</p>
+
+<ul class="level1"><li>
+You
+don&#8217;t have the source for the elements
+</li></ul>
+
+<p>
+</p>
+
+<h4>
+Smalltalk
+Example
+
+</h4>
+
+<p>
+
+</p><p>Use
+reflection to avoid the accept method in the elements
+</p>
+
+<pre class="code">
+Visitor&gt;&gt;visit: anElement
+   self
+      perform: ('visit' , anElement class name , ':') asSymbol
+      with: anElement
+</pre>
+
+<p>
+</p>
+
+<h4>
+Aspect
+Oriented Programming
+
+</h4>
+
+<p>
+
+</p><p>AspectJ
+provides a way around the use of Element accept methods in aspect oriented Java 
+
+</p><p>AspectS
+provides a similar process for Smalltalk
+</p>
+
+ 
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<A HREF="../template/template.html">Previous</A>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2Fspring05%2Fcs683%2Fnotes%2Fvisitor%2Fvisitor.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since 10-Feb-05 &nbsp;&nbsp;&nbsp;
+<A HREF="../decorator/decorator.html">Next</A>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

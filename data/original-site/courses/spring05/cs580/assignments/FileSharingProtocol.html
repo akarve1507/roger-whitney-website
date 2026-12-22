@@ -1,0 +1,364 @@
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<meta http-equiv="Content-type" content="text/html; charset=UTF-8">
+<title>Project Protocol Description</title>
+<link rel="stylesheet" type="text/css" media="screen" href="FileSharingProtocol_files/FileSharingProtocol.css">
+</head>
+<body style="margin: 0 0 72 0;">
+<div style="margin : 0 0 0 0; ">
+<p style="padding-top: 0; vertical-align: 0.000000em; " class="CourseHeader ">CS 580 Client-Server Programming</p>
+<p class="CourseHeader " style="vertical-align: 0.000000em; ">Spring Semester, 2005</p>
+<p class="CourseHeader " style="vertical-align: 0.000000em; ">Protocol Description</p>
+<p class="CourseHeader "><a href="http://www.eli.sdsu.edu/courses/spring05/cs580/assignments/index.html" style="color: #000099; text-decoration: underline; vertical-align: 0.000000em; ">Assignment Index</a><span style="vertical-align: 0.000000em; "></span></p>
+<p class="CourseHeader " style="font-family: 'ArialMT', 'Arial'; letter-spacing:     0.02em; line-height: 1.17; vertical-align: 0.000000em; ">&copy; 2005, All Rights Reserved, SDSU &amp; Roger Whitney </p>
+<p class="CourseHeader "><span style="color: #000000; font-family: 'ArialMT', 'Arial'; letter-spacing:     0.02em; line-height: 1.17; vertical-align: 0.000000em; ">&nbsp;San Diego State University -- This page last updated </span><span style="color: #000000; font-family: 'ArialMT', 'Arial'; letter-spacing:     0.02em; line-height: 1.17; vertical-align: 0.000000em; ">3/15/05</span><span style="vertical-align: 0.000000em; "></span></p>
+</div>
+<div style="margin : 18 54 0 54; ">
+<p style="margin-bottom: 0; margin-top: 0; padding-bottom: 0; padding-top: 0; text-align: center; font-weight: bold; " class="Body ">CS580 File Sharing Project Protocol Description</p>
+<p style="margin-bottom: 0; margin-top: 0; padding-bottom: 0; text-align: center; " class="Body ">Version 1.0</p>
+<p style="margin-bottom: 0; margin-top: 0; text-align: center; " class="Body ">March 15, 2004</p>
+<p style="margin-bottom: 0; margin-top: 0; text-align: center; font-weight: bold; " class="Body ">Contents</p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_Heading_3 "><a href="#TOC831" style="vertical-align: 0.000000em; ">File Meta-Information&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_Heading_3 "><a href="#TOC2101" style="vertical-align: 0.000000em; ">Messages&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_Heading_3 "><a href="#TOC10397" style="vertical-align: 0.000000em; ">Sample Interactions&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_Heading_3 "><a href="#TOC11058" style="vertical-align: 0.000000em; ">Modification History&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&nbsp;</p>
+<p class="Body " style="vertical-align: 0.000000em; ">This protocol description is loosely based on the Bittorrent protocol. Modifications were made to bittorrent &nbsp;to make a smaller system for course assignments. The modifications should &nbsp;not be considered improvements to Bittorrent, </p>
+<p class="Body " style="vertical-align: 0.000000em; ">The protocol uses a client and a server. The server stores files of interest. A client can upload files to and download files from the server. Clients do not talk to each other as they do in Bittorrent, which does limit the usefulness of this system.</p>
+<p class="Sub_heading "><a name="TOC831"><span style="font-weight: bold; vertical-align: 0.000000em; ">File Meta-Information</span><span style="vertical-align: 0.000000em; "></span></a></p>
+<p class="Body " style="vertical-align: 0.000000em; ">Information about files is bencoded. The information is a bencoded dictionary, containing the keys listed below. All string values are UTF-8 encoded. </p>
+<p class="Body "><span style="font-weight: bold; vertical-align: 0.000000em; ">length</span><span style="vertical-align: 0.000000em; ">: length of the file in bytes (integer)</span></p>
+<p class="Body "><span style="font-weight: bold; vertical-align: 0.000000em; ">name</span><span style="vertical-align: 0.000000em; ">: the filename of the file (string)</span></p>
+<p class="Body "><span style="font-weight: bold; vertical-align: 0.000000em; ">pieceLength</span><span style="vertical-align: 0.000000em; ">: number of bytes in each piece (integer). This should be a power of 2. </span></p>
+<p class="Body "><span style="font-weight: bold; vertical-align: 0.000000em; ">pieces</span><span style="vertical-align: 0.000000em; ">: a list consisting of all 20-byte SHA1 hash values, one per piece (a list of bencoded raw binary strings)</span></p>
+<p class="Body "><span style="font-weight: bold; vertical-align: 0.000000em; ">md5Sum</span><span style="vertical-align: 0.000000em; ">: a 32-character hexadecimal string corresponding to the MD5 sum of the file</span></p>
+<p class="Body "><span style="font-weight: bold; vertical-align: 0.000000em; ">keywords</span><span style="vertical-align: 0.000000em; ">: list of keywords for the file, keywords are provided by a client when they submit a file to the server. (list of strings)</span></p>
+<p class="Body "><span style="font-weight: bold; vertical-align: 0.000000em; ">id</span><span style="vertical-align: 0.000000em; ">: string given to the file by the server which is use to identify the file. (string)</span></p>
+<p class="Body " style="vertical-align: 0.000000em; ">Note that this is not the same as the BitTorrent file meta-information. When a file is transmitted between client and server (or peers in BitTorrent) it is broken in to small parts. To ensure that the data is transmitted without error and that the data has not been altered the file meta-information contains both the md5Sum of the file and SHA1 of pieces of the file. The SHA1 allows one to validate parts of the file. If one piece is invalid one does not have to download the entire file, but just that piece.</p>
+<p class="Sub_heading "><a name="TOC2101" style="font-weight: bold; vertical-align: 0.000000em; ">Messages</a></p>
+<p class="Body " style="vertical-align: 0.000000em; ">In general messages in this protocol have the structure of &lt;length&gt;&lt;id&gt;&lt;payload&gt;. Length is a number indicating the total length (number of bytes) of the id and payload, what is the number of bytes in the rest of the message. The length is a four byte big-endian integer. The id is a one byte integer indicating which message it is. The payload is message specific.</p>
+<p class="Body " style="vertical-align: 0.000000em; ">The protocol contains a sequence of bytes, which can be difficult to represent at text. This document will use #[ ] to represent a sequence of bytes, so #[5 11] will represent a two byte sequence, the first byte being 5 and the second byte 11. When a byte represents an printable ascii character the character will be used rather than the numerical value of the byte. A $ will proceed the character value to avoid confusion. So #[5 11 $a] will represent a three-byte sequence with the last byte being 97, which is the ascii value for the character a.</p>
+<p class="message_Header "><span style="font-weight: bold; vertical-align: 0.000000em; ">handshake: &lt;len=1+X&gt;&lt;id=1&gt;&lt;version&gt;</span><span style="vertical-align: 0.000000em; "></span></p>
+<p class="message_text " style="vertical-align: 0.000000em; ">&lt;length&gt; number of bytes in this message. The value is 1 (for the id) plus the length of the version string.</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">&lt;id&gt; is 1</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">&lt;version&gt; A string representing the version of the protocol, for example: 1.0 or 2.34. This document describes version 1.0 of the protocol.</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">When a client connects to a server it first send this message to the server to indicate the highest version of the protocol the client supports. The server responds with a message of the same structure, indicating the highest version of the protocol equal to or less than what the client supports. This version of the protocol is what the client and server will use. If the client does not support that version of the protocol it will send the close message (see below) and close the connection. If the client sends any message before this, the server will respond with an error message and close the connection.</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">Example. &nbsp;Given the version number &ldquo;1.0&rdquo;, a handshake message is really &nbsp;#[0 0 0 4 1 49 46 48], but for readability we will write it as &nbsp;#[0 0 0 4 1 $1 $. $0]</p>
+<p class="message_Header " style="vertical-align: 0.000000em; ">keep-alive: &lt;len=0000&gt;</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">The keep-alive message is sent to keep the connection open. The server can close a connection if it is inactive for a certain period of time. The client can send this message to maintain the connection. A keep-alive message in generally sent once every two minutes. There is no id or payload. The server responds with a keep-alive message.</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">Example. Using the notation described above the keep-alive message is #[0 0 0 0]</p>
+<p class="message_Header " style="vertical-align: 0.000000em; ">endConnection:&lt;len=0001&gt;&lt;id=2&gt;</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">Sent by client to politely end the connection. A server should respond with an end-connection message and then close the connection.</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">Example. The end-connection message is #[0 0 0 1 2]</p>
+<p class="message_Header " style="vertical-align: 0.000000em; ">searchRequest:&lt;len=0001+X&gt;&lt;id=3&gt;&lt;searchDictionary&gt;</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">This message is sent the server when a client wishes to search for a file. &lt;searchDictionary&gt; is a bencoded dictionary. The dictionary has two possible keys: fileName and keywords. The values of these keys are used to search for a file. The value at the key fileName is used to search for files whose name matches the value. The value may contain the wild card character *, which matches any number of characters. The value at the key keywords is a list of keywords. The files that have all the listed keywords will match. The wild card character * can also be used in the keywords. If both the keywords and fileName are given both are used to identify a file, that is the file has to have the given name and keywords. X is the length of searchDictionary in bytes. The server responses with a searchResult message.</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">Example. A search request with fileName of &ldquo;foo&rdquo; is:</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">&nbsp;#[0 0 0 18 3 $d $8 $: $f $i $l $e $N $a $m $e $3 $: $f $o $o $e]</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">Replacing the characters with their byte value gives:</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">#[0 0 0 18 3 100 56 58 102 105 108 101 78 97 109 101 51 58 102 111 111 101]</p>
+<p class="message_Header " style="vertical-align: 0.000000em; ">searchResult:&lt;len=0001+X&gt;&lt;id=4&gt;&lt;resultList&gt;</p>
+<p class="message_text "><span style="vertical-align: 0.000000em; ">Server response to a search request. &lt;resultList&gt; is a bencoded list of the </span><span style="font-weight: bold; vertical-align: 0.000000em; ">Meta-Information </span><span style="vertical-align: 0.000000em; ">for all files that matched the client&rsquo;s search criteria. If no files match an empty list is returned. X is the length of </span><span style="vertical-align: 0.000000em; ">resultList in bytes.</span><span style="vertical-align: 0.000000em; "></span></p>
+<p class="message_Header " style="vertical-align: 0.000000em; ">request:&lt;len=0001+8+4&gt;&lt;id=5&gt;&lt;fileId&gt;&lt;pieceIndex&gt;</p>
+<p class="message_text "><span style="vertical-align: 0.000000em; ">This message is used by a client to request a piece of a file from the server. &lt;fileId&gt; is eight-bytes long interpreted as a UTF-8 string. If the fileId is not eight bytes long it is padded on the left with space characters before adding to this message. &lt;pieceIndex&gt; is a </span><span style="vertical-align: 0.000000em; ">four byte big-endian integer</span><span style="vertical-align: 0.000000em; ">. This integer indicates the piece of the file requested. The first piece of a file has index 0. The server responds with a piece message if the request file and piece exist, otherwise it responds with an error message. It is the client&rsquo;s responsibility to request all pieces of the file one at a time until it has all pieces needed.</span></p>
+<p class="message_text " style="vertical-align: 0.000000em; ">Example. The following byte sequence represents a request for the first piece of a file with id &ldquo;aaaaaaaa&rdquo;.</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">#[0 0 0 13 5 $a $a $a $a $a $a $a $a 0 0 0 0 ]</p>
+<p class="message_Header "><span style="vertical-align: 0.000000em; ">piece:</span><span style="vertical-align: 0.000000em; ">&lt;len=000</span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; ">+8+4+X&gt;&lt;id=</span><span style="vertical-align: 0.000000em; ">6</span><span style="vertical-align: 0.000000em; ">&gt;&lt;fileId&gt;&lt;pieceIndex&gt;&lt;block&gt;</span></p>
+<p class="message_text "><span style="vertical-align: 0.000000em; ">This message is used to transfer a piece from the server to the client. It is sent to the client in response to a request message. </span><span style="vertical-align: 0.000000em; ">&lt;fileId&gt; is eight-bytes long interpreted as a UTF-8 string. If the fileId is not eight bytes long it is padded on the left with space characters before adding to this message. &lt;pieceIndex&gt; is a four byte big-endian integer. This integer indicates the piece of the file requested. The first piece of a file has index 0. </span><span style="vertical-align: 0.000000em; ">&lt;block&gt; is X bytes long and is the piece requested. If the piece SHA value does not match that of the SHA value given in the metadata for the file, the piece should be rejected. If the piece can not be attained with the correct SHA value the entire file should be discarded.</span></p>
+<p class="message_text " style="vertical-align: 0.000000em; ">It can also be used to transfer a piece to the server as we will see below.</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">Example. Below is the byte sequence of a piece message for the first piece of a file with id aaaaaaaa. The actual piece is 256 bytes long and is shown as block.</p>
+<p class="message_text "><span style="vertical-align: 0.000000em; ">&nbsp;</span><span style="vertical-align: 0.000000em; ">#[0 0 </span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> 13 </span><span style="vertical-align: 0.000000em; ">6</span><span style="vertical-align: 0.000000em; "> $a $a $a $a $a $a $a $a 0 0 0 0 &lt;block&gt; ]</span><span style="vertical-align: 0.000000em; "></span></p>
+<p class="message_text " style="vertical-align: 0.000000em;  visibility: hidden; ">&nbsp;</p>
+<p class="message_Header " style="vertical-align: 0.000000em; ">uploadMetaData:&lt;len=0001+X&gt;&lt;id=7&gt;&lt;metaData&gt;</p>
+<p class="message_text "><span style="vertical-align: 0.000000em; ">This message is sent to the server by a client when the client wishes to add a file to the server&rsquo;s file repository. </span><span style="vertical-align: 0.000000em; ">&lt;metaData&gt; is be</span><span style="vertical-align: 0.000000em; ">ncoding of the dictionary containing </span><span style="vertical-align: 0.000000em; ">the meta-information of th</span><span style="vertical-align: 0.000000em; ">e file to be added to the server. X is the length in bytes of &lt;metaData&gt;. The &nbsp;server with the have message. The have message contains the file id of the new file. A client can not add a file with the same name and keywords as an existing file on the server. The server indicates that metaData information is a duplicate by returning a have message with its bitString set to all 1&rsquo;s.</span></p>
+<p class="message_Header "><span style="vertical-align: 0.000000em; ">have:&lt;len=0001+8+4+X&gt;</span><span style="vertical-align: 0.000000em; ">&lt;id=</span><span style="vertical-align: 0.000000em; ">8</span><span style="vertical-align: 0.000000em; ">&gt;</span><span style="vertical-align: 0.000000em; ">&lt;fileId&gt;&lt;status&gt;</span><span style="vertical-align: 0.000000em; ">&lt;bit</span><span style="vertical-align: 0.000000em; ">String</span><span style="vertical-align: 0.000000em; ">&gt;</span></p>
+<p class="message_text "><span style="vertical-align: 0.000000em; ">This message is sent to the client in response to the uploadMetaData and piece messages. &lt;fileId&gt; is eight-bytes long interpreted as a UTF-8 string. &lt;status&gt; indicates the status of the file on the server. A value of 0 indicates it is a new file on the server. A value of 1 indicates it is a pending file. That is the file is does not have all its pieces. As a result it will not appear in any search request. A value of 2 indicates that the file is complete. This means that the file has all its pieces and is available for downloading by clients. &lt;bitString&gt; is a string representing the pieces of the file that the server already has. The string contains one character for each piece in the file. If the n&rsquo;th character in the string is 0, the server does not have the n&rsquo;th piece of the file. </span><span style="vertical-align: 0.000000em; ">If the n&rsquo;th character in the string is </span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; ">, the server does have the n&rsquo;th piece of the file. So the string 010 indicate</span><span style="vertical-align: 0.000000em; ">s that the server has one piece (index 1) of three pieces of the file.</span></p>
+<p class="message_text "><span style="vertical-align: 0.000000em; ">Example. </span><span style="vertical-align: 0.000000em; ">Below is the byte sequence of a piece message for a file with id aaaaaaaa with three pieces</span><span style="vertical-align: 0.000000em; ">, of which the server has only the second piece</span><span style="vertical-align: 0.000000em; ">.</span><span style="vertical-align: 0.000000em; "></span></p>
+<p class="message_text "><span style="vertical-align: 0.000000em; ">#[0 0 </span><span style="vertical-align: 0.000000em; ">0</span><span style="vertical-align: 0.000000em; "> 1</span><span style="vertical-align: 0.000000em; ">2</span><span style="vertical-align: 0.000000em; "> </span><span style="vertical-align: 0.000000em; ">8</span><span style="vertical-align: 0.000000em; "> $a $a $a $a $a $a $a $a 0 0 0 1 $0 $1 $0 ]</span><span style="vertical-align: 0.000000em; "></span></p>
+<p class="message_Header " style="vertical-align: 0.000000em; ">error:&lt;len=0001+X&gt;&lt;id=9&gt;&lt;errorMessage&gt;</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">This message is sent to the client on a error. The &lt;errorMessage&gt; is an UTF-8 encoded string that attempts to describe the error.</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">Example. The following represents the byte sequece of an error message with the &lt;errorMessage&gt; of &ldquo;A foobar occured&rdquo;.</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">#[0 0 0 17 9 &nbsp;'$A $ &nbsp;$f $o $o $b $a $r $ &nbsp;$o $c $c $u $r $e $d ']</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">The actual sequence of bytes is given by:</p>
+<p class="message_text " style="vertical-align: 0.000000em; ">&nbsp;#[0 0 0 17 9 65 32 102 111 111 98 97 114 32 111 99 99 117 114 101 100]</p>
+<p class="message_text " style="vertical-align: 0.000000em;  visibility: hidden; ">&nbsp;</p>
+<p class="Sub_heading "><a name="TOC10397" style="vertical-align: 0.000000em; ">Sample Interactions</a></p>
+<p class="Body "><span style="font-weight: bold; vertical-align: 0.000000em; ">Single session download</span><span style="vertical-align: 0.000000em; ">. The client makes a request of a file named foo with id aaaaaaa and downloads it in one session. The file has three pieces.</span></p>
+<p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&nbsp;</p>
+<div class="Body ">
+<table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+<tr>
+<th style="background-color: #b0b3b2; border: 1.00pt #000000 solid; height: 25pt; width: 47pt; " class="table_cell_style_default">&nbsp;</th>
+<th style="background-color: #b0b3b2; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="margin-bottom: 0; margin-top: 0; padding-bottom: 0; padding-top: 0; text-align: center; " class="Sub_heading ">Message</p></div></th>
+<th style="background-color: #b0b3b2; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="margin-bottom: 0; margin-top: 0; padding-bottom: 0; padding-top: 0; text-align: center; " class="Sub_heading ">Description</p></div></th>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 273pt; " class="table_cell_style_default">&nbsp;</td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">Opens connection</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 4 1 $1 $. $0]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">handshake</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 4 1 $1 $. $0]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">handshake</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">&nbsp;#[0 0 0 18 3 $d $8 $: $f $i $l $e $N $a $m $e $3 $: $f $o $o $e]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">search request</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 X X 4 &lt;resultList&gt;]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">search result</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 13 5 $a $a $a $a $a $a $a $a 0 0 0 0 ]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">request first piece</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; " class="message_text "><span style="vertical-align: 0.000000em; ">#[0 0 </span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> 13 </span><span style="vertical-align: 0.000000em; ">6</span><span style="vertical-align: 0.000000em; "> $a $a $a $a $a $a $a $a 0 0 0 0 &lt;block&gt; ]</span></p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">piece 0</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 13 5 $a $a $a $a $a $a $a $a 0 0 0 1 ]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">request second piece</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; " class="message_text "><span style="vertical-align: 0.000000em; ">#[0 0 </span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> 13 </span><span style="vertical-align: 0.000000em; ">6</span><span style="vertical-align: 0.000000em; "> $a $a $a $a $a $a $a $a 0 0 0 </span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> &lt;block&gt; ]</span></p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">piece 1</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 13 5 $a $a $a $a $a $a $a $a 0 0 0 2 ]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">request third piece</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; " class="message_text "><span style="vertical-align: 0.000000em; ">#[0 0 </span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> 13 </span><span style="vertical-align: 0.000000em; ">6</span><span style="vertical-align: 0.000000em; "> $a $a $a $a $a $a $a $a 0 0 0 </span><span style="vertical-align: 0.000000em; ">2</span><span style="vertical-align: 0.000000em; "> &lt;block&gt; ]</span></p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">piece 2</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 1 2]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">end connection</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 1 2]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">end connection</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">both</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 273pt; " class="table_cell_style_default">&nbsp;</td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">close the connection</p></div></td>
+</tr>
+</table>
+<span style="vertical-align: 0.000000em; "></span>
+</div>
+<p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&nbsp;</p>
+<p class="Body "><span style="font-weight: bold; vertical-align: 0.000000em; ">Multiple session download</span><span style="vertical-align: 0.000000em; ">. The client makes a request of </span><span style="vertical-align: 0.000000em; ">file named foo with id aaaaaaa</span><span style="vertical-align: 0.000000em; "> and downloads it in two sessions. The first session could end for a number of reasons: the user could quit the client application or the internet connection could broken. In the latter case the client could not send the end connection message to the server.</span></p>
+<div class="Body ">
+<table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+<tr>
+<th style="background-color: #b0b3b2; border: 1.00pt #000000 solid; height: 25pt; width: 47pt; " class="table_cell_style_default">&nbsp;</th>
+<th style="background-color: #b0b3b2; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="margin-bottom: 0; margin-top: 0; padding-bottom: 0; padding-top: 0; text-align: center; " class="Sub_heading ">Message</p></div></th>
+<th style="background-color: #b0b3b2; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="margin-bottom: 0; margin-top: 0; padding-bottom: 0; padding-top: 0; text-align: center; " class="Sub_heading ">Description</p></div></th>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 273pt; " class="table_cell_style_default">&nbsp;</td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">Opens connection</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 4 1 $1 $. $0]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">handshake</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 4 1 $1 $. $0]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">handshake</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">&nbsp;#[0 0 0 18 3 $d $8 $: $f $i $l $e $N $a $m $e $3 $: $f $o $o $e]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">search request</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 X X 4 &lt;resultList&gt;]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">search result</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 13 5 $a $a $a $a $a $a $a $a 0 0 0 0 ]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">request first piece</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; " class="message_text "><span style="vertical-align: 0.000000em; ">#[0 0 </span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> 13 </span><span style="vertical-align: 0.000000em; ">6</span><span style="vertical-align: 0.000000em; "> $a $a $a $a $a $a $a $a 0 0 0 0 &lt;block&gt; ]</span></p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">piece 0</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 1 2]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">end connection</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 1 2]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">end connection</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">both</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 273pt; " class="table_cell_style_default">&nbsp;</td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">close the connection</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 273pt; " class="table_cell_style_default">&nbsp;</td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">Opens connection</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 13 5 $a $a $a $a $a $a $a $a 0 0 0 1 ]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">request second piece</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; " class="message_text "><span style="vertical-align: 0.000000em; ">#[0 0 </span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> 13 </span><span style="vertical-align: 0.000000em; ">6</span><span style="vertical-align: 0.000000em; "> $a $a $a $a $a $a $a $a 0 0 0 </span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> &lt;block&gt; ]</span></p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">piece 1</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 13 5 $a $a $a $a $a $a $a $a 0 0 0 2 ]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">request third piece</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; " class="message_text "><span style="vertical-align: 0.000000em; ">#[0 0 </span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> 13 </span><span style="vertical-align: 0.000000em; ">6</span><span style="vertical-align: 0.000000em; "> $a $a $a $a $a $a $a $a 0 0 0 </span><span style="vertical-align: 0.000000em; ">2</span><span style="vertical-align: 0.000000em; "> &lt;block&gt; ]</span></p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">piece 2</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 1 2]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">end connection</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 1 2]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">end connection</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">both</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 273pt; " class="table_cell_style_default">&nbsp;</td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">close the connection</p></div></td>
+</tr>
+</table>
+<span style="vertical-align: 0.000000em; "></span>
+</div>
+<p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&nbsp;</p>
+<p class="Body "><span style="font-weight: bold; vertical-align: 0.000000em; ">Client Upload</span><span style="vertical-align: 0.000000em; ">. The client uploads </span><span style="vertical-align: 0.000000em; ">a file named foo </span><span style="vertical-align: 0.000000em; ">which the server assigns an</span><span style="vertical-align: 0.000000em; "> id of aaaaaaa in one session. The file has three pieces.</span></p>
+<p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&nbsp;</p>
+<div class="Body ">
+<table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+<tr>
+<th style="background-color: #b0b3b2; border: 1.00pt #000000 solid; height: 25pt; width: 47pt; " class="table_cell_style_default">&nbsp;</th>
+<th style="background-color: #b0b3b2; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="margin-bottom: 0; margin-top: 0; padding-bottom: 0; padding-top: 0; text-align: center; " class="Sub_heading ">Message</p></div></th>
+<th style="background-color: #b0b3b2; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="margin-bottom: 0; margin-top: 0; padding-bottom: 0; padding-top: 0; text-align: center; " class="Sub_heading ">Description</p></div></th>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 273pt; " class="table_cell_style_default">&nbsp;</td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">Opens connection</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 4 1 $1 $. $0]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">handshake</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 4 1 $1 $. $0]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">handshake</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; " class="message_text "><span style="vertical-align: 0.000000em; ">&nbsp;#[0 0 X X 7 </span><span style="font-weight: bold; vertical-align: 0.000000em; ">&lt;metaData&gt;</span><span style="vertical-align: 0.000000em; ">]</span></p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">upload metadata</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 12 8 $a $a $a $a $a $a $a $a 0 0 0 1 $0 $0 $0 ]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">have with file id</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 1 13 6 $a $a $a $a $a $a $a $a 0 0 0 0 &lt;block&gt; ]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">upload first piece</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; " class="message_text "><span style="vertical-align: 0.000000em; ">#[0 0 0 12 8 $a $a $a $a $a $a $a $a 0 0 0 1 $</span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> $0 $0 ]</span></p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">have piece 0</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 1 13 6 $a $a $a $a $a $a $a $a 0 0 0 1 &lt;block&gt; ]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">upload second piece</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; " class="message_text "><span style="vertical-align: 0.000000em; ">#[0 0 0 12 8 $a $a $a $a $a $a $a $a 0 0 0 1 $</span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> $</span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> $0 ]</span></p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">have piece 1</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 1 13 6 $a $a $a $a $a $a $a $a 0 0 0 3 &lt;block&gt; ]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">upload third piece</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; " class="message_text "><span style="vertical-align: 0.000000em; ">#[0 0 0 12 8 $a $a $a $a $a $a $a $a 0 0 0 2 $</span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> $</span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> $</span><span style="vertical-align: 0.000000em; ">1</span><span style="vertical-align: 0.000000em; "> ]</span></p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 39pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">have piece 2</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">client</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 1 2]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">end connection</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">server</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 273pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">#[0 0 0 1 2]</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">end connection</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 47pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Body ">both</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; width: 273pt; " class="table_cell_style_default">&nbsp;</td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 148pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="message_text ">close the connection</p></div></td>
+</tr>
+</table>
+<span style="vertical-align: 0.000000em; "></span>
+</div>
+<p class="Sub_heading " style="vertical-align: 0.000000em;  visibility: hidden; ">&nbsp;</p>
+<p class="Sub_heading "><a name="TOC11058" style="vertical-align: 0.000000em; ">Modification History</a></p>
+<p style="padding-bottom: 0; vertical-align: 0.000000em; " class="Body ">March 15. Modified the format of the Have message. Added a status field.</p>
+</div>
+</body>
+</html>

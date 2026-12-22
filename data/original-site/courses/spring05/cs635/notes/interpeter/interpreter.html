@@ -1,0 +1,1277 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS635: Doc 13, Interpreter, Strategy & State </title> 
+	<link rel="Stylesheet" href="interpreter_files/interpreter.css" type="text/css" media="all" />
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Advanced Object-Oriented Design & Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Interpreter, Strategy & State 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<a href="../command/command.html">Previous</a>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<a href="../fly/fly.html">Next</a>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005 All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated March 16, 2005</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+<div style="margin : 0 0 0 0; ">
+<p style="   text-align: center; font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.12; " class="Body ">CS 635 Advanced Object-Oriented Design &amp; Programming</p>
+<p style="  text-align: center; font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.12; " class="Body ">Spring Semester, 2005</p>
+<p style="  text-align: center; font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.12; " class="Body ">Doc 13 Interpreter, Strategy &amp; State</p>
+<p  class="CB ">Contents</p>
+<p  class="TOC_1 "><a href="#TOC1062" >Interpreter&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_2 "><a href="#TOC1228" >Structure&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_2 "><a href="#TOC1447" >Example - Boolean Expressions&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_2 "><a href="#TOC7001" >Consequences&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_1 "><a href="#TOC7658" >Strategy&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_2 "><a href="#TOC7667" >Intent&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_2 "><a href="#TOC9899" >Applicability&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_2 "><a href="#TOC10207" >Consequences&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_2 "><a href="#TOC10775" >Implementation&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_1 "><a href="#TOC11264" >State&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_2 "><a href="#TOC11270" >Example - SPOP&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_2 "><a href="#TOC14475" >Intent&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_2 "><a href="#TOC14601" >Applicability&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_2 "><a href="#TOC14952" >Issues&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_3 "><a href="#TOC14959" >How much State in the State&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_3 "><a href="#TOC15373" >Who defines the state transitions?&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_3 "><a href="#TOC16280" >Sharing State Objects&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_3 "><a href="#TOC17465" >Creating and Destroying State Objects&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_3 "><a href="#TOC17648" >Changing the Context Class for Real&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_2 "><a href="#TOC18075" >Consequences&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p  class="TOC_2 "><a href="#TOC18304" >State Verses Strategy&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body "><span >Copyright</span><span style="font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.17;  "> </span><span >&copy;, All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. OpenContent (</span><a href="http://www.opencontent.org/opl.shtml" style="color: #0000ff;   text-decoration: underline;  " class="Hyperlink ">http://www.opencontent.org/opl.shtml</a><span >) license defines the copyright on this document.</span></p>
+<p class="Free_Form " >&nbsp;</p>
+<p class="Free_Form " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide2">Doc 13, Interpreter, Strategy & State Slide # 2</a></td></tr></table></div>
+<p class="Free_Form "></p>
+<p class="Free_Form " >&nbsp;</p>
+<p class="CB " >References</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Design Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson, Vlissides, 1995, pp. 243-256, 315-324, 305-314</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >The Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, 1998, pp. 261-272, 339-354, 327-338</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Refactoring to Patterns, Kerievsky, &nbsp;2005, 129-143, 166-177, 269-284</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide3">Doc 13, Interpreter, Strategy & State Slide # 3</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H1 "><a name="TOC1062" >Interpreter</a></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Given a language, define a representation for its grammar along with an interpreter that uses the representation to interpret sentences in the language</p>
+<p class="Body " >&nbsp;</p>
+<p class="H2 "><a name="TOC1228" >Structure</a></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body "><img src="interpreter_files/image-01.png" width="442.00pt" height="282.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; "><span ></span></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Given a language defined by a simple grammar with rules like:</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >R ::= R1 R2 ... Rn</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >you create a class for each rule</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >The classes can be used to construct a tree that represents elements of the language </p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide4">Doc 13, Interpreter, Strategy & State Slide # 4</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H2 "><a name="TOC1447" >Example - Boolean Expressions</a></p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >BooleanExpression ::= </p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Variable&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| </p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Constant &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Or &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;And &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Not &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BooleanExpression </p>
+<p class="Body " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >And &nbsp;&nbsp;&nbsp;&nbsp;::= BooleanExpression &lsquo;and&rsquo; BooleanExpression</p>
+<p class="code " >Or &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;::= BooleanExpression &lsquo;or&rsquo; BooleanExpression</p>
+<p class="code " >Not &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;::= &lsquo;not&rsquo; BooleanExpression</p>
+<p class="Body " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >Constant ::= &lsquo;true&rsquo; | &lsquo;false&rsquo;</p>
+<p class="code " >Variable ::= String</p>
+<p class="Body " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >public interface BooleanExpression{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public boolean evaluate( Context values );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public BooleanExpression replace( String varName,</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; BooleanExpression replacement );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public Object clone();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public String toString();</p>
+<p class="code " >}</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide5">Doc 13, Interpreter, Strategy & State Slide # 5</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">Sample Use</p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >public class Test {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public static void main( String args[] ) throws Exception &nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BooleanExpression left = </p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;new Or( &nbsp;Constant.getTrue(), Variable.get( "x" ) );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BooleanExpression right = </p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;new And( &nbsp;Variable.get( "w" ), Variable.get( "x" ) );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BooleanExpression all = new And( &nbsp;left, right );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;System.out.println( all );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Context values = new Context();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;values.setValue( "x", true );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;values.setValue( "w", false );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;System.out.println( all.evaluate( values ) );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;System.out.println( all.replace( "x", right ) );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Output</p>
+<p class="Body " >((true or x) and (w and x))</p>
+<p class="Body " >false</p>
+<p class="Body " >((true or (w and x)) and (w and (w and x)))</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide6">Doc 13, Interpreter, Strategy & State Slide # 6</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >And</p>
+<p class="Body " >And &nbsp;&nbsp;&nbsp;&nbsp;::= BooleanExpression &lsquo;&amp;&amp;&rsquo; BooleanExpression</p>
+<p  class="Body ">&nbsp;</p>
+<p  class="code ">public class And implements BooleanExpression {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;private BooleanExpression leftOperand;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;private BooleanExpression rightOperand;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public And( BooleanExpression leftOperand, </p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BooleanExpression rightOperand) {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.leftOperand = leftOperand;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.rightOperand = rightOperand;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public boolean evaluate( Context values ) {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return leftOperand.evaluate( values ) &amp;&amp; </p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; rightOperand.evaluate( values ); </p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public BooleanExpression replace( String varName,</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; BooleanExpression replacement ) {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return new And( leftOperand.replace( varName, replacement),</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rightOperand.replace( varName, replacement) );</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public Object clone() {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return new And( (BooleanExpression) leftOperand.clone( ),</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(BooleanExpression)rightOperand.clone( ) );</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public String toString(){</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return "(" + leftOperand.toString() + " and " +</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; rightOperand.toString() + ")";</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">}</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide7">Doc 13, Interpreter, Strategy & State Slide # 7</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Or</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Or &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;::= BooleanExpression &lsquo;or&rsquo; BooleanExpression</p>
+<p class="Body " >&nbsp;</p>
+<p  class="code ">public class Or implements BooleanExpression {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;private BooleanExpression leftOperand;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;private BooleanExpression rightOperand;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public Or( BooleanExpression leftOperand, </p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BooleanExpression rightOperand) {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.leftOperand = leftOperand;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.rightOperand = rightOperand;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public boolean evaluate( Context values ) {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return leftOperand.evaluate( values ) || &nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rightOperand.evaluate( values ); </p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public BooleanExpression replace( String varName,</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; BooleanExpression replacement ) {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return new Or( leftOperand.replace( varName, replacement),</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rightOperand.replace( varName, replacement) );</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public Object clone() {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return new Or( (BooleanExpression) leftOperand.clone( ),</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(BooleanExpression)rightOperand.clone( ) );</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public String toString() {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return "(" + leftOperand.toString() + " or " +</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; rightOperand.toString() + ")";</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">}</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide8">Doc 13, Interpreter, Strategy & State Slide # 8</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Not</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Not &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;::= &lsquo;not&rsquo; BooleanExpression</p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >public class Not implements BooleanExpression {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;private BooleanExpression operand;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public Not( BooleanExpression operand) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.operand = operand;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public boolean evaluate( Context values ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return &nbsp;! operand.evaluate( values ); </p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public BooleanExpression replace( String varName,</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; BooleanExpression replacement ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return new Not( operand.replace( varName, replacement) );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public Object clone() {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return new Not( (BooleanExpression) operand.clone( ) );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public String toString() {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return "( not " + &nbsp;operand.toString() + ")";</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide9">Doc 13, Interpreter, Strategy & State Slide # 9</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Constant</p>
+<p class="Body " >Constant ::= &lsquo;true&rsquo; | &lsquo;false&rsquo;</p>
+<p  class="code ">public class Constant implements BooleanExpression {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;private boolean value;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;private static Constant True = new Constant( true );</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;private static Constant False = new Constant( false );</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public static Constant getTrue() {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return True;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public static Constant getFalse(){</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return False;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;private Constant( boolean value) {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.value = value;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public boolean evaluate( Context values ) {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return &nbsp;value; </p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public BooleanExpression replace( String varName,</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; BooleanExpression replacement ) {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return this;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public Object clone() {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return this;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public String toString() {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return String.valueOf( value );</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">}</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide10">Doc 13, Interpreter, Strategy & State Slide # 10</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Variable</p>
+<p class="Body " >Variable ::= String</p>
+<p  class="code ">public class Variable implements BooleanExpression {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;private static Hashtable flyWeights = new Hashtable();</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;private String name;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public static Variable get( String name ) {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if ( ! flyWeights.contains( name ))</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;flyWeights.put( name , new Variable( name ));</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return (Variable) flyWeights.get( name );</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;private Variable( String name ) {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.name = name;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public boolean evaluate( Context values ) {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return values.getValue( name ); </p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public BooleanExpression replace( String varName,</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; BooleanExpression replacement ) {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if ( varName.equals( name ) )</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return (BooleanExpression) replacement.clone();</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return this;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public Object clone() {</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return this;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p  class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public String toString() { return name; }</p>
+<p  class="code ">} </p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide11">Doc 13, Interpreter, Strategy & State Slide # 11</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Context</p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >public class Context {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;Hashtable values = new Hashtable();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public boolean getValue( String variableName ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Boolean wrappedValue = (Boolean) values.get( variableName );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return wrappedValue.booleanValue();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void setValue( String variableName, boolean value ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;values.put( variableName, new Boolean( value ) );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >}</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide12">Doc 13, Interpreter, Strategy & State Slide # 12</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H2 "><a name="TOC7001" >Consequences</a></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >It's easy to change and extend the grammar</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Implementing the grammar is easy</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Complex grammars are hard to maintain</p>
+<p class="i " >&nbsp;</p>
+<p class="i "><span >Use </span><a href="https://javacc.dev.java.net/" style="color: #000099; text-decoration: underline;  ">JavaCC</a><span > or </span><a href="http://www.refactory.com/Software/SmaCC/" style="color: #000099; text-decoration: underline;  ">SmaCC</a><span > instead</span></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Adding new ways to interpret expressions</p>
+<p class="Body " >&nbsp;</p>
+<p class="i " >The visitor pattern is useful here</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Complicates design when a language is simple</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Supports combinations of elements better than implicit language</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide13">Doc 13, Interpreter, Strategy & State Slide # 13</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Implementation</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >The pattern does not talk about parsing!</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Flyweight</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="1">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">If terminal symbols are repeated many times using the Flyweight pattern can reduce space usage</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="2">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">The above example has each terminal class manage the flyweights for its objects, since Java does limited support for protecting constructors</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide14">Doc 13, Interpreter, Strategy & State Slide # 14</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H1 "><a name="TOC7658" >Strategy</a></p>
+<p class="H2 "><a name="TOC7667" >Intent</a></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Define a family of algorithms, encapsulate each one, and make them interchangeable</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Strategy lets the algorithm vary independently from clients that use it</p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Structure</p>
+<p class="Body " >&nbsp;</p>
+<p class="CB "><img src="interpreter_files/image-21.png" width="495.00pt" height="262.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; "><span ></span></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide15">Doc 13, Interpreter, Strategy & State Slide # 15</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Examples</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Java Layout Managers for Windows</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Java Comparators</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Smalltalk sort blocks</p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Java Layout Managers</p>
+<p class="Body " >&nbsp;</p>
+<p style="  color: #000000; font-family: 'CourierNewPSMT', 'Courier New';   line-height: 1.15;    " class="Body ">&nbsp;</p>
+<p style="  color: #000000; " class="code ">import java.awt.*;</p>
+<p style="  color: #000000; " class="code ">class &nbsp;FlowExample &nbsp;extends Frame &nbsp;{</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp; </p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public FlowExample( int &nbsp;width, int height ) {</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setTitle( "Flow Example" );</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setSize( width, height );</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setLayout( new FlowLayout( FlowLayout.LEFT) );</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp; &nbsp; &nbsp;</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for ( int label = 1; label &lt; 10; label++ )</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;add( new Button( String.valueOf( label ) ) );</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;show();</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;public &nbsp;static &nbsp;void &nbsp;main( String &nbsp;args[] ) {</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;new &nbsp;FlowExample( 175, 100 );</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;new &nbsp;FlowExample( 175, 100 );</p>
+<p style="  color: #000000; " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p style="  color: #000000; " class="code ">}</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide16">Doc 13, Interpreter, Strategy & State Slide # 16</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Why Not use Inheritance?</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body "><img src="interpreter_files/image-31.png" width="478.00pt" height="147.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; "><span ></span></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >But there are:</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="3">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">20 different Layout classes</p>
+</ol>
+<ol class="List_5 " start="4">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">At least 39 subclasses of Component using layouts</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >So using inheritance would require 780 classes!</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide17">Doc 13, Interpreter, Strategy & State Slide # 17</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Java Comparators</p>
+<p style="  color: #000000; font-family: 'CourierNewPSMT', 'Courier New';   line-height: 1.15;    " class="Body ">&nbsp;</p>
+<p style="  color: #000000;   " class="code ">import java.util. Comparator;</p>
+<p style="  color: #000000;   " class="code ">import java.util.*;</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p style="  color: #000000;   " class="code ">class Student &nbsp;{</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; String name;</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; public Student( String newName) { name = newName;}</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; </p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; public String toString() { return name; }</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; }</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code "><span style="color: #000000;    ">final class StudentNameComparator implements </span><a name="OLE_LINK2"><span style="color: #000000;    ">Comparator </span><span style="color: #000000;    ">{</span></a></p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; </p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; public int compare( Object leftOp, Object rightOp ) {</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; &nbsp; &nbsp;String leftName = ((Student) leftOp).name;</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; &nbsp; &nbsp;String rightName = ((Student) rightOp).name;</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; &nbsp; &nbsp;return leftName.compareTo( rightName );</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; }</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; </p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; public boolean equals( Object comparator ) {</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; &nbsp; &nbsp;return comparator instanceof StudentNameComparator;</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; }</p>
+<p style="  color: #000000;   " class="code ">}</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p style="  color: #000000;   " class="code ">public class Test &nbsp;{</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; public static void main(String args[]) &nbsp;{</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; &nbsp; &nbsp;Student[] cs596 = { new Student( "Li" ), new Student( "Swen" ), </p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; new Student( "Chan" ) };</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; &nbsp; &nbsp;//Sort the array</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp; &nbsp; &nbsp;Arrays.sort( cs596, new StudentNameComparator() );</p>
+<p style="  color: #000000;   " class="code ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p style="  color: #000000;   " class="code ">}</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide18">Doc 13, Interpreter, Strategy & State Slide # 18</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Smalltalk SortBlocks</p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >| list |</p>
+<p class="code " >list := #( 1 6 2 3 9 5 ) asSortedCollection.</p>
+<p class="code " >Transcript </p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;print: list;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;cr.</p>
+<p class="code " >list sortBlock: [:x :y | x &gt; y].</p>
+<p class="code " >Transcript </p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;print: list;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;cr;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;flush.</p>
+<p class="code " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide19">Doc 13, Interpreter, Strategy & State Slide # 19</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Why Not use Inheritance</p>
+<p class="Body " >&nbsp;</p>
+<p class="CB "><img src="interpreter_files/image-41.png" width="353.00pt" height="72.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; "><span ></span></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >There are arbitrarily many ways to sort</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >So get arbitrarily many</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="5">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Subclasses of SortedCollection or</p>
+</ol>
+<ol class="List_5 " start="6">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Comparator classes (blocks)</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >But with comparators (blocks) one can:</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="7">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Combine different comparators</p>
+</ol>
+<ol class="List_5 " start="8">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Sort the same list with different comparators</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<p  class="Body ">&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide20">Doc 13, Interpreter, Strategy & State Slide # 20</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H2 "><a name="TOC9899" >Applicability</a></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Use the Strategy pattern when</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="9">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">You need different variants of an algorithm</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="10">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">An algorithm uses data that clients shouldn't know about</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="11">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">A class defines many behaviors, and these appear as multiple switch statement in the classes operations</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="12">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Many related classes differ only in their behavior</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide21">Doc 13, Interpreter, Strategy & State Slide # 21</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H2 "><a name="TOC10207" >Consequences</a></p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="13">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Families of related algorithms</p>
+</ol>
+<p  class="Body ">&nbsp;</p>
+<ol class="List_5 " start="14">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Alternative to subclassing of Context</p>
+</ol>
+<p  class="Body ">&nbsp;</p>
+<p class="i " >What is the big deal? You still subclass Strategy!</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="15">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Eliminates conditional statements</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="i " >Replace in Context code like:</p>
+<p  class="Body ">&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch &nbsp;( flag ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case A: doA(); break;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case B: doB(); break;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case C: doC(); break;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p  class="Body ">&nbsp;</p>
+<p class="i " >&nbsp;With code like:</p>
+<p  class="Body ">&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;strategy.do();</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="16">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Gives a choice of implementations</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="17">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Clients must be aware of different Strategies</p>
+</ol>
+<p  class="Body ">&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;SortedList studentRecords = new SortedList(new ShellSort());</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="18">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Communication overhead between Strategy and Context</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="19">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Increase number of objects</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide22">Doc 13, Interpreter, Strategy & State Slide # 22</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H2 "><a name="TOC10775" >Implementation</a></p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="20">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Defining the Strategy and Context interfaces</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="i " >How does data flow between them</p>
+<p class="Body " >&nbsp;</p>
+<p class="i " >Context pass data to Strategy</p>
+<p class="Body " >&nbsp;</p>
+<p class="i " >Strategy has point to Context, gets data from Context</p>
+<p class="Body " >&nbsp;</p>
+<p class="i " >In Java use inner classes</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="21">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Strategies as template parameters</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="i " >Can be used if Strategy can be selected at compile-time and does not change at runtime</p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;SortedList&lt;ShellSort&gt; studentRecords;</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="22">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Making Strategy objects optional</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="i " >Give Context default behavior</p>
+<p class="Body " >&nbsp;</p>
+<p class="i " >If default used no need to create Strategy object</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide23">Doc 13, Interpreter, Strategy & State Slide # 23</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H1 "><a name="TOC11264" >State</a></p>
+<p class="H2 "><a name="TOC11270" >Example - SPOP </a></p>
+<p class="CB " >Simple Post Office Protocol</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >SPOP is used to download e-mail from a server</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >SPOP supports the following command:</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="1">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">USER &lt;username&gt; </p>
+</ol>
+<ol class="List_5 " start="2">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">PASS &lt;password&gt; </p>
+</ol>
+<ol class="List_5 " start="3">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">LIST </p>
+</ol>
+<ol class="List_5 " start="4">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">RETR &lt;message number&gt; </p>
+</ol>
+<ol class="List_5 " start="5">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">QUIT</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >USER &amp; PASS Commands</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >USER with a username must come first</p>
+<p class="Body " >PASS with a password or QUIT must come after USER</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >If the username and password are valid, then the user can use other commands</p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >LIST Command</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Arguments: a message-number (optional)</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >If it contains an optional message number then returns the size of that message</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Otherwise return size of all mail messages in the mailbox</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide24">Doc 13, Interpreter, Strategy & State Slide # 24</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >RETR Command</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Arguments: a message-number </p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Returns: the mail message indicated by the number</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >QUIT Command</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Arguments: none</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Updates mail box to reflect transactions taken during the transaction state, then logs user out</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >If session ends by any method except the QUIT command, the updates are not done</p>
+<p class="Body " >&nbsp;</p>
+<p class="CB "><img src="interpreter_files/image-51.png" width="306.00pt" height="252.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; "><span ></span></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide25">Doc 13, Interpreter, Strategy & State Slide # 25</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >The Switch Statement</p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >class SPop</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;static final int HAVE_USER_NAME = 2;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;static final int START = 3;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;static final int AUTHORIZED = 4;</p>
+<p class="code " >&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;private int state = START;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;String userName;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;String password;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void user( String userName ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch (state) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case START: &nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.userName = userName;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state = HAVE_USER_NAME;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} </p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case HAVE_USER_NAME: &nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case AUTHORIZED:{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;endLastSessionWithoutUpdate();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;goToStartState()</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide26">Doc 13, Interpreter, Strategy & State Slide # 26</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Implementation with Switch Statement Cont.</p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void pass( String password )</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch (state)</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case START: &nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;giveWarningOfIllegalCommand();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case HAVE_USER_NAME: {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.password = password;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if ( validateUser() )</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state = AUTHORIZED;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sendErrorMessageOrWhatEver();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;userName = null;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;password = null;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state = START;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case AUTHORIZED: {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;endLastSessionWithoutUpdate();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;goToStartState()</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;etc.&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide27">Doc 13, Interpreter, Strategy & State Slide # 27</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Using Polymorphism Implementation</p>
+<p class="Body " >&nbsp;</p>
+<p class="CB "><img src="interpreter_files/image-61.png" width="365.00pt" height="198.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; "><span ></span></p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >class SPop {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;private SPopState state = new Start();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void user( String userName ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state = state.user( userName );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void pass( String password ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state = state.pass( password );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void list( int messageNumber ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state = state.list( massageNumber );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;etc.</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide28">Doc 13, Interpreter, Strategy & State Slide # 28</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >SPopStates</p>
+<p class="Body " >Defines default behavior</p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >abstract class SPopState {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public SPopState user( String userName ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return goToStartState(); </p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public SPopState pass( String password ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return goToStartState(); </p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public SPopState list( int massageNumber ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return goToStartState(); </p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public SPopState retr( int massageNumber ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return goToStartState(); </p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public SPopState quit( &nbsp;) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return goToStartState(); </p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;protected SPopState goToStartState() &nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;endLastSessionWithoutUpdate();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return new StartState();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >}</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide29">Doc 13, Interpreter, Strategy & State Slide # 29</a></td></tr></table></div>
+<p class="code "></p>
+<p class="code " >&nbsp;</p>
+<p class="CB " >SpopStates - Continued</p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >class Start extends SPopState {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public SPopState user( String userName ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return new HaveUserName( userName );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >class HaveUserName extends SPopState {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;String userName;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public HaveUserName( String userName ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.userName = userName;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public SPopState pass( String password ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if ( validateUser( userName, password )</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return new Authorized( userName );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return goToStartState();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >}</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide30">Doc 13, Interpreter, Strategy & State Slide # 30</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >State</p>
+<p class="H2 "><a name="TOC14475" >Intent</a></p>
+<p class="Body " >Allow an object to alter its behavior when its internal state changes. The object will appear to change it class.</p>
+<p class="Body " >&nbsp;</p>
+<p class="CB "><img src="interpreter_files/image-71.png" width="409.00pt" height="151.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; "><span ></span></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<p class="H2 "><a name="TOC14601" >Applicability</a></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Use the State pattern in either of the following cases:</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="6">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">An object's behavior depends on its state, and it must change its behavior at run-time depending on that state.</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="7">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Operations have large, multipart conditional statements that depend on the object's state. Often, several operations will contain this same conditional structure.</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide31">Doc 13, Interpreter, Strategy & State Slide # 31</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H2 "><a name="TOC14952" >Issues</a></p>
+<p class="H3 "><a name="TOC14959" >How much State in the State</a></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >In Example:</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="8">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">SPop is the Context</p>
+</ol>
+<ol class="List_5 " start="9">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">SPopState is the abstract State</p>
+</ol>
+<ol class="List_5 " start="10">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Start, HaveUserName are ConcreteStates</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >All the state &amp; all real behavior is in SPopState &amp; subclasses</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >This is an extreme example</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >In general the Context will have data &amp; methods</p>
+<ol class="List_5 " start="11">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Besides State &amp; State methods</p>
+</ol>
+<ol class="List_5 " start="12">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">This data will not change states</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >That is only some aspects of the Context will alter its behavior </p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide32">Doc 13, Interpreter, Strategy & State Slide # 32</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Issue</p>
+<p class="H3 "><a name="TOC15373" >Who defines the state transitions?</a></p>
+<p class="CB " >The Context</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="13">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">If the states will be used in different state machines with different transitions</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="14">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">If the criteria changing states is fixed</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="code " >class SPop</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;private SPopState state = new Start();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void user( String userName )</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.user( userName );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state = new HaveUserName( userName );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void pass( String password )</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if ( state.pass( password ) )</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state = new Authorized( );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state = new Start();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide33">Doc 13, Interpreter, Strategy & State Slide # 33</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Who defines the state transitions?</p>
+<p  class="Body ">&nbsp;</p>
+<p class="CB " >The State</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="15">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">More flexible to let State subclasses specify the next state</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="code " >class SPop</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;private SPopState state = new Start();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void user( String userName )</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state = state.user( userName );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void pass( String password )</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state = state.pass( password );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void list( int messageNumber )</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state = state.list( massageNumber );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide34">Doc 13, Interpreter, Strategy & State Slide # 34</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Issue</p>
+<p  class="Body ">&nbsp;</p>
+<p class="H3 "><a name="TOC16280" >Sharing State Objects</a></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Multiple contexts (SPops) can use the same state object if the state object has no instance variables</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >A state object can have no instance variables if:</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="16">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">The object has no need for instance variables or</p>
+</ol>
+<ol class="List_5 " start="17">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">The object stores its instance variables elsewhere</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide35">Doc 13, Interpreter, Strategy & State Slide # 35</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Storing Instance Variables Elsewhere</p>
+<p  class="Body ">&nbsp;</p>
+<p class="CB " >Variant 1</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >SPop stores them and passes them to states</p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >class SPop</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;private SPopState state = new Start();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;String userName;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;String password;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void user( String newName )</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.userName = newName;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.user( newName );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void pass( String password )</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.pass( userName , password );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide36">Doc 13, Interpreter, Strategy & State Slide # 36</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Storing Instance Variables Elsewhere</p>
+<p  class="Body ">&nbsp;</p>
+<p class="CB " >Variant 2</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >SPop stores them and states get data from SPop</p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >class SPop {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;private SPopState state = new Start();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;String userName;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;String password;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public String userName() { return userName; }</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public String password() { return password; }</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public void user( String newName ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.userName = newName ;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.user( this );</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;etc.</p>
+<p class="Body " >&nbsp;</p>
+<p class="code " >class HaveUserName extends SPopState {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;public SPopState pass( SPop mailServer ) {</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String useName = mailServer.userName();</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;etc.</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code " >}</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide37">Doc 13, Interpreter, Strategy & State Slide # 37</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Issue</p>
+<p class="H3 "><a name="TOC17465" >Creating and Destroying State Objects</a></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Options:</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="18">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Create state object when needed, destroy it when it is no longer needed</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="19">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Create states once, never destroy them (singleton) </p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide38">Doc 13, Interpreter, Strategy & State Slide # 38</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Issue</p>
+<p class="H3 "><a name="TOC17648" >Changing the Context Class for Real</a></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Some languages allow an object to change its class</p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="20">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">CLOS (Common Lisp Object System)</p>
+</ol>
+<ol class="List_5 " start="21">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Cincom's VisualWorks Smalltalk</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;| context |</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;context := Start new.</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;context changeClassTo: HaveUserName.</p>
+<p class="code " >&nbsp;&nbsp;&nbsp;&nbsp;context changeClassTo: Authorized.</p>
+<p class="code " >&nbsp;</p>
+<p class="Body " >So why not forget State pattern and use:</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body "><img src="interpreter_files/image-81.png" width="289.00pt" height="158.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; "><span ></span></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >In VisualWorks Smalltalk</p>
+<ol class="List_5 " start="22">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Problems arise if ConcreteStates have fields</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >In CLOS the State pattern may not be needed</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide39">Doc 13, Interpreter, Strategy & State Slide # 39</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H2 "><a name="TOC18075" >Consequences</a></p>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="23">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">It localize state-specific behavior and partitions for different states</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="24">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">It makes state transitions explicit</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="25">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">State objects can be shared</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<ol class="List_5 " start="26">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Complicates a design when state-changing logic is already easy to follow</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide40">Doc 13, Interpreter, Strategy & State Slide # 40</a></td></tr></table></div>
+<p class="Body "></p>
+<p class="Body " >&nbsp;</p>
+<p class="H2 "><a name="TOC18304" >State Verses Strategy</a></p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >How to tell the difference</p>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Rate of Change</p>
+<p class="Body " >Strategy</p>
+<ol class="List_5 " start="27">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Context object usually contains one of several possible ConcreteStrategy objects</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >State</p>
+<ol class="List_5 " start="28">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Context object often changes its ConcreteState object over its lifetime</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="CB " >Exposure of Change</p>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >Strategy</p>
+<ol class="List_5 " start="29">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">All ConcreteStrategies do the same thing, but differently</p>
+</ol>
+<p class="i " >&nbsp;</p>
+<ol class="List_5 " start="30">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Clients do not see any difference in behavior in the Context</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >State</p>
+<ol class="List_5 " start="31">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">ConcreteState act differently</p>
+</ol>
+<p class="i " >&nbsp;</p>
+<ol class="List_5 " start="32">
+<li>
+<p style="text-indent: 14.000000pt;  " class="B1 ">Clients see different behavior in the Context</p>
+</ol>
+<p class="Body " >&nbsp;</p>
+<p class="Body " >&nbsp;</p>
+<p  class="Body "></p>
+</div> 
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<a href="../command/command.html">Previous</a>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2FSpring2005%2Fcs683%2Fnotes%2Finterpreter.html%2Finterpreter.html.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since March 16, 2005 &nbsp;&nbsp;&nbsp;
+<a href="../fly/fly.html">Next</a>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

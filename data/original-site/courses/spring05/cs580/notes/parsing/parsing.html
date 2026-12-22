@@ -1,0 +1,1497 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 	Original document create with Word X on MacOS X
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.14 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS580: Doc 4, Some Parsing & Security </title> 
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Client-Server Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Some Parsing & Security 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<A HREF="../cvs/cvs.html">Previous</A>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<A HREF="../networks/networks.html">Next</A>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005, All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated 03-Feb-05</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+ 
+
+<h4>
+Contents
+</h4>
+
+<p>
+</p>
+
+<p class="toc1"><a href="#a_Toc505920811">Parsing</a></p>
+
+<p class="toc2"><a href="#a_Toc505920812">Some low level Parsing</a></p>
+
+<p class="toc1"><a href="#a_Toc505920813">Some Security</a></p>
+
+<p class="toc2"><a href="#a_Toc505920814">BitTorrent Overview</a></p>
+<p class="toc2"><a href="#a_Toc505920815">Encryption</a></p>
+
+<p class="toc3"><a href="#a_Toc505920816">RSA</a></p>
+
+<p class="toc2"><a href="#a_Toc505920817">One-Way Hash Functions</a></p>
+
+<p>
+</p>
+
+<p class="extraText">
+<b>Copyright
+</b>&#169;,
+All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San
+Diego, CA 92182-7700 USA. OpenContent (
+<a href="http://www.opencontent.org/opl.shtml">http://www.opencontent.org/opl.shtml</a>)
+license defines the copyright on this document.
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide2">Doc 4, Some Parsing & Security Slide # 2</a></td></tr></table></div>
+
+<h4>
+References
+</h4>
+
+<p>
+
+</p><p>Java
+Network Programming, Harold, O&#8217;Reilly, pp 67-104
+
+</p><p>Applied
+Cryptography Second Edition, Bruce Schneier, John Wiley &amp; Sons, 1996
+
+</p><p>VisualWorks
+Security Guide, pp 17-23
+
+</p><p>BitTorrent
+Specification 
+<a href="http://wiki.theory.org/BitTorrentSpecification">http://wiki.theory.org/BitTorrentSpecification</a></p>
+
+<h4>
+Reading
+</h4>
+
+<p>
+
+</p><p>Java
+Network Programming, Harold, O&#8217;Reilly, pp 67-104
+
+</p><p>BitTorrent
+Specification 
+<a href="http://wiki.theory.org/BitTorrentSpecification">http://wiki.theory.org/BitTorrentSpecification</a>
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide3">Doc 4, Some Parsing & Security Slide # 3</a></td></tr></table></div><a name="a_Toc505763790"></a><a name="a_Toc505920811"></a></p>
+<a name="Heading1"></a><h1>
+Parsing
+</h1>
+
+<p>
+</p>
+
+<pre class="code">
+'li2e3:cate'
+</pre>
+
+<p>
+
+</p><p>How
+to parse the above bencoded string?
+</p>
+
+<h4>
+Common
+Parsing Cases
+
+</h4>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Fixed
+length tokens
+</li>
+<li>
+Token
+with size indicated
+</li>
+<li>
+Special
+characters demarking tokens
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide4">Doc 4, Some Parsing & Security Slide # 4</a></td></tr></table></div>
+
+<h4>
+Fixed-length
+tokens
+
+</h4>
+
+<p>
+
+</p><p>Example:
+Gnutella Message Header
+</p>
+<div align=LEFT><table >
+<colgroup>
+      <col width="84">
+      <col width="44">
+      <col width="44">
+      <col width="88">
+      <col width="86">
+      <col width="86">
+      <col width="43">
+      <col width="43">
+</colgroup>
+<tr>
+<td width=84 colspan=1 rowspan=1 valign=TOP>
+<br></td>
+<td width=88 colspan=2 rowspan=1 valign=TOP>
+
+<p>
+Desciptor
+ID
+</p>
+</td>
+<td width=88 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Payload
+Descriptor
+</p>
+</td>
+<td width=86 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+TTL</p>
+</td>
+<td width=86 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Hops</p>
+</td>
+<td width=87 colspan=2 rowspan=1 valign=TOP>
+
+<p>
+Payload
+Length
+</p>
+</td>
+</tr>
+<tr>
+<td width=84 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Byte
+</p><p>offset</p>
+</td>
+<td width=44 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+0</p>
+</td>
+<td width=44 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+15</p>
+</td>
+<td width=88 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+16</p>
+</td>
+<td width=86 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+17</p>
+</td>
+<td width=86 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+18</p>
+</td>
+<td width=43 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+19</p>
+</td>
+<td width=43 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+22</p>
+</td>
+</tr>
+</table></div>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Easy
+to parse
+</li>
+<li>
+Variable
+length data causes problems
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide5">Doc 4, Some Parsing & Security Slide # 5</a></td></tr></table></div>
+
+<h4>
+Special
+Characters Demarking Tokens
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+li2ei345ee
+   
+&lt;h1&gt;A Header&lt;/h2&gt;
+   
+java=properties
+file=example
+   
+HTTP/1.1 200 OK
+Date: Tue, 05 Sep 2000 19:31:14 GMT
+Server: Apache/1.3.9 (Unix) PHP/3.0.12
+Last-Modified: Mon, 04 Sep 2000 21:03:56 GMT
+</pre>
+
+<p>
+
+</p><p>Special
+characters indicate start and/or end of a token
+
+</p><p>In
+Bencoding lists, integers &amp; dictionaries use this
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide6">Doc 4, Some Parsing & Security Slide # 6</a></td></tr></table></div>
+
+<h4>
+Issue
+</h4>
+
+<p>
+
+</p><p>What
+happens if the token contains the special character?
+
+</p><p>Example:
+C-based strings
+</p>
+
+<pre class="code">
+&#8220;One line\nSecond Line\n&#8221;
+</pre>
+
+<p>
+
+</p><p>\
+indicates the next character is special
+
+</p><p>How
+to include the \ character in a string
+</p>
+
+<pre class="code">
+&#8220;One line\\nStill one line&#8221;
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide7">Doc 4, Some Parsing & Security Slide # 7</a></td></tr></table></div>
+
+<h4>
+Token
+with size indicated
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+3:cow4:spam
+</pre>
+
+<p>
+
+</p><p>Note
+that in BEncoding the size is indicated using a special character
+
+</p><p>Why
+doesn&#8217;t BEncoding use special character to demark start &amp; end of a
+string?
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide8">Doc 4, Some Parsing & Security Slide # 8</a></td></tr></table></div><a name="a_Toc505763791"></a><a name="a_Toc505920812"></a></p>
+<a name="Heading2"></a><h2>
+Some
+low level Parsing
+
+</h2>
+
+<h4>
+Java
+String methods
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+"cat;man;ran".split(";");
+</pre>
+
+<p>
+
+</p><p>Returns
+an array of String [ &#8220;cat&#8221;, &#8220;man&#8221;, &#8220;ran&#8221;];
+
+</p><p>See
+<a href="http://java.sun.com/j2se/1.4.2/docs/api/java/util/regex/Pattern.html#sum">http://java.sun.com/j2se/1.4.2/docs/api/java/util/regex/Pattern.html#sum</a>
+</p><p>for
+valid arguments of split().
+</p>
+
+<h4>
+StringTokenizer
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+parts = new java.util.StringTokenizer("cat,man;ran;,fan", ",;");
+while (parts.hasMoreElements()) 
+   {
+   System.out.println( parts.nextToken());
+   }
+</pre>
+
+<p>
+</p>
+
+<h4>
+Output
+</h4>
+
+<pre class="code">
+cat
+man
+ran
+fan
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide9">Doc 4, Some Parsing & Security Slide # 9</a></td></tr></table></div>
+
+<h4>
+Some
+Useful Smalltalk Collection Methods
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+'cat;man;ran' tokensBasedOn: $;
+</pre>
+
+<h4>
+Result
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+OrderedCollection ('cat' 'man' 'ran')
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+'cat. man... ran.'
+      piecesCutWhere: 
+            [:each :next | each = $. and: [next = Character space]] 
+      do: [:each | Transcript show: each printString; cr]
+</pre>
+
+<p>
+</p>
+
+<h4>
+Result
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+'cat.'
+' man...'
+' ran.'
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide10">Doc 4, Some Parsing & Security Slide # 10</a></td></tr></table></div>
+
+<h4>
+Some
+Useful Smalltalk Collection Methods
+
+</h4>
+
+<pre class="code">
+
+'cat\man\ran' 
+      runsFailing: [:each | each = $\] 
+      do: [:each | Transcript show: each; cr]
+</pre>
+
+<p>
+</p>
+
+<h4>
+Result
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+cat
+man
+ran
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+'cat\man\ran' 
+      runsSatisfying: [:each | each ~= $\] 
+      do: [:each | Transcript show: each; cr]
+</pre>
+
+<p>
+</p>
+
+<h4>
+Result
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+cat
+man
+ran
+   
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide11">Doc 4, Some Parsing & Security Slide # 11</a></td></tr></table></div>
+</pre>
+
+<h4>
+Java
+Streams
+
+</h4>
+
+<p>
+
+</p><p>Java
+Streams do not have many methods that aid in parsing
+</p>
+
+<pre class="code">
+read()
+</pre>
+
+<p>
+
+</p><p>Avoid
+PrintStream &#8211; println() is platform dependent
+
+</p><p>&#8220;PrintStream
+is evil and network programmers should avoid it like the plague&#8221;
+</p>
+
+<h4>
+readLine()
+</h4>
+
+<p>
+
+</p><p>Text
+claims that readLine() is buggy
+
+</p><p>Avoid
+using this method to read data from a socket
+</p>
+
+<h4>
+Data
+Input/Output Streams
+
+</h4>
+
+<p>
+
+</p><p>Are
+used for binary data
+
+</p><p>Don&#8217;t
+use unless protocol is binary
+
+</p><p>If
+protocol is binary these streams are only good between Java clients and servers
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide12">Doc 4, Some Parsing & Security Slide # 12</a></td></tr></table></div>
+
+<h4>
+Smalltalk
+Streams &#8211; Some Useful Methods
+
+</h4>
+
+<p>
+
+</p><p>peek
+</p>
+
+<p class="extraText1">
+Answer
+what would be returned with a self next, without changing position. If the
+receiver is at the end, answer nil.
+</p>
+
+<p>
+</p><p>peekFor:
+anObject 
+</p>
+
+<p class="extraText1">
+Answer
+false and do not move the position, if the next object is not anObject, or if
+the receiver is at the end. Answer true and increment the position if the next
+object is anObject. 
+</p>
+
+<p>
+
+</p><p>skipToAll:
+aCollection 
+</p>
+
+<p class="extraText1">
+Skip
+forward to the next occurrence (if any) of aCollection. If found, leave the
+stream positioned before the occurrence, and answer the receiver; if not found,
+answer nil, and leave the stream positioned at  the end. 
+</p>
+
+<p>
+
+</p><p>throughAll:
+aCollection 
+</p>
+
+<p class="extraText1">
+Answer
+a subcollection from the current position through the occurrence (if any,
+inclusive) of aCollection, and leave the stream positioned after the
+occurrence. If no occurrence is found, answer the entire remaining stream
+contents, and leave the stream positioned at the end.
+</p>
+
+<p>
+
+</p><p>upTo:
+anObject
+</p>
+
+<p class="extraText1">
+Answer
+a subcollection from position to the occurrence (if any, exclusive) of
+anObject. The stream is left positioned after anObject. If anObject is not
+found answer everything.
+</p>
+
+<p>
+
+</p><p>upToAll:
+aCollection 
+</p>
+
+<p class="extraText1">
+Answer
+a subcollection from the current position up to the occurrence (if any, not
+inclusive) of aCollection, and leave the stream positioned before the
+occurrence. If no occurrence is found, answer the entire remaining stream
+contents, and leave the stream positioned at the end. 
+</p>
+
+<p>
+
+</p><p>skipUpTo:
+anObject 
+</p>
+
+<p class="extraText1">
+Skip
+forward to the occurrence (if any, not inclusive) of anObject. If not there,
+answer nil. Leaves positioned before anObject.
+</p>
+
+<p>
+
+</p><p>next:
+anInteger
+</p>
+
+<p class="extraText1">
+Read
+the next anInteger elements
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide13">Doc 4, Some Parsing & Security Slide # 13</a></td></tr></table></div>
+
+<h4>
+upToAll:
+and Java
+
+</h4>
+
+<p>
+
+</p><p>upToAll:
+is a useful method
+</p>
+
+<h4>
+sdsu.io.ChunkReader
+</h4>
+
+<p>
+
+</p><p><a href="http://www.eli.sdsu.edu/java-SDSU/docs/sdsu/io/ChunkReader.html">http://www.eli.sdsu.edu/java-SDSU/docs/sdsu/io/ChunkReader.html</a>
+</p><p>Reads
+up to a given string in a stream or string
+</p>
+
+<pre class="code">
+read = new sdsu.io.ChunkReader("catEOMmatEOM", "EOM")
+while (read.hasMoreElements() ) 
+   {
+   System.out.println( read.readChunk());
+   }
+</pre>
+
+<p>
+</p>
+
+<h4>
+Result
+</h4>
+
+<pre class="code">
+cat
+mat
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide14">Doc 4, Some Parsing & Security Slide # 14</a></td></tr></table></div>
+
+<h4>
+Regular
+Expressions
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+(\+|-)?\d+(\.\d*)?((e|E)(\+|-)?\d+)?
+</pre>
+
+<p>
+
+</p><p>Java
+&amp; Smalltalk support Regular expressions
+
+</p><p>Sun
+Regular Expression Tutorial
+</p>
+
+<p class="extraText1">
+<a href="http://java.sun.com/docs/books/tutorial/extra/regex/index.html">http://java.sun.com/docs/books/tutorial/extra/regex/index.html</a></p>
+
+<p>
+
+</p><p>See
+</p>
+
+<ul class="bullet1"><li>
+
+java.util.regex
+package
+</li>
+<li>
+java.util.Scanner
+(JDK 1.5)
+</li></ul>
+
+<p>
+
+</p><p>VisualWorks</p>
+
+<ul class="bullet1"><li>
+
+package
+Regex11
+</li>
+<li>
+Documentation
+is RxParser class methods
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide15">Doc 4, Some Parsing & Security Slide # 15</a></td></tr></table></div>
+
+<h4>
+Grammars
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+&lt;Term&gt; := &lt;Integer&gt; | &lt;List&gt; | &lt;Dictionary&gt; | &lt;String&gt;
+&lt;Integer&gt; := i &lt;digit&gt;* e
+&lt;List&gt; := l &lt;Term&gt;* e
+&lt;digit&gt; := 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+&lt;Dictionary&gt; := d (&lt;String&gt;&lt;Term&gt;)* e
+&lt;String&gt; := n:&lt;character&gt;n 
+&lt;character&gt; := a | b | ... 
+</pre>
+
+<p>
+
+</p><p>Compiler
+Compilers
+</p>
+
+<ul class="bullet1"><li>
+
+Generate
+Parsers from a grammar
+</li>
+<li>
+JavaCC
+<a href="https://javacc.dev.java.net/">https://javacc.dev.java.net/</a></li>
+<li>
+SmaCC
+<a href="http://www.refactory.com/Software/SmaCC/">http://www.refactory.com/Software/SmaCC/</a></li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide16">Doc 4, Some Parsing & Security Slide # 16</a></td></tr></table></div><a name="a_Toc505920813"></a>
+<a name="Heading3"></a><h1>
+Some Security
+</h1>
+
+<p>
+<a name="a_Toc505920814"></a></p>
+<a name="Heading4"></a><h2>
+BitTorrent
+Overview
+
+</h2>
+
+<p>
+
+</p><p><img height=163 width=404 src="parsing00.gif">
+</p><p>Step
+1
+</p>
+
+<p class="text1">
+You
+contact a BitTorrent web site
+You
+get information about a file
+</p>
+
+<p>
+
+</p><p>Step
+2
+</p>
+
+<p class="text1">
+You
+contact the BitTorrent Tracker for the file
+Tracker
+provides information about peers with parts of the file
+</p>
+
+<p>
+
+</p><p>Step
+3
+</p>
+
+<p class="text1">
+You
+contact peers for parts of the file
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide17">Doc 4, Some Parsing & Security Slide # 17</a></td></tr></table></div>
+
+<h4>
+How
+to prevent a Peer from changing the file?
+
+</h4>
+
+<p>
+
+</p><p>Some
+Possibilities
+</p>
+
+<ul class="bullet1"><li>
+
+Encrypt
+the file
+</li>
+<li>
+Provide
+Hash of the file
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide18">Doc 4, Some Parsing & Security Slide # 18</a></td></tr></table></div><a name="a_Toc499967072"></a><a name="a_Toc505920815"></a></p>
+<a name="Heading5"></a><h2>
+Encryption
+</h2>
+
+<p>
+
+</p><p>Two
+basic types of encryption:
+</p>
+
+<ul class="bullet1"><li>
+
+Shared
+key encryption 
+</li></ul>
+
+<ul class="level1"><li>
+</li>
+<li>One
+key both encrypts and decrypts
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Public/Private
+key encryption
+</li></ul>
+
+<p>
+</p>
+
+<ul class="level1"><li>
+One
+key encrypts, another decrypts
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide19">Doc 4, Some Parsing & Security Slide # 19</a></td></tr></table></div><a name="OLE_LINK1"></a>
+
+<h4>
+Public/Private
+Key Encryption
+
+</h4>
+
+<p>
+
+</p><p>A
+public key is something that is well known, i.e. published.
+
+</p><p>The
+server will then use its own private key to decrypt the information.
+</p>
+
+<h4>
+Basics
+</h4>
+
+<p>
+
+</p><p>Let
+</p>
+
+<ul class="bullet1"><li>
+
+PubKey
+= public key
+</li>
+<li>
+PriKey
+= private key
+</li>
+<li>
+M
+= message
+</li>
+<li>
+F()
+= encrypt function 
+</li></ul>
+
+<p>
+
+</p><p>Properties
+of F
+
+</p><p>F(PubKey,
+M) is encrypted
+
+</p><p>F(PriKey,
+M) is encrypted
+
+</p><p>F(PubKey,
+M) is different than F(PriKey, M)
+
+</p><p>M
+== F(PubKey, F(PriKey, M))
+
+</p><p>M
+== F(PriKey, F(PubKey, M))
+
+</p><p>Given
+F(key, M) it is hard to find M without the other key
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide20">Doc 4, Some Parsing & Security Slide # 20</a></td></tr></table></div>
+
+<h4>
+How
+to use Public/Private Key Encryption
+
+</h4>
+
+<p>
+</p>
+
+<h4>
+Keeping
+a Secret
+
+</h4>
+
+<p>
+
+</p><p>Alice
+has a secret, M, to communication to Bob in public
+
+</p><p>Alice
+computes secret = F(Bob&#8217;sPubKey, M)
+
+</p><p>Alice
+sends the result to Bob
+
+</p><p>Bob
+computes F(Bob&#8217;sPriKey, secret ) to get M
+
+</p><p>It
+will be hard for anyone else to compute M from secret
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide21">Doc 4, Some Parsing & Security Slide # 21</a></td></tr></table></div>
+
+<h4>
+Document
+Authorship Authentication/Digital Signature
+
+</h4>
+
+<p>
+
+</p><p>Bob
+has a document, M,  that he
+</p>
+
+<ul class="bullet1"><li>
+
+Wants
+to make public
+</li>
+<li>
+Provide
+proof to everyone that the document came from him
+</li></ul>
+
+<p>
+
+</p><p>Bob
+computes Doc = F(Bob&#8217;sPrivateKey, M)
+
+</p><p>Bob
+publishes Doc &amp; his public Key
+
+</p><p>Since
+Bob&#8217;s public key, F(Bob&#8217;sPubKey, Doc), generates the message, Alice
+knows the message came from Bob
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide22">Doc 4, Some Parsing & Security Slide # 22</a></td></tr></table></div>
+
+<h4>
+Common
+Public/Private Key Encryption Algorithms
+
+</h4>
+
+<p>
+
+</p><p>RSA
+(Rivist, Shamir, Adleman)
+
+</p><p>DSA
+(Digital Signature Algorithm)
+
+</p><p>Java
+&amp; VisualWorks implement these algorithms
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide23">Doc 4, Some Parsing & Security Slide # 23</a></td></tr></table></div><a name="a_Toc505920816"></a>
+<a name="Heading6"></a><h3>
+RSA</h3>
+
+<p>
+</p>
+
+<h4>
+Public
+Key
+
+</h4>
+
+<p>
+
+</p><p>Key
+contains n &amp; e where
+
+</p><p>n
+= p*q, p &amp; q are primes
+
+</p><p>e
+relatively prime to (p-1)*(q-1)
+
+</p><p>p
+&amp; q must be kept secret
+</p>
+
+<h4>
+Private
+Key
+
+</h4>
+
+<p>
+
+</p><p>Key
+contains n &amp; d
+
+</p><p>d
+= e
+<sup>-1</sup>
+mod ((p-1)*(q-1))
+</p>
+
+<h4>
+Encrypting
+</h4>
+
+<p>
+
+</p><p>Let
+m be a message such that m &lt; n
+
+</p><p>Let
+c be the encrypted message
+
+</p><p>c
+= m
+<sup>e</sup>
+mod n
+
+</p><p>If
+m &gt;= n then break into block smaller than n and encrypt each block
+</p>
+
+<h4>
+Decrypting
+</h4>
+
+<p>
+
+</p><p>m
+= c
+<sup>d</sup>
+mod n
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide24">Doc 4, Some Parsing & Security Slide # 24</a></td></tr></table></div>
+
+<h4>
+Example
+
+</h4>
+
+<p>
+
+</p><p>Example
+is from page 467-8 of Schneier
+</p>
+
+<h4>
+Alice&#8217;s
+Keys
+
+</h4>
+
+<p>
+Let
+
+</p><p>p
+= 47.
+
+</p><p>q
+= 71.
+
+</p><p>Then
+n  = p*q = 3337
+
+</p><p>e
+= 79.
+
+</p><p>Then
+d = 79
+<sup>-1</sup>
+mod 3220 = 1019
+
+</p><p>So
+Alice&#8217;s public key is
+
+</p><p>n
+= 3337
+
+</p><p>e
+= 79
+
+</p><p>Alice&#8217;s
+private key is
+
+</p><p>d
+= 1019
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide25">Doc 4, Some Parsing & Security Slide # 25</a></td></tr></table></div>
+
+<h4>
+Sending
+a Message to Alice
+
+</h4>
+
+<p>
+
+</p><p>Let
+m = 41
+
+</p><p>To
+send the message to Alice we compute
+
+</p><p>c
+= m
+<sup>e</sup>
+mod n = 41
+<sup>79</sup>
+mod 3337 = 875
+
+</p><p>We
+send 875 to Alice
+
+</p><p>Alice
+computes 
+
+</p><p>c<sup>d</sup>
+mode n = 857
+<sup>1019</sup>
+mod 3337 = 41
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide26">Doc 4, Some Parsing & Security Slide # 26</a></td></tr></table></div>
+
+<h4>
+Why
+Wont Public key Algorithms work for BitTorrent?
+
+</h4>
+
+<p>
+</p>
+
+<p class="toc1"></p>
+<p class="toc1"><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide27">Doc 4, Some Parsing & Security Slide # 27</a></td></tr></table></div><a name="a_Toc499967071"></a><a name="a_Toc505920817"></a></p>
+<a name="Heading7"></a><h2>
+One-Way
+Hash Functions
+
+</h2>
+
+<p>
+
+</p><p>Let
+M be a message (sequence of bytes)
+
+</p><p>A
+one-way hash function f() such that:
+</p>
+
+<ul class="bullet1"><li>
+
+f
+maps arrays of bytes to arrays of bytes 
+</li>
+<li>
+f(M)
+is always the same length
+</li>
+<li>
+Given
+an M it is easy to compute f(M)
+</li>
+<li>
+Given
+f(M) it is hard to compute M 
+</li>
+<li>
+Given
+M it is hard to find N such that f(M) = f(N)
+</li></ul>
+
+<p>
+</p>
+
+<h4>
+Common
+One-way Hash Functions
+
+</h4>
+
+<p>
+
+</p><p>MD5
+- Message Digest 5
+
+</p><p>SHA
+- Secure Hash Algorithm
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide28">Doc 4, Some Parsing & Security Slide # 28</a></td></tr></table></div>
+
+<h4>
+Validating
+Contents of a Message
+
+</h4>
+
+<p>
+
+</p><p>Alice
+has a message, M, for Bob
+
+</p><p>Alice
+via secure channels sends f(M) to Bob
+
+</p><p>Alice
+give M to Trent
+
+</p><p>Trent
+delivers M1 to Bob
+
+</p><p>Bob
+computes f(M1) and compares it to value from Alice
+
+</p><p>If
+f(M1) = f(M) Trent did not modify the message
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide29">Doc 4, Some Parsing & Security Slide # 29</a></td></tr></table></div>
+
+<h4>
+Using
+MD5 &amp; SHA in Java
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+   
+public class SampleCode 
+   {
+   public static void main(String args[]) 
+      throws NoSuchAlgorithmException
+      {
+      MessageDigest sha = MessageDigest.getInstance("SHA");
+      sha.update("Hi mom".getBytes());
+      byte[] shaHash = sha.digest();
+      System.out.println(new String(shaHash));
+   
+      MessageDigest md5 = MessageDigest.getInstance("MD5");
+      md5.update("Hi mom".getBytes());
+      byte[] md5Hash = md5.digest();
+      System.out.println(new String(md5Hash));
+      }
+   }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide30">Doc 4, Some Parsing & Security Slide # 30</a></td></tr></table></div>
+
+<h4>
+Using
+MD5 &amp; SHA in Smalltalk
+
+</h4>
+
+<p>
+
+</p><p>Load
+the MD5 &amp; SHA parcels &amp; in workspace do
+</p>
+
+<pre class="code">
+MD5 hash: 'Hi mom' 
+#[114 83 12 28 50 54 225 209 32 37 154 83 76 243 148 235]
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+SHA hash: &#8216;Hi mom&#8217;
+#[98 21 61 218 186 198 119 88 241 144 60 211 87 250 5 236 219 187 235 16]
+</pre>
+
+<p>
+
+</p><p>Convenience
+method
+</p>
+
+<pre class="code">
+(SHA hash: 'Hi mom' ) asHexString 
+'62153DDABAC67758F1903CD357FA05ECDBBBEB10'
+</pre>
+
+<p>
+</p>
+
+ 
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<A HREF="../cvs/cvs.html">Previous</A>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2Fspring05%2Fcs683%2Fnotes%2Fparsing%2Fparsing.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since 03-Feb-05 &nbsp;&nbsp;&nbsp;
+<A HREF="../networks/networks.html">Next</A>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

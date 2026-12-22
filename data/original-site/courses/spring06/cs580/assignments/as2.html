@@ -1,0 +1,117 @@
+<?xml version="1.0"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title></title>
+    <link rel="stylesheet" type="text/css" media="screen" href="as2_files/as2.css" />
+  </head>
+  <body style="margin: 0pt 0pt 72pt 0pt;">
+    <div style="margin : 0pt 0pt 0pt 0pt; ">
+      <p style="padding-top: 0pt; vertical-align: 0.000000em; " class="CourseHeader ">CS 580 Client-Server Programming</p>
+      <p class="CourseHeader " style="vertical-align: 0.000000em; ">Spring Semester, 2006</p>
+      <p class="CourseHeader " style="vertical-align: 0.000000em; ">Assignment 2</p>
+      <p class="CourseHeader ">
+        <a href="http://www.eli.sdsu.edu/courses/spring06/cs580/assignments/index.html" style="color: #15009d; font-style: italic; text-decoration: underline; vertical-align: 0.000000em; ">Assignment Index</a>
+        <span style="vertical-align: 0.000000em; "></span>
+      </p>
+      <p class="CourseHeader " style="font-family: 'ArialMT', 'Arial'; letter-spacing:     0.02em; line-height: 1.17; vertical-align: 0.000000em; ">&#xA9; 2006, All Rights Reserved, SDSU &amp; Roger Whitney </p>
+      <p class="CourseHeader ">
+        <span style="color: #000000; font-family: 'ArialMS', 'Arial'; letter-spacing:     0.02em; line-height: 1.17; vertical-align: 0.000000em; ">&#xA0;San Diego State University -- This page last updated </span>
+        <span style="color: #000000; font-family: 'ArialMS', 'Arial'; letter-spacing:     0.02em; line-height: 1.17; vertical-align: 0.000000em; ">2/2/06</span>
+        <span style="vertical-align: 0.000000em; "></span>
+      </p>
+    </div>
+    <div style="margin : 18pt 54pt 0pt 54pt; ">
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-top: 0pt; text-align: center; " class="Body ">Assignment 2</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">You will be writing a small client-server system. The system is motivated by page counters for web pages, where one keeps track of the number of times a web page has been accessed. </p>
+      <p class="Body " style="vertical-align: 0.000000em; ">The protocol for the system is as follows. The client can send two commands to the server: "count" and "reset". The format for the count command is:</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">&#xA0;&#xA0;&#xA0;&#xA0;count&lt;sp&gt;url&lt;sp&gt;;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">where "&lt;sp&gt;" represents the space character and url is any string that does not contain "&lt;sp&gt;;". The server's response is:</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">&#xA0;&#xA0;&#xA0;&#xA0;n&lt;sp&gt;ISO-8601Date&lt;sp&gt;;</p>
+      <p class="Body ">
+        <span style="vertical-align: 0.000000em; ">where "n" is the number of times the count command has been called, without reset, for the given url and "ISO-8601Date" is the date of the first time count was called, or the first time after the last reset for the given url. The date is in </span>
+        <a href="http://www.w3.org/QA/Tips/iso-date" style="color: #15009d; text-decoration: underline; vertical-align: 0.000000em; ">ISO 8601 standard format</a>
+        <span style="vertical-align: 0.000000em; ">. Some web pages track both the number of time the page has been accessed and when the page was first accessed (or created). Each time the count method is called with the same url the count increases by 1 and the date remains the same, except after a reset on that url. The server closes the connection after sending the response.</span>
+      </p>
+      <p class="Body " style="vertical-align: 0.000000em; ">The format for the reset command is:</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">&#xA0;&#xA0;&#xA0;&#xA0;reset&lt;sp&gt;url&lt;sp&gt;;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">This will reset the count and date for the given url. The next time that count is sent with this url the count returned will be 1 and the date will be the date of that count command. That is after this command the server will act as if it has never seen this url. When a web site is redone, one may wish to reset the page counters. This command allows one to do this. The server response is:</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">&#xA0;&#xA0;&#xA0;&#xA0;reset&lt;sp&gt;url&lt;sp&gt;;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">The server closes the connection after sending the response. </p>
+      <p class="Body " style="vertical-align: 0.000000em; ">If the server receives any request not described above it responses with</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">&#xA0;&#xA0;&#xA0;&#xA0;Invalid&lt;sp&gt;command&lt;sp&gt;;</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">and then closes the connection.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Body ">Sample Interactions</p>
+      <div class="Body ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <th style="background-color: #afb3b1; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 156pt; " class="Normal table_header_row_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Sub_heading ">Client Request</p>
+              </div>
+            </th>
+            <th style="background-color: #afb3b1; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 156pt; " class="Normal table_header_row_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Sub_heading ">Server Response</p>
+              </div>
+            </th>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 156pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Body ">count /foo ;</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 156pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Body ">1 2006-2-2 ;</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 156pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Body ">count /foo ;</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 156pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Body ">2 2006-2-2 ;</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 156pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Body ">count /bar/foo ;</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 156pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt; vertical-align: 0.000000em; " class="Body ">1 2006-2-2 ;</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+        <span style="vertical-align: 0.000000em; "></span>
+      </div>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Body ">The Assignment</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">Part 1 Write a client that has at least two public methods: count and reset. Count has one argument, the url that we wish to get a count for. The method returns two values: the count and the date. The reset method has one argument: the url we wish to reset. Write a server that implements the protocol. The server does not have to store the count values on disk. That will be a later part of the assignment. Note that while the assignment is motivated by web page counters we will not use it in web pages.</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">Part 2. Add logging to your server. Log each request. Also read setting for your server from command line and a configuration file.</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">Part 3. Use threads to allow your server to handle more than one request at a time. </p>
+      <p class="Body " style="vertical-align: 0.000000em; ">Part 4. Modify your server to use a database to store the count and data information associated with each url. </p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Body ">Due Dates</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">Part 1. Feb. 9</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">Part 2. Feb 14</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">Part 3. Feb 21</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">Part 4. Feb 28</p>
+      <p class="Body " style="vertical-align: 0.000000em;  visibility: hidden; ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; " class="Body ">Just for Fun</p>
+      <p class="Body " style="vertical-align: 0.000000em; ">1. Restrict your server so that it only response to clients from certain IP addresses. At one point web counters were commonly used, but few people could implement them. As a result after viewing the source of your page many people would start to use your counter. As a result page counters started to restrict which clients could use the counter.</p>
+      <p style="padding-bottom: 0pt; vertical-align: 0.000000em; " class="Body ">2. Write a port scanner. That is a program that given a machine will return a list of ports that are open (that is have servers listening on that port) on the machine. If you know TCP/IP well write the port scanner so that the remote machine will not log the access to its ports.</p>
+    </div>
+  </body>
+</html>

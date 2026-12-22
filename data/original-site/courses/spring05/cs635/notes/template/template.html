@@ -1,0 +1,1512 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 	Original document create with Word X on MacOS X
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.14 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS635: Doc 4, Template Method & Null Object </title> 
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Advanced Object-Oriented Design & Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Template Method & Null Object 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<A HREF="../iterator/iterator.html">Previous</A>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<A HREF="../visitor/visitor.rtf">Next</A>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005, All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated 03-Feb-05</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+ 
+<h4>
+Contents
+</h4>
+
+<p class="toc1"><a href="#a_Toc505923518">Template Method</a></p>
+
+<p class="toc2"><a href="#a_Toc505923519">Introduction</a></p>
+<p class="toc2"><a href="#a_Toc505923520">Intent</a></p>
+<p class="toc2"><a href="#a_Toc505923521">Motivation</a></p>
+<p class="toc2"><a href="#a_Toc505923522">Applicability</a></p>
+<p class="toc2"><a href="#a_Toc505923523">Structure</a></p>
+<p class="toc2"><a href="#a_Toc505923524">Consequences</a></p>
+<p class="toc2"><a href="#a_Toc505923525">Implementation</a></p>
+<p class="toc2"><a href="#a_Toc505923526">Implementing a Template Method</a></p>
+<p class="toc2"><a href="#a_Toc505923527">Constant Methods</a></p>
+
+<p class="toc1"><a href="#a_Toc505923528">NullObject</a></p>
+
+<p class="toc2"><a href="#a_Toc505923529">Structure</a></p>
+<p class="toc2"><a href="#a_Toc505923530">Binary Search Tree Example</a></p>
+
+<p class="toc3"><a href="#a_Toc505923531">Refactoring</a></p>
+<p class="toc3"><a href="#a_Toc505923532">Introduce Null Object</a></p>
+
+<p class="toc2"><a href="#a_Toc505923533">Applicability</a></p>
+<p class="toc2"><a href="#a_Toc505923534">Consequences</a></p>
+<p class="toc2"><a href="#a_Toc505923535">Implementation</a></p>
+
+<p class="toc1"><a href="#a_Toc505923536">Exercises</a></p>
+
+<p>
+</p>
+
+<p class="extraText">
+Copyright<b>
+</b>&#169;,
+All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San
+Diego, CA 92182-7700 USA. OpenContent (
+<a href="http://www.opencontent.org/opl.shtml">http://www.opencontent.org/opl.shtml</a>)
+license defines the copyright on this document.
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide2">Doc 4, Template Method & Null Object Slide # 2</a></td></tr></table></div>
+
+<h4>
+References
+</h4>
+
+<p>
+
+</p><p><a href="http://c2.com/cgi/wiki?TemplateMethodPattern">http://c2.com/cgi/wiki?TemplateMethodPattern</a>
+WikiWiki comments on the Template Method
+
+</p><p><a href="http://wiki.cs.uiuc.edu/PatternStories/TemplateMethodPattern">http://wiki.cs.uiuc.edu/PatternStories/TemplateMethodPattern</a>
+Stories about the Template Method
+
+</p><p>Design
+Patterns: Elements of Resuable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, Addison Wesley, 1995, pp.  325-330
+
+</p><p>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, Addision-Wesley,
+1998,pp. 355-370
+
+</p><p>Refactoring:
+Improving the Design of Existing Code, Fowler, 1999, pp. 260-266
+
+</p><p>&#8220;Null
+Object&#8221;, Woolf, in 
+<i>Pattern
+Languages of Program Design
+</i>
+<i>3</i>,
+Edited by Martin, Riehle, Buschmmann, Addison-Wesley, 1998, pp. 5-18
+</p>
+
+<h4>
+Reading
+</h4>
+
+<p>
+
+</p><p>Design
+Patterns: Elements of Resuable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, Addison Wesley, 1995, pp.  325-330
+
+</p><p>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, Addision-Wesley,
+1998,pp. 355-370
+
+</p><p> <div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide3">Doc 4, Template Method & Null Object Slide # 3</a></td></tr></table></div><a name="a_Toc507251932"></a><a name="a_Toc505923518"></a></p>
+<a name="Heading1"></a><h1>
+Template Method<a name="a_Toc507251933"></a><a name="a_Toc505923519"></a>
+</h1>
+<a name="Heading2"></a><h2>
+Introduction
+</h2>
+
+<h4>
+Polymorphism
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+class Account {
+   public:   
+      void virtual Transaction(float amount) 
+            { balance += amount;}
+      Account(char* customerName, float InitialDeposit = 0);
+   protected:
+      char* name;
+      float balance;
+}
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+class JuniorAccount : public Account {
+   public:   void Transaction(float amount) {//  put code here}
+}
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+class SavingsAccount : public Account {
+   public:   void Transaction(float amount) {//  put code here}
+}
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+Account* createNewAccount()
+{
+   // code to query customer and determine what type of
+   // account to create
+};
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+main() {
+   Account*  customer;
+   customer = createNewAccount();
+   customer-&gt;Transaction(amount);
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide4">Doc 4, Template Method & Null Object Slide # 4</a></td></tr></table></div>
+
+<h4>
+Deferred
+Methods
+
+</h4>
+
+<p>
+
+</p><p><img height=228 width=420 src="template00.gif"></p>
+
+<pre class="code">
+class Account {
+   public:
+      void virtual Transaction() = 0;
+}
+   
+class JuniorAccount : public Account {
+   public
+      void Transaction() { put code here}
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide5">Doc 4, Template Method & Null Object Slide # 5</a></td></tr></table></div>
+
+<h4>
+Template
+Methods
+
+</h4>
+
+<p>
+<img height=203 width=484 src="template01.gif"></p>
+
+<pre class="code">
+class Account {
+   public:   
+      void Transaction(float amount);
+      void virtual TransactionSubpartA();
+      void virtual TransactionSubpartB();
+      void virtual TransactionSubpartC();
+}
+   
+void Account::Transaction(float amount)  {
+   TransactionSubpartA();      TransactionSubpartB();   
+   TransactionSubpartC();      // EvenMoreCode;
+}
+   
+class JuniorAccount : public Account {
+   public:      void virtual TransactionSubpartA(); }
+   
+class SavingsAccount : public Account {
+   public:      void virtual TransactionSubpartC(); }
+   
+Account*  customer;
+customer = createNewAccount();
+customer-&gt;Transaction(amount);
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide6">Doc 4, Template Method & Null Object Slide # 6</a></td></tr></table></div><a name="a_Toc507251934"></a>
+
+<h4>
+Template
+Method- The Pattern
+<a name="a_Toc507251935"></a><a name="a_Toc505923520"></a>
+</h4>
+<a name="Heading3"></a><h2>
+Intent
+</h2>
+
+<p>
+
+</p><p>Define
+the skeleton of an algorithm in an operation, deferring some steps to subclasses
+
+</p><p>Template
+Method lets subclasses redefine certain steps of an algorithm without changing
+the algorithm&#8217;s structure
+<a name="a_Toc507251936"></a><a name="a_Toc505923521"></a></p>
+<a name="Heading4"></a><h2>
+Motivation
+</h2>
+
+<p>
+
+</p><p>An
+application framework with Application and Document classes
+
+</p><p>Abstract
+Application class defines the algorithm for opening and reading a document
+</p>
+
+<pre class="code">
+void Application::OpenDocument (const char* name ) {
+   if (!CanNotOpenDocument (name)) {
+      return;
+   }
+   
+   Document* doc = DoCreateDocument();
+   
+   if (doc) {
+      _docs-&gt;AddDocument( doc);
+      AboutToOpenDocument( doc);
+      Doc-&gt;Open();
+      Doc-&gt;DoRead();
+   }
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide7">Doc 4, Template Method & Null Object Slide # 7</a></td></tr></table></div>
+
+<h4>
+Smalltalk
+ExamplesPrintString
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+Object&gt;&gt;printString
+   | aStream |
+   aStream := WriteStream on: (String new: 16).
+   self printOn: aStream.
+   ^aStream contents
+   
+Object&gt;&gt;printOn: aStream
+   | title |
+   title := self class printString.
+   aStream nextPutAll:
+         ((title at: 1) isVowel ifTrue: ['an '] ifFalse: ['a ']).
+   aStream nextPutAll: title
+</pre>
+
+<p>
+
+</p><p>Object
+provides a default implementation of printOn:
+
+</p><p>Subclasses
+just override printOn:
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide8">Doc 4, Template Method & Null Object Slide # 8</a></td></tr></table></div>
+
+<h4>
+Collections
+&amp; Enumeration
+
+</h4>
+
+<p>
+
+</p><p>Standard
+collection iterators
+</p>
+
+<p class="text1">
+collect:,
+detect:, do:, inject:into:, reject:, select:
+</p>
+
+<p>
+</p>
+
+<pre class="code">
+Collection&gt;&gt;collect: aBlock  
+   | newCollection |
+   newCollection := self species new.
+   self do: [:each | newCollection add: (aBlock value: each)].
+   ^newCollection
+   
+Collection&gt;&gt;do: aBlock 
+   self subclassResponsibility
+   
+Collection&gt;&gt;inject: thisValue into: binaryBlock 
+   | nextValue |
+   nextValue := thisValue.
+   self do: [:each | nextValue := binaryBlock value: nextValue value: each].
+   ^nextValue
+   
+Collection&gt;&gt;reject: aBlock 
+   ^self select: [:element | (aBlock value: element) == false]
+   
+Collection&gt;&gt;select: aBlock 
+   | newCollection |
+   newCollection := self species new.
+   self do: [:each | (aBlock value: each) ifTrue: [newCollection add: each]].
+   ^newCollection
+</pre>
+
+<p>
+
+</p><p>Subclasses
+only have to implement:
+</p>
+
+<ul class="level1"><li>
+species,
+do:, add:
+</li>
+<li><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide9">Doc 4, Template Method & Null Object Slide # 9</a></td></tr></table></div><a name="a_Toc507251937"></a><a name="a_Toc505923522"></a></li></ul>
+<a name="Heading5"></a><h2>
+Applicability
+</h2>
+
+<p>
+
+</p><p>Template
+Method pattern should be used:
+</p>
+
+<ul class="bullet1"><li>
+
+To
+implement the invariant parts of an algorithm once.
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+Subclasses
+implement behavior that can vary
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+When
+common behavior among subclasses should be factored and localized in a common
+class to avoid code duplication
+</li></ul>
+
+<p>
+
+</p><p>To
+control subclass extensions
+</p>
+
+<p class="text1">
+Template
+method defines hook operations
+Subclasses
+can only extend these hook operations
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide10">Doc 4, Template Method & Null Object Slide # 10</a></td></tr></table></div><a name="a_Toc507251938"></a><a name="a_Toc505923523"></a></p>
+<a name="Heading6"></a><h2>
+Structure
+</h2>
+
+<p>
+
+</p><p><img height=244 width=446 src="template02.gif"></p>
+
+<h4>
+Participants
+</h4>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+AbstractClass</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p class="text1">
+Defines
+abstract primitive operations that concrete subclasses define to implement
+steps of an algorithm
+Implements
+a template method defining the skeleton of an algorithm
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+ConcreteClass</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p class="text1">
+Implements
+the primitive operations
+Different
+subclasses can implement algorithm details differently
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide11">Doc 4, Template Method & Null Object Slide # 11</a></td></tr></table></div><a name="a_Toc507251939"></a><a name="a_Toc505923524"></a></p>
+<a name="Heading7"></a><h2>
+Consequences
+</h2>
+
+<p>
+
+</p><p>This
+is the most commonly used of the 23 GoF patterns
+
+</p><p>Important
+in class libraries
+
+</p><p>Inverted
+control structure
+</p>
+
+<p class="text1">
+Parent
+class calls subclass methods
+Java's
+paint method is a primitive operation called by a parent method
+Beginning
+Java programs don't understand how the following works:
+</p>
+
+<ul class="level1"><li>
+</li></ul>
+
+<pre class="code">
+   import  java.awt.*;
+   class  HelloApplication  extends  Frame 
+      {
+      public  void  paint(  Graphics  display  )
+         {
+         int startX  =  30;
+         int startY  =  40;
+         display.drawString(  "Hello World", startX, startY  );
+         }
+      }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide12">Doc 4, Template Method & Null Object Slide # 12</a></td></tr></table></div>
+
+<h4>
+Consequences
+</h4>
+
+<p>
+
+</p><p>Template
+methods tend to call:
+</p>
+
+<ul class="bullet1"><li>
+
+Concrete
+operations
+</li>
+<li>
+Primitive
+operations - must be overridden
+</li>
+<li>
+Factory
+methods
+</li>
+<li>
+Hook
+operations
+</li></ul>
+
+<p class="text1">
+Methods
+called in Template method and have default implementation in AbstractClass
+Provide
+default behavior that subclasses can extend
+Smalltalk's
+printOn: aStream is a hook operation
+</p>
+
+<pre class="code">
+
+</pre>
+
+<p>
+It
+is important to denote which methods
+</p>
+
+<ul class="bullet1"><li>
+
+Must
+overridden
+</li>
+<li>
+Can
+be overridden
+</li>
+<li>
+Can
+not be overridden
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide13">Doc 4, Template Method & Null Object Slide # 13</a></td></tr></table></div><a name="a_Toc507251940"></a><a name="a_Toc505923525"></a></p>
+<a name="Heading8"></a><h2>
+Implementation
+</h2>
+
+<p>
+
+</p><p>Using
+C++ access control
+</p>
+
+<ul class="bullet1"><li>
+
+Primitive
+operations can be made protected so can only be called by subclasses
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet1"><li>
+
+Template
+methods should not be overridden - make nonvirtual
+</li></ul>
+
+<p>
+
+</p><p>Minimize
+primitive operations
+
+</p><p>Naming
+conventions
+</p>
+
+<ul class="bullet1"><li>
+
+Some
+frameworks indicate primitive methods with special prefixes
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet1"><li>
+
+MacApp
+use the prefix "Do"
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide14">Doc 4, Template Method & Null Object Slide # 14</a></td></tr></table></div><a name="_Ref507250898"></a><a name="a_Toc507251941"></a><a name="a_Toc505923526"></a></p>
+<a name="Heading9"></a><h2>
+Implementing
+a Template Method
+<a name="fnB1" href="#fn1">[1]</a>
+</h2>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Simple
+implementation
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+Implement
+all of the code in one method
+The
+large method you get will become the template method
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Break
+into steps
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+Use
+comments to break the method into logical steps
+One
+comment per step
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Make
+step methods
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+Implement
+separate method for each of the steps
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Call
+the step methods
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+Rewrite
+the template method to call the step methods
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Repeat
+above steps
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+Repeat
+the above steps on each of the step methods
+Continue
+until:
+</p>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p class="text2">
+All
+steps in each method are at the same level of generality
+All
+constants are factored into their own methods 
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide15">Doc 4, Template Method & Null Object Slide # 15</a></td></tr></table></div><a name="a_Toc505923527"></a>
+<a name="Heading10"></a><h2>
+Constant
+Methods
+
+</h2>
+
+<p>
+
+</p><p>Template
+method is common in lazy initialization
+<a name="fnB2" href="#fn2">[2]</a></p>
+
+<pre class="code">
+public class Foo {
+   Bar field;
+   
+   public Bar getField() {
+      if (field == null)
+         field = new Bar( 10);
+      return field;
+   }
+}
+</pre>
+
+<p>
+
+</p><p>What
+happens when subclass needs to change the default field value? 
+</p>
+
+<pre class="code">
+   public Bar getField() {
+      if (field == null)
+         field = defaultField();
+      return field;
+   }
+   protected Bar defaultField() {
+      return new Bar( 10);
+   }
+</pre>
+
+<p>
+
+</p><p>Now
+a subclass can just override defaultField()
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide16">Doc 4, Template Method & Null Object Slide # 16</a></td></tr></table></div>
+<p>The
+same idea works in constructors
+</p>
+
+<pre class="code">
+   public Foo() {
+      field := defaultField();
+   }
+</pre>
+
+<p>
+
+</p><p>Now
+a subclass can change the default value of a field by overriding the default
+value method for that field
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide17">Doc 4, Template Method & Null Object Slide # 17</a></td></tr></table></div><a name="a_Toc508012254"></a><a name="a_Toc473266813"></a><a name="a_Toc505923528"></a></p>
+<a name="Heading11"></a><h1>
+NullObject
+</h1>
+
+<p>
+<a name="a_Toc508012255"></a><a name="a_Toc473266814"></a><a name="a_Toc505923529"></a></p>
+<a name="Heading12"></a><h2>
+Structure
+</h2>
+
+<p>
+
+</p><p><img height=187 width=472 src="template03.gif">
+</p><p>NullObject
+implements all the operations of the real object, 
+
+</p><p>These
+operations do nothing or the correct thing for nothing
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide18">Doc 4, Template Method & Null Object Slide # 18</a></td></tr></table></div><a name="a_Toc508012259"></a><a name="a_Toc473266815"></a><a name="a_Toc505923530"></a></p>
+<a name="Heading13"></a><h2>
+Binary
+Search Tree Example
+
+</h2>
+
+<h4>
+Without
+Null Object
+
+</h4>
+
+<p>
+</p>
+
+<h4>
+
+</h4>
+
+<pre class="code">
+public class BinaryNode {
+   Node left = new NullNode();
+   Node right = new NullNode();
+   int key;
+   
+   public boolean includes( int value ) {
+      if (key == value)
+         return true;
+      else if ((value &lt; key) &amp; left == null) )
+         return false;
+      else if (value &lt; key)
+         return left.includes( value );
+      else if (right == null)
+         return false;
+      else
+         return right.includes(value);
+   }
+etc.
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide19">Doc 4, Template Method & Null Object Slide # 19</a></td></tr></table></div>
+
+<h4>
+Binary
+Search Tree ExampleClass Structure
+
+</h4>
+
+<p>
+</p>
+
+<h4>
+<img height=124 width=208 src="template04.gif">
+</h4>
+
+<p>
+</p>
+
+<h4>
+Object
+Structure
+
+</h4>
+
+<p>
+</p>
+
+<h4>
+<img height=200 width=290 src="template05.gif">
+</h4>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide20">Doc 4, Template Method & Null Object Slide # 20</a></td></tr></table></div>
+
+<h4>
+Searching
+for a Key
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+public class BinaryNode extends Node {
+   Node left = new NullNode();
+   Node right = new NullNode();
+   int key;
+   
+   public boolean includes( int value ) {
+      if (key == value)
+         return true;
+      else if (value &lt; key )
+         return left.includes( value );
+      else
+         return right.includes(value);
+   }
+etc.
+}
+   
+public class NullNode extends Node {
+   public boolean includes( int value ) {
+      return false;
+   }
+etc.
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide21">Doc 4, Template Method & Null Object Slide # 21</a></td></tr></table></div>
+
+<h4>
+Comments
+on Example
+
+</h4>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+BinaryNode
+always has two subtrees
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+No
+need check if left, right are null
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Since
+NullNode has no state just need one instance
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+Use
+singleton pattern for the one instance
+</p>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet1"><li>
+
+Access
+to NullNode is usually restricted to BinaryNode
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p class="text1">
+Forces
+indicate that one may not want to use the Null Object pattern 
+However,
+familiarity with trees makes it easy to explain the pattern
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Implementing
+an add method in NullNode 
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p class="text1">
+Requires
+reference to parent or
+Use
+proxy
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide22">Doc 4, Template Method & Null Object Slide # 22</a></td></tr></table></div><a name="a_Toc509739381"></a><a name="a_Toc473266816"></a><a name="a_Toc505923531"></a></p>
+<a name="Heading14"></a><h3>
+Refactoring<a name="a_Toc473266817"></a><a name="a_Toc505923532"></a></h3>
+<a name="Heading15"></a><h3>
+Introduce
+Null Object
+<a name="fnB3" href="#fn3">[3]</a></h3>
+
+<p>
+
+</p><p>You
+have repeated checks for a null value
+
+</p><p><i>Replace
+the null value with a null object
+</i></p>
+
+<h4>
+Example
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+customer isNil
+   ifTrue: [plan := BillingPlan basic]
+   ifFalse: [plan := customer plan]
+</pre>
+
+<p>
+
+</p><p>becomes:</p>
+
+<ul class="bullet1"><li>
+
+Create
+NullCustomer subclass of Customer with:
+</li></ul>
+
+<p>
+</p>
+
+<pre class="code">
+   NullCustomer&gt;&gt;plan
+      ^BillingPlan basic
+</pre>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Make
+sure that each customer variable has either a real customer or a NullCustomer
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+Now
+the code is:
+</p>
+
+<p>
+</p>
+
+<pre class="code">
+plan := customer plan
+</pre>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Often
+one makes a Null Object a singleton
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide23">Doc 4, Template Method & Null Object Slide # 23</a></td></tr></table></div><a name="a_Toc508012256"></a><a name="a_Toc473266818"></a><a name="a_Toc505923533"></a></p>
+<a name="Heading16"></a><h2>
+Applicability
+</h2>
+
+<p>
+
+</p><p>Use
+the Null Object pattern when:
+</p>
+
+<ul class="bullet1"><li>
+
+Some
+collaborator instances should do nothing
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+You
+want clients to ignore the difference between a collaborator that does
+something and one that does nothing 
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+Client
+does not have to explicitly check for null or some other special value
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+You
+want to be able to reuse the do-nothing behavior so that various clients that
+need this behavior will consistently work in the same way
+</li></ul>
+
+<p>
+
+</p><p>Use
+a variable containing null or some other special value instead of the Null
+Object pattern when:
+</p>
+
+<ul class="bullet1"><li>
+
+Very
+little code actually uses the variable directly
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+The
+code that does use the variable is well encapsulated - at least in one class 
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+The
+code that uses the variable can easily decide how to handle the null case and
+will always handle it the same way 
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide24">Doc 4, Template Method & Null Object Slide # 24</a></td></tr></table></div><a name="a_Toc508012257"></a><a name="a_Toc473266819"></a><a name="a_Toc505923534"></a></p>
+<a name="Heading17"></a><h2>
+Consequences
+</h2>
+
+<h4>
+Advantages
+</h4>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Uses
+polymorphic classes
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Simplifies
+client code
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Encapsulates
+do nothing behavior
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Makes
+do nothing behavior reusable
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide25">Doc 4, Template Method & Null Object Slide # 25</a></td></tr></table></div>
+
+<h4>
+Disadvantages
+</h4>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Forces
+encapsulation
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p class="text1">
+Makes
+it difficult to distribute or mix into the behavior of several collaborating
+objects 
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+May
+cause class explosion
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Forces
+uniformity
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p class="text1">
+Different
+clients may have different idea of what &#8220;do nothing&#8221; means
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Is
+non-mutable
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p class="text1">
+NullObject
+objects cannot transform themselves into a RealObject
+</p>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p class="text1">
+become:
+message in Smalltalk allows null objects to &#8220;transform&#8221; themselves
+into real objects
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide26">Doc 4, Template Method & Null Object Slide # 26</a></td></tr></table></div><a name="a_Toc508012258"></a><a name="a_Toc473266820"></a><a name="a_Toc505923535"></a></p>
+<a name="Heading18"></a><h2>
+Implementation
+</h2>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Too
+Many classes
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+Eliminate
+one class by making NullObject a subclass of RealObject 
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Multiple
+Do-nothing meanings
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<p class="text1">
+If
+different clients expect do nothing to mean different things use Adapter
+pattern to provide different do-nothing behavior to NullObject
+</p>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Transformation
+to RealObject
+</li></ul>
+
+<p>
+</p>
+
+<p class="text1">
+In
+some cases a message to NullObject should transform it to a real object
+</p>
+
+<p>
+</p>
+
+<p class="text1">
+Use
+the proxy pattern
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide27">Doc 4, Template Method & Null Object Slide # 27</a></td></tr></table></div>
+
+<h4>
+Generalized
+Null Object Pattern
+
+</h4>
+
+<p>
+
+</p><p>A
+generalized Null Object pattern based on Objective-C with an implementation in
+Smalltalk can be found at:
+
+</p><p>http://www.smalltalkchronicles.net/edition2-1/null_object_pattern.htm
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide28">Doc 4, Template Method & Null Object Slide # 28</a></td></tr></table></div><a name="a_Toc507251943"></a>
+<a name="Heading19"></a><h1>
+ <a name="a_Toc505923536"></a>Exercises
+</h1>
+
+<p>
+
+</p><p>1.
+Find the template method in the Java class hierarchy of Frame that calls the
+paint(Graphics  display) method.
+
+</p><p>3.
+Find other examples of the template method in Java or Smalltalk.
+
+</p><p>4.
+When I did problem one, my IDE did not help much. How useful was your
+IDE/tools? Does this mean imply that the use of the template method should be a
+function of tools available in a language?
+
+</p><p>5.
+Much of the presentation in this document follows very closely to the
+presentation in 
+<i>Design
+Patterns: Elements of Reusable Object-Oriented Software.
+</i>
+This seems like a waste of lecture time (and perhaps a violation of copyright
+laws). How would you suggest covering patterns in class?
+</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 635 Spring 05</td><td align="right"><a name="slide29">Doc 4, Template Method & Null Object Slide # 29</a></td></tr></table></div>
+<p>
+<a name="fn1" href="#fnB1">[1]</a>
+See Design Patterns Smalltalk Companion pp. 363-364. Also see Reusability
+Through Self-Encapsulation, Ken Auer, Pattern Languages of Programming Design,
+1995, pp. 505-516
+
+</p><p><a name="fn2" href="#fnB2">[2]</a>
+See 
+<a href="http://www.eli.sdsu.edu/courses/spring01/cs683/notes/coding/coding.html#Heading19">http://www.eli.sdsu.edu/courses/spring01/cs683/notes/coding/coding.html#Heading19</a>
+or Smalltalk Best Practice Patterns, Kent Beck, Prentice Hall, 1997 pp. 85-86
+
+</p><p><a name="fn3" href="#fnB3">[3]</a>
+Refactoring Text, pp. 260-266
+</p>
+ 
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<A HREF="../iterator/iterator.html">Previous</A>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2Fspring05%2Fcs683%2Fnotes%2Ftemplate%2Ftemplate.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since 03-Feb-05 &nbsp;&nbsp;&nbsp;
+<A HREF="../visitor/visitor.rtf">Next</A>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

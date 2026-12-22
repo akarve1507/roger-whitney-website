@@ -1,0 +1,1132 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS635: Doc 14, Flyweight, Factory Method, Abstract Factory </title> 
+	<link rel="Stylesheet" href="fly_files/fly.css" type="text/css" media="all" />
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Advanced Object-Oriented Design & Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Flyweight, Factory Method, Abstract Factory 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<a href="../interpeter/interpreter.html">Previous</a>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<a href="../builder/builder.html">Next</a>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005 All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated April 12, 2005</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+
+    <div style="margin : 0pt 0pt 0pt 0pt; ">
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-top: 0pt; text-align: center; font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.12; " class="Body ">CS 635 Advanced Object-Oriented Design &amp; Programming</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.12; " class="Body ">Spring Semester, 2005</p>
+      <p class="H1 ">
+        <span >Doc 14 </span>
+        <a name="OLE_LINK10" id="OLE_LINK10">
+          <span >Flyweight, </span>
+          <span >Factory Method, Abstract Factory</span>
+        </a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="CB ">Contents</p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC653" >Sharable &amp; Flyweight&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC2577" >Structure&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC2594" >Applicability&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC3196" >Implementation&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC3671" >Factory Method&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC5237" >Applicability&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC5467" >Consequences&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC5647" >Implementation&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC7530" >Abstract Factory&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC9384" >How Do Factories create Widgets?&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC12885" >Applicability&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p class="CB " >&#xA0;</p>
+      <p class="CB " >References</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span style="font-family: 'Arial-ItalicMS', 'Arial';   font-style: italic; line-height: 1.12;  ">Design Patterns: Elements of Reusable Object-Oriented Software</span>
+        <span >, Gamma, Helm, Johnson, Vlissides, Addison-Wesley, 1995, pp. 195-206, 107-116, 87-96</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, 1998, pp. 189-212, 63-76, 31-46</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span >Copyright</span>
+        <span style="font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.17;  "> </span>
+        <span >&#xA9;, All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. OpenContent (</span>
+        <a href="http://www.opencontent.org/opl.shtml" style="color: #0000ff;   text-decoration: underline;  " class="Hyperlink ">http://www.opencontent.org/opl.shtml</a>
+        <span >) license defines the copyright on this document.</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide2">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 2</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC653"  id="TOC653">Sharable &amp; Flyweight</a>
+      </p>
+      <p class="CB " >Nation Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Each country, like India or China, has a lot of information</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A Nation object for one country may have a lot of data</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A program may only have a few references to an India object</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Having all references share the same object </p>
+      <p class="Indent " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="1">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Saves space</p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="2">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Saves time creating/copying the object</p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="3">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Keeps all references consistent</p>
+        </li>
+      </ol>
+      <p class="TOC_1 " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide3">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 3</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Symbol &amp; Interned Strings</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Smalltalk</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Only one instance a symbol with a give character sequence in an image</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >| a b |</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >a := #cat.</p>
+      <p class="Code " >b := (&#x2018;ca&#x2019; , &#x2018;t&#x2019;) asSymbol.</p>
+      <p class="Code " >a = b &#xA0;&#xA0;&#xA0;&#xA0;&#x201C;True&#x201D;</p>
+      <p class="Code " >a == b &#xA0;&#xA0;&#xA0;&#xA0;&#x201C;True &#x2013; a &amp; b point to same location&#x201D;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Symbols </p>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="4">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Save space</p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="5">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Make comparing symbols fast</p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="6">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Make hashing symbols fast</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Java</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Compiler tries to use only one instance of a string with a given character sequence</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >String&gt;&gt;intern() returns a reference to a unique instance of a string</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide4">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 4</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Text Example</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">Use objects to represent individual characters of the alphabet </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">Using objects allows the program to treat characters like any other part of the document - as an object</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">A character, like &#x201C;G&#x201D;, may require a fair amount of information:</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="7">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">The character type - G not h or y</p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="8">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Its font</p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="9">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Its width, height, ascenders, descenders, etc.</p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="10">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">How to display/print the character</p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="11">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Where it is in the document</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">Most of this information is the same for all instances of the same letter</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">So </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="12">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Have one G object and </p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="13">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Have all places that need a G reference the same object</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >What if there is state information that is different between references? </p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide5">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 5</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Intrinsic State</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="14">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Information that is independent from the objects context</p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="15">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">The information that can be shared among many objects</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p class="CB " >Extrinsic State</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="16">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Information that is dependent on the objects context</p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="17">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">The information that can not be shared among objects</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">So create one instance of the object and use the same object wherever you need an instance</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">The one object can store the intrinsic state, but someone else needs to store the extrinsic state for each context of the object</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide6">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 6</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC2577"  id="TOC2577">Structure</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p class="CB ">
+        <img src="fly_files/image-4.png" alt="image-4.pict" width="496.00pt" height="384.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide7">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 7</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC2594"  id="TOC2594">Applicability</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">The pattern can be used when all the following are true</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="18">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">The program uses a large number of objects</p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="19">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Storage cost are high due to the sheer quantity of objects</p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="20">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">The program does not use object identity</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;MyClass* objectPtrA;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;MyClass* objectPtrB;</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if ( objectPtrA == objectPtrB ) //testing object identity</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="21">
+        <li>
+          <p style="text-indent: 13.000000pt; " class="B1 ">
+            <span >Most object state can be made </span>
+            <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17;  ">extrinsic</span>
+          </p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <ol class="List_6 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B2 ">Extrinsic state is data that is stored outside the object</p>
+        </li>
+      </ol>
+      <ol class="List_6 " start="2">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B2 ">The extrinsic state is passed to the object as an argument in each method</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="22">
+        <li>
+          <p style="text-indent: 13.000000pt;  " class="B1 ">Many objects can be replaced by a relatively few shared objects, once the extrinsic state is removed</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide8">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 8</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC3196"  id="TOC3196">Implementation</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p class="CB " >Separating state from the flyweight</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">This is the hard part</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">Must remove the extrinsic state from the object</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">Store the extrinsic state elsewhere </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <ol class="List_6 " start="3">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B2 ">This needs to take up less space for the pattern to work</p>
+        </li>
+      </ol>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">Each time you use the flyweight you must give it the proper extrinsic state</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p class="CB " >Managing Flyweights</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">Cannot use object identity on flyweights</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">Need factory to create flyweights, cannot create directly</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">How do we know when we are done with a flyweight? </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide9">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 9</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC3671"  id="TOC3671">Factory Method</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A template method for creating objects</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Example - Maze Game</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Classes for Mazes</p>
+      <p class="Body ">
+        <img src="fly_files/image-5.png" alt="image-3.pict" width="510.00pt" height="281.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Now a maze game has to make a maze</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide10">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 10</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Maze Class Version 1</p>
+      <p class="Code " >class MazeGame</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Maze createMaze()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Maze aMaze = new Maze();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Room r1 = new Room( 1 );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Room r2 = new Room( 2 );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Door theDoor = new Door( r1, r2);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;aMaze.addRoom( r1 );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;aMaze.addRoom( r2 );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;etc.</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return aMaze;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide11">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 11</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >How do we make other Mazes?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Subclass MazeGame, override createMaze</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >class BombedMazeGame extends MazeGame</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Maze createMaze()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Maze aMaze = new Maze();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Room r1 = new RoomWithABomb( 1 );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Room r2 = new RoomWithABomb( 2 );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Door theDoor = new Door( r1, r2);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;aMaze.addRoom( r1 );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;aMaze.addRoom( r2 );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;etc.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Note the amount of cut and paste!</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide12">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 12</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >How do we make other Mazes?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Use Factory Method</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >class MazeGame</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Maze makeMaze() { return new Maze(); }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Room makeRoom(int n ) { return new Room( n ); }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Wall makeWall() { return new Wall(); }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Door makeDoor() { return new Door(); }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Maze CreateMaze()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Maze aMaze = makeMaze();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Room r1 = makeRoom( 1 );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Room r2 = makeRoom( 2 );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Door theDoor = makeDoor( r1, r2);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;aMaze.addRoom( r1 );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;aMaze.addRoom( r2 );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;etc</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return aMaze;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide13">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 13</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Now subclass MazeGame override make methods</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >CreateMaze method stays the same</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >class BombedMazeGame extends MazeGame</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Room makeRoom(int n ) </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return new RoomWithABomb( n ); </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Wall makeWall() </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return new BombedWall(); </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide14">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 14</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC5237"  id="TOC5237">Applicability</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Use when</p>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="23">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">A class can't anticipate the class of objects it must create</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="24">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">A class wants its subclasses to specify the objects it creates</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="25">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">You want to localize the knowledge of which help classes is used in a class</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide15">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 15</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC5467"  id="TOC5467">Consequences</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="26">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">Eliminates need to hard code specific classes in code</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="27">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">Requires subclassing to vary types used</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="28">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">Provides hooks for subclasses</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="29">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">Connects Parallel class hierarchies</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide16">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 16</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC5647"  id="TOC5647">Implementation</a>
+      </p>
+      <p class="CB " >Two Major Varieties</p>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="30">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">Top level Factory method is in an abstract class</p>
+        </li>
+      </ol>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;abstract class MazeGame</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;public Maze makeMaze();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;public Room makeRoom(int n );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;public Wall makeWall();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;public Door makeDoor();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;etc.</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;class MazeGame</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;public:</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;virtual Maze* makeMaze() = 0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;virtual Room* makeRoom(int n ) = 0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;virtual Wall* makeWall() = 0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;virtual Door* makeDoor() = 0;</p>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="31">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">Top level Factory method is in a concrete class</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indent " >See examples on previous slides</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide17">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 17</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Implementation - Continued</p>
+      <p class="CB " >Parameterized Factory Methods</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Let the factory method return multiple products</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >class Hershey </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Candy makeChocolateStuff( CandyType id )</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if ( id == MarsBars ) return new MarsBars();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if ( id == M&amp;Ms ) return new M&amp;Ms();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if ( id == SpecialRich ) return new SpecialRich();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return new PureChocolate();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >class GenericBrand extends Hershey</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Candy makeChocolateStuff( CandyType id )</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if ( id == M&amp;Ms ) return new Flupps();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if ( id == Milk ) return new MilkChocolate();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return super.makeChocolateStuff();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide18">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 18</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >C++ Templates to Avoid Subclassing</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >template &lt;class ChocolateType&gt;</p>
+      <p class="Code " >class Hershey </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public:</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;virtual Candy* makeChocolateStuff( );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >template &lt;class ChocolateType&gt;</p>
+      <p class="Code " >Candy* Hershey&lt;ChocolateType&gt;::makeChocolateStuff( )</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;return new ChocolateType;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >Hershey&lt;SpecialRich&gt; theBest;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide19">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 19</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Java forName and Factory methods</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >With Java's reflection you can use a Class or a String to specify which type of object to create</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Using a string replaces compile checks with runtime errors</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >class Hershey </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private String chocolateType;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Hershey( String chocolate )</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;chocolateType = chocolate;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Candy makeChocolateStuff( )</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Class candyClass = &#xA0;Class.forName( chocolateType );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return (Candy) candyClass.newInstance();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >Hershey theBest = new Heshsey( "SpecialRich" );</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide20">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 20</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC7530"  id="TOC7530">Abstract Factory</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Task - Write a cross platform window toolkit</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >GUI interfaces to run on</p>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="32">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">Mac, PC &amp; Unix </p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="33">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">Use the look and feel of each platform</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >We will look at widgets: Windows, Menu's and Buttons</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide21">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 21</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >Create </p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="34">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">An interface (or abstract class) for each widget</p>
+        </li>
+      </ol>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="35">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">A concrete class for each platform:</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <img src="fly_files/image-16.png" alt="image-16.pict" width="403.00pt" height="236.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <img src="fly_files/image-17.png" alt="image-17.pict" width="404.00pt" height="158.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide22">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 22</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >This allows the application to write to the widget interface</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >public void installDisneyMenu()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;Menu disney = create a menu somehow</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Disney World" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Donald Duck" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Mickey Mouse" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addGrayBar( );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Minnie Mouse" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Pluto" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;etc.</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >How to create the widget so</p>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="36">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">We get the correct interface widgets</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="37">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">Minimize places in code that know the platform</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide23">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 23</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Use Abstract Factory</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Code " >abstract class WidgetFactory</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Menu createMenu();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Button createButton();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >class MacWidgetFactory extends WidgetFactory</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow() </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ code to create a mac window }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Menu createMenu() </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ code to create a mac Menu }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Button createButton() </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ code to create a mac button }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >class Win95WidgetFactory extends WidgetFactory</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow() </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ code to create a Win95 window }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Menu createMenu() </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ code to create a Win95 Menu }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Button createButton() </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ code to create a Win95 button }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide24">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 24</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >Now to get code that works for all platforms we get:</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >public void installDisneyMenu(WidgetFactory myFactory)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;Menu disney = myFactory.createMenu();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Disney World" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Donald Duck" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Mickey Mouse" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addGrayBar( );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Minnie Mouse" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Pluto" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;etc.</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >We just need to make sure that the application for each platform creates the proper factory</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide25">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 25</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC9384"  id="TOC9384">How Do Factories create Widgets?</a>
+      </p>
+      <p class="CB " >Method 1) My Factory Method</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >abstract class WidgetFactory</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Menu createMenu();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Button createButton();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >class MacWidgetFactory extends WidgetFactory</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow() </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return new MacWidow() }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Menu createMenu() </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return new MacMenu() }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Button createButton() </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return new MacButton() &#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide26">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 26</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >How Do Factories create Widgets?</p>
+      <p class="CB " >Method 2) Their Factory Method</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >abstract class WidgetFactory {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private Window windowFactory;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private Menu menuFactory;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private Button buttonFactory;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return windowFactory.createWindow() }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Menu createMenu();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return menuFactory.createMenu() }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Button createButton()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return buttonFactory.createMenu() }</p>
+      <p class="Code " >}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >class MacWidgetFactory extends WidgetFactory {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public MacWidgetFactory() {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;windowFactory = new MacWindow();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;menuFactory = new MacMenu();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;buttonFactory = new MacButton();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >}&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >class MacWindow extends Window {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow() { blah }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;etc.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide27">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 27</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Method 2) Their Factory Method</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="CB " >When does this make Sense?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >There might be more than one way to create a widget</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >abstract class WidgetFactory {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private Window windowFactory;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private Menu menuFactory;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private Button buttonFactory;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return windowFactory.createWindow() }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow( Rectangle size)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return windowFactory.createWindow( size ) }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow( Rectangle size, String title)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return windowFactory.createWindow( size, title) }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createFancyWindow()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return windowFactory.createFancyWindow() }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createPlainWindow()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return windowFactory.createPlainWindow() }</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Using factory method allows abstract class to do all the different ways to create a window. </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Subclasses just provide the objects windowFactory, menuFactory, buttonFactory, etc.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide28">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 28</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >How Do Factories create Widgets?</p>
+      <p class="CB " >Method 2.5) Subclass returns Class</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >abstract class WidgetFactory {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return windowClass().newInstance() }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Menu createMenu();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return menuClass().newInstance() &#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Button createButton()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ &#xA0;return buttoneClass().newInstance() }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Class windowClass();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Class menuClass();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Class buttonClass();</p>
+      <p class="Code " >}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >class MacWidgetFactory extends WidgetFactory {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Class windowClass() </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return MacWindow.class; }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Class menuClass() </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return MacMenu.class; }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Class buttonClass() </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return MacButton.class; }</p>
+      <p class="Code " >}&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Smalltalk practice</p>
+      <p class="Indent " >Parent class normally does more complex stuff </p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide29">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 29</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >How Do Factories create Widgets?</p>
+      <p class="CB " >Method 3) Prototype</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >class WidgetFactory</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private Window windowPrototype;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private Menu menuPrototype;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private Button buttonPrototype;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public WidgetFactory( Window windowPrototype,</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Menu menuPrototype,</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Button buttonPrototype)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;this.windowPrototype = windowPrototype;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;this.menuPrototype = menuPrototype;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;this.buttonPrototype = buttonPrototype;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return windowFactory.createWindow() }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow( Rectangle size)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return windowFactory.createWindow( size ) }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createWindow( Rectangle size, String title)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return windowFactory.createWindow( size, title) }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Window createFancyWindow()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ return windowFactory.createFancyWindow() }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;etc.</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >There is no need for subclasses of WidgetFactory.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide30">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 30</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC12885"  id="TOC12885">Applicability</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Use when</p>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="38">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">A system should be independent of how its products are created, composed and represented</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="39">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">A system should be configured with one of multiple families of products</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="40">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">A family of related product objects is designed to be used together, and you need to enforce this constraint</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="41">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">You want to provide a class library of products, and you want to reveal just their interfaces, not their implementation</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide31">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 31</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Consequences</p>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="42">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">It isolates concrete classes</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="43">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">It makes exchanging product families easy</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="44">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">It promotes consistency among products</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="45">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">Supporting new kinds of products is difficult</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Implementation</p>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="46">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">Factories as singletons</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol style="list-style: disc; margin-bottom: 0.000000pt; margin-left: 0.000000pt; margin-top: 0.000000pt; padding-left: 10pt; text-indent: 13.000000pt; " class="List_5 " start="47">
+        <li>
+          <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 13.000000pt; " class="B1 ">Defining extensible factories</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide32">Doc 14, Flyweight, Factory Method, Abstract Factory Slide # 32</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Problem: Cheating Application Code</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >public void installDisneyMenu(WidgetFactory myFactory)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;// We ship next week, I can't get the stupid generic Menu </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;// to do the fancy Mac menu stuff</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;// Windows version won't ship for 6 months</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;// Will fix this later</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;MacMenu disney = (MacMenu) myFactory.createMenu();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Disney World" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Donald Duck" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Mickey Mouse" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addMacGrayBar( );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Minnie Mouse" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;disney.addItem( "Pluto" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;etc.</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >How to avoid this problem?</p>
+      <p style="padding-bottom: 0pt; " class="Body "></p>
+    </div>
+   
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<a href="../interpeter/interpreter.html">Previous</a>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2FSpring2005%2Fcs683%2Fnotes%2Ffly.html%2Ffly.html.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since April 12, 2005 &nbsp;&nbsp;&nbsp;
+<a href="../builder/builder.html">Next</a>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

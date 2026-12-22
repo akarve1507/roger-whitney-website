@@ -1,0 +1,908 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS635: Doc 10, Observer </title> 
+	<link rel="Stylesheet" href="observer_files/observer.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Advanced Object-Oriented Design & Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Observer 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<A HREF="../cohesion/cohesion.html">Previous</A>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<a href="../moreObserver/moreObserver.html">Next</a>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005 All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated March 7, 2005</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+<p style="margin-bottom: 0; margin-top: 0; padding-top: 0; text-align: center; font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.14;  visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="centeredBold_cb ">Contents</p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_1 "><a href="#TOC799"  >Observer&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_2 "><a href="#TOC1268"  >Structure&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_2 "><a href="#TOC1285"  >Collaborations&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_2 "><a href="#TOC1927"  >Consequences&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_2 "><a href="#TOC2227"  >Smalltalk Implementation&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_3 "><a href="#TOC2769"  >Smalltalk Example&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_2 "><a href="#TOC4022"  >Java&rsquo;s Implementation&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_3 "><a href="#TOC5206"  >A Java Example&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_2 "><a href="#TOC7606"  >Implementation Issues&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p style="padding-bottom: 0; padding-top: 0; " class="TOC_2 "><a href="#TOC11279"  >Scaling the Pattern&nbsp;&nbsp;&nbsp;&nbsp;</a></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="Normal_n " style="   visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style="   visibility: hidden; ">&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide2">Doc 10, Observer Slide # 2</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="centeredBold_cb ">References</p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="Normal_n "  >Design Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson, Vlissides, 1995, pp. 293-303</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n "  >The Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, Addision-Wesley, 1998, pp. 305-326</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n "  >Java API</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n "  >VisualWorks Smalltalk API</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide3">Doc 10, Observer Slide # 3</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Heading_1_h1 "><a name="TOC799"  >Observer</a></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n "  >Defines a one-to-many dependency between objects so that when one object changes state, all its dependents are notified and updated automatically</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n "  >Use the Observer pattern:</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<ol class="List_5 " start="1">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">When an abstraction has two aspects, one dependent on the other.</p>
+</ol>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<ol class="List_5 " start="2">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">When a change to one object requires changing others, and you don't how many objects need to be changed</p>
+</ol>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<ol class="List_5 " start="3">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">When an object should be able to notify other objects without making assumptions about who these objects are.</p>
+</ol>
+<p class="TOC_1 " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide4">Doc 10, Observer Slide # 4</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Heading_2_h2 "><a name="TOC1268"  >Structure</a></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="centeredBold_cb "><img src="observer_files/image-01.png" width="445.00pt" height="252.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; "><span  ></span></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide5">Doc 10, Observer Slide # 5</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Heading_2_h2 "><a name="TOC1285"  >Collaborations</a></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="centeredBold_cb "><img src="observer_files/image-11.png" width="347.00pt" height="155.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; "><span  ></span></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="centeredBold_cb "><img src="observer_files/image-21.png" width="439.00pt" height="218.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; "><span  ></span></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide6">Doc 10, Observer Slide # 6</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="centeredBold_cb "  >Simple Example</p>
+<p class="centeredBold_cb "  >Replace</p>
+<p class="Normal_n "  >Note example does not use legal Java</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="code_cd "  >public class Subject {</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;Window display;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public void someMethod() {</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.modifyMyStateSomeHow();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;display.addText( this.text() );</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >}</p>
+<p class="centeredBold_cb "  >With</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">public class Subject {</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;ArrayList observers = new ArrayList();</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;public void someMethod() {</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.modifyMyStateSomeHow();</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;changed();</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;private void changed() {</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Iterator needsUpdate = observers.iterator();</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while (needsUpdate.hasNext() )</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;needsUpdate.next().update( this );</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">}</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">public class SampleWindow {</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;public void update(Object subject) {</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;text = ((Subject) subject).getText();</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;etc.</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">}</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide7">Doc 10, Observer Slide # 7</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Heading_2_h2 "><a name="TOC1927"  >Consequences</a></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<ol class="List_5 " start="4">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">Abstract coupling between Subject and Observer</p>
+</ol>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<ol class="List_5 " start="5">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">Support for broadcast communication</p>
+</ol>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<ol class="List_5 " start="6">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">Unexpected updates</p>
+</ol>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<ol class="List_6 " start="1">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_2_b2 ">Simple change in subject can cause numerous updates, which can be expensive or distracting</p>
+</ol>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<ol class="List_5 " start="7">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">Updates can take too long</p>
+</ol>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<ol class="List_6 " start="2">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_2_b2 ">Subject cannot perform work until all observers are done</p>
+</ol>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide8">Doc 10, Observer Slide # 8</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Heading_2_h2 "><a name="TOC2227"  >Smalltalk Implementation</a></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<div style="margin-bottom: 0; margin-left: 0.00pt; margin-top: 0; text-indent: 0.00pt; " class="Free_Form "><table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 133pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Smalltalk</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 117pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Java</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 214pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Observer Pattern</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 133pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Object</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 117pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Observer</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 214pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Abstract Observer class </p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 21pt; vertical-align: top; width: 133pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Object &amp; Model</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 21pt; vertical-align: top; width: 117pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Observable </p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 21pt; vertical-align: top; width: 214pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Subject class</p></div></td>
+</tr>
+</table></div>
+<p style="margin-bottom: 0; margin-left: 0.00pt; margin-top: 0; text-indent: 0.00pt; visibility: hidden; " class="Free_Form ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n "  >Object implements methods for both Observer and Subject.</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n "  >Actual Subjects should subclass Model</p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="indented_i "  >Model handles dependents better</p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide9">Doc 10, Observer Slide # 9</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="centeredBold_cb "  >Object methods</p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="Normal_n "  >update: anAspectSymbol</p>
+<p style="margin-bottom: 0; margin-left: 0.00pt; margin-top: 0; text-indent: 0.00pt; " class="indented_i "><span>update: </span><a name="OLE_LINK2"><span>anAspectSymbol </span><span>with: aParameter</span></a></p>
+<p style="margin-bottom: 0; margin-left: 0.00pt; margin-top: 0; text-indent: 0.00pt; " class="indented_i ">update: anAspectSymbol with: aParameter from: aSender</p>
+<p class="indented_i "  >Receive an update message from a Model(Subject)</p>
+<p style="margin-bottom: 0; margin-left: 0.00pt; margin-top: 0; text-indent: 0.00pt; visibility: hidden; " class="indented_i ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-left: 0.00pt; margin-top: 0; text-indent: 0.00pt; visibility: hidden; " class="indented_i ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="indented_i ">&nbsp;</p>
+<p class="Normal_n "  >changed</p>
+<p class="Normal_n "  >changed: anAspectSymbol</p>
+<p class="Normal_n "  >changed: anAspectSymbol with: aParameter</p>
+<p class="indented_i "  >Receiver changed. </p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n "  >addDependent: anObject</p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="Normal_n "  >removeDependent: anObject</p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="Normal_n "  >dependents</p>
+<p class="indented_i "  >return collection of all dependents</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide10">Doc 10, Observer Slide # 10</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Heading_3_h3 "><a name="TOC2769"  >Smalltalk Example</a></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="code_cd "  >Smalltalk.CS635 defineClass: #Counter</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;superclass: #{Core.Object}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;indexedType: #none</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;private: false</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;instanceVariableNames: 'count '</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;classInstanceVariableNames: ''</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;imports: ''</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;category: 'Observer Examples'</p>
+<p style="margin-bottom: 0; margin-top: 0; font-family: 'Times-Roman', 'Times'; line-height: 1.28;  visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="centeredBold_cb "  >CS635.Counter class methods</p>
+<p class="code_cd "  >new</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;^super new initialize </p>
+<p style="margin-bottom: 0; margin-top: 0; font-family: 'Times-Roman', 'Times'; line-height: 1.28;  visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="centeredBold_cb "  >CS635.Counter instance methods</p>
+<p class="code_cd "  >decrease</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;count := count - 1.</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;self changed: #decrease</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >increase</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;count := count + 1.</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;self changed: #increase</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >initialize</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;count := 0</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >printOn: aStream</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;aStream</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nextPutAll: count printString </p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide11">Doc 10, Observer Slide # 11</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="centeredBold_cb "  >Count Observer</p>
+<p style="margin-bottom: 0; margin-top: 0; font-family: 'Times-Roman', 'Times'; line-height: 1.28;  visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="code_cd "  >Smalltalk.CS635 defineClass: #IncreaseDectector</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;superclass: #{Core.Object}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;indexedType: #none</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;private: false</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;instanceVariableNames: 'model '</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;classInstanceVariableNames: ''</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;imports: ''</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;category: 'Observer Examples'</p>
+<p style="margin-bottom: 0; margin-top: 0; font-family: 'Times-Roman', 'Times'; line-height: 1.28;  visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="centeredBold_cb "  >CS635.IncreaseDectector class methods</p>
+<p style="margin-bottom: 0; margin-top: 0; font-family: 'Times-Roman', 'Times'; line-height: 1.28;  visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="code_cd "  >on: aCounter</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;| detector |</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;detector := super new.</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;aCounter &nbsp;&nbsp;&nbsp;&nbsp;addDependent: detector.</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;^detector </p>
+<p style="margin-bottom: 0; margin-top: 0; font-family: 'Times-Roman', 'Times'; line-height: 1.28;  visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0; font-family: 'Times-Roman', 'Times'; line-height: 1.28;  visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="centeredBold_cb "  >CS635.IncreaseDectector instance methods</p>
+<p style="margin-bottom: 0; margin-top: 0; font-family: 'Times-Roman', 'Times'; line-height: 1.28;  visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="code_cd "  >update: anAspectSymbol with: aParameter from: aSender</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;anAspectSymbol = #increase ifTrue:</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Transcript </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; show: 'Count is now: ' , aSender printString;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cr] </p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide12">Doc 10, Observer Slide # 12</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="centeredBold_cb "  >Smalltalk Example - Continued</p>
+<p class="Normal_n " style=" visibility: hidden; ">&nbsp;</p>
+<p class="code_cd "  >| counter |</p>
+<p class="code_cd "  >counter := Counter new.</p>
+<p class="code_cd "  >IncreaseDetector on: counter.</p>
+<p class="code_cd "  >counter</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;increase;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;decrease;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;decrease;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;increase</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide13">Doc 10, Observer Slide # 13</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Heading_2_h2 "><a name="TOC4022"  >Java&rsquo;s Implementation</a></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Java API implements a framework for this pattern</p>
+<p class="Normal_n " >&nbsp;</p>
+<div style="margin-bottom: 0; margin-left: 0.00pt; margin-top: 0; text-indent: 0.00pt; " class="Free_Form "><table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Java</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Observer Pattern</p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Interface Observer</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Abstract Observer class </p></div></td>
+</tr>
+<tr>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Observable class</p></div></td>
+<td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 221pt; " class="Normal table_cell_style_default"><div><p style="padding-bottom: 0; padding-top: 0; vertical-align: 0.000000em; " class="Normal_n ">Subject class</p></div></td>
+</tr>
+</table></div>
+<p style="margin-bottom: 0; margin-left: 0.00pt; margin-top: 0; text-indent: 0.00pt; visibility: hidden; " class="Free_Form ">&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >Class java.util.Observable</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Observable object may have any number of Observers</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Whenever the Observable instance changes,</p>
+<p class="Normal_n "  >it notifies all of its observers</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Notification is done by calling the update() method on all observers. </p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >Interface java.util.Observer</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >When implemented, this interface allows all classes to be observable by instances of class Observer</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide14">Doc 10, Observer Slide # 14</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >java.util.Observable Methods</p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="Normal_n ">addObserver(Observer) </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="indented_i ">Adds an observer to the observer list. </p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="Normal_n ">clearChanged() </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="indented_i ">Clears an observable change. </p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="Normal_n ">countObservers() </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="indented_i ">Counts the number of observers. </p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="Normal_n ">deleteObserver(Observer) </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="indented_i ">Deletes an observer from the observer list. </p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="Normal_n ">deleteObservers() </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="indented_i ">Deletes observers from the observer list. </p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="Normal_n ">hasChanged() </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="indented_i ">Returns a true boolean if an observable change has occurred. </p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="Normal_n ">notifyObservers() </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="indented_i ">Notifies all observers if an observable change occurs. </p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="Normal_n ">notifyObservers(Object) </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="indented_i ">Notifies all observers of the specified observable change which occurred. </p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="Normal_n ">setChanged() </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="indented_i ">Sets a flag to note an observable change. </p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >Interface &nbsp;java.util.Observer</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="Normal_n ">update</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="indented_i ">Called when observers in the observable list need to be updated</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide15">Doc 10, Observer Slide # 15</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Heading_3_h3 "><a name="TOC5206"  >A Java Example</a></p>
+<p class="Normal_n " >&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">class Counter extends Observable </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;public static final String INCREASE = "increase";</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;public static final String DECREASE = "decrease";</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;private int count = 0;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;private String label;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;public Counter( String label )&nbsp;&nbsp;&nbsp;&nbsp;{&nbsp;&nbsp;&nbsp;&nbsp;this.label = label; }</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;public String label()&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ &nbsp;return label; }</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;public int value() &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ &nbsp;return count; }</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;public String toString() &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ &nbsp;return String.valueOf( count );}</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;public void increase() </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count++; </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setChanged();</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;notifyObservers( INCREASE ); </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;public void decrease() </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count--;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setChanged();</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;notifyObservers( DECREASE ); </p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide16">Doc 10, Observer Slide # 16</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="code_cd "  >class IncreaseDetector implements Observer</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public void update( java.util.Observable whatChanged, </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;java.lang.Object message)</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if ( message.equals( Counter.INCREASE) ) </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Counter increased = (Counter) whatChanged;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;System.out.println( increased.label() + " changed to " + </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;increased.value());</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide17">Doc 10, Observer Slide # 17</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="code_cd "  >abstract class CounterButton extends Button</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;protected Counter count;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public CounterButton( String buttonName, Counter count )</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;super( buttonName );</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.count = count;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public boolean action( Event processNow, Object argument )</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;changeCounter();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return true;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;abstract protected void changeCounter();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="code_cd "  >class IncreaseButton extends CounterButton</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public IncreaseButton( Counter count )</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;super( "Increase", count ); </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd " >&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;protected void changeCounter()</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count.increase(); </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide18">Doc 10, Observer Slide # 18</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="code_cd "  >class DecreaseButton extends CounterButton</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public DecreaseButton( Counter count )</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;super( "Decrease", count );</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;protected void changeCounter()</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count.decrease();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="code_cd "  >class ButtonController extends Frame</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public ButtonController( Counter model, int x, int y, </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int width, int height )</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setTitle( model.label() );</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reshape(x, y, &nbsp;width, height );</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setLayout( new FlowLayout() );</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// buttons to change counter</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;add( new IncreaseButton( model ));</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;add( new DecreaseButton( model ));</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;show();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide19">Doc 10, Observer Slide # 19</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >Sample Program</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="code_cd "  >class TestButton</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public &nbsp;static &nbsp;void &nbsp;main( String &nbsp;args[] ){</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Counter x = new Counter( "x" );</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Counter y = new Counter( "y" );</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IncreaseDetector plus = new IncreaseDetector( &nbsp;);</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;x.addObserver( plus ); </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;y.addObserver( plus ); </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;new ButtonController( x, &nbsp;30, 30, 150, 50 );</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;new ButtonController( y, &nbsp;30, 100, 150, 50 );</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Heading_2_h2 "  >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide20">Doc 10, Observer Slide # 20</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Heading_2_h2 "><a name="TOC7606"  >Implementation Issues</a></p>
+<p class="centeredBold_cb "  >Mapping subjects(Observables) to observers</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Use list in subject</p>
+<p class="Normal_n "  >Use hash table </p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="code_cd "  >public class Observable {</p>
+<p class="code_cd "  >&nbsp;&nbsp; &nbsp;private boolean changed = false;</p>
+<p class="code_cd "  >&nbsp;&nbsp; &nbsp;private Vector obs;</p>
+<p class="code_cd "  >&nbsp;&nbsp; </p>
+<p class="code_cd "  >public Observable() {</p>
+<p class="code_cd "  >&nbsp;&nbsp; &nbsp; &nbsp; &nbsp;obs = new Vector();</p>
+<p class="code_cd "  >&nbsp;&nbsp; &nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >public synchronized void addObserver(Observer o) {</p>
+<p class="code_cd "  >&nbsp;&nbsp; &nbsp; &nbsp; &nbsp;if (!obs.contains(o)) {</p>
+<p class="code_cd "  >&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;obs.addElement(o);</p>
+<p class="code_cd "  >&nbsp;&nbsp; &nbsp; &nbsp; &nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp; &nbsp;}</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide21">Doc 10, Observer Slide # 21</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >Observing more than one subject</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >If an observer has more than one subject how does it know which one changed?</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Pass information in the update method</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="code_cd "  >update: anAspectSymbol with: aParameter from: aSender</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;anAspectSymbol = #increase ifTrue:</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Transcript </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; show: 'Count is now: ' , aSender printString;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cr] </p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide22">Doc 10, Observer Slide # 22</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >Dangling references to Deleted Subjects</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >In C++ the subject may no longer exist</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >In Java/Smalltalk the subject will exists as long as reference exists</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="indented_i "  >Observer reference to Subject may keep Subject around after Subject is not needed</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide23">Doc 10, Observer Slide # 23</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >Who Triggers the update?</p>
+<p class="Normal_n " >&nbsp;</p>
+<ol class="List_5 " start="8">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">&nbsp;Have methods that change the state trigger update</p>
+</ol>
+<p class="Normal_n " >&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;class Counter extends Observable </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// some code removed</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public void increase() </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count++; </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setChanged();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;notifyObservers( INCREASE ); </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="indented_i "  >If there are several of changes at once, you may not want each change to trigger an update</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="indented_i "  >It might be inefficient or cause too many screen updates</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >&bull; Have clients call Notify at the right time</p>
+<p style="margin-bottom: 0; margin-top: 0;    visibility: hidden; " class="Normal_n ">&nbsp;</p>
+<p class="code_cd "  >class Counter extends Observable </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{&nbsp;&nbsp;&nbsp;&nbsp;// some code removed</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public void increase() &nbsp;{ &nbsp;&nbsp;&nbsp;&nbsp;count++; &nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p style="margin-bottom: 0; margin-top: 0;   " class="code_cd ">&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >Counter pageHits = new Counter();</p>
+<p class="code_cd "  >pageHits.increase();</p>
+<p class="code_cd "  >pageHits.increase();</p>
+<p class="code_cd "  >pageHits.increase();</p>
+<p class="code_cd "  >pageHits.notifyObservers();</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide24">Doc 10, Observer Slide # 24</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >Make sure Subject is self-consistent before Notification</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Here is an example of the problem</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="code_cd "  >class ComplexObservable extends Observable</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;Widget frontPart = new Widget();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;Gadget internalPart = new Gadget();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public void trickyChange()</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;frontPart.widgetChange();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;internalpart.anotherChange();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setChanged();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;notifyObservers( ); </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >class MySubclass extends ComplexObservable</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;Gear backEnd = new Gear();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public void trickyChange()</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;super.trickyChange();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backEnd.yetAnotherChange();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setChanged();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;notifyObservers( ); </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide25">Doc 10, Observer Slide # 25</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >A Template Method Solution to the Problem</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="code_cd "  >class ComplexObservable extends Observable</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;Widget frontPart = new Widget();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;Gadget internalPart = new Gadget();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public void trickyChange()</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;doThisChangeWithFactoryMethod();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setChanged();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;notifyObservers( ); </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;private void doThisChangeWithTemplateMethod()</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;frontPart.widgetChange();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;internalpart.anotherChange();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >class MySubclass extends ComplexObservable</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;Gear backEnd = new Gear();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;private void doThisChangeWithTemplateMethod()</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;super. DoThisChangeWithTemplateMethod();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;backEnd.yetAnotherChange();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide26">Doc 10, Observer Slide # 26</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >Adding information about the change</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >push models - add parameters in the update method</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="code_cd "  >class IncreaseDetector extends Counter implements Observer</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;{ // stuff not shown</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public void update( Observable whatChanged, Object message)</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if ( message.equals( INCREASE) )</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;increase();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >class Counter extends Observable </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;{&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// some code removed</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public void increase() </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count++; </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setChanged();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;notifyObservers( INCREASE ); </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide27">Doc 10, Observer Slide # 27</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >Adding information about the change</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >pull model - observer asks Subject what happened</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="code_cd "  >class IncreaseDetector extends Counter implements Observer</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;{ // stuff not shown</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;public void update( Observable whatChanged )</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if ( whatChanged.didYouIncrease() )</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;increase();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;class Counter extends Observable </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// some code removed</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;public void increase() </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{ </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count++; </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setChanged();</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;notifyObservers( ); </p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="code_cd "  >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide28">Doc 10, Observer Slide # 28</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Heading_2_h2 "><a name="TOC11279"  >Scaling the Pattern</a></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >AWT/Swing components broadcast events to Listeners</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >JDK1.0 AWT components broadcast an event to all its listeners</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >A listener normally not interested all events</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Broadcasting to all listeners was too slow with many listeners</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide29">Doc 10, Observer Slide # 29</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >Java 1.1 Event Model</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Each component supports different types of events:</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Component supports</p>
+<p class="indented_i "  >ComponentEvent </p>
+<p class="indented_i "  >FocusEvent </p>
+<p class="indented_i "  >KeyEvent</p>
+<p class="indented_i "  >MouseEvent </p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Each event type supports one or more listener types:</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >MouseEvent supports </p>
+<p class="indented_i "  >MouseListener </p>
+<p class="indented_i "  >MouseMotionListener </p>
+<p class="Normal_n "  >&nbsp;</p>
+<p class="Normal_n "  >Each listener interface replaces update with multiple methods</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >MouseListener interface has:</p>
+<p class="indented_i "  >mouseClicked() </p>
+<p class="indented_i "  >mouseEntered() </p>
+<p class="indented_i "  >mousePressed() </p>
+<p class="indented_i "  >mouseReleased()</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >A mouse listener (observer) has to implement all 4 methods</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Listeners </p>
+<ol class="List_5 " start="9">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">Only register for events of interest</p>
+</ol>
+<ol class="List_5 " start="10">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">Don't need case statements to determine what happened</p>
+</ol>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide30">Doc 10, Observer Slide # 30</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >Small Models</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Often an object has a number of fields(aspects) of interest to observers</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Rather than make the object a subject make the individual fields subjects</p>
+<p class="Normal_n " >&nbsp;</p>
+<ol class="List_5 " start="11">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">Simplifies the main object</p>
+</ol>
+<ol class="List_5 " start="12">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">Observers can register for only the data they are interested in</p>
+</ol>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >VisualWorks ValueHolder</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Subject for one value</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >ValueHolder allows you to:</p>
+<p class="Normal_n " >&nbsp;</p>
+<ol class="List_5 " start="13">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">Set/get the value</p>
+</ol>
+<p class="Normal_n " >&nbsp;</p>
+<p class="indented_i "  >Setting the value notifies the observers of the change</p>
+<p class="indented_i " >&nbsp;</p>
+<ol class="List_5 " start="14">
+<li style="color: #000000; font-family: 'Symbol', 'Symbol';   font-style: normal; font-variant: normal; font-weight: normal; letter-spacing: 0; line-height: 1.17; text-decoration: none; text-transform: none; vertical-align: 0.000000em; ">
+<p style="text-indent: 14.000000pt; vertical-align: 0.000000em; " class="List_Bullet_b1 ">Add/Remove dependents</p>
+</ol>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide31">Doc 10, Observer Slide # 31</a></td></tr></table></div>
+<p class="Normal_n "></p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="centeredBold_cb "  >Adapting Observers</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >An observer implements an update method</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >A concrete observer represents an abstraction</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Update() may be out of place in this abstraction</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >Use an adapter to map update() method to a different method in the concrete observer</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n " >&nbsp;</p>
+<p class="Normal_n "  >VisualWorks Smalltalk has a built-in adapter DependencyTransformer</p>
+<p style="padding-bottom: 0; " class="Normal_n "></p>
+</div> 
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<A HREF="../cohesion/cohesion.html">Previous</A>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2FSpring2005%2Fcs683%2Fnotes%2Fobserver.html%2Fobserver.html.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since March 7, 2005 &nbsp;&nbsp;&nbsp;
+<a href="../moreObserver/moreObserver.html">Next</a>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

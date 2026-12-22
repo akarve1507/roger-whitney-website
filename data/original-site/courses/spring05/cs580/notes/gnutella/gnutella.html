@@ -1,0 +1,1185 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS580: Doc 15, Gnutella </title> 
+	<link rel="Stylesheet" href="gnutella_files/gnutella.css" type="text/css" media="all" />
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Client-Server Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Gnutella 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<a href="../http/http.html">Previous</a>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<a href="../sql/sql.html">Next</a>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005 All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated April 5, 2005</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+
+    <div style="margin : 0pt 0pt 0pt 0pt; ">
+      <p style="padding-top: 0pt;  " class="CB ">CS 580 Client-Server Programming</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; text-align: center; font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.17; " class="Body ">Spring Semester, 2005</p>
+      <p class="CB " >Doc 15 Gnutella</p>
+      <p class="CB " >Contents</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC240" >Reference&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC591" >Gnutella&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC1234" >Requests and Responses&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC1478" >Header&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC1963" >Ping 0x00&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC2010" >Pong 0x01&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC2253" >Query 0x80&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC2495" >QueryHit (0x81)&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC3347" >Push (0x40)&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC3662" >Some Routing&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC4266" >File Downloads&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p class="cv " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC240"  id="TOC240">Reference</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span >The Gnutella Protocol Specification v0.4, Document Revision 1.2, </span>
+        <a href="http://www9.limewire.com/developer/gnutella_protocol_0.4.pdf"  class="Hyperlink ">http://www9.limewire.com/developer/gnutella_protocol_0.4.pdf</a>
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Text_t ">
+        <span style="font-family: 'Arial-BoldMS', 'Arial'; font-weight: bold; line-height: 1.15;  ">Copyright </span>
+        <span >&#xA9;, All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. OpenContent (</span>
+        <a href="http://www.opencontent.org/opl.shtml"  class="Hyperlink ">http://www.opencontent.org/opl.shtml</a>
+        <span >) license defines the copyright on this document.</span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide2">Doc 15, Gnutella Slide # 2</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC591"  id="TOC591">Gnutella</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Peer-to-peer</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="2">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Gnutella program is both a server and a client: servent</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="3">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">No central server</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="4">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Protocol does not discuss how one knows about other servents</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide3">Doc 15, Gnutella Slide # 3</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Basic Idea</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Servent connects to 1 or more remote servents</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Can</p>
+      <ol class="List_5 " start="5">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Ping the network</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="6">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Send a request for a file to see who has it</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >To get a file from a servent</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="7">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Connect to the servent directly with http request</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide4">Doc 15, Gnutella Slide # 4</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Basic Protocol </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Connect to another servent with</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;GNUTELLA CONNECT/&lt;protocol version string&gt;\n\n</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Where &lt;protocol version string&gt; is 0.4</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >If the remote servent accepts the connection it must respond with</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;GNUTELLA OK\n\n</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Both servents then can then send messages</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide5">Doc 15, Gnutella Slide # 5</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC1234"  id="TOC1234">Requests and Responses</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Ping &#x2013; who is on the network</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Pong &#x2013; response to a ping</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Query &#x2013; search the network for data</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >QueryHit &#x2013; response to query</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Push &#x2013; Used to allow servents work behind firewall</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Each Request/Response starts with a header</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide6">Doc 15, Gnutella Slide # 6</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC1478"  id="TOC1478">Header</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 1.00pt #000000 solid; border-top: 2.00pt #000000 none; height: 36pt; width: 83pt; " class="table_cell_style_default">&#xA0;</td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 86pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Desciptor ID</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 86pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Payload Descriptor</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 84pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">TTL</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 85pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Hops</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 86pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Payload Length</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 41pt; vertical-align: top; width: 83pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;  " class="Body ">Byte</p>
+                <p style="padding-bottom: 0pt;  " class="Body ">offset</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 43pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">0</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 43pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">15</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 86pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Body ">16</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 84pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Body ">17</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 85pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Body ">18</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 43pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">19</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 43pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">22</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Descriptor ID </p>
+      <p class="Body " >16 byte string </p>
+      <p class="Body " >Uniquely identifies Request/Response </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Payload Descriptor</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 109pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Value</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 131pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Meaning</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 109pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">0x00</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 131pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Ping</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 109pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">0x01</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 131pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Pong</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 109pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">0x40</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 131pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Push</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 109pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">0x80</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 131pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">Query</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 109pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">0x81</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 25pt; vertical-align: top; width: 131pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">QueryHit</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >TTL</p>
+      <p class="Body " >Time to live</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Number of times message will be forwarded by servents</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Many servents will set TTL to 5 if is it larger</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Each servent that gets the message reduces TTL by one before forwarding the message</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide7">Doc 15, Gnutella Slide # 7</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Hops</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Number of times message has been forwarded</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Each servent that gets the message increase Hop by one before forwarding</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Payload Length</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Length of rest of message</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide8">Doc 15, Gnutella Slide # 8</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC1963"  id="TOC1963">Ping 0x00</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >No more content other then header</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide9">Doc 15, Gnutella Slide # 9</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC2010"  id="TOC2010">Pong 0x01</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Sent only in response to a ping</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Servent can cache pongs of other servents</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 1.00pt #000000 solid; border-top: 2.00pt #000000 none; height: 36pt; width: 85pt; " class="table_cell_style_default">&#xA0;</td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 88pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Port</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 88pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">IP Address</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 95pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Number of files shared</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 131pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Number of kilobytes shared</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 41pt; vertical-align: top; width: 85pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;  " class="Body ">Byte</p>
+                <p style="padding-bottom: 0pt;  " class="Body ">offset</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">0</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">1</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">2</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">5</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 48pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">6</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 48pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">9</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 65pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">10</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 65pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">13</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Port</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Port that responding servent can accept incoming connections</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >IP Address</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >IP Address of responding servent</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >This field uses big-endian format</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide10">Doc 15, Gnutella Slide # 10</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC2253"  id="TOC2253">Query 0x80</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 1.00pt #000000 solid; border-top: 2.00pt #000000 none; height: 36pt; width: 95pt; " class="table_cell_style_default">&#xA0;</td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 103pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Minimum Speed</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 129pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Search Criteria</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 41pt; vertical-align: top; width: 95pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;  " class="Body ">Byte</p>
+                <p style="padding-bottom: 0pt;  " class="Body ">offset</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 63pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">0</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 41pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">1</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 68pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">2</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 61pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">&#x2026;</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Minimum Speed</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Minimum speed (of connection) in kb/second of servents that should respond to this message</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Search Criteria</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Nul (0x00) terminated search string</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Length of string must be included in the payload length field</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide11">Doc 15, Gnutella Slide # 11</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC2495"  id="TOC2495">QueryHit (0x81)</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Sent in response to a Query</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Descriptor ID in header should contain same value as the Query</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 1.00pt #000000 solid; border-top: 2.00pt #000000 none; height: 36pt; width: 66pt; " class="table_cell_style_default">&#xA0;</td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 75pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Number of hits</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 60pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Port</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 79pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">IP Address</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 64pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Speed</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 73pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Result Set</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 93pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Servent Identifier</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 41pt; vertical-align: top; width: 66pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;  " class="Body ">Byte</p>
+                <p style="padding-bottom: 0pt;  " class="Body ">offset</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 75pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Body ">0</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 30pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">1</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 30pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">2</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 39pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">3</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 39pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">6</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 32pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">7</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 32pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">10</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 36pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">11</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 36pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">&#x2026;</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 37pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">n </p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 56pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">n+16</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Number of hits</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >Number of hits in the result set</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Port</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >Port number on which responding servent can accept incoming connections</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >IP Address</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >IP Address of responding servent</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >This field uses big-endian format</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Speed</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Speed of responding host&#x2019;s connection in kb/second</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide12">Doc 15, Gnutella Slide # 12</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Result Set</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 1.00pt #000000 solid; border-top: 2.00pt #000000 none; height: 23pt; width: 85pt; " class="table_cell_style_default">&#xA0;</td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 23pt; vertical-align: top; width: 88pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">File Index</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 23pt; vertical-align: top; width: 88pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">File Size</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 23pt; vertical-align: top; width: 95pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">File Name</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 41pt; vertical-align: top; width: 85pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;  " class="Body ">Byte</p>
+                <p style="padding-bottom: 0pt;  " class="Body ">offset</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">0</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">3</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">4</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">7</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 48pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">8</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 48pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">&#x2026;</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >File Index</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >A number used by host to identify the file</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >File Size</p>
+      <p class="Body " >Size in bytes of the file</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >File Name</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Double-nul (0x0000) terminated name of the file</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Servent Identifier</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >A 16-byte string uniquely identifying the responding servent on the network. &#xA0; </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#x201C;This is typically some function of the servent&#x2019;s network address&#x201D;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide13">Doc 15, Gnutella Slide # 13</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Extended Query Hit</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 1.00pt #000000 solid; border-top: 2.00pt #000000 none; height: 36pt; width: 54pt; " class="table_cell_style_default">&#xA0;</td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 67pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Number of hits</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 42pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Port</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 68pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">IP Address</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 56pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Speed</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 61pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Result Set</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 57pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Trailer</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 105pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Servent Identifier</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 41pt; vertical-align: top; width: 54pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;  " class="Body ">Byte</p>
+                <p style="padding-bottom: 0pt;  " class="Body ">offset</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 67pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Body ">0</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 21pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">1</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 21pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">2</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 34pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">3</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 34pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">6</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 26pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">7</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 30pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">10</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 30pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">11</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 31pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">&#x2026;</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 32pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">n </p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 25pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">m </p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 48pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">m+1 </p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 56pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">m+17</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Trailer</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 1.00pt #000000 solid; border-top: 2.00pt #000000 none; height: 36pt; width: 85pt; " class="table_cell_style_default">&#xA0;</td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 88pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Vender Code</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 88pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Open Data Size</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 95pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Open Data</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 131pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Private data</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 41pt; vertical-align: top; width: 85pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;  " class="Body ">Byte</p>
+                <p style="padding-bottom: 0pt;  " class="Body ">offset</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">0</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">3</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 88pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Body ">4</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 95pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center; " class="Body ">5</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 65pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">6</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 65pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">n</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >How do we know if the trailer exists?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >How do we know the length of the private data?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide14">Doc 15, Gnutella Slide # 14</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC3347"  id="TOC3347">Push (0x40)</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 1.00pt #000000 solid; border-top: 2.00pt #000000 none; height: 36pt; width: 85pt; " class="table_cell_style_default">&#xA0;</td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 88pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Servent Identifier</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 88pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">File Index</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 95pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">IP Address</p>
+              </div>
+            </td>
+            <td colspan="2" style="background-color: transparent; border: 1.00pt #000000 solid; height: 36pt; vertical-align: top; width: 131pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: center;   " class="Body ">Port</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 2.00pt #000000 none; height: 41pt; vertical-align: top; width: 85pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;  " class="Body ">Byte</p>
+                <p style="padding-bottom: 0pt;  " class="Body ">offset</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">0</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">15</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">16</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 44pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">19</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 48pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">20</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 48pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">23</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 65pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="TOC_1 ">24</p>
+              </div>
+            </td>
+            <td style="background-color: transparent; border-bottom: 2.00pt #000000 none; border-left: 2.00pt #000000 none; border-right: 2.00pt #000000 none; border-top: 1.00pt #000000 solid; height: 41pt; vertical-align: top; width: 65pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; padding-bottom: 0pt; padding-top: 0pt; text-align: right; " class="Body ">25</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt;   " class="Free_Form ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Servent Identifier</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >A 16-byte string uniquely identifying the servent on the network that should push the file </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >File Index</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Index of the file to push</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >IP Address</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >IP Address of to which the file should be pushed</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >This field uses big-endian format</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Port </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Port to which the file should be pushed</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide15">Doc 15, Gnutella Slide # 15</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC3662"  id="TOC3662">Some Routing</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Pong messages</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Can only be send along path the carried the Ping</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Servents should not forward a pong if they did not see the ping</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >QueryHit</p>
+      <p class="cv " >&#xA0;</p>
+      <p class="Body " >Can only be send along path the carried the Query</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Servents should not forward a query hit if they did not see the query</p>
+      <p class="cv " >&#xA0;</p>
+      <p class="cv " >&#xA0;</p>
+      <p class="CB " >Push</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Can only be send along path the carried the QueryHit</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Servents should not forward a push if they did not see the query hit</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Fowarding</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Forward all Ping and Querys to all directly connected servents except to the one that sent it</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Decrement TTL and increment Hops field </p>
+      <p class="cv " >&#xA0;</p>
+      <p class="Body " >Don&#x2019;t forward messages that you have seen before</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS580 Spring 2005</td><td align="right"><a name="slide16">Doc 15, Gnutella Slide # 16</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC4266"  id="TOC4266">File Downloads</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >In response to a QueryHit download the file by using http.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Request the file uses following format:</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >GET /get/&lt;File Index&gt;/&lt;File Name&gt;/ HTTP/1.0\r\n</p>
+      <p class="Code " >Connection: Keep-Alive\r\n &#xA0;</p>
+      <p class="Code " >Range: bytes=0-\r\n &#xA0;</p>
+      <p class="Code " >User-Agent: Gnutella\r\n 3 &#xA0;\r\n</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Remote servent responses with:</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >HTTP 200 OK\r\n &#xA0;</p>
+      <p class="Body " >Server: Gnutella\r\n &#xA0;</p>
+      <p class="Body " >Content-type: application/binary\r\n &#xA0;</p>
+      <p class="Body " >Content-length: fileSize\r\n &#xA0;</p>
+      <p style="padding-bottom: 0pt;  " class="Body ">\r\n</p>
+    </div>
+   
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<a href="../http/http.html">Previous</a>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2FSpring2005%2Fcs683%2Fnotes%2Fgnutella.html%2Fgnutella.html.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since April 5, 2005 &nbsp;&nbsp;&nbsp;
+<a href="../sql/sql.html">Next</a>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

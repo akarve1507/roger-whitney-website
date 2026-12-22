@@ -1,0 +1,909 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS635: Doc 17,  Memento, Bridge & Facade </title> 
+	<link rel="Stylesheet" href="bridge_files/bridge.css" type="text/css" media="all" />
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Advanced Object-Oriented Design & Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			 Memento, Bridge & Facade 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<a href="../mvc/mvc.html">Previous</a>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<a href="../filters/filters.html">Next</a>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005 All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated April 28, 2005</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+
+    <div style="margin : 0pt 0pt 0pt 0pt; ">
+      <p style="padding-top: 0pt;  " class="CB ">CS 635 Advanced Object-Oriented Design &amp; Programming</p>
+      <p class="CB " >Spring Semester, 2005</p>
+      <p class="CB " >Doc 17 Memento, Bridge &amp; Facade</p>
+      <p class="CB " >Contents</p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC917" >Memento&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC1084" >Structure&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC1178" >Applicability&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC3029" >Consequences/ Implementation&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC5042" >Iterators &amp; Mementos&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC5857" >Bridge&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_2 ">
+        <a href="#TOC6388" >Applicability&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC6975" >Binding between abstraction &amp; implementation&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC7154" >Hide implementation from clients&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC7733" >Abstractions &amp; Imps independently subclassable&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_3 ">
+        <a href="#TOC8437" >Share an implementation among multiple objects&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p style="padding-bottom: 0pt; padding-top: 0pt; " class="TOC_1 ">
+        <a href="#TOC10285" >Fa&#xE7;ade&#xA0;&#xA0;&#xA0;&#xA0;</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="CB ">References</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Body ">Design Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson, Vlissides, Addison-Wesley, 1995, pp. 283-292, 151-163, 185-194</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Body ">The Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, Addision-Wesley, 1998, pp. 297-304, 121-136, 179-188</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <span >Copyright</span>
+        <span style="font-family: 'Arial-BoldMS', 'Arial';   font-weight: bold; line-height: 1.17;  "> </span>
+        <span >&#xA9;, All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. OpenContent (</span>
+        <a href="http://www.opencontent.org/opl.shtml" style="color: #0000ff;   text-decoration: underline;  " class="Hyperlink ">http://www.opencontent.org/opl.shtml</a>
+        <span >) license defines the copyright on this document.</span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide2">Doc 17,  Memento, Bridge & Facade Slide # 2</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC917"  id="TOC917">Memento</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Store an object's internal state, so the object can be restored to this state later without violating encapsulation</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Motivation</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Allow undo, rollbacks, etc.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC1084"  id="TOC1084">Structure</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="TOC_1 ">
+        <img src="bridge_files/image-28.png" alt="image-9.pict" width="495.00pt" height="163.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Only originator:</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Can access Memento&#x2019;s get/set state methods</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="2">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Create Memento</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide3">Doc 17,  Memento, Bridge & Facade Slide # 3</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC1178"  id="TOC1178">Applicability</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Use when you:</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="3">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Need to save all or part of the state of an object and</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="4">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Do not wish to expose the saved state to the outside world</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide4">Doc 17,  Memento, Bridge & Facade Slide # 4</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >An Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " style="font-family: 'ArialMT', 'Arial';   line-height: 1.12;  ">package Examples;</p>
+      <p class="Code " style="font-family: 'ArialMT', 'Arial';   line-height: 1.12;  ">class Memento</p>
+      <p class="Code " style="font-family: 'ArialMT', 'Arial';   line-height: 1.12;  ">&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " style="font-family: 'ArialMT', 'Arial';   line-height: 1.12;  ">&#xA0;&#xA0;&#xA0;&#xA0;private Hashtable savedState = new Hashtable();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;protected Memento() {}; //Give some protection</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;protected void setState( String stateName, Object stateValue )</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{ </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;savedState.put( stateName, stateValue );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;} </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;protected Object getState( String stateName)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return savedState.get( stateName);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;} </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;protected Object getState(String stateName, Object defaultValue )</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if ( savedState.containsKey( stateName ) )</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return savedState.get( stateName);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;else</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return defaultValue;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;} </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide5">Doc 17,  Memento, Bridge & Facade Slide # 5</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >A Class whose state is saved</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >package Examples;</p>
+      <p class="Code " >class ComplexObject</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private String name;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private int someData;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private Vector objectAsState = new Vector();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Memento createMemento()</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Memento currentState = new Memento();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;currentState.setState( "name", name );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;currentState.setState( "someData", new Integer(someData) );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;currentState.setState( "objectAsState", objectAsState.clone() );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return currentState;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public void restoreState( Memento oldState)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;name = (String) oldState.getState( "name", name );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;objectAsState = (Vector) oldState.getState( "objectAsState" );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Integer data = (Integer) oldState.getState( "someData");</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;someData = data.intValue();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide6">Doc 17,  Memento, Bridge & Facade Slide # 6</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;// Show a way to do incremental saves</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Memento setName( String aName )</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Memento deltaState = saveAState( "name", name);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;name = aName;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return deltaState;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public void setSomeData( int value )</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;someData = value;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private Memento saveAState(String stateName, Object stateValue)</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Memento currentState = new Memento();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;currentState.setState( stateName, stateValue );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return currentState;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide7">Doc 17,  Memento, Bridge & Facade Slide # 7</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC3029"  id="TOC3029">Consequences/ Implementation</a>
+      </p>
+      <p class="CB " >Simplifies Originator</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >You may be tempted to let the originator manage its state history</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >This adds to the complexity of the Originator</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_6 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B2 ">How to store state history and for how long?</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Using Mementos might be expensive</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Copying state takes time and space</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >If this takes too much time/space pattern may not be appropriate</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Preserve encapsulation boundaries</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Give Memento two interfaces: wide and narrow</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Let originator have access to all set/get/state of Memento</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Let others only hold Mementos and destroy them</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide8">Doc 17,  Memento, Bridge & Facade Slide # 8</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Defining Narrow and Wide Interfaces</p>
+      <p class="CB " >C++</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Indent " >Make Memento's interface private</p>
+      <p class="Indent " >&#xA0;</p>
+      <p class="Indent " >Make Originator a friend of the Memento</p>
+      <p class="Indent " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;Class Memento {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public:</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;virtual ~Memento();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private:</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;friend class Originator;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Memento();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;void setState(State*);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;State* GetState();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#x2026;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide9">Doc 17,  Memento, Bridge & Facade Slide # 9</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <span >Java</span>
+        <a href="#Footnote1"  class="Footnote_Reference ">1</a>
+        <span  class="Footnote_Reference "></span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Indent " >Use private nested/inner class to hide memento's interface</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >class ComplexObject {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private String name;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private int someData;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Memento createMemento() {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return new Memento();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public void &#xA0;restoreState( Memento oldState) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;oldState.restoreStateTo( this );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public class Memento {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;private String savedName;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;private int savedSomeData;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;private Memento() {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;savedName = name;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;savedSomeData = someData;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;private void restoreStateTo(ComplexObject target) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;target.name = savedName;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;target.someData = savedSomeData;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide10">Doc 17,  Memento, Bridge & Facade Slide # 10</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Using Clone to Save State</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >One can wrap a clone of the Originator in a Memento or</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Just return the clone as a type with no methods</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >interface Memento extends Cloneable { }</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >class ComplexObject implements Memento {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private String name;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private int someData;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Memento createMemento() {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;Memento myState = null;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;try {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;myState = &#xA0;(Memento) this.clone();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;catch (CloneNotSupportedException notReachable) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return myState;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public void &#xA0;restoreState( Memento savedState) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ComplexObject myNewState = (ComplexObject)savedState;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;name = myNewState.name;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;someData = myNewState.someData;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide11">Doc 17,  Memento, Bridge & Facade Slide # 11</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC5042"  id="TOC5042">Iterators &amp; Mementos</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >Using a Memento we can allow multiple concurrent iterations</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >class IteratorState {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;int currentPosition = 0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;protected IteratorState() {}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;protected int getPosition() {&#xA0;&#xA0;&#xA0;&#xA0;return currentPosition;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;protected void advancePosition() { currentPosition++; }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >class Vector {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;protected Object elementData[];</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;protected int elementCount;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public IteratorState newIteration() { return new IteratorState(); }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public boolean hasMoreElements(IteratorState aState) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return aState.getPosition() &lt; elementCount;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public Object nextElement( IteratorState aState ) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if (hasMoreElements( aState ) ) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;int currentPosition = aState.getPosition();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;aState.advancePosition();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return elementData[currentPosition];</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;throw new NoSuchElementException("VectorIterator");</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#x2026;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide12">Doc 17,  Memento, Bridge & Facade Slide # 12</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC5857"  id="TOC5857">Bridge</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Decouple the abstraction from its implementation</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >This allows the implementation to vary from its abstraction</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The abstraction defines and implements the interface</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >All operations in the abstraction call method(s) its implementation object</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="bridge_files/image-29.png" alt="image-28.pict" width="467.00pt" height="151.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide13">Doc 17,  Memento, Bridge & Facade Slide # 13</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >What is Wrong with Using an Interface?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="bridge_files/image-30.png" alt="image-29.pict" width="245.00pt" height="146.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Make Abstraction a pure abstract class or Java interface</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >In client code:</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Abstraction widget = new ConcreteImplA();</p>
+      <p class="Body " >widget.operation();</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >This will separate the abstraction from the implementation</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >We can vary the implementation!</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide14">Doc 17,  Memento, Bridge & Facade Slide # 14</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H2 ">
+        <a name="TOC6388"  id="TOC6388">Applicability</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Use the Bridge pattern when</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="1">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">You want to avoid a permanent binding between an abstraction and its implementation</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="2">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Both the abstractions and their implementations should be independently extensible by subclassing </p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="3">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">Changes in the implementation of an abstraction should have no impact on the clients; that is, their code should not have to be recompiled</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="4">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">You want to hide the implementation of an abstraction completely from clients (users)</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="5">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">You want to share an implementation among multiple objects (reference counting), and this fact should be hidden from the client</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide15">Doc 17,  Memento, Bridge & Facade Slide # 15</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC6975"  id="TOC6975">Binding between abstraction &amp; implementation</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >In the Bridge pattern:</p>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="6">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">An abstraction can use different implementations</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <ol class="List_5 " start="7">
+        <li>
+          <p style="text-indent: 14.000000pt;  " class="B1 ">An implementation can be used in different abstraction</p>
+        </li>
+      </ol>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide16">Doc 17,  Memento, Bridge & Facade Slide # 16</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC7154"  id="TOC7154">Hide implementation from clients</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Using just an interface the client can cheat!</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;Abstraction widget = new ConcreteImplA();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;widget.operation();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;((ConcreteImplA) widget).concreteOperation();</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >In the Bridge pattern the client code can not access the implementation</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Java AWT uses Bridge to prevent programmer from accessing platform specific implementations of interface widgets, etc.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Peer = implementation</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;public synchronized void setCursor(Cursor cursor) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;this.cursor = cursor;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;ComponentPeer peer = this.peer;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if (peer != null) {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;peer.setCursor(cursor);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide17">Doc 17,  Memento, Bridge & Facade Slide # 17</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC7733"  id="TOC7733">Abstractions &amp; Imps independently subclassable</a>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Start with Widow interface and two implementations:</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="bridge_files/image-31.png" alt="image-30.pict" width="198.00pt" height="102.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Now what do we do if we need some more types of windows: say IconWindow and DialogWindow?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="bridge_files/image-32.png" alt="image-31.pict" width="399.00pt" height="170.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide18">Doc 17,  Memento, Bridge & Facade Slide # 18</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Or using multiple inheritance</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="bridge_files/image-33.png" alt="image-32.pict" width="465.00pt" height="171.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide19">Doc 17,  Memento, Bridge & Facade Slide # 19</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >The Bridge pattern provides a cleaner solution</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body ">
+        <img src="bridge_files/image-34.png" alt="image-33.pict" width="455.00pt" height="109.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >IconWindow and DialogWindow will add functionality to or modify existing functionality of Window</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Methods in IconWindow and DialogWindow need to use the implementation methods to provide the new/modified functionality</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >This means that the WindowImp&#xA0;interface must provide the base functionality for window implementation</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >This does not mean that WindowImp&#xA0;interface must explicitly provide an iconifyWindow method</p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide20">Doc 17,  Memento, Bridge & Facade Slide # 20</a></td></tr></table></div>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; " class="Body "></p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="H3 ">
+        <a name="TOC8437"  id="TOC8437">Share an implementation among multiple objects</a>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; font-family: 'ArialMT', 'Arial';   line-height: 1.17;    " class="Body ">&#xA0;</p>
+      <p class="Body " >Example use is creating smart pointers in C++</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="bridge_files/image-35.png" alt="image-34.pict" width="198.00pt" height="60.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >String contains a StringRep object</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >StringRep holds the text and reference count</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >String passes actual string operations to StringRep object</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;      " class="Body ">&#xA0;</p>
+      <p class="Body " >String handles pointer operations and deleting StringRep object when reference count reaches zero</p>
+      <p class="Body " >&#xA0;</p>
+      <div style="margin-bottom: 0.000000pt; margin-left: 0.00pt; margin-top: 0.000000pt; text-indent: 0.00pt; " class="Free_Form ">
+        <table cellspacing="0" style="background-color: transparent; border-collapse: collapse; " class="Table">
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 105pt; vertical-align: top; width: 248pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;  " class="Body ">String a( &#x201C;cat&#x201D;);</p>
+                <p class="Body " >String b( &#x201C;dog&#x201D;);</p>
+                <p style="padding-bottom: 0pt;  " class="Body ">String c( &#x201C;mouse&#x201D;);</p>
+              </div>
+            </td>
+            <td style="background: transparent url(bridge_files/image-25.png) no-repeat scroll center; background-color: transparent; border: 1.00pt #000000 solid; height: 105pt; vertical-align: top; width: 248pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;     " class="Body ">&#xA0;</p>
+                <p class="Body " >&#xA0;</p>
+                <p class="Body " >&#xA0;</p>
+                <p class="Body " >&#xA0;</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 105pt; vertical-align: top; width: 248pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">a = b;</p>
+              </div>
+            </td>
+            <td style="background: transparent url(bridge_files/droppedImage.png) no-repeat scroll center; background-color: transparent; border: 1.00pt #000000 solid; height: 105pt; vertical-align: top; width: 248pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;     " class="Body ">&#xA0;</p>
+                <p class="Body " >&#xA0;</p>
+                <p class="Body " >&#xA0;</p>
+                <p class="Body " >&#xA0;</p>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: transparent; border: 1.00pt #000000 solid; height: 105pt; vertical-align: top; width: 248pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-bottom: 0pt; padding-top: 0pt;  " class="Body ">a = c;</p>
+              </div>
+            </td>
+            <td style="background: transparent url(bridge_files/image-27.png) no-repeat scroll center; background-color: transparent; border: 1.00pt #000000 solid; height: 105pt; vertical-align: top; width: 248pt; " class="Normal table_cell_style_default">
+              <div>
+                <p style="padding-top: 0pt;     " class="Body ">&#xA0;</p>
+                <p class="Body " >&#xA0;</p>
+                <p class="Body " >&#xA0;</p>
+                <p class="Body " >&#xA0;</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide21">Doc 17,  Memento, Bridge & Facade Slide # 21</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >C++ Implementation from Coplien</p>
+      <p class="Code " >class StringRep&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;friend String;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;private:</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;char *text;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;int refCount;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;StringRep()&#xA0;&#xA0;&#xA0;&#xA0;{ *(text = new char[1] = '\0'; }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;StringRep( const StringRep&amp; s )&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;::strcpy( text = new char[::strlen(s.text) + 1, s.text);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;StringRep( const char *s)&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;::strcpy( text = new char[::strlen(s) + 1, s);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;StringRep( char** const *r)&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;text = *r;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;*r = 0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;refCount = 1;;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;~StringRep()&#xA0;&#xA0;&#xA0;&#xA0;{ delete[] text; }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;int length() const&#xA0;&#xA0;&#xA0;&#xA0;{ return ::strlen( text ); }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;void print() const&#xA0;&#xA0;&#xA0;&#xA0;{ ::printf("%s\n", text ); }</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide22">Doc 17,  Memento, Bridge & Facade Slide # 22</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">class String&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;friend StringRep</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;public:</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String operator+(const String&amp; add) const {</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return *imp + add;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;StringRep* operator-&gt;() const&#xA0;&#xA0;&#xA0;&#xA0;{ return imp; }</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String()&#xA0;&#xA0;&#xA0;&#xA0;{ (imp = new StringRep()) -&gt; refCount = 1;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String(const char* charStr)&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;(imp = new StringRep(charStr)) -&gt; refCount = 1;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String operater=( const String&amp; q)&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;(imp-&gt;refCount)--;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if (imp-&gt;refCount &lt;= 0 &amp;&amp;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0; imp != q.imp )</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;delete imp;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;imp = q.imp;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;(imp-&gt;refCount)++;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;return *this;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;~String()&#xA0;&#xA0;&#xA0;&#xA0;{</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;(imp-&gt;refCount)--;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;if (imp-&gt;refCount &lt;= 0 ) delete imp;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;private:</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;String(char** r) &#xA0;{imp = new StringRep(r);}</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;StringRep *imp;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt;   " class="Code ">};</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide23">Doc 17,  Memento, Bridge & Facade Slide # 23</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Using Counter Pointer Classes</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >int main() {</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;String a( &#x201C;abcd&#x201D;);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;String b( &#x201C;efgh&#x201D;);</p>
+      <p class="Code " >&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;printf( &#x201C;a is &#x201C;);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;a-&gt;print();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;printf( &#x201C;b is &#x201C;);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;b-&gt;print();</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;printf( &#x201C;length of b is %d\n&#x201C;, b-&lt;length() );</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;printf( &#x201C; a + b &#x201C;);</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;(a+b)-&gt;print();</p>
+      <p class="Code " >}</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide24">Doc 17,  Memento, Bridge & Facade Slide # 24</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="H1 ">
+        <a name="TOC10285"  id="TOC10285">Fa&#xE7;ade</a>
+      </p>
+      <p class="CB " >&#xA0;</p>
+      <p class="CB " >Compiler Example</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >The VisualWorks Smalltalk compiler system has 75 classes</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Programmers only use Compiler, which uses the other classes</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >Compiler evaluate: '100 factorial'</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >| method compiler |</p>
+      <p class="Code " >method := 'reset</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;"Resets the counter to zero"</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;count := 0.'.</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Code " >compiler := Compiler new.</p>
+      <p class="Code " >compiler </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;parse:method</p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;in: Counter </p>
+      <p class="Code " >&#xA0;&#xA0;&#xA0;&#xA0;notifying: nil</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide25">Doc 17,  Memento, Bridge & Facade Slide # 25</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Distributed Object Systems</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="bridge_files/image-36.png" alt="image-30.pict" width="451.00pt" height="242.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB ">
+        <img src="bridge_files/image-37.png" alt="image-31.pict" width="451.00pt" height="228.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide26">Doc 17,  Memento, Bridge & Facade Slide # 26</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >Subsystems </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">Subsystems are groups of classes, or groups of classes and other subsystems, that collaborate among themselves to support a set of contracts</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">There is no conceptual difference between the responsibilities of a class and a subsystem of classes</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">The difference between a class and subsystem of classes is a matter of scale</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">A subsystem should be a good abstraction</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">There should be as little communication between different subsystems as possible</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p class="CB ">
+        <img src="bridge_files/image-38.png" alt="image-32.pict" width="242.00pt" height="238.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p class="Body " >&#xA0;</p>
+      <div class="pageHeader"><table width="100%"><tr><td align="left">CS635 Spring 2005</td><td align="right"><a name="slide27">Doc 17,  Memento, Bridge & Facade Slide # 27</a></td></tr></table></div>
+      <p class="Body "></p>
+      <p class="Body " >&#xA0;</p>
+      <p class="CB " >The Facade Pattern - Basic Idea</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">Create a class that is the interface to the subsystem</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">Clients interface with the Facade class to deal with the subsystem</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p class="CB ">
+        <img src="bridge_files/image-39.png" alt="image-33.pict" width="404.00pt" height="215.00pt" style="border: 1.00pt #ffffff solid; float: none; margin: 0.00pt; " />
+        <span ></span>
+      </p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p class="CB " >Consequences of Facade Pattern</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">It hides the implementation of the subsystem from clients</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">It promotes weak coupling between the subsystems and its clients</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000;    " class="Body ">&#xA0;</p>
+      <p style="margin-bottom: 0.000000pt; margin-top: 0.000000pt; color: #000000; " class="Body ">It does not prevent clients from using subsystem classes directly, should it?</p>
+      <p class="Body " >&#xA0;</p>
+      <p class="Body " >Facade does not add new functionality to the subsystem</p>
+      <p style="padding-bottom: 0pt; " class="Body "></p>
+    </div>
+    <div class="FootnoteRegion">
+      <p style="padding-top: 0pt; " class="Footnote_Text ">
+        <a name="Footnote1"  class="Footnote_Reference " id="Footnote1">1</a>
+        <span >&#xA0;RestoreStateTo does not access the fields of the outer object in case one wants to restore the state to a different ComplexObject object. One may wish to use an nested class to avoid tangling the memento to the outer object</span>
+      </p>
+    </div>
+   
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<a href="../mvc/mvc.html">Previous</a>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2FSpring2005%2Fcs683%2Fnotes%2Fbridge.html%2Fbridge.html.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since April 28, 2005 &nbsp;&nbsp;&nbsp;
+<a href="../filters/filters.html">Next</a>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

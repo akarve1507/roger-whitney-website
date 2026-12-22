@@ -1,0 +1,1318 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 	Original document create with Word X on MacOS X
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.14 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS580: Doc 9, Threads part 1 </title> 
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Client-Server Programming
+			<br />
+			Spring Semester, 2005
+			<br />
+			Threads part 1 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<A HREF="../protocol/protocol.html">Previous</A>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<A HREF="../threads2/threads2.html">Next</A>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2005, All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated 17-Feb-05</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+ 
+<h4>
+Contents
+</h4>
+
+<p class="toc1"><a href="#a_Toc507143514">Concurrent Programming</a></p>
+<p class="toc1"><a href="#a_Toc507143515">Threads - Light Weight Processes</a></p>
+
+<p class="toc2"><a href="#a_Toc507143516">Creating Threads</a></p>
+<p class="toc2"><a href="#a_Toc507143517">Multiple Processors</a></p>
+<p class="toc2"><a href="#a_Toc507143518">Thread Scheduling</a></p>
+
+<p class="toc3"><a href="#a_Toc507143519">Priorities</a></p>
+<p class="toc3"><a href="#a_Toc507143520">Time-slicing</a></p>
+
+<p class="toc2">Java Types of Threads: <i>use </i>and <i>daemon</i><a href=" PAGE#a_Toc507143521">18</a></p>
+<p class="toc2"><a href="#a_Toc507143522">Thread Control</a></p>
+
+<p class="toc3"><a href="#a_Toc507143523">Thread States</a></p>
+<p class="toc3"><a href="#a_Toc507143524">Yield</a></p>
+<p class="toc3"><a href="#a_Toc507143525">Killing a Thread</a></p>
+
+<p>
+</p>
+
+<p class="extraText">
+<b>Copyright
+</b>&#169;,
+All rights reserved. 2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San
+Diego, CA 92182-7700 USA. OpenContent (
+<a href="http://www.opencontent.org/opl.shtml">http://www.opencontent.org/opl.shtml</a>)
+license defines the copyright on this document.
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide2">Doc 9, Threads part 1 Slide # 2</a></td></tr></table></div><a name="a_Toc493919343"></a>
+
+<h4>
+References
+</h4>
+
+<p>
+
+</p><p><i>The
+Java Programming Language
+</i>,
+2
+<sup>nd</sup>
+Ed. Arnold &amp; Gosling, Addison-Wesley, 1998
+
+</p><p><i>The
+Java Language Specification
+</i>,
+Gosling, Joy, Steele, Addison-Wesley, 1996, Chapter 17 Threads and Locks.
+
+</p><p>Java
+1.4.1 on-line documentation 
+<a href="http://java.sun.com/products/jdk/1.2/docs/index.html">http://java.sun.com/products/jdk/1.2/docs/index.html</a></p>
+
+<h4>
+Reading
+</h4>
+
+<p>
+
+</p><p>Java
+Network Programming, 3nd Ed., Harold, Chapter 5. (Java)
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide3">Doc 9, Threads part 1 Slide # 3</a></td></tr></table></div><a name="a_Toc493919344"></a><a name="a_Toc507143514"></a></p>
+<a name="Heading1"></a><h1>
+Concurrent Programming
+</h1>
+
+<p>
+</p>
+
+<p class="extraText">
+The
+ability to perform concurrent programming is part of the Java programming
+language. That is different parts of the same program can be executing at the
+same time, or behave if they are executing at the same time. Java uses threads
+to achieve concurrency. Writing concurrent programs presents a number of issues
+that do not occur in writing sequential code.
+</p>
+
+<p>
+
+</p><p>Safety</p>
+
+<p class="text1">
+Two
+different threads could write to the same memory location at the same time,
+leaving the memory location in an improper state.
+</p>
+
+<p>
+
+</p><p>Liveness</p>
+
+<p class="text1">
+Threads
+can become deadlocked, each thread waiting forever for the other to perform a
+task. Threads can become livelocked, waiting forever to get their turn to
+execute.
+</p>
+
+<p>
+
+</p><p>Nondeterminism</p>
+
+<p class="text1">
+Thread
+activities can become intertwined. Different executions of a program with the
+same input can produce different results. This can make program hard to debug.
+</p>
+
+<p>
+
+</p><p>Communication</p>
+
+<p class="text1">
+Different
+threads in the same program execute autonomously from each other. Communication
+between threads is an issue.
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide4">Doc 9, Threads part 1 Slide # 4</a></td></tr></table></div><a name="a_Toc493919345"></a><a name="a_Toc507143515"></a></p>
+<a name="Heading2"></a><h1>
+Threads - Light Weight Processes
+</h1>
+
+<p>
+</p>
+
+<p class="extraText">
+A
+<b>thread</b>
+is an active entity that shares the same name space as the program that created
+the thread. This means that two threads in a program can access the same data. 
+</p>
+
+<p>
+</p>
+
+<h4>
+Difference
+from Processes (fork())
+
+</h4>
+
+<p>
+
+</p><p>Processes
+(Heavy Weight)
+</p>
+
+<ul class="bullet1"><li>
+
+Child
+process gets a copy of parent&#8217;s variables
+</li>
+<li>
+Relatively
+expensive to start 
+</li>
+<li>
+Don't
+have to worry about concurrent access to variables
+</li></ul>
+
+<p>
+
+</p><p>Thread
+(Light Weight Process)
+</p>
+
+<ul class="bullet1"><li>
+
+Child
+process shares parents variables
+</li>
+<li>
+Relatively
+cheap to start
+</li>
+<li>
+Concurrent
+access to variables is an issue
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide5">Doc 9, Threads part 1 Slide # 5</a></td></tr></table></div><a name="a_Toc493919346"></a><a name="a_Toc507143516"></a></p>
+<a name="Heading3"></a><h2>
+Creating
+Threads
+
+</h2>
+
+<h4>
+Java
+</h4>
+
+<p>
+</p>
+
+<p class="extraText">
+There
+are two different methods for creating a thread: extending the Thread class or
+implementing the Runnable interface. The first method is shown on this slide,
+the second on the next slide.
+In
+the Thread subclass, implement the run() method. The signature of run() must be
+as it is in this example. run() is the entry point or starting point (or main)
+of your thread. To start a thread, create an object from your Thread class.
+Send the "start()" method to the thread object. This will create the new
+thread, start it as an active entity in your program, and call the run() method
+in the thread object. Do not call the run() method directly. Calling the run()
+directly executes the method in the normal sequential manner. 
+</p>
+
+<p>
+</p>
+
+<pre class="code">
+class  ExtendingThreadExample  extends Thread {
+   public void run() {
+      for  ( int  count = 0;  count &lt; 4; count++)
+         System.out.println( "Message " + count +
+                          " From: Mom" );
+   }
+    
+   public static void main( String[]  args ) {
+      ExtendingThreadExample  parallel  = 
+         new ExtendingThreadExample();
+      System.out.println( "Create the thread");
+      parallel.start();
+      System.out.println( "Started the thread" );
+      System.out.println( "End" );
+   }
+}
+</pre>
+
+<h4>
+Output
+</h4>
+
+<pre class="code">
+Create the thread
+Message 0 From: Mom
+Message 1 From: Mom
+Message 2 From: Mom
+Message 3 From: Mom
+Started the thread
+End
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide6">Doc 9, Threads part 1 Slide # 6</a></td></tr></table></div>
+
+<h4>
+Second
+Method for Creating a Thread
+
+</h4>
+
+<p>
+</p>
+
+<p class="extraText">
+First,
+have your class implement the Runnable interface, which has one method, run().
+This run() plays the same role as the run() in the Thread subclass in the first
+method. Second, create an instance of the Thread class, passing an instance of
+your class to the constructor. Finally, send the thread object the start()
+method.
+</p>
+
+<pre class="code">
+
+class  SecondMethod  implements  Runnable {
+   public  void  run() {
+      for  ( int  count = 0;  count &lt; 4; count++)
+         System.out.println( "Message " + count +  " From: Dad");
+   }
+   
+   public static void main( String[]  args ) {
+      SecondMethod  notAThread  = new SecondMethod();
+      Thread  parallel  =  new Thread( notAThread );
+   
+      System.out.println( "Create the thread");
+      parallel.start();
+      System.out.println( "Started the thread" );
+      System.out.println( "End" );
+   }
+}
+</pre>
+
+<h4>
+Output
+</h4>
+
+<pre class="code">
+Create the thread
+Message 0 From: Dad
+Message 1 From: Dad
+Message 2 From: Dad
+Message 3 From: Dad
+Started the thread
+End
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide7">Doc 9, Threads part 1 Slide # 7</a></td></tr></table></div>
+
+<b><center>
+Giving
+a Thread a Name 
+
+</center></b>
+
+<p class="extraText">
+We
+can give each thread a string id, which can be useful.
+</p>
+
+<pre class="code">
+
+public class  WithNames  implements  Runnable {
+   public  void  run() {
+      for  ( int  count = 0;  count &lt; 2; count++)
+         System.out.println( "Message " + count +  " From: " + 
+                        Thread.currentThread().getName() );
+   }
+   
+   public static void main( String[]  args ) {
+      Thread  a  =  new Thread(new WithNames(), "Mom" );
+      Thread  b  =  new Thread(new WithNames(), "Dad" );
+   
+      System.out.println( "Create the thread");
+      a.start();
+      b.start();
+      System.out.println( "End" );
+   }
+}
+   
+</pre>
+
+<h4>
+Output
+</h4>
+
+<pre class="code">
+Create the thread
+Message 0 From: Mom
+Message 1 From: Mom
+Message 0 From: Dad
+Message 1 From: Dad
+End
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide8">Doc 9, Threads part 1 Slide # 8</a></td></tr></table></div>
+
+<h4>
+SimpleThread
+for Use in Future Examples
+
+</h4>
+
+<p>
+</p>
+
+<p class="extraText">
+This
+class will be used in future examples.
+</p>
+
+<p>
+</p>
+
+<pre class="code">
+public class  SimpleThread  extends Thread
+   {
+   private  int  maxCount =  32;
+   
+   public  SimpleThread(  String  name )
+      {
+      super( name );
+      }
+   
+   public  SimpleThread(  String  name, int repetitions )
+      {
+      super( name );
+      maxCount  =  repetitions;
+      }
+   
+   public  SimpleThread(  int repetitions )
+      {
+      maxCount  =  repetitions;
+      }
+   
+   public  void run()
+      {
+      for  ( int  count = 0;  count &lt; maxCount; count++)
+         {
+         System.out.println( count + " From: " + getName() );
+         }
+      }
+   }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide9">Doc 9, Threads part 1 Slide # 9</a></td></tr></table></div>
+
+<b><center>
+Show
+Some Parallelism
+
+</center></b>
+
+<p class="extraText">
+In
+this example we show some actual parallelism. Note that the output from the
+different threads is mixed. 
+</p>
+
+<pre class="code">
+
+public class  RunSimpleThread
+   {
+   public static void main( String[]  args )
+      {
+      SimpleThread  first      = new SimpleThread( 5 );
+      SimpleThread  second  = new SimpleThread( 5 );
+      first.start();
+      second.start();
+      System.out.println( "End" );
+      }
+   }
+</pre>
+
+<h4>
+Output-
+On Rohan 
+
+</h4>
+
+<pre class="code">
+End
+0 From: Thread-0
+1 From: Thread-0
+2 From: Thread-0
+0 From: Thread-1
+1 From: Thread-1
+2 From: Thread-1
+3 From: Thread-0
+3 From: Thread-1
+4 From: Thread-0
+4 From: Thread-1
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide10">Doc 9, Threads part 1 Slide # 10</a></td></tr></table></div><a name="a_Toc507143517"></a>
+<a name="Heading4"></a><h2>
+Multiple
+Processors
+
+</h2>
+
+<h4>
+Java
+</h4>
+
+<p>
+</p>
+
+<p>
+Java
+on a Solaris machine with multiple processors can run threads on different
+processors
+</p>
+
+<pre class="code">
+
+</pre>
+
+<p>
+If
+you run the last example on a single processor machine the results may be
+completely different.
+</p>
+
+<pre class="code">
+
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide11">Doc 9, Threads part 1 Slide # 11</a></td></tr></table></div><a name="a_Toc493919348"></a>
+</pre>
+<a name="Heading5"></a><h2>
+
+<a name="a_Toc507143518"></a>Thread
+Scheduling
+
+</h2>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Priorities</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Timeslicing</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide12">Doc 9, Threads part 1 Slide # 12</a></td></tr></table></div><a name="a_Toc507143519"></a>
+<a name="Heading6"></a><h3>
+Priorities</h3>
+
+<p>
+
+</p><p>Each
+thread has a priority
+
+</p><p>If
+there are two or more active threads
+</p>
+
+<ul class="bullet1"><li>
+
+If
+one has higher priority than others
+</li>
+<li>
+The
+higher priority thread is run until it is done or not active 
+</li></ul>
+
+<p>
+</p>
+
+<h4>
+Java
+Priorities
+
+</h4>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="259">
+      <col width="259">
+</colgroup>
+<tr>
+<td width=259 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+java.lang.Thread
+field
+</p>
+</td>
+<td width=259 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Value</p>
+</td>
+</tr>
+<tr>
+<td width=259 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Thread.MAX_PRIORITY</p>
+</td>
+<td width=259 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+10</p>
+</td>
+</tr>
+<tr>
+<td width=259 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Thread.NORM_PRIORITY</p>
+</td>
+<td width=259 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+5</p>
+</td>
+</tr>
+<tr>
+<td width=259 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Thread.MIN_PRIORITY</p>
+</td>
+<td width=259 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+1</p>
+</td>
+</tr>
+</table></div>
+
+<h4>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide13">Doc 9, Threads part 1 Slide # 13</a></td></tr></table></div>Setting
+Priorities
+
+</h4>
+
+<p>
+
+</p><p>Continuously
+running parts of the program should have lower-priority than rare events
+
+</p><p>User
+input should have very high priority
+
+</p><p>A
+thread that continually updates some data is often set to run at MIN_PRIORITY
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide14">Doc 9, Threads part 1 Slide # 14</a></td></tr></table></div>
+
+<h4>
+Java
+Examples
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+public class  PriorityExample
+   {
+   public static void main( String[]  args )
+      {
+      SimpleThread  first      = new SimpleThread( 5 );
+      SimpleThread  second  = new SimpleThread( 5 );
+      second.setPriority( 8 );
+      first.start();
+      second.start();
+      System.out.println( "End" );
+      }
+   }
+   
+</pre>
+
+<h4>
+Output
+</h4>
+<table border>
+   <tr>
+      <td>On Single Processor</td><td>On Multiple Processor Rohan</td>
+   </tr>
+   <tr>
+      <td>0 From: Thread-5</td><td>End</td>
+   </tr>
+   <tr>
+      <td>1 From: Thread-5</td><td>0 From: Thread-3</td>
+   </tr>
+   <tr>
+      <td>2 From: Thread-5</td><td>1 From: Thread-3</td>
+   </tr>
+   <tr>
+      <td>3 From: Thread-5</td><td>2 From: Thread-3</td>
+   </tr>
+   <tr>
+      <td>4 From: Thread-5</td><td>0 From: Thread-2</td>
+   </tr>
+   <tr>
+      <td>0 From: Thread-4</td><td>3 From: Thread-3</td>
+   </tr>
+   <tr>
+      <td>1 From: Thread-4</td><td>1 From: Thread-2</td>
+   </tr>
+   <tr>
+      <td>2 From: Thread-4</td><td>2 From: Thread-2</td>
+   </tr>
+   <tr>
+      <td>3 From: Thread-4</td><td>4 From: Thread-3</td>
+   </tr>
+   <tr>
+      <td>4 From: Thread-4</td><td>3 From: Thread-2</td>
+   </tr>
+   <tr>
+      <td>End</td><td>4 From: Thread-2</table>
+
+<p>
+
+</p><p> <div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide15">Doc 9, Threads part 1 Slide # 15</a></td></tr></table></div>
+
+<h4>
+Threads
+Run Once
+
+</h4>
+
+<p>
+</p>
+
+<p>
+When
+a Java or Smalltalk thread ends it cannot be restarted
+</p>
+
+<pre class="code">
+public class RunOnceExample extends Thread {
+   public void run() {
+      System.out.println(  "I ran" );
+   }
+   
+   public static void main( String args[] ) throws Exception {
+      RunOnceExample onceOnly = new RunOnceExample();
+      onceOnly.setPriority( 6 );
+      onceOnly.start();
+   
+      System.out.println( "Try restart");
+      onceOnly.start();
+   
+      System.out.println( "The End");
+   }
+}
+</pre>
+
+<p>
+</p>
+
+<h4>
+Output
+</h4>
+
+<pre class="code">
+I ran
+Try restart
+The End
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide16">Doc 9, Threads part 1 Slide # 16</a></td></tr></table></div>
+
+<h4>
+Thread
+Scheduling
+<a name="a_Toc507143520"></a>
+</h4>
+<a name="Heading7"></a><h3>
+Time-slicing</h3>
+
+<p>
+
+</p><p>Time-slicing</p>
+
+<ul class="bullet1"><li>
+
+A
+thread is run for a short time slice and suspended,
+</li>
+<li>
+It
+resumes only when it gets its next "turn"
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet1"><li>
+
+Threads
+of the same priority share turns
+</li></ul>
+
+<p>
+
+</p><p>Non
+time-sliced threads run until:
+</p>
+
+<ul class="bullet1"><li>
+
+They
+end
+</li>
+<li>
+They
+are terminated
+</li>
+<li>
+They
+are interrupted
+</li></ul>
+
+<ul class="bullet2"><li>
+
+Higher
+priority threads interrupts lower priority threads
+</li></ul>
+
+<ul class="bullet1"><li>
+
+They
+go to sleep
+</li>
+<li>
+They
+block on some call
+</li></ul>
+
+<ul class="bullet2"><li>
+
+Reading
+a socket
+</li>
+<li>
+Waiting
+for another thread
+</li></ul>
+
+<ul class="bullet1"><li>
+
+They
+yield
+</li></ul>
+
+<p>
+</p>
+
+<h4>
+Java
+</h4>
+
+<p>
+
+</p><p>Does
+not specify if threads are time-sliced or not
+
+</p><p>Implementations
+are free to decide
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide17">Doc 9, Threads part 1 Slide # 17</a></td></tr></table></div>
+
+<b><center>
+Testing
+for Time-slicing &amp; Parallelism
+
+</center></b>
+
+<p>
+</p>
+
+<pre class="code">
+public class  InfinityThread  extends Thread
+   {
+   public  void run()
+      {
+      while ( true )
+         System.out.println(  "From: " + getName() );
+      }
+   
+   public static void main( String[]  args )
+      {
+      InfinityThread  first      = new InfinityThread( );
+      InfinityThread  second  = new InfinityThread( );
+      first.start();
+      second.start();
+      }
+   }
+   
+</pre>
+
+<h4>
+Output
+if Time-sliced
+
+</h4>
+
+<p>
+
+</p><p>A
+group of "From: Thread-a" will be followed by a group of "From: Thread-b" etc.
+</p>
+
+<pre class="code">
+
+</pre>
+
+<h4>
+Output
+if not Time-sliced, Single Processor
+
+</h4>
+
+<p>
+
+</p><p>"From:
+Thread-a" will repeat "forever"
+</p>
+
+<h4>
+Multiple
+Processor
+
+</h4>
+
+<p>
+"From:
+Thread-a" and "From: Thread-b" will intermix "forever"
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide18">Doc 9, Threads part 1 Slide # 18</a></td></tr></table></div><a name="a_Toc493919349"></a>
+<a name="Heading8"></a><h2>
+
+<a name="a_Toc507143521"></a>Java
+Types of Threads: use and daemon
+
+</h2>
+
+<p>
+</p>
+
+<p class="extraText">
+We
+have seen several examples now of a program that continues to execute after its
+main has finished. So, when does a Java program end? To answer this question we
+need to know about the different types of threads. There are two types of
+threads: user and daemon.
+</p>
+
+<p>
+
+</p><p>Daemon
+thread
+</p>
+
+<p class="text1">
+Daemon
+threads are expendable. When all user threads are done, the program ends all
+daemon threads are stopped
+</p>
+
+<p>
+
+</p><p>User
+thread
+</p>
+
+<p class="text1">
+User
+threads are not expendable. They continue to execute until their run method
+ends or an exception propagates beyond the run method.
+</p>
+
+<p>
+</p>
+
+<p class="extraText">
+When
+a thread is created, it is the same type of thread as its creator thread. The
+type a thread can be changed before its start() method is called, but not after
+its start() method has been called. See example on next slide. The main of your
+program is started in a user thread. 
+</p>
+
+<p>
+
+</p><p>The
+Java Virtual Machine continues to execute the program until either of the
+following occurs: 
+</p>
+
+<ul class="bullet1"><li>
+
+The
+exit method of class Runtime has been called and the security manager has
+permitted the exit operation to take place.
+</li></ul>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+All
+threads that are not daemon threads have died, either by returning from the
+call to the run method or by throwing an exception that propagates beyond the
+run method. 
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide19">Doc 9, Threads part 1 Slide # 19</a></td></tr></table></div>
+
+<h4>
+Daemon
+example
+
+</h4>
+
+<p>
+</p>
+
+<p class="extraText">
+The
+thread "shortLived" has the same priority as the thread running main. Hence on
+a single processor machine, "shortLived" will not start until main ends or main
+uses up its time-slice. Main is short enough to finish in one time-slice.
+However, since "shortLived" is a daemon thread, it does not run after all the
+user threads are done. Hence, "shortLived" never starts and does not print
+anything.
+</p>
+
+<p>
+</p>
+
+<pre class="code">
+public class DaemonExample extends Thread
+   {
+   public  static  void  main( String  args[] )
+      {
+      DaemonExample  shortLived      = new DaemonExample( );
+      shortLived.setDaemon( true );
+      shortLived.start();
+      System.out.println( "Bye");
+      }
+   
+   public  void run()
+      {
+      while (true)
+         {
+         System.out.println(  "From: " + getName()  );
+         System.out.flush();
+         }
+      }
+   }
+   
+</pre>
+
+<h4>
+Output
+</h4>
+
+<pre class="code">
+From: Thread-0 (Repeated many times)
+Bye
+From: Thread-0 (Repeated some more, then the program ends)
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide20">Doc 9, Threads part 1 Slide # 20</a></td></tr></table></div><a name="a_Toc493919350"></a><a name="a_Toc507143522"></a>
+</pre>
+<a name="Heading9"></a><h2>
+Thread
+Control
+<a name="a_Toc507143523"></a>
+</h2>
+<a name="Heading10"></a><h3>
+Thread
+States
+</h3>
+
+<p>
+</p>
+
+<ul class="bullet1"><li>
+
+Executing</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet2"><li>
+
+Only
+one thread per processor can be running at a time
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet1"><li>
+
+Runnable</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet2"><li>
+
+A
+thread is ready to run but is not currently running
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet1"><li>
+
+Not
+Runnable
+</li></ul>
+
+<ul class="level1"><li>
+</li></ul>
+
+<ul class="bullet2"><li>
+
+A
+thread that is suspended or waiting for a resource
+</li></ul>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide21">Doc 9, Threads part 1 Slide # 21</a></td></tr></table></div><a name="a_Toc493919351"></a><a name="a_Toc507143524"></a></p>
+<a name="Heading11"></a><h3>
+Yield</h3>
+
+<p>
+
+</p><p>Allow
+another thread of the same priority to run
+</p>
+
+<pre class="code">
+public class  YieldThread  extends Thread {
+   public  void run() {
+      for  ( int  count = 0;  count &lt; 4; count++) {
+         System.out.println( count + " From: " + getName() );
+         yield();
+      }
+   }
+   
+   public static void main( String[]  args )  {
+   
+      YieldThread  first      = new YieldThread();
+      YieldThread  second  = new YieldThread();
+        first.setPriority( 1);
+        second.setPriority( 1);
+      first.start();
+      second.start();
+      System.out.println( "End" );
+   }
+}
+   
+</pre>
+
+<h4>
+Output
+(Explain this)
+
+</h4>
+
+<pre class="code">
+0 From: Thread-0
+0 From: Thread-1
+1 From: Thread-0
+1 From: Thread-1
+2 From: Thread-0
+2 From: Thread-1
+3 From: Thread-0
+End
+3 From: Thread-1
+</pre>
+
+<h4>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide22">Doc 9, Threads part 1 Slide # 22</a></td></tr></table></div>Suspend
+&amp; Resume &#8211; Java
+
+</h4>
+
+<p>
+
+</p><p>The
+following Thread methods are not thread safe
+</p>
+
+<ul class="bullet1"><li>
+
+suspend</li>
+<li>
+resume</li>
+<li>
+stop</li></ul>
+
+<p>
+
+</p><p>These
+methods can leave your Java program in unstable states
+
+</p><p>You
+should not use them
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 580 Spring 05</td><td align="right"><a name="slide23">Doc 9, Threads part 1 Slide # 23</a></td></tr></table></div><a name="a_Toc507143525"></a>
+<a name="Heading12"></a><h3>
+Killing
+a Thread
+</h3>
+
+<h4>
+Killing
+a Thread - Java
+
+</h4>
+
+<p>
+
+</p><p>stop</p>
+
+<ul class="level1"><li>
+This
+Thread method is unsafe do not use it
+</li></ul>
+
+<p>
+
+</p><p>destroy</p>
+
+<ul class="level1"><li>
+This
+method does nothing. It was never implemented
+</li></ul>
+
+<p>
+
+</p><p>There
+is no good way to really kill a Java thread
+
+</p><p>Later
+lectures will cover some suggestions for doing this
+</p>
+
+ 
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2005 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<A HREF="../protocol/protocol.html">Previous</A>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2Fspring05%2Fcs683%2Fnotes%2Fthreads%2Fthreads.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since 17-Feb-05 &nbsp;&nbsp;&nbsp;
+<A HREF="../threads2/threads2.html">Next</A>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>
