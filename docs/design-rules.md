@@ -1,6 +1,6 @@
 # Design rulebook
 
-Version 2. It applies to both websites unless a rule names one. A rule marked **gate** blocks release.
+Version 3. It applies to both websites unless a rule names one. A rule marked **gate** blocks release.
 
 ## 1. Purpose
 1. Website 1 presents a senior scholar and teacher during his last months at SDSU. Website 2 presents the person after retirement.
@@ -89,7 +89,7 @@ All three matter equally. Each gets a clear route from the first screen.
 | Central drawing, once per visit | up to 1,600 ms | Line drawing |
 
 51. Ease out when something arrives, ease in when it leaves. No bouncing.
-52. Nothing loops, floats, follows the cursor or takes over scrolling.
+52. The homepage film is the one place where scrolling moves a camera. The scroll bar stays under the visitor's control, and the menu is always visible. Elsewhere nothing loops, floats or follows the cursor.
 53. Only position, scale, opacity and line drawing are animated.
 54. All content is present before motion starts (gate).
 55. With reduced motion switched on, everything appears in its final state (gate).
@@ -114,7 +114,7 @@ All three matter equally. Each gets a clear route from the first screen.
 
 ## 15. Speed (gate)
 68. Main content visible within 2.5 seconds on a mid-range phone with 4G.
-69. First load under 500 KB without photos, and scripts under 100 KB.
+69. First load under 500 KB without photos. The homepage film may use up to 1.2 MB and must show a still image first.
 70. Images are sized for the screen and reserve their space, so nothing jumps.
 
 ## 16. Privacy and safety (gate)
@@ -129,7 +129,7 @@ All three matter equally. Each gets a clear route from the first screen.
 77. It cannot break the design: he edits content, and the rules handle the look.
 
 ## 18. Never
-Emoji. Fake testimonials. Counters that spin up. Typewriter effects. Carousels that move by themselves. Pop-ups. Background music. Scroll hijacking. Parallax. Fades on every section. Tracked capital labels. Decorative numbering. A single colored word in a heading.
+Emoji. Fake testimonials. Counters that spin up. Typewriter effects. Carousels that move by themselves. Pop-ups. Sound that starts by itself. Scroll hijacking. Fades on every section. Tracked capitals, except his name in the film title. Decorative numbering. A single colored word in a heading.
 
 ## 19. Review
 78. The maker checks the work against this file first.
