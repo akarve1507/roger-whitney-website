@@ -3,7 +3,8 @@
 | Path | Contents |
 |---|---|
 | `profile.json` | Role, contact, education, expertise |
-| `courses.json` | Courses listed in his online archive, by semester |
+| `courses.json` | All 98 courses on his own course page, by semester and subject |
+| `lectures.json` | Dated lecture titles read from his notes, not yet cleaned |
 | `publications.json` | Papers found so far |
 | `sources.json` | Every page used, with the date it was collected |
 | `original-site/` | Full copy of eli.sdsu.edu, made by `scripts/copy_site.py` |
