@@ -11,7 +11,7 @@ Collected 21 and 22 December 2026. "Confirm" means ask him before publishing.
 - Start year: not found. A March 2012 SDSU profile says he had taught computer science for almost 30 years. Confirm.
 
 ## Research
-- Six papers, 1983 to 2012, about 135 citations on ResearchGate. See publications.json.
+- Six papers, 1983 to 2004, about 135 citations on ResearchGate. See publications.json.
 - Remmel-Whitney rule, "Multiplying Schur Functions", 1984. Still used in papers in 2025.
 
 ## Students
@@ -30,7 +30,7 @@ Collected 21 and 22 December 2026. "Confirm" means ask him before publishing.
 ## Early to new technology (dates from his own notes)
 - Cloud computing: 7 October 2008
 - Android: 13 November 2008
-- iPhone development: fall 2009
+- Android course: fall 2009. iPhone development: fall 2010
 - WebSockets: spring 2011. Clojure: fall 2014. Spark: fall 2016. Kafka: fall 2017. Rust: fall 2022. Building language models: spring 2025
 
 ## Course history: what is missing
