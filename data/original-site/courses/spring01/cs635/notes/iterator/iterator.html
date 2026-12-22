@@ -1,0 +1,453 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 6, Iterators
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2001<BR>
+		Iterators
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../templateMethod/templateMethod.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../visitor/visitor.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 21-Feb-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 6, Iterators </H3></CENTER>
+<UL>
+<A HREF="iterator.html#Heading1">Iterator</A><BR>
+<UL>
+<A HREF="iterator.html#Heading2">Issues</A><BR>
+<UL>
+<A HREF="iterator.html#Heading3">Concrete vs. Polymorphic Iterators</A><BR>
+<A HREF="iterator.html#Heading4">Who Controls the iteration?</A><BR>
+<A HREF="iterator.html#Heading5">Who Defines the Traversal Algorithm?</A><BR>
+<A HREF="iterator.html#Heading6">How Robust is the iterator?</A><BR>
+<A HREF="iterator.html#Heading7">Iterators and Privileged Access</A><BR>
+<A HREF="iterator.html#Heading8">Iterators for Composites</A><BR>
+<A HREF="iterator.html#Heading9">Null Iterator</A><BR>
+</UL>
+</UL>
+<A HREF="iterator.html#Heading10">Exercises</A><BR>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<I>Design
+Patterns: Elements of Reusable Object-Oriented Software
+</I>,
+Gamma, Helm, Johnson, Vlissides, 1995, pp. 257-271
+<BR><BR>
+
+<b><center>
+Reading
+</center></b>
+<BR><I>Design
+Patterns: 
+</I>pp.
+257-271
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 6, Iterators Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Iterator<A NAME="Index1"></A></H1>
+<BR>Provides
+a way to access elements of an aggregate object sequentially without exposing
+its underlying representation
+<BR><BR>
+
+<b><center>
+Java
+Examples
+
+</center></b>
+<BR>Enumeration,
+Iterator, and Streams in Java are iterators
+<BR><BR>
+
+<PRE>
+   Vector listOfStudents = new Vector();
+   // code to add students not shown
+   Iterator list = listOfStudents.iterator();
+   while ( list.hasNext() )
+      Console.println( list.next() );
+   
+   Hashtable anIndex = new HashMap();
+   // code to add elements to the hashMap not shown
+   Iterator list = anIndex.values().iterator();
+   while ( list.hasNext() )
+      Console.println( list.next() );
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 6, Iterators Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Smalltalk
+Examples
+
+</center></b>
+<BR>Streams,
+do:, select:, reject:, collect:, detect:, inject:into: are iterators in Smalltalk
+<BR><BR>
+
+<PRE>
+| sum  |
+sum := 0.
+#( 1 7 2 3 9 3 50) do: [:each | sum := sum + each squared].
+^sum
+</PRE>
+<BR><BR>
+
+<PRE>
+#( 1 7 2 3 9 3 50) do: 
+   [:partialSum :number | partialSum + number squared]
+</PRE>
+<BR><BR>
+
+<PRE>
+'this is an example' select: [:each |  each isVowel ]
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 6, Iterators Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Sample
+Implementation of Java Enumerator
+
+</center></b>
+<BR>
+
+<PRE>
+class VectorIterator implements Enumeration {
+   Vector iteratee;
+   int count;
+   VectorIterator(Vector v) {
+      iteratee = v;
+      count = 0;
+   }
+   public boolean hasMoreElements() {
+      return count &lt; iteratee.elementCount;
+   }
+   public Object nextElement() {
+      synchronized (iteratee) {
+         if (count &lt; iteratee.elementCount) 
+            return iteratee.elementData[count++];
+      }
+   throw new NoSuchElementException("VectorIterator");
+   }
+}
+</PRE>
+<BR>The
+iterator is using privileged access to Vectors fields
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 6, Iterators Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Issues</H2>
+<A NAME="Heading3"></A><H3 ALIGN=CENTER>
+Concrete
+vs. Polymorphic Iterators
+</H3>
+<BR>
+
+<b><center>
+Concrete
+</center></b>
+<BR>Use
+Explicit Iterator Type
+<BR>
+
+<PRE>
+
+</PRE>
+   Reader
+iterator = new StringReader( "cat");
+<BR>   int
+c;
+<BR>   while
+(-1 != (c = iterator.read() ))
+<BR>      System.out.println(
+(char) c);
+<BR><BR><BR>
+
+<b><center>
+Polymorphic
+</center></b>
+<BR>Actual
+type of iterator is not known
+<BR><BR>
+
+<PRE>
+   Vector listOfStudents = new Vector();
+   // code to add students not shown
+   Iterator list = listOfStudents.iterator();
+   while ( list.hasNext() )
+      Console.println( list.next() );
+</PRE>
+<BR>
+Polymorphic
+iterators can cause problems with memory leaks in C++ because they are on the
+heap! 
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 6, Iterators Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Who
+Controls the iteration?
+</H3>
+
+<b><center>
+External<A NAME="Index2"></A>
+(Active) 
+
+</center></b>
+<BR>
+
+<PRE>
+Vector listOfStudents = new Vector();
+// code to add students not shown
+Iterator list = listOfStudents.iterator();
+while ( list.hasNext() )
+   Console.println( list.next() );
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 6, Iterators Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Who
+Controls the iteration?
+
+</center></b>
+<BR>
+
+<b><center>
+Internal<A NAME="Index3"></A>
+(Passive)
+
+</center></b>
+<BR>
+
+<PRE>
+'this is an example' select: [:each |  each isVowel ]
+</PRE>
+<BR><BR>
+
+<PRE>
+Vector listOfStudents = new Vector();
+// code to add students not shown
+while ( listOfStudents.hasMoreElements() )
+   Console.println( listOfStudents.nextElement() );
+</PRE>
+
+<b><center>
+Fictitious
+Code
+
+</center></b>
+
+<PRE>
+class Vector implements Cloneable, java.io.Serializable {
+   protected Object elementData[];
+   protected int elementCount;
+   protected int currentPosition;
+   
+   public boolean hasMoreElements() {
+      return currentPosition &lt; elementCount;
+   }
+   public Object nextElement() {
+      if (currentPosition &lt; elementCount) 
+         return elementData[currentPosition++];
+   throw new NoSuchElementException("VectorIterator");
+   }
+   // all vector methods not shown
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 6, Iterators Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Who
+Defines the Traversal Algorithm?
+</H3>
+
+<b><center>
+Object
+being Iterated
+
+</center></b>
+<BR>Iterator
+can store where we are
+<BR><BR>In
+a Vector this could mean the index of the current item
+<BR><BR>In
+a tree structure it could mean a pointer to current node and stack of past nodes
+<BR><BR>
+
+<PRE>
+BinaryTree searchTree = new BinaryTree();
+// code to add items not shown
+Iterator aSearch = searchTree.getIterator();
+Iterator bSearch = searchTree.getIterator();
+Object first = searchTree.nextElement( aSearch );
+Object stillFirst = searchTree.nextElement( bSearch );
+</PRE>
+<BR><BR>
+
+<b><center>
+Iterator
+</center></b>
+<BR>Makes
+it easier to have multiple iterator algorithms on same type
+<BR><BR>On
+Vector class, why not have a reverseIterator which goes backwards?
+<BR><BR>In
+a complex structure the iterator may need access to the iteratee's implementation
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 6, Iterators Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+How
+Robust is the iterator?
+</H3>
+<BR>What
+happens when items are added/removed from the iteratee while an iterator exists?
+<BR><BR>
+
+<PRE>
+Vector listOfStudents = new Vector();
+// code to add students not shown
+Enumeration list = listOfStudents.elements();
+Iterator failFastList = listOfStudents.iterator();
+listOfStudents.add( new Student( "Roger") );
+list.hasMoreElements();
+failFastList.hasNext();      //Exception thrown here
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 6, Iterators Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Additional
+Iterator Operations
+
+</center></b>
+<BR>Augmenting
+basic iteration operations may improve their usefulness
+<BR><BR>previous()<BR>
+
+<dl><dl>
+<dt>back
+up one location
+</dl></dl>
+<BR>add(
+Object item)
+<BR>
+
+<dl><dl>
+<dt>add
+item to the iteratee at current location
+</dl></dl>
+<BR>remove()<BR>
+
+<dl><dl>
+<dt>remove
+the current item from the iteratee
+</dl></dl>
+<BR>skipTo(
+some location, item or condition )
+<BR>
+
+<dl><dl>
+<dt>go
+to the location indicated
+</dl></dl>
+<BR>mark()<BR>
+
+<dl><dl>
+<dt>mark
+current location for future return
+</dl></dl>
+<BR>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Iterators
+and Privileged Access
+</H3>
+<BR>An
+ iterator may need privileged access to the aggregate structure for traversal
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 6, Iterators Slide # 11</A><!firstVideo11></pre></DIV>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Iterators
+for Composites
+</H3>
+<BR>Traversing
+a complex structure like a graph, tree, or composite can be difficult
+<BR><BR>An
+internal iterator can use recursion to keep track of where to go next
+<BR><BR>For
+example using a depth-first search algorithm on graph
+<BR>
+<BR>If
+each element in the aggregate &#8220;knows&#8221; how to traverse to the next
+element and previous element, than an external iterator can be used
+<BR><BR><BR>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Null
+Iterator
+</H3>
+<BR>A
+Null iterator for the empty aggregates can be useful
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 6, Iterators Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading10"></A><H1 ALIGN=CENTER>
+Exercises</H1>
+<BR>1.
+Explain why polymorphic iterators in C++ must be on the heap? 
+<BR><BR>2.
+What are the major consequences of the iterator pattern?
+<BR><BR>3.
+Contrast Java and Smalltalk (C++) iterators. What are the strengths and
+weaknesses of each.
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../templateMethod/templateMethod.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs635/notes/iterator/iterator.html&width=0&type=alt>
+	</SUB> visitors since 21-Feb-01
+	&nbsp&nbsp&nbsp<A HREF="../visitor/visitor.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

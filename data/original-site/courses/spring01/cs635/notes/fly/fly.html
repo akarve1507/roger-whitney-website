@@ -1,0 +1,542 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 21, Flyweight & Facade
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2001<BR>
+		Flyweight & Facade
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../abstractFactory/abstractFactory.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../mediator/mediator.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 03-May-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 21, Flyweight & Facade </H3></CENTER>
+<UL>
+<A HREF="fly.html#Heading1">Flyweight</A><BR>
+<UL>
+<A HREF="fly.html#Heading2">Structure</A><BR>
+<A HREF="fly.html#Heading3">Applicability</A><BR>
+<A HREF="fly.html#Heading4">Example</A><BR>
+<A HREF="fly.html#Heading5">Implementation</A><BR>
+</UL>
+<A HREF="fly.html#Heading6">Facade</A><BR>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR><I>Design
+Patterns: Elements of Reusable Object-Oriented Software
+</I>,
+Gamma, Helm, Johnson, Vlissides, Addison-Wesley, 1995, pp. 185-206
+<BR><BR>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, 1998, pp. 179-212
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 21, Flyweight & Facade Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Flyweight<A NAME="Index1"></A></H1>
+
+<b><center>
+Motivation
+</center></b>
+<BR>When
+a program needs a large number of objects, the space requirements can be come
+too large
+<BR><BR>The
+example in the text uses objects to represent individual characters of the
+alphabet 
+<BR><BR>Using
+objects allows the program to treat characters like any other part of the
+document - as an object
+<BR><BR>A
+character, like &#8220;G&#8221;, may require a fair amount of information:
+<BR><BR>
+<UL>
+<LI>   The
+character type - G not h or y
+<LI>   Its
+font
+<LI>   Its
+width, height, ascenders, descenders, etc.
+<LI>   How
+to display/print the character
+<LI>   Where
+it is in the document
+</UL><BR>Most
+of this information is the same for all instances of the same letter
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 21, Flyweight & Facade Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Intrinsic
+State<A NAME="Index2"></A>
+</center></b>
+<BR>
+<UL>
+<LI>   Information
+that is independent from the objects context
+</UL><BR>
+<UL>
+<LI>   The
+information that can be shared among many objects
+</UL><BR><BR>
+
+<b><center>
+Extrinsic
+State<A NAME="Index3"></A>
+</center></b>
+<BR>
+<UL>
+<LI>   Information
+that is dependent on the objects context
+</UL><BR>
+<UL>
+<LI>   The
+information that can not be shared among objects
+</UL><BR>So
+create one instance of the object and use the same object wherever you need an
+instance
+<BR><BR>The
+one object can store the intrinsic state, but someone else needs to store the
+extrinsic state for each context of the object
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 21, Flyweight & Facade Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Structure</H2>
+<BR>
+
+<b><center>
+<IMG HEIGHT=381 WIDTH=493 SRC="fly00.gif">
+</center></b>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 21, Flyweight & Facade Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>The
+pattern can be used when all the following are true
+<BR><BR>
+<UL>
+<LI>   The
+program uses a large number of objects
+</UL><BR>
+<UL>
+<LI>   Storage
+cost are high due to the sheer quantity of objects
+</UL><BR>
+<UL>
+<LI>   The
+program does not use object identity
+</UL><BR>
+
+<PRE>
+      MyClass* objectPtrA;
+      MyClass* objectPtrB;
+      if ( objectPtrA == objectPtrB ) //testing object identity
+</PRE>
+<BR>
+<UL>
+<LI>   Most
+object state can be made 
+<B>extrinsic</B></UL><BR>
+
+<dl><dl>
+<dt>Extrinsic
+state is data that is stored outside the object
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>The
+extrinsic state is passed to the object as an argument in each method
+</dl></dl>
+<BR>
+<UL>
+<LI>   Many
+objects can be replaced by a relatively few shared objects, once the extrinsic
+state is removed
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 21, Flyweight & Facade Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Example</H2>
+<BR>
+
+<b><center>
+<IMG HEIGHT=201 WIDTH=419 SRC="fly01.gif">
+</center></b>
+<BR>State
+transitions
+<BR><BR>
+
+<dl><dl>
+<dt>Start
+State comes first
+
+<dt>When
+get user name transfer to HaveUserName State
+
+<dt>When
+get correct password transfer to Authorized State
+</dl></dl>
+<BR>HaveUserName
+and Authorized states need the user name
+<BR><BR>In
+concurrent server we may have many (100's) different users connected at the
+same time.
+<BR><BR>State
+creation can become expensive, so create each state once
+<BR><BR>Each
+time use the state pass the user name to the state
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 21, Flyweight & Facade Slide # 7</A><!firstVideo7></pre></DIV>
+
+<PRE>
+class HaveUserName extends SPopState
+   {
+   private HaveUserName() {};
+   private static HaveUserName instance;
+      
+   public getInstance( )
+      {
+      if ( instance == null ) 
+         instance = new HaveUserName();
+      return instance;
+      }
+      
+   public SPopState pass( String userName, String password )
+      {
+      if ( validateUser( userName, password )
+         return Authorized.getInstance();
+      else
+         return Start.getInstance();
+      }
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 21, Flyweight & Facade Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Implementation</H2>
+<BR>
+
+<b><center>
+Separating
+state from the flyweight
+
+</center></b>
+<BR>This
+is the hard part
+<BR><BR>Must
+remove the extrinsic state from the object
+<BR><BR>Store
+the extrinsic state elsewhere 
+<BR><BR>
+
+<dl><dl>
+<dt>This
+needs to take up less space for the pattern to work
+</dl></dl>
+<BR>Each
+time you use the flyweight you must give it the proper extrinsic state
+<BR><BR><BR>
+
+<b><center>
+Managing
+Flyweights
+
+</center></b>
+<BR>Cannot
+use object identity on flyweights
+<BR><BR>Need
+factory to create flyweights, cannot create directly
+<BR><BR>How
+do we know when we are done with a flyweight? 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 21, Flyweight & Facade Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading6"></A><H1 ALIGN=CENTER>
+Facade<A NAME="Index4"></A></H1>
+
+<b><center>
+Review
+of Wirfs-Brock (CRC Design Process)
+
+</center></b>
+<BR>
+<UL>
+<LI>   Exploratory
+Phase
+</UL><BR>
+
+<dl><dl>
+<dt>Who
+is on the team?
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>What
+are their tasks, responsibilities?
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Who
+works with whom? 
+</dl></dl>
+<BR><BR>
+<UL>
+<LI>   Analysis
+Phase
+</UL><BR>
+
+<dl><dl>
+<dt>Who's
+related to whom? 
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Finding
+sub teams 
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Putting
+it all together 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 21, Flyweight & Facade Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Exploratory
+Phase
+
+</center></b>
+<BR>
+<UL>
+<LI>   Who
+is on the team?
+</UL><BR>
+
+<dl><dl>
+<dt>What
+are the goals of the system?
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>What
+must the system accomplish?
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>What
+objects are required to model the system and accomplish the goals?
+</dl></dl>
+<BR><BR>
+<UL>
+<LI>   What
+are their tasks, responsibilities?
+</UL><BR>
+
+<dl><dl>
+<dt>What
+does each object have to know in order to accomplish each goal it is involved
+with?
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>What
+steps toward accomplishing each goal is it responsible for?
+</dl></dl>
+<BR><BR>
+<UL>
+<LI>   Who
+works with whom?
+</UL><BR>
+
+<dl><dl>
+<dt>With
+whom will each object collaborate in order to accomplish each of its
+responsibilities?
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>What
+is the nature of the objects' collaboration? 
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 21, Flyweight & Facade Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Analysis
+Phase
+
+</center></b>
+<BR>
+<UL>
+<LI>   Who's
+related to whom?
+</UL><BR>
+
+<dl><dl>
+<dt>Determine
+which classes are related via inheritance
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Finding
+abstract classes
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Determine
+class contracts
+</dl></dl>
+<BR><BR>
+<UL>
+<LI>   Finding
+sub teams
+</UL><BR>
+
+<dl><dl>
+<dt>Divide
+responsibilities into subsystems
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Designing
+interfaces of subsystems and classes
+</dl></dl>
+<BR><BR>
+<UL>
+<LI>   Putting
+it all together
+</UL><BR>
+
+<dl><dl>
+<dt>Construct
+protocols for each class
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Produce
+a design specification for each class and subsystem
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Write
+a design specification for each contract
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 21, Flyweight & Facade Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Subsystems
+
+</center></b>
+<BR>Subsystems
+are groups of classes, or groups of classes and other subsystems, that
+collaborate among themselves to support a set of contracts
+<BR><BR>There
+is no conceptual difference between the responsibilities of a class and a
+subsystem of classes
+<BR><BR>The
+difference between a class and subsystem of classes is a matter of scale
+<BR><BR>A
+subsystem should be a good abstraction
+<BR><BR>There
+should be as little communication between different subsystems as possible
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=238 WIDTH=242 SRC="fly02.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 21, Flyweight & Facade Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+The
+Facade Pattern - Basic Idea
+
+</center></b>
+<BR>Create
+a class that is the interface to the subsystem
+<BR><BR>Clients
+interface with the Facade class to deal with the subsystem
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=215 WIDTH=404 SRC="fly03.gif">
+</center></b>
+<BR>
+
+<b><center>
+Consequences
+of Facade Pattern
+
+</center></b>
+<BR>It
+hides the implementation of the subsystem from clients
+<BR><BR>It
+promotes weak coupling between the subsystems and its clients
+<BR><BR>It
+does not prevent clients from using subsystem classes directly, should it?
+<BR><BR>Facade
+does not add new functionality to the subsystem
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../abstractFactory/abstractFactory.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs635/notes/fly/fly.html&width=0&type=alt>
+	</SUB> visitors since 03-May-01
+	&nbsp&nbsp&nbsp<A HREF="../mediator/mediator.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

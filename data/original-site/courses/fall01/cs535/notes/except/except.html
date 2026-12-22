@@ -1,0 +1,996 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 15, Exceptions
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming & Design<BR>
+		Fall Semester, 2001<BR>
+		Exceptions
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../bst/bst.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../script/script.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 06-Nov-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 15, Exceptions </H3></CENTER>
+<UL>
+<A HREF="except.html#Heading1">Exceptions</A><BR>
+<UL>
+<A HREF="except.html#Heading2">Raising Exceptions</A><BR>
+<A HREF="except.html#Heading3">Inheritance and Exception</A><BR>
+<A HREF="except.html#Heading4">Finding the Exception Handler</A><BR>
+<A HREF="except.html#Heading5">Resumable Exceptions</A><BR>
+<A HREF="except.html#Heading6">Exception Messages that exit the Handler</A><BR>
+<A HREF="except.html#Heading7">Clean Up or Unwind Protection</A><BR>
+<UL>
+<A HREF="except.html#Heading8">ensure:</A><BR>
+<A HREF="except.html#Heading9">ifCurtailed:</A><BR>
+</UL>
+<A HREF="except.html#Heading10">Translating Exceptions</A><BR>
+<A HREF="except.html#Heading11">Creating Your Own Exceptions</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+Object-Oriented
+Design with Smalltalk &#8212; a Pure Object Language and its Environment, 
+Ducasse,
+University of Bern, Lecture notes 2000/2001, 
+<A HREF="http://www.iam.unibe.ch/~ducasse/WebPages/Smalltalk/ST00_01.pdf">http://www.iam.unibe.ch/~ducasse/WebPages/Smalltalk/ST00_01.pdf</A><BR><BR>VisualWorks
+Application Developer Guide, doc/vwadg.pdf in the VisualWorks installation.
+Chapter 10 Exception and Error Handling
+<BR><BR>
+
+<b><center>
+Reading
+</center></b>
+VisualWorks
+Application Developer Guide, doc/vwadg.pdf in the VisualWorks installation.
+Chapter 10 Exception and Error Handling
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 15, Exceptions Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc507922187"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Exceptions<A NAME="Index1"></A></H1>
+
+<b><center>
+Basic
+Handling of Exceptions
+
+</center></b>
+<BR>Format<BR><BR>
+
+<PRE>
+   [ProtectedBlock]
+      on: ExceptionList
+      do: [:exception | HandlerBlock]
+</PRE>
+<BR>
+
+<b><center>
+Example
+</center></b>
+
+<PRE>
+[1/0]
+   on: ZeroDivide<A NAME="Index2"></A>
+   do: 
+      [:exception | 
+      Transcript 
+         show: exception description; 
+         cr]
+</PRE>
+Unlike
+Java, in Smalltalk zero divide by both integer and floats cause a zero divide
+exception to be raised
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 15, Exceptions Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Exceptions
+are Classes
+
+</center></b>
+<BR>Exception
+class is the parent of all exceptions
+<BR><BR>Subclasses
+define specialized exceptions
+<BR><BR>Important
+Subclasses
+<BR><BR>
+<UL>
+<LI>   Error<A NAME="Index3"></A></UL>
+<dl><dl>
+<dt>A
+condition that prevents the normal continuation of processing
+</dl></dl>
+<UL>
+<LI>   Notification<A NAME="Index4"></A>
+</UL>
+<dl><dl>
+<dt>Something
+interesting has occurred
+
+<dt>If
+it is not handled, it will pass by without effect
+</dl></dl>
+<BR>
+<UL>
+<LI>   Warning<A NAME="Index5"></A></UL>
+<dl><dl>
+<dt>An
+unusual event the user needs to know about
+
+<dt>Asks
+the user if the program should continue
+</dl></dl>
+<UL>
+<LI>   MessageNotUnderstood<A NAME="Index6"></A></UL>
+<dl><dl>
+<dt>A
+method was sent to an object that does not implement it
+</dl></dl>
+Important
+exception methods
+<BR>
+<UL>
+<LI>   description<A NAME="Index7"></A></UL>
+<dl><dl>
+<dt>Returns
+a string describing the actual exception
+</dl></dl>
+<UL>
+<LI>   defaultAction<A NAME="Index8"></A>
+</UL>
+<dl><dl>
+<dt>Executed
+when an exception occurs
+</dl></dl>
+
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 15, Exceptions Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc507922188"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Raising
+Exceptions
+</H2>
+
+<b><center>
+Implicitly
+Raised Exceptions
+
+</center></b>
+<BR>Exceptions
+can be raised by VM
+<BR><BR>12
+/ 0
+<BR><BR>
+
+<b><center>
+Explicitly
+Raised Exceptions
+
+</center></b>
+<BR>Send
+one of following messages to an exception class 
+<BR><BR>
+
+<PRE>
+raiseSignal: aStringDescriptionOfProblem
+raiseSignal 
+</PRE>
+<BR>
+
+<b><center>
+Examples
+</center></b>
+<BR>Warning
+raiseSignal: 'This string is the signal description' false
+<BR><BR>Error
+raiseSignal
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 15, Exceptions Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+self
+error: 'A message'
+
+</center></b>
+<BR>Object
+defines a method error: that raises an exception
+<BR><BR><BR>Default
+exception raised is Error
+<BR><BR>To
+change the exception raised by error: override the class method errorSignal
+<BR><BR><BR>
+
+<PRE>
+Foo class&gt;&gt;errorSignal
+   ^KeyNotFoundError
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 15, Exceptions Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+Exceptions
+&amp; Return Values
+
+</center></b>
+<BR>on:do:
+is a message, so returns a value
+<BR><BR>If
+an exception is raised the return value is:
+<BR>
+
+<dl><dl>
+<dt>The
+return value of the handler
+</dl></dl>
+<BR>If
+an exception is not raised the return value is:
+<BR>
+
+<dl><dl>
+<dt>The
+return value of the protected block
+</dl></dl>
+<BR>
+
+<b><center>
+Example
+- No Exception Raised
+
+</center></b>
+<BR>This
+code assigns 10 to result
+<BR><BR>
+
+<PRE>
+| result |
+result := [10/1]
+   on: ZeroDivide
+   do: [:exception | Float zero ].
+^result
+</PRE>
+<BR>
+
+<b><center>
+Example
+- Exception Raised
+
+</center></b>
+<BR>This
+code assigns 0.0 to result
+<BR><BR>
+
+<PRE>
+| result |
+result := [10/0]
+   on: ZeroDivide
+   do: [:exception | Float zero ].
+^result
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 15, Exceptions Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Catching
+Multiple Exceptions
+
+</center></b>
+<BR>Use
+a comma or ExceptionSets<A NAME="Index9"></A><BR><BR>
+
+<PRE>
+[1/0]
+   on: Warning , ZeroDivide
+   do: [:exception | code here]
+</PRE>
+<BR><BR>
+
+<PRE>
+| exceptions |
+exceptions := ExceptionSet with: Warning with: ZeroDivide.
+[1/0]
+   on: exceptions 
+   do: [:exception | code here]
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 15, Exceptions Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc507922189"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Inheritance
+and Exception
+</H2>
+<BR>All
+subexceptions are caught by an exception in on:do:
+<BR><BR>ZeroDivide
+is a subclass of Error
+<BR><BR>The
+ZeroDivide exception will be caught in the following
+<BR><BR>
+
+<PRE>
+[1/0]
+   on: Error
+   do: 
+      [:exception | 
+      Transcript 
+         show: exception description; 
+         cr]
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 15, Exceptions Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc507922190"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Finding
+the Exception Handler
+</H2>
+<BR>When
+an exception is raised
+<BR><BR>The
+enclosing handlers are searched 
+<BR><BR>
+
+<dl><dl>
+<dt>Start
+with the code that raised the exception
+
+<dt>Search
+the "closest" enclosing handler first
+
+<dt>Continue
+searching the enclosing handers 
+</dl></dl>
+<BR>The
+first handler that deals with the exception is used
+<BR><BR>If
+no handlers handle the exception the exception's default action is done
+<BR><BR><BR>
+
+<PRE>
+[[1/0]
+   on: ZeroDivide
+   do: [:exception | Transcript show: 'First']]
+      on: ZeroDivide
+      do: [:exception | Transcript show: 'Second']
+</PRE>
+<BR>
+
+<b><center>
+Result
+in Transcript
+
+</center></b>
+First<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 15, Exceptions Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Warning
+Default Action
+
+</center></b>
+<BR>Warning
+default action
+<BR><BR>
+
+<dl><dl>
+<dt>Show
+dialog asking user if program should continue
+</dl></dl>
+<BR>
+
+<b><center>
+Example
+1
+
+</center></b>
+<BR>The
+following code:
+<BR>
+
+<dl><dl>
+<dt>Displays
+a dialog asking if user wishes to continue
+
+<dt>Returns
+boolean result depending on users answer
+</dl></dl>
+Warning
+raiseSignal: 'An error occured, continue?'.
+<BR><BR>
+
+<b><center>
+Dialog
+Displayed
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=98 WIDTH=217 SRC="except00.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 15, Exceptions Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Example
+2
+
+</center></b>
+<BR>The
+following code:
+<BR>
+
+<dl><dl>
+<dt>Prints
+'Handler' in the Transcript
+</dl></dl>
+<BR>
+
+<PRE>
+[Warning raiseSignal: 'Hi Mom'.
+Transcript show: 'End']
+   on: Warning
+   do: [:exception | Transcript show: 'Handler']
+</PRE>
+<BR>
+
+<b><center>
+Result
+in Transcript
+
+</center></b>
+
+<PRE>
+Handler
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 15, Exceptions Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Notification
+Default Action
+
+</center></b>
+<BR>Notification
+default action
+<BR><BR>
+
+<dl><dl>
+<dt>Do
+nothing &amp; continue as normal
+</dl></dl>
+<BR><BR>
+
+<b><center>
+Example
+1
+
+</center></b>
+<BR>The
+following code:
+<BR><BR>
+
+<dl><dl>
+<dt>Prints
+'End' in the Transcript
+</dl></dl>
+<BR>Notification
+raiseSignal: 'Hi Mom'.
+<BR>Transcript
+show: 'End'
+<BR><BR>
+
+<b><center>
+Example
+2
+
+</center></b>
+<BR>The
+following code:
+<BR><BR>
+
+<dl><dl>
+<dt>Prints
+'Handler' in the Transcript
+</dl></dl>
+<BR>[Notification
+raiseSignal: 'Hi Mom'.
+<BR>Transcript
+show: 'End']
+<BR>   on:
+Exception
+<BR>   do:
+[:exception | Transcript show: 'Handler']
+<BR><BR>This
+example shows why you may not want to wrap your code in a general catch all
+handler
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 15, Exceptions Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+What
+is the Default Action for Exception X?
+
+</center></b>
+<BR>Look
+at the defaultAction method in the exception's class
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 15, Exceptions Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc507922191"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Resumable
+Exceptions
+</H2>
+<BR>Some
+exceptions are resumable
+<BR><BR>|
+result |
+<BR>[result
+:= 10/0.
+<BR>Transcript
+show: result printString]
+<BR>   on:
+ZeroDivide 
+<BR>   do:
+<BR>      [:exception
+|
+<BR>      exception
+resume: Float zero ]
+<BR><BR>
+
+<b><center>
+Output
+in Transcript
+
+</center></b>
+0.0<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 15, Exceptions Slide # 15</A><!firstVideo15></pre></DIV><a name="_Toc507922192"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Exception
+Messages that exit the Handler
+</H2>
+<BR>resume<A NAME="Index10"></A>
+or resume: 
+<BR>
+
+<dl><dl>
+<dt>Continue
+processing the protected block, immediately following the message that
+triggered the exception.
+</dl></dl>
+<BR>return<A NAME="Index11"></A>
+or return: 
+<BR>
+
+<dl><dl>
+<dt>Ends
+processing the protected block that triggered the exception
+</dl></dl>
+<BR>retry<A NAME="Index12"></A>
+<BR>
+
+<dl><dl>
+<dt>Reevaluates
+the protected block
+</dl></dl>
+retryUsing:<A NAME="Index13"></A>
+<BR>
+
+<dl><dl>
+<dt>Evaluates
+a new block in place of the protected block
+</dl></dl>
+<BR>resignalAs:<A NAME="Index14"></A>
+<BR>
+
+<dl><dl>
+<dt>Resignal
+the exception as another exception
+</dl></dl>
+<BR>pass<A NAME="Index15"></A>
+<BR>
+
+<dl><dl>
+<dt>Exit
+the current handler and pass to the next outer handler, control does not return
+to the passer
+</dl></dl>
+<BR>outer<A NAME="Index16"></A>
+<BR>
+
+<dl><dl>
+<dt>as
+with pass, except will regain control if the outer handler resumes
+</dl></dl>
+<BR>resume:
+and return: return their argument as the return value, instead of the value of
+the final statement of the handler block
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 15, Exceptions Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Example
+- resume:
+
+</center></b>
+<BR>10/0
+raises an exception
+<BR>The
+handler requests resumption with value 1
+<BR>The
+expression 10/0 returns 1
+<BR>The
+sum becomes 1 + 5
+<BR><BR>
+
+<PRE>
+| result |
+[result := 10/0 + 5.
+Transcript show: result printString]
+   on: ZeroDivide 
+   do: 
+      [:exception |
+      exception resume: 1 ]
+</PRE>
+<BR>
+
+<b><center>
+Output
+in Transcript
+
+</center></b>
+6<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 15, Exceptions Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Example
+- resume
+
+</center></b>
+<BR>10/0
+raises an exception
+<BR>The
+handler requests resumption, no value
+<BR>The
+expression 10/0 returns nil
+<BR><BR>
+
+<PRE>
+| result |
+[result := 10/0.
+Transcript show: result printString]
+   on: ZeroDivide 
+   do: 
+      [:exception |
+      exception resume ]
+</PRE>
+<BR>
+
+<b><center>
+Output
+in Transcript
+
+</center></b>
+nil<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 15, Exceptions Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Example
+- retry
+
+</center></b>
+<BR>x/y
+raises an exception
+<BR>The
+handler sets y := 1.
+<BR>The
+block is reexecuted
+<BR><BR><BR>
+
+<PRE>
+| x y result |
+x := 10.
+y := 0.
+[result := x / y.
+Transcript show: result printString]
+   on: ZeroDivide 
+   do: 
+      [:exception |
+      y := 1.
+      exception retry ]
+</PRE>
+<BR>
+
+<b><center>
+Output
+in Transcript
+
+</center></b>
+10<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 15, Exceptions Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Example
+- return
+
+</center></b>
+<BR>The
+following are equivalent
+<BR><BR>
+
+<PRE>
+| result |
+[result := 10/0.
+Transcript show: result printString]
+   on: ZeroDivide 
+   do: [:exception | exception return]
+</PRE>
+<BR>
+
+<PRE>
+| result |
+[result := 10/0.
+Transcript show: result printString]
+   on: ZeroDivide 
+   do: [:exception | nil]
+</PRE>
+<BR>
+
+<b><center>
+Result
+</center></b>
+<BR>No
+output in Transcript
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 15, Exceptions Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Example
+- return:
+
+</center></b>
+
+<PRE>
+
+</PRE>
+The
+following are equivalent
+<BR>
+
+<PRE>
+
+| result |
+result := [10/0]
+   on: Error
+   do: [:exception | Float zero ].
+^result
+</PRE>
+<BR>
+
+<PRE>
+| result |
+result := [10/0]
+   on: Error
+   do: [:exception | exception return: Float zero ].
+^result
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 15, Exceptions Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Some
+Error Handling Messages in Object
+
+</center></b>
+<BR><BR>self
+error:<A NAME="Index17"></A>
+'Error message'
+<BR>
+
+<dl><dl>
+<dt>Raises
+Error exception with given message
+</dl></dl>
+<BR>self
+halt<A NAME="Index18"></A><BR>self
+halt: 'Message"
+<BR>
+
+<dl><dl>
+<dt>Raises
+Halt exception. 
+
+<dt>Allows
+user to invoke debugger or resume
+</dl></dl>
+<BR>self
+notify:<A NAME="Index19"></A>
+'Notify message"
+<BR>
+
+<dl><dl>
+<dt>Like
+halt except user does not see stack history
+</dl></dl>
+<BR>self
+shouldNotImplement<A NAME="Index20"></A><BR>
+
+<dl><dl>
+<dt>Used
+in subclasses in inherited methods that do not belong in the subclass
+</dl></dl>
+<BR>self
+subclassResponsibility<A NAME="Index21"></A><BR>
+
+<dl><dl>
+<dt>Used
+in methods to declare them abstract
+
+<dt>Indicated
+subclasses must implement this method
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 15, Exceptions Slide # 22</A><!firstVideo22></pre></DIV><a name="_Toc507922193"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Clean
+Up or Unwind Protection
+</H2>
+<BR>
+
+<PRE>
+mySafeMethod
+   | grades |
+   grades := 'cs535Grades' asFilename.
+   gradeIO := grades readWriteStream.
+   Bar yourUnsafeMethod.
+   "Change some grades here - code not shown"
+   gradeIO close.
+</PRE>
+<BR>If
+yourUnsafeMethod raises an exception gradeIO is not closed
+<BR><BR>If
+you do not know what exception might be raised it is hard to handle it
+<BR><BR>Use
+ensure: or ifCurtailed:
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 15, Exceptions Slide # 23</A><!firstVideo23></pre></DIV>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+ensure:<A NAME="Index22"></A></H3>
+<BR>Format<BR>
+
+<PRE>
+   [block] ensure: [clean up block]
+</PRE>
+Ensure
+that the clean up block will be done
+<BR><BR>If
+block ends due to an exception
+<BR><BR>
+
+<dl><dl>
+<dt>Execute
+handler for exception
+
+<dt>Execute
+clean up block
+</dl></dl>
+<BR>You
+code should not depend on the order of execution of the handler and clean up
+block
+<BR><BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+[[10/0] ensure: [Transcript show: 'In ensure'; cr]]
+   on: ZeroDivide
+   do: [:exception | Transcript show: 'In handler';cr ]
+</PRE>
+<BR>
+
+<b><center>
+Output
+in Transcript
+
+</center></b>
+In
+handler
+<BR>In
+ensure
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 15, Exceptions Slide # 24</A><!firstVideo24></pre></DIV>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+ifCurtailed:</H3>
+<BR><BR>Format<BR>
+
+<PRE>
+   [block] ifCurtailed: [clean up block]
+</PRE>
+Clean
+up block is done only if [block] ends abnormally
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 15, Exceptions Slide # 25</A><!firstVideo25></pre></DIV>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+Translating
+Exceptions
+</H2>
+<BR>At
+times you may need to rethrow an exception, but as a different exception
+<BR><BR><BR>
+
+<PRE>
+[low-level I/O]
+   on: OperatingSystemException
+   do: 
+      [ex|
+      ex errorCode = -213
+         ifTrue: [ex resignalAs: EndOfFile new]
+         ifFalse: [ex resignalAs:
+            (Error new messageText: 'OS Error']]
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 15, Exceptions Slide # 26</A><!firstVideo26></pre></DIV><a name="_Toc507922194"></a><BR>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Creating
+Your Own Exceptions
+</H2>
+<BR>Subclass
+the correct existing Exception
+<BR>
+
+<dl><dl>
+<dt>Usually
+Error or Notification
+</dl></dl>
+<BR><BR>If
+you want the exception to be resumable
+<BR><BR>
+
+<dl><dl>
+<dt>Make
+isResumable returns true
+</dl></dl>
+<BR><BR>If
+you want non-standard default behavior 
+<BR><BR>
+
+<dl><dl>
+<dt>Override
+the method defaultAction
+</dl></dl>
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../bst/bst.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall01/cs535/notes/except/except.html&width=0&type=alt>
+	</SUB> visitors since 06-Nov-01
+	&nbsp&nbsp&nbsp<A HREF="../script/script.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

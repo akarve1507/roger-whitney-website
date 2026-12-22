@@ -1,0 +1,1033 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 10, State & Chain of Responsibility
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2004<BR>
+		State & Chain of Responsibility
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../command/command.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../observer/observer.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 23-Feb-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+<b><center>
+References
+</center></b>
+<BR>Design
+Patterns: Elements of Resuable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, Addison Wesley, 1995, pp. 305-314, 223-232
+<BR><BR>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, Addision-Wesley,
+1998, pp. 327-338, 225-245.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 10, State & Chain of Responsibility Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc510503969"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+
+<a name="_Toc476056458"></a>State<a name="_Toc510503970"></a><a name="_Toc476056459"></a></H1>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Example
+- SPOP 
+</H2>
+
+<b><center>
+Simple
+Post Office Protocol
+
+</center></b>
+<BR>SPOP
+is used to download e-mail from a server
+<BR><BR>SPOP
+supports the following command:
+<BR><BR>
+<UL>
+<LI>   USER
+&lt;username&gt; 
+<LI>   PASS
+&lt;password&gt; 
+<LI>   LIST
+<LI>   RETR
+&lt;message number&gt; 
+<LI>   QUIT</UL><BR>
+
+<b><center>
+USER
+&amp; PASS Commands
+
+</center></b>
+<BR><BR>USER
+with a username must come first
+<BR>PASS
+with a password or QUIT must come after USER
+<BR><BR>If
+the username and password are valid, then the user can use other commands
+<BR><BR>
+
+<b><center>
+LIST
+Command
+
+</center></b>
+<BR>Arguments:
+a message-number (optional)
+<BR><BR>If
+it contains an optional message number then returns the size of that message
+<BR><BR>Otherwise
+return size of all mail messages in the mailbox
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 10, State & Chain of Responsibility Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+RETR
+Command
+
+</center></b>
+<BR>Arguments:
+a message-number 
+<BR><BR>Returns:
+the mail message indicated by the number
+<BR><BR><BR>
+
+<b><center>
+QUIT
+Command
+
+</center></b>
+<BR>Arguments:
+none
+<BR><BR>Updates
+mail box to reflect transactions taken during the transaction state, then logs
+user out
+<BR><BR>If
+session ends by any method except the QUIT command, the updates are not done
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=252 WIDTH=306 SRC="chain00.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 10, State & Chain of Responsibility Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+The
+Switch Statement
+
+</center></b>
+<BR>
+
+<PRE>
+class SPop
+   {
+   static final int HAVE_USER_NAME = 2;
+   static final int START = 3;
+   static final int AUTHORIZED = 4;
+   private int state = START;
+   
+   String userName;
+   String password;
+   
+   public void user( String userName ) {
+      switch (state) {
+         case START:  {
+            this.userName = userName;
+            state = HAVE_USER_NAME;
+            break;
+         } 
+         case HAVE_USER_NAME:  
+         case AUTHORIZED:{
+            endLastSessionWithoutUpdate();
+            goToStartState()
+            }
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 10, State & Chain of Responsibility Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+Implementation
+with Switch Statement Cont.
+
+</center></b>
+<BR>
+
+<PRE>
+   public void pass( String password )
+      {
+      switch (state)
+         {
+         case START:  {
+            giveWarningOfIllegalCommand();
+            }
+         case HAVE_USER_NAME: {
+            this.password = password;
+            if ( validateUser() )
+               state = AUTHORIZED;
+            else {
+               sendErrorMessageOrWhatEver();
+               userName = null;
+               password = null;
+               state = START;
+            }
+         case AUTHORIZED: {
+            endLastSessionWithoutUpdate();
+            goToStartState()
+         }
+         }
+      }
+   etc.   
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 10, State & Chain of Responsibility Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Using
+Polymorphism Implementation
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=198 WIDTH=365 SRC="chain01.gif">
+</center></b>
+<BR>
+
+<PRE>
+class SPop {
+   private SPopState state = new Start();
+      
+   public void user( String userName ) {
+      state = state.user( userName );
+   }
+   
+   public void pass( String password ) {
+      state = state.pass( password );
+   }
+   
+   public void list( int messageNumber ) {
+      state = state.list( massageNumber );
+   }
+   
+   etc.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 10, State & Chain of Responsibility Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+SPopStates
+</center></b>
+Defines
+default behavior
+<BR><BR>
+
+<PRE>
+abstract class SPopState {
+   public SPopState user( String userName ) {
+      return goToStartState(); 
+   }
+   
+   public SPopState pass( String password ) {
+      return goToStartState(); 
+   }
+   
+   public SPopState list( int massageNumber ) {
+      return goToStartState(); 
+   }
+   
+   public SPopState retr( int massageNumber ) {
+      return goToStartState(); 
+   }
+   
+   public SPopState quit(  ) {
+      return goToStartState(); 
+   }
+   protected SPopState goToStartState()  {
+      endLastSessionWithoutUpdate();
+      return new StartState();
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 10, State & Chain of Responsibility Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+SpopStates
+- Continued
+
+</center></b>
+<BR>
+
+<PRE>
+class Start extends SPopState {
+   public SPopState user( String userName ) {
+      return new HaveUserName( userName );
+   }
+}
+   
+class HaveUserName extends SPopState {
+   String userName;
+   
+   public HaveUserName( String userName ) {
+      this.userName = userName;
+   }
+      
+   public SPopState pass( String password ) {
+      if ( validateUser( userName, password )
+         return new Authorized( userName );
+      else
+         return goToStartState();
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 10, State & Chain of Responsibility Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+State<a name="_Toc510503971"></a><a name="_Toc476056460"></a>
+</center></b>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Intent</H2>
+Allow
+an object to alter its behavior when its internal state changes. The object
+will appear to change it class.
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=151 WIDTH=409 SRC="chain02.gif">
+</center></b>
+<BR><a name="_Toc510503972"></a><a name="_Toc476056461"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+the State pattern in either of the following cases:
+<BR><BR>
+<UL>
+<LI>   An
+object's behavior depends on its state, and it must change its behavior at
+run-time depending on that state.
+</UL><BR>
+<UL>
+<LI>   Operations
+have large, multipart conditional statements that depend on the object's state.
+Often, several operations will contain this same conditional structure.
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 10, State & Chain of Responsibility Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc510503973"></a><a name="_Toc476056462"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Issues<a name="_Toc510503974"></a><a name="_Toc476056463"></a></H2>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+How
+much State in the State
+</H3>
+<BR>In
+Example:
+<BR><BR>
+<UL>
+<LI>   SPop
+is the Context
+<LI>   SPopState
+is the abstract State
+<LI>   Start,
+HaveUserName are ConcreteStates
+</UL><BR>All
+the state &amp; all real behavior is in SPopState &amp; subclasses
+<BR><BR>This
+is an extreme example
+<BR><BR>In
+general the Context will have data &amp; methods
+<BR>
+<UL>
+<LI>   Besides
+State &amp; State methods
+<LI>   This
+data will not change states
+</UL><BR><BR>That
+is only some aspects of the Context will alter its behavior 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 10, State & Chain of Responsibility Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Issue<a name="_Toc510503975"></a><a name="_Toc476056464"></a>
+</center></b>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Who
+defines the state transitions?
+</H3>
+
+<b><center>
+The
+Context
+
+</center></b>
+<BR>
+<UL>
+<LI>   If
+the states will be used in different state machines with different transitions
+</UL><BR>
+<UL>
+<LI>   If
+the criteria changing states is fixed
+</UL><BR>
+
+<PRE>
+class SPop
+   {
+   private SPopState state = new Start();
+      
+   public void user( String userName )
+      {
+      state.user( userName );
+      state = new HaveUserName( userName );
+      }
+   public void pass( String password )
+      {
+      if ( state.pass( password ) )
+         state = new Authorized( );
+      else
+         state = new Start();
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 10, State & Chain of Responsibility Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Who
+defines the state transitions?
+
+</center></b>
+<BR>
+
+<b><center>
+The
+State
+
+</center></b>
+<BR>
+<UL>
+<LI>   More
+flexible to let State subclasses specify the next state
+</UL><BR>
+
+<PRE>
+class SPop
+   {
+   private SPopState state = new Start();
+      
+   public void user( String userName )
+      {
+      state = state.user( userName );
+      }
+   
+   public void pass( String password )
+      {
+      state = state.pass( password );
+      }
+   
+   public void list( int messageNumber )
+      {
+      state = state.list( massageNumber );
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 10, State & Chain of Responsibility Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Issue
+</center></b>
+<a name="_Toc510503976"></a><a name="_Toc476056465"></a><BR>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Sharing
+State Objects
+</H3>
+<BR>Multiple
+contexts (SPops) can use the same state object if the state object has no
+instance variables
+<BR><BR>A
+state object can have no instance variables if:
+<BR><BR>
+<UL>
+<LI>   The
+object has no need for instance variables or
+<LI>   The
+object stores its instance variables elsewhere
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 10, State & Chain of Responsibility Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Storing
+Instance Variables Elsewhere
+
+</center></b>
+<BR>
+
+<b><center>
+Variant
+1
+
+</center></b>
+<BR>SPop
+stores them and passes them to states
+<BR><BR>
+
+<PRE>
+class SPop
+   {
+   private SPopState state = new Start();
+   
+   String userName;
+   String password;
+      
+   public void user( String newName )
+      {
+      this.userName = newName;
+      state.user( newName );
+      }
+   
+   public void pass( String password )
+      {
+      state.pass( userName , password );
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 10, State & Chain of Responsibility Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Storing
+Instance Variables Elsewhere
+
+</center></b>
+<BR>
+
+<b><center>
+Variant
+2
+
+</center></b>
+<BR>SPop
+stores them and states get data from SPop
+<BR><BR>
+
+<PRE>
+class SPop {
+   private SPopState state = new Start();
+   
+   String userName;
+   String password;
+      
+   public String userName() { return userName; }
+   
+   public String password() { return password; }
+   
+   public void user( String newName ) {
+      this.userName = newName ;
+      state.user( this );
+   }
+   etc.
+</PRE>
+<BR>
+
+<PRE>
+class HaveUserName extends SPopState {
+   public SPopState pass( SPop mailServer ) {
+      String useName = mailServer.userName();
+      etc.
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 10, State & Chain of Responsibility Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+
+<b><center>
+Issue<a name="_Toc510503977"></a><a name="_Toc476056466"></a>
+</center></b>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Creating
+and Destroying State Objects
+</H3>
+<BR>Options:<BR><BR>
+<UL>
+<LI>   Create
+state object when needed, destroy it when it is no longer needed
+</UL><BR>
+<UL>
+<LI>   Create
+states once, never destroy them (singleton) 
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 10, State & Chain of Responsibility Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Issue<a name="_Toc510503978"></a><a name="_Toc476056467"></a>
+</center></b>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Changing
+the Context Class for Real
+</H3>
+<BR>Some
+languages allow an object to change its class
+<BR><BR>
+<UL>
+<LI>   CLOS
+(Common Lisp Object System)
+<LI>   Cincom's
+VisualWorks Smalltalk
+</UL><BR>
+
+<PRE>
+   | context |
+   context := Start new.
+   context changeClassTo: HaveUserName.
+   context changeClassTo: Authorized.
+</PRE>
+So
+why not forget State pattern and use:
+<BR><BR><IMG HEIGHT=158 WIDTH=289 SRC="chain03.gif"><BR><BR>In
+VisualWorks Smalltalk
+<BR>
+<UL>
+<LI>   Problems
+arise if ConcreteStates have fields
+</UL><BR>In
+CLOS the State pattern may not be needed
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 10, State & Chain of Responsibility Slide # 18</A><!firstVideo18></pre></DIV><a name="_Toc510503979"></a><a name="_Toc476056468"></a><BR>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>
+<UL>
+<LI>   It
+localize state-specific behavior and partitions for different states
+</UL><BR>
+<UL>
+<LI>   It
+makes state transitions explicit
+</UL><BR>
+<UL>
+<LI>   State
+objects can be shared
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 10, State & Chain of Responsibility Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc510503980"></a><a name="_Toc476056469"></a><BR>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+State
+Verses Strategy
+</H2>
+<BR>How
+to tell the difference
+<BR><BR>
+
+<b><center>
+Rate
+of Change
+
+</center></b>
+Strategy<BR>
+<UL>
+<LI>   Context
+object usually contains one of several possible ConcreteStrategy objects
+</UL><BR>State<BR>
+<UL>
+<LI>   Context
+object often changes its ConcreteState object over its lifetime
+</UL><BR>
+
+<b><center>
+Exposure
+of Change
+
+</center></b>
+<BR>Strategy<BR>
+<UL>
+<LI>   All
+ConcreteStrategies do the same thing, but differently
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   Clients
+do not see any difference in behavior in the Context
+</UL><BR>State<BR>
+<UL>
+<LI>   ConcreteState
+act differently
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   Clients
+see different behavior in the Context
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 10, State & Chain of Responsibility Slide # 20</A><!firstVideo20></pre></DIV><a name="_Toc512327058"></a><a name="_Toc417632384"></a><a name="_Toc476056470"></a><BR>
+<A NAME="Heading13"></A><H1 ALIGN=CENTER>
+Chain
+of Responsibility
+<a name="_Toc512327059"></a><a name="_Toc417632385"></a><a name="_Toc476056471"></a></H1>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+Intent</H2>
+<BR>Avoid
+coupling the sender of a request to its receiver by giving more than one object
+a chance to handle the request. Chain the receiving objects and pass the
+request along the chain until an object handles it.
+<BR><a name="_Toc512327060"></a><a name="_Toc417632386"></a><a name="_Toc476056472"></a><BR>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+Class
+Structure
+</H2>
+<BR><IMG HEIGHT=193 WIDTH=478 SRC="chain04.gif"><BR><BR>
+
+<b><center>
+Sample
+Object Structure
+
+</center></b>
+<BR><IMG HEIGHT=76 WIDTH=466 SRC="chain05.gif"><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 10, State & Chain of Responsibility Slide # 21</A><!firstVideo21></pre></DIV><a name="_Toc512327061"></a><a name="_Toc417632387"></a><a name="_Toc476056473"></a><BR>
+<A NAME="Heading16"></A><H2 ALIGN=CENTER>
+Participants</H2>
+Handler<BR>
+<UL>
+<LI>   Defines
+the interface for handling the requests
+</UL>   <BR>
+<UL>
+<LI>   May
+implement the successor link
+</UL><BR>ConcreteHandler<BR>
+<UL>
+<LI>   Handles
+requests it is responsible for
+</UL><BR>
+<UL>
+<LI>   Can
+access its successor
+</UL><BR>
+<UL>
+<LI>   Handles
+the request if it can do so, otherwise it forwards the request to its successor
+</UL><BR><a name="_Toc512327062"></a><a name="_Toc417632388"></a><a name="_Toc476056474"></a><BR>
+<A NAME="Heading17"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<UL>
+<LI>   Reduced
+coupling
+</UL><BR>
+<UL>
+<LI>   Added
+flexibility in assigning responsibilities to objects
+</UL><BR>
+<UL>
+<LI>   Not
+guaranteed that request will be handled
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 10, State & Chain of Responsibility Slide # 22</A><!firstVideo22></pre></DIV><a name="_Toc512327063"></a><a name="_Toc417632389"></a><a name="_Toc476056475"></a><BR>
+<A NAME="Heading18"></A><H2 ALIGN=CENTER>
+Motivation</H2>
+<BR>
+
+<b><center>
+Context
+Help System
+
+</center></b>
+<BR><IMG HEIGHT=173 WIDTH=478 SRC="chain06.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 10, State & Chain of Responsibility Slide # 23</A><!firstVideo23></pre></DIV><a name="_Toc512327064"></a><a name="_Toc417632390"></a><a name="_Toc476056476"></a><BR>
+<A NAME="Heading19"></A><H2 ALIGN=CENTER>
+When
+to Use
+</H2>
+<BR>When
+more than on object may handle a request, and the handler isn't known a priori
+<BR><BR>When
+you want to issue a request to one of several objects without specifying the
+receiver explicitly
+<BR><BR>When
+the set of objects that can handle a request should be specified dynamically
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 10, State & Chain of Responsibility Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+How
+does this differ from Decorator?
+
+</center></b>
+<BR><IMG HEIGHT=173 WIDTH=478 SRC="chain06.gif"><BR><BR><BR><IMG HEIGHT=54 WIDTH=464 SRC="chain07.gif"><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 10, State & Chain of Responsibility Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+Chain
+of Command
+
+</center></b>
+<BR>Like
+the military
+<BR><BR>
+<UL>
+<LI>   A
+request is made
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   It
+goes up the chain of command until someone has the authority to answer the
+request
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<IMG HEIGHT=186 WIDTH=487 SRC="chain08.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 10, State & Chain of Responsibility Slide # 26</A><!firstVideo26></pre></DIV><a name="_Toc512327065"></a><a name="_Toc417632391"></a><a name="_Toc476056477"></a><BR>
+<A NAME="Heading20"></A><H2 ALIGN=CENTER>
+Implementation
+Issues
+</H2>
+
+<b><center>
+The
+successor chain
+
+</center></b>
+<BR>
+<UL>
+<LI>   Use
+existing links in the program
+</UL><BR>
+
+<dl><dl>
+<dt>The
+concrete handlers may already have pointers to their successors, so just use them
+</dl></dl>
+<BR>
+<UL>
+<LI>   Define
+new links 
+</UL><BR>
+
+<dl><dl>
+<dt>Give
+each handler a link to its successor
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 10, State & Chain of Responsibility Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+Representing
+Requests
+
+</center></b>
+<BR>
+<UL>
+<LI>   Each
+request can be a hard-coded
+</UL><BR>
+
+<PRE>
+abstract class HardCodedHandler
+   {
+   private HardCodedHandler successor;
+      
+   public HardCodedHandler( HardCodedHandler aSuccessor)
+      { successor = aSuccessor; }
+      
+   public void handleOpen()
+      { successor.handleOpen(); }
+      
+   public void handleClose()
+      { successor.handleClose(); }
+      
+   public void handleNew( String fileName)
+      { successor.handleClose( fileName ); }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 10, State & Chain of Responsibility Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+Representing
+Requests
+
+</center></b>
+<BR>
+<UL>
+<LI>   A
+single method implements all requests
+</UL><BR>
+
+<PRE>
+abstract class SingleHandler {
+   private SingleHandler successor;
+      
+   public SingleHandler( SingleHandler aSuccessor) {
+      successor = aSuccessor;
+   }
+      
+   public void handle( String request) {
+      successor.handle( request );
+   }
+}
+      
+class ConcreteOpenHandler extends SingleHandler {
+   public void handle( String request) {
+      switch ( request ) {
+         case "Open" : do the right thing;
+         case "Close" : more right things;
+         case "New" : even more right things;
+         default: successor.handle( request );
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 10, State & Chain of Responsibility Slide # 29</A><!firstVideo29></pre></DIV>
+</PRE>
+
+<b><center>
+Representing
+Requests
+
+</center></b>
+<UL>
+<LI>   Single
+handle method with Request Object for parameters
+</UL><BR>
+
+<PRE>
+abstract class SingleHandler {
+   private SingleHandler successor;
+      
+   public SingleHandler( SingleHandler aSuccessor)
+      {successor = aSuccessor; }
+      
+   public void handle( Request data)
+      { successor.handle( data ); }
+}
+      
+class ConcreteOpenHandler extends SingleHandler {
+   public void handle( Open data)
+      { // handle the open here }
+}
+   
+class Request {
+   private int size;
+   private String name;
+   public Request( int mySize, String myName)
+      { size = mySize;  name = myName; }
+   
+   public int size() { return size; }
+   public String name() { return name;}
+}
+   
+class Open extends Request
+   {// add Open specific stuff here}
+   
+class Close extends Request
+   { // add Close specific stuff here}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 10, State & Chain of Responsibility Slide # 30</A><!firstVideo30></pre></DIV><a name="_Toc512327066"></a><a name="_Toc417632392"></a><a name="_Toc476056478"></a><BR>
+<A NAME="Heading21"></A><H1 ALIGN=CENTER>
+Object-Oriented
+Recursion
+</H1>
+
+<b><center>
+Recursive
+Delegation
+
+</center></b>
+<BR>A
+method polymorphically sends its message to a different receiver
+<BR><BR>Eventually
+a method is called that performs the task
+<BR><BR>The
+recursion then unwinds back to the original message send
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 10, State & Chain of Responsibility Slide # 31</A><!firstVideo31></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+class BinarySearchTree {
+   Node root
+   
+   boolean containsKey( Object key ) {
+      return root.containsKey(key);
+   }
+   
+   String toString() {
+      return "Tree( " + root.toString() + ")";
+   }
+   blah
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 10, State & Chain of Responsibility Slide # 32</A><!firstVideo32></pre></DIV>
+</PRE>
+
+<b><center>
+Example
+Continued
+
+</center></b>
+
+<PRE>
+class BinaryNode implements Node {
+   Node left;
+   Node right;
+   Object key;
+   Object value;
+   
+   boolean containsKey( Object key ) {
+      if this.key == key
+         return true;
+      if this.key &lt; key
+         return right.containsKey(key);
+      if this.key &gt; key
+         return left.containsKey( key);
+   }
+   
+   String toString() {
+      return "( " + left.toString() + key + right.toString() + ")";
+   }
+   blah
+}
+class NullNode implements Node {
+   
+   boolean containsKey( Object key ) {
+      return false;
+   }
+   
+   String toString() {
+      return " ";
+   }
+   blah
+}
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../command/command.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs635/notes/chain/chain.html&width=0&type=alt>
+	</SUB> visitors since 23-Feb-04
+	&nbsp&nbsp&nbsp<A HREF="../observer/observer.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

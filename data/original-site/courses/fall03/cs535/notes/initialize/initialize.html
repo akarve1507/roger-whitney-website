@@ -1,0 +1,247 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 6, Classes 2 Appendix
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming<BR>
+		Fall Semester, 2003<BR>
+		Classes 2 Appendix
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../types/types.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../testing/testing.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 18-Sep-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+
+<BR>
+
+<b><center>
+Initialization
+and Inheritance
+
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk.Core defineClass: #Parent
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'foo '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>
+
+<b><center>
+Class
+Method
+
+</center></b>
+<BR>
+
+<PRE>
+new
+   ^super new initialize
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+initialize
+   foo :=6.
+</PRE>
+<BR>
+
+<PRE>
+foo
+   ^foo
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 6, Classes 2 Appendix Slide # 2</A><!firstVideo2></pre></DIV>
+
+<b><center>
+Initialization
+of Subclass
+
+</center></b>
+<BR>How
+to initialize bar?
+<BR><BR>
+
+<PRE>
+Smalltalk.Core defineClass: #Child
+   superclass: #{Core.Parent}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'bar '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>
+
+<b><center>
+Bad
+Idea 1 &#8211; Use Same pattern
+
+</center></b>
+<BR>
+
+<PRE>
+Child class&gt;&gt;new
+   ^super new initialize
+</PRE>
+<BR>
+
+<PRE>
+Child&gt;&gt;initialize
+   bar := 2.
+</PRE>
+<BR>
+
+<PRE>
+Child&gt;&gt;bar
+   ^bar
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 6, Classes 2 Appendix Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Why
+bad?
+
+</center></b>
+<BR>
+<UL>
+<LI>   Does
+not work!
+</UL><BR>|
+test |
+<BR>test
+:= Child new.
+<BR>test
+foo 
+            &#8220;returns
+nil&#8221;
+<BR><BR>
+<UL>
+<LI>   initialize
+is called twice
+</UL><BR>Child
+class&gt;&gt;new is not needed 
+<BR>Child
+class inherits an identical method
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 6, Classes 2 Appendix Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Bad
+Idea 2 &#8211; Subclass initializes Parent Variable
+
+</center></b>
+<BR>
+
+<PRE>
+Child&gt;&gt;initialize
+   bar := 2.
+   foo := 6.
+</PRE>
+<BR>
+
+<PRE>
+Child&gt;&gt;bar
+   ^bar
+</PRE>
+<BR>
+
+<b><center>
+Why
+Bad?
+
+</center></b>
+<BR>Child
+class now involved in private affairs of the Parent
+<BR><BR>Changes
+to the Parent instance variables require changing Child
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 6, Classes 2 Appendix Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Solution
+</center></b>
+<BR>
+
+<PRE>
+Child&gt;&gt;initialize
+   super initialize
+   bar := 2.
+</PRE>
+<BR>
+
+<PRE>
+Child&gt;&gt;bar
+   ^bar
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../types/types.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall03/cs535/notes/initialize/initialize.html&width=0&type=alt>
+	</SUB> visitors since 18-Sep-03
+	&nbsp&nbsp&nbsp<A HREF="../testing/testing.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

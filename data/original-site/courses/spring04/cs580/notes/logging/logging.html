@@ -1,0 +1,1617 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 12, Logging & Configuration Files
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server<BR>
+		Spring Semester, 2004<BR>
+		Logging & Configuration Files
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../dataArch/dataArch.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../networks/networks.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 17-Feb-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+<b><center>
+References
+</center></b>
+VisualWorks
+7 Internet Client Developer's Guide, pp 21-22.
+<BR><BR>VisualWorks
+7 Source code, LogEnvironment &amp; LoggingTool classes in LoggingTool Parcel
+<BR><BR>Java
+Logging Overview,
+http://java.sun.com/j2se/1.4.2/docs/guide/util/logging/overview.html
+<BR>Java
+Logging API 
+<A HREF="http://java.sun.com/j2se/1.4.2/docs/api/java/util/logging/package-summary.html">http://java.sun.com/j2se/1.4.2/docs/api/java/util/logging/package-summary.html</A><BR><BR>Patterns
+for Logging Diagnostic Messages by Neil Harrison in 
+<I>Pattern
+Languages of Program Design 3
+</I>
+Eds Martin, Riehle, Buschman, 1998, pp 277-289
+<BR><BR>SDSU
+Java Library, 
+<A HREF="http://www.eli.sdsu.edu/java-SDSU/docs/">http://www.eli.sdsu.edu/java-SDSU/docs/</A><BR><BR>VisualWorks
+Application Developers Guide, pages 219-223
+<BR><BR>CommanlLineInterest
+class&gt;&gt;example
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 12, Logging & Configuration Files Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc475511835"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Logging</H1>
+<BR>
+
+<PRE>
+   public void run() 
+      {
+      while (true) 
+         {
+         try
+            {
+            Socket client = acceptor.accept();
+            processRequest( client );
+            }
+         catch (IOException acceptError)
+            {
+            // for a later lecture - this is the lecture
+            }
+         }
+      }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 12, Logging & Configuration Files Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc475511836"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Why
+logging?
+</H2>
+<BR>
+<UL>
+<LI>   Performance
+tuning 
+<LI>   Upgrade
+justification 
+<LI>   Problem
+tracking 
+<LI>   Access
+counting
+</UL><BR>How
+many times was the assignment 1 server accessed?
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 12, Logging & Configuration Files Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+What
+should be logged?
+
+</center></b>
+<BR>Normally
+a log entry contains several pieces of information:
+<BR><BR>
+<UL>
+<LI>   Date
+and time 
+<LI>   Service
+that caused the entry 
+<LI>   Client
+address that caused the entry 
+<LI>   Host
+on which the server runs 
+<LI>   Event</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 12, Logging & Configuration Files Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc475511837"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Log
+File Examples
+</H2>
+
+<b><center>
+Assignment
+1 Log file
+
+</center></b>
+<BR>
+
+<PRE>
+68.7.92.191: default POST /Restaurant -&gt; 200 text/html Tue, 17 Feb 2004 06:46:27 GMT
+192.231.106.2: default POST /Restaurant -&gt; 200 text/html Tue, 17 Feb 2004 07:08:00 GMT
+192.231.106.2: default POST /Restaurant -&gt; 200 text/html Tue, 17 Feb 2004 07:08:15 GMT
+</PRE>
+
+<b><center>
+ApacheAccess
+</center></b>
+<BR>
+
+<PRE>
+211.90.88.43 - - [21/Oct/2002:08:33:29 -0700] "GET /scripts/..%25%35%63../winnt/system32/cmd.exe?/c+dir HTTP/1.0" 404 303
+211.90.88.43 - - [21/Oct/2002:08:33:30 -0700] "GET /scripts/..%252f../winnt/system32/cmd.exe?/c+dir HTTP/1.0" 404 303
+</PRE>
+<BR>
+
+<b><center>
+Error
+</center></b>
+<BR>
+
+<PRE>
+[Mon Oct 21 08:33:29 2002] [error] [client 211.90.88.43] File does not exist: /opt/etc/apache-1.3.26/htdocs/scripts/..%5c../winnt/system32/cmd.exe
+[Mon Oct 21 08:33:30 2002] [error] [client 211.90.88.43] File does not exist: /opt/etc/apache-1.3.26/htdocs/scripts/..%2f../winnt/system32/cmd.exe
+</PRE>
+<BR>Note
+that the log files contain the client IP address not the name of the machine
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 12, Logging & Configuration Files Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Dnews
+&#8211; A News Server
+
+</center></b>
+<BR>Log
+files
+<BR><BR>
+<UL>
+<LI>   dnews.in<LI>   dnews.log<LI>   dnews.out<LI>   dnews_post.log<LI>   expire.log<LI>   status.log<LI>   users.log</UL><BR>Configuration
+files
+<BR><BR>
+<UL>
+<LI>   access.conf<LI>   control.conf<LI>   expire.conf<LI>   fts.conf<LI>   hp.conf<LI>   moderators.conf<LI>   newsfeeds.conf</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 12, Logging & Configuration Files Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Dnews
+Log file examplesusers.log
+
+</center></b>
+<BR>
+
+<PRE>
+Mon Oct 21 04:50:23 Bytes Read,  Current Connections,  Area/IPrange
+Mon Oct 21 04:50:23       197k           1   194.170.42.68 
+Mon Oct 21 04:50:23       197k           1   byu 
+Mon Oct 21 04:50:23    0mb          2   Grand Totals
+</PRE>
+<BR>
+
+<b><center>
+dnews.log
+</center></b>
+<BR>
+
+<PRE>
+21 09:41:27  :info: db_piles_trim called
+21 09:42:08  :info: db_pile_status
+21 09:42:08  :info: db_pile_status_done
+21 09:42:08  :info: dnews_status 1
+21 09:42:08  :info: dnews_status 2
+21 09:42:08  :info: dnews_status 3
+21 09:42:08  :info: Timezone Offset 25200 dst 3600
+21 09:42:16  :info: Writing list of read groups to a file for this slave
+21 09:42:16  :info: Wrote 17 records
+21 09:42:28  :info: db_piles_trim called
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 12, Logging & Configuration Files Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Log
+file formats
+
+</center></b>
+<BR>Log
+files get big
+<BR><BR>Assignment1
+log file was 12.8MB
+<BR><BR>Web
+server logs get 10 - 100 Mbs before rotating the file
+<BR><BR><BR>Make
+the log file machine parsable!
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 12, Logging & Configuration Files Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+How
+should clients and servers log? 
+
+</center></b>
+<BR>Basic
+choices:
+<BR><BR>
+<UL>
+<LI>   Appending
+to a log file 
+<LI>   System
+logging facility
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 12, Logging & Configuration Files Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Simple
+appending problems 
+
+</center></b>
+<BR>This
+simplistic approach can cause problems with the following:
+<BR><BR>
+<UL>
+<LI>   Concurrency</UL>
+<dl><dl>
+<dt>
+<dt>Two
+server threads concurrently writing to the same logfile 
+</dl></dl>
+<UL>
+<LI>   Performance</UL><DL>
+<DT>Every
+log entry requires lots of overhead 
+
+<DT>(opening
+and closing the logfile)
+</DL><BR><BR>Some
+solutions:
+<BR><BR>
+<UL>
+<LI>   Rely
+on the OS to perform atomic appends to the log file. 
+</UL>
+<dl><dl>
+<dt>(One
+unbuffered write per log entry) 
+</dl></dl>
+<BR>
+<UL>
+<LI>   Use
+a dedicated logging thread (Keep the log file open) 
+</UL><BR>
+<UL>
+<LI>   Synchronize
+the writing to the log file.
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 12, Logging & Configuration Files Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc475511838"></a><BR>
+<A NAME="Heading4"></A><H1 ALIGN=CENTER>
+Logging
+Systems
+<a name="_Toc475511839"></a></H1>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+VisualWorks
+&#8211; LoggingTool
+</H2>
+<BR>Load
+parcel LoggingTool in parcels directory
+<BR><BR>Mainly
+used for debugging, but will work for our purposes
+<BR><BR>The
+logging tool is in the namespace Tools
+<BR><BR>If
+your code is a namespace other than Smalltalk you either need to:
+<BR><BR>
+<UL>
+<LI>   Import
+&#8220;Tools&#8221; or &#8220;Smalltalk&#8221; in your classes or
+</UL><BR>
+<UL>
+<LI>   Import
+the &#8220;Tools&#8221; or &#8220;Smalltalk&#8221; in your namespace
+</UL><BR>
+<UL>
+<LI>   Use
+the full name Tools.LogEnvironment
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 12, Logging & Configuration Files Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Basic
+Operations
+
+</center></b>
+Accessing
+the logger
+<BR><BR>
+
+<PRE>
+   LogEnvironment default   
+   &#8220;Returns a unique instance of LogEnvironment&#8221;
+</PRE>
+Turn
+logging on
+<BR><BR>
+
+<PRE>
+   LogEnvironment default traceOn.
+</PRE>
+<BR>Turn
+logging off
+<BR><BR>
+
+<PRE>
+   LogEnvironment default traceOff.
+</PRE>
+<BR>Logging<BR><BR>
+
+<PRE>
+   LogEnvironment default log: 'Here is a real meaningless log entry'.
+</PRE>
+Logging
+with levels
+<BR><BR>
+
+<PRE>
+   LogEnvironment default 
+      log: 'Out of memory error occured'
+      level: #error
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 12, Logging & Configuration Files Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Logging
+&amp; Levels
+
+</center></b>
+<BR>Most
+logging systems have different levels like:
+<BR><BR>
+<UL>
+<LI>   Error<LI>   Warning<LI>   Debug</UL><BR>Source
+code logs messages at multiple levels
+<BR><BR>When
+you don&#8217;t need output of a log level
+<BR><BR>
+<UL>
+<LI>   Tell
+logging system to ignore a level
+</UL><BR>
+<UL>
+<LI>   Keep
+logging statements in the source code
+</UL><BR><BR>When
+need that log level again
+<BR><BR>
+<UL>
+<LI>   Tell
+logging system to record that level
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 12, Logging & Configuration Files Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc475511840"></a><BR>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+LogEnvironment
+Logging Levels
+</H3>
+<BR>Levels
+indicated by symbols
+<BR><BR>Default
+level is #general
+<BR><BR>To
+turn logging of a level on:
+<BR><BR>
+
+<PRE>
+   LogEnvironment default addDebugCategory: #error
+</PRE>
+<BR>To
+turn logging of a level on:
+<BR><BR>
+
+<PRE>
+   LogEnvironment default removeDebugCategory: #error
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 12, Logging & Configuration Files Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+LogEnvironment
+&amp; The logs
+
+</center></b>
+<BR>Writes
+logs to a stream
+<BR><BR>Until
+the stream is set, all log requests are ignored
+<BR><BR>If
+you want logs to go to a file use
+<BR><BR>
+
+<PRE>
+| logFile |
+logFile := 'server.log' asFilename.
+LogEnvironment default debugStream: logFile writeStream
+</PRE>
+<BR><BR>You
+can also use LoggingTool window
+<BR><BR>
+<UL>
+<LI>   Is
+set to write logs to a string
+<LI>   Is
+set when you open the LoggingTool window
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 12, Logging & Configuration Files Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Methods
+Used to Log
+
+</center></b>
+<BR>
+
+<PRE>
+log: aStringOrBlock
+</PRE>
+<BR>
+
+<PRE>
+   self log: aStringOrBlock level: #general
+</PRE>
+<BR><BR>log:
+aStringOrBlock level: aLevel
+<BR><BR>
+<UL>
+<LI>   If
+aLevel is an active log level then log aStringOrBlock
+</UL><BR>
+<UL>
+<LI>   Logs
+to the current log stream
+</UL><BR>
+<UL>
+<LI>   Only
+the first line of aStringOrBlock or the result of executing aStringOrBlock is
+logged
+</UL><BR>
+<UL>
+<LI>   debug:
+aBlock level: aLevel
+</UL><BR><BR><BR>debug:
+aBlock level: aLevel
+<BR><BR>
+<UL>
+<LI>   Just
+executes aBlock of aLevel is an active log level
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 12, Logging & Configuration Files Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+(LogEnvironment default)
+   reset;
+   debugStream: 'server.log' asFilename writeStream;
+   addDebugCategory: #foo;
+   traceOn.
+</PRE>
+<BR>   <BR>
+
+<PRE>
+LogEnvironment default log: 'log entry 1'.
+   
+LogEnvironment default log: 'log entry 2' level: #bar.
+   
+LogEnvironment default log: ['log entry 3'] level: #foo.
+   
+LogEnvironment default 
+   debug: [Transcript show: 'Debug entry' ]
+   level: #foo.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 12, Logging & Configuration Files Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Note
+</center></b>
+<BR>For
+a server:
+<BR><BR>LogEnvironment&gt;&gt;log:level:
+ 
+<BR><BR>Should
+be modified to use printTrace:
+<BR><BR><BR>LogEnvironment&gt;&gt;printTrace<BR><BR>Should
+be modified to make is a bit more parsable
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 12, Logging & Configuration Files Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc475511841"></a><BR>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+LoggingTool
+Window
+</H3>
+<BR>The
+VisualWorks logging system is mainly for debugging
+<BR><BR>Log
+entries can be displayed in a Window
+<BR><BR>To
+open the logging window:
+<BR><BR>
+
+<PRE>
+   LoggingTool open
+</PRE>
+<BR>Your
+classes can register with LoggingTool to
+<BR><BR>
+<UL>
+<LI>   Add
+menus to turn logging levels off &amp; on
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 12, Logging & Configuration Files Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+How
+to Register with LoggingTool
+
+</center></b>
+<BR><BR>Smalltalk
+defineClass: #SampleClassWithLogging
+<BR><BR>SampleClassWithLogging
+class methods
+<BR><BR>
+
+<PRE>
+menuItemName
+   ^'SampleClass Messages'
+</PRE>
+<BR>
+
+<PRE>
+debugLabelsAndValues
+   ^(List new)
+      add: 'Errors' -&gt; #error;
+      add: 'SampleClass Debug' -&gt; #SampleClassDebug;
+      add: 'SampleClass Commands' -&gt; #SampleClassCommands;
+      yourself
+</PRE>
+<BR>
+
+<PRE>
+registerToDebug
+   LogEnvironment default addToDebug: self 
+</PRE>
+<BR>
+
+<PRE>
+initialize
+   self registerToDebug 
+</PRE>
+<BR>
+
+<PRE>
+log: aString level: aSymbol
+   LogEnvironment default 
+      log: aString
+      level: aSymbol
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 12, Logging & Configuration Files Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Sample
+Use of Logging Methods
+
+</center></b>
+<BR><BR>SampleClassWithLogging
+methodsFor: 'method with logging '
+<BR><BR><BR>
+
+<PRE>
+foo
+   [1 / 0] on: Exception
+      do: 
+         [:error | 
+         self class 
+            log: Timestamp now printString , 
+                  '; Error - SampleClassWithLogging&gt;&gt;foo; ' , 
+                  error description
+            level: #error].
+   
+   self class 
+      log: Timestamp now printString , ' Sample Command '
+      level: #SampleClassDebug 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 12, Logging & Configuration Files Slide # 22</A><!firstVideo22></pre></DIV><a name="_Toc475511842"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+JDK
+1.4 Logging
+</H2>
+<BR>Starting
+with JDK 1.4 Java API has a logging system
+<BR><BR>Supports
+<BR>
+<UL>
+<LI>   Multiple
+log levels
+<LI>   Multiple
+output formats
+<LI>   Output
+to different IO devices
+</UL><BR>
+<UL>
+<LI>   Filters
+for additional filtering of message to accept
+<LI>   ResourceBundles
+for localization of log messages
+<LI>   Initialization
+of loggers by configuration file
+<LI>   Hierarchical
+loggers in one program 
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 12, Logging & Configuration Files Slide # 23</A><!firstVideo23></pre></DIV><a name="_Toc475511843"></a><BR>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Log
+Levels
+</H3>
+<UL>
+<LI>   ALL<LI>   SEVERE
+(highest value) 
+<LI>   WARNING
+<LI>   INFO
+ (usual default)
+<LI>   CONFIG
+<LI>   FINE
+<LI>   FINER
+<LI>   FINEST
+(lowest value) 
+<LI>   OFF</UL><BR>
+
+<b><center>
+Output
+formats
+
+</center></b>
+<BR>
+<UL>
+<LI>   XML
+(default for files output)
+<LI>   Normal
+Text (default for screen output)
+</UL><BR><BR>
+
+<b><center>
+Output
+devices
+
+</center></b>
+<BR>
+<UL>
+<LI>   Stream<LI>   System.err<LI>   File
+or rotating set of files
+<LI>   Socket
+for network logging
+<LI>   Memory</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 12, Logging & Configuration Files Slide # 24</A><!firstVideo24></pre></DIV><a name="_Toc475511844"></a><BR>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+SimpleExample</H3>
+<BR>
+
+<PRE>
+import java.util.logging.*;
+public class SimpleLoggingExample 
+   {
+   private static Logger logger = Logger.getLogger("edu.sdsu.cs580");
+      
+    public static void main (String args[]) 
+      {
+      new SimpleLoggingExample().someLogMessages();
+      }
+   
+   public void someLogMessages()
+      {
+      logger.severe( "A severe log message");
+      Logger.getLogger("edu.sdsu.cs580").fine( "A fine message");
+      logger.warning( "Be careful" ); 
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+To System.err
+
+</center></b>
+<BR><BR>
+
+<b><center>
+Default
+Settings
+
+</center></b>
+<BR>Use
+a ConsoleHandler
+<BR>Level
+set to INFO
+<BR>System
+administrator can change default settings
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 12, Logging & Configuration Files Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+Five
+Categories of Logging MessagesConvenience Methods
+
+</center></b>
+<BR>
+<UL>
+<LI>   severe(
+String message); 
+<LI>   warning(
+String message); 
+<LI>   info(
+String message);
+<LI>   config(
+String message);
+<LI>   fine(
+String message);
+<LI>   finer(
+String message);
+<LI>   finest(
+String message);
+</UL><BR>
+
+<b><center>
+Convenience
+Methods for Tracing Methods
+
+</center></b>
+<BR>entering(String
+sourceClass, String sourceMethod);
+<BR>entering(String
+sourceClass, String sourceMethod, Object parameter);
+<BR>entering(String
+sourceClass, String sourceMethod, Object[] parameters);
+<BR>exiting(String
+sourceClass, String sourceMethod);
+<BR>exiting(String
+sourceClass, String sourceMethod, Object result);
+<BR><BR>
+
+<b><center>
+Log
+Methods
+
+</center></b>
+<BR>log(Level
+logLevel, String message);
+<BR>log(Level
+logLevel, String message, Object parameter);
+<BR>log(Level
+logLevel, String message, Object[] parameters);
+<BR>log(Level
+logLevel, String message, Throwable exception);
+<BR><BR>Currently
+parameters argument is ignored
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 12, Logging & Configuration Files Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+Precise
+Log Methods
+
+</center></b>
+<BR>Add
+class and method to log messages
+<BR><BR>logp(Level
+logLevel, String class, String method,String message);
+<BR>etc.<BR><BR>
+
+<b><center>
+Logs
+with Resource Bundles
+
+</center></b>
+<BR>Add
+resource bundle to logp messages
+<BR><BR>logrb(Level
+logLevel, String class, String method, String bundlename, 
+<BR>String
+message);
+<BR>etc.<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 12, Logging & Configuration Files Slide # 27</A><!firstVideo27></pre></DIV><a name="_Toc475511845"></a><BR>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Example
+of Different Message Types
+</H3>
+<BR>
+
+<PRE>
+import java.io.*;
+import java.util.Vector;
+import java.util.logging.*;
+public class MessageTypes 
+   {
+   private static Logger logger = Logger.getLogger("edu.sdsu.cs580");
+   static
+      {
+      try
+         {
+         Handler textLog = new FileHandler("textLog.txt");
+         textLog.setFormatter( new SimpleFormatter());
+         textLog.setLevel(Level.ALL);
+         Handler xmlLog = new FileHandler("xmlLog.txt");
+         xmlLog.setFormatter( new XMLFormatter());
+         xmlLog.setLevel(Level.ALL);
+   
+         logger.addHandler(textLog);
+         logger.addHandler(xmlLog);
+         logger.setLevel(Level.ALL);
+         }
+      catch (IOException fileError)
+         {
+         System.err.println( "Could not open log files");
+         }
+      }
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 12, Logging & Configuration Files Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+Example
+Continued 
+
+</center></b>
+
+<PRE>
+public static void main (String args[]) 
+      {
+      new MessageTypes().someLogMessages();
+      }
+   
+   public void someLogMessages()
+      {
+      logger.entering("MessageTypes", "someLogMessages");
+         Vector data = new Vector();
+      data.add( "Cat");
+      logger.log(Level.SEVERE, "Show Vector", data); 
+      logger.severe( "A severe log message");
+      logger.logp(Level.SEVERE, "MessageTypes", "someLogMessages", "Logp example");
+      try
+         {
+         int zeroDivide = 1/ (1 - 1);
+         }
+      catch (Exception zeroDivide)
+         {
+         logger.log(Level.SEVERE, "Exception example", zeroDivide);
+         }
+    logger.exiting("MessageTypes", "someLogMessages");
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 12, Logging & Configuration Files Slide # 29</A><!firstVideo29></pre></DIV>
+</PRE>
+
+<b><center>
+SimpleFormatter
+Output
+
+</center></b>
+<BR>Feb
+16, 2004 11:01:53 PM MessageTypes someLogMessages
+<BR>FINER:
+ENTRY
+<BR>Feb
+16, 2004 11:01:53 PM MessageTypes someLogMessages
+<BR>SEVERE:
+Show Vector
+<BR>Feb
+16, 2004 11:01:53 PM MessageTypes someLogMessages
+<BR>SEVERE:
+A severe log message
+<BR>Feb
+16, 2004 11:01:54 PM MessageTypes someLogMessages
+<BR>SEVERE:
+Logp example
+<BR>Feb
+16, 2004 11:01:54 PM MessageTypes someLogMessages
+<BR>SEVERE:
+Exception example
+<BR>java.lang.ArithmeticException:
+/ by zero
+<BR>
+       at MessageTypes.someLogMessages(MessageTypes.java:45)
+<BR>
+       at MessageTypes.main(MessageTypes.java:32)
+<BR>Feb
+16, 2004 11:01:54 PM MessageTypes someLogMessages
+<BR>FINER:
+RETURN
+<BR><BR>
+
+<b><center>
+XMLFormatter
+Sample Output
+
+</center></b>
+<BR>&lt;?xml
+version="1.0" encoding="US-ASCII" standalone="no"?&gt;
+<BR>&lt;!DOCTYPE
+log SYSTEM "logger.dtd"&gt;
+<BR>&lt;log&gt;<BR>&lt;record&gt;<BR>
+ &lt;date&gt;2004-02-16T23:01:53&lt;/date&gt;
+<BR>
+ &lt;millis&gt;1077001313695&lt;/millis&gt;
+<BR>
+ &lt;sequence&gt;0&lt;/sequence&gt;
+<BR>
+ &lt;logger&gt;edu.sdsu.cs580&lt;/logger&gt;
+<BR>
+ &lt;level&gt;FINER&lt;/level&gt;
+<BR>
+ &lt;class&gt;MessageTypes&lt;/class&gt;
+<BR>
+ &lt;method&gt;someLogMessages&lt;/method&gt;
+<BR>
+ &lt;thread&gt;10&lt;/thread&gt;
+<BR>
+ &lt;message&gt;ENTRY&lt;/message&gt;
+<BR>&lt;/record&gt;<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 12, Logging & Configuration Files Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+FileHandlers
+</center></b>
+<BR>Can
+be set to rotate files
+<BR><BR>Can
+be located in temp directory
+<BR><BR>Can
+be set to 
+<BR>
+<UL>
+<LI>   Append
+existing files
+<LI>   Overwrite
+existing files (default)
+</UL><BR>To
+change append setting either
+<BR><BR>
+<UL>
+<LI>   Use
+constructor
+</UL><BR>
+
+<PRE>
+      FileHandler(String&#160;pattern, boolean&#160;append) 
+</PRE>
+<UL>
+<LI>   Or
+use configuration file
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 12, Logging & Configuration Files Slide # 31</A><!firstVideo31></pre></DIV>
+
+<b><center>
+Loggers
+</center></b>
+<BR>Can
+have 
+<BR><BR>
+<UL>
+<LI>   Multiple
+handlers
+</UL><BR>
+<UL>
+<LI>   Multiple
+handlers of same type
+</UL><BR><BR>Loggers
+and handlers have differ log levels
+<BR><BR>Logger
+<BR>
+<UL>
+<LI>   Drops
+all messages below it log level
+<LI>   Passes
+remaining messages to all handlers
+<LI>   Handler
+can further drop more messages
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 12, Logging & Configuration Files Slide # 32</A><!firstVideo32></pre></DIV><a name="_Toc475511846"></a><BR>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+Logger
+Names
+</H3>
+<BR>Logger
+names are arbitrary
+<BR><BR>
+
+<PRE>
+   Logger.getLogger("edu.sdsu.cs580")
+   Logger.getLogger("foo")
+   Logger.getLogger("")
+</PRE>
+<BR>Sun
+recommends using hierarchical names with format
+<BR><BR>"domain.package"<BR>"domain.package.class"<BR><BR>Loggers
+inherit settings from &#8220;parent&#8221; logger
+<BR><BR>Logger
+"edu.sdsu.cs580" would inherit settings of "edu.sdsu"
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 12, Logging & Configuration Files Slide # 33</A><!firstVideo33></pre></DIV>
+
+<b><center>
+Debug
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+import java.io.*;
+import java.util.logging.*;
+public class Logging 
+   {
+   private static Logger logger = Logger.getLogger("edu.sdsu.cs580");
+   private static Logger debug = Logger.getLogger("debug");
+   // screen loging is default, as in INFO level
+   
+   static
+      {
+      try
+         {
+         // Parent sends log to the screen
+         logger.setUseParentHandlers( false);
+   
+         Handler textLog = new FileHandler("textLog.txt");
+         textLog.setLevel(Level.ALL);
+      
+         logger.addHandler(textLog);
+         logger.setLevel(Level.ALL);
+            
+         debug.setUseParentHandlers( false);
+         Handler screenLog = new ConsoleHandler();
+         debug.addHandler( screenLog);
+         debug.setLevel( Level.INFO );
+         }
+      catch (IOException fileError)
+         {
+         System.err.println( "Could not open log files");
+         }
+      }
+</PRE>
+
+  
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 12, Logging & Configuration Files Slide # 34</A><!firstVideo34></pre></DIV>
+
+<b><center>
+Example
+continued
+
+</center></b>
+<BR>
+
+<PRE>
+   public static void main (String args[]) 
+      {
+      new Logging().someLogMessages();
+      }
+      
+   public void someLogMessages()
+      {
+      logger.info( "A severe log message");
+      debug.info( "this is a debug statement");      
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio35><A name="slide35">Doc 12, Logging & Configuration Files Slide # 35</A><!firstVideo35></pre></DIV>
+</PRE>
+
+<b><center>
+Logger
+Scope
+
+</center></b>
+<BR>Logger
+settings can be defined in
+<BR><BR>
+<UL>
+<LI>   Program<LI>   Configuration
+File
+</UL><BR>Logger
+settings defined in a program exist only in that program
+<BR><BR><BR>Logger
+settings defined in a configuration file can be used by multiple programs
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio36><A name="slide36">Doc 12, Logging & Configuration Files Slide # 36</A><!firstVideo36></pre></DIV><a name="_Toc475511847"></a><BR>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+Sample
+Configuration File
+</H3>
+<BR>
+
+<PRE>
+# Use two loggers
+handlers= java.util.logging.FileHandler, java.util.logging.ConsoleHandler
+# Default global logging level.
+.level= WARNING 
+# File logger default settings
+# Default file output is in user's home directory (%h/).
+# %g &#8211; use generation numbers to distinguish rotated logs
+# limit = max size of each log file
+# count = number of output files to cycle through
+java.util.logging.FileHandler.pattern = %h/cs580Server%g.log
+java.util.logging.FileHandler.limit = 50000
+java.util.logging.FileHandler.count = 3
+java.util.logging.FileHandler.formatter = java.util.logging.XMLFormatter
+# Limit the message that are printed on the console to INFO and above.
+java.util.logging.ConsoleHandler.level = INFO
+java.util.logging.ConsoleHandler.formatter = java.util.logging.SimpleFormatter
+# Set levels of specific loggers
+edu.sdsu.level = SEVERE
+edu.sdsu.cs580.level = INFO
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio37><A name="slide37">Doc 12, Logging & Configuration Files Slide # 37</A><!firstVideo37></pre></DIV>
+
+<b><center>
+Using
+the Configuration File
+
+</center></b>
+<BR>Assume
+that configuration file is in 
+<BR>
+<UL>
+<LI>   Local
+directory
+<LI>   In
+a file called cs580Log.properties
+</UL><BR>The
+following command will use the configuration file
+<BR><BR>
+
+<PRE>
+java -Djava.util.logging.config.file=cs580Log.properties  yourClassGoesHere
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio38><A name="slide38">Doc 12, Logging & Configuration Files Slide # 38</A><!firstVideo38></pre></DIV><a name="_Toc475511848"></a><BR>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+SDSU
+Logger
+</H2>
+<BR>A
+number of Java logging systems exits for pre-JDK 1.4 Java
+<BR><BR>SDSU
+Java library contains one
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio39><A name="slide39">Doc 12, Logging & Configuration Files Slide # 39</A><!firstVideo39></pre></DIV><a name="_Toc475511849"></a><BR>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+SDSU
+Logger Example
+</H3>
+<BR>
+
+<PRE>
+import sdsu.logging.*;
+public class LoggingExample
+   {
+   public static void main(String[] args ) throws LoggerCreationException {
+      FileLogger.register( "MyLog");
+      LoggingExample test = new LoggingExample();
+      test.bar();
+      test.foo();
+   }
+   
+   public void foo() {
+      Logger.log( "foo called");
+   }
+   
+   public void bar(){
+      try {
+         Logger.log( "bar called");
+         int a = 1;
+         int b = 0;
+         int c = a/b;
+      }
+      catch (Exception error ) {
+         Logger.error( "Error in bar");
+         Logger.error( error);
+      }
+   }
+}
+</PRE>
+
+<b><center>
+MyLog.log
+contents
+
+</center></b>
+
+<PRE>
+time='2:47:57 PM';date=10/2/00;type=Log;message='bar called';
+time='2:47:57 PM';date=10/2/00;type=Error;message='Error in bar';
+time='2:47:57 PM';date=10/2/00;type=Error;message='java.lang.ArithmeticException: / by zero';
+time='2:47:57 PM';date=10/2/00;type=Log;message='foo called';
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio40><A name="slide40">Doc 12, Logging & Configuration Files Slide # 40</A><!firstVideo40></pre></DIV>
+</PRE>
+
+<b><center>
+Types
+of Loggers
+
+</center></b>
+<BR>FileLogger
+- Sends log messages to file
+<BR>
+
+<dl><dl>
+<dt></dl></dl>
+NullLogger
+- Ignores log messages
+<BR>
+
+<dl><dl>
+<dt></dl></dl>
+ScreenLogger
+- Sends log messages to screen
+<BR><BR>SelectiveLogger
+- allows you to turn off types of messages
+<BR><BR><BR>
+
+<b><center>
+Types
+of Log messages
+
+</center></b>
+<BR>debug<BR>error<BR>log<BR>warning<BR><BR><BR>
+
+<b><center>
+Debug
+Class
+
+</center></b>
+<BR>Allows
+debug states to be turned off/on
+<BR><BR>Debug
+messages contain line number if JIT is off
+<BR><BR>Output
+can be sent to file or screen
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio41><A name="slide41">Doc 12, Logging & Configuration Files Slide # 41</A><!firstVideo41></pre></DIV><a name="_Toc433365586"></a><a name="_Toc475511850"></a><BR>
+<A NAME="Heading16"></A><H1 ALIGN=CENTER>
+Application
+Parameters &amp; Configuration Files
+</H1>
+<BR>Applications
+normal have configuration files to store
+<BR><BR>
+<UL>
+<LI>   User
+preferences
+<LI>   Cached
+values
+<LI>   Window
+settings
+<LI>   Port
+numbers
+<LI>   Database
+connection information
+<LI>   Log
+file information
+<LI>   Recent
+documents/web pages
+<LI>   Cookies<LI>   Values
+that need changing without recompiling
+</UL><BR>Some
+programs use environment variables
+<BR><BR>
+
+<PRE>
+   cvs co assignment2
+</PRE>
+<BR>Command
+line program/servers/utilities have flags
+<BR><BR>
+
+<PRE>
+   ls -la
+   ps -aux
+</PRE>
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio42><A name="slide42">Doc 12, Logging & Configuration Files Slide # 42</A><!firstVideo42></pre></DIV>
+
+<b><center>
+Servers
+</center></b>
+<BR>Servers
+normally use configuration files &amp; command line flags
+<BR><BR>Environment
+variables are uses much in servers (why?)
+<BR><BR><BR>
+<UL>
+<LI>   Flag
+values override configuration file values
+</UL><BR>
+<UL>
+<LI>   Configuration
+file values override defaults in the code
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio43><A name="slide43">Doc 12, Logging & Configuration Files Slide # 43</A><!firstVideo43></pre></DIV><a name="_Toc433365587"></a><a name="_Toc475511851"></a><BR>
+<A NAME="Heading17"></A><H2 ALIGN=CENTER>
+Java</H2>
+<BR>Some
+systems have libraries to handle config files &amp; command line arguments
+<BR><BR>JDK
+does not seem to have such classes
+<BR><BR>There
+should be a number of Java libraries that provide such support
+<BR><BR>sdsu
+Java library is one such library
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio44><A name="slide44">Doc 12, Logging & Configuration Files Slide # 44</A><!firstVideo44></pre></DIV><a name="_Toc433365588"></a><a name="_Toc475511852"></a><BR>
+<A NAME="Heading18"></A><H3 ALIGN=CENTER>
+sdsu.util.ProgramProperties</H3>
+<BR>Parses
+<BR>
+
+<dl><dl>
+<dt>Configuration
+files
+
+<dt>Command
+line arguments
+</dl></dl>
+Command
+Line argument
+<BR><BR>
+
+<dl><dl>
+<dt>-flag=value
+<dt>-flag
+value
+
+<dt>-flag
+<dt>--xyz
+<dt>--
+(ignore rest of the command line )
+</dl></dl>
+<BR>File
+Formats
+<BR>
+
+<dl><dl>
+<dt>properties
+format
+<DL>
+<DT>#A
+comment to the end of the line
+
+<DT>key1=value1
+<DT>key2=value2
+    with spaces
+
+<DT>key3
+with spaces=value3 #part of the value
+</DL>
+<dt>
+<dt>sdsu.util.LabeledData
+format
+<DL>
+<DT>#A
+comment to the end of the line,
+
+<DT>key1
+= value1;
+
+<DT>key2='value2
+   with spaces';
+
+<DT>'key3
+with spaces'=value3;              # a comment
+</DL>
+<dt></dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio45><A name="slide45">Doc 12, Logging & Configuration Files Slide # 45</A><!firstVideo45></pre></DIV><DIV ALIGN=CENTER><B>Simple
+Example
+</B><BR></DIV><BR>
+
+<PRE>
+import sdsu.util.ProgramProperties;
+public class ConfigurationExample {
+   public static void main(String args[]) {
+      try
+         {
+         ProgramProperties flags = 
+            new ProgramProperties( args, "configurationFile");
+         String nameValue = 
+            flags.getString( "name" , "No name given");
+         int size = flags.getInt( "size", 0);
+         boolean switchOn = flags.containsKey( "s");
+         System.out.println( " nameValue: " + nameValue);
+         System.out.println( " size: " + size);
+         System.out.println( " switchOn: " + switchOn);
+         
+         }
+      catch (java.io.IOException readParseProblem)
+         {
+         System.err.println( "Program aborted on error " + 
+         readParseProblem);
+         }
+   }
+}
+</PRE>
+<BR>
+
+<b><center>
+File
+"configurationFile.labeledData"
+
+</center></b>
+
+<PRE>
+name=Roger;
+size=12;
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio46><A name="slide46">Doc 12, Logging & Configuration Files Slide # 46</A><!firstVideo46></pre></DIV>
+</PRE>
+
+<b><center>
+Sample
+Runs
+
+</center></b>
+<BR>java
+ConfigurationExample 
+<BR><BR>
+
+<b><center>
+Output
+</center></b>
+nameValue:
+Roger
+<BR>size:
+12
+<BR>switchOn:
+false
+<BR><BR><BR>java
+ConfigurationExample -s -name Pete
+<BR><BR>
+
+<b><center>
+Output
+</center></b>
+nameValue:
+Pete
+<BR>size:
+12
+<BR>switchOn:
+true
+<BR><BR><BR>java
+ConfigurationExample -conf=otherFile
+<BR><BR>
+
+<b><center>
+Output
+</center></b>
+nameValue:
+Sam
+<BR>size:
+8
+<BR>switchOn:
+true
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio47><A name="slide47">Doc 12, Logging & Configuration Files Slide # 47</A><!firstVideo47></pre></DIV><a name="_Toc433365589"></a><a name="_Toc475511853"></a><BR>
+<A NAME="Heading19"></A><H2 ALIGN=CENTER>
+VisualWorks</H2>
+<BR>
+
+<b><center>
+Command
+Line Arguments
+
+</center></b>
+<BR>
+
+<b><center>
+CEnvironment
+</center></b>
+<BR>Cenvironment
+class&gt;&gt;commandLine
+<BR><BR>
+
+<dl><dl>
+<dt>Returns
+array of String of flags in order they were specified
+</dl></dl>
+<BR>Starting
+VisualWorks with:
+<BR><BR>
+
+<PRE>
+   visual script.im -port 5 -host=rohan.sdsu.edu -xyz 
+</PRE>
+CEnvironment
+commandLine returns
+<BR><BR>
+
+<PRE>
+    #('visual' 'script.im' '-port' '5' '-host=rohan.sdsu.edu' '-xyz')
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio48><A name="slide48">Doc 12, Logging & Configuration Files Slide # 48</A><!firstVideo48></pre></DIV>CEnvironment
+class&gt;&gt; userEnvironment
+<BR><BR>
+
+<dl><dl>
+<dt>Returns
+CEnvironment object with user&#8217;s environment variables
+</dl></dl>
+<BR>
+
+<PRE>
+| user |
+user :=CEnvironment userEnvironment. 
+user at: 'CVSROOT'
+</PRE>
+<BR>returns
+value of CVSROOT environment variable
+<BR><BR>CEnvironment
+is a subclass of Dictionary
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio49><A name="slide49">Doc 12, Logging & Configuration Files Slide # 49</A><!firstVideo49></pre></DIV>
+
+<b><center>
+Registering
+for Flags
+
+</center></b>
+<BR>To
+avoid parsing the command line array 
+<BR><BR>Classes
+can register to be informed of individual flags
+<BR><BR>To
+register add method to CommanlLineInterest class 
+<BR>In
+dependencies-pragma protocol
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio50><A name="slide50">Doc 12, Logging & Configuration Files Slide # 50</A><!firstVideo50></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+CommanlLineInterest class&gt;&gt;port: aTokenReadStream
+   &lt;triggerAtSystemEvent: #returnFromSnapshot option: '-port'&gt;
+   | port |
+   port := aTokenReadStream next asNumber.
+   SimpleDateServer port: port.
+   
+   &#8220;Now make SimpleDateServer&gt;&gt;port: set the port. 
+</PRE>
+<BR><BR>aTokenReadStream
+next returns the value after the flag
+<BR><BR>CommanlLineInterest
+class&gt;&gt;port:  is called on startup when flag -port exits on command line
+<BR><BR>Only
+supports -flag value options
+<BR><BR>Can
+have method triggered at 
+<BR>
+<UL>
+<LI>   #earlySystemInstallation<LI>   #returnFromSnapshot</UL><BR>
+#earlySystemInstallation flags are handled from left to right 
+<BR><BR>Then
+#returnFromSnapshot flags are handled from left to right
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio51><A name="slide51">Doc 12, Logging & Configuration Files Slide # 51</A><!firstVideo51></pre></DIV>
+
+<b><center>
+Configuration
+Files
+
+</center></b>
+<BR><BR>VisualWorks
+servers use configuration files
+<BR><BR>No
+system wide classes for supporting them
+<BR><BR>Too
+easy to create own system?
+<BR><BR><BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../dataArch/dataArch.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs580/notes/logging/logging.html&width=0&type=alt>
+	</SUB> visitors since 17-Feb-04
+	&nbsp&nbsp&nbsp<A HREF="../networks/networks.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

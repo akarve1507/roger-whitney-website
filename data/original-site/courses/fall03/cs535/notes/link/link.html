@@ -1,0 +1,711 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 13, Linked List
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming<BR>
+		Fall Semester, 2003<BR>
+		Linked List
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../terms/terms.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../abstract/abstract.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 16-Oct-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 13, Linked List </H3></CENTER>
+<UL>
+<A HREF="link.html#Heading1">Ordered Double Linked List &#8211; Iterative Solution</A><BR>
+<UL>
+<A HREF="link.html#Heading2">Solution 1 &#8211; Dumb Node</A><BR>
+<A HREF="link.html#Heading3">Solution 2 &#8211; Good Node</A><BR>
+<A HREF="link.html#Heading4">Solution 3 SmartNode</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+
+<b><center>
+References
+
+</center></b>
+<BR>CS535
+lecture notes, Fall 1994
+<BR><BR>
+<B>Copyright
+</B>&#169;,
+All rights reserved. 2003 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San
+Diego, CA 92182-7700 USA. OpenContent (
+<A HREF="http://www.opencontent.org/opl.shtml">http://www.opencontent.org/opl.shtml</A>)
+license defines the copyright on this document.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 13, Linked List Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc464800132"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Ordered
+Double Linked List &#8211; Iterative Solution
+<a name="_Toc464800133"></a></H1>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Solution
+1 &#8211; Dumb Node
+</H2>
+<BR>
+
+<PRE>
+Smalltalk defineClass: #DumbNode
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'value previous next '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>DumbNode
+methodsFor: 'accessing'
+<BR><BR>
+
+<PRE>
+next
+   ^next
+</PRE>
+<BR>
+
+<PRE>
+next: aNode
+   next := aNode
+</PRE>
+<BR>
+
+<PRE>
+previous
+   ^previous
+</PRE>
+<BR>
+
+<PRE>
+previous: aNode
+   previous := aNode
+</PRE>
+<BR>
+
+<PRE>
+value
+   ^value
+</PRE>
+<BR>
+
+<PRE>
+value: anObject
+   value := anObject 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 13, Linked List Slide # 3</A><!firstVideo3></pre></DIV>
+Smalltalk defineClass: #LinkedListDumbNode
+   superclass: #{Core.SequenceableCollection}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'head tail size '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>
+
+<PRE>
+LinkedListDumbNode class methodsFor: 'instance creation'
+</PRE>
+<BR>
+
+<PRE>
+new
+   ^super new initialize 
+</PRE>
+
+<b><center>
+Instance
+methods
+
+</center></b>
+
+<PRE>
+
+initialize
+   size := 0. 
+</PRE>
+<BR>
+
+<PRE>
+at: anInteger
+   | current |
+   (anInteger &lt; 1) | (anInteger &gt; size)
+      ifTrue:[SubscriptOutOfBoundsError raiseSignal].
+   current := head.
+   (anInteger -1) timesRepeat: [current :=current next].
+   ^current value
+</PRE>
+<BR>
+
+<PRE>
+size
+   ^size 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 13, Linked List Slide # 4</A><!firstVideo4></pre></DIV>
+
+<PRE>
+add: aMagnitude 
+   | current previous newNode |
+   size := size + 1.
+   head ifNil: 
+         [tail := head := DumbNode new.
+         head value: aMagnitude.
+         ^aMagnitude].
+   newNode := DumbNode new.
+   newNode value: aMagnitude.
+   tail value &lt; aMagnitude 
+      ifTrue: 
+         [tail next: newNode.
+         newNode previous: tail.
+         tail := newNode.
+         ^aMagnitude].
+   aMagnitude &lt; head value 
+      ifTrue: 
+         [head previous: newNode.
+         newNode next: head.
+         head := newNode.
+         ^aMagnitude].
+   current := head.
+   previous := nil.
+   [current value &lt; aMagnitude] whileTrue: 
+         [previous := current.
+         current := current next].
+   previous next: newNode.
+   newNode previous: previous.
+   newNode next: current.
+   current previous: newNode.
+   ^aMagnitude
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 13, Linked List Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc464800134"></a>
+</PRE>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Solution
+2 &#8211; Good Node
+</H2>
+
+<PRE>
+Smalltalk defineClass: #GoodNode
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'value previous next '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>
+
+<b><center>
+GoodNode
+class methodsFor: 'instance creation'
+
+</center></b>
+<BR>
+
+<PRE>
+value: aMagnitude
+   ^self new value: aMagnitude 
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+append: aNode
+   aNode next: next.
+   next ifNotNil: [next previous: aNode].
+   aNode previous: self.
+   next := aNode
+</PRE>
+<BR>
+
+<PRE>
+next
+   ^next
+</PRE>
+<BR>
+
+<PRE>
+next: anObject
+   next := anObject
+</PRE>
+<BR>
+
+<PRE>
+previous
+   ^previous
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 13, Linked List Slide # 6</A><!firstVideo6></pre></DIV>
+
+<PRE>
+previous: anObject
+   previous := anObject
+</PRE>
+<BR>
+
+<PRE>
+value
+   ^value
+</PRE>
+<BR>
+
+<PRE>
+value: anObject
+   value := anObject 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 13, Linked List Slide # 7</A><!firstVideo7></pre></DIV>
+Smalltalk defineClass: #LinkedListGoodNode
+   superclass: #{Core.SequenceableCollection}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'head tail size '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+
+<b><center>
+LinkedListGoodNode
+class methodsFor: 'instance creation'
+
+</center></b>
+
+<PRE>
+
+new
+   ^super new initialize 
+</PRE>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+
+<PRE>
+
+initialize
+   size := 0.
+size
+   ^size 
+at: anInteger
+   | current |
+   (anInteger &lt; 1) | (anInteger &gt; size) 
+      ifTrue:[SubscriptOutOfBoundsError raiseSignal].
+   current := head.
+   (anInteger -1) timesRepeat: [current :=current next].
+   ^current value
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 13, Linked List Slide # 8</A><!firstVideo8></pre></DIV>
+add: aMagnitude 
+   | current previous newNode |
+   size := size + 1.
+   head ifNil: 
+         [tail := head := GoodNode value: aMagnitude.
+         ^aMagnitude].
+   newNode := GoodNode value: aMagnitude.
+   tail value &lt; aMagnitude 
+      ifTrue: 
+         [tail append: newNode.
+         tail := newNode.
+         ^aMagnitude].
+   aMagnitude &lt; head value 
+      ifTrue: 
+         [newNode append: head.
+         head := newNode.
+         ^aMagnitude].
+   current := head.
+   previous := nil.
+   [current value &lt; aMagnitude] whileTrue: 
+         [previous := current.
+         current := current next].
+   previous append: newNode.
+   ^aMagnitude
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 13, Linked List Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc464800135"></a>
+</PRE>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Solution
+3 SmartNode
+</H2>
+<BR>
+
+<PRE>
+Smalltalk defineClass: #SmartNode
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'value previous next '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>SmartNode
+class methodsFor: 'instance creation'
+<BR><BR>
+
+<PRE>
+value: aMagnitude
+   ^self new value: aMagnitude 
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+&lt; aNode
+   ^value &lt; aNode value
+</PRE>
+<BR>
+
+<PRE>
+next
+   ^next
+</PRE>
+<BR>
+
+<PRE>
+next: anObject
+   next := anObject
+</PRE>
+<BR>
+
+<PRE>
+prepend: aNode
+   aNode next: self.
+   aNode previous: previous.
+   previous ifNotNil: [previous next: aNode].
+   previous := aNode
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 13, Linked List Slide # 10</A><!firstVideo10></pre></DIV>
+
+<PRE>
+previous
+   ^previous
+</PRE>
+<BR>
+
+<PRE>
+previous: anObject
+   previous := anObject
+</PRE>
+<BR>
+
+<PRE>
+value
+   ^value
+</PRE>
+<BR>
+
+<PRE>
+value: anObject
+   value := anObject 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 13, Linked List Slide # 11</A><!firstVideo11></pre></DIV>
+
+<PRE>
+Smalltalk defineClass: #HeadNode
+   superclass: #{Smalltalk.SmartNode}
+   indexedType: #none
+   private: false
+   instanceVariableNames: ''
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+&lt; aNode
+   "Act like value is negative infinity"
+   ^true 
+</PRE>
+<BR>
+
+<PRE>
+Smalltalk defineClass: #TailNode
+   superclass: #{Smalltalk.SmartNode}
+   indexedType: #none
+   private: false
+   instanceVariableNames: ''
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+&lt; aNode
+   "Act like value is infinity"
+   ^false 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 13, Linked List Slide # 12</A><!firstVideo12></pre></DIV>
+
+<PRE>
+Smalltalk defineClass: #LinkedListSmartNode
+   superclass: #{Core.SequenceableCollection}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'head tail size '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>LinkedListSmartNode
+class methodsFor: 'instance creation'
+<BR><BR>
+
+<PRE>
+new
+   ^super new initialize 
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+at: anInteger
+   | current |
+   (anInteger &lt; 1) | (anInteger &gt; size) 
+      ifTrue:[SubscriptOutOfBoundsError raiseSignal].
+   current := head.
+   anInteger timesRepeat: [current :=current next].
+   ^current value
+</PRE>
+<BR>
+
+<PRE>
+initialize
+   size := 0.
+   head := HeadNode new.
+   tail := TailNode new.
+   tail prepend: head
+</PRE>
+<BR>
+
+<PRE>
+size
+   ^size 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 13, Linked List Slide # 13</A><!firstVideo13></pre></DIV>
+add: aMagnitude 
+   | newNode current |
+   size := size + 1.
+   newNode := SmartNode value: aMagnitude.
+   current := head.
+   [current &lt; newNode] whileTrue: [current := current next].
+   current prepend: newNode.
+   ^aMagnitude
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 13, Linked List Slide # 14</A><!firstVideo14></pre></DIV><DIV ALIGN=CENTER><B>OOPS
+verses Procedural Solution of
+</B><BR></DIV><DIV ALIGN=CENTER><B>Ordered
+Single Linked List Problem
+</B><BR></DIV>
+
+<b><center>
+CS
+535 Fall 1994
+
+</center></b>
+<BR>Operations
+on List:
+<BR>
+<UL>
+<LI>   Add
+elements
+<LI>   Remove
+element
+<LI>   Print
+list
+<LI>   Test
+of inclusion
+<LI>   Access</UL><BR>
+<TABLE >
+<COLGROUP>
+      <COL width="184">
+      <COL width="121">
+      <COL width="121">
+      <COL width="72">
+</COLGROUP>
+<TR>
+<TD WIDTH=184 >
+<BR></TD>
+<TD WIDTH=121 >
+<DIV ALIGN=CENTER>Procedural<BR>
+</TD>
+<TD WIDTH=121 >
+<DIV ALIGN=CENTER>C++
+Data Structure Text 
+<BR></DIV>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=CENTER>C++<BR></DIV><DIV ALIGN=CENTER>OOPS<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=184 >
+Lines
+of Code (LOC)
+<BR>
+</TD>
+<TD WIDTH=121 >
+<DIV ALIGN=CENTER>100<BR></DIV>
+</TD>
+<TD WIDTH=121 >
+<DIV ALIGN=CENTER>56<BR></DIV>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=CENTER>25<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=184 >
+Functions
+defined
+<BR>
+</TD>
+<TD WIDTH=121 >
+<DIV ALIGN=CENTER>5<BR></DIV>
+</TD>
+<TD WIDTH=121 >
+<DIV ALIGN=CENTER>21<BR></DIV>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=CENTER>18<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=184 >
+LOC/function<BR>
+</TD>
+<TD WIDTH=121 >
+<DIV ALIGN=CENTER>20<BR></DIV>
+</TD>
+<TD WIDTH=121 >
+<DIV ALIGN=CENTER>2.7<BR></DIV>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=CENTER>1.4<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=184 >
+Add
+functions
+<BR>
+</TD>
+<TD WIDTH=121 >
+<DIV ALIGN=CENTER>1<BR></DIV>
+</TD>
+<TD WIDTH=121 >
+<DIV ALIGN=CENTER>3<BR></DIV>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=CENTER>3<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=184 >
+LOC
+for add
+<BR>
+</TD>
+<TD WIDTH=121 >
+<DIV ALIGN=CENTER>23<BR></DIV>
+</TD>
+<TD WIDTH=121 >
+<DIV ALIGN=CENTER>11<BR></DIV>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=CENTER>4<BR></DIV>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../terms/terms.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall03/cs535/notes/link/link.html&width=0&type=alt>
+	</SUB> visitors since 16-Oct-03
+	&nbsp&nbsp&nbsp<A HREF="../abstract/abstract.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

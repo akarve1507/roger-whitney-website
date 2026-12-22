@@ -1,0 +1,1429 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 15, Assignment 1 Comments
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2001<BR>
+		Assignment 1 Comments
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../refactoring/refactoring.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../proxy/proxy.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 10-Apr-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 15, Assignment 1 Comments </H3></CENTER>
+<UL>
+<A HREF="ass1.html#Heading1">Standard Issues</A><BR>
+<UL>
+<A HREF="ass1.html#Heading2">Code formatting</A><BR>
+<A HREF="ass1.html#Heading3">Line Wrap</A><BR>
+<A HREF="ass1.html#Heading4">Refactorings to reduce nesting levels</A><BR>
+<UL>
+<A HREF="ass1.html#Heading5">Replace Nested Conditional with Guard Clauses</A><BR>
+<A HREF="ass1.html#Heading6">Decompose Conditional</A><BR>
+<A HREF="ass1.html#Heading7">Introduce Null Object</A><BR>
+</UL>
+<A HREF="ass1.html#Heading8">Comments</A><BR>
+<UL>
+<A HREF="ass1.html#Heading9">Kinds of Comments</A><BR>
+<A HREF="ass1.html#Heading10">Commenting Efficiently</A><BR>
+<A HREF="ass1.html#Heading11">Commenting Techniques</A><BR>
+<UL>
+<A HREF="ass1.html#Heading12">Commenting Individual Lines</A><BR>
+<A HREF="ass1.html#Heading13">Commenting Paragraphs of Code</A><BR>
+</UL>
+<A HREF="ass1.html#Heading14">Commenting Data Declarations</A><BR>
+<A HREF="ass1.html#Heading15">Commenting Routines</A><BR>
+</UL>
+</UL>
+<A HREF="ass1.html#Heading16">Outline of Solution</A><BR>
+<UL>
+<A HREF="ass1.html#Heading17">Problem 3. Visitor</A><BR>
+<A HREF="ass1.html#Heading18">Problem 4 Strategy</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Code
+Complete, McConnell, Microsoft Press, 1993
+<BR><BR>Refactoring:
+Improving the Design of Existing Code, Fowler, Addison Wesley Longman, 1999
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 15, Assignment 1 Comments Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Standard
+Issues
+</H1>
+
+<b><center>
+Consistency
+</center></b>
+<BR>There
+is a lot of flexibility in the coding styles
+<BR><BR><B>Be
+consistent
+</B><BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>In
+Java you can declare fields anywhere in the class
+<BR><BR>Most
+people put them either at the begging or end of a class
+<BR><BR>Pick
+one location and always do it.
+<BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+public void foo()
+{
+   code here
+}
+</PRE>
+<BR>
+
+<PRE>
+public void bar() { code here }
+</PRE>
+<BR>
+
+<PRE>
+public void foobar() {
+   code here
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 15, Assignment 1 Comments Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Code
+formatting
+</H2>
+<BR>Indentation
+is important
+<BR>Alignment
+is important
+<BR><BR>
+
+<PRE>
+
+public abstract class HttpTransaction
+ {
+ HashMap headers = new HashMap();
+ byte[] body;
+     abstract void  parseFirstLine(ByteReader input ); q 
+ abstract String firstLineToString();
+   public void fromStream( InputStream input) throws IOException
+ {
+  ByteReader bufferedInput = new ByteReader( input);
+      
+parseFirstLine(bufferedInput);
+if ( hasHeaders() )
+parseHeaders(bufferedInput);
+if (hasBody() )
+parseBody(bufferedInput);
+}
+      
+   public byte[] toBytes()
+    {
+   if (!hasBody())
+       return toString().getBytes();
+      String headerString = toString();
+     int length = headerString.length() + body.length;
+      byte[]  transaction = new byte[length];  
+     System.arraycopy(headerString.getBytes(), 0, transaction, 0, headerString.length());
+         System.arraycopy(body, 0, transaction, headerString.length(), body.length);
+    return transaction;
+      }
+      
+   public boolean hasContentLength()
+      {
+      return (headers.containsKey( "Content-length" ) || 
+         headers.containsKey( "Content-Length" ));
+      } 
+</PRE>
+<BR><a name="_Toc499362792"></a><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 15, Assignment 1 Comments Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Line
+Wrap<A NAME="Index1"></A></H2>
+<BR>Just
+say no to line wrap in source code
+<BR><BR>
+
+<PRE>
+   public byte[] toBytes()
+      {
+      if (!hasBody())
+         return toString().getBytes();      //get the string and 
+convert it to bytes then return it
+      String headerString = toString();//convert to a string
+      int length = headerString.length() +
+ body.length;
+      byte[]  transaction = new byte[length];//declare transaction
+      System.arraycopy(headerString.getBytes(), 0, 
+transaction, 0, headerString.length());
+      System.arraycopy(body, 0, transaction, 
+headerString.length(), body.length);
+      return transaction;
+      }
+         {
+         String requestLine = readLine(input);      // Read a 
+Line of input from the input
+         while (requestLine.length() &gt; 0 )
+            {
+            int separatorIndex = requestLine.indexOf(':');
+            String name = requestLine.substring(0, 
+separatorIndex);
+            String value = 
+requestLine.substring(separatorIndex + 1).trim();
+            headers.put( name, value);
+            requestLine = readLine(input);
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 15, Assignment 1 Comments Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+What
+Causes Line wrap
+
+</center></b>
+<BR>
+
+<b><center>
+End
+of line comments
+
+</center></b>
+<BR>
+
+<PRE>
+         String requestLine = readLine(input);      // Read a 
+Line of input from the input
+</PRE>
+<BR><B>Solution</B><BR><BR>
+<UL>
+<LI>   Do
+not use end of line comments
+</UL><BR><BR>
+
+<b><center>
+Long
+Variable Names
+
+</center></b>
+<BR>IfYouHaveReallyLongVariableNames
+they will cause line wrap
+<BR><BR>ReallyLongVariableNamesAreHardToRead<BR><BR><B>Solution</B><BR><BR>
+<UL>
+<LI>   Use
+short expressive name
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 15, Assignment 1 Comments Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Nesting
+and Line Wrap
+
+</center></b>
+<BR>Nesting
+code can cause line wrap
+<BR><BR>
+
+<PRE>
+if ( blah ) {
+   if (more blah) {
+      foo;
+   else {
+      if ( bar ) {
+         not bar
+      else {
+         if ( more bar ) {
+            if (even more bar ) {
+               if (still more bar ) {
+                  if (even still more bar ) {
+                     if ( bar until you can&#8217;t stand it ) {
+                        if ( foo ) {
+                           if ( more foo ) {
+                              if ( still more foo ) {
+                                 if ( you can understand the nesting level here please do not work for me) {
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 15, Assignment 1 Comments Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+
+<b><center>
+Nesting
+levels
+
+</center></b>
+<BR>Don't
+go deep.
+<BR><BR><a name="_Toc509739379"></a><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 15, Assignment 1 Comments Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Refactorings
+to reduce nesting levels</H2>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Replace
+Nested Conditional with Guard Clauses<A NAME="Index2"></A><A NAME="fnB1" HREF="#fn1">[1]</A></H3>
+<BR>A
+method has conditional behavior that does not make clear the normal path of
+execution
+<BR><BR><I>Use
+guard clauses for all the special cases
+</I><BR><BR>
+
+<PRE>
+double getPayAmount() {
+   double result;
+   if ( _isDead) 
+      result = deadAMount();
+   else {
+      if ( _isSeparated) 
+         result = separatedAmount();
+      else {
+         if (_isRetired) 
+            result = retiredAmount();
+         else
+            result = normalPayAmount();
+      }
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+double getPayAmount() {
+   if ( _isDead) 
+      return deadAMount();
+   if ( _isSeparated) 
+      return separatedAmount();
+   if (_isRetired) 
+      return  retiredAmount();
+   return normalPayAmount();
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 15, Assignment 1 Comments Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc509739375"></a><BR>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Decompose
+Conditional<A NAME="Index3"></A><A NAME="fnB2" HREF="#fn2">[2]</A></H3>
+<BR>You
+have a complicated conditional (if-then-else) statement
+<BR><BR><I>Extract
+methods from the condition, then part and else parts
+</I><BR><BR>
+
+<b><center>
+Example<A NAME="fnB3" HREF="#fn3">[3]</A>
+</center></b>
+<BR>
+
+<PRE>
+   if (date.before (SUMMER_START) || date.after(SUMMER_END))
+      charge = quality * _winterRate + _winterServiceCharge;
+   else
+      charge = quantity * _summerRate
+</PRE>
+<BR>becomes<BR><BR>
+
+<PRE>
+   if (notSummer( date))
+      charge = winterCharge(quantity);
+   else
+      charge = summerCharge(quantity);
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 15, Assignment 1 Comments Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc509739381"></a>
+</PRE>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Introduce
+Null Object<A NAME="Index4"></A><A NAME="fnB4" HREF="#fn4">[4]</A></H3>
+<BR>You
+have repeated checks for a null value
+<BR><BR><I>Replace
+the null value with a null object
+</I><BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+void add(int key, String value)
+   if (key &lt; _key ) {
+      if (right == null)
+         left == new BinaryNode(key, value);
+      else
+         left .add( key, value);
+      etc.
+</PRE>
+<BR>Use
+a NullNode object that has a pointer to its parent
+<BR><BR>The
+NullNode add(key,value) method adds a new subtree to its parent
+<BR><BR>Then
+we get:
+<BR><BR>
+
+<PRE>
+void add(int key, String value)
+   if (key &lt; _key ) {
+      left .add( key, value);
+      etc.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 15, Assignment 1 Comments Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+An
+Example
+
+</center></b>
+
+<PRE>
+void add(int key, String value)
+   if (key &lt; _key ) {
+      if (left == null)
+         left = new BinaryNode(key, value);
+      else
+         left.add( key, value);
+   else {
+      if (key == _key )
+         value = _value;
+      else {
+         if (key &gt; _key ) {
+            if ( right == null ) {
+               right = new BinaryNode(key, value);
+            else
+               left.add( key, value);
+         }
+      }
+   }
+}
+</PRE>
+Applying
+the above ideas this becomes
+<BR><BR>
+
+<PRE>
+void add(int key, String value)
+   if (key &lt; _key )
+      retun left.add( key, value);
+   if (key == _key )
+      return value = _value;
+   if (key &gt; _key ) 
+      return left.add( key, value);
+}
+</PRE>
+<a name="_Toc491944461"></a><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 15, Assignment 1 Comments Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Comments<A NAME="Index5"></A></H2>
+<BR>"Comments
+are easier to write poorly than well, and comments can be more damaging than
+helpful"
+<BR>
+
+<b><center>
+What
+does this do?
+
+</center></b>
+<BR>
+
+<PRE>
+for i := 1 to Num do
+ MeetsCriteria[ i ] := True;
+for  i := 1 to Num / 2  do begin
+ j := i + i;
+ while ( j &lt;= Num ) do begin
+  MeetsCriteria[ j ] := False;
+  j := j + i;
+ end;
+for i := 1 to Mun do
+ if MeetsCriteria[ i ] then
+  writeln( i, ' meets criteria ' );
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 15, Assignment 1 Comments Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+How
+many comments does this need?
+
+</center></b>
+
+<PRE>
+
+for PrimeCandidate:= 1 to Num do
+   IsPrime[ PrimeCandidate] := True;
+for  Factor:= 1 to Num / 2  do begin
+   FactorableNumber := Factor + Factor ;
+   while ( FactorableNumber &lt;= Num ) do begin
+      IsPrime[ FactorableNumber ] := False;
+      FactorableNumber := FactorableNumber + Factor ;
+   end;
+end;
+for PrimeCandidate:= 1 to Num do
+   if IsPrime[ PrimeCandidate] then
+      writeln( PrimeCandidate, ' is Prime ' );
+</PRE>
+
+<b><center>
+Good
+Programming Style is the Foundation of Well Commented Program
+
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 15, Assignment 1 Comments Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc491944462"></a><BR>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Kinds
+of Comments<A NAME="Index6"></A></H3>
+<BR>
+<UL>
+<LI>   Repeat
+of the code
+</UL><BR>
+
+<PRE>
+   X := X + 1    /* add one to X
+   /** Integer value */
+   private int key;
+   /** String value */
+   private String value;
+</PRE>
+<BR>
+<UL>
+<LI>   Explanation
+of code
+</UL>
+<dl><dl>
+<dt>Used
+to explain complicated or tricky code
+</dl></dl>
+
+<PRE>
+      *p++-&gt;*c = a
+      /* first we need to increase p by one, then ..
+</PRE>
+
+<dl><dl>
+<dt>
+<dt>Make
+code simpler before commenting
+</dl></dl>
+
+<PRE>
+      (*(p++))-&gt;*c = a
+      ObjectPointerPointer++;
+      ObjectPointer = *ObjectPointerPointer;
+      ObjectPointer -&gt;*DataMemberPointer = a;
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 15, Assignment 1 Comments Slide # 15</A><!firstVideo15></pre></DIV>
+<UL>
+<LI>   Marker
+in the code
+</UL><BR>
+
+<PRE>
+/*  **** Need to add error checking here  **** */
+</PRE>
+<BR><BR>
+<UL>
+<LI>   Summary
+of the code
+</UL>
+<dl><dl>
+<dt>Distills
+a few lines of code into one or two sentences
+</dl></dl>
+<UL>
+<LI>   Description
+of the code's intent
+</UL><BR>
+
+<dl><dl>
+<dt>Explains
+the purpose of a section of code
+</dl></dl>
+<BR>
+
+<PRE>
+{ get current employee information }   intent
+{ update EmpRec structure }     what
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 15, Assignment 1 Comments Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc491944463"></a><BR>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Commenting
+Efficiently
+</H3>
+<BR>
+<UL>
+<LI>   Use
+styles that are easy to maintain
+</UL><BR>
+
+<PRE>
+/***********************************
+ * module: Print                   *
+ *                                 *
+ * author: Roger Whitney           *
+ * date:   Sept. 10, 1995          *
+ *                                 *
+ * blah blah blah                  *
+ *                                 *
+ ***********************************/
+/***********************************
+  module: Print          
+                         
+  author: Roger Whitney  
+  date:   Sept. 10, 1995 
+                         
+  blah blah blah         
+                         
+ ***********************************/
+</PRE>
+<UL>
+<LI>   Comment
+as you go along
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 15, Assignment 1 Comments Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc491944464"></a><BR>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Commenting
+Techniques</H3>
+<A NAME="Heading12"></A><H4 ALIGN=CENTER>
+Commenting
+Individual Lines
+</H4>
+<BR>Avoid
+self-indulgent comments
+<BR>
+
+<dl><dl>
+<dt></dl></dl>
+
+<PRE>
+MOV AX,  723h        ;    R. I. P. L. V. B.
+</PRE>
+<BR><BR><BR>Endline
+comments have problems
+<BR><BR><BR>
+
+<PRE>
+MemToInit := MemoryAvailable(); { get memory available }
+</PRE>
+<BR><BR>
+
+<dl><dl>
+<dt>Not
+much room for comment
+
+<dt>Must
+work to format the comment
+</dl></dl>
+<BR><BR><BR>Use
+endline comments on
+<BR><BR>
+
+<dl><dl>
+<dt>Data
+declarations
+
+<dt>Maintenance
+notes
+
+<dt>Mark
+ends of blocks
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 15, Assignment 1 Comments Slide # 18</A><!firstVideo18></pre></DIV>
+<A NAME="Heading13"></A><H4 ALIGN=CENTER>
+Commenting
+Paragraphs of Code
+</H4>
+<BR>Write
+comments at the level of the code's intent
+<BR><BR>Comment
+the why rather than the how
+<BR><BR>Make
+every comment count
+<BR><BR>Document
+surprises
+<BR><BR>Avoid
+abbreviations
+<BR><BR>
+
+<b><center>
+How
+verses Why
+
+</center></b>
+<BR>
+
+<center>
+How
+</center>
+
+<PRE>
+/* if allocation flag is zero */
+if ( AllocFlag == 0 ) ...
+</PRE>
+<BR><BR>
+
+<center>
+Why
+</center>
+
+<PRE>
+/* if allocating a new member */
+if ( AllocFlag == 0 ) ...
+</PRE>
+<BR><BR>
+
+<center>
+Even Better
+</center>
+
+<PRE>
+/* if allocating a new member */
+if ( AllocFlag == NEW_MEMBER ) ...
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 15, Assignment 1 Comments Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Summary
+comment on How
+
+</center></b>
+<BR>
+
+<PRE>
+{ check each character in "InputStr" until a 
+  dollar sign is found or all characters have 
+  been checked }
+Done   := false;
+MaxPos := Length( InputStr );
+i      := 1;
+while ( (not Done) and (i &lt;= MaxLen) ) begin
+   if ( InputStr[ i ] = '$' ) then
+      Done := True
+   else
+      i := i + 1
+end;
+</PRE>
+
+<b><center>
+Summary
+comment on Intent
+
+</center></b>
+<BR>
+
+<PRE>
+{ find the command-word terminator }
+Done   := false;
+MaxPos := Length( InputStr );
+i      := 1;
+while ( (not Done) and (i &lt;= MaxPos ) ) begin
+   if ( InputStr[ i ] = '$' ) then
+      Done := True
+   else
+      i := i + 1
+end;
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 15, Assignment 1 Comments Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Summary
+comment on Intent with Better Style
+
+</center></b>
+<BR>
+
+<PRE>
+{ find the command-word terminator }
+FoundTheEnd      := false;
+MaxCommandLength := Length( InputStr );
+Index            := 1;
+while ((not FoundTheEnd) and 
+       (Index &lt;= MaxCommandLength)) begin
+   if ( InputStr[ Index ] = '$' ) then
+      FoundTheEnd := True;
+   else
+      Index := Index + 1;
+end;
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 15, Assignment 1 Comments Slide # 21</A><!firstVideo21></pre></DIV><a name="_Toc491944465"></a><BR>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+Commenting
+Data Declarations
+</H3>
+<BR>Comment
+the units of numeric data
+<BR><BR>Comment
+the range of allowable numeric values
+<BR><BR>Comment
+coded meanings
+<BR><BR>
+
+<PRE>
+var
+   CursorX:      1..MaxCols;   { horizontal screen position of cursor }
+   CursorY:      1..MaxRows;   { vertical position of cursor on screen }
+   AntennaLength:   Real;   { length of antenna in meters: &gt;= 2 }
+   SignalStrength:   Integer;   { strength of signal in kilowatts: &gt;= 1 }
+   CharCode:      0..255;   { ASCII character code }
+   CharAttib:      Integer;   { 0=Plain; 1=Italic; 2=Bold  }
+   CharSize:         4..127;   { size of character in points }
+Comment limitations on input data
+Document flags to the bit level
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 15, Assignment 1 Comments Slide # 22</A><!firstVideo22></pre></DIV><a name="_Toc491944466"></a><BR>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+Commenting
+Routines
+</H3>
+<BR>Avoid
+Kitchen-Sink Routine Prologs
+<BR><BR>Keep
+comments close to the code they describe
+<BR><BR>Describe
+each routine in one or two sentences at the top of the routine
+<BR><BR>Document
+input and output variables where they are declared
+<BR><BR>Differentiate
+between input and output data
+<BR><BR>Document
+interface assumptions
+<BR><BR>Keep
+track of the routine's change history
+<BR><BR>Comment
+on the routine's limitation
+<BR><BR>Document
+the routine's global effects
+<BR><BR>Document
+the source of algorithms that are used
+<BR><BR>
+
+<PRE>
+procedure InsertionSort 
+   {
+   Var   Data:      SortArray;    { sort array elements }
+      FirstElement:   Integer        {index of first element to sort}
+      LastElement:   Integer        {index of last element to sort}
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 15, Assignment 1 Comments Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+Comments
+From Hell
+
+</center></b>
+<BR>
+
+<PRE>
+//*****************************************************
+//*****************************************************
+// Class: Proxy
+//*****************************************************
+//*****************************************************
+public class Proxy {
+   //***************************************************
+   //Default Constructor
+   //***************************************************
+   public Proxy() { blah }
+   //***************************************************
+   //Constructor
+   //***************************************************
+   public Proxy(int size) {
+   _size = size;}
+   //***************************************************
+   //Main
+   //***************************************************
+   public static void public static void main( String[] args ) {
+      //Create a new socket
+      ServerSocket acceptor = new ServerSocket(0);
+      //Print out the port number
+      System.out.println("On port " + acceptor.getLocalPort());
+      while (true) {//runs forever, until program is manually killed
+         Socket client = acceptor.accept();//Accept a new connection
+         processRequest(//Process the client request 
+            client.getInputStream(),//get the input
+            client.getOutputStream());//get the ouput
+         client.close();//Close the connection
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 15, Assignment 1 Comments Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Less
+is Better
+
+</center></b>
+<BR>
+
+<PRE>
+public class Proxy 
+   {
+
+   public Proxy() 
+      { 
+      blah 
+      }
+
+   public Proxy(int size) 
+      {
+      _size = size;
+      }
+
+   public static void public static void main( String[] args ) 
+      {
+      ServerSocket acceptor = new ServerSocket(0);
+      System.out.println("On port " + acceptor.getLocalPort());
+
+      //Must kill process to terminate
+      while (true) 
+         {
+         Socket client = acceptor.accept();
+         processRequest( 
+            client.getInputStream(),
+            client.getOutputStream());
+         client.close();
+         }
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 15, Assignment 1 Comments Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+If
+you really need to separate Sections
+
+</center></b>
+<BR>
+
+<PRE>
+//-------------------------------------------------------------
+</PRE>
+<BR>
+
+<PRE>
+public class Proxy 
+   {
+
+   public Proxy() 
+      { 
+      blah 
+      }
+
+   public Proxy(int size) 
+      {
+      _size = size;
+      }
+
+   public static void public static void main( String[] args ) 
+      {
+      ServerSocket acceptor = new ServerSocket(0);
+      System.out.println("On port " + acceptor.getLocalPort());
+
+      //Must kill process to terminate
+      while (true) {
+         Socket client = acceptor.accept();
+         processRequest( 
+            client.getInputStream(),
+            client.getOutputStream());
+         client.close();
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 15, Assignment 1 Comments Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+Names
+
+</center></b>
+Use
+the Java standard 
+<BR><BR>
+
+<PRE>
+thisIsTheJavaStandardNameStyleForMethodNamesAndVariables
+</PRE>
+<BR>
+
+<PRE>
+ClassName
+</PRE>
+<BR>STATIC_FINAL<BR><BR>"Finding
+good names is the hardest part of OO Programming"
+<BR><BR>"Names
+should fully and accurately describe the entity the variable represents"
+<BR><BR>What
+role does the variable play in the program?
+<BR><BR><BR>
+
+<b><center>
+Examples
+in Assignment
+
+</center></b>
+<BR>s<BR>r<BR>l<BR>temp<BR>BSIterator<BR>BST<BR>stk<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 15, Assignment 1 Comments Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+Coupling
+</center></b>
+<BR>
+
+<PRE>
+public Interator interator(int order) 
+   {
+   switch(order)
+      {
+      case PREORDER:
+         return new PreorderInterator(this);
+      case INORDER:
+         return new InorderInterator(this);
+      default:
+         throw new IllegalArgumentExeption("No such order");
+      }
+   }
+</PRE>
+<BR>Verses:<BR><BR>
+
+<PRE>
+public Interator preorderInterator() 
+   {
+   return new PreorderInterator(this);
+   }
+</PRE>
+<BR>
+
+<PRE>
+public Interator inorderInterator() 
+   {
+   return new InorderInterator(this);
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 15, Assignment 1 Comments Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+Repeated
+Fields
+
+</center></b>
+<BR>
+
+<PRE>
+abstract class Visitor
+   {
+   Node root;
+   abstract void visitTree(BinaryTree visitee);
+   abstract void visitNode(Node visitee);
+   }
+</PRE>
+<BR>
+
+<PRE>
+class PreorderVisitor extends Visitor
+   {
+   Node root;
+   blah
+   etc.
+   }
+</PRE>
+<BR>This
+is asking for trouble
+<BR><BR>Just
+say no to repeated fields
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 15, Assignment 1 Comments Slide # 29</A><!firstVideo29></pre></DIV>
+
+<b><center>
+Indentation
+and Names Again
+
+</center></b>
+<BR>
+
+<PRE>
+abstract class Visitor
+   {
+   abstract void visitTree(Node visitee);
+   abstract void visitNode(Node visitee);
+   }
+</PRE>
+<BR>
+
+<PRE>
+class PreorderVisitor extends Visitor
+{
+   Node root;
+   blah
+   etc.
+}
+</PRE>
+<BR>What
+are the issues?
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 15, Assignment 1 Comments Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+More
+Flags
+
+</center></b>
+
+<PRE>
+public class BinaryTreeIterator implements Iterator{
+   public static final int PREORDER = 1;
+   public static final int INORDER = 2;
+   int type;
+   public boolean hasNext() {
+      blah
+      if (PREORDER  == type)
+         do the preorder thing
+      else if (INORDER == type)
+         do the inorder thing
+      else
+         now what?
+      more blah
+   }
+   public Object next() {
+      blah
+      if (PREORDER  == type)
+         do the preorder thing
+      else if (INORDER == type)
+         do the inorder thing
+      else
+         now what?
+      more blah
+   }
+}
+</PRE>
+Not
+how every method becomes two methods
+<BR>Use
+two classes and each method becomes simpler
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 15, Assignment 1 Comments Slide # 31</A><!firstVideo31></pre></DIV>
+<A NAME="Heading16"></A><H1 ALIGN=CENTER>
+Outline
+of Solution
+</H1>
+<BR>Problem
+1. A Binary Search Tree
+<BR><BR>Nearly
+everyone got this. So will not provide a solution.
+<BR><BR>Will
+assume three classes and one interface:
+<BR>
+<UL>
+<LI>   BinarySearchTree<LI>   Node
+(interface)
+<LI>   BinaryNode<LI>   NullNode</UL><BR><BR>Problem
+2. Iterators
+<BR><BR>Nearly
+everyone got this. So will not provide a solution.
+<BR><BR>Will
+assume two classes:
+<BR>
+<UL>
+<LI>   PreorderIterator<LI>   InorderIterator</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 15, Assignment 1 Comments Slide # 32</A><!firstVideo32></pre></DIV>
+<A NAME="Heading17"></A><H2 ALIGN=CENTER>
+Problem
+3. Visitor
+</H2>
+
+<b><center>
+With
+traversal in Elements
+
+</center></b>
+<BR>
+
+<PRE>
+class BinarySearchTree {
+   public accept(Visitor visitor) {
+      visitor.visitBinarySerachTree( this);
+      root.accept( visitor);
+   }
+}
+   
+class BinaryNode{
+   public accept(Visitor visitor) {
+      visitor.visitBinaryNode( this);
+      left.accept( visitor);
+      right.accept( visitor);
+   }
+}
+   
+class NullNode{
+   public accept(Visitor visitor) {
+      visitor.visitNullNode( this);
+   }
+}
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 15, Assignment 1 Comments Slide # 33</A><!firstVideo33></pre></DIV>
+
+<b><center>
+The
+Visitor
+
+</center></b>
+<BR>
+
+<PRE>
+class Visitor {
+   integer count = 0;
+   
+   public visitBinarySerachTree(BinarySerachTree tree) {
+   }
+   
+   public visitBinaryNode(BinaryNode node) {
+      count++;
+      reverseValue( node);
+   }
+   
+   public visitNullNode(BinaryNode node) {
+      count++;
+   }
+   private void reverseValue(BinaryNode node) {
+      put your code here
+   }
+}
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 15, Assignment 1 Comments Slide # 34</A><!firstVideo34></pre></DIV>
+
+<b><center>
+With
+traversal in the Visitor
+
+</center></b>
+<BR>
+
+<PRE>
+class BinarySearchTree {
+   public accept(Visitor visitor) {
+      visitor.visitBinarySerachTree( this);
+   }
+}
+   
+class BinaryNode{
+   public accept(Visitor visitor) {
+      visitor.visitBinaryNode( this);
+   }
+}
+   
+class NullNode{
+   public accept(Visitor visitor) {
+      visitor.visitNullNode( this);
+   }
+}
+</PRE>
+<BR>
+
+<b><center>
+Performing
+the Traversal
+
+</center></b>
+<BR>
+
+<PRE>
+BinarySearchTree studentNames;
+   
+Code here to populate the tree
+   
+Visitor reverseNames = new Visitor();
+studentNames.accept( reverseNames  );
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio35><A name="slide35">Doc 15, Assignment 1 Comments Slide # 35</A><!firstVideo35></pre></DIV>
+
+<b><center>
+The
+Visitor
+
+</center></b>
+<BR>
+
+<PRE>
+class Visitor {
+   integer count = 0;
+   
+   public visitBinarySerachTree(BinarySerachTree tree) {
+      Node root = tree.root();
+      root.accept( this );
+   }
+   
+   public visitBinaryNode(BinaryNode node) {
+      count++;
+      reverseValue( node);
+      Node left = node.left();
+      left.accept( this );
+      Node right = node.right();
+      right.accept( this );
+   }
+   
+   public visitNullNode(BinaryNode node) {
+      count++;
+   }
+   private void reverseValue(BinaryNode node) {
+      put your code here
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio36><A name="slide36">Doc 15, Assignment 1 Comments Slide # 36</A><!firstVideo36></pre></DIV>
+</PRE>
+
+<b><center>
+Why
+accept?
+
+</center></b>
+<BR>Many
+of you did:
+<BR><BR>
+
+<PRE>
+   public visitBinaryNode(BinaryNode node) {
+      count++;
+      reverseValue( node);
+      if ( node.left() != null );
+         visitBinaryNode( node.left() );
+      if ( node.right() != null );
+         visitBinaryNode( node.right() );
+   }
+</PRE>
+<BR>The
+visitor pattern replaces case statements with polymorphism
+<BR><BR>
+
+<PRE>
+   public visitBinaryNode(BinaryNode node) {
+      count++;
+      reverseValue( node);
+      Node left = node.left();
+      left.accept( this );
+      Node right = node.right();
+      right.accept( this );
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio37><A name="slide37">Doc 15, Assignment 1 Comments Slide # 37</A><!firstVideo37></pre></DIV>
+<A NAME="Heading18"></A><H2 ALIGN=CENTER>
+Problem
+4 Strategy
+</H2>
+<BR>
+
+<PRE>
+class Visitor {
+   integer count = 0;
+   Iterator traversal;
+   public Visitor(Interator order) {
+      traversal = order;
+   }
+   
+   public visitBinarySerachTree(BinarySerachTree tree) {
+      order.on( tree );
+      while ( order.hasNext() ) {
+         Node next = (Node) order.next();
+         next.accept( this );
+      }
+   }
+   
+   public visitBinaryNode(BinaryNode node) {
+      count++;
+      reverseValue( node);
+   }
+   
+   public visitNullNode(BinaryNode node) {
+      count++;
+   }
+   private void reverseValue(BinaryNode node) { 
+      blah
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio38><A name="slide38">Doc 15, Assignment 1 Comments Slide # 38</A><!firstVideo38></pre></DIV>
+
+<b><center>
+Performing
+the Traversal
+
+</center></b>
+<BR>
+
+<PRE>
+BinarySearchTree studentNames;
+   
+Code here to populate the tree
+   
+Visitor reverseNames = new Visitor( new InorderIterator() );
+studentNames.accept( reverseNames  );
+</PRE>
+<BR>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio39><A name="slide39">Doc 15, Assignment 1 Comments Slide # 39</A><!firstVideo39></pre></DIV><A NAME="fn1" HREF="#fnB1">[1]</A>
+Refactoring Text, pp. 250-254
+<BR><A NAME="fn2" HREF="#fnB2">[2]</A>
+Refactoring Text, pp. 238-239
+<BR><A NAME="fn3" HREF="#fnB3">[3]</A>
+Recall that "_" indicates an instance variable
+<BR><A NAME="fn4" HREF="#fnB4">[4]</A>
+Refactoring Text, pp. 260-266
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../refactoring/refactoring.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs635/notes/ass1/ass1.html&width=0&type=alt>
+	</SUB> visitors since 10-Apr-01
+	&nbsp&nbsp&nbsp<A HREF="../proxy/proxy.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

@@ -1,0 +1,995 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 3, Iterator & Null Object
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2004<BR>
+		Iterator & Null Object
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../patternIntro/patternIntro.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../visitor/visitor.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 22-Jan-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+<b><center>
+References
+</center></b>
+<I>Design
+Patterns: Elements of Reusable Object-Oriented Software
+</I>,
+Gamma, Helm, Johnson, Vlissides, 1995, pp. 257-271
+<BR><BR>Refactoring:
+Improving the Design of Existing Code, Fowler, 1999, pp. 260-266
+<BR><BR>&#8220;Null
+Object&#8221;, Woolf, in 
+<I>Pattern
+Languages of Program Design
+</I>
+<I>3</I>,
+Edited by Martin, Riehle, Buschmmann, Addison-Wesley, 1998, pp. 5-18
+<BR><BR>
+
+<b><center>
+Reading
+</center></b>
+<BR><I>Design
+Patterns: 
+</I>pp.
+257-271
+<BR><BR>
+
+<b><center>
+Future
+Readings
+
+</center></b>
+<BR>Composite
+&amp; Visitor patterns
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 3, Iterator & Null Object Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc507425672"></a><a name="_Toc473266803"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Iterator</H1>
+<BR>Provides
+a way to access elements of an aggregate object sequentially without exposing
+its underlying representation
+<BR><BR>
+
+<b><center>
+Java
+Example
+
+</center></b>
+<BR>Enumeration,
+Iterator, and Streams in Java are iterators
+<BR><BR>
+
+<PRE>
+   Vector listOfStudents = new Vector();
+   // code to add students not shown
+   Iterator list = listOfStudents.iterator();
+   while ( list.hasNext() )
+      {Student x = list.next();
+      System.out.println( x );
+      }
+   
+</PRE>
+<BR>
+
+<b><center>
+C#
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+   Student[ ] listOfStudent;
+   // code to add students not shown
+   foreach (Student x in listOfStudent )
+      {
+      Console.WriteLine(x.ToString());
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 3, Iterator & Null Object Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Smalltalk
+Examples
+
+</center></b>
+<BR>Streams,
+do:, select:, reject:, collect:, detect:, inject:into: are iterators in Smalltalk
+<BR><BR>
+
+<PRE>
+| sum  |
+sum := 0.
+#( 1 7 2 3 9 3 50) do: [:each | sum := sum + each squared].
+^sum
+</PRE>
+<BR><BR>
+
+<PRE>
+#( 1 7 2 3 9 3 50) inject: 0 into: 
+   [:partialSum :number | partialSum + number squared]
+</PRE>
+<BR><BR>
+
+<PRE>
+'this is an example' select: [:each |  each isVowel ]
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 3, Iterator & Null Object Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+What's
+The Big Deal?
+
+</center></b>
+<BR>
+
+<PRE>
+void print(ArrayList list)
+   {
+   for( int k = 0; k &lt; list.size(); k++ )
+      System.out.println( list.get(k) );
+   } 
+void print(LinkedList list )
+   {
+   Node current = list.first();
+   System.out.println( current );
+   while (current.hasNext() )
+      {
+      current = current.next();
+      System.out.println( current );
+      }
+   }
+void print(Collection list )
+   {
+   Iterator items = list.iterator();
+   while (items.hasNext() )
+      {
+      System.out.println( items.next() );
+      }
+   }
+print: aCollection
+   aCollection do: 
+   [:each | 
+   Transcript 
+      show: each;
+      cr]
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 3, Iterator & Null Object Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+What's
+The Big Deal?
+
+</center></b>
+<BR>Iterator
+abstracts out underlying representation of collection
+<BR><BR>Programmer
+does not have to know implementation details of each type of collection
+<BR><BR>Can
+write code that works for wide range of collects 
+<BR><BR>Do
+not have to change code if change the type of collection used
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 3, Iterator & Null Object Slide # 6</A><!firstVideo6></pre></DIV><a name="_Toc507166300"></a><a name="_Toc473266804"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Design
+Principle 1
+</H2>
+<BR>Program
+to an interface, not an implementation
+<BR><BR>Use
+abstract classes (and/or interfaces in Java) to define common interfaces for a
+set of classes
+<BR><BR>Declare
+variables to be instances of the abstract class not instances of particular
+classes
+<BR><BR>
+
+<b><center>
+Benefits
+of programming to an interface
+
+</center></b>
+<BR>Client
+classes/objects remain unaware of the classes of objects they use, as long as
+the objects adhere to the interface the client expects
+<BR><BR>Client
+classes/objects remain unaware of the classes that implement these objects.
+Clients only know about the abstract classes (or interfaces) that define the
+interface.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 3, Iterator & Null Object Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Programming
+to an InterfaceJava Collections
+
+</center></b>
+<IMG HEIGHT=207 WIDTH=502 SRC="iterator00.gif"><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 3, Iterator & Null Object Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Java
+Iterators &amp; Arrays?
+
+</center></b>
+<BR>Arrays
+are common collections
+<BR><BR>How
+can one get an iterator on a Java array?
+<BR><BR>How
+would you pass an array to the following function?
+<BR><BR>
+
+<PRE>
+void print(Collection list )
+   {
+   Iterator items = list.iterator();
+   while (items.hasNext() )
+      {
+      System.out.println( items.next() );
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 3, Iterator & Null Object Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Java
+Iterators in Practice
+
+</center></b>
+<BR>
+
+<PRE>
+void printA(Collection list )
+   {
+   Iterator items = list.iterator();
+   while (items.hasNext() )
+      System.out.println( items.next() );
+   }
+</PRE>
+<BR>
+
+<PRE>
+void printB(String[] list)
+   {
+   for (int k = 0; k &lt; list.length; k++)
+      System.out.println( list[k]);
+   }
+</PRE>
+Programmers
+are not used to programming to an interface
+<BR><BR>printA
+requires as much typing as printB
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 3, Iterator & Null Object Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Smalltalk/C#
+Iterators in Practice
+
+</center></b>
+<BR>
+
+<PRE>
+printA: aCollection
+   1 to: aCollection size do: [:index | 
+   Transcript
+      show: (aCollection at: index);
+      cr.
+</PRE>
+<BR>
+
+<PRE>
+printB: aCollection
+   aCollection do: [:each | 
+      Transcript
+         show: each;
+         cr.
+</PRE>
+<BR>
+
+<PRE>
+   Print(IEnumerable list )
+      {
+      foreach (Object x in list)
+         {
+         Console.WriteLine( x.ToString());
+         }
+      }
+</PRE>
+printB
+requires less typing than printB
+<BR><BR>Iterators
+are part of the C# language
+<BR><BR>Programmers
+use iterators just to avoid extra work
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 3, Iterator & Null Object Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Sample
+Implementation of Java Enumerator
+
+</center></b>
+<BR>
+
+<PRE>
+class VectorIterator implements Enumeration {
+   Vector iteratee;
+   int count;
+   VectorIterator(Vector v) {
+      iteratee = v;
+      count = 0;
+   }
+   public boolean hasMoreElements() {
+      return count &lt; iteratee.elementCount;
+   }
+   public Object nextElement() {
+      synchronized (iteratee) {
+         if (count &lt; iteratee.elementCount) 
+            return iteratee.elementData[count++];
+      }
+   throw new NoSuchElementException("VectorIterator");
+   }
+}
+</PRE>
+<BR>The
+iterator is using privileged access to Vectors fields
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 3, Iterator & Null Object Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc507425673"></a><a name="_Toc473266805"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Issues<a name="_Toc507425674"></a><a name="_Toc473266806"></a></H2>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Concrete
+vs. Polymorphic Iterators
+</H3>
+<BR>
+
+<b><center>
+Concrete
+</center></b>
+<BR>Use
+Explicit Iterator Type
+<BR>
+
+<PRE>
+
+</PRE>
+   Reader
+iterator = new StringReader( "cat");
+<BR>   int
+c;
+<BR>   while
+(-1 != (c = iterator.read() ))
+<BR>      System.out.println(
+(char) c);
+<BR><BR><BR>
+
+<b><center>
+Polymorphic
+</center></b>
+<BR>Actual
+type of iterator is not known
+<BR><BR>
+
+<PRE>
+   Vector listOfStudents = new Vector();
+   // code to add students not shown
+   Iterator list = listOfStudents.iterator();
+   while ( list.hasNext() )
+      Console.println( list.next() );
+</PRE>
+<BR>
+Polymorphic
+iterators can cause problems with memory leaks in C++ because they are on the
+heap! 
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 3, Iterator & Null Object Slide # 13</A><!firstVideo13></pre></DIV><a name="_Toc507425675"></a><a name="_Toc473266807"></a><BR>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Who
+Controls the iteration?
+</H3>
+
+<b><center>
+External
+(Active) 
+
+</center></b>
+<BR>
+
+<PRE>
+Vector listOfStudents = new Vector();
+// code to add students not shown
+Iterator list = listOfStudents.iterator();
+while ( list.hasNext() )
+   Console.println( list.next() );
+</PRE>
+<BR><BR><BR>Iteration
+control code is repeated for each use of the iterator
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 3, Iterator & Null Object Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Who
+Controls the iteration?
+
+</center></b>
+<BR>
+
+<b><center>
+Internal
+(Passive)
+
+</center></b>
+<BR>
+
+<PRE>
+'this is an example' select: [:each |  each isVowel ]
+</PRE>
+<BR><BR>Control
+code is inside the iterator
+<BR><BR>Programmer
+<BR><BR>
+<UL>
+<LI>   Does
+not repeat control code
+<LI>   Can
+focus on what to do not how to do it
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 3, Iterator & Null Object Slide # 15</A><!firstVideo15></pre></DIV><a name="_Toc507425676"></a><a name="_Toc473266808"></a><BR>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Who
+Defines the Traversal Algorithm?
+</H3>
+
+<b><center>
+Object
+being Iterated
+
+</center></b>
+<BR>Iterator
+can store where we are
+<BR><BR>In
+a Vector this could mean the index of the current item
+<BR><BR>In
+a tree structure it could mean a pointer to current node and stack of past nodes
+<BR><BR>
+
+<PRE>
+BinaryTree searchTree = new BinaryTree();
+// code to add items not shown
+Iterator aSearch = searchTree.getIterator();
+Iterator bSearch = searchTree.getIterator();
+Object first = searchTree.nextElement( aSearch );
+Object stillFirst = searchTree.nextElement( bSearch );
+</PRE>
+<BR><BR>
+
+<b><center>
+Iterator
+</center></b>
+<BR>Makes
+it easier to have multiple iterator algorithms on same type
+<BR><BR>On
+Vector class, why not have a reverseIterator which goes backwards?
+<BR><BR>In
+a complex structure the iterator may need access to the iteratee's implementation
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 3, Iterator & Null Object Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc507425677"></a><a name="_Toc473266809"></a><BR>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+How
+Robust is the iterator?
+</H3>
+<BR>What
+happens when items are added/removed from the iteratee while an iterator exists?
+<BR><BR>
+
+<PRE>
+Vector listOfStudents = new Vector();
+// code to add students not shown
+Enumeration list = listOfStudents.elements();
+Iterator failFastList = listOfStudents.iterator();
+listOfStudents.add( new Student( "Roger") );
+list.hasMoreElements();
+failFastList.hasNext();      //Exception thrown here
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 3, Iterator & Null Object Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Additional
+Iterator Operations
+
+</center></b>
+<BR>Augmenting
+basic iteration operations may improve their usefulness
+<BR><BR>previous()<BR>
+
+<dl><dl>
+<dt>back
+up one location
+</dl></dl>
+<BR>add(
+Object item)
+<BR>
+
+<dl><dl>
+<dt>add
+item to the iteratee at current location
+</dl></dl>
+<BR>remove()<BR>
+
+<dl><dl>
+<dt>remove
+the current item from the iteratee
+</dl></dl>
+<BR>skipTo(
+some location, item or condition )
+<BR>
+
+<dl><dl>
+<dt>go
+to the location indicated
+</dl></dl>
+<BR>mark()<BR>
+
+<dl><dl>
+<dt>mark
+current location for future return
+</dl></dl>
+<a name="_Toc507425678"></a><a name="_Toc473266810"></a><BR>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Iterators
+and Privileged Access
+</H3>
+<BR>An
+ iterator may need privileged access to the aggregate structure for traversal
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 3, Iterator & Null Object Slide # 18</A><!firstVideo18></pre></DIV><a name="_Toc507425679"></a><a name="_Toc473266811"></a><BR>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Iterators
+for Composites
+</H3>
+<BR>Traversing
+a complex structure like a graph, tree, or composite can be difficult
+<BR><BR>An
+internal iterator can use recursion to keep track of where to go next
+<BR><BR>For
+example using a depth-first search algorithm on graph
+<BR>
+<BR>If
+each element in the aggregate &#8220;knows&#8221; how to traverse to the next
+element and previous element, than an external iterator can be used
+<BR><BR><a name="_Toc507425680"></a><a name="_Toc473266812"></a><BR>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Null
+Iterator
+</H3>
+<BR>A
+Null iterator for the empty aggregates can be useful
+<BR>of
+each.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 3, Iterator & Null Object Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc508012254"></a><a name="_Toc473266813"></a><BR>
+<A NAME="Heading11"></A><H1 ALIGN=CENTER>
+NullObject</H1>
+<a name="_Toc508012255"></a><a name="_Toc473266814"></a><BR>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Structure</H2>
+<BR><IMG HEIGHT=187 WIDTH=472 SRC="iterator01.gif"><BR><BR>NullObject
+implements all the operations of the real object, 
+<BR><BR>These
+operations do nothing or the correct thing for nothing
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 3, Iterator & Null Object Slide # 20</A><!firstVideo20></pre></DIV><a name="_Toc508012259"></a><a name="_Toc473266815"></a><BR>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+Binary
+Search Tree Example
+</H2>
+
+<b><center>
+Without
+Null Object
+
+</center></b>
+<BR>
+
+<b><center>
+
+</center></b>
+
+<PRE>
+public class BinaryNode {
+   Node left = new NullNode();
+   Node right = new NullNode();
+   int key;
+   
+   public boolean includes( int value ) {
+      if (key == value)
+         return true;
+      else if ((value &lt; key) &amp; left == null) )
+         return false;
+      else if (value &lt; key)
+         return left.includes( value );
+      else if (right == null)
+         return false;
+      else
+         return right.includes(value);
+   }
+etc.
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 3, Iterator & Null Object Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Binary
+Search Tree ExampleClass Structure
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=124 WIDTH=208 SRC="iterator02.gif">
+</center></b>
+<BR>
+
+<b><center>
+Object
+Structure
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=200 WIDTH=290 SRC="iterator03.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 3, Iterator & Null Object Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Searching
+for a Key
+
+</center></b>
+<BR>
+
+<PRE>
+public class BinaryNode extends Node {
+   Node left = new NullNode();
+   Node right = new NullNode();
+   int key;
+   
+   public boolean includes( int value ) {
+      if (key == value)
+         return true;
+      else if (value &lt; key )
+         return left.includes( value );
+      else
+         return right.includes(value);
+   }
+etc.
+}
+   
+public class NullNode extends Node {
+   public boolean includes( int value ) {
+      return false;
+   }
+etc.
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 3, Iterator & Null Object Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+Comments
+on Example
+
+</center></b>
+<BR>
+<UL>
+<LI>   BinaryNode
+always has two subtrees
+</UL><BR>
+
+<dl><dl>
+<dt>No
+need check if left, right are null
+</dl></dl>
+<BR>
+<UL>
+<LI>   Since
+NullNode has no state just need one instance
+</UL><BR>
+
+<dl><dl>
+<dt>Use
+singleton pattern for the one instance
+</dl></dl>
+<UL>
+<LI>   Access
+to NullNode is usually restricted to BinaryNode
+</UL>
+<dl><dl>
+<dt>
+<dt>Forces
+indicate that one may not want to use the Null Object pattern 
+
+<dt>However,
+familiarity with trees makes it easy to explain the pattern
+</dl></dl>
+<BR>
+<UL>
+<LI>   Implementing
+an add method in NullNode 
+</UL>
+<dl><dl>
+<dt>
+<dt>Requires
+reference to parent or
+
+<dt>Use
+proxy
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 3, Iterator & Null Object Slide # 24</A><!firstVideo24></pre></DIV><a name="_Toc509739381"></a><a name="_Toc473266816"></a></dl></dl>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+Refactoring<a name="_Toc473266817"></a></H3>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+Introduce
+Null Object
+<A NAME="fnB1" HREF="#fn1">[1]</A></H3>
+<BR>You
+have repeated checks for a null value
+<BR><BR><I>Replace
+the null value with a null object
+</I><BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+customer isNil
+   ifTrue: [plan := BillingPlan basic]
+   ifFalse: [plan := customer plan]
+</PRE>
+<BR>becomes:<BR><BR>
+<UL>
+<LI>   Create
+NullCustomer subclass of Customer with:
+</UL><BR>
+
+<PRE>
+   NullCustomer&gt;&gt;plan
+      ^BillingPlan basic
+</PRE>
+<BR>
+<UL>
+<LI>   Make
+sure that each customer variable has either a real customer or a NullCustomer
+</UL><BR>Now
+the code is:
+<BR><BR>
+
+<PRE>
+plan := customer plan
+</PRE>
+<BR>
+<UL>
+<LI>   Often
+one makes a Null Object a singleton
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 3, Iterator & Null Object Slide # 25</A><!firstVideo25></pre></DIV><a name="_Toc508012256"></a><a name="_Toc473266818"></a><BR>
+<A NAME="Heading16"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+the Null Object pattern when:
+<BR><BR>
+<UL>
+<LI>   Some
+collaborator instances should do nothing
+</UL><BR>
+<UL>
+<LI>   You
+want clients to ignore the difference between a collaborator that does
+something and one that does nothing 
+</UL><BR>
+
+<dl><dl>
+<dt>Client
+does not have to explicitly check for null or some other special value
+</dl></dl>
+<BR>
+<UL>
+<LI>   You
+want to be able to reuse the do-nothing behavior so that various clients that
+need this behavior will consistently work in the same way
+</UL><BR>Use
+a variable containing null or some other special value instead of the Null
+Object pattern when:
+<BR><BR>
+<UL>
+<LI>   Very
+little code actually uses the variable directly
+</UL><BR>
+<UL>
+<LI>   The
+code that does use the variable is well encapsulated - at least in one class 
+</UL><BR>
+<UL>
+<LI>   The
+code that uses the variable can easily decide how to handle the null case and
+will always handle it the same way 
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 3, Iterator & Null Object Slide # 26</A><!firstVideo26></pre></DIV><a name="_Toc508012257"></a><a name="_Toc473266819"></a><BR>
+<A NAME="Heading17"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+
+<b><center>
+Advantages
+</center></b>
+<BR>
+<UL>
+<LI>   Uses
+polymorphic classes
+</UL><BR>
+<UL>
+<LI>   Simplifies
+client code
+</UL><BR>
+<UL>
+<LI>   Encapsulates
+do nothing behavior
+</UL><BR>
+<UL>
+<LI>   Makes
+do nothing behavior reusable
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 3, Iterator & Null Object Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+Disadvantages
+</center></b>
+<BR>
+<UL>
+<LI>   Forces
+encapsulation
+</UL>
+<dl><dl>
+<dt>
+<dt>Makes
+it difficult to distribute or mix into the behavior of several collaborating
+objects 
+</dl></dl>
+<BR>
+<UL>
+<LI>   May
+cause class explosion
+</UL><BR>
+<UL>
+<LI>   Forces
+uniformity
+</UL>
+<dl><dl>
+<dt>
+<dt>Different
+clients may have different idea of what &#8220;do nothing&#8221; means
+</dl></dl>
+<BR>
+<UL>
+<LI>   Is
+non-mutable
+</UL>
+<dl><dl>
+<dt>
+<dt>NullObject
+objects cannot transform themselves into a RealObject
+
+<dt>become:
+message in Smalltalk allows null objects to &#8220;transform&#8221; themselves
+into real objects
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 3, Iterator & Null Object Slide # 28</A><!firstVideo28></pre></DIV><a name="_Toc508012258"></a><a name="_Toc473266820"></a><BR>
+<A NAME="Heading18"></A><H2 ALIGN=CENTER>
+Implementation</H2>
+<BR>
+<UL>
+<LI>   Too
+Many classes
+</UL><BR>
+
+<dl><dl>
+<dt>Eliminate
+one class by making NullObject a subclass of RealObject 
+</dl></dl>
+<BR>
+<UL>
+<LI>   Multiple
+Do-nothing meanings
+</UL>
+<dl><dl>
+<dt>
+<dt>If
+different clients expect do nothing to mean different things use Adapter
+pattern to provide different do-nothing behavior to NullObject
+</dl></dl>
+<BR>
+<UL>
+<LI>   Transformation
+to RealObject
+</UL><BR>
+
+<dl><dl>
+<dt>In
+some cases a message to NullObject should transform it to a real object
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Use
+the proxy pattern
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 3, Iterator & Null Object Slide # 29</A><!firstVideo29></pre></DIV>
+
+<b><center>
+Generalized
+Null Object Pattern
+
+</center></b>
+<BR>A
+generalized Null Object pattern based on Objective-C with an implementation in
+Smalltalk can be found at:
+<BR><BR>http://www.smalltalkchronicles.net/edition2-1/null_object_pattern.htm<BR>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 3, Iterator & Null Object Slide # 30</A><!firstVideo30></pre></DIV><A NAME="fn1" HREF="#fnB1">[1]</A>
+Refactoring Text, pp. 260-266
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../patternIntro/patternIntro.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs635/notes/iterator/iterator.html&width=0&type=alt>
+	</SUB> visitors since 22-Jan-04
+	&nbsp&nbsp&nbsp<A HREF="../visitor/visitor.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

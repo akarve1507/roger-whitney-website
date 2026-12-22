@@ -1,0 +1,601 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Assignment 3
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2002<BR>
+		Assignment 3
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<!PreviousDoc>&nbsp&nbsp&nbsp
+		<A HREF="index.html">Assignment Index</a>
+		&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 12-Feb-02</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+<HR size=1 noshade>
+<b><center>
+Assignment
+3
+
+</center></b>
+<BR>
+
+<b><center>
+Due
+Feb 26.
+
+</center></b>
+<BR>The
+goal of assignment 3 is to implement the Composite and the Visitor patterns.
+Keep in mind that in programs this small patterns may not be reasonable. 
+<BR><BR>1.
+Read XML description from a file and build a composite tree with nodes of type
+Document, text and header.
+<BR><BR>2.
+Create a visitor to print out just the headers as html headers in the order
+they appear in XML file. The headers are to be separated by &lt;br&gt;. 
+<BR><BR>3.
+Create a visitor to print out the tree as a single document html document. The
+headers and text should appear in the document in the same order as they appear
+in the XML file. 
+<BR>
+<BR>
+
+<b><center>
+Grading
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="261">
+      <COL width="180">
+</COLGROUP>
+<TR>
+<TD WIDTH=261 >
+<BR></TD>
+<TD WIDTH=180 >
+Percent
+of Grade
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+Working
+Code
+<BR>
+</TD>
+<TD WIDTH=180 >
+15%<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+Unit
+Tests
+<BR>
+</TD>
+<TD WIDTH=180 >
+15%<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+Comments<BR>
+</TD>
+<TD WIDTH=180 >
+10%<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+Quality
+of Code
+<BR>
+</TD>
+<TD WIDTH=180 >
+30%<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+Proper
+implementation of Patterns
+<BR>
+</TD>
+<TD WIDTH=180 >
+30%<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>We
+will be using XML to define trees. The XML is simple enough that you may wish
+to parse the XML directly. I will explain how to use the SAX interface to XML
+parsers. SAX and XML parser is part of the standard VW5i4 Smalltalk library.
+The Java XML parser and documentation can be found at: 
+<A HREF="http://java.sun.com/xml/jaxp/index.html">http://java.sun.com/xml/jaxp/index.html</A>.
+An XML parser for C++ can be found at: 
+<A HREF="http://xml.apache.org/xerces-c/index.html">http://xml.apache.org/xerces-c/index.html</A>.
+Documentation and examples can also be found at that site. 
+<BR><BR><BR><HR>
+
+<b><center>
+The
+XML
+
+</center></b>
+<BR>The
+XML we will use can be described using BNF like syntax as:
+<BR><BR>
+
+<PRE>
+CS635Document ::= &lt;CS635Document&gt;(CS635Document* | (header [text*] )* | text*)*&lt;/CS635Document&gt;
+header ::= &lt;header&gt;char+&lt;/header&gt;
+text ::= &lt;text&gt;char+&lt;/text&gt;
+</PRE>
+<BR>The
+proper way to define XML is with a DTD (Document Type Definition). Here is the
+DTD.
+<BR><a name="OLE_LINK3"></a><a name="OLE_LINK4"></a><BR>
+
+<PRE>
+&lt;!DOCTYPE CS635Document [
+   &lt;!ELEMENT CS635Document ( (CS635Document* | ( header , text*)* | text* )* )&gt;
+   &lt;!ELEMENT header (#PCDATA)&gt;
+   &lt;!ELEMENT text (#PCDATA)&gt;
+]&gt;
+</PRE>
+<BR>So
+an example XML file is:
+<a name="OLE_LINK1"></a><a name="OLE_LINK2"></a><BR>
+
+<PRE>
+&lt;?xml version="1.0" ?&gt; 
+&lt;CS635Document&gt;
+   &lt;header&gt;This is an example&lt;/header&gt;
+   &lt;text&gt;Not much here&lt;/text&gt;
+   &lt;CS635Document&gt;
+      &lt;text&gt;Just text here&lt;/text&gt;
+   &lt;/CS635Document&gt;
+&lt;/CS635Document&gt;
+</PRE>
+<BR><HR>If
+you wish to validate the XML we can add the DTD to get
+<BR><BR>
+
+<PRE>
+&lt;?xml version="1.0" ?&gt;
+&lt;!DOCTYPE CS635Document [
+&lt;!ELEMENT CS635Document ( (CS635Document* | ( header , text*)* | text* )* )&gt;
+&lt;!ELEMENT header (#PCDATA)&gt;
+&lt;!ELEMENT text (#PCDATA)&gt; ]&gt;
+&lt;CS635Document&gt;
+   &lt;header&gt;This is an example&lt;/header&gt;
+   &lt;text&gt;Not much here&lt;/text&gt;
+   &lt;CS635Document&gt;
+      &lt;text&gt;Just text here&lt;/text&gt;
+   &lt;/CS635Document&gt;
+&lt;/CS635Document&gt;
+</PRE>
+<BR><HR>
+
+<b><center>
+SAX
+</center></b>
+<BR>SAX,
+Simple API for XML, is one way to use an XML parser to parse XML. In SAX you
+create a class which the parser hands parts of the XML. In Smalltalk this class
+is a subclass of XML.SAXDriver. In Java it implements the interface org.xml.sax
+<B>.</B>ContentHandler.
+In C++ the class is derived from DefaultHandler. There are a number of methods
+that the XML parser will call on this class. The important ones for this
+assignment are:
+<BR><BR>
+
+<PRE>
+startDocument
+public void startDocument()
+virtual void startDocument (    ) 
+</PRE>
+
+<dl><dl>
+<dt>Called
+when the parser starts to parse a document
+</dl></dl>
+<BR>
+
+<PRE>
+endDocument
+public void endDocument ()
+virtual void&#160;   endDocument ()
+</PRE>
+
+<dl><dl>
+<dt>
+<dd>Called
+when the parser ends a document
+</dl></dl>
+<BR>
+
+<PRE>
+startElement: namespaceURI localName: localName qName: name attributes: attributes
+public void startElement(java.lang.String&#160;uri,
+                         java.lang.String&#160;localName,
+                         java.lang.String&#160;qName,
+                         Attributes&#160;atts)
+                  throws SAXException
+virtual void&#160;   startElement (const XMLCh *const uri,const XMLCh *const localname,const XMLCh *const qname,const Attributes &amp;attrs)
+</PRE>
+
+<dl><dl>
+<dt>Called
+when the parser starts to parse a start tag (&lt;header&gt; &lt;text&gt; &lt;
+CS635Document&gt;. We are only interested in the name of the tag. In our case
+the localName and qName are the same and will be the name of the tag.
+</dl></dl>
+<BR>
+
+<PRE>
+public void endElement(java.lang.String&#160;uri,
+                       java.lang.String&#160;localName,
+                       java.lang.String&#160;qName)
+                throws SAXException
+virtual void&#160;   endElement (const XMLCh *const uri,const XMLCh *const localname,const XMLCh *const qname)
+</PRE>
+
+<dl><dl>
+<dt>Called
+when the parser parses an end tag (&lt;/header&gt; &lt;/text&gt;
+&lt;/CS635Document&gt;. We are only interested in the name of the tag. In our
+case the localName and qName are the same and will be the name of the tag.
+</dl></dl>
+
+<PRE>
+
+characters: aString
+public void characters(char[]&#160;ch,  int&#160;start, int&#160;length) throws SAXException
+virtual void characters (const XMLCh *const chars, 
+const unsigned int length)
+</PRE>
+
+<dl><dl>
+<dt>The
+parser passes the text between the start and end tags to our code using this
+method. 
+
+<dt><HR></dl></dl>
+
+<b><center>
+Simple
+Example
+
+</center></b>
+I
+will use the following DTD to define the XML for this example.
+<BR><BR>
+
+<PRE>
+&lt;!DOCTYPE Sample [
+&lt;!ELEMENT Sample (  ( a* , b*)*)&gt;
+&lt;!ELEMENT a (#PCDATA)&gt;
+&lt;!ELEMENT b (#PCDATA)&gt; ]&gt;
+</PRE>
+<BR>This
+states that the first tag in the document must be:
+<BR><BR>
+
+<PRE>
+&lt;Sample&gt;
+&lt;/Sample&gt;
+</PRE>
+<BR>The
+sample tag can contain tags a and b. The tags a and b can occur in any order
+and appear multiple times. The tags a and b contain only text. So the following
+are valid 
+<BR><BR>
+
+<PRE>
+&lt;Sample&gt;
+   &lt;a&gt;hi&lt;/a&gt;
+   &lt;b&gt;mom&lt;/b&gt;
+   &lt;b&gt; how are&lt;/b&gt;
+   &lt;a&gt; you &lt;/a&gt;
+&lt;/Sample&gt;
+</PRE>
+<BR>
+
+<PRE>
+&lt;Sample&gt;
+   &lt;a&gt;cat&lt;/a&gt;
+&lt;/Sample&gt;
+</PRE>
+<BR><HR>
+
+<b><center>
+Smalltalk
+Example
+
+</center></b>
+<BR>The
+SAXDriverExample class implements the content handler interface. The TextNode
+class represents the tags a and b.
+<BR><BR>
+
+<b><center>
+SAXDriverExample
+</center></b>
+
+<PRE>
+Smalltalk.CS635 defineClass: #<a name="OLE_LINK5"></a><a name="OLE_LINK6"></a>SAXDriverExample
+   superclass: #{XML.SAXDriver}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'currentNode root '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Assignment-3'!
+</PRE>
+<BR>
+
+<PRE>
+CS635.SAXDriverExample comment:
+'SAXDriverExample is an example of a SAX content handler in Smalltalk 
+Instance Variables:
+   currentNode   &lt;TextNode&gt;   represents the tag the parser is currently parsing.
+   root   &lt;Collection of TextNode&gt;   Contains the elements or tags in the XML document. Does not contain the top level tag.
+'!
+</PRE>
+<BR>
+
+<PRE>
+!CS635.SAXDriverExample methodsFor: 'content handler'!
+</PRE>
+<BR>
+
+<PRE>
+characters: aString
+   currentNode add: aString!
+</PRE>
+<BR>
+
+<PRE>
+startDocument
+   root := OrderedCollection new!
+</PRE>
+<BR>
+
+<PRE>
+startElement: namespaceURI localName: localName qName: name attributes: attributes 
+   localName = 'a' | (localName = 'b') 
+      ifTrue: 
+         [currentNode := TextNode new.
+         root add: currentNode]! !
+</PRE>
+<BR><HR>
+
+<b><center>
+TextNode
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk.CS635 defineClass: #TextNode
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'text '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Assignment-3'!
+</PRE>
+<BR>
+
+<PRE>
+CS635.TextNode comment:
+'TextNode represents the text in a tag. In this example both tags a and b just contain text. This example does not need this class. SAXDriver could use a collection in instead. However, you will have to provide classes to represent each type of tag in the XML, so I use TextNode
+Instance Variables:
+   text   &lt;String&gt;   text of the XML tag'!
+</PRE>
+<BR>
+
+<PRE>
+!CS635.TextNode methodsFor: 'accessing'!
+</PRE>
+<BR>
+
+<PRE>
+add: aString
+   text isNil ifTrue:[text := String new].
+   text := text , aString!
+</PRE>
+<BR>
+
+<PRE>
+printOn: aStream
+   aStream
+      nextPut: $:; 
+      nextPutAll: text;
+      nextPut: $:! !
+</PRE>
+<BR><HR>
+
+<b><center>
+Using
+the classes
+
+</center></b>
+<BR>
+
+<PRE>
+|page builder exampleDispatcher |
+page := '<a name="OLE_LINK7"></a><a name="OLE_LINK8"></a>&lt;?xml version="1.0" ?&gt;
+&lt;!DOCTYPE Sample [
+&lt;!ELEMENT Sample (  ( a* , b*)*)&gt;
+&lt;!ELEMENT a (#PCDATA)&gt;
+&lt;!ELEMENT b (#PCDATA)&gt; ]&gt;
+&lt;Sample&gt;
+   &lt;a&gt;hi&lt;/a&gt;
+   &lt;b&gt;mom&lt;/b&gt;
+   &lt;b&gt;how are&lt;/b&gt;
+   &lt;a&gt;you&lt;/a&gt;
+&lt;/Sample&gt;'.
+builder := SAXDriverExample new.
+exampleDispatcher := SAXDispatcher new contentHandler: builder.
+XMLParser 
+   processDocumentString: page 
+   beforeScanDo: 
+      [:parser | 
+      parser
+         saxDriver:(exampleDispatcher); 
+         validate: true].
+builder inspect.
+</PRE>
+<BR>To
+read from a file use:
+<BR><BR>
+
+<PRE>
+| builder exampleDispatcher |
+</PRE>
+<BR>
+
+<PRE>
+builder := SAXDriverExample new.
+exampleDispatcher := SAXDispatcher new contentHandler: builder.
+XMLParser 
+   processDocumentInFilename: 'page' 
+   beforeScanDo: 
+      [:parser | 
+      parser
+         saxDriver:(exampleDispatcher); 
+         validate: true].
+builder inspect.
+</PRE>
+<BR>Where
+the file page contains the XML document. If you do not want to include the DTD
+in the XML document then use parser validate: false.
+<BR><HR>
+
+<b><center>
+Java
+Example
+
+</center></b>
+A
+shorter example to show how to call the parser. 
+<BR><BR>
+
+<PRE>
+import org.xml.sax.helpers.DefaultHandler;
+import javax.xml.parsers.SAXParserFactory;
+import javax.xml.parsers.SAXParser;
+import java.util.Vector;
+import java.io.File;
+   
+public class SAXDriverExample extends DefaultHandler
+   {
+   private Vector root;
+   
+   public static void main(String argv[])
+      {
+      SAXDriverExample handler = new SAXDriverExample();
+   
+        // Use the default (non-validating) parser
+      SAXParserFactory factory = SAXParserFactory.newInstance();
+      try 
+         {
+         SAXParser saxParser = factory.newSAXParser();
+         saxParser.parse( new File("sample"), handler );
+         } 
+      catch (Throwable t) 
+         {
+         t.printStackTrace();
+         }
+      System.out.println( handler.root());
+      }
+      
+   public void startDocument()
+      {
+      root = new Vector();
+      }
+   
+   public void characters(char[] ch, int start, int length) 
+      {
+      root.addElement( new String( ch, start, length));
+      }
+   
+   public Vector root()
+      {
+      return root;
+      }
+   }
+</PRE>
+The
+file sample contains:
+<BR><BR>
+
+<PRE>
+&lt;?xml version="1.0" ?&gt;
+&lt;Sample&gt;
+   &lt;a&gt;hi&lt;/a&gt;
+   &lt;b&gt;mom&lt;/b&gt;
+   &lt;b&gt;how are&lt;/b&gt;
+   &lt;a&gt;you&lt;/a&gt;
+&lt;/Sample&gt;
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><!PreviousDoc>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring02/cs635/assignments/ass3.html&width=0&type=alt>
+	</SUB> visitors since 12-Feb-02
+	&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

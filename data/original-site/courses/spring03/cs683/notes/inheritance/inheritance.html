@@ -1,0 +1,849 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Doc 22, C# Inheritance
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies<BR>
+		Spring Semester, 2003<BR>
+		C# Inheritance
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../classes/classes.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../struct/struct.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 17-Apr-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 22, C# Inheritance </H3></CENTER>
+<UL>
+<A HREF="inheritance.html#Heading1">Inheritance</A><BR>
+<UL>
+<A HREF="inheritance.html#Heading2">Hiding &amp; New</A><BR>
+<A HREF="inheritance.html#Heading3">Polymorphism</A><BR>
+<UL>
+<A HREF="inheritance.html#Heading4">Override Rules</A><BR>
+</UL>
+<A HREF="inheritance.html#Heading5">Sealed</A><BR>
+<A HREF="inheritance.html#Heading6">Abstract Classes</A><BR>
+<A HREF="inheritance.html#Heading7">Accessibility constraints</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>C#
+Language Specification, 
+<A HREF="http://download.microsoft.com/download/0/a/c/0acb3585-3f3f-4169-ad61-efc9f0176788/CSharp.zip">http://download.microsoft.com/download/0/a/c/0acb3585-3f3f-4169-ad61-efc9f0176788/CSharp.zip</A><BR><BR>Programming
+C#, Jesse Liberty, O&#8217;Reilly, Chapter 5
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 22, C# Inheritance Slide # 2</A><!firstVideo2></pre></DIV>
+
+<b><center>
+Constants
+Verses static readonly
+
+</center></b>
+
+<PRE>
+
+</PRE>
+Contants
+are known at compile time
+<BR>Readonly
+vaules are not know until runtime
+<BR>
+
+<PRE>
+
+using System;
+namespace Program1
+{
+   public class Utils
+   {
+      public static readonly int X = 1;
+   }
+}
+namespace Program2
+{
+   class Test
+   {
+      static void Main() {
+         Console.WriteLine(Program1.Utils.X);
+      }
+   }
+}
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 22, C# Inheritance Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc449083386"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Inheritance</H1>
+<BR>Single
+Inheritance
+<BR><BR>
+
+<PRE>
+public class A
+        {
+        int value = 0;
+        public A(int value)
+                {
+                this.value = value;
+                }
+        }
+class B : A
+        { 
+        int x;
+        public B(int first, int second) : base(first)
+                {
+                x = second;
+                }
+        }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 22, C# Inheritance Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+Class
+Access Modifiers
+
+</center></b>
+<BR>
+<UL>
+<LI>   public<LI>   protected
+internal
+<LI>   protected<LI>   internal<LI>   private
+(default)
+</UL><BR>The
+class modifier limits the access of its members
+<BR><BR>
+
+<PRE>
+class B : A
+        { 
+        int x;
+        public B(int first, int second) : base(first)
+                {
+                x = second;
+                }
+        }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 22, C# Inheritance Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc449083387"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Hiding
+&amp; New
+</H2>
+<BR>
+
+<PRE>
+class Base
+{
+   public void F() {}
+}
+class Derived: Base
+{
+   public void F() {}      // Warning, hiding an inherited name
+}
+</PRE>
+<BR><BR><BR>
+
+<PRE>
+class Base
+{
+   public void F() {}
+}
+class Derived: Base
+{
+   new public void F() {}
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 22, C# Inheritance Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+Some
+Fun
+
+</center></b>
+
+<PRE>
+class Base
+{
+   public static void F() {}
+}
+class Derived: Base
+{
+   new private static void F() {}   // Hides Base.F in Derived only
+}
+class MoreDerived: Derived
+{
+   static void G() { F(); }         // Invokes Base.F
+}
+</PRE>
+<BR><BR>
+
+<PRE>
+class Base
+{
+   public static void F() {}
+}
+class Derived: Base
+{
+   new public static void F() {}
+}
+class MoreDerived: Derived
+{
+   static void G() { F(); }         // Invokes Derived.F
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 22, C# Inheritance Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+
+<b><center>
+What
+Gets Printed?
+
+</center></b>
+<BR>
+
+<PRE>
+using System;
+</PRE>
+<BR>
+
+<PRE>
+class Base
+{
+        public void Foo()        
+                {
+                Console.WriteLine("Base");
+                }
+}
+class Derived: Base
+{
+        public void Foo()           
+                {
+                Console.WriteLine("Derived");
+                }
+}
+</PRE>
+<BR>
+
+<PRE>
+class Tester
+{
+        public static void Main()
+        {
+                Base top = new Derived();
+                top.Foo();
+         }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 22, C# Inheritance Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc449083388"></a>
+</PRE>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Polymorphism</H2>
+<BR>Base
+method must be declared virtual
+<BR>Derived
+method must be declared override
+<BR><BR>
+
+<PRE>
+class Base
+{
+        public virtual void Foo()
+                {
+                Console.WriteLine("Base");
+                }
+}
+class Derived: Base
+{
+        public override void Foo()  
+                {
+                Console.WriteLine("Derived");
+                }
+}
+</PRE>
+<BR><BR>
+
+<PRE>
+class Tester
+{
+        public static void Main()
+        {
+                Base top = new Derived();
+                top.Foo();
+        }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 22, C# Inheritance Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+The
+Rules
+
+</center></b>
+<BR>A
+method named N is invoked with an argument list A
+<BR>On
+an instance with a compile-time type C &amp; a run-time type R 
+<BR><BR>R
+is either C or a class derived from&#160;C
+<BR><BR>The
+invocation is processed as follows:
+<BR><BR>
+<UL>
+<LI>   First,
+overload resolution is applied to&#160;C,&#160;N, and&#160;A, to select a
+specific method&#160;M from the set of methods declared in and inherited
+by&#160;C.
+</UL><BR>
+<UL>
+<LI>   Then,
+if M is a non-virtual method, M is invoked.
+</UL><BR>
+<UL>
+<LI>   Otherwise,
+M is a virtual method, and the most derived implementation of M with respect to
+R is invoked.
+</UL><BR><BR>The
+most derived implementation of a virtual method&#160;M with respect to a
+class&#160;R is determined as follows:
+<BR><BR>
+<UL>
+<LI>   If
+R contains the introducing virtual declaration of&#160;M, then this is the most
+derived implementation of&#160;M
+</UL><BR>
+<UL>
+<LI>   Otherwise,
+if R contains an override of&#160;M, then this is the most derived
+implementation of&#160;M.
+</UL><BR>
+<UL>
+<LI>   Otherwise,
+the most derived implementation of M is the same as that of the direct base
+class of&#160;R.
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 22, C# Inheritance Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+
+<PRE>
+using System;
+class A
+{
+   public void F() { Console.WriteLine("A.F"); }
+   public virtual void G() { Console.WriteLine("A.G"); }
+} 
+class B: A
+{
+   new public void F() { Console.WriteLine("B.F"); }
+   public override void G() { Console.WriteLine("B.G"); }
+}
+class Test
+{
+   static void Main() {
+      B b = new B();
+      A a = b;
+      a.F();
+      b.F();
+      a.G();
+      b.G();
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+A.F<BR>B.F<BR>B.G<BR>B.G<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 22, C# Inheritance Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+What
+Happens Here?
+
+</center></b>
+<BR>
+
+<PRE>
+using System;
+class A
+{
+        public virtual void F() {Console.WriteLine("A");}
+}
+class B: A
+{
+    // Get a compile warning, hiding inherited F()
+        public virtual void F() {Console.WriteLine("B");}    
+}
+class C : B
+{
+        public override void F() {Console.WriteLine("C");}
+}
+class Tester
+        {
+        public static void Main()
+                {
+                A top = new C();
+                top.F();
+                B middle = new C();
+                middle.F();
+                }
+        }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 22, C# Inheritance Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc449083389"></a><BR>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Override
+Rules
+</H3>
+<BR>The
+method overridden by an override declaration is known as the overridden base
+method. 
+<BR><BR>For
+an override method&#160;M declared in a class&#160;C, the overridden base
+method is determined by examining each base class of&#160;C, starting with the
+direct base class of C and continuing with each successive direct base class,
+until an accessible method with the same signature as M is located. 
+<BR><BR>For
+the purposes of locating the overridden base method, a method is considered
+accessible if it is public, if it is protected, if it is protected internal, or
+if it is internal and declared in the same program as&#160;C.
+<BR><BR>A
+compile-time error occurs unless all of the following are true for an override
+declaration:
+<BR><BR>
+<UL>
+<LI>   An
+overridden base method can be located as described above.
+<LI>   The
+overridden base method is a virtual, abstract, or override method. In other
+words, the overridden base method cannot be static or non-virtual.
+<LI>   The
+overridden base method is not a sealed method.
+<LI>   The
+override declaration and the overridden base method have the same return type.
+<LI>   The
+override declaration and the overridden base method have the same declared
+accessibility. In other words, an override declaration cannot change the
+accessibility of the virtual method.
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 22, C# Inheritance Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Calling
+Base Method
+
+</center></b>
+<BR>
+
+<PRE>
+using System;
+public class A  
+{
+        virtual public void F()   
+        {
+                Console.WriteLine("A");
+        }
+}
+class B: A
+{
+        public override void F()   
+        { 
+                base.F();
+                Console.WriteLine("B");
+        }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 22, C# Inheritance Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc449083390"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Sealed</H2>
+<BR>A
+sealed method overrides an inherited virtual method with the same signature
+<BR><BR>
+
+<PRE>
+using System;
+class A
+{
+   public virtual void F() {
+      Console.WriteLine("A.F");
+   }
+   public virtual void G() {
+      Console.WriteLine("A.G");
+   }
+}
+class B: A
+{
+   sealed override public void F() {
+      Console.WriteLine("B.F");
+   } 
+   override public void G() {
+      Console.WriteLine("B.G");
+   } 
+}
+class C: B
+{
+   override public void G() {
+      Console.WriteLine("C.G");
+   }
+}
+</PRE>
+<BR>C
+cannot override F()
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 22, C# Inheritance Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+What
+Happens Here
+
+</center></b>
+<BR>
+
+<PRE>
+using System;
+class A
+{
+        public virtual void F() {
+                Console.WriteLine("A.F");
+        }
+        public virtual void G() {
+                Console.WriteLine("A.G");
+        }
+}
+class B: A
+{
+        sealed override public void F() {
+                Console.WriteLine("B.F");
+        }
+        override public void G() {
+                Console.WriteLine("B.G");
+        }
+}
+class C: B
+{
+        override public void G() {
+                Console.WriteLine("C.G");
+        }
+        new public void F() {
+                Console.WriteLine("C.F");
+        }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 22, C# Inheritance Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+
+<b><center>
+Sealed
+Classes
+
+</center></b>
+<BR>A
+sealed class cannot have any derived classes
+<BR><BR>A
+sealed class cannot have any virtual methods
+<BR><BR>
+
+<PRE>
+using System;
+sealed class A
+{
+        public void F() {
+                Console.WriteLine("A.F");
+        }
+}
+class B: A      //Compile Error
+{
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 22, C# Inheritance Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc449083391"></a>
+</PRE>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Abstract
+Classes
+</H2>
+<BR>An
+abstract method is declared with the modifier abstract
+<BR><BR>An
+abstract method
+<BR>
+<UL>
+<LI>   Is
+a virtual method
+<LI>   Cannot
+have a body
+<LI>   Cannot
+be explicitly declared virtual
+</UL><BR>A
+class that contains an abstract method must be declared abstract
+<BR><BR>An
+abstract class 
+<BR><BR>Does
+not have to have abstract methods
+<BR><BR>Cannot
+be instantiated directly
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 22, C# Inheritance Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+public abstract class Shape
+{
+   public abstract void Paint(Graphics g, Rectangle r);
+}
+public class Ellipse: Shape
+{
+   public override void Paint(Graphics g, Rectangle r) {
+      g.DrawEllipse(r);
+   }
+}
+public class Box: Shape
+{
+   public override void Paint(Graphics g, Rectangle r) {
+      g.DrawRect(r);
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 22, C# Inheritance Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Abstract
+Classes can have constructors
+
+</center></b>
+<BR>
+
+<PRE>
+abstract class A
+{
+        int cat;
+        abstract public void F(); 
+        public A(int value)  
+        {
+                cat = value;
+        }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 22, C# Inheritance Slide # 20</A><!firstVideo20></pre></DIV>
+</PRE>
+
+<b><center>
+Cannot
+call a base abstract method
+
+</center></b>
+<BR>
+
+<PRE>
+abstract class A
+{
+   public abstract void F();
+}
+class B: A
+{
+   public override void F() {
+      base.F();      // Error, base.F is abstract
+   }
+}
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 22, C# Inheritance Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Overriding
+with Abstract
+
+</center></b>
+<BR>Class
+B forces class C to implement F()
+<BR><BR>
+
+<PRE>
+class A
+{
+   public virtual void F() {
+      Console.WriteLine("A.F");
+   }
+}
+abstract class B: A
+{
+   public abstract override void F();
+}
+class C: B
+{
+   public override void F() {
+      Console.WriteLine("C.F");
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 22, C# Inheritance Slide # 22</A><!firstVideo22></pre></DIV><a name="_Ref465761330"></a><a name="_Toc501035318"></a><a name="_Toc503164012"></a><a name="_Toc505589747"></a><a name="_Toc505663912"></a><a name="_Toc511022757"></a><a name="_Toc22704498"></a><BR>
+
+<b><center>
+Protected
+access for instance members
+
+</center></b>
+<BR>When
+a protected instance member is accessed outside the program text of the class
+in which it is declared, the access is required to take place through an
+instance of the derived class type in which the access occurs.
+<BR><BR>
+
+<PRE>
+public class A
+{
+   protected int x;
+   static void F(A a, B b) {
+      a.x = 1;      // Ok
+      b.x = 1;      // Ok
+   }
+}
+public class B: A
+{
+   static void F(A a, B b) {
+      a.x = 1;      // Error, must access through instance of B
+      b.x = 1;      // Ok
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 22, C# Inheritance Slide # 23</A><!firstVideo23></pre></DIV><a name="_Ref465401447"></a><a name="_Toc501035319"></a><a name="_Toc503164013"></a><a name="_Toc505589748"></a><a name="_Toc505663913"></a><a name="_Toc511022758"></a><a name="_Toc22704499"></a><a name="_Toc449083392"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Accessibility
+constraints
+</H2>
+
+<b><center>
+
+</center></b>
+The
+following accessibility constraints exist:
+<BR>
+<UL>
+<LI>   The
+direct base class
+
+of a class type must be at least as accessible as the class type itself.
+<LI>   The
+explicit base interfaces
+
+of an interface type must be at least as accessible as the interface type itself.
+<LI>   The
+return type and parameter types of a delegate type must be at least as
+accessible as the delegate type itself.
+<LI>   The
+type of a constant must be at least as accessible as the constant itself.
+<LI>   The
+type of a field must be at least as accessible as the field itself.
+<LI>   The
+return type and parameter types of a method must be at least as accessible as
+the method itself.
+<LI>   The
+type of a property must be at least as accessible as the property itself.
+<LI>   The
+type of an event must be at least as accessible as the event itself.
+<LI>   The
+type and parameter types of an indexer must be at least as accessible as the
+indexer itself.
+<LI>   The
+return type and parameter types of an operator must be at least as accessible
+as the operator itself.
+<LI>   The
+parameter types of an instance constructor must be at least as accessible as
+the instance constructor itself.
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 22, C# Inheritance Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Examples
+</center></b>
+<BR>
+<UL>
+<LI>   The
+direct base class
+
+of a class type must be at least as accessible as the class type itself.
+</UL><BR>
+
+<PRE>
+   class A {}
+   public class B: A {} //Compile Error
+</PRE>
+<BR>
+<UL>
+<LI>   The
+return type and parameter types of a method must be at least as accessible as
+the method itself.
+</UL><BR>
+
+<PRE>
+   class A {}
+   public class B
+   {
+      A F() {}
+      internal A G() {}
+      public A H() {}      //Compile Error
+   }
+</PRE>
+<BR>
+<UL>
+<LI>   The
+type of a field must be at least as accessible as the field itself.
+</UL><BR>
+
+<PRE>
+   class A {}
+   public class B
+   {
+           public A sam; 
+   }
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../classes/classes.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring03/cs683/notes/inheritance/inheritance.html&width=0&type=alt>
+	</SUB> visitors since 17-Apr-03
+	&nbsp&nbsp&nbsp<A HREF="../struct/struct.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

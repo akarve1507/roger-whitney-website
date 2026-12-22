@@ -1,0 +1,786 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 14, Interpreter & Factory Method
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2002<BR>
+		Interpreter & Factory Method
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../observer/observer.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../decorator/decorator.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 15-Apr-02</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+
+<BR>
+
+<b><center>
+Reference
+</center></b>
+<BR>Design
+Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, 1995, pp. 107-116, 243-256
+<BR><BR>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, 1998, pp. 63-89
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 14, Interpreter & Factory Method Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc512136132"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Interpreter<A NAME="Index1"></A></H1>
+<BR>Given
+a language, define a representation for its grammar along with an interpreter
+that uses the representation to interpret sentences in the language
+<BR><a name="_Toc512136133"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Structure</H2>
+<BR><IMG HEIGHT=282 WIDTH=442 SRC="interpreter00.gif"><BR><BR>Given
+a language defined by a simple grammar with rules like:
+<BR><BR>R
+::= R1 R2 ... Rn
+<BR><BR>you
+create a class for each rule
+<BR><BR>The
+classes can be used to construct a tree that represents elements of the language 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 14, Interpreter & Factory Method Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc512136134"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Example
+- Boolean Expressions
+</H2>
+<BR>
+
+<PRE>
+BooleanExpression ::= 
+               Variable       | 
+               Constant       |
+               Or                |
+               And             |
+               Not             |
+               BooleanExpression 
+</PRE>
+   <BR>
+
+<PRE>
+And    ::= BooleanExpression &#8216;and&#8217; BooleanExpression
+Or       ::= BooleanExpression &#8216;or&#8217; BooleanExpression
+Not       ::= &#8216;not&#8217; BooleanExpression
+</PRE>
+   <BR>
+
+<PRE>
+Constant ::= &#8216;true&#8217; | &#8216;false&#8217;
+Variable ::= String
+</PRE>
+   <BR>
+
+<PRE>
+public interface BooleanExpression{
+   public boolean evaluate( Context values );
+   public BooleanExpression replace( String varName,
+                            BooleanExpression replacement );
+   public Object clone();
+   public String toString();
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 14, Interpreter & Factory Method Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Sample
+Use
+
+</center></b>
+<BR>
+
+<PRE>
+public class Test {
+   public static void main( String args[] ) throws Exception  {
+      BooleanExpression left = 
+         new Or(  Constant.getTrue(), Variable.get( "x" ) );
+      BooleanExpression right = 
+         new And(  Variable.get( "w" ), Variable.get( "x" ) );
+   
+      BooleanExpression all = new And(  left, right );
+   
+      System.out.println( all );
+      Context values = new Context();
+      values.setValue( "x", true );
+      values.setValue( "w", false );
+   
+      System.out.println( all.evaluate( values ) );
+      System.out.println( all.replace( "x", right ) );
+      }
+   }
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+((true
+or x) and (w and x))
+<BR>false<BR>((true
+or (w and x)) and (w and (w and x)))
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 14, Interpreter & Factory Method Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+And
+</center></b>
+<BR>And
+   ::=
+BooleanExpression &#8216;&amp;&amp;&#8217; BooleanExpression
+<BR><BR>
+
+<PRE>
+public class And implements BooleanExpression {
+   private BooleanExpression leftOperand;
+   private BooleanExpression rightOperand;
+   
+   public And( BooleanExpression leftOperand, 
+               BooleanExpression rightOperand) {
+      this.leftOperand = leftOperand;
+      this.rightOperand = rightOperand;
+   }
+   
+   public boolean evaluate( Context values ) {
+      return leftOperand.evaluate( values ) &amp;&amp; 
+             rightOperand.evaluate( values ); 
+   }
+   
+   public BooleanExpression replace( String varName,
+          BooleanExpression replacement ) {
+      return new And( leftOperand.replace( varName, replacement),
+               rightOperand.replace( varName, replacement) );
+   }
+   
+   public Object clone() {
+      return new And( (BooleanExpression) leftOperand.clone( ),
+               (BooleanExpression)rightOperand.clone( ) );
+   }
+   
+   public String toString(){
+      return "(" + leftOperand.toString() + " and " +
+             rightOperand.toString() + ")";
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 14, Interpreter & Factory Method Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Or
+</center></b>
+<BR>Or
+      ::=
+BooleanExpression &#8216;or&#8217; BooleanExpression
+<BR><BR>
+
+<PRE>
+public class Or implements BooleanExpression {
+   private BooleanExpression leftOperand;
+   private BooleanExpression rightOperand;
+   
+   public Or( BooleanExpression leftOperand, 
+               BooleanExpression rightOperand) {
+      this.leftOperand = leftOperand;
+      this.rightOperand = rightOperand;
+   }
+   
+   public boolean evaluate( Context values ) {
+      return leftOperand.evaluate( values ) ||  
+            rightOperand.evaluate( values ); 
+   }
+   
+   public BooleanExpression replace( String varName,
+          BooleanExpression replacement ) {
+      return new Or( leftOperand.replace( varName, replacement),
+               rightOperand.replace( varName, replacement) );
+   }
+   
+   public Object clone() {
+      return new Or( (BooleanExpression) leftOperand.clone( ),
+               (BooleanExpression)rightOperand.clone( ) );
+   }
+   
+   public String toString() {
+      return "(" + leftOperand.toString() + " or " +
+             rightOperand.toString() + ")";
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 14, Interpreter & Factory Method Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Not
+</center></b>
+<BR>Not
+      ::=
+&#8216;not&#8217; BooleanExpression
+<BR><BR>
+
+<PRE>
+public class Not implements BooleanExpression {
+   private BooleanExpression operand;
+   
+   public Not( BooleanExpression operand) {
+      this.operand = operand;
+   }
+   
+   public boolean evaluate( Context values ) {
+      return  ! operand.evaluate( values ); 
+   }
+   
+   public BooleanExpression replace( String varName,
+       BooleanExpression replacement ) {
+      return new Not( operand.replace( varName, replacement) );
+   }
+   
+   public Object clone() {
+      return new Not( (BooleanExpression) operand.clone( ) );
+   }
+   
+   public String toString() {
+      return "( not " +  operand.toString() + ")";
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 14, Interpreter & Factory Method Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Constant
+</center></b>
+Constant
+::= &#8216;true&#8217; | &#8216;false&#8217;
+<BR><BR>
+
+<PRE>
+public class Constant implements BooleanExpression {
+   private boolean value;
+   private static Constant True = new Constant( true );
+   private static Constant False = new Constant( false );
+   
+   public static Constant getTrue() {
+      return True;
+   }
+   
+   public static Constant getFalse(){
+      return False;
+   }
+   
+   private Constant( boolean value) {
+      this.value = value;
+   }
+   
+   public boolean evaluate( Context values ) {
+      return  value; 
+   }
+   
+   public BooleanExpression replace( String varName,
+          BooleanExpression replacement ) {
+      return this;
+   }
+   
+   public Object clone() {
+      return this;
+      }
+   
+   public String toString() {
+      return String.valueOf( value );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 14, Interpreter & Factory Method Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+Variable
+</center></b>
+Variable
+::= String
+<BR><BR>
+
+<PRE>
+public class Variable implements BooleanExpression {
+   private static Hashtable flyWeights = new Hashtable();
+   
+   private String name;
+   
+   public static Variable get( String name ) {
+      if ( ! flyWeights.contains( name ))
+         flyWeights.put( name , new Variable( name ));
+         
+      return (Variable) flyWeights.get( name );
+   }
+   
+   private Variable( String name ) {
+      this.name = name;
+   }
+   
+   public boolean evaluate( Context values ) {
+      return values.getValue( name ); 
+   }
+   
+   public BooleanExpression replace( String varName,
+          BooleanExpression replacement ) {
+      if ( varName.equals( name ) )
+         return (BooleanExpression) replacement.clone();
+      else
+         return this;
+   }
+   
+   public Object clone() {
+      return this;
+   }
+   
+   public String toString() { return name; }
+} 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 14, Interpreter & Factory Method Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Context
+</center></b>
+<BR>
+
+<PRE>
+public class Context {
+   Hashtable values = new Hashtable();
+   
+   public boolean getValue( String variableName ) {
+      Boolean wrappedValue = (Boolean) values.get( variableName );
+      return wrappedValue.booleanValue();
+   }
+   
+   public void setValue( String variableName, boolean value ) {
+      values.put( variableName, new Boolean( value ) );
+   }
+}
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 14, Interpreter & Factory Method Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc512136135"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+
+Consequences
+</H2>
+<BR>It's
+easy to change and extend the grammar
+<BR><BR>Implementing
+the grammar is easy
+<BR><BR>Complex
+grammars are hard to maintain
+<BR><BR>Adding
+new ways to interpret expressions
+<BR><BR>
+
+<dl><dl>
+<dt>The
+visitor pattern is useful here
+</dl></dl>
+<BR><BR>
+
+<b><center>
+Implementation
+</center></b>
+<BR>The
+pattern does not talk about parsing!
+<BR><BR>Flyweight<BR><BR>
+<UL>
+<LI>   If
+terminal symbols are repeated many times using the Flyweight pattern can reduce
+space usage
+</UL><BR>
+<UL>
+<LI>   The
+above example has each terminal class manage the flyweights for its objects,
+since Java does limited support for protecting constructors
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 14, Interpreter & Factory Method Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc508631378"></a><BR>
+<A NAME="Heading5"></A><H1 ALIGN=CENTER>
+Factory
+Method<A NAME="Index2"></A></H1>
+<BR>A
+template method for creating objects
+<BR><BR>
+
+<b><center>
+Example
+- Maze Game
+
+</center></b>
+<BR>
+
+<b><center>
+Classes
+for Mazes
+
+</center></b>
+<IMG HEIGHT=282 WIDTH=510 SRC="interpreter01.gif"><BR><BR><BR>Now
+a maze game has to make a maze
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 14, Interpreter & Factory Method Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Maze
+Class Version 1
+
+</center></b>
+
+<PRE>
+class MazeGame
+   {
+   
+   public Maze createMaze()
+      {
+      Maze aMaze = new Maze();
+      
+      Room r1 = new Room( 1 );
+      Room r2 = new Room( 2 );
+      Door theDoor = new Door( r1, r2);
+      
+      aMaze.addRoom( r1 );
+      aMaze.addRoom( r2 );
+      
+      etc.
+      
+      return aMaze;
+      }
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 14, Interpreter & Factory Method Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+How
+do we make other Mazes?
+
+</center></b>
+<BR>Subclass
+MazeGame, override createMaze
+<BR><BR><BR>
+
+<PRE>
+class BombedMazeGame extends MazeGame
+   {
+   
+   public Maze createMaze()
+      {
+      Maze aMaze = new Maze();
+      
+      Room r1 = new RoomWithABomb( 1 );
+      Room r2 = new RoomWithABomb( 2 );
+      Door theDoor = new Door( r1, r2);
+      
+      aMaze.addRoom( r1 );
+      aMaze.addRoom( r2 );
+      
+      etc.
+</PRE>
+<BR>Note
+the amount of cut and paste!
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 14, Interpreter & Factory Method Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+How
+do we make other Mazes?
+
+</center></b>
+<BR>Use
+Factory Method
+<BR><BR>
+
+<PRE>
+class MazeGame
+   {
+   
+   public Maze makeMaze() { return new Maze(); }
+   public Room makeRoom(int n ) { return new Room( n ); }
+   public Wall makeWall() { return new Wall(); }
+   public Door makeDoor() { return new Door(); }
+      
+   public Maze CreateMaze()
+      {
+      Maze aMaze = makeMaze();
+      
+      Room r1 = makeRoom( 1 );
+      Room r2 = makeRoom( 2 );
+      Door theDoor = makeDoor( r1, r2);
+      
+      aMaze.addRoom( r1 );
+      aMaze.addRoom( r2 );
+      
+      etc
+      
+      return aMaze;
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 14, Interpreter & Factory Method Slide # 16</A><!firstVideo16></pre></DIV>Now
+subclass MazeGame override make methods
+<BR><BR>CreateMaze
+method stays the same
+<BR><BR><BR>
+
+<PRE>
+class BombedMazeGame extends MazeGame
+   {
+   
+   public Room makeRoom(int n ) 
+      { 
+      return new RoomWithABomb( n ); 
+      }
+      
+   public Wall makeWall() 
+      { 
+      return new BombedWall(); 
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 14, Interpreter & Factory Method Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc508631379"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+when
+<BR><BR>
+<UL>
+<LI>   A
+class can't anticipate the class of objects it must create
+</UL><BR>
+<UL>
+<LI>   A
+class wants its subclasses to specify the objects it creates
+</UL><BR>
+<UL>
+<LI>   You
+want to localize the knowledge of which help classes is used in a class
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 14, Interpreter & Factory Method Slide # 18</A><!firstVideo18></pre></DIV><a name="_Toc508631380"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>
+<UL>
+<LI>   Eliminates
+need to hard code specific classes in code
+</UL><BR>
+<UL>
+<LI>   Requires
+subclassing to vary types used
+</UL><BR>
+<UL>
+<LI>   Provides
+hooks for subclasses
+</UL><BR>
+<UL>
+<LI>   Connects
+Parallel class hierarchies
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 14, Interpreter & Factory Method Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc508631381"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Implementation<a name="_Toc508631382"></a></H2>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Two
+Major Varieties
+</H3>
+
+<PRE>
+
+</PRE>
+<UL>
+<LI>   Top
+level Factory method is in an abstract class
+</UL>
+<PRE>
+
+   abstract class MazeGame
+      {
+      public Maze makeMaze();
+      public Room makeRoom(int n );
+      public Wall makeWall();
+      public Door makeDoor();
+      etc.
+      }
+      
+   class MazeGame
+      {
+      public:
+         virtual Maze* makeMaze() = 0;
+         virtual Room* makeRoom(int n ) = 0;
+         virtual Wall* makeWall() = 0;
+         virtual Door* makeDoor() = 0;
+</PRE>
+<BR>
+<UL>
+<LI>   Top
+level Factory method is in a concrete class
+</UL><BR>
+
+<dl><dl>
+<dt>See
+examples on previous slides
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 14, Interpreter & Factory Method Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Implementation
+- Continued
+<a name="_Toc508631383"></a>
+</center></b>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Parameterized
+Factory Methods<A NAME="Index3"></A></H3>
+<BR>Let
+the factory method return multiple products
+<BR><BR>
+
+<PRE>
+class Hershey 
+   {
+   
+   public Candy makeChocolateStuff( CandyType id )
+      {
+      if ( id == MarsBars ) return new MarsBars();
+      if ( id == M&amp;Ms ) return new M&amp;Ms();
+      if ( id == SpecialRich ) return new SpecialRich();
+      
+      return new PureChocolate();
+      }
+</PRE>
+   <BR>
+
+<PRE>
+class GenericBrand extends Hershey
+   {
+   public Candy makeChocolateStuff( CandyType id )
+      {
+      if ( id == M&amp;Ms ) return new Flupps();
+      if ( id == Milk ) return new MilkChocolate();
+      return super.makeChocolateStuff();
+      }
+   }
+   
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 14, Interpreter & Factory Method Slide # 21</A><!firstVideo21></pre></DIV><a name="_Toc508631384"></a><BR>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+C++
+Templates to Avoid Subclassing
+</H3>
+<BR>
+
+<PRE>
+template &lt;class ChocolateType&gt;
+class Hershey 
+   {
+   public:
+      virtual Candy* makeChocolateStuff( );
+   }
+   
+template &lt;class ChocolateType&gt;
+Candy* Hershey&lt;ChocolateType&gt;::makeChocolateStuff( )
+   {
+   return new ChocolateType;
+   }
+   
+Hershey&lt;SpecialRich&gt; theBest;
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 14, Interpreter & Factory Method Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Java
+forName and Factory methods
+
+</center></b>
+<BR>With
+Java's reflection you can use a Class or a String to specify which type of
+object to create
+<BR><BR>Using
+a string replaces compile checks with runtime errors
+<BR><BR><BR>
+
+<PRE>
+class Hershey 
+   {
+   private String chocolateType;
+   
+   public Hershey( String chocolate )
+      {
+      chocolateType = chocolate;
+      }
+   public Candy makeChocolateStuff( )
+      {
+      Class candyClass =  Class.forName( chocolateType );
+      return (Candy) candyClass.newInstance();
+      }
+   
+Hershey theBest = new Heshsey( "SpecialRich" );
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 14, Interpreter & Factory Method Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+Clients
+Can Use Factory Methods
+
+</center></b>
+<BR>
+
+<PRE>
+class CandyStore
+   {
+   Hershey supplier;
+   public restock()
+      {
+      blah
+   
+      if ( chocolateStock.amount() &lt; 10 )
+         {
+         chocolateStock.add( 
+            supplier.makeChocolateStuff() );
+         }
+   
+   blah
+</PRE>
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../observer/observer.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring02/cs635/notes/interpreter/interpreter.html&width=0&type=alt>
+	</SUB> visitors since 15-Apr-02
+	&nbsp&nbsp&nbsp<A HREF="../decorator/decorator.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

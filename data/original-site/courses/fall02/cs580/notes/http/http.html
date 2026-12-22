@@ -1,0 +1,1618 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 13, HTTP & XML-RPC
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2002<BR>
+		HTTP & XML-RPC
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../serverTypes/serverTypes.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../pop/pop.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 08-Oct-02</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 13, HTTP & XML-RPC </H3></CENTER>
+<UL>
+<A HREF="http.html#Heading1">Client-Server Protocols</A><BR>
+<A HREF="http.html#Heading2">URI</A><BR>
+<A HREF="http.html#Heading3">HTML</A><BR>
+<A HREF="http.html#Heading4">HTTP</A><BR>
+<UL>
+<A HREF="http.html#Heading5">HTTP Message Format</A><BR>
+<UL>
+<A HREF="http.html#Heading6">Client Request</A><BR>
+<A HREF="http.html#Heading7">Full-Request</A><BR>
+<A HREF="http.html#Heading8">Server Response</A><BR>
+<A HREF="http.html#Heading9">Request Methods</A><BR>
+</UL>
+</UL>
+<A HREF="http.html#Heading10">XML-RPC</A><BR>
+</UL>
+<HR size=1 noshade>
+
+<BR>
+
+<b><center>
+References
+</center></b>
+<BR>Hypertext
+Transfer Protocol - HTTP/1.0, Berners-Lee, Fielding, Nielson, rfc1945,
+http://www.w3.org/Protocols/rfc1945/rfc1945
+<BR><BR>Hypertext
+Transfer Protocol -- HTTP/1.1, Fielding, Gettys, Mogul, Masinter, Leach,
+Berners-Lee, rfc2616, http://www.w3.org/Protocols/rfc2616/rfc2616.html
+<BR><BR>Uniform
+Resource Identifiers (URI): Generic Syntax, Berners-Lee, Fielding, Masinter,
+rfc2396 
+<A HREF="http://www.ietf.org/rfc/rfc2396.txt">http://www.ietf.org/rfc/rfc2396.txt</A>
+<BR><BR>XML-RPC
+Specification, 
+<A HREF="http://www.xmlrpc.com/spec">http://www.xmlrpc.com/spec</A><BR><BR>
+
+<b><center>
+Reading
+</center></b>
+<BR>HTTP/1.0
+rfc1945
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 13, HTTP & XML-RPC Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc432587420"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Client-Server
+Protocols
+</H1>
+<BR>Client-Server
+Protocol defines
+<BR><BR>
+<UL>
+<LI>   Syntax
+&amp; semantics of client-server messages
+</UL><BR><BR>Must
+define protocol before building client &amp; server
+<BR><BR><BR>Too
+learn about protocols we will look at several examples
+<BR><BR>Starting
+with HTTP
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 13, HTTP & XML-RPC Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc432587421"></a><BR>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+URI</H1>
+<BR>URI
+= Uniform Resource Identifiers 
+<BR>URL
+= Uniform Resource Locator
+<BR><BR>
+
+<dl><dl>
+<dt>gopher://gopher.yoyodyne.com/
+<dt>news:rec.gardening
+<dt>http://www.yoyodyne.com/pub/foobar.html
+<dt>http://www.yoyodyne.com/pub/foobar.html?roger</dl></dl>
+<BR><BR><BR>Common
+Internet Scheme Syntax
+<BR><BR>
+
+<dl><dl>
+<dt>URL
+schemes that involve the direct use of an IP-based protocol to a specified host
+on the Internet use a common syntax for the scheme-specific data:
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>//&lt;user&gt;:&lt;password&gt;@&lt;host&gt;:&lt;port&gt;/&lt;url-path&gt;</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 13, HTTP & XML-RPC Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc432587422"></a><BR>
+<A NAME="Heading3"></A><H1 ALIGN=CENTER>
+HTML</H1>
+
+<b><center>
+Some
+Buzz Words
+
+</center></b>
+<BR>WWW
+<BR>
+
+<dl><dl>
+<dt>World
+Wide Web (or Web, for short)
+</dl></dl>
+SGML
+<BR>
+
+<dl><dl>
+<dt>Standard
+Generalized Markup Language 
+
+<dt>this
+is a standard for describing markup languages
+</dl></dl>
+<BR>DTD
+<BR>
+
+<dl><dl>
+<dt>Document
+Type Definition 
+
+<dt>this
+is a specific markup language, written using SGML
+</dl></dl>
+HTML<BR>
+
+<dl><dl>
+<dt>HyperText
+Markup Language 
+
+<dt>HTML
+is a SGML DTD. 
+
+<dt>HTML
+uses markup tags to tell the Web browser how to display the text 
+</dl></dl>
+<BR>XML<BR>
+
+<dl><dl>
+<dt>Extensible
+Markup Language
+</dl></dl>
+<BR>XHTML<BR>
+
+<dl><dl>
+<dt>XML
++ HTML 4.0
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 13, HTTP & XML-RPC Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+What
+is HTML?
+
+</center></b>
+<BR>HTML
+is a language for describing structured documents
+<BR><BR>HTML
+does not describe page layout
+<BR><BR>Web
+browsers use HTML to render &amp; display a document
+<BR><BR>HTML
+is content sent by HTTP
+<BR><BR>
+
+<PRE>
+&lt;HTML&gt;
+&lt;HEAD&gt;
+&lt;TITLE&gt;Sample HTML Document&lt;/TITLE&gt;
+&lt;/HEAD&gt;
+&lt;BODY&gt;
+This is a document
+&lt;/BODY&gt;
+&lt;/HTML&gt;
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 13, HTTP & XML-RPC Slide # 6</A><!firstVideo6></pre></DIV><a name="_Toc432587423"></a>
+</PRE>
+<A NAME="Heading4"></A><H1 ALIGN=CENTER>
+HTTP</H1>
+<BR><BR>
+<UL>
+<LI>   Stateless
+(http 1.0)
+<LI>   Object-oriented
+protocol
+</UL>
+<dl><dl>
+<dt><DL>
+<DT>The
+typing and negotiation of data representation, allows systems to be built
+independently of the data being transferred
+</DL>
+<dt></dl></dl>
+Assigned
+port 80
+<BR><BR><BR>
+
+<b><center>
+Basic
+Server-Client Interaction (http 1.0)
+
+</center></b>
+<BR>Client:   Open
+connection
+<BR><BR>Server:
+   Accept/Reject
+connection
+<BR><BR>Client:   Send
+request
+<BR><BR>Server:   Send
+response to request
+<BR><BR>Connection
+closed
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 13, HTTP & XML-RPC Slide # 7</A><!firstVideo7></pre></DIV><a name="_Toc432587424"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+HTTP
+Message Format
+</H2>
+<BR>
+
+<PRE>
+HTTP-message   =   Simple-Request       (HTTP/0.9 messages)
+   | Simple-Response
+   | Full-Request               (HTTP/1.0 messages)
+   | Full-Response
+Full-Request   =   Request-Line 
+   *( General-Header   | Request-Header  | Entity-Header ) 
+   CRLF
+   [ Entity-Body ]
+Full-Response  =    Status-Line      
+   *( General-Header   | Request-Header   | Entity-Header ) 
+   CRLF
+   [ Entity-Body ]
+HTTP-header   = field-name ":" [ field-value ] CRLF
+Entity-Body   = *OCTET
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 13, HTTP & XML-RPC Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc432587425"></a><BR>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Client
+Request
+</H3>
+<BR>
+
+<PRE>
+Request    = Simple-Request | Full-Request
+Simple-Request = "GET" SP Request-URI CRLF
+</PRE>
+
+<b><center>
+Simple-Request
+Example
+
+</center></b>
+<BR>
+
+<dl><dl>
+<dt>rohan
+11-&gt; 
+<B>telnet
+www.eli.sdsu.edu 80
+</B>
+<dt>Trying
+130.191.226.80...
+
+<dt>Connected
+to www.eli.sdsu.edu.
+
+<dt>Escape
+character is '^]'.
+
+<dt><B>GET
+/courses/fall00/cs580/index.html
+</B>
+<dt>&lt;HTML&gt;
+<dt>&lt;HEAD&gt;
+<dt>
+       &lt;TITLE&gt;CS 580: Course Web Site&lt;/TITLE&gt;
+
+<dt>&lt;/HEAD&gt;
+<dt>&lt;BODY
+BGCOLOR="#FFFFFF"&gt;
+
+<dt>&lt;TABLE
+BORDER=0 WIDTH="100%"&gt;
+
+<dt>...stuff
+removed...
+
+<dt>&lt;/sub&gt;Visitors
+since 21-Aug-00
+
+<dt>&lt;/center&gt;
+<dt>&lt;/BODY&gt;
+<dt>&lt;/HTML&gt;
+<dt>Connection
+closed by foreign host.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 13, HTTP & XML-RPC Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc432587426"></a><BR>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Full-Request</H3>
+<BR>
+
+<PRE>
+Full-Request   =   Request-Line 
+   *( General-Header   | Request-Header   | Entity-Header ) 
+   CRLF
+   [ Entity-Body ]
+</PRE>
+<BR>
+
+<PRE>
+Request-Line   = Method SP URI SP HTTP-Version CRLF
+</PRE>
+<BR>
+
+<dl><dl>
+<dt>rohan
+13-&gt; 
+<B>telnet
+www.eli.sdsu.edu 80
+</B>
+<dt>Trying
+130.191.226.80...
+
+<dt>Connected
+to www.eli.sdsu.edu.
+
+<dt>Escape
+character is '^]'.
+
+<dt><B>GET
+/courses/fall00/cs580/index.html HTTP/1.0
+</B>
+<dt>HTTP/1.1
+200 OK
+
+<dt>Date:
+Tue, 05 Sep 2000 19:31:14 GMT
+
+<dt>Server:
+Apache/1.3.9 (Unix) PHP/3.0.12
+
+<dt>Last-Modified:
+Mon, 04 Sep 2000 21:03:56 GMT
+
+<dt>ETag:
+"14c199-7e8-39b40e3c"
+
+<dt>Accept-Ranges:
+bytes
+
+<dt>Content-Length:
+2024
+
+<dt>Connection:
+close
+
+<dt>Content-Type:
+text/html
+
+<dt>X-Pad:
+avoid browser bug
+
+<dt>&lt;HTML&gt;
+<dt>&lt;HEAD&gt;
+<dt>
+       &lt;TITLE&gt;CS 580: Course Web Site&lt;/TITLE&gt;
+
+<dt>&lt;/HTML&gt;
+<dt>...
+stuff removed here...
+
+<dt>Connection
+closed by foreign host.
+</dl></dl>
+<BR>Note
+2 CRLF are needed to end the full request
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 13, HTTP & XML-RPC Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+HTTP
+1.1 Example
+
+</center></b>
+<BR>
+
+<dl><dl>
+<dt>rohan
+14-&gt; 
+<B>telnet
+www.eli.sdsu.edu 80
+</B>
+<dt>Trying
+130.191.226.80...
+
+<dt>Connected
+to www.eli.sdsu.edu.
+
+<dt>Escape
+character is '^]'.
+
+<dt><B>GET
+/courses/fall00/cs580/index.html HTTP/1.1
+</B>
+<dt><B>Connection:
+close
+</B>
+<dt><B>Host:
+www.eli.sdsu.edu
+</B>
+<dt>HTTP/1.1
+200 OK
+
+<dt>Date:
+Tue, 05 Sep 2000 22:41:26 GMT
+
+<dt>Server:
+Apache/1.3.9 (Unix) PHP/3.0.12
+
+<dt>Last-Modified:
+Mon, 04 Sep 2000 21:03:56 GMT
+
+<dt>ETag:
+"14c199-7e8-39b40e3c"
+
+<dt>Accept-Ranges:
+bytes
+
+<dt>Content-Length:
+2024
+
+<dt>Connection:
+close
+
+<dt>Content-Type:
+text/html
+
+<dt>X-Pad:
+avoid browser bug
+
+<dt>&lt;HTML&gt;
+<dt>&lt;HEAD&gt;
+<dt>
+       &lt;TITLE&gt;CS 580: Course Web Site&lt;/TITLE&gt;
+
+<dt>&lt;/HEAD&gt;
+<dt>...stuff
+removed here...
+
+<dt>&lt;/BODY&gt;
+<dt>&lt;/HTML&gt;
+<dt>Connection
+closed by foreign host.
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 13, HTTP & XML-RPC Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc432587427"></a><BR>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Server
+Response
+</H3>
+<BR>Example
+Full-response
+<BR><BR>
+
+<dl><dl>
+<dt>HTTP/1.0
+200 Document follows
+
+<dt>MIME-Version:
+1.0
+
+<dt>Server:
+CERN/3.0
+
+<dt>Date:
+Thursday, 21-Mar-96 17:00:45 GMT
+
+<dt>Content-Type:
+text/html
+
+<dt>Content-Length:
+2686
+
+<dt>Last-Modified:
+Tuesday, 27-Feb-96 05:34:12 GMT
+</dl></dl>
+<BR><BR>
+<TABLE >
+<COLGROUP>
+      <COL width="144">
+      <COL width="355">
+</COLGROUP>
+<TR>
+<TD WIDTH=144 >
+<TABLE BORDER>
+<B>field-name</B></TABLE>
+</TD>
+<TD WIDTH=355 >
+<TABLE BORDER>
+<B>field-value</B></TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+<TABLE BORDER>
+MIME-Version:</TABLE>
+</TD>
+<TD WIDTH=355 >
+<TABLE BORDER>
+1.0</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+<TABLE BORDER>
+Server:</TABLE>
+</TD>
+<TD WIDTH=355 >
+<TABLE BORDER>
+CERN/3.0</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+<TABLE BORDER>
+Date:</TABLE>
+</TD>
+<TD WIDTH=355 >
+<TABLE BORDER>
+Thursday, 21-Mar-96 17:00:45 GMT</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+<TABLE BORDER>
+Content-Type:</TABLE>
+</TD>
+<TD WIDTH=355 >
+<TABLE BORDER>
+text/html</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+<TABLE BORDER>
+Content-Length:</TABLE>
+</TD>
+<TD WIDTH=355 >
+<TABLE BORDER>
+2686</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+<TABLE BORDER>
+Last-Modified:</TABLE>
+</TD>
+<TD WIDTH=355 >
+<TABLE BORDER>
+Tuesday, 27-Feb-96 05:34:12 GMT</TABLE>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 13, HTTP & XML-RPC Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+What
+is the big Deal?
+
+</center></b>
+<BR><IMG HEIGHT=165 WIDTH=520 SRC="http00.gif"><BR><BR><BR>
+
+<b><center>
+What
+are the data fields in this?
+
+</center></b>
+<BR>
+
+<dl><dl>
+<dt>1.0;
+CERN/3.0; Thursday, 21-Mar-96 17:00:45 GMT; text/html; 2686; Tuesday, 27-Feb-96
+05:34:12 GMT
+</dl></dl>
+<BR><BR>
+
+<b><center>
+What
+are the data fields in this?
+
+</center></b>
+<BR>
+
+<dl><dl>
+<dt>MIME-Version:
+1.0
+
+<dt>Server:
+CERN/3.0
+
+<dt>Date:
+Thursday, 21-Mar-96 17:00:45 GMT
+
+<dt>Content-Type:
+text/html
+
+<dt>Content-Length:
+2686
+
+<dt>Last-Modified:
+Tuesday, 27-Feb-96 05:34:12 GMT
+</dl></dl>
+<BR><BR>
+
+<b><center>
+Which
+is Safer?
+
+</center></b>
+<BR>
+
+<b><center>
+Which
+is Easier to Parse?
+
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 13, HTTP & XML-RPC Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Name
+-Value Pairs are GoodDoes Order Matter?
+
+</center></b>
+<BR>
+
+<dl><dl>
+<dt>MIME-Version:
+1.0
+
+<dt>Server:
+CERN/3.0
+
+<dt>Date:
+Thursday, 21-Mar-96 17:00:45 GMT
+
+<dt>Content-Type:
+text/html
+
+<dt>Content-Length:
+2686
+
+<dt>Last-Modified:
+Tuesday, 27-Feb-96 05:34:12 GMT
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Server:
+CERN/3.0
+
+<dt>Content-Type:
+text/html
+
+<dt>MIME-Version:
+1.0
+
+<dt>Content-Length:
+2686
+
+<dt>Last-Modified:
+Tuesday, 27-Feb-96 05:34:12 GMT
+
+<dt>Date:
+Thursday, 21-Mar-96 17:00:45 GMT
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 13, HTTP & XML-RPC Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Extending
+Protocols
+
+</center></b>
+<BR>
+
+<dl><dl>
+<dt>MIME-Version:
+1.0
+
+<dt>Server:
+CERN/3.0
+
+<dt>Date:
+Thursday, 21-Mar-96 17:00:45 GMT
+
+<dt>Content-Type:
+text/html
+
+<dt><B>Forwarded:</B>
+by http://rohan.sdsu.edu/ for cs.sdsu.edu
+
+<dt>Content-Length:
+2686
+
+<dt><B>WhitneyInfo</B>:
+Hi Mom
+
+<dt>Last-Modified:
+Tuesday, 27-Feb-96 05:34:12 GMT
+</dl></dl>
+<BR><BR>Cookies
+were added to HTTP by adding a new name-value pair
+<BR><BR>Clients/servers
+that were not programmed for cookies ignored the new name-value pair
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 13, HTTP & XML-RPC Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Name
+-Value Pairs are Everywhere
+
+</center></b>
+<BR>
+
+<b><center>
+Data
+Files
+
+</center></b>
+
+<center>
+Which is easier for a program to parse?Which is safer
+</center>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="122">
+      <COL width="28">
+      <COL width="28">
+      <COL width="28">
+      <COL width="28">
+      <COL width="45">
+      <COL width="54">
+</COLGROUP>
+<TR>
+<TD WIDTH=122 >
+
+<PRE>
+Allen, Sally
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+87
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+92
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+85
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+55
+</PRE>
+</TD>
+<TD WIDTH=45 >
+
+<PRE>
+74
+</PRE>
+</TD>
+<TD WIDTH=54 >
+
+<PRE>
+10
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+
+<PRE>
+Battista, Joe
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+92
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+98
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+98
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+55
+</PRE>
+</TD>
+<TD WIDTH=45 >
+
+<PRE>
+78
+</PRE>
+</TD>
+<TD WIDTH=54 >
+
+<PRE>
+10
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+
+<PRE>
+Biag, Sam
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+83
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+91
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+78
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+51
+</PRE>
+</TD>
+<TD WIDTH=45 >
+
+<PRE>
+72
+</PRE>
+</TD>
+<TD WIDTH=54 >
+
+<PRE>
+8
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+
+<PRE>
+Chen, Pete
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+89
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+92
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+89
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+57
+</PRE>
+</TD>
+<TD WIDTH=45 >
+
+<PRE>
+79
+</PRE>
+</TD>
+<TD WIDTH=54 >
+
+<PRE>
+10
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+
+<PRE>
+Chen, Roger
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+74
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+68
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+59
+</PRE>
+</TD>
+<TD WIDTH=28 >
+
+<PRE>
+61
+</PRE>
+</TD>
+<TD WIDTH=45 >
+
+<PRE>
+55
+</PRE>
+</TD>
+<TD WIDTH=54 >
+
+<PRE>
+10
+</PRE>
+</TD>
+</TR>
+</TABLE>
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="104">
+      <COL width="58">
+      <COL width="54">
+      <COL width="59">
+      <COL width="49">
+      <COL width="32">
+      <COL width="36">
+</COLGROUP>
+<TR>
+<TD WIDTH=104 >
+<TABLE BORDER>
+name</TABLE>
+</TD>
+<TD WIDTH=58 >
+<TABLE BORDER>
+course</TABLE>
+</TD>
+<TD WIDTH=54 >
+<TABLE BORDER>
+hwork</TABLE>
+</TD>
+<TD WIDTH=59 >
+<TABLE BORDER>
+exam1</TABLE>
+</TD>
+<TD WIDTH=49 >
+<TABLE BORDER>
+exam2</TABLE>
+</TD>
+<TD WIDTH=32 >
+<TABLE BORDER>
+final</TABLE>
+</TD>
+<TD WIDTH=36 >
+<TABLE BORDER>
+as1</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+<TABLE BORDER>
+Allen, Sally</TABLE>
+</TD>
+<TD WIDTH=58 >
+<TABLE BORDER>
+87</TABLE>
+</TD>
+<TD WIDTH=54 >
+<TABLE BORDER>
+92</TABLE>
+</TD>
+<TD WIDTH=59 >
+<TABLE BORDER>
+85</TABLE>
+</TD>
+<TD WIDTH=49 >
+<TABLE BORDER>
+55</TABLE>
+</TD>
+<TD WIDTH=32 >
+<TABLE BORDER>
+74</TABLE>
+</TD>
+<TD WIDTH=36 >
+<TABLE BORDER>
+10</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+<TABLE BORDER>
+Battista, Joe</TABLE>
+</TD>
+<TD WIDTH=58 >
+<TABLE BORDER>
+92</TABLE>
+</TD>
+<TD WIDTH=54 >
+<TABLE BORDER>
+98</TABLE>
+</TD>
+<TD WIDTH=59 >
+<TABLE BORDER>
+98</TABLE>
+</TD>
+<TD WIDTH=49 >
+<TABLE BORDER>
+55</TABLE>
+</TD>
+<TD WIDTH=32 >
+<TABLE BORDER>
+78</TABLE>
+</TD>
+<TD WIDTH=36 >
+<TABLE BORDER>
+10</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+<TABLE BORDER>
+Biag, Sam</TABLE>
+</TD>
+<TD WIDTH=58 >
+<TABLE BORDER>
+83</TABLE>
+</TD>
+<TD WIDTH=54 >
+<TABLE BORDER>
+91</TABLE>
+</TD>
+<TD WIDTH=59 >
+<TABLE BORDER>
+78</TABLE>
+</TD>
+<TD WIDTH=49 >
+<TABLE BORDER>
+51</TABLE>
+</TD>
+<TD WIDTH=32 >
+<TABLE BORDER>
+72</TABLE>
+</TD>
+<TD WIDTH=36 >
+<TABLE BORDER>
+8</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+<TABLE BORDER>
+Chen, Pete</TABLE>
+</TD>
+<TD WIDTH=58 >
+<TABLE BORDER>
+89</TABLE>
+</TD>
+<TD WIDTH=54 >
+<TABLE BORDER>
+92</TABLE>
+</TD>
+<TD WIDTH=59 >
+<TABLE BORDER>
+89</TABLE>
+</TD>
+<TD WIDTH=49 >
+<TABLE BORDER>
+57</TABLE>
+</TD>
+<TD WIDTH=32 >
+<TABLE BORDER>
+79</TABLE>
+</TD>
+<TD WIDTH=36 >
+<TABLE BORDER>
+10</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+<TABLE BORDER>
+Chen, Roger</TABLE>
+</TD>
+<TD WIDTH=58 >
+<TABLE BORDER>
+74</TABLE>
+</TD>
+<TD WIDTH=54 >
+<TABLE BORDER>
+68</TABLE>
+</TD>
+<TD WIDTH=59 >
+<TABLE BORDER>
+59</TABLE>
+</TD>
+<TD WIDTH=49 >
+<TABLE BORDER>
+61</TABLE>
+</TD>
+<TD WIDTH=32 >
+<TABLE BORDER>
+55</TABLE>
+</TD>
+<TD WIDTH=36 >
+<TABLE BORDER>
+10</TABLE>
+</TD>
+</TR>
+</TABLE>
+<BR>lastName:Allen,
+lastName:Sally, course:87, hwork:92, exam1:85, exam2:55, final:74, as1:10
+<BR>lastName:Battista,
+lastName:Joe, course:92, hwork:98, exam1:98, exam2:55, final:78, as1:10
+<BR>lastName:Baig,
+lastName:Sam, course:83, hwork:91, exam1:78, exam2:51, final:72, as1:8
+<BR>lastName:Chen,
+lastName:Pete, course:89, hwork:92, exam1:89, exam2:57, final:79, as1:10
+<BR>lastName:Chen,
+lastName:Roger, course:74, hwork:68, exam1:59, exam2:61, final:55, as1:10
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 13, HTTP & XML-RPC Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Name-Value
+Pairs and Parameters
+
+</center></b>
+<BR>Most
+languages use positional matching for parameters
+<BR><BR>
+
+<PRE>
+&#8220;The cat in the hat came back&#8221;.substring( 2, 6);
+</PRE>
+<BR><BR>Smallktalk
+uses name-value pairs
+<BR><BR>
+
+<PRE>
+ &#8216;The cat in the hat came back&#8217; copyFrom: 2 to: 6
+</PRE>
+<BR>copyFrom:to:
+is on method
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="257">
+      <COL width="257">
+</COLGROUP>
+<TR>
+<TD WIDTH=257 >
+Keyword
+(name)
+<BR>
+</TD>
+<TD WIDTH=257 >
+Parameter
+(value)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=257 >
+copyFrom:<BR>
+</TD>
+<TD WIDTH=257 >
+2<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=257 >
+to:<BR>
+</TD>
+<TD WIDTH=257 >
+6<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 13, HTTP & XML-RPC Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Name
+-Value Pairs are Your Friends
+
+</center></b>
+<BR>
+
+<b><center>
+Don't
+program without them
+
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 13, HTTP & XML-RPC Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Big
+Issue: In-line data
+
+</center></b>
+<BR>If
+we send binary data or data of unknown format how does receiver know when the
+data ends?
+<BR><BR><BR>
+
+<b><center>
+POP
+solution
+
+</center></b>
+<BR>Use
+termination sequence
+<BR><BR>Insure
+that termination sequence does not occur in data
+<BR><BR><BR>
+
+<b><center>
+HTTP
+Solution
+
+</center></b>
+<BR>
+
+<PRE>
+Full-Response  = Status-Line
+   *General-Header         
+   *Response-Header      
+   *Entity-Header      
+   CRLF
+   [ Entity-Body ]        
+</PRE>
+<BR><BR>Send
+length of data to be sent in header
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 13, HTTP & XML-RPC Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc432587428"></a><BR>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Request
+Methods
+</H3>
+<BR>
+
+<PRE>
+Method         = "GET" | "HEAD" | "PUT" | "POST"
+   | "DELETE" | "LINK" | "UNLINK"
+   | extension-method
+</PRE>
+<BR><BR>All
+HTTP/1.0 servers must support GET and HEAD
+<BR><BR><BR>Servers
+should return the Status-Code 
+<BR><BR>
+
+<dl><dl>
+<dt>"501
+Not Implemented" 
+</dl></dl>
+<BR>if
+the method is unknown.
+<BR><BR>
+
+<b><center>
+GET
+</center></b>
+<BR>Retrieves
+whatever item is identified by the URI. 
+<BR><BR>The
+URI can refer to a data-producing process, or a script 
+<BR><BR>The
+produced data which shall be returned as the Entity-Body
+<BR><BR><BR><BR>
+
+<b><center>
+HEAD
+</center></b>
+<BR>Identical
+to GET except that the server must not return any Entity-Body in the response
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 13, HTTP & XML-RPC Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+POST
+</center></b>
+<BR><BR>Request
+that the origin server accept the item enclosed in the request as a new
+subordinate of the resource identified by the URI
+<BR><BR>Allows
+a uniform function to:
+<BR><BR>
+
+<dl><dl>
+<dt>Annotation
+of existing documents;
+
+<dt>Posting
+a message to a bulletin board topic, newsgroup, mailing list, or similar group
+of articles;
+
+<dt>Providing
+a block of data (usually a form) to a data-handling process, or a script, which
+can be run by such a process;
+
+<dt>Extending
+a document during authorship
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 13, HTTP & XML-RPC Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+These
+are not always supported
+
+</center></b>
+<BR>Why?<BR><BR>
+
+<b><center>
+PUT
+</center></b>
+<BR>The
+enclosed item in the request is to be stored under the supplied URI
+<BR>
+
+<b><center>
+DELETE
+</center></b>
+<BR>Requests
+that the server delete the resource identified by the given URI
+<BR><BR><BR><BR>
+
+<b><center>
+LINK
+</center></b>
+<BR>Establishes
+one or more Link relationships between the existing resource identified by the
+URI and other existing resources
+<BR><BR><BR><BR>
+
+<b><center>
+UNLINK
+</center></b>
+<BR>UNLINK
+method removes one or more Link relationships from the existing resource
+identified by the URI
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 13, HTTP & XML-RPC Slide # 22</A><!firstVideo22></pre></DIV><a name="_Toc432587429"></a><BR>
+<A NAME="Heading10"></A><H1 ALIGN=CENTER>
+XML-RPC</H1>
+
+<b><center>
+Requests
+</center></b>
+<BR>Send
+via HTTP post
+<BR><BR>User-Agent
+&amp; Host must be specified
+<BR><BR>Content-Type
+is text/xml
+<BR><BR>Content-Length
+must be specifed and be correct in bytes
+<BR><BR>Content
+is in XML and contains single &lt;methodCall&gt;
+<BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+POST /cs580 HTTP/1.1
+Host: rugby.sdsu.edu:8008
+Content-length: 158
+Content-type: text/xml;charset=iso-8859-1
+User-Agent: Smalltalk XMLRPC version 0.5 (VisualWorks&AElig; NonCommercial, Release 7 of June 14, 2002)
+Connection: keep-alive
+ 
+&lt;?xml version="1.0"?&gt;&lt;methodCall&gt;&lt;methodName&gt;officeDataFor&lt;/methodName&gt;&lt;params&gt;
+   &lt;param&gt;&lt;value&gt;&lt;string&gt;Whitney&lt;/string&gt;&lt;/value&gt;&lt;/param&gt;
+&lt;/params&gt;&lt;/methodCall&gt;
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 13, HTTP & XML-RPC Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+XML
+in Requests
+
+</center></b>
+<BR>
+
+<PRE>
+&lt;methodCall&gt;
+   &lt;methodName&gt;[Character]*&lt;/methodName&gt;
+   &lt;params&gt;
+      &lt;param&gt;&lt;value&gt;[Legal type]&lt;/value&gt;&lt;/param&gt;*
+   &lt;/params&gt;
+&lt;/methodCall&gt;
+</PRE>
+<BR>Characters
+&#8211; string of characters
+<BR><BR>
+
+<b><center>
+Legal
+types
+
+</center></b>
+<BR>
+
+<PRE>
+&lt;i4&gt; or &lt;int&gt;
+&lt;boolean&gt;
+&lt;string&gt;
+&lt;double&gt;
+&lt;dateTime.iso86021&gt;
+&lt;base64&gt;
+</PRE>
+<BR><BR>
+
+<PRE>
+&lt;struct&gt;
+   &lt;member&gt;
+      &lt;name&gt;[Character]*&lt;/name&gt;
+      &lt;value&gt;[Legal type]&lt;/value&gt;
+   &lt;/member&gt;*
+&lt;/struct&gt;
+&lt;array&gt;
+   &lt;data&gt;
+      &lt;value&gt;[Legal type]&lt;/value&gt;
+   &lt;/data&gt;*
+&lt;/array&gt;
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 13, HTTP & XML-RPC Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Response
+</center></b>
+<BR>Unless
+lower-level error always return 200 OK
+<BR><BR>Content
+type is text/xml
+<BR><BR>Content-length
+must be present and be correct
+<BR><BR>Body
+contains on XML structure &lt;methodResponse&gt;
+<BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+HTTP/1.0 200 OK
+Date: Tue, 8 Oct 2002 23:27:43 -0700
+Server: VisualWave TinyHTTP/1.0
+Mime-version: 1.0
+Content-type: text/xml;
+Content-length: 252
+   
+&lt;?xml version="1.0"?&gt;&lt;methodResponse&gt;&lt;params&gt;&lt;param&gt;&lt;value&gt;&lt;array&gt;&lt;data&gt;
+   &lt;value&gt;&lt;string&gt;Whitney&lt;/string&gt;&lt;/value&gt;
+   &lt;value&gt;&lt;string&gt;P-243&lt;/string&gt;&lt;/value&gt;
+   &lt;value&gt;&lt;string&gt;594-3535&lt;/string&gt;&lt;/value&gt;
+&lt;/data&gt;&lt;/array&gt;&lt;/value&gt;&lt;/param&gt;&lt;/params&gt;&lt;/methodResponse&gt;
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 13, HTTP & XML-RPC Slide # 25</A><!firstVideo25></pre></DIV>
+</PRE>
+
+<b><center>
+Response
+XML
+
+</center></b>
+<BR>Response
+contains one &lt;methodReponse&gt; tag
+<BR><BR>The
+&lt;methodReponse&gt; tag can contain either 
+<BR>
+<UL>
+<LI>   &lt;params&gt;<LI>   &lt;fault&gt;</UL><BR>&lt;params&gt;
+tag can only contain one &lt;param&gt;
+<BR><BR>
+
+<b><center>
+methodReponse
+Structure
+
+</center></b>
+<BR>
+
+<PRE>
+&lt;?xml version="1.0"?&gt;
+&lt;methodResponse&gt;
+   &lt;params&gt;
+      &lt;param&gt;
+         &lt;value&gt;[Legal type]&lt;/value&gt;
+      &lt;/param&gt;
+   &lt;/params&gt;
+&lt;/methodResponse&gt;
+</PRE>
+<BR>
+
+<PRE>
+&lt;?xml version="1.0"?&gt;
+&lt;methodResponse&gt;
+   &lt;fault&gt;
+      &lt;value&gt;[Legal type]&lt;/value&gt;
+   &lt;/fault&gt;
+&lt;/methodResponse&gt;
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../serverTypes/serverTypes.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall02/cs580/notes/http/http.html&width=0&type=alt>
+	</SUB> visitors since 08-Oct-02
+	&nbsp&nbsp&nbsp<A HREF="../pop/pop.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

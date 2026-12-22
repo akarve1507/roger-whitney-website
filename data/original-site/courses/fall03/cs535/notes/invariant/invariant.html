@@ -1,0 +1,195 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 15, Class Invariants
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming<BR>
+		Fall Semester, 2003<BR>
+		Class Invariants
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../abstract/abstract.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../explore/explore.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 13-Nov-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<b><center>
+Reading
+Assignment
+
+</center></b>
+<BR>Object-Oriented
+Design Heuristics, Chapter three
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 15, Class Invariants Slide # 2</A><!firstVideo2></pre></DIV>
+
+<b><center>
+Class
+invariants
+
+</center></b>
+<BR>&#8220;Class
+invariants are predicates of (statements about) a class that should always be
+true&#8221;
+<BR><BR>John
+Farrell, 
+<A HREF="http://c2.com/cgi/wiki?CodeClassInvariants">http://c2.com/cgi/wiki?CodeClassInvariants</A><BR><BR>Examples
+are:
+<BR><BR>An
+instance variable is not nil
+<BR>An
+instance variable is an ordered collection
+<BR>An
+integer value has to be in a certain range 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 15, Class Invariants Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+<BR>Stack<BR><BR>Instance
+variables: elements, top
+<BR><BR>elements
+&#8211; Array containing the element of the stack
+<BR>top
+&#8211; An integer pointing to element that is currently the top of the stack
+<BR><BR><BR>
+
+<PRE>
+Stack&gt;&gt;isEmpty
+   ^top = 0
+</PRE>
+<BR>
+
+<PRE>
+Stack&gt;&gt;isFull
+   ^top = elements size
+</PRE>
+<BR>
+
+<PRE>
+Stack&gt;&gt;pop
+   self isEmpty ifTrue: [invoke your empty stack policy].
+   topElement := elements at: top.
+   top := top &#8211; 1.
+   ^topElement
+</PRE>
+<BR>
+
+<PRE>
+Stack&gt;&gt;push: anObject
+   self isFull ifTrue: [invoke your full stack policy].
+   elements at: (top := top + 1) put: anObject.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 15, Class Invariants Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Class
+Invariants
+
+</center></b>
+<BR>Are
+to be true
+<BR><BR>
+<UL>
+<LI>   Once
+the object is constructed
+<LI>   Before
+and after each message send to an object
+</UL><BR><BR>In
+the middle of a message send to an object the class invariant may be false
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 15, Class Invariants Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+WordStream
+</center></b>
+<BR>Parent
+class: ReadStream
+<BR><BR>Inherited
+instance variables:
+<BR><BR>
+<UL>
+<LI>   collection
+   &lt;SequenceableCollection&gt;
+elements to read
+</UL><BR>
+<UL>
+<LI>   position
+   &lt;Integer&gt;
+pointer to the current access position
+</UL><BR>
+<UL>
+<LI>   readLimit
+   &lt;Integer&gt;
+size of the collection
+</UL><BR>
+<UL>
+<LI>   writeLimit   &lt;Integer&gt;
+ farthest that has been written into the collection
+</UL><BR>
+<UL>
+<LI>   policy   &lt;StreamPolicy&gt;
+policy for choosing the print format for various entities, such as Dates,
+Times, currencies, or other context-sensitive information
+</UL><BR>
+
+<PRE>
+WordStream&gt;&gt;on: aCollection
+   ^super on: (aCollection runsFailing: [:each | each isWordSeparator])
+</PRE>
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../abstract/abstract.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall03/cs535/notes/invariant/invariant.html&width=0&type=alt>
+	</SUB> visitors since 13-Nov-03
+	&nbsp&nbsp&nbsp<A HREF="../explore/explore.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

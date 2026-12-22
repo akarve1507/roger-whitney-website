@@ -1,0 +1,692 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 7, Simple Java Client
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2000<BR>
+		Simple Java Client
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../http/http.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../thread/thread.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2000, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 13-Sep-00</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 7, Simple Java Client </H3></CENTER>
+<UL>
+<A HREF="javacl.html#Heading1">Building a Connection </A><BR>
+<A HREF="javacl.html#Heading2">java.net.Socket </A><BR>
+<UL>
+<A HREF="javacl.html#Heading3">java.net.Socket Methods</A><BR>
+</UL>
+<A HREF="javacl.html#Heading4">Domain Name Service (DNS) </A><BR>
+<A HREF="javacl.html#Heading5">Closing Sockets</A><BR>
+<A HREF="javacl.html#Heading6">Socket Options</A><BR>
+<UL>
+<A HREF="javacl.html#Heading7">TCP_NODELAY</A><BR>
+<A HREF="javacl.html#Heading8">SO_LINGER</A><BR>
+<A HREF="javacl.html#Heading9">SO_TIMEOUT</A><BR>
+<A HREF="javacl.html#Heading10">SO_RCVBUF &amp; SO_SNDBUF</A><BR>
+<A HREF="javacl.html#Heading11">SO_KEEPALIVE</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Dr.
+Vinge's Java Networking lecture, Spring 2000, 
+<A HREF="http://www-rohan.sdsu.edu/faculty/vinge/courses/spring00/cs580/notes/javanet/javanet.html">http://www-rohan.sdsu.edu/faculty/vinge/courses/spring00/cs580/notes/javanet/javanet.html</A><BR><BR>Java
+Network Programming 2nd Edition, Harold, 2000, O'Reilly, Chapter 10
+<BR><BR>Java.net.Socket,
+JDK 1.3, 
+<A HREF="http://java.sun.com/j2se/1.3/docs/api/java/net/Socket.html">http://java.sun.com/j2se/1.3/docs/api/java/net/Socket.html</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 7, Simple Java Client Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Building
+a Connection 
+</H1>
+<BR>Transport
+layer association is uniquely defined by the following: 
+<BR><BR>
+<UL>
+<LI>   The
+protocol (TCP or UDP) 
+<LI>   The
+address of the local machine (the one building the connection) 
+<LI>   The
+port number used by the local machine 
+<LI>   The
+address of the remote machine (the one we are connecting to) 
+<LI>   The
+port number used on the remote machine 
+</UL><BR>Identify
+the parts: 
+<BR><BR>
+
+<PRE>
+    $ telnet sdsu.edu 13
+    Trying 130.191.229.14...
+    Connected to sdsu.edu.
+    Escape character is '^]'.
+    Thu Feb  3 22:30:35 2000
+    Connection closed by foreign host.
+    $
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 7, Simple Java Client Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+IP
+Connecting Parts 
+
+</center></b>
+<BR>Information
+a client normally needs: 
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="221">
+      <COL width="221">
+</COLGROUP>
+<TR>
+<TD WIDTH=221 >
+Information<BR>
+</TD>
+<TD WIDTH=221 >
+Data
+from example
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=221 >
+protocol<BR>
+</TD>
+<TD WIDTH=221 >
+TCP
+(implied by the telnet program)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=221 >
+name
+of the server machine
+<BR>
+</TD>
+<TD WIDTH=221 >
+sdsu.edu<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=221 >
+port
+number on the server machine
+<BR>
+</TD>
+<TD WIDTH=221 >
+13<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><BR>The
+missing parts: 
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="221">
+      <COL width="221">
+</COLGROUP>
+<TR>
+<TD WIDTH=221 >
+Information<BR>
+</TD>
+<TD WIDTH=221 >
+Where
+does it come from?
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=221 >
+address
+of the local machine
+<BR>
+</TD>
+<TD WIDTH=221 >
+Automatically
+retrieved from the OS
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=221 >
+port
+number on the local machine
+<BR>
+</TD>
+<TD WIDTH=221 >
+OS
+supplies random open port
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 7, Simple Java Client Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Simple
+Java Client 
+
+</center></b>
+<BR>
+
+<PRE>
+import java.net.*;
+import java.io.*;
+class GetTime {
+   public static void main(String[] args)  {
+      String      hostName;
+      Socket   client = null;
+      if ( args.length != 1 ) {
+         System.out.println("Usage: java GetTime hostName");
+         System.exit(1);
+      }
+      hostName = args[0];
+      try {
+         client = new Socket(hostName, 13);
+      } catch (UnknownHostException hostError) {
+         hostError.printStackTrace();
+         System.exit(1);
+      } catch (IOException genericError) {
+         System.err.println(genericError.getMessage());
+         System.exit(1);
+      }
+      try {
+        BufferedReader in =
+         new BufferedReader(
+           new InputStreamReader(client.getInputStream()));
+        String   inputLine;
+        while ((inputLine = in.readLine()) != null) {
+         System.out.println("Received: " + inputLine);
+        }
+      } catch (IOException IOError) {
+         System.err.println(IOError.getMessage());
+         System.exit(1);
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 7, Simple Java Client Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+java.net.Socket<A NAME="Index1"></A>
+</H1>
+<BR>Several
+constructors: 
+<BR><BR>
+
+<PRE>
+   Socket(String hostname, int portNumber) 
+   Socket(InetAddress hostAddress, int portNumber) 
+</PRE>
+<BR>The
+constructor builds the connection 
+<BR><BR>Exceptions
+thrown by the constructors: 
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="216">
+      <COL width="305">
+</COLGROUP>
+<TR>
+<TD WIDTH=216 >
+Exception<BR>
+</TD>
+<TD WIDTH=305 >
+Reason
+it is raised
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=216 >
+UnknownHostException<A NAME="Index2"></A><BR>
+</TD>
+<TD WIDTH=305 >
+The
+specified host is not valid or cannot be looked up
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=216 >
+SocketException<A NAME="Index3"></A><BR>
+</TD>
+<TD WIDTH=305 >
+Something
+went wrong attempting to build a connection. Most common cause is "Connection
+refused" - no service on the specified port
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=216 >
+IOException<A NAME="Index4"></A><BR>
+</TD>
+<TD WIDTH=305 >
+Catchall<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 7, Simple Java Client Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+java.net.Socket
+Methods
+</H2>
+<BR>
+
+<PRE>
+   close(  )
+</PRE>
+<BR>Terminates
+an existing connection. 
+<BR><BR>
+
+<PRE>
+   getInputStream(  )
+   getOutputStream(  )
+</PRE>
+<BR>These
+two provide access to IO through the connection. 
+<BR><BR>NOTE
+network IO is always done in packets. This may produce strange results.
+Solution: use the Buffered IO classes. 
+<BR><BR>
+
+<PRE>
+   getLocalPort(  )
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 7, Simple Java Client Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading4"></A><H1 ALIGN=CENTER>
+Domain
+Name Service<A NAME="Index5"></A>
+(DNS<A NAME="Index6"></A>)
+</H1>
+<BR>On
+UNIX: 
+<BR><BR>
+<UL>
+<LI>   bind<A NAME="Index7"></A>
+(Berkeley Internet Name Domain)
+</UL>
+<dl><dl>
+<dt><DL>
+<DT>Standard
+UNIX DNS software
+</DL>
+<dt></dl></dl>
+<UL>
+<LI>   named<A NAME="Index8"></A>
+(name daemon)
+</UL>
+<dl><dl>
+<dt><DL>
+<DT>Program
+that provides the DNS service
+</DL>
+<dt></dl></dl>
+<BR>DNS
+<BR><BR>
+
+<dl><dl>
+<dt>Converts
+host and domain names into IP addresses 
+
+<dt>Converts
+IP addresses into host and domain names 
+</dl></dl>
+<BR>Why
+DNS? 
+<BR><BR>
+<UL>
+<LI>   P
+addresses are hard to remember 
+<LI>   Allows
+for 
+<DL>
+<DT>Abstraction
+<DT>Easy
+migration 
+
+<DT>Maintenance
+</DL></UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 7, Simple Java Client Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+DNS
+through java.net.InetAddress<A NAME="Index9"></A>
+
+</center></b>
+<BR>Use
+following static methods to create InetAddress
+<BR><BR>
+
+<PRE>
+InetAddress  getByName(String host)
+InetAddress[]  getAllByName(String host)
+InetAddress getLocalHost(  )
+</PRE>
+
+<dl><dl>
+<dt>Host
+can be machine name or IP address
+</dl></dl>
+<BR><BR>Useful
+methods
+<BR><BR>
+
+<PRE>
+String getHostName(  )
+byte[] getAddress(  )
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 7, Simple Java Client Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+InetAddress
+Example
+
+</center></b>
+
+<PRE>
+import java.net.InetAddress; 
+import java.net.InetAddress;
+import java.io.*;
+class SimpleDNS {
+   
+   public static void main(String[] args)  {
+      String   hostName;
+      if ( args.length != 1 ) {
+         System.out.println("Usage: java SimpleDNS hostName");
+         System.exit(1);
+      }
+      hostName = args[0];
+      try {
+         InetAddress address = InetAddress.getByName(hostName);
+         byte ip[] = address.getAddress();
+   
+         for (int octet=0; octet &lt; ip.length; octet++) {
+            System.out.print( ((int)ip[octet] &amp; 0xff) + " " );
+         }
+         System.out.println();
+      } catch (IOException DNSerror) {
+         System.err.println(DNSerror);
+         System.exit(1);
+      }
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 7, Simple Java Client Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Running
+the Example
+
+</center></b>
+<BR>
+
+<PRE>
+$ java SimpleDNS www.sdsu.edu
+130 191 13 5 
+$ 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 7, Simple Java Client Slide # 11</A><!firstVideo11></pre></DIV>
+<A NAME="Heading5"></A><H1 ALIGN=CENTER>
+Closing
+Sockets
+</H1>
+<BR>A
+socket is closed when:
+<BR><BR>
+<UL>
+<LI>   Program
+ends
+<LI>   One
+of its two streams is closed
+<LI>   It
+is garbage collected
+<LI>   You
+send the close message to it
+</UL><BR>Good
+practice to close socket when done with it
+<BR><BR>On
+a closed socket you can still get its
+<BR><BR>
+<UL>
+<LI>   InetAddress<LI>   Port
+<LI>   Local
+address
+<LI>   Local
+port
+<LI>   Input
+and output stream
+</UL><BR>An
+exception is raised if you use a stream on a close socket
+<BR><BR><BR>In
+JDK 1.3 you can close 1/2 of the socket
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 7, Simple Java Client Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+PortScanner
+</center></b>
+From
+Java Network Programming chapter 10
+<BR>
+
+<PRE>
+
+import java.net.*;
+import java.io.*;
+public class PortScanner  {
+   public static void main( String[] args) throws IOException  {
+      String host = "localhost";
+      Socket connection = null;
+      try  {
+         for (int port = 1; port &lt; 65536; port++)  {
+            try  {
+               connection = new Socket(host, port);
+               System.out.println("Server on port " + port )
+            }
+            catch (IOException error ) {// no server on this port 
+            }
+         }
+      }
+      catch (UnknownHostException error ) {
+         System.err.println( error );
+      }
+      finally {
+         if (connection != null ) connection.close();
+      }
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 7, Simple Java Client Slide # 13</A><!firstVideo13></pre></DIV>
+<A NAME="Heading6"></A><H1 ALIGN=CENTER>
+Socket
+Options
+</H1>
+<BR>You
+to change parameters controlling how native sockets send and receive data
+<BR><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+TCP_NODELAY<A NAME="Index10"></A></H2>
+<BR>
+
+<PRE>
+public void setTcpNoDelay(boolean on) throws SocketException
+public boolean getTcpNoDelay() throws SocketException
+</PRE>
+Disable/enable
+Nagle's algorithm
+<BR><BR>
+<UL>
+<LI>   Do
+not pool small packets
+<LI>   Do
+not wait for acknowledgement of last packet before sending current packet
+</UL><BR>Exception
+is raised if underlying native sockets do not support this option
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 7, Simple Java Client Slide # 14</A><!firstVideo14></pre></DIV>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+SO_LINGER<A NAME="Index11"></A></H2>
+<BR>public
+void setSoLinger(boolean on, int lingerSeconds) 
+<BR>   throws
+SocketException<BR>
+
+<PRE>
+public boolean getSoLinger() throws SocketException
+</PRE>
+<BR>What
+happens to waiting packets when socket is closed?
+<BR><BR>Option
+1
+<BR>
+
+<dl><dl>
+<dt>Drop
+packets and close socket
+</dl></dl>
+Option
+2
+<BR>
+
+<dl><dl>
+<dt>Wait
+N seconds to 
+<DL>
+<DT>send
+packets and 
+
+<DT>receive
+acknowledgements
+</DL>
+<dt></dl></dl>
+lingerSeconds
+is number of seconds to wait
+<BR><BR>0
+value = no wait
+<BR><BR>Max
+value is 65,535 seconds (~18 hours)
+<BR><BR>Best
+to use system default
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 7, Simple Java Client Slide # 15</A><!firstVideo15></pre></DIV>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+SO_TIMEOUT<A NAME="Index12"></A></H2>
+
+<PRE>
+
+public void setSoTimeout(int timeout) throws SocketException
+public boolean getSoTimeout() throws SocketException
+</PRE>
+How
+long does read() block on a socket?
+<BR><BR>Default
+is to block until there is data.
+<BR><BR>SO_TIMEOUT
+<BR>
+<UL>
+<LI>   specifies
+how long to wait in a read
+<LI>   In
+milliseconds
+<LI>   Default
+value is 0, meaning wait forever
+</UL><BR>An
+InterruptedException is thrown when time out occurs
+<BR><BR>Socket
+is still connected and usable
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 7, Simple Java Client Slide # 16</A><!firstVideo16></pre></DIV>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+SO_RCVBUF<A NAME="Index13"></A>
+&amp; SO_SNDBUF<A NAME="Index14"></A></H2>
+<BR>
+
+<PRE>
+public void setReceiveBufferSize(int size) throws SocketException
+public int getReceiveBufferSize()  throws SocketException
+</PRE>
+<BR>
+
+<PRE>
+public void setSendBufferSize(int size) throws SocketException
+public int getSendBufferSize() throws SocketException
+</PRE>
+<BR>Suggests
+the input/output buffer size used in the TCP stack
+<BR><BR><BR>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+SO_KEEPALIVE<A NAME="Index15"></A></H2>
+<BR>New
+in JDK 1.3
+<BR><BR>Have
+client send data on an idle connection to insure server is still alive
+<BR><BR>Default
+is off
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../http/http.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall00/cs580/notes/javacl/javacl.html&width=0&type=alt>
+	</SUB> visitors since 13-Sep-00
+	&nbsp&nbsp&nbsp<A HREF="../thread/thread.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

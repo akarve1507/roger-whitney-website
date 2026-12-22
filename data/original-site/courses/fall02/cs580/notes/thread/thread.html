@@ -1,0 +1,1428 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 6, Threads Part 1
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2002<BR>
+		Threads Part 1
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../Store/Store.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../thread2/thread2.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 17-Sep-02</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 6, Threads Part 1 </H3></CENTER>
+<UL>
+<A HREF="thread.html#Heading1">Concurrent Programming</A><BR>
+<A HREF="thread.html#Heading2">Threads - Light Weight Processes</A><BR>
+<UL>
+<A HREF="thread.html#Heading3">Creating Threads</A><BR>
+<A HREF="thread.html#Heading4">Multiple Processors</A><BR>
+<A HREF="thread.html#Heading5">Thread Scheduling</A><BR>
+<UL>
+<A HREF="thread.html#Heading6">Priorities</A><BR>
+<A HREF="thread.html#Heading7">Time-slicing</A><BR>
+</UL>
+<A HREF="thread.html#Heading8"> Java Types of Threads: user and daemon</A><BR>
+<A HREF="thread.html#Heading9">Thread Control</A><BR>
+<UL>
+<A HREF="thread.html#Heading10">Thread States</A><BR>
+<A HREF="thread.html#Heading11">Yield</A><BR>
+<A HREF="thread.html#Heading12">Suspend &amp; Resume</A><BR>
+<A HREF="thread.html#Heading13">Killing a Thread</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<a name="_Toc493919343"></a><BR>
+
+<b><center>
+References
+</center></b>
+<BR><BR><I>The
+Java Programming Language
+</I>,
+2
+<SUP>nd</SUP>
+Ed. Arnold &amp; Gosling, Addison-Wesley, 1998
+<BR><BR><I>The
+Java Language Specification
+</I>,
+Gosling, Joy, Steele, Addison-Wesley, 1996, Chapter 17 Threads and Locks.
+<BR><BR>Java
+1.4.1 on-line documentation 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/index.html">http://java.sun.com/products/jdk/1.2/docs/index.html</A><BR><BR>VisualWorks
+Application Developers Guide, Cincom, Chapter 11 (Smalltalk), see
+docs/AppDevGuide.pdf in the VW installation
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 6, Threads Part 1 Slide # 2</A><!firstVideo2></pre></DIV>
+
+<b><center>
+Reading
+</center></b>
+<BR>Java
+Network Programming, 2nd Ed., Harold, Chapter 5. (Java)
+<BR><BR>VisualWorks
+Application Developers Guide, Cincom, Chapter 11 (Smalltalk), see
+docs/AppDevGuide.pdf in the VW installation
+<BR><BR>
+
+<b><center>
+Source
+Code
+
+</center></b>
+<BR>Smalltalk<BR>
+
+<dl><dl>
+<dt>See
+rugby.sdsu.edu_cs580 Store repository 
+
+<dt>Package
+ThreadLecture1
+</dl></dl>
+<BR>Java<BR>
+
+<dl><dl>
+<dt>CVS
+root ~whitney/cs580/cvsroot
+
+<dt>Module
+name threadExamples
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 6, Threads Part 1 Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc493919344"></a><a name="_Toc430773184"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Concurrent
+Programming
+</H1>
+<BR>
+The
+ability to perform concurrent programming is part of the Java programming
+language. That is different parts of the same program can be executing at the
+same time, or behave if they are executing at the same time. Java uses threads
+to achieve concurrency. Writing concurrent programs presents a number of issues
+that do not occur in writing sequential code.
+<BR>
+<BR>Safety<BR>
+
+<dl><dl>
+<dt>
+<dt>Two
+different threads could write to the same memory location at the same time,
+leaving the memory location in an improper state.
+</dl></dl>
+<BR>Liveness<BR>
+
+<dl><dl>
+<dt>
+<dt>Threads
+can become deadlocked, each thread waiting forever for the other to perform a
+task. Threads can become livelocked, waiting forever to get their turn to
+execute.
+</dl></dl>
+<BR>Nondeterminism<BR>
+
+<dl><dl>
+<dt>
+<dt>Thread
+activities can become intertwined. Different executions of a program with the
+same input can produce different results. This can make program hard to debug.
+</dl></dl>
+<BR>Communication<BR>
+
+<dl><dl>
+<dt>
+<dt>Different
+threads in the same program execute autonomously from each other. Communication
+between threads is an issue.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 6, Threads Part 1 Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc493919345"></a><a name="_Toc430773185"></a><BR>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Threads
+- Light Weight Processes
+</H1>
+<BR>
+A
+<B>thread</B>
+is an active entity that shares the same name space as the program that created
+the thread. This means that two threads in a program can access the same data. 
+<BR>
+<BR><BR>
+
+<b><center>
+Difference
+from Processes (fork())
+
+</center></b>
+<BR>Processes
+(Heavy Weight)
+<BR>
+
+<dl><dl>
+<dt>Child
+process gets a copy of parents variables
+
+<dt>Relatively
+expensive to start 
+
+<dt>Don't
+have to worry about concurrent access to variables
+</dl></dl>
+<BR>Thread
+(Light Weight Process)
+<BR>
+
+<dl><dl>
+<dt>Child
+process shares parents variables
+
+<dt>Relatively
+cheap to start
+
+<dt>Concurrent
+access to variables is an issue
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 6, Threads Part 1 Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc493919346"></a><a name="_Toc430773186"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Creating
+Threads
+</H2>
+
+<b><center>
+Smalltalk
+</center></b>
+<BR>fork<BR>
+<UL>
+<LI>   Creates
+a process (thread) from a block
+<LI>   Starts
+the process
+</UL><BR>
+<BR>
+
+<PRE>
+Transcript 
+   clear;
+   show: 'Create the thread';
+   cr. 
+[1 to: 4 do: 
+   [:each | 
+   Transcript 
+      show: 'Message ' , each printString;
+      cr]] fork.
+Transcript 
+   show: 'Thread started. The End';
+   cr
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Create the thread
+Thread started. The End
+Message 1
+Message 2
+Message 3
+Message 4
+</PRE>
+<BR>
+Note
+later we will discuss some a problem related to threads and the VW GUI. For now
+I will ignore the problem. 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 6, Threads Part 1 Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+newProcess
+</center></b>
+<BR>
+
+<PRE>
+| hello |
+hello := [Transcript show: 'Hi';cr] newProcess.
+   
+&#8220;hello will not run unit it is activated via resume&#8221;
+   
+hello resume.
+</PRE>
+<BR>Both
+fork and newProcess return an instance of Process
+<BR><BR>
+
+<b><center>
+With
+Arguments
+
+</center></b>
+<BR>
+
+<PRE>
+   | printer printProcess |
+   printer := 
+         [:a :b :c | 
+         Transcript
+            print: a + b + c;
+            cr;
+            flush].
+   printProcess := printer newProcessWithArguments: #(1 2 3).
+   printProcess resume
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 6, Threads Part 1 Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Creating
+ThreadsJava
+
+</center></b>
+<BR>
+There
+are two different methods for creating a thread: extending the Thread class or
+implementing the Runnable interface. The first method is shown on this slide,
+the second on the next slide.
+<BR><BR>In
+the Thread subclass, implement the run() method. The signature of run() must be
+as it is in this example. run() is the entry point or starting point (or main)
+of your thread. To start a thread, create an object from your Thread class.
+Send the "start()" method to the thread object. This will create the new
+thread, start it as an active entity in your program, and call the run() method
+in the thread object. Do not call the run() method directly. Calling the run()
+directly executes the method in the normal sequential manner. 
+<BR><BR>
+
+<PRE>
+class  ExtendingThreadExample  extends Thread {
+   public void run() {
+      for  ( int  count = 0;  count &lt; 4; count++)
+         System.out.println( "Message " + count +
+                          " From: Mom" );
+   }
+   public static void main( String[]  args ) {
+      ExtendingThreadExample  parallel  = 
+         new ExtendingThreadExample();
+      System.out.println( "Create the thread");
+      parallel.start();
+      System.out.println( "Started the thread" );
+      System.out.println( "End" );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Create the thread
+Message 0 From: Mom
+Message 1 From: Mom
+Message 2 From: Mom
+Message 3 From: Mom
+Started the thread
+End
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 6, Threads Part 1 Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+
+<b><center>
+Second
+Method for Creating a Thread
+
+</center></b>
+<BR>First,
+have your class implement the Runnable interface, which has one method, run().
+This run() plays the same role as the run() in the Thread subclass in the first
+method. Second, create an instance of the Thread class, passing an instance of
+your class to the constructor. Finally, send the thread object the start()
+method.
+<BR>
+
+<PRE>
+
+class  SecondMethod  implements  Runnable {
+   public  void  run() {
+      for  ( int  count = 0;  count &lt; 4; count++)
+         System.out.println( "Message " + count +  " From: Dad");
+   }
+   public static void main( String[]  args ) {
+      SecondMethod  notAThread  = new SecondMethod();
+      Thread  parallel  =  new Thread( notAThread );
+      System.out.println( "Create the thread");
+      parallel.start();
+      System.out.println( "Started the thread" );
+      System.out.println( "End" );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Create the thread
+Message 0 From: Dad
+Message 1 From: Dad
+Message 2 From: Dad
+Message 3 From: Dad
+Started the thread
+End
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 6, Threads Part 1 Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+Giving
+a Thread a Name 
+
+</center></b>
+We
+can give each thread a string id, which can be useful.
+<BR>
+
+<PRE>
+
+public class  WithNames  implements  Runnable {
+   public  void  run() {
+      for  ( int  count = 0;  count &lt; 2; count++)
+         System.out.println( "Message " + count +  " From: " + 
+                        Thread.currentThread().getName() );
+   }
+   public static void main( String[]  args ) {
+      Thread  a  =  new Thread(new WithNames(), "Mom" );
+      Thread  b  =  new Thread(new WithNames(), "Dad" );
+      System.out.println( "Create the thread");
+      a.start();
+      b.start();
+      System.out.println( "End" );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Create the thread
+Message 0 From: Mom
+Message 1 From: Mom
+Message 0 From: Dad
+Message 1 From: Dad
+End
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 6, Threads Part 1 Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+SimpleThread
+for Use in Future Examples
+
+</center></b>
+<BR>
+This
+class will be used in future examples.
+<BR>
+<BR>
+
+<PRE>
+public class  SimpleThread  extends Thread
+   {
+   private  int  maxCount =  32;
+   public  SimpleThread(  String  name )
+      {
+      super( name );
+      }
+   public  SimpleThread(  String  name, int repetitions )
+      {
+      super( name );
+      maxCount  =  repetitions;
+      }
+   public  SimpleThread(  int repetitions )
+      {
+      maxCount  =  repetitions;
+      }
+   public  void run()
+      {
+      for  ( int  count = 0;  count &lt; maxCount; count++)
+         {
+         System.out.println( count + " From: " + getName() );
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 6, Threads Part 1 Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+
+<b><center>
+Show
+Some Parallelism
+
+</center></b>
+In
+this example we show some actual parallelism. Note that the output from the
+different threads is mixed. 
+<BR>
+
+<PRE>
+
+public class  RunSimpleThread
+   {
+   public static void main( String[]  args )
+      {
+      SimpleThread  first      = new SimpleThread( 5 );
+      SimpleThread  second  = new SimpleThread( 5 );
+      first.start();
+      second.start();
+      System.out.println( "End" );
+      }
+   }
+</PRE>
+
+<b><center>
+Output-
+On Rohan 
+
+</center></b>
+
+<PRE>
+End
+0 From: Thread-0
+1 From: Thread-0
+2 From: Thread-0
+0 From: Thread-1
+1 From: Thread-1
+2 From: Thread-1
+3 From: Thread-0
+3 From: Thread-1
+4 From: Thread-0
+4 From: Thread-1
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 6, Threads Part 1 Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc430773187"></a>
+</PRE>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Multiple
+Processors
+</H2>
+
+<b><center>
+Java
+</center></b>
+<BR>
+
+<PRE>
+Java on a Solaris machine with multiple processors can run threads on different processors
+If you run the last example on a single processor machine the results may be completely different.
+</PRE>
+
+<b><center>
+Smalltalk
+</center></b>
+<BR>VisualWorks
+claims to have some native thread support
+<BR><BR>I
+have not used this feature
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 6, Threads Part 1 Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Showing
+Parallelism &#8211; Smalltalk
+
+</center></b>
+<BR>
+
+<PRE>
+   Transcript clear.
+   [10 timesRepeat: 
+         [Transcript
+            show: 'A ';
+            cr]] fork.
+   [10 timesRepeat: 
+         [Transcript
+            show: 'B ';
+            cr]] fork
+</PRE>
+
+<b><center>
+Output
+</center></b>
+<BR>You
+get the 10 &#8216;A&#8217;s first then the 10 &#8216;B&#8217;s
+<BR><BR>What
+is going on?
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 6, Threads Part 1 Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc493919348"></a><a name="_Toc430773188"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Thread
+Scheduling
+</H2>
+<BR>
+<UL>
+<LI>   Priorities</UL><BR>
+<UL>
+<LI>   Timeslicing</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 6, Threads Part 1 Slide # 15</A><!firstVideo15></pre></DIV><a name="_Toc430773189"></a><BR>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Priorities</H3>
+<BR>Each
+thread has a priority
+<BR><BR>If
+there are two or more active threads
+<BR><BR>
+<UL>
+<LI>   If
+one has higher priority than others
+<LI>   The
+higher priority thread is run until it is done or not active 
+</UL><BR>
+
+<b><center>
+Java
+Priorities
+
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="259">
+      <COL width="259">
+</COLGROUP>
+<TR>
+<TD WIDTH=259 >
+java.lang.Thread
+field
+<BR>
+</TD>
+<TD WIDTH=259 >
+Value<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=259 >
+Thread.MAX_PRIORITY<BR>
+</TD>
+<TD WIDTH=259 >
+10<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=259 >
+Thread.NORM_PRIORITY<BR>
+</TD>
+<TD WIDTH=259 >
+5<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=259 >
+Thread.MIN_PRIORITY<BR>
+</TD>
+<TD WIDTH=259 >
+1<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<b><center>
+Smalltalk
+Priorities
+
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="77">
+      <COL width="211">
+      <COL width="230">
+</COLGROUP>
+<TR>
+<TD WIDTH=77 >
+Priority<BR>
+</TD>
+<TD WIDTH=211 >
+ProcessScheduler<BR>Methods<BR>
+</TD>
+<TD WIDTH=230 >
+Purpose<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=77 >
+100<BR>
+</TD>
+<TD WIDTH=211 >
+timingPriority<BR>
+</TD>
+<TD WIDTH=230 >
+Processes
+that are dependent on real time
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=77 >
+98<BR>
+</TD>
+<TD WIDTH=211 >
+highIOPriority<BR>
+</TD>
+<TD WIDTH=230 >
+Critical
+I/O processes, such as network input handling
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=77 >
+90<BR>
+</TD>
+<TD WIDTH=211 >
+lowIOPriority<BR>
+</TD>
+<TD WIDTH=230 >
+Normal
+input/output activity, such as keyboard input
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=77 >
+70<BR>
+</TD>
+<TD WIDTH=211 >
+userInterruptPriority<BR>
+</TD>
+<TD WIDTH=230 >
+High-priority
+user interaction; such a process pre-empts window management, so it should be
+of limited duration
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=77 >
+50<BR>
+</TD>
+<TD WIDTH=211 >
+userSchedulingPriority<BR>
+</TD>
+<TD WIDTH=230 >
+Normal
+user interaction
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=77 >
+30<BR>
+</TD>
+<TD WIDTH=211 >
+userBackgroundPriority<BR>
+</TD>
+<TD WIDTH=230 >
+Background
+user processes
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=77 >
+10<BR>
+</TD>
+<TD WIDTH=211 >
+systemBackgroundPriority<BR>
+</TD>
+<TD WIDTH=230 >
+Background
+system processes
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=77 >
+1<BR>
+</TD>
+<TD WIDTH=211 >
+systemRockBottomPriority<BR>
+</TD>
+<TD WIDTH=230 >
+The
+lowest possible priority
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 6, Threads Part 1 Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Setting
+Priorities
+
+</center></b>
+<BR>Continuously
+running parts of the program should have lower-priority than rarer events
+<BR><BR>User
+input should have very high priority
+<BR><BR>A
+thread that continually updates some data is often set to run at MIN_PRIORITY
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 6, Threads Part 1 Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Java
+Examples
+
+</center></b>
+<BR>
+
+<PRE>
+public class  PriorityExample
+   {
+   public static void main( String[]  args )
+      {
+      SimpleThread  first      = new SimpleThread( 5 );
+      SimpleThread  second  = new SimpleThread( 5 );
+      second.setPriority( 8 );
+      first.start();
+      second.start();
+      System.out.println( "End" );
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>On Single Processor</TD><TD>On Multiple Processor Rohan</TD>
+   </TR>
+   <TR>
+      <TD>0 From: Thread-5</TD><TD>End</TD>
+   </TR>
+   <TR>
+      <TD>1 From: Thread-5</TD><TD>0 From: Thread-3</TD>
+   </TR>
+   <TR>
+      <TD>2 From: Thread-5</TD><TD>1 From: Thread-3</TD>
+   </TR>
+   <TR>
+      <TD>3 From: Thread-5</TD><TD>2 From: Thread-3</TD>
+   </TR>
+   <TR>
+      <TD>4 From: Thread-5</TD><TD>0 From: Thread-2</TD>
+   </TR>
+   <TR>
+      <TD>0 From: Thread-4</TD><TD>3 From: Thread-3</TD>
+   </TR>
+   <TR>
+      <TD>1 From: Thread-4</TD><TD>1 From: Thread-2</TD>
+   </TR>
+   <TR>
+      <TD>2 From: Thread-4</TD><TD>2 From: Thread-2</TD>
+   </TR>
+   <TR>
+      <TD>3 From: Thread-4</TD><TD>4 From: Thread-3</TD>
+   </TR>
+   <TR>
+      <TD>4 From: Thread-4</TD><TD>3 From: Thread-2</TD>
+   </TR>
+   <TR>
+      <TD>End</TD><TD>4 From: Thread-2</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 6, Threads Part 1 Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Smalltalk
+Priority Example
+
+</center></b>
+<BR>
+
+<PRE>
+   Transcript clear.
+   [10 timesRepeat: 
+         [Transcript
+            show: 'A ';
+            cr]] forkAt: Processor userSchedulingPriority.
+   [10 timesRepeat: 
+         [Transcript
+            show: 'B ';
+            cr]] forkAt: Processor userSchedulingPriority + 1
+</PRE>
+
+<b><center>
+Output
+</center></b>
+<BR>First
+you get 10 &#8216;B&#8217;s then 10 &#8216;A&#8217;s
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 6, Threads Part 1 Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Threads
+Run Once
+
+</center></b>
+<BR>
+When
+a Java or Smalltalk thread ends it can not be restarted
+<BR><BR>
+
+<PRE>
+public class RunOnceExample extends Thread {
+   public void run() {
+      System.out.println(  "I ran" );
+   }
+   public static void main( String args[] ) throws Exception {
+      RunOnceExample onceOnly = new RunOnceExample();
+      onceOnly.setPriority( 6 );
+      onceOnly.start();
+      System.out.println( "Try restart");
+      onceOnly.start();
+      System.out.println( "The End");
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+I ran
+Try restart
+The End
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 6, Threads Part 1 Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Thread
+Scheduling
+<a name="_Toc430773190"></a>
+</center></b>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Time-slicing</H3>
+<BR>Time-slicing<BR>
+
+<dl><dl>
+<dt>A
+thread is run for a short time slice and suspended,
+
+<dt>It
+resumes only when it gets its next "turn"
+
+<dt>Threads
+of the same priority share turns
+</dl></dl>
+<BR>Non
+time-sliced threads run until:
+<BR>
+
+<dl><dl>
+<dt>They
+end
+
+<dt>They
+are terminated
+
+<dt>They
+are interrupted
+<DL>
+<DT>Higher
+priority threads interrupts lower priority threads
+</DL>
+<dt>They
+go to sleep
+
+<dt>They
+block on some call
+<DL>
+<DT>Reading
+a socket
+
+<DT>Waiting
+for another thread
+</DL>
+<dt>They
+yield
+</dl></dl>
+<BR>
+
+<b><center>
+Java
+</center></b>
+<BR>Does
+not specify if threads are time-sliced or not
+<BR><BR>Implementations
+are free to decide
+<BR><BR>
+
+<b><center>
+VisualWorks
+</center></b>
+<BR>Threads
+are not timesliced
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 6, Threads Part 1 Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Testing
+for Time-slicing &amp; Parallelism
+
+</center></b>
+<BR>
+
+<PRE>
+public class  InfinityThread  extends Thread
+   {
+   public  void run()
+      {
+      while ( true )
+         System.out.println(  "From: " + getName() );
+      }
+   public static void main( String[]  args )
+      {
+      InfinityThread  first      = new InfinityThread( );
+      InfinityThread  second  = new InfinityThread( );
+      first.start();
+      second.start();
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+if Time-sliced
+
+</center></b>
+<BR>A
+group of "From: Thread-a" will be followed by a group of "From: Thread-b" etc.
+<BR>
+
+<PRE>
+
+</PRE>
+
+<b><center>
+Output
+if not Time-sliced, Single Processor
+
+</center></b>
+<BR>"From:
+Thread-a" will repeat "forever"
+<BR><BR>
+
+<b><center>
+Multiple
+Processor
+
+</center></b>
+"From:
+Thread-a" and "From: Thread-b" will intermix "forever"
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 6, Threads Part 1 Slide # 22</A><!firstVideo22></pre></DIV><a name="_Toc493919349"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+
+<a name="_Toc430773191"></a>Java
+Types of Threads: user and daemon
+</H2>
+<BR>
+We
+have seen several examples now of a program that continues to execute after its
+main has finished. So, when does a Java program end? To answer this question we
+need to know about the different types of threads. There are two types of
+threads: user and daemon.
+<BR>
+<BR>Daemon
+thread
+<BR>
+
+<dl><dl>
+<dt>
+<dt>Daemon
+threads are expendable. When all user threads are done, the program ends all
+daemon threads are stopped
+</dl></dl>
+<BR>User
+thread
+<BR><BR>
+
+<dl><dl>
+<dt>User
+threads are not expendable. They continue to execute until their run method
+ends or an exception propagates beyond the run method.
+</dl></dl>
+<BR>
+When
+a thread is created, it is the same type of thread as its creator thread. The
+type a thread can be changed before its start() method is called, but not after
+its start() method has been called. See example on next slide. The main of your
+program is started in a user thread. 
+<BR>
+<BR>The
+Java Virtual Machine continues to execute the program until either of the
+following occurs: 
+<BR><BR>
+<UL>
+<LI>   The
+exit method of class Runtime has been called and the security manager has
+permitted the exit operation to take place.
+</UL><BR>
+<UL>
+<LI>   All
+threads that are not daemon threads have died, either by returning from the
+call to the run method or by throwing an exception that propagates beyond the
+run method. 
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 6, Threads Part 1 Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+Daemon
+example
+
+</center></b>
+<BR>
+The
+thread "shortLived" has the same priority as the thread running main. Hence on
+a single processor machine, "shortLived" will not start until main ends or main
+uses up its time-slice. Main is short enough to finish in one time-slice.
+However, since "shortLived" is a daemon thread, it does not run after all the
+user threads are done. Hence, "shortLived" never starts and does not print
+anything.
+<BR>
+<BR>
+
+<PRE>
+public class DaemonExample extends Thread
+   {
+   public  static  void  main( String  args[] )
+      {
+      DaemonExample  shortLived      = new DaemonExample( );
+      shortLived.setDaemon( true );
+      shortLived.start();
+      System.out.println( "Bye");
+      }
+   public  void run()
+      {
+      while (true)
+         {
+         System.out.println(  "From: " + getName()  );
+         System.out.flush();
+         }
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+From: Thread-0 (Repeated many times)
+Bye
+From: Thread-0 (Repeated some more, then the program ends)
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 6, Threads Part 1 Slide # 24</A><!firstVideo24></pre></DIV><a name="_Toc493919350"></a><a name="_Toc430773192"></a>
+</PRE>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Thread
+Control
+<a name="_Toc430773193"></a></H2>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Thread
+States
+</H3>
+<BR>
+<UL>
+<LI>   Executing</UL>
+<dl><dl>
+<dt>
+<dt>Only
+one thread per processor can be running at a time
+</dl></dl>
+<UL>
+<LI>   Runnable</UL>
+<dl><dl>
+<dt>
+<dt>A
+thread is ready to run but is not currently running
+</dl></dl>
+<UL>
+<LI>   Not
+Runnable
+</UL>
+<dl><dl>
+<dt>
+<dt>A
+thread that is suspended or waiting for a resource
+
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 6, Threads Part 1 Slide # 25</A><!firstVideo25></pre></DIV><a name="_Toc493919351"></a><a name="_Toc430773194"></a></dl></dl>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Yield</H3>
+<BR>Allow
+another thread of the same priority to run
+<BR><BR>
+
+<PRE>
+public class  YieldThread  extends Thread {
+   public  void run() {
+      for  ( int  count = 0;  count &lt; 4; count++) {
+         System.out.println( count + " From: " + getName() );
+         yield();
+      }
+   }
+   public static void main( String[]  args )  {
+      YieldThread  first      = new YieldThread();
+      YieldThread  second  = new YieldThread();
+        first.setPriority( 1);
+        second.setPriority( 1);
+      first.start();
+      second.start();
+      System.out.println( "End" );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+(Explain this)
+
+</center></b>
+
+<PRE>
+0 From: Thread-0
+0 From: Thread-1
+1 From: Thread-0
+1 From: Thread-1
+2 From: Thread-0
+2 From: Thread-1
+3 From: Thread-0
+End
+3 From: Thread-1
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 6, Threads Part 1 Slide # 26</A><!firstVideo26></pre></DIV>
+</PRE>
+
+<b><center>
+Smalltalk
+Yield Example
+
+</center></b>
+<BR>
+
+<PRE>
+   [10 timesRepeat: 
+         [Transcript
+            show: 'A ';
+            cr.
+         Processor activeProcess yield]] 
+         fork.
+   
+   [10 timesRepeat: 
+         [Transcript
+            show: 'B ';
+            cr.
+         Processor activeProcess yield]] 
+         fork
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+A
+B
+A
+B
+A
+B   (the pattern repeats)
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 6, Threads Part 1 Slide # 27</A><!firstVideo27></pre></DIV><a name="_Toc430773195"></a><BR>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+Suspend
+&amp; Resume
+</H3>
+
+<b><center>
+Smalltalk
+</center></b>
+<BR>suspend
+<BR>
+
+<dl><dl>
+<dt>Suspends
+a processs, 
+
+<dt>Raises
+an exception if processes is already suspended
+</dl></dl>
+<BR>suspendUnconditionally<BR>
+
+<dl><dl>
+<dt>Like
+suspend but can be sent to suspended process
+</dl></dl>
+resume<BR>
+
+<dl><dl>
+<dt>Resumes
+a suspended processs
+</dl></dl>
+<BR>
+
+<PRE>
+   | a |
+   Transcript clear.
+   a :=  [3 timesRepeat: 
+            [Transcript
+               show: 'A ';
+               cr.
+            Processor activeProcess yield]] fork.
+   
+   [a suspend.
+   4 timesRepeat: 
+         [Transcript
+            show: 'B ';
+            cr.
+         Processor activeProcess yield].
+   a resume]  fork
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+A 
+B 
+B 
+B 
+B 
+A 
+A
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 6, Threads Part 1 Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+Suspend
+&amp; Resume &#8211; Java
+
+</center></b>
+<BR>The
+following Thread methods are not thread safe
+<BR><BR>
+<UL>
+<LI>   suspend<LI>   resume<LI>   stop</UL><BR>These
+methods can leave your Java program in unstable states
+<BR><BR>You
+should not use them
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 6, Threads Part 1 Slide # 29</A><!firstVideo29></pre></DIV><a name="_Toc430773196"></a><BR>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+Killing
+a Thread
+</H3>
+
+<b><center>
+Smalltalk
+</center></b>
+<BR>terminate<BR><BR>
+
+<dl><dl>
+<dt>kills
+a Smalltalk process
+</dl></dl>
+<BR>
+
+<b><center>
+Example
+</center></b>
+
+<PRE>
+   | a |
+   Transcript clear.
+   a :=  [3 timesRepeat: 
+            [Transcript
+               show: 'A ';
+               cr]] forkAt: Processor userSchedulingPriority - 5.
+   
+   a terminate.
+   Transcript show: 'Killed a'.
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+Killed
+a
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 6, Threads Part 1 Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+Killing
+a Thread - Java
+
+</center></b>
+<BR>stop<BR>
+
+<dl><dl>
+<dt>This
+Thread method is unsafe do not use it
+</dl></dl>
+<BR><BR>destroy<BR>
+
+<dl><dl>
+<dt>This
+method does nothing. It was never implemented
+</dl></dl>
+<BR>There
+is no good way to really kill a Java thread
+<BR><BR>Later
+lectures will cover some suggestions for doing this
+<BR><BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../Store/Store.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall02/cs580/notes/thread/thread.html&width=0&type=alt>
+	</SUB> visitors since 17-Sep-02
+	&nbsp&nbsp&nbsp<A HREF="../thread2/thread2.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

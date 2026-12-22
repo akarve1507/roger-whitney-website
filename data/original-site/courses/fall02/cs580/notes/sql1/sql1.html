@@ -1,0 +1,1402 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 21, SQL Part 1
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2002<BR>
+		SQL Part 1
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../states/states.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../sql2/sql2.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 7-June-16</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 21, SQL Part 1 </H3></CENTER>
+<UL>
+<A HREF="sql1.html#Heading1">Database</A><BR>
+<UL>
+<A HREF="sql1.html#Heading2">Types of Databases</A><BR>
+</UL>
+<A HREF="sql1.html#Heading3">Relational, Object-Oriented Databases and SQL</A><BR>
+<UL>
+<A HREF="sql1.html#Heading4">PostgreSQL Names</A><BR>
+<A HREF="sql1.html#Heading5">PostgreSQL Data Types</A><BR>
+<UL>
+<A HREF="sql1.html#Heading6">Numeric Data Types</A><BR>
+<A HREF="sql1.html#Heading7">String Types</A><BR>
+<A HREF="sql1.html#Heading8">Date &amp; Time Types</A><BR>
+</UL>
+<A HREF="sql1.html#Heading9">Common SQL Statements</A><BR>
+<A HREF="sql1.html#Heading10">Some Examples</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>PostgreSQL
+Developer&#8217;s Handbook, Geschwinde, Sch&ouml;nig, Sams, 2002
+<BR><BR>PostgreSQL
+Interactive Documentation 
+<A HREF="http://www.postgresql.org/idocs/">http://www.postgresql.org/idocs/</A><BR><BR>PostgreSQL
+Technical Documentation Web site, 
+<A HREF="https://wiki.postgresql.org/wiki/Main_Page">https://wiki.postgresql.org/wiki/Main_Page</A><BR><BR>Andrew
+Scherpbier&#8217;s CS580 Lecture notes 
+<A HREF="http://www.eli.sdsu.edu/courses/spring97/cs596/notes/databases/databases.html">http://www.eli.sdsu.edu/courses/spring97/cs596/notes/databases/databases.html</A><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 21, SQL Part 1 Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc435779929"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Database</H1>
+<BR><BR>Most
+servers will use some sort of database.
+<BR><BR><BR><BR>
+
+<b><center>
+Jargon
+</center></b>
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=61 WIDTH=189 SRC="sql100.gif"><BR><BR>
+<IMG HEIGHT=57 WIDTH=311 SRC="sql101.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 21, SQL Part 1 Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+What
+is a database? 
+
+</center></b>
+<BR><BR>A
+database holds information and provides for a mechanism to access this
+information.
+<BR><BR><BR>Examples
+of some common (electronic) databases:
+<BR><BR>
+<UL>
+<LI>   Unix
+password file 
+<LI>   IRS
+records system 
+<LI>   Rolodex(TM)
+<LI>   Computer
+file system 
+<LI>   Library
+(object files) 
+<LI>   Student
+grades 
+<LI>   Telephone
+directory
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 21, SQL Part 1 Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Database
+terms 
+
+</center></b>
+<BR>Table:
+<BR><BR>
+<UL>
+<LI>   A
+collection of records
+</UL><BR><BR>Record:
+<BR><BR>
+<UL>
+<LI>   A
+collection of fields which belong together
+</UL><BR><BR>Field:
+<BR><BR>
+<UL>
+<LI>   A
+piece of data (datum)
+</UL><BR><BR><BR>Example
+record:
+<BR><BR>
+
+<PRE>
+Lastname   Firstname  MI  ID  Phone Email
+</PRE>
+Example
+table of these records:
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="97">
+      <COL width="88">
+      <COL width="86">
+      <COL width="87">
+      <COL width="88">
+      <COL width="87">
+</COLGROUP>
+<TR>
+<TD WIDTH=97 >
+Scherpbier<BR>
+</TD>
+<TD WIDTH=88 >
+Andrew<BR>
+</TD>
+<TD WIDTH=86 >
+W<BR>
+</TD>
+<TD WIDTH=87 >
+42<BR>
+</TD>
+<TD WIDTH=88 >
+45026<BR>
+</TD>
+<TD WIDTH=87 >
+none<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=97 >
+Over<BR>
+</TD>
+<TD WIDTH=88 >
+Ben<BR>
+</TD>
+<TD WIDTH=86 >
+D<BR>
+</TD>
+<TD WIDTH=87 >
+57<BR>
+</TD>
+<TD WIDTH=88 >
+411<BR>
+</TD>
+<TD WIDTH=87 >
+<A HREF="mailto:a@b">mailto:a@b</A><BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 21, SQL Part 1 Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Jargon
+</center></b>
+<BR>Sometimes
+<B>database</B>
+means a program for managing data
+<BR><BR>
+
+<dl><dl>
+<dt>Oracle
+Corporation is a database company. 
+
+<dt>MS
+Access is database.
+</dl></dl>
+<BR><BR>Sometimes
+<B>database</B>
+means a collection of data
+<BR><BR>
+
+<dl><dl>
+<dt>I
+keep a database of my CD collection on 3 by 5 cards
+</dl></dl>
+<BR><BR>Sometimes
+<B>database</B>
+means a set of tables, indexes, and views
+<BR><BR>
+
+<dl><dl>
+<dt>My
+program needs to connect to the Airline Reservation database, which uses Oracle
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 21, SQL Part 1 Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Some
+Common Issues
+
+</center></b>
+<BR>
+
+<b><center>
+Indexing
+</center></b>
+<BR>We
+need a reasonably fast way to get at the data.
+<BR><BR>Indexing
+provides a method to find records.
+<BR><BR>An
+index maps keys to records
+<BR><BR>Keys
+can be:
+<BR><BR>
+<UL>
+<LI>   One
+or more fields of a record 
+<LI>   Independent
+from a record
+</UL><BR>Keys
+are normally stored in a separate data structure.
+<BR>Some
+common data structures used:
+<BR><BR>
+<UL>
+<LI>   Sorted
+for binary search 
+<LI>   Tree
+(btree or some other efficient tree structure) 
+<LI>   Hash
+table
+</UL><BR>Multiple
+indexes can be created on a single table 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 21, SQL Part 1 Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Concurrency
+</center></b>
+<BR>Goal:<BR><BR>
+<UL>
+<LI>   Allow
+multiple access to data and keep data consistent
+</UL><BR>Some
+solutions:
+<BR><BR>
+<UL>
+<LI>   Record
+locking (complex) 
+<LI>   Table
+locking (easier...) 
+<LI>   Access
+serialization (frequently not possible) 
+<LI>   Allow
+only one "updater" per table (One writer, Many readers)
+</UL><BR><BR>Other
+problems:
+<BR><BR>
+<UL>
+<LI>   Caching
+(for efficiency) 
+<LI>   Permission
+(user rights)
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 21, SQL Part 1 Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Roll
+your own vs. using existing 
+
+</center></b>
+<BR>Many
+database management systems are available
+<BR><BR>For
+simple database requirements can implement your own database
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 21, SQL Part 1 Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc435779930"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Types
+of Databases
+</H2>
+<BR>
+
+<b><center>
+Relational
+</center></b>
+<BR>Data
+is stored in tables
+<BR><BR>
+
+<b><center>
+Object-Oriented
+</center></b>
+<BR><BR>Tables
+can be subclassed
+<BR><BR>
+<UL>
+<LI>can
+define methods on tables
+</UL>
+<b><center>
+Object
+</center></b>
+<BR>Objects
+are stored in the database
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 21, SQL Part 1 Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc435779931"></a><BR>
+<A NAME="Heading3"></A><H1 ALIGN=CENTER>
+Relational,
+Object-Oriented Databases and SQL
+</H1>
+<BR>Database
+consists of a number of tables
+<BR><BR>Table
+is a collection of records
+<BR><BR>Each
+Column of data has a type
+<BR><BR>
+
+<PRE>
++----------------------+----------------------+------------+----------+
+| firstname            | lastname             | phone      | code     |
++----------------------+----------------------+------------+----------+
+| John                 | Smith                | 555-9876   | 2000     |
+| Ben                  | Oker                 | 555-1212   | 9500     |
+| Mary                 | Jones                | 555-3412   | 9900     |
++----------------------+----------------------+------------+----------+
+</PRE>
+<BR>Use
+Structured query language (SQL) to access data
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 21, SQL Part 1 Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Some
+Available Databases
+
+</center></b>
+<BR>Oracle<BR>DB2<BR>SQL
+Server
+<BR>Access<BR>MySQL<BR>PostgresSQL<BR>Informix<BR>Ingres<BR>InterBase<BR>Sybase<BR>FileMaker
+Pro
+<BR>FoxPro<BR>Paradox<BR>dBase<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 21, SQL Part 1 Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+SQL
+History
+
+</center></b>
+<BR>Structured
+query language (SQL)
+<BR><BR>Dr.
+E. F. Codd develops relational database model
+<BR>
+
+<dl><dl>
+<dt>Early
+1970's 
+</dl></dl>
+<BR>IBM
+System R relational database
+<BR>
+
+<dl><dl>
+<dt>Mid
+1970's
+
+<dt>Contained
+the original SQL language
+</dl></dl>
+<BR>First
+commercial database - Oracle 1979
+<BR><BR>SQL
+was aimed at:
+<BR>
+
+<dl><dl>
+<dt>Accountants
+<dt>Business
+people
+</dl></dl>
+<BR>SQL89<BR>
+
+<dl><dl>
+<dt>Not
+well followed
+
+<dt>ANSI
+X3.135-1989
+</dl></dl>
+<BR>SQL92<BR>
+
+<dl><dl>
+<dt>First
+commonly followed standard
+
+<dt>ANSI
+X3.135-1992
+
+<dt>SQL2</dl></dl>
+<BR>ISO/IEC
+9075-1 through 5 
+<BR>
+
+<dl><dl>
+<dt>New
+SQL standard
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 21, SQL Part 1 Slide # 13</A><!firstVideo13></pre></DIV><a name="_Toc435779932"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+PostgreSQL
+Names
+</H2>
+<BR>Databases,
+tables columns &amp; indexes have names
+<BR><BR>
+
+<b><center>
+Legal
+Characters
+
+</center></b>
+<BR>Alphanumeric
+characters 
+<BR>'_'<BR>'$'<BR><BR>Names
+can start with:
+<BR>Letter<BR>Underscore<BR>Letter
+with diacritical marks and some non-latin letters
+<BR><BR>
+
+<b><center>
+Name
+length
+
+</center></b>
+<BR>Only
+the first 31 characters of names are used for:
+<BR><BR>
+<UL>
+<LI>   tables,
+databases, columns &amp; indexes
+</UL><BR><BR>Names
+are not case sensitive
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 21, SQL Part 1 Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc435779933"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+PostgreSQL
+Data Types
+</H2>
+<UL>
+<LI>   Numeric
+Values
+</UL>
+<dl><dl>
+<dt>Integer
+- decimal or hex
+
+<dt>Floating-point
+- scientific &amp; 12.1234
+</dl></dl>
+<UL>
+<LI>   String
+Values
+</UL>
+<dl><dl>
+<dt>Use
+single  quotes
+
+<dt>&#8216;this
+is a string&#8217;
+</dl></dl>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="126">
+      <COL width="324">
+</COLGROUP>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>Sequence</dl></dl>
+</TD>
+<TD WIDTH=324 >
+
+<dl><dl>
+<dt>Meaning</dl></dl>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>\'</dl></dl>
+</TD>
+<TD WIDTH=324 >
+
+<dl><dl>
+<dt>Single
+quote
+</dl></dl>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>\b</dl></dl>
+</TD>
+<TD WIDTH=324 >
+
+<dl><dl>
+<dt>Backspace</dl></dl>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>\n</dl></dl>
+</TD>
+<TD WIDTH=324 >
+
+<dl><dl>
+<dt>Newline</dl></dl>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>\r</dl></dl>
+</TD>
+<TD WIDTH=324 >
+
+<dl><dl>
+<dt>Tab</dl></dl>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>\\</dl></dl>
+</TD>
+<TD WIDTH=324 >
+
+<dl><dl>
+<dt>Backslash</dl></dl>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>\xxxx</dl></dl>
+</TD>
+<TD WIDTH=324 >
+
+<dl><dl>
+<dt>Character
+were xxxx is the octal of ASCII code
+</dl></dl>
+</TD>
+</TR>
+</TABLE>
+
+<dl><dl>
+<dt>
+<dt>Including
+a quote character in a string
+
+<dt>Double
+quote the character
+<DL>
+<DT>'Don''t
+do it'
+</DL>
+<dt>Escape
+the quote character with a backslash
+<DL>
+<DT>'Don\'t
+do it'
+</DL>
+<dt></dl></dl>
+
+<b><center>
+Comments
+</center></b>
+<BR>--
+this is a comment
+<BR><BR>/*
+this is also a comment */
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 21, SQL Part 1 Slide # 15</A><!firstVideo15></pre></DIV><a name="_Toc435779934"></a><BR>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Numeric
+Data Types
+</H3>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="119">
+      <COL width="159">
+      <COL width="243">
+</COLGROUP>
+<TR>
+<TD WIDTH=119 >
+<B>Type
+name
+</B><BR>
+</TD>
+<TD WIDTH=159 >
+<B>Description</B><BR>
+</TD>
+<TD WIDTH=243 >
+<B>Range</B><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=119 >
+<TT>smallint</TT><BR>
+</TD>
+<TD WIDTH=159 >
+Fixed-precision<BR>
+</TD>
+<TD WIDTH=243 >
+-32768
+to +32767
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=119 >
+<TT>integer</TT><BR>
+</TD>
+<TD WIDTH=159 >
+Usual
+choice for fixed-precision
+<BR>
+</TD>
+<TD WIDTH=243 >
+-2147483648
+to +2147483647
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=119 >
+<TT>bigint</TT><BR>
+</TD>
+<TD WIDTH=159 >
+Very
+large range fixed-precision
+<BR>
+</TD>
+<TD WIDTH=243 >
+-9223372036854775808
+to 9223372036854775807
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=119 >
+<TT>decimal</TT><BR>
+</TD>
+<TD WIDTH=159 >
+user-specified
+precision, exact
+<BR>
+</TD>
+<TD WIDTH=243 >
+no
+limit
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=119 >
+<TT>numeric</TT><BR>
+</TD>
+<TD WIDTH=159 >
+user-specified
+precision, exact
+<BR>
+</TD>
+<TD WIDTH=243 >
+no
+limit
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=119 >
+<TT>real</TT><BR>
+</TD>
+<TD WIDTH=159 >
+variable-precision,
+inexact
+<BR>
+</TD>
+<TD WIDTH=243 >
+6
+decimal digits precision
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=119 >
+<TT>double
+precision
+</TT><BR>
+</TD>
+<TD WIDTH=159 >
+variable-precision,
+inexact
+<BR>
+</TD>
+<TD WIDTH=243 >
+15
+decimal digits precision
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=119 >
+<TT>serial</TT><BR>
+</TD>
+<TD WIDTH=159 >
+autoincrementing
+integer
+<BR>
+</TD>
+<TD WIDTH=243 >
+1
+to 2147483647
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=119 >
+<TT>bigserial</TT><BR>
+</TD>
+<TD WIDTH=159 >
+autoincrementing
+integer
+<BR>
+</TD>
+<TD WIDTH=243 >
+1
+to 9223372036854775807
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>Numeric(10,
+2) defines a number with maximum of 10 digits with 2 of the 10 to the right of
+the decimal point
+<BR><BR>
+
+<PRE>
+   12345678.91
+</PRE>
+decimal
+and numeric are different names for the same type
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 21, SQL Part 1 Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc435779935"></a><BR>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+String
+Types
+</H3>
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="268">
+      <COL width="268">
+</COLGROUP>
+<TR>
+<TD WIDTH=268 >
+Type<BR>
+</TD>
+<TD WIDTH=268 >
+Description<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+character(<I>n</I>),
+char(<I>n</I>)<BR>
+</TD>
+<TD WIDTH=268 >
+Fixed-length
+blank padded
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+character
+varying(
+<I>n</I>),
+varchar(<I>n</I>)<BR>
+</TD>
+<TD WIDTH=268 >
+Variable-length
+with limit
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+text<BR>
+</TD>
+<TD WIDTH=268 >
+Variable
+unlimited length
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+bytea<BR>
+</TD>
+<TD WIDTH=268 >
+Variable
+(not specifically limited) length binary string
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>CHAR
+&amp; VARCHAR are the most common string types
+<BR><BR>CHAR
+is fixed-width
+<BR><BR>
+
+<dl><dl>
+<dt>Shorter
+strings are padded
+</dl></dl>
+<BR>TEXT
+can be any size
+<BR><BR>Some
+databases use BLOB instead of bytea
+<BR>PostgreSQL
+limits strings to 1GB in storage space
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 21, SQL Part 1 Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc435779936"></a><BR>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Date
+&amp; Time Types
+</H3>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="333">
+      <COL width="171">
+</COLGROUP>
+<TR>
+<TD WIDTH=333 >
+Type<BR>
+</TD>
+<TD WIDTH=171 >
+Description<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=333 >
+<TT>timestamp
+[(
+</TT><TT><I>p</I></TT><TT>)]
+without time zone
+</TT><BR>
+</TD>
+<TD WIDTH=171 >
+both
+date and time
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=333 >
+<TT>timestamp
+[ (
+</TT><TT><I>p</I></TT><TT>)
+] [ with time zone ]
+</TT><BR>
+</TD>
+<TD WIDTH=171 >
+both
+date and time
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=333 >
+<TT>interval
+[ (
+</TT><TT><I>p</I></TT><TT>)
+]
+</TT><BR>
+</TD>
+<TD WIDTH=171 >
+for
+time intervals
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=333 >
+<TT>date</TT><BR>
+</TD>
+<TD WIDTH=171 >
+dates
+only
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=333 >
+<TT>time
+[ (
+</TT><TT><I>p</I></TT><TT>)
+] [ without time zone ]
+</TT><BR>
+</TD>
+<TD WIDTH=171 >
+times
+of day only
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=333 >
+<TT>time
+[ (
+</TT><TT><I>p</I></TT><TT>)
+] with time zone
+</TT><BR>
+</TD>
+<TD WIDTH=171 >
+times
+of day only
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>(p)
+indicates optional number of fractional digits retained in the seconds field
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 21, SQL Part 1 Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Date
+Formats
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="149">
+      <COL width="387">
+</COLGROUP>
+<TR>
+<TD WIDTH=149 >
+<B>Example</B><BR>
+</TD>
+<TD WIDTH=387 >
+<B>Description</B><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+January
+8, 1999
+<BR>
+</TD>
+<TD WIDTH=387 >
+Unambiguous<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+1999-01-08<BR>
+</TD>
+<TD WIDTH=387 >
+ISO-8601
+format, preferred
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+1/8/1999<BR>
+</TD>
+<TD WIDTH=387 >
+U.S.;
+read as August 1 in European mode
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+8/1/1999<BR>
+</TD>
+<TD WIDTH=387 >
+European;
+read as August 1 in U.S. mode
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+1/18/1999<BR>
+</TD>
+<TD WIDTH=387 >
+U.S.;
+read as January 18 in any mode
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+19990108<BR>
+</TD>
+<TD WIDTH=387 >
+ISO-8601
+year, month, day
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+990108<BR>
+</TD>
+<TD WIDTH=387 >
+ISO-8601
+year, month, day
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+1999.008<BR>
+</TD>
+<TD WIDTH=387 >
+Year
+and day of year
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+99008<BR>
+</TD>
+<TD WIDTH=387 >
+Year
+and day of year
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+J2451187<BR>
+</TD>
+<TD WIDTH=387 >
+Julian
+day
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+January
+8, 99 BC
+<BR>
+</TD>
+<TD WIDTH=387 >
+Year
+99 before the Common Era
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>Setting
+the Date Format
+<BR><BR>SET
+DateStyle TO &#8216;US&#8217;
+<BR>SET
+DateStyle TO &#8216;NonEuropean&#8217;
+<BR><BR>
+
+<dl><dl>
+<dt>Sets
+date format to  month day year
+</dl></dl>
+<BR>SET
+DateStyle TO &#8216;European&#8217;
+<BR><BR>
+
+<dl><dl>
+<dt>Sets
+date format to  day month year
+</dl></dl>
+<BR>Default
+is ISO style
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 21, SQL Part 1 Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc435779937"></a><BR>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Common
+SQL Statements
+</H2>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="167">
+      <COL width="369">
+</COLGROUP>
+<TR>
+<TD WIDTH=167 >
+SELECT<BR>
+</TD>
+<TD WIDTH=369 >
+Retrieves
+data from table(s)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+INSERT<BR>
+</TD>
+<TD WIDTH=369 >
+Adds
+row(s) to a table
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+UPDATE<BR>
+</TD>
+<TD WIDTH=369 >
+Changes
+field(s) in record(s)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+DELETE<BR>
+</TD>
+<TD WIDTH=369 >
+Removes
+row(s) from a table Data Definition
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+CREATE
+TABLE
+<BR>
+</TD>
+<TD WIDTH=369 >
+Define
+a table and its columns(fields)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+DROP
+TABLE
+<BR>
+</TD>
+<TD WIDTH=369 >
+Deletes
+a table
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+ALTER
+TABLE
+<BR>
+</TD>
+<TD WIDTH=369 >
+Adds
+a new column, add/drop primary key
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+CREATE
+INDEX
+<BR>
+</TD>
+<TD WIDTH=369 >
+Create
+an index 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+DROP
+INDEX
+<BR>
+</TD>
+<TD WIDTH=369 >
+Deletes
+an index
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+CREATE
+VIEW
+<BR>
+</TD>
+<TD WIDTH=369 >
+Define
+a logical table from other table(s)/view(s)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+DROP
+VIEW
+<BR>
+</TD>
+<TD WIDTH=369 >
+Deletes
+a view
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>SQL
+is not case sensitive
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 21, SQL Part 1 Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+SQL:
+CREATE 
+
+</center></b>
+<BR>Creates
+a table.
+<BR><BR><BR>
+
+<PRE>
+CREATE TABLE table_name (
+    col_name    col_type [ NOT NULL | PRIMARY KEY]
+    [, col_name col_type [ NOT NULL | PRIMARY KEY]]*
+)
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 21, SQL Part 1 Slide # 21</A><!firstVideo21></pre></DIV><a name="_Toc435779938"></a><BR>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+Some
+Examples
+</H2>
+<BR>Examples
+types in psql &#8211; interactive PostgreSQL terminal
+<BR><BR>
+
+<PRE>
+CREATE TABLE students
+(
+   firstname  CHAR(20) NOT NULL,
+   lastname   CHAR(20),
+   phone      CHAR(10),
+   code       INTEGER
+);
+</PRE>
+<BR>
+
+<PRE>
+CREATE TABLE codes
+(
+   code       INTEGER,
+   name       CHAR(20)
+)
+</PRE>
+<BR><BR>
+
+<PRE>
+SELECT * FROM students;
+</PRE>
+<BR>
+
+<PRE>
+ firstname | lastname | phone | code 
+-----------+----------+-------+------
+(0 rows)
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 21, SQL Part 1 Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Inserting
+</center></b>
+<BR>
+
+<PRE>
+INSERT 
+   INTO students (firstname, lastname, phone, code) 
+   VALUES ('Roger', 'Whitney', '594-3535', 2000 );
+INSERT 
+   INTO codes (code, name) 
+   VALUES (2000, 'marginal' );
+</PRE>
+<BR>
+
+<PRE>
+SELECT * FROM students;
+</PRE>
+<BR>
+
+<PRE>
+      firstname       |       lastname       |   phone    | code 
+----------------------+----------------------+------------+------
+ Roger                | Whitney              | 594-3535   | 2000
+(1 row)
+</PRE>
+<BR>
+
+<PRE>
+SELECT students.lastname, codes.name 
+WHERE students.code=codes.code;
+</PRE>
+<BR>
+
+<PRE>
+       lastname       |         name         
+----------------------+----------------------
+ Whitney              | marginal            
+(1 row)
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../states/states.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall02/cs580/notes/sql1/sql1.html&width=0&type=alt>
+	</SUB> visitors since 14-Nov-02
+	&nbsp&nbsp&nbsp<A HREF="../sql2/sql2.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

@@ -1,0 +1,1037 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Doc 3, AspectJ Syntax
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies<BR>
+		Spring Semester, 2003<BR>
+		AspectJ Syntax
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../testing/testing.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../aspectJSyntax2/aspectJSyntax2.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 27-Jan-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 3, AspectJ Syntax </H3></CENTER>
+<UL>
+<A HREF="aspectJSyntax.html#Heading1">AspectJ Syntax</A><BR>
+<UL>
+<A HREF="aspectJSyntax.html#Heading2">Possible Reasons to Use Aspects over Hand Coding</A><BR>
+<A HREF="aspectJSyntax.html#Heading3">Aspect Terms</A><BR>
+<A HREF="aspectJSyntax.html#Heading4">Pointcut Designators</A><BR>
+<A HREF="aspectJSyntax.html#Heading5">When Advice can be Run</A><BR>
+<A HREF="aspectJSyntax.html#Heading6">Pointcut Primitives</A><BR>
+<UL>
+<A HREF="aspectJSyntax.html#Heading7">Call</A><BR>
+<A HREF="aspectJSyntax.html#Heading8">Call &amp; Execution</A><BR>
+</UL>
+<A HREF="aspectJSyntax.html#Heading9">Accessing Fields with Primitive Pointcuts</A><BR>
+<A HREF="aspectJSyntax.html#Heading10">withincode</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<BR>
+
+<b><center>
+Reference
+</center></b>
+<BR>The
+AspectJ Programming Guide
+<BR><BR>
+
+<b><center>
+Reading
+</center></b>
+<BR>The
+AspectJ Programming Guide
+<BR><BR>Section
+1 Getting Started with AspectJ
+<BR>Section
+2 The AspectJ Language
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 3, AspectJ Syntax Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc442197468"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+AspectJ
+Syntax
+</H1>
+
+<b><center>
+Point
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+public class Point
+   {
+   private double x;
+   private double y;
+   
+   Point(double x, double y)
+      {
+      this.x = x;
+      this.y = y;
+      }
+   
+   public void setX(double x)
+      {
+      this.x = x;
+      }
+   
+   public void setY(double y)
+      {
+      this.y = y;
+      }
+   
+   public void setPolarCoordinates(double theta, double r)
+      {
+      x = r * Math.cos(theta);
+      y = r * Math.sin(theta);
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 3, AspectJ Syntax Slide # 3</A><!firstVideo3></pre></DIV>
+
+<PRE>
+aspect PointChanged
+   {
+   private boolean Point.isDirty = false;
+   
+   public void Point.makeDirty()
+      {
+      isDirty = true;
+      }
+   
+   public boolean Point.isDirty()
+      {
+      return isDirty;
+      }
+   
+   public void Point.save()
+      {
+      isDirty = false;
+      // add code to save point
+      }
+   
+   pointcut fieldChanged(Point changed) : 
+      call( * Point.set*(..)) &amp;&amp; target(changed);
+   
+   after(Point changed ) : fieldChanged(changed)
+      {
+      changed.makeDirty();
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 3, AspectJ Syntax Slide # 4</A><!firstVideo4></pre></DIV>
+
+<PRE>
+
+import junit.framework.*;
+public class PointTests extends TestCase
+   {
+   
+   public static void main( String args[])
+      {
+      junit.swingui.TestRunner.run( PointTests.class);
+      }
+   
+   public void testPointChange()
+      {
+      Point sample = new Point( 1, 1);
+      assertFalse( sample.isDirty() );
+      sample.setX(5);
+      assertTrue( sample.isDirty());
+      sample.save();
+      assertFalse( sample.isDirty() );
+      sample.setY(2);
+      assertTrue( sample.isDirty());
+      sample.save();
+      assertFalse( sample.isDirty() );
+      } 
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 3, AspectJ Syntax Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+Why
+Not Just Use?
+
+</center></b>
+
+<PRE>
+
+public class Point {
+   private double x;
+   private double y;
+   private boolean isDirty = false;
+   
+   Point(double x, double y) {
+      this.x = x;
+      this.y = y;
+   }
+   
+   public void setX(double x){
+      this.x = x;
+      isDirty = true;
+   }
+   
+   public void setY(double y) {
+      this.y = y;
+      isDirty = true;
+   }
+   
+   public void setPolarCoordinates(double theta, double r) {
+      x = r * Math.cos(theta);
+      y = r * Math.sin(theta);
+      isDirty = true;
+   }
+   
+   public boolean isDirty() {
+      return isDirty;
+   }
+   
+   public void save() {
+      isDirty = false;
+      // add code to save point
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 3, AspectJ Syntax Slide # 6</A><!firstVideo6></pre></DIV><a name="_Toc442197469"></a>
+</PRE>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Possible
+Reasons to Use Aspects over Hand Coding
+</H2>
+<BR>
+<UL>
+<LI>   Point
+is an existing class and can&#8217;t or not allowed to change it
+</UL><BR>
+<UL>
+<LI>   Fewer
+bugs
+</UL><BR>
+
+<dl><dl>
+<dt>As
+the number of methods in Point class increase, the more methods that will need
+to be modified to mark the object as dirty/clean. A programmer may miss some
+methods that change the state of the object. When programmers add new methods
+they may forget to add the code to mark the object dirty/clean. We also have to
+worry about subclasses. With aspects we only have to write one pointcut.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Easier
+to change
+</UL><BR>
+
+<dl><dl>
+<dt>If
+we change the type of events that are interested in aspects allows us to make
+the change in one location.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Scales
+better with additional complexity
+</UL><BR>
+
+<dl><dl>
+<dt>In
+some cases we may only be interested in when x changes, or when y changes or
+when both x &amp; y change in one method. Keeping track of these as separate
+type of events in the Point class will get a bit tricky. Now imagine a class
+with 10 fields that can change in more complex ways that doubles. With aspects
+it will be easier to handle these complex situations.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Flexibility</UL><BR>
+
+<dl><dl>
+<dt>If
+we change our mind about the type of events we are interested in we change one
+aspect, rather than search all methods in the Point class and its subclasses
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 3, AspectJ Syntax Slide # 7</A><!firstVideo7></pre></DIV><a name="_Toc442197470"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Aspect
+Terms
+</H2>
+<BR>
+<UL>
+<LI>   Crosscutting
+Concern
+</UL><BR>
+
+<dl><dl>
+<dt>Issues
+that cut cross many modules in a program
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Issues
+dealt with in many modules in a program
+</dl></dl>
+<BR><BR>
+<UL>
+<LI>   Join
+Point
+</UL><BR>
+
+<dl><dl>
+<dt>A
+well-defined point in the program flow
+
+<dt>Method
+call
+
+<dt>Accessing
+a field
+
+<dt>Initialization
+of an object
+
+<dt>Handling
+an exception
+</dl></dl>
+
+<BR><BR>
+<UL>
+<LI>   Pointcut
+designators (Pointcuts)
+</UL><BR>
+
+<dl><dl>
+<dt>Selecting
+join points in a program
+</dl></dl>
+
+<PRE>
+      pointcut fieldChanged(Point changed) : 
+         call( * Point.set*(..)) &amp;&amp; target(changed);
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 3, AspectJ Syntax Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Aspect
+Terms
+
+</center></b>
+<BR>
+<UL>
+<LI>   Advice</UL><BR>
+
+<dl><dl>
+<dt>Code
+that is run when a pointcut is reached
+</dl></dl>
+
+<PRE>
+      after(Point changed ) : fieldChanged(changed)
+         {
+         changed.makeDirty();
+         }
+</PRE>
+<BR><BR>
+<UL>
+<LI>   Introduction</UL><BR>
+
+<dl><dl>
+<dt>Modify
+the static structure of a class
+
+<dt>Add
+fields and methods
+
+<dt>Change
+the parent of a class
+
+<dt>Add
+interfaces to a class
+</dl></dl>
+
+<PRE>
+      private boolean Point.isDirty = false;
+</PRE>
+<BR><BR>
+<UL>
+<LI>   Aspect</UL><BR>
+
+<dl><dl>
+<dt>Unit
+of modularity for cross cutting concern
+
+<dt>Contains
+pointcuts, advice, and introductions
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 3, AspectJ Syntax Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc442197471"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Pointcut
+Designators
+</H2>
+<BR>
+
+<b><center>
+AspectJ
+Primitive Pointcuts
+
+</center></b>
+
+<BR>
+<UL>
+<LI>   <B>call</B>(MethodPat)<LI>   <B>call</B>(ConstructorPat)<LI>   <B>execution</B>(MethodPat)<LI>   <B>execution</B>(ConstructorPat)<LI>   <B>initialization</B>(ConstructorPat)<LI>   <B>staticinitialization</B>(TypePat)<LI>   <B>get</B>(FieldPat)<LI>   <B>set</B>(FieldPat)<LI>   <B>handler</B>(TypePat)<LI>   <B>within</B>(TypePat)<LI>   <B>withincode</B>(MethodPat)<LI>   <B>withincode</B>(ConstructorPat)<LI>   <B>cflow</B>(Pointcut)<LI>   <B>cflowbelow</B>(Pointcut)<LI>   <B>if</B>(Expression)<LI>   <B>this</B>(TypePat
+| Var)
+<LI>   <B>target</B>(TypePat
+| Var)
+<LI>   <B>args</B>(TypePat
+| Var , ...)
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 3, AspectJ Syntax Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Simple
+Composing of Pointcuts
+
+</center></b>
+<BR>Operators
+that combine pointcuts
+<BR><BR>
+<UL>
+<LI>   ||
+(or)
+<LI>   &amp;&amp;
+(and)
+<LI>   !
+(not)
+</UL><BR><BR>call(int
+*bar(..) ) &amp;&amp; target(Foo) &amp;&amp; ! target(FooSubclass)
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 3, AspectJ Syntax Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Wildcards
+in Pointcuts
+
+</center></b>
+<BR>
+<UL>
+<LI>   *</UL><BR>
+
+<dl><dl>
+<dt>Matches
+anything
+
+<dt>Used
+in return type, Class name, method name
+</dl></dl>
+<BR>
+<UL>
+<LI>   (..)</UL><BR>
+
+<dl><dl>
+<dt>Matches
+any argument list
+</dl></dl>
+<BR>
+
+<PRE>
+execution(*  *(..))
+call(* set(..)
+execution(int *())
+call(* setY(Double))
+call(* Point.setY(int))
+</PRE>
+<BR>
+
+<PRE>
+call(* Point.set*(int))
+call( * Po*.set*(..))
+call( * Po*.*et*(..))
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 3, AspectJ Syntax Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc442197472"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+When
+Advice can be Run
+</H2>
+<BR>Before
+a pointcut
+<BR><BR>After
+a pointcut
+<BR><BR>Instead
+of a pointcut
+<BR><BR>
+
+<b><center>
+Examples
+</center></b>
+<BR>
+
+<b><center>
+Hello.java
+</center></b>
+
+<PRE>
+public class Hello
+   {
+   public static void main(String[] args )
+      {
+      System.out.println("Hello");
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 3, AspectJ Syntax Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Before
+</center></b>
+<BR><BR>
+
+<PRE>
+public aspect HelloAspect
+   {
+   before() : call(void main(String[]))
+      {
+      System.out.println( "Advice");
+      }
+   }
+</PRE>
+<BR>
+
+<b><center>
+Output
+of running java Hello
+
+</center></b>
+Advice<BR>Hello<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 3, AspectJ Syntax Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+After
+</center></b>
+<BR>
+
+<PRE>
+public aspect HelloAspect
+   {
+   after() : call(void main(String[]))
+      {
+      System.out.println( "Advice");
+      }
+   }
+</PRE>
+<BR>
+
+<b><center>
+Output
+from running java Hello
+
+</center></b>
+Hello<BR>Advice<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 3, AspectJ Syntax Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Around
+</center></b>
+<BR><BR>
+
+<PRE>
+public aspect HelloAspect
+   {
+   void around() : call(void main(String[]))
+      {
+      System.out.println( "Advice");
+      }
+   }
+</PRE>
+<BR>
+
+<b><center>
+Output
+from running java Hello
+
+</center></b>
+Advice<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 3, AspectJ Syntax Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Some
+Forms of Before, after and around
+
+</center></b>
+<BR>before()
+<BR>before(int
+k) : call( int * Point.*(int) ) &amp;&amp; args(k)
+<BR>before(Object
+k) : call( int * Point.*(Object) ) &amp;&amp; args(k)
+<BR><BR>after
+()  : call(int Foo.m(int)) 
+<BR>after
+(int k) : call( int * Point.*(int) ) &amp;&amp; args(k) 
+<BR>after
+() returning : call(int Foo.m(int)) 
+<BR>after()
+returning(int x) : call(int Foo.m(int)) &amp;&amp; args( x)
+<BR>after()
+throwing : call(int Foo.m(int)) 
+<BR>after()
+throwing (NotFoundException e) : call(int Foo.m(int)) 
+<BR><BR>returnType
+around(arguments) : pointcut
+<BR>returnType
+around(arguments) throws ExceptionType : pointcut
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 3, AspectJ Syntax Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc442197473"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Pointcut
+Primitives
+</H2>
+<a name="_Toc442197474"></a><BR>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Call</H3>
+<BR>
+<UL>
+<LI>   <B>call</B>(MethodPat)<LI>   <B>call</B>(ConstructorPat)</UL><BR>Separate
+constructs for methods and constructors
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 3, AspectJ Syntax Slide # 18</A><!firstVideo18></pre></DIV><a name="_Toc442197475"></a><BR>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Call
+&amp; Execution
+</H3>
+<BR>Call<BR><BR>
+
+<dl><dl>
+<dt>When
+a method is called
+</dl></dl>
+<BR>Execution<BR><BR>
+
+<dl><dl>
+<dt>When
+the body of code for an actual method is executes
+</dl></dl>
+<BR>What
+is the difference?
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 3, AspectJ Syntax Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Simple
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+public class Hello {
+   public static void main(String[] args ){
+      System.out.println("Hello");
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+public aspect HelloAspect {
+   before() : call(void main(String[])) {
+      System.out.println( "call-before");
+   }
+   
+   after() : call(void main(String[])) {
+      System.out.println( "call-after");
+   }
+   
+   before() : execution(void main(String[])) {
+      System.out.println( "execution-before");
+   }
+   
+   after() : execution(void main(String[])) {
+      System.out.println( "execution-after");
+   }
+}
+</PRE>
+
+<b><center>
+Output
+from running java Hello
+
+</center></b>
+call-before<BR>execution-before<BR>Hello<BR>execution-after<BR>call-after<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 3, AspectJ Syntax Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Why
+Execution?
+
+</center></b>
+<BR>A
+method/constructor can be run but not called
+<BR><BR>
+
+<PRE>
+public class Hello {
+   public Hello() {
+      this(5);
+      System.out.println("Hello()");   
+   }
+   
+   public Hello(int x) {
+      System.out.println("Hello(" + x + ")");
+   }
+   
+   public static void main(String[] args ) {
+      new Hello();
+   }
+}
+</PRE>
+   <BR>
+
+<PRE>
+public aspect HelloAspect {
+   before() : call( Hello.new(..) ) {
+      System.out.println( "call-before");
+   }
+   
+   before() : execution(Hello.new(..)) {
+      System.out.println( "execution-before");
+   }
+}
+</PRE>
+
+<b><center>
+Output
+from running java Hello
+
+</center></b>
+call-before<BR>execution-before<BR>Hello(5)<BR>execution-before<BR>Hello()<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 3, AspectJ Syntax Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Super
+and Call
+
+</center></b>
+
+<PRE>
+public class Hello {
+   public void foo() {
+      System.out.println( "Hello.foo");
+   }   
+   public static void main(String[] args ) {
+      Hello test = new HelloChild();
+      test.foo();
+   }
+ }
+</PRE>
+<BR>
+
+<PRE>
+public class HelloChild extends Hello {
+   public void foo() {
+      super.foo();
+      System.out.println( "HelloChild.foo");
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+public aspect HelloAspect {
+   before() : call( * foo(..) ) {
+      System.out.println( "call-before");
+   }
+   
+   before() : execution(* foo(..)) {
+      System.out.println( "execution-before");
+   }
+}
+</PRE>
+
+<b><center>
+Output
+from running java Hello
+
+</center></b>
+call-before<BR>execution-before<BR>execution-before<BR>Hello.foo<BR>HelloChild.foo<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 3, AspectJ Syntax Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Reflection
+and Call
+
+</center></b>
+<BR>
+
+<PRE>
+import java.lang.reflect.*;
+   
+public class Hello {
+   public void foo() {
+      System.out.println( "Hello.foo");
+   }   
+   
+   public static void main(String[] args ) throws Exception {
+      Class helloClass = Hello.class;
+      Class[] argumentTypes = { };
+       Method foo = helloClass.getMethod( "foo", argumentTypes ); 
+       Object[] arguments = { };
+      Hello test = new Hello();
+       foo.invoke( test, arguments ); 
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+public aspect HelloAspect {
+   before() : call( * foo(..) ) {
+      System.out.println( "call-before");
+   }
+   
+   before() : execution(* foo(..)) {
+      System.out.println( "execution-before");
+   }
+}
+</PRE>
+
+<b><center>
+Output
+from running java Hello
+
+</center></b>
+call-before<BR>execution-before<BR>Hello.foo<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 3, AspectJ Syntax Slide # 23</A><!firstVideo23></pre></DIV><a name="_Toc442197476"></a><BR>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Accessing
+Fields with Primitive Pointcuts
+</H2>
+<BR>
+
+<b><center>
+get(
+ )
+
+</center></b>
+<BR>Pointcut
+for reading a field
+<BR><BR>
+
+<PRE>
+get( int Point.x)
+</PRE>
+<BR>
+
+<dl><dl>
+<dt>Refers
+to any time int Point.x is read
+</dl></dl>
+<BR><BR>
+
+<b><center>
+set()
+</center></b>
+<BR>Pointcut
+for writing a field
+<BR><BR>
+
+<PRE>
+set( !private * Point.*)
+</PRE>
+<BR>
+
+<dl><dl>
+<dt>Refers
+to any time a non-private field of Point is set
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 3, AspectJ Syntax Slide # 24</A><!firstVideo24></pre></DIV><a name="_Toc442197477"></a><BR>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+withincode</H2>
+<BR>withincode(
+methodOrConstrutor )
+<BR><BR>
+
+<dl><dl>
+<dt>Refers
+to any join point in side the given method or constructor
+</dl></dl>
+<BR>
+
+<b><center>
+Examples
+</center></b>
+<BR>
+
+<PRE>
+pointcut fieldChanged(Point changed) : set( private double Point.*)
+          &amp;&amp; target(changed) &amp;&amp; withincode(*  Point.*(..));
+</PRE>
+<BR>
+
+<PRE>
+pointcut fieldChanged(Point changed) : set( private double Point.*) 
+         &amp;&amp; target(changed) &amp;&amp; !withincode( Point.new(..));
+</PRE>
+<BR>
+
+<PRE>
+pointcut fieldChanged(Point changed) : set( private double Point.*) 
+         &amp;&amp; target(changed) &amp;&amp; withincode(*  *.*(..));
+</PRE>
+<BR>
+The
+above three versions of fieldChanged refer to basically same join points: any
+method in Point class that changes any private field of type double in a Point
+object. The third actually handles any method that changes any field of type
+double in a Point object. But since the fields are private only methods in the
+Point class can modify them. 
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 3, AspectJ Syntax Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+Example
+Using set and withincode
+
+</center></b>
+<BR>Mark
+a Point object dirty if x or y changes outside of the constructor
+<BR><BR>
+
+<PRE>
+aspect PointChanged {
+   private boolean Point.isDirty = false;
+   
+   public void Point.makeDirty() {
+      isDirty = true;
+   }
+   public boolean Point.isDirty() {
+      return isDirty;
+   }
+   
+   public void Point.save() {
+      isDirty = false;
+      // add code to save point
+   }
+   
+   pointcut fieldChanged(Point changed) : set( private double Point.*) 
+         &amp;&amp; target(changed) &amp;&amp; !withincode( Point.new(..));
+   
+   after(Point changed ) : fieldChanged(changed) {
+      System.out.println("Make Dirty");
+      changed.makeDirty();
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 3, AspectJ Syntax Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+Tests
+</center></b>
+
+<PRE>
+import junit.framework.*;
+public class PointTests extends TestCase
+   {
+   public static void main( String args[])
+      {
+      junit.swingui.TestRunner.run( PointTests.class);
+      }
+   public void testPointChange()
+      {
+      Point sample = new Point( 1, 1);
+      assertFalse( sample.isDirty() );
+      sample.setX(5);
+      assertTrue( sample.isDirty());
+      sample.save();
+      assertFalse( sample.isDirty() );
+      sample.setY(2);
+      assertTrue( sample.isDirty());
+      sample.save();
+      assertFalse( sample.isDirty() );
+      } 
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 3, AspectJ Syntax Slide # 27</A><!firstVideo27></pre></DIV>
+</PRE>
+
+<b><center>
+Warning
+about Errors in the Example
+
+</center></b>
+<BR>Platform:
+Mac OS 10.2.3
+<BR>Java:
+jdk 1.3.1 (build 1.3.1-root_1.3.1_020714-12:46)
+<BR>AspectJ
+Browser
+<BR>AspectJ
+1.0.6
+<BR><BR>A
+bus error occurs when running the example with the definition: 
+<BR><BR>
+
+<PRE>
+pointcut fieldChanged(Point changed) : set( private * Point.*) 
+   &amp;&amp; target(changed) &amp;&amp; withincode(*  *.*(..));
+</PRE>
+That
+is using * for the type of the field in set
+<BR><BR><BR><BR>AspectJ
+Browser does not compile the example with the definition:
+<BR><BR>
+
+<PRE>
+pointcut fieldChanged(Point changed) : set( * double Point.*) 
+   &amp;&amp; target(changed) &amp;&amp; withincode(*  *.*(..));
+</PRE>
+<BR>That
+is * is used as the access level for the field in set
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../testing/testing.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring03/cs683/notes/aspectJSyntax/aspectJSyntax.html&width=0&type=alt>
+	</SUB> visitors since 27-Jan-03
+	&nbsp&nbsp&nbsp<A HREF="../aspectJSyntax2/aspectJSyntax2.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

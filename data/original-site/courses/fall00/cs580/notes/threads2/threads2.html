@@ -1,0 +1,2316 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 9, Threads Part 2
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2000<BR>
+		Threads Part 2
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../thread/thread.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../concurrentServer/concurrentServer.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2000, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 19-Sep-00</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 9, Threads Part 2 </H3></CENTER>
+<UL>
+<A HREF="threads2.html#Heading1">References</A><BR>
+<UL>
+<A HREF="threads2.html#Heading2"> Ending Thread Execution</A><BR>
+<UL>
+<A HREF="threads2.html#Heading3">Suspend, Resume, Stop, destroy</A><BR>
+<A HREF="threads2.html#Heading4">Forcing a Thread to Quit - Using interrupt()</A><BR>
+<UL>
+<A HREF="threads2.html#Heading5">Interrupt and sleep, join &amp; wait</A><BR>
+<A HREF="threads2.html#Heading6">IO Blocks</A><BR>
+</UL>
+</UL>
+<A HREF="threads2.html#Heading7">Safety - Mutual Access</A><BR>
+<UL>
+<A HREF="threads2.html#Heading8">Synchronize</A><BR>
+<UL>
+<A HREF="threads2.html#Heading9">Synchronized Instance Methods</A><BR>
+<A HREF="threads2.html#Heading10">Synchronized Static Methods</A><BR>
+<A HREF="threads2.html#Heading11">Synchronized Statements</A><BR>
+<A HREF="threads2.html#Heading12">Synchronized and Inheritance</A><BR>
+</UL>
+<A HREF="threads2.html#Heading13">Volatile</A><BR>
+</UL>
+<A HREF="threads2.html#Heading14">wait and notify Methods in Object</A><BR>
+<UL>
+<A HREF="threads2.html#Heading15">wait - How to use</A><BR>
+<A HREF="threads2.html#Heading16">notify - How to Use</A><BR>
+</UL>
+<A HREF="threads2.html#Heading17">Piped Streams &amp; Threads</A><BR>
+<A HREF="threads2.html#Heading18">Some Thread Ideas</A><BR>
+<UL>
+<A HREF="threads2.html#Heading19">Passing Data</A><BR>
+<UL>
+<A HREF="threads2.html#Heading20">Lock the Data</A><BR>
+<A HREF="threads2.html#Heading21">Clone the Data in the Method</A><BR>
+<A HREF="threads2.html#Heading22">Immutable Objects</A><BR>
+</UL>
+<A HREF="threads2.html#Heading23"> Multiple Versions of Data Structures</A><BR>
+<A HREF="threads2.html#Heading24">Background Operations</A><BR>
+<UL>
+<A HREF="threads2.html#Heading25">Futures</A><BR>
+<A HREF="threads2.html#Heading26">Callbacks</A><BR>
+</UL>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H2 ALIGN=CENTER>
+References</H2>
+<BR>Cancellable
+Activities, Doug Lea, October 1998, 
+<A HREF="http://gee.cs.oswego.edu/dl/cpj/cancel.html">http://gee.cs.oswego.edu/dl/cpj/cancel.html</A><BR><BR><I>Concurrent
+Programming in Java: Design Principles and Patterns
+</I>,
+Doug Lea, Addison-Wesley, 1997
+<BR><BR><I>The
+Java Programming Language
+</I>,
+2
+<SUP>nd</SUP>
+Ed. Arnold &amp; Gosling, Addison-Wesley, 1998
+<BR><BR><I>The
+Java Language Specification
+</I>,
+Gosling, Joy, Steele, Addison-Wesley, 1996, Chapter 17 Threads and Locks.
+<BR><BR>Java's
+Atomic Assignment, Art Jolin, 
+<I>Java
+Report
+</I>,
+August 1998, pp 27-36.
+<BR><BR>Java
+1.2 on-line documentation 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/index.html">http://java.sun.com/products/jdk/1.2/docs/index.html</A><BR><BR>Java
+1.2 Thread Docs 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/tooldocs/solaris/threads.html">http://java.sun.com/products/jdk/1.2/docs/tooldocs/solaris/threads.html</A><BR><BR>Java
+Network Programming 2nd Ed., Harold, O'Reilly, Chapter 5
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 9, Threads Part 2 Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+
+Ending Thread Execution
+</H2>
+<BR>
+A
+thread ends when its run method ends. At times program needs to permanently
+stop a running thread. For example, when a user uses a browser to access a web
+page. The browser will open a new network connection in a separate thread. If
+the user then cancels the request, the browser may need to "kill" the thread
+doing the down load.
+<BR>
+<BR>
+<A NAME="Heading3"></A><H3 ALIGN=CENTER>
+Suspend<A NAME="Index1"></A>,
+Resume<A NAME="Index2"></A>,
+Stop<A NAME="Index3"></A>,
+destroy<A NAME="Index4"></A></H3>
+Java
+has some thread methods that will stop threads. However, these methods are not
+safe! They could leave your program in an inconsistent state or cause deadlock.
+Suspend, resume and stop do exist, but are not safe. They are deprecated in JDK
+1.2. Destroy, while listed in the on-line API, was never implemented. It throws
+a NoSuchMethodError() in JDK 1.2. 
+<BR>
+<BR>These
+methods are deprecated in JDK 1.2 because they are not thread safe
+<BR><BR><BR>
+
+<b><center>
+What
+replaces Stop?
+
+</center></b>
+It
+turns out that there is no safe way to implement a method that will stop a
+thread in general. Doug Lea recommends a multiphase approach. First, use
+interrupt. If that fails, try starving the thread. If that also fails, giving
+the thread the minimum priority to reduce its impact. If these all fail and the
+situation calls for drastic action, then one can use stop(), perform clean up
+operations, then exit the program.
+<BR>
+
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 9, Threads Part 2 Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Forcing
+a Thread to Quit - Using interrupt<A NAME="Index5"></A>()</H3>
+A
+thread can perform a block of operations then check to see if it is
+interrupted. If it has been interrupted, then it can take "proper" action.
+Sometimes proper action is to clean up, then quit. Sometimes proper action may
+be to "reset itself" to be available to run again later. In the example below
+the sleep() method is throwing the InterruptedException.
+<BR>
+<BR>
+
+<PRE>
+class  NiceThread  extends Thread {
+   public void run() {
+      while ( !isInterrupted() ) {
+         System.out.println(  "From: " + getName()  );
+      }
+      System.out.println( "Clean up operations" );
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+public class Test {
+   public static void main(String args[]) throws InterruptedException{
+      NiceThread  missManners  = new NiceThread( );
+      missManners.setPriority( 2 );
+      missManners.start();
+      Thread.currentThread().sleep( 5 ); // Let other thread run
+      missManners.interrupt();
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+From: Thread-3
+From: Thread-3
+From: Thread-3
+From: Thread-3
+From: Thread-3
+Clean up operations
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 9, Threads Part 2 Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+Interrupt
+Methods in java.lang.Thread
+
+</center></b>
+<BR>void
+interrupt()
+<BR>
+
+<dl><dl>
+<dt>Sent
+to a thread to interrupt it
+</dl></dl>
+<BR>boolean
+isInterrupted()
+<BR>
+
+<dl><dl>
+<dt>Sent
+to a thread to see if it has been sent the interrupt() method
+
+<dt>Returns
+true if the thread has been sent the interrupt() method
+</dl></dl>
+<BR>static
+boolean interrupted()
+<BR>
+
+<dl><dl>
+<dt>Sent
+to the current thread to see if it has been sent the interrupt() method
+
+<dt>Returns
+true if the thread has been sent the interrupt() method
+
+<dt>Clears
+the interrupt flag in the current thread
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 9, Threads Part 2 Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Using
+Thread.interrupted
+
+</center></b>
+<BR>This
+example uses the test Thread.interrupted() to allow the thread to be continue
+execution later. Note that thread uses suspend() after it has made sure that
+all data is safe. This is harder to do in real life than the simple example
+here indicates. Using wait would be better here, but we have not covered wait()
+yet.
+<BR>
+<BR>
+
+<PRE>
+class  RepeatableNiceThread  extends Thread {
+   public void run() {
+      while ( true ) {
+         while ( !Thread.interrupted() )
+            System.out.println(  "From: " + getName()  );
+         System.out.println( "Clean up operations" );
+         suspend();
+      }
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+public class Test {
+   public static void main(String args[]) throws InterruptedException{
+      RepeatableNiceThread  missManners  = 
+            new RepeatableNiceThread( );
+      missManners.setPriority( 2 );
+      missManners.start();
+      Thread.currentThread().sleep( 5 );
+      missManners.interrupt();
+      missManners.resume();
+      Thread.currentThread().sleep( 5 );
+      missManners.interrupt();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 9, Threads Part 2 Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H4 ALIGN=CENTER>
+Interrupt
+and sleep, join &amp; wait
+</H4>
+<BR>Let
+thread A be in the not runnable state due to being sent either the sleep(),
+join() or wait() methods. Then if thread A is sent the interrupt() method, it
+is moved to the runnable state and InterruptedException is raised in thread A.
+<BR><BR>In
+the example below, NiceThread puts itself to sleep. While asleep it is sent the
+interrupt() method. The code then executes the catch block.
+<BR><BR>
+
+<PRE>
+class  NiceThread  extends Thread {
+   public void run() {
+      try {
+         while ( !isInterrupted() ) {
+            System.out.println(  "From: " + getName()  );
+            sleep( 5000 );
+         }
+         System.out.println( "Clean up operations" );
+      } catch ( InterruptedException interrupted ) {
+         System.out.println( "In catch" );
+      }      
+   }
+}
+public class Test {
+   public static void main( String args[] )  {
+      NiceThread  missManners  = new NiceThread( );
+      missManners.setPriority( 6 );
+      missManners.start();
+      missManners.interrupt();
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+From: Thread-1
+In catch
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 9, Threads Part 2 Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+
+<b><center>
+Who
+Sends sleep() is Important
+
+</center></b>
+<BR>Since
+main sends the sleep method, not the thread itself, the InterruptedException is
+not thrown.
+<BR><BR>
+
+<PRE>
+public class Test  {
+   public static void main( String args[] ) {
+      try {
+         NiceThread  missManners  = new NiceThread( );
+         missManners.setPriority( 1 );
+         missManners.start();
+         missManners.sleep( 5000);
+         missManners.interrupt();
+      } catch ( InterruptedException interrupted ) {
+         System.out.println( "Caught napping" );
+      }
+   }
+}
+class  NiceThread  extends Thread {
+   public void run() {
+      try {
+         while ( !isInterrupted() ) {
+            System.out.println(  "From: " + getName()  );
+         }
+         System.out.println( "Clean up operations" );
+      } catch ( Exception interrupted ) {
+         System.out.println( "In catch" );
+      }      
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+From: Thread-1
+From: Thread-1
+From: Thread-1
+From: Thread-1
+Clean up operations
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 9, Threads Part 2 Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H4 ALIGN=CENTER>
+IO
+Blocks
+</H4>
+<BR>
+A
+read() on an inputstream or reader blocks. Once a thread calls read() it will
+not respond to interrupt() (or much else) until the read is completed. This is
+a problem when a read could take a long time: reading from a socket or the
+keyboard. If the input is not forth coming, the read() could block forever. 
+<BR><BR>
+
+<b><center>
+Nonblocking
+IO on Sockets
+
+</center></b>
+<BR>Set
+the SoTimeout on the socket before reading
+<BR><BR>Then
+the read will time out and exit with java.io.InterruptedIOException
+<BR><BR>InputStream
+is still usable
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 9, Threads Part 2 Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Safety
+- Mutual Access
+</H2>
+<BR>With
+multiprocessing we need to address mutual access by different threads. When two
+or more threads simultaneously access the same data there may be problems. 
+<BR><BR>Some
+types of access are safe. If a method accesses just local data, then multiple
+threads can safely call the method on the same object. Assignment statements of
+all types, except long and double, are atomic. That is a thread can not be
+interrupted by another thread while performing an atomic operation. 
+<BR>
+<BR>
+
+<PRE>
+class  AccessExample {
+   int[]  data;
+   int safeInt;
+   public String toString() {
+      return "array length " + data.length + " array values " + data[0];
+   }
+   
+   public  void safeCode( int size,  int  startValue){
+      int[]  verySafe  =  new  int[ size ]; 
+      for  ( int  index  = 0; index &lt; size;  index++ )
+         verySafe[ index ]  =  (int ) Math.sin( index * startValue );
+   }
+   public void setInt( int aValue ) {
+      safeInt = aValue;
+   }
+   public void dangerousCode( int size,  int  startValue) {
+      data  =  new  int[ size ];
+      for  ( int  index  = 0; index &lt; size;  index++ )
+         data[ index ]  =  (int ) Math.sin( index * startValue );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 9, Threads Part 2 Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+
+<b><center>
+Mutual
+Access Problem
+
+</center></b>
+
+<PRE>
+
+class Trouble extends Thread {
+   int size;
+   int startValue;
+   AccessExample data;
+   
+   public Trouble( int aSize, int aStartValue, AccessExample myData ) {
+      size = aSize;
+      startValue = aStartValue;
+      data = myData;
+   }
+   
+   public void run()    {
+      for (int k = 0; k &lt; 10; k++ ) {
+         data.setInt( size);
+         data.safeCode( size, startValue );
+         data.dangerousCode( size, startValue);
+      }
+   }
+}
+public class Test  {
+   public static void main( String args[] ) throws Exception {
+   AccessExample someData = new AccessExample();
+   Trouble one = new Trouble( 500000, 0, someData );
+   Trouble two = new Trouble( 3, 22, someData );
+   one.start();
+   two.start();
+   two.join();
+   one.join();
+   System.out.println( someData );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+rohan 31-&gt; j2 -native Test
+java.lang.ArrayIndexOutOfBoundsException: 3
+        at AccessExample.dangerousCode(Compiled Code)
+        at Trouble.run(Compiled Code)
+array length 3 array values 0
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 9, Threads Part 2 Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Synchronize<A NAME="Index6"></A></H3>
+<BR>
+Synchronize
+is Java's mechanism to insure that only one thread at a time will access a
+piece of code. We can synchronize methods and block's of code (synchronize
+statements). 
+<BR>
+<BR>
+<A NAME="Heading9"></A><H4 ALIGN=CENTER>
+Synchronized
+Instance Methods
+</H4>
+When
+a thread executes a synchronized instance method on an object, that object is
+locked. The object is locked until the method ends. No other thread can execute
+any synchronized instance method on that object until the lock is released. The
+thread that has the lock can execute multiple synchronized methods on the same
+object. The synchronization is on a per object bases. If you have two objects,
+then different threads can simultaneously execute synchronized methods on
+different objects. Unsynchronized methods can be executed on a locked object by
+any thread at any time. The JVM insures that only one thread can obtain a lock
+on an object at a time.
+<BR>
+
+<PRE>
+class SynchronizeExample {
+   int[]  data;
+   public String toString() {
+      return "array length " + data.length + " array values " + data[0];
+   }
+   
+   public synchronized void initialize( int size,  int  startValue){
+      data  =  new  int[ size ];
+      for  ( int  index  = 0; index &lt; size;  index++ )
+         data[ index ]  =  (int ) Math.sin( index * startValue );
+   }
+   public  void unSafeSetValue( int  newValue) {
+      for  ( int  index  = 0; index &lt; data.length;  index++ )
+         data[ index ]  =  (int ) Math.sin( index * newValue );
+   }
+   public  synchronized void safeSetValue( int  newValue) {
+      for  ( int  index  = 0; index &lt; data.length;  index++ )
+         data[ index ]  =  (int ) Math.sin( index * newValue );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 9, Threads Part 2 Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H4 ALIGN=CENTER>
+Synchronized
+Static Methods
+</H4>
+<BR>
+A
+synchronized static method creates a lock on the class, not the object. When
+one thread has a lock on the class, no other thread can execute any
+synchronized static method of that class. Other threads can execute
+synchronized instance methods on objects of that class.
+<BR>
+<BR>
+
+<PRE>
+class SynchronizeStaticExample {
+   int[]  data;
+   static int[] classData 
+   public synchronized void initialize( int size,  int  startValue){
+      data  =  new  int[ size ];
+      for  ( int  index  = 0; index &lt; size;  index++ )
+         data[ index ]  =  (int ) Math.sin( index * startValue );
+   }
+   public synchronized void initializeStatic( int size,  int  startValue){
+      classData  =  new  int[ size ];
+      for  ( int  index  = 0; index &lt; size;  index++ )
+         classData[ index ]  =  (int ) Math.sin( index * startValue );
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 9, Threads Part 2 Slide # 13</A><!firstVideo13></pre></DIV>
+<A NAME="Heading11"></A><H4 ALIGN=CENTER>
+Synchronized
+Statements
+</H4>
+<BR>A
+block of code can be synchronized. The basic syntax is:
+<BR><BR>
+
+<PRE>
+synchronized ( expr ) {
+   statements
+}
+</PRE>
+The
+expr must evaluate to an object. This will lock the object. The lock is
+released when the thread finishes the block. Until the lock is released, no
+other thread can enter any method or synchronized block that is locked by the
+given object. 
+<BR>
+
+<PRE>
+
+</PRE>
+A
+synchronized method is syntactic sugar for a synchronized block. 
+<BR>
+
+<PRE>
+
+   class LockTest {
+      public synchronized void enter() {
+         System.out.println( "In enter");
+      }
+   }
+</PRE>
+Is
+the same as:
+<BR>
+
+<PRE>
+
+   class LockTest {
+      public void enter() {
+         synchronized ( this ) {
+            System.out.println( "In enter");
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 9, Threads Part 2 Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+
+<b><center>
+Lock
+for Block and Method
+
+</center></b>
+This
+example shows that a lock on an object also locks all access to the object via
+synchronized methods.
+<BR>
+
+<PRE>
+public class Test  {
+   public static void main( String args[] ) throws Exception {
+      LockTest aLock = new LockTest();
+      TryLock tester = new TryLock( aLock );
+      tester.start();
+      
+      synchronized ( aLock ) {
+         System.out.println( "In Block");
+         Thread.currentThread().sleep( 5000);
+         System.out.println( "End Block");
+      }
+   }
+}
+class TryLock extends Thread {
+   private LockTest myLock;
+   
+   public TryLock( LockTest aLock ) {
+      myLock = aLock;
+   }
+   public void run()   {
+      System.out.println( "Start run");
+      myLock.enter();
+      System.out.println( "End run");
+   }
+}
+class LockTest {
+   public synchronized void enter() {
+      System.out.println( "In enter");
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+In Block
+Start run
+End Block
+In enter
+End run
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 9, Threads Part 2 Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+Deadlock<A NAME="Index7"></A>
+</center></b>
+The
+following code creates a deadlock
+<BR><BR>
+
+<PRE>
+class  Friendly  extends Thread {
+   private  Friendly  aFriend;
+   public  Friendly(  String  name ) {   super( name ); }
+   public void setFriend( Friendly myFriend )
+      { aFriend = myFriend;}
+      
+   public synchronized void hug() {
+      try {
+         System.out.println(  "I " + getName() + " am hugged ");
+         sleep( 5 );
+         aFriend.rehug();
+      } catch ( InterruptedException notInThisExample ){}
+   }
+   public synchronized void rehug() {
+      System.out.println( "I " + getName() + " am rehugged ");
+   }
+      
+   public  void  run()   {aFriend.hug(); }
+}
+public class Test {
+   public static void main( String args[] )  {
+      Friendly  fred  =  new Friendly("Fred");
+      Friendly  sam = new Friendly( "Sam");
+      fred.setFriend( sam );
+      sam.setFriend( fred );
+      fred.start();
+      sam.start();
+      System.out.println( "End" );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+End
+I Fred am hugged
+I Sam am hugged
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 9, Threads Part 2 Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+
+<b><center>
+Deadlock
+Avoided
+
+</center></b>
+Here
+we show how to avoid the deadlock of the previous slide.
+<BR><BR>
+
+<PRE>
+class  Friendly  extends Thread   {
+   private  Friendly  aFriend;
+   private Object lock;
+   public  Friendly(  String  name, Object lock )   {
+      super( name );
+      this.lock = lock;
+   }
+   public void setFriend( Friendly myFriend )   {
+      aFriend = myFriend;
+   }
+      
+   public synchronized void hug()    {
+      try {
+         System.out.println(  "I " + getName() + " am hugged ");
+         sleep( 5 );
+         aFriend.rehug();
+      }
+      catch ( InterruptedException notInThisExample ) {}
+   }
+   public synchronized void rehug()   {
+      System.out.println( "I " + getName() + " am rehugged ");
+   }
+      
+   public  void  run() {
+      synchronized ( lock)   {
+         aFriend.hug();
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 9, Threads Part 2 Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+
+<b><center>
+//Deadlock
+Avoided Continued
+
+</center></b>
+
+<PRE>
+
+public class Test
+   {
+   public static void main( String args[] ) //throws Exception
+      {
+      Object aLock = "Schalage";
+      Friendly  fred  =  new Friendly("Fred", aLock);
+      Friendly  sam = new Friendly( "Sam", aLock);
+      fred.setFriend( sam );
+      sam.setFriend( fred );
+      fred.start();
+      sam.start();
+      System.out.println( "End" );
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+End
+I Sam am hugged
+I Fred am rehugged
+I Fred am hugged
+I Sam am rehugged
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 9, Threads Part 2 Slide # 18</A><!firstVideo18></pre></DIV>
+<A NAME="Heading12"></A><H4 ALIGN=CENTER>
+Synchronized
+and Inheritance
+</H4>
+If
+you want a method in a subclass to be synchronized you must declare it to be
+synchronized.
+<BR>
+<BR>
+
+<PRE>
+class Top
+   {
+   public void synchronized left()
+      {
+      // do stuff
+      }
+   public void synchronized right()
+      {
+      // do stuff
+      }
+   }
+class Bottom extends Top
+   {
+   public void left()
+      {
+      // not synchronized 
+      }
+   public void right()
+      {
+      // do stuff not synchronized
+      super.right();   // synchronized here
+      // do stuff not synchronized
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 9, Threads Part 2 Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+Volatile<A NAME="Index8"></A></H3>
+Java
+allows threads that access shared variables to keep private working copies of
+the variables. This improves the performance of multiple threaded programs.
+These working copies are reconciled with the master copies in shared main
+memory when objects are locked or unlocked. If you do not wish to use
+synchronized, Java has a second method to make sure that threads are using the
+proper value of shared variables. If a field is declared volatile, then a
+thread must reconcile its working copy of the field every time it accesses the
+variable. Operations on the master copy of the variable are performed in
+exactly the order that the thread requested. In the example on the next slide,
+a threads copy of the field "value" can get out of synch with its actual value.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 9, Threads Part 2 Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Volatile
+Example
+
+</center></b>
+
+<PRE>
+class ExampleFromTheBook {
+   int value;
+   volatile int volatileValue;
+   
+   public void setValue( int newValue ) {
+      value = newValue;
+      volatileValue = newValue;
+   }
+   
+   public void display() {
+      value = 5;
+      volatileValue = 5;
+      
+      for ( int  k = 0; k &lt; 5; k++ ) {
+         System.out.println( "Value " + value );
+         System.out.println("Volatile " + volatileValue );
+         Thread.yield( );
+      }
+   }
+}
+class ChangeValue extends Thread {
+   ExampleFromTheBook myData;
+   
+   public ChangeValue( ExampleFromTheBook data ) {
+      myData = data;
+   }
+   
+   public void run() {
+      for ( int  k = 0; k &lt; 5; k++ ) {
+         myData.value = k;
+         myData.volatileValue = k;
+         Thread.yield( );
+      }
+   }
+}
+</PRE>
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 9, Threads Part 2 Slide # 21</A><!firstVideo21></pre></DIV>
+
+<PRE>
+public class Test  {
+   public static void main( String args[] ) {
+   
+   ExampleFromTheBook example = new ExampleFromTheBook();
+   ChangeValue changer = new ChangeValue( example );
+   changer.start();
+   
+   example.display();
+   }
+}
+</PRE>
+
+<b><center>
+Some
+of the Output
+
+</center></b>
+
+<PRE>
+Value 5
+Volatile 1
+Value 2
+Volatile 2
+Value 3
+Volatile 3
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 9, Threads Part 2 Slide # 22</A><!firstVideo22></pre></DIV>
+</PRE>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+wait<A NAME="Index9"></A>
+and notify<A NAME="Index10"></A>
+Methods in Object
+</H2>
+wait
+and notify are some of the most useful thread operations.
+<BR><BR>
+public
+final void 
+<B>wait</B>(timeout)
+throws InterruptedException
+<BR><BR>
+
+<dl><dl>
+<dt>Causes
+a thread to wait until it is notified or the specified timeout expires. 
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt><B>Parameters</B>:
+<DL>
+<DT>timeout
+- the maximum time to wait in milliseconds 
+</DL>
+<dt>
+<dt><B>Throws</B>:
+IllegalMonitorStateException 
+<DL>
+<DT>If
+the current thread is not the owner of the Object's monitor. 
+</DL>
+<dt><B>Throws</B>:
+InterruptedException 
+<DL>
+<DT>Another
+thread has interrupted this thread. 
+</DL></dl></dl>
+<BR>public
+final void 
+<B>wait</B>(timeout,
+nanos) throws InterruptedException
+<BR>public
+final void 
+<B>wait</B>()
+throws InterruptedException
+<BR><BR>public
+final void 
+<B>notify</B>()<BR>public
+final void 
+<B>notifyAll</B>()<BR><BR>
+
+<dl><dl>
+<dt>Notifies
+all of the threads waiting for a condition to change. Threads that are waiting
+are generally waiting for another thread to change some condition. Thus, the
+thread effecting a change that more than one thread is waiting for notifies all
+the waiting threads using the method notifyAll(). Threads that want to wait for
+a condition to change before proceeding can call wait(). The method notifyAll()
+can only be called from within a synchronized method. 
+</dl></dl>
+
+<PRE>
+
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 9, Threads Part 2 Slide # 23</A><!firstVideo23></pre></DIV>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+wait
+- How to use
+</H3>
+<BR>The
+thread waiting for a condition should look like:
+<BR><BR>
+
+<PRE>
+synchronized void waitingMethod()
+   {
+   while ( ! condition )
+      wait();
+   Now do what you need to do when condition is true
+   }
+</PRE>
+<BR>
+
+<b><center>
+Note
+</center></b>
+<BR>Everything
+is executed in a synchronized method
+<BR><BR>The
+test condition is in loop not in an if statement
+<BR><BR>The
+wait suspends the thread it atomically releases the lock on the object
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 9, Threads Part 2 Slide # 24</A><!firstVideo24></pre></DIV>
+<A NAME="Heading16"></A><H3 ALIGN=CENTER>
+notify
+- How to Use
+</H3>
+<BR>
+
+<PRE>
+synchronized void changeMethod()
+   {
+   Change some value used in a condition test
+   notify();
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 9, Threads Part 2 Slide # 25</A><!firstVideo25></pre></DIV>
+</PRE>
+
+<b><center>
+
+wait and notify Example
+
+</center></b>
+Over
+the next five slides is a typical consumer-producer example. Producers "make"
+items, which they put into a queue. Consumers remove items from the queue. What
+happens when the consumer wishes to remove when the queue is empty? Using
+threads, we can have the consumer thread wait until a producer thread adds
+items to the queue.
+<BR>
+
+<PRE>
+import java.util.Vector;
+class Queue {
+   Vector elements = new Vector();    
+   public synchronized void append( Object item ) {
+      elements.add( item);
+      notify();
+   }
+   public synchronized Object get( ) {
+      try {
+         while ( elements.isEmpty() )
+            wait();
+      }
+      catch (InterruptedException threadIsDone ) {
+         return null;
+      }
+      
+      return elements.remove( 0);
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 9, Threads Part 2 Slide # 26</A><!firstVideo26></pre></DIV>
+</PRE>
+
+<b><center>
+wait
+and notify - Producer
+
+</center></b>
+
+<PRE>
+
+class Producer extends Thread
+   {
+   Queue factory;
+   int workSpeed;
+   
+   public Producer( String name, Queue output, int speed )
+      {
+      setName(name);
+      factory = output;
+      workSpeed = speed;
+      }
+   
+   public void run()
+      {
+      try
+         {
+         int product = 0;
+         while (true) // work forever
+            {
+            System.out.println( getName() + " produced " + product);
+            factory.append( getName() + String.valueOf( product) );
+            product++;
+            sleep( workSpeed);
+            }
+         }
+      catch ( InterruptedException WorkedToDeath )
+         { 
+         return;
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 9, Threads Part 2 Slide # 27</A><!firstVideo27></pre></DIV>
+</PRE>
+
+<b><center>
+wait
+and notify - Consumer
+
+</center></b>
+
+<PRE>
+
+class Consumer extends Thread
+   {
+   Queue localMall;
+   int sleepDuration;
+   
+   public Consumer( String name, Queue input, int speed )
+      {
+      setName(name);
+      localMall = input;
+      sleepDuration = speed;
+      }
+   
+   public void run()
+      {
+      try
+         {
+         while (true) // Shop until you drop
+            {
+            System.out.println( getName() + " got " + 
+                              localMall.get());
+            sleep( sleepDuration );
+            }
+         }
+      catch ( InterruptedException endOfCreditCard )
+         { 
+         return;
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 9, Threads Part 2 Slide # 28</A><!firstVideo28></pre></DIV>
+</PRE>
+
+<b><center>
+wait
+and notify - Driver Program
+
+</center></b>
+
+<PRE>
+
+class Test
+   {
+   public  static  void  main( String  args[] ) throws Exception
+      {
+      Queue wallmart = new Queue();
+      Producer nike = new Producer( "Nike", wallmart, 500 );
+      Producer honda = new Producer( "Honda", wallmart, 1200 );
+      Consumer valleyGirl = new Consumer( "Sue", wallmart, 400);
+      Consumer valleyBoy = new Consumer( "Bob", wallmart, 900);
+      Consumer dink = new Consumer( "Sam", wallmart, 2200);
+      nike.start();
+      honda.start();
+      valleyGirl.start();
+      valleyBoy.start();
+      dink.start();
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="166">
+      <COL width="158">
+      <COL width="177">
+</COLGROUP>
+<TR>
+<TD WIDTH=166 >
+<TABLE BORDER>
+Nike produced 0</TABLE>
+</TD>
+<TD WIDTH=158 >
+<TABLE BORDER>
+Sue got Nike3</TABLE>
+</TD>
+<TD WIDTH=177 >
+<TABLE BORDER>
+Honda produced 3</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=166 >
+<TABLE BORDER>
+Honda produced 0</TABLE>
+</TD>
+<TD WIDTH=158 >
+<TABLE BORDER>
+Nike produced 4</TABLE>
+</TD>
+<TD WIDTH=177 >
+<TABLE BORDER>
+Bob got Honda3</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=166 >
+<TABLE BORDER>
+Sue got Nike0</TABLE>
+</TD>
+<TD WIDTH=158 >
+<TABLE BORDER>
+Sue got Nike4</TABLE>
+</TD>
+<TD WIDTH=177 >
+<TABLE BORDER>
+Nike produced 8</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=166 >
+<TABLE BORDER>
+Bob got Honda0</TABLE>
+</TD>
+<TD WIDTH=158 >
+<TABLE BORDER>
+Honda produced </TABLE>
+</TD>
+<TD WIDTH=177 >
+<TABLE BORDER>
+Sue got Nike8</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=166 >
+<TABLE BORDER>
+Nike produced 1</TABLE>
+</TD>
+<TD WIDTH=158 >
+<TABLE BORDER>
+Bob got Honda2</TABLE>
+</TD>
+<TD WIDTH=177 >
+<TABLE BORDER>
+Nike produced 9</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=166 >
+<TABLE BORDER>
+Sam got Nike1</TABLE>
+</TD>
+<TD WIDTH=158 >
+<TABLE BORDER>
+Nike produced 5</TABLE>
+</TD>
+<TD WIDTH=177 >
+<TABLE BORDER>
+Sue got Nike9</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=166 >
+<TABLE BORDER>
+Nike produced 2</TABLE>
+</TD>
+<TD WIDTH=158 >
+<TABLE BORDER>
+Sue got Nike5</TABLE>
+</TD>
+<TD WIDTH=177 >
+<TABLE BORDER>
+Honda produced 4</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=166 >
+<TABLE BORDER>
+Sue got Nike2</TABLE>
+</TD>
+<TD WIDTH=158 >
+<TABLE BORDER>
+Nike produced 6</TABLE>
+</TD>
+<TD WIDTH=177 >
+<TABLE BORDER>
+Bob got Honda4</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=166 >
+<TABLE BORDER>
+Honda produced 1</TABLE>
+</TD>
+<TD WIDTH=158 >
+<TABLE BORDER>
+Sam got Nike6</TABLE>
+</TD>
+<TD WIDTH=177 >
+<TABLE BORDER>
+Nike produced 10</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=166 >
+<TABLE BORDER>
+Bob got Honda1</TABLE>
+</TD>
+<TD WIDTH=158 >
+<TABLE BORDER>
+Nike produced 7</TABLE>
+</TD>
+<TD WIDTH=177 >
+<TABLE BORDER>
+Sue got Nike10</TABLE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=166 >
+<TABLE BORDER>
+Nike produced 3</TABLE>
+</TD>
+<TD WIDTH=158 >
+<TABLE BORDER>
+Sue got Nike7</TABLE>
+</TD>
+<TD WIDTH=177 >
+<TABLE BORDER>
+Nike produced 11</TABLE>
+</TD>
+</TR>
+</TABLE>
+
+<PRE>
+
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 9, Threads Part 2 Slide # 29</A><!firstVideo29></pre></DIV>
+</PRE>
+
+<b><center>
+Thread<A NAME="Index11"></A>
+Pools
+
+</center></b>
+<BR>
+Threads
+are expensive to start, so a server may keep a set of threads waiting for work
+to do. However, keeping a thread around does have some expense. Also, don't
+forget that once a thread's run method is done, the thread is dead.
+<BR>
+<BR>
+
+<PRE>
+import java.util.List;
+public class SquareThreads extends Thread {
+   List pool;
+   
+   public SquareThreads( List taskPool ) {
+      pool = taskPool;
+   }
+   
+   public void run() {
+      Integer toSquare;
+      while (true) {
+         synchronized (pool) {
+            while (pool.isEmpty() )
+               try {
+                  pool.wait();
+               }
+               catch (java.lang.InterruptedException error) {
+                  return; // no clean up to do
+               }
+            toSquare = (Integer) pool.remove( pool.size() - 1);
+         }
+         System.out.println( "Thread " + getName() + " result is: " + 
+            (toSquare.intValue() * toSquare.intValue()));
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 9, Threads Part 2 Slide # 30</A><!firstVideo30></pre></DIV>
+</PRE>
+
+<b><center>
+Running
+the Example
+
+</center></b>
+
+<PRE>
+import java.util.Vector;
+public class PoolExample {
+   public static void main(String args[]) {
+      Vector pool = new Vector();
+      SquareThreads[] threads = new SquareThreads[3];
+      for (int k = 0; k &lt; threads.length;k++)
+         {
+         threads[k] = new SquareThreads( pool);
+         threads[k].start();
+         }
+      for (int k = 0; k &lt; 10; k++ )
+         {
+         synchronized (pool)
+            {
+            pool.add( new Integer( k));
+            pool.notifyAll();
+            }
+         }
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+<BR>
+
+<PRE>
+Thread Thread-1 result is: 64
+Thread Thread-1 result is: 36
+Thread Thread-2 result is: 49
+Thread Thread-0 result is: 81
+Thread Thread-1 result is: 25
+Thread Thread-2 result is: 16
+Thread Thread-0 result is: 9
+Thread Thread-1 result is: 4
+Thread Thread-2 result is: 1
+Thread Thread-0 result is: 0
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 9, Threads Part 2 Slide # 31</A><!firstVideo31></pre></DIV>
+</PRE>
+<A NAME="Heading17"></A><H2 ALIGN=CENTER>
+Piped
+Streams<A NAME="Index12"></A>
+&amp; Threads
+</H2>
+<BR>In
+most streams, one end of the stream is "connected" to a file, socket, keyboard,
+etc. With piped streams, both ends are in your program. This allows one thread
+to write data via a stream to another thread in your program. The following
+example illustrates this.
+<BR><BR>
+<DIV ALIGN=CENTER><IMG HEIGHT=89 WIDTH=461 SRC="threads200.gif"><BR></DIV><DIV ALIGN=CENTER><BR></DIV>
+
+<PRE>
+class  TestIO {
+   public static void main( String[]  args )  throws IOException {
+      PipedReader  inPipe  =  new PipedReader();
+      PipedWriter  outPipe  =  new PipedWriter(inPipe);
+      PrintWriter  cout  =  new  PrintWriter(  outPipe  );
+      ReadThread  reader  =  new ReadThread( "Read",  inPipe  );
+      reader.setPriority( 6 );   // 5 is normal priority
+      reader.start();
+      System.out.println( "In Main" );
+      cout.println( "Hello" );
+      System.out.println( "End" );
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 9, Threads Part 2 Slide # 32</A><!firstVideo32></pre></DIV>
+
+<b><center>
+Messages
+between Threads
+
+</center></b>
+
+<PRE>
+
+import java.io.*;
+import sdsu.io.UnicodeReader;
+</PRE>
+<BR>
+
+<PRE>
+class  ReadThread  extends Thread {
+   private  UnicodeReader  cin;
+   public  ReadThread(  String  name,  PipedReader  input ) {
+      super( name );
+      cin  =  new UnicodeReader( input );
+   }
+   public  void run() {
+      try {
+         System.out.println( "Start " + getName() );
+         String  message  =  cin.readWord();
+         System.out.println( message +  " From: " + getName() );
+      } catch  ( Exception  ignored ) {}
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Start Read
+In Main
+End
+Hello From: Read
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 9, Threads Part 2 Slide # 33</A><!firstVideo33></pre></DIV>
+
+<b><center>
+Debugging
+Threads
+
+</center></b>
+<BR>Some
+useful methods in Thread for debugging
+<BR><BR><BR>public
+static void 
+<B>dumpStack</B>()<BR><BR>
+
+<dl><dl>
+<dt>Prints
+a stack trace for the current thread on System.out
+</dl></dl>
+<BR><BR>public
+String 
+<B>toString</B>()<BR><BR>
+
+<dl><dl>
+<dt>Returns
+a String representation of the Thread, including the thread's name, priority
+and thread group. 
+</dl></dl>
+<BR><BR>public
+int 
+<B>countStackFrames</B>()<BR><BR>
+
+<dl><dl>
+<dt>Returns
+the number of stack frames in this Thread. The Thread must be suspended when
+this method is called. 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 9, Threads Part 2 Slide # 34</A><!firstVideo34></pre></DIV>
+<A NAME="Heading18"></A><H2 ALIGN=CENTER>
+Some
+Thread Ideas</H2>
+<A NAME="Heading19"></A><H3 ALIGN=CENTER>
+Passing
+Data
+</H3>
+<BR>When
+we pass data in or out of a method, there are problems with the data being
+changed by another thread while the method is using the data.
+<BR>
+<BR>
+
+<PRE>
+public int[] arrayPartialSums( int[] input ) {
+   for ( int k = 1; k &lt; input.length; k ++ ) 
+      input[k] = input[ k - 1] + input[ k ];
+   return input;
+}
+</PRE>
+In
+the method below, even if all the methods of Foo are synchronized another
+thread can change the state of aFoo while objectMethod is executing.
+<BR>
+
+<PRE>
+
+public Object objectMethod( Foo aFoo ) {
+   aFoo.bar();
+   aFoo.process(); 
+   return aFoo().getResult();
+}
+</PRE>
+<BR>
+<A NAME="Heading20"></A><H4 ALIGN=CENTER>
+Lock
+the Data
+</H4>
+If
+all users of aFoo follow the convention of locking the object before using it,
+then a Foo will not change in objectMethod due to activities in other threads.
+<BR>
+<BR>
+
+<PRE>
+public Object objectMethod( Foo aFoo ) {
+   synchronized ( aFoo ) {
+      aFoo.bar();
+      aFoo.process(); 
+      return aFoo().getResult();
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio35><A name="slide35">Doc 9, Threads Part 2 Slide # 35</A><!firstVideo35></pre></DIV>
+<A NAME="Heading21"></A><H4 ALIGN=CENTER>
+Clone
+the Data in the Method
+</H4>
+<BR>Creating
+a clone helps insure that the local copy will not be modified by other threads.
+Of course, you need to perform a deep copy to insure no state is modified by
+other threads.
+<BR>
+<BR>
+
+<PRE>
+public int[] arrayPartialSums( int[] input ) {
+   int[] inputClone;
+   synchronized (input) {
+      inputClone = input.clone();
+   }
+   for ( int k = 1; k &lt; input.length; k ++ ) 
+      inputClone [k] = inputClone [ k - 1] + inputClone [ k ];
+   return inputClone;
+}
+</PRE>
+<BR>
+
+<b><center>
+Pass
+in a Clone
+
+</center></b>
+<BR>
+
+<PRE>
+public void callerMethod() {
+   // blah
+   aWidget.arrayPartialSums( intArray.clone() )
+}
+</PRE>
+
+<b><center>
+Passer
+nulls its Reference
+
+</center></b>
+<BR>If
+the calling method removes its copy of parameters, then there should only be
+one copy of the parameter.
+<BR>
+<BR>
+
+<PRE>
+public void callerMethod() {
+   // blah
+   aWidget.arrayPartialSums( intArray )
+   intArray = null;
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio36><A name="slide36">Doc 9, Threads Part 2 Slide # 36</A><!firstVideo36></pre></DIV>
+</PRE>
+
+<b><center>
+Returner
+nulls its Reference
+
+</center></b>
+<BR>
+If
+a method nulls out its copy of values it returns or returns a clone, it will
+reduce the problem of two threads accessing the same reference.
+<BR><BR>
+
+<PRE>
+public Foo aMethod() {
+   Foo localVarCopy = theRealFooReference;
+   theRealFooReference = null;
+   return localVarCopy;
+}
+public Foo aMethod() {
+   return theRealFooReference.clone();
+}
+</PRE>
+<A NAME="Heading22"></A><H4 ALIGN=CENTER>
+Immutable
+Objects
+</H4>
+<BR>
+Designing
+classes so the state of the object can not be modified eliminates the problem
+of multiple threads modifying objects state. String is an example of this. 
+<BR><BR>A
+weaker idea is to create read-only copies of existing objects. An even weaker
+idea is to create read-only wrappers for existing objects. The later can be
+strengthened by using in with the clone method. The following two slides
+illustrate read-only objects.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio37><A name="slide37">Doc 9, Threads Part 2 Slide # 37</A><!firstVideo37></pre></DIV>
+
+<b><center>
+Read-Only
+Copies - Inheritance Version
+
+</center></b>
+<BR>
+
+<PRE>
+public class Point {
+   int x;
+   int y;
+   
+   public Point( int x , int y ) {
+      this.x = x;
+      this.y = y;
+   }
+   
+   public int y() { return y; }
+   
+   public void y( int newY) { y = newY; }   
+   
+   public int x() { return x; }
+   
+   public void x( int newX) { x = newX; }
+}
+public class ReadOnlyPoint extends Point {
+   public ReadOnlyPoint( int x, int y ) {
+      super( x, y );
+   }
+   
+   public ReadOnlyPoint( Point aPoint ) {
+      super( aPoint.x(), aPoint.y() );
+   }
+   
+   public void y( int newY ) {
+      throw new UnsupportedOperationException() ;
+   }
+   
+   public void x( int newX ) {
+      throw new UnsupportedOperationException() ;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio38><A name="slide38">Doc 9, Threads Part 2 Slide # 38</A><!firstVideo38></pre></DIV>
+</PRE>
+
+<b><center>
+Read-Only
+Wrappers - Composition Version
+
+</center></b>
+<BR>
+
+<PRE>
+interface Point {
+   public int y();
+   public void y( int newY);   
+   public int x();
+   public void x( int newX);
+}
+public class ReadWritePoint implements Point {
+   int x;
+   int y;
+   
+   public ReadWritePoint( int x , int y ) {
+      this.x = x;
+      this.y = y;
+   }
+   
+   public int y() { return y; }
+   public void y( int newY) { y = newY; }   
+   public int x() { return x; }
+   public void x( int newX) { x = newX; }
+}
+public class ReadOnlyWrapperPoint implements Point {
+   Point myData;
+      
+   public ReadOnlyWrapperPoint( Point aPoint ) {myData = aPoint; }
+   public int y() { return myData.y(); }
+   public int x() { return myData.x(); }
+   public void y( int newY ) {
+      throw new UnsupportedOperationException() ;
+   }
+   public void x( int newX ) {
+      throw new UnsupportedOperationException() ;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio39><A name="slide39">Doc 9, Threads Part 2 Slide # 39</A><!firstVideo39></pre></DIV>
+</PRE>
+<A NAME="Heading23"></A><H3 ALIGN=CENTER>
+
+Multiple Versions of Data Structures
+</H3>
+We
+may needs different versions of a data structure that works differently if it
+is uses sequentially or with threads. On this slide, we have a Stack that is
+not synchronized for use in sequential programming. Composition is used over
+inheritance. Since we may need a LinkedListStack class, composition will allow
+the SynchronizedStack and the WaitingStack to work with LinkedListStack objects.
+<BR>
+<BR>
+
+<PRE>
+interface Stack  {
+   public void push( float item );
+   public float pop();
+   public boolean isEmpty();
+   public boolean isFull();
+}
+public class ArrayStack implements Stack {
+   private float[] elements;
+   private int topOfStack = -1;
+   
+   public ArrayStack( int stackSize )  {
+      elements = new float[ stackSize ];
+   }
+   
+   public void push( float item )  {
+      elements[ ++topOfStack ] = item;
+   }
+   
+   public float pop()  {
+      return elements[ topOfStack-- ];
+   }
+   
+   public boolean isEmpty()  {
+      if ( topOfStack &lt; 0 )    return true;
+      else               return false;
+   }
+   
+   public boolean isFull()  {
+      if ( topOfStack &gt;= elements.length )    return true;
+      else                           return false;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio40><A name="slide40">Doc 9, Threads Part 2 Slide # 40</A><!firstVideo40></pre></DIV>
+</PRE>
+
+<b><center>
+The
+Synchronized Stack
+
+</center></b>
+<BR>This
+example provides straightforward synchronization for a Stack object.
+<BR>
+
+<PRE>
+
+public class SynchonizedStack implements Stack {
+   Stack myStack;
+   
+   public SynchonizedStack() {
+      this( new ArrayStack() );
+   }
+   public SynchonizedStack( Stack aStack )  {
+      myStack = aStack;
+   }
+   public synchonized boolean isEmpty() {
+      return myStack.IsEmpty();
+   }
+   
+   public synchonized boolean isFull() {
+      return myStack.isFull();
+   }
+   
+   public synchonized void push( float item )  {
+      myStack.push( item );
+   }
+   
+   public synchonized float pop()  {
+      return myStack.pop();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio41><A name="slide41">Doc 9, Threads Part 2 Slide # 41</A><!firstVideo41></pre></DIV>
+</PRE>
+
+<b><center>
+WaitingStack
+</center></b>
+In
+sequential programming there is not much that can be done when you attempt to
+pop() an element off an empty stack. In concurrent programming, we can have the
+thread that requested the pop() wait until another thread pushes an element on
+the stack. The stack below does this.
+<BR><BR>
+
+<PRE>
+public class WaitingStack implements Stack {
+   Stack myStack;
+   
+   public WaitingStack( Stack aStack )  {
+      myStack = aStack;
+   }
+   public synchonized boolean isEmpty() {
+      return myStack.IsEmpty();
+   }
+   
+   public synchonized boolean isFull() {
+      return myStack.isFull();
+   }
+   
+   public synchonized void push( float item )  {
+      myStack.push( item );
+      notifyAll();
+   }
+   
+   public synchonized float pop()  {
+      while ( isEmpty() )
+         try {
+            wait();
+         } catch ( InterruptedException ignore ) {}
+      return myStack.pop();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio42><A name="slide42">Doc 9, Threads Part 2 Slide # 42</A><!firstVideo42></pre></DIV>
+</PRE>
+<A NAME="Heading24"></A><H3 ALIGN=CENTER>
+Background
+Operations
+</H3>
+<BR>There
+are times when we would like to perform operations in the "background". When
+these operations are done then another thread will use the result of the
+computations. How do we know when the background thread is done? The polling
+done here does consume CPU cycles. We could end up with one thread wasting CPU
+time just checking if another thread is done.
+<BR>
+<BR>
+
+<PRE>
+class TimeConsumingOperation extends Thread {
+   Object result;
+   boolean isDone = false;
+   
+   public void run() {
+      DownLoadSomeData&amp;PerformSomeComplexStuff;
+      result = resultOfMyWork;
+      isDone = true;
+   }
+   
+   public Object getResult() {
+      return result;
+   }
+   
+   public boolean isDone() {
+      return isDone();
+   }
+}
+public class Poll  {
+   public static void main( String args[] ) {
+   TimeConsumingOperation background = 
+      new TimeConsumingOperation();
+   background.start();
+   
+   while ( !background.isDone() ) {
+      performSomethingElse;
+   }
+   
+   Object neededInfo = background.getResult();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio43><A name="slide43">Doc 9, Threads Part 2 Slide # 43</A><!firstVideo43></pre></DIV>
+</PRE>
+<A NAME="Heading25"></A><H4 ALIGN=CENTER>
+Futures<A NAME="Index13"></A></H4>
+One
+way to handle these "background" operations is to wrap them in a sequential
+appearing class: a future. When you create the future object, it starts the
+computation in a thread. When you need the result, you ask for it. If it is not
+ready yet, you wait until it is ready.
+<BR><BR>
+
+<PRE>
+class FutureWrapper {
+   TimeConsumingOperation myOperation;
+   
+   public FutureWrapper() {
+      myOperation = new TimeConsumingOperation();
+      myOperation.start();
+   }
+   
+   public Object compute() {
+      try {
+         myOperation.join();
+         return myOperation.getResult();
+      } catch (InterruptedException trouble ) {
+         DoWhatIsCorrectForYourApplication;
+      }
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+public class FutureExample  {
+   public static void main( String args[] ) {
+   FutureWrapper myWorker = new FutureWrapper();
+   
+   DoSomeStuff;
+   DoMoreStuff;
+   
+   x = myWorker.compute();
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio44><A name="slide44">Doc 9, Threads Part 2 Slide # 44</A><!firstVideo44></pre></DIV>
+<A NAME="Heading26"></A><H4 ALIGN=CENTER>
+Callbacks<A NAME="Index14"></A></H4>
+The
+thread doing the computation can use callbacks to notify other objects that it
+is done.
+<BR>
+
+<PRE>
+class MasterThread {
+   public void normalCallback( Object result ) {
+      processResult;
+   }
+   public void exceptionCallback( Exception problem ) {
+      handleException;
+   }
+   
+   public void someMethod() {
+      compute;
+      TimeConsumingOperation backGround =
+         new TimeConsumingOperation( this );
+      
+      backGround.start();
+      moreComputation;
+   }
+}
+class TimeConsumingOperation extends Thread {
+   MasterThread master;
+   
+   public TimeConsumingOperation( MasterThread aMaster ) {
+      master = aMaster;
+   }
+   public void run() {
+      try {
+         DownLoadSomeData;
+         PerformSomeComplexStuff;
+         master.normalCallback( resultOfMyWork );
+      } catch ( Exception someProblem ) {
+         master.exceptionCallback( someProblem );
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio45><A name="slide45">Doc 9, Threads Part 2 Slide # 45</A><!firstVideo45></pre></DIV>
+</PRE>
+
+<b><center>
+Callbacks
+with Listeners
+
+</center></b>
+The
+following code uses Java's standard idea of listeners to generalize the
+callback process. Anyone that is interested in the results of the thread
+implements the ThreadListener interface and registers their interest (shown
+later). The results are passed back in a ThreadEvent object.
+<BR>
+<BR>
+
+<PRE>
+public interface ThreadListener {
+   public void threadResult( ThreadEvent anEvent );
+   public void threadExceptionThrown( ThreadEvent anEvent );
+}
+</PRE>
+<BR>
+
+<PRE>
+public class ThreadEvent extends java.util.EventObject {
+   Exception thrown;
+   Object result;
+   
+   public ThreadEvent( Object source ) {
+      super( source );
+   }
+   
+   public ThreadEvent( Object source, Object threadResult ) {
+      super( source );
+      result = threadResult;
+   }
+   public ThreadEvent( Object source, Exception threadException ) {
+      super( source );
+      thrown = threadException;
+   }
+   
+   public Exception getException() {
+      return thrown;
+   }
+   
+   public Object getResult() {
+      return result;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio46><A name="slide46">Doc 9, Threads Part 2 Slide # 46</A><!firstVideo46></pre></DIV>
+</PRE>
+
+<b><center>
+ThreadListenerHandler
+</center></b>
+ThreadListenerHandler
+is a helper class used to perform the actual broadcast.
+<BR>
+
+<PRE>
+public class ThreadListenerHandler {
+   ArrayList listeners = new ArrayList();
+   Object theListened; 
+   
+   public ThreadListenerHandler( Object listened ) {
+      theListened = listened;
+   }
+   
+   public synchronized void addThreadListener( ThreadListener aListener ) {
+      listeners.add( aListener );
+   }
+   public synchronized void removeThreadListener( ThreadListener aListener ) {
+      listeners.remove( aListener );
+   }
+   public void broadcastResult( Object result ) {
+      Iterator sendList;
+      synchronized ( this ) {
+         sendList = ( (ArrayList ) listeners.clone()).iterator();
+      }
+      
+      ThreadEvent broadcastData = new ThreadEvent( theListened, result );
+         
+      while ( sendList.hasNext() ) {
+         ThreadListener aListener = (ThreadListener) sendList.next();
+         aListener.threadResult( broadcastData );
+      }
+   }
+   public void broadcastException( Exception anException ) {
+      Iterator sendList;
+      synchronized ( this ) {
+         sendList = ( (ArrayList ) listeners.clone()).iterator();
+      }
+      ThreadEvent broadcastData = new ThreadEvent( theListened, anException);
+         
+      while ( sendList.hasNext() ) {
+         ThreadListener aListener = (ThreadListener) sendList.next();
+         aListener.threadExceptionThrown( broadcastData );
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio47><A name="slide47">Doc 9, Threads Part 2 Slide # 47</A><!firstVideo47></pre></DIV>
+</PRE>
+
+<b><center>
+TimeConsumingOperation
+</center></b>
+The
+methods addThreadListener and removeThreadListener are used by client code to
+register interest in "listening" to this thread. 
+<BR>
+<BR>
+
+<PRE>
+class TimeConsumingOperation extends Thread {
+   
+   ThreadListenerHandler listeners = 
+      new ThreadListenerHandler( this );
+      
+   public void addThreadListener( ThreadListener aListener ) {
+      listeners.addThreadListener( aListener );
+   }
+   public void removeThreadListener( ThreadListener aListener ) {
+      listeners.removeThreadListener( aListener );
+   }
+   
+   public void run() {
+      try {
+         DownLoadSomeData;
+         PerformSomeComplexStuff;
+         listeners.broadcastResult( null );
+      } catch ( Exception someProblem ) {
+         listeners.broadcastException( someProblem );
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio48><A name="slide48">Doc 9, Threads Part 2 Slide # 48</A><!firstVideo48></pre></DIV>
+</PRE>
+
+<b><center>
+MasterThread
+</center></b>
+
+<PRE>
+
+</PRE>
+Here
+we can see how the creator of TimeConsumingOperation works.
+<BR><BR>
+
+<PRE>
+class MasterThread implements ThreadListener {
+   public void threadResult( ThreadEvent threadResult ) {
+      // Get the results and use them to do perform the task
+      threadResult.getResult();
+   }
+   public void threadExceptionThrown( ThreadEvent problem ) {
+      // The other thread ended in an exception, deal with that here
+      problem.getException();
+   }
+   
+   public void someMethod() {
+      compute;
+      TimeConsumingOperation backGround =
+         new TimeConsumingOperation( );
+      
+      // Register interest in the background's results
+      backGround.addThreadListener( this );
+      backGround.start();
+      moreComputation;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio49><A name="slide49">Doc 9, Threads Part 2 Slide # 49</A><!firstVideo49></pre></DIV>
+</PRE>
+
+<b><center>
+Using
+an Adapter
+
+</center></b>
+<BR>Sometimes
+you may not want your class to implement the ThreadListener interface. Other
+method names and parameter types may be more appropriate for your context. We
+can use an "adapter" class to adapt the methods in the MasterThread class to
+the methods in the ThreadListener interface. This use of anonymous classes is a
+major motivation for adding anonymous classes to Java.
+<BR>
+<BR>
+
+<PRE>
+class MasterThread {
+   public void compute( String data ) {
+      UseStringToPerformComputation
+   }
+   public void handleException( Exception problem ) {
+      HandleTheException
+   }
+   
+   public void someMethod() {
+      TimeConsumingOperation backGround =
+         new TimeConsumingOperation( );
+      
+      backGround.addThreadListener( new ThreadListener() {
+            public void threadResult( ThreadEvent anEvent ) {
+               compute( (String) anEvent.getResult() );
+            }
+            public void threadExceptionThrown(ThreadEvent anEvent ) {
+               handleException( anEvent.getException() );
+            }
+         }
+      );
+      backGround.start();
+      moreComputation;
+   }
+}
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../thread/thread.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall00/cs580/notes/threads2/threads2.html&width=0&type=alt>
+	</SUB> visitors since 19-Sep-00
+	&nbsp&nbsp&nbsp<A HREF="../concurrentServer/concurrentServer.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

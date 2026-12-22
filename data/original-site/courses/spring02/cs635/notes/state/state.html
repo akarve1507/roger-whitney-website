@@ -1,0 +1,1467 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 9, State, Proxy, Adaptor
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2002<BR>
+		State, Proxy, Adaptor
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../strat/strat.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../coupling/coupling.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 28-Feb-02</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+<b><center>
+References
+</center></b>
+<BR>Design
+Patterns: Elements of Resuable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, Addison Wesley, 1995, pp
+.
+139-150, 207-217,
+
+305-314
+<BR><BR>Pattern-Oriented
+Software: A System of Patterns, Buschman, Meunier, Rohnert, Sommerlad, Stal,
+1996, pp. 263-275 
+<BR><BR>Advanced
+C++: Programming Styles and Idioms, James Coplien, 1992, pp. 58-72
+<BR><BR>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, Addision-Wesley,
+1998, pp. 
+105-120,
+213-222, 
+327-338<BR><BR>Smalltalk
+Scaffolding Patterns, Doble &amp; Auer in Pattern Languages of Program Design
+4, Addison Wesley, Eds. Harrison, Foote, Rohnert, 2000, pp. 199-219
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 9, State, Proxy, Adaptor Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc510503969"></a><a name="_Toc507166301"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Design
+Principle 2
+</H1>
+<BR><BR>Favor
+object composition over class inheritance
+<BR><BR>Composition<BR>
+<UL>
+<LI>   Allows
+behavior changes at run time
+</UL><BR>
+<UL>
+<LI>   Helps
+keep classes encapsulated and focused on one task
+</UL><BR>
+<UL>
+<LI>   Reduce
+implementation dependencies
+</UL><BR>
+
+<b><center>
+Inheritance
+</center></b>
+<BR>
+
+<PRE>
+class A {
+   Foo x
+   public int complexOperation() {   blah }
+}
+class B extends A {
+   public void bar() { blah}
+}
+</PRE>
+
+<b><center>
+Composition
+</center></b>
+<BR>
+
+<PRE>
+class B {
+   A myA;
+   public int complexOperation() {
+      return myA.complexOperation()
+   }
+   public void bar() { blah}
+}
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 9, State, Proxy, Adaptor Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+State<a name="_Toc510503970"></a></H1>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Example
+- SPOP 
+</H2>
+
+<b><center>
+Simple
+Post Office Protocol
+
+</center></b>
+<BR>SPOP
+is used to download e-mail from a server
+<BR><BR>SPOP
+supports the following command:
+<BR><BR>
+<UL>
+<LI>   USER
+&lt;username&gt; 
+<LI>   PASS
+&lt;password&gt; 
+<LI>   LIST
+<LI>   RETR
+&lt;message number&gt; 
+<LI>   QUIT</UL><BR>
+
+<b><center>
+USER
+&amp; PASS Commands
+
+</center></b>
+<BR><BR>USER
+with a username must come first
+<BR>PASS
+with a password or QUIT must come after USER
+<BR><BR>If
+the username and password are valid, then the user can use other commands
+<BR><BR>
+
+<b><center>
+LIST
+Command
+
+</center></b>
+<BR>Arguments:
+a message-number (optional)
+<BR><BR>If
+it contains an optional message number then returns the size of that message
+<BR><BR>Otherwise
+return size of all mail messages in the mailbox
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 9, State, Proxy, Adaptor Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+RETR
+Command
+
+</center></b>
+<BR>Arguments:
+a message-number 
+<BR><BR>Returns:
+the mail message indicated by the number
+<BR><BR><BR>
+
+<b><center>
+QUIT
+Command
+
+</center></b>
+<BR>Arguments:
+none
+<BR><BR>Updates
+mail box to reflect transactions taken during the transaction state, then logs
+user out
+<BR><BR>If
+session ends by any method except the QUIT command, the updates are not done
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=252 WIDTH=306 SRC="state00.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 9, State, Proxy, Adaptor Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+The
+Switch Statement
+
+</center></b>
+<BR>
+
+<PRE>
+class SPop
+   {
+   static final int HAVE_USER_NAME = 2;
+   static final int START = 3;
+   static final int AUTHORIZED = 4;
+   private int state = START;
+   
+   String userName;
+   String password;
+   
+   public void user( String userName ) {
+      switch (state) {
+         case START:  {
+            this.userName = userName;
+            state = HAVE_USER_NAME;
+            break;
+         } 
+         case HAVE_USER_NAME:  
+         case AUTHORIZED:{
+            endLastSessionWithoutUpdate();
+            goToStartState()
+            }
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 9, State, Proxy, Adaptor Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+Implementation
+with Switch Statement Cont.
+
+</center></b>
+<BR>
+
+<PRE>
+   public void pass( String password )
+      {
+      switch (state)
+         {
+         case START:  {
+            giveWarningOfIllegalCommand();
+            }
+         case HAVE_USER_NAME: {
+            this.password = password;
+            if ( validateUser() )
+               state = AUTHORIZED;
+            else {
+               sendErrorMessageOrWhatEver();
+               userName = null;
+               password = null;
+               state = START;
+            }
+         case AUTHORIZED: {
+            endLastSessionWithoutUpdate();
+            goToStartState()
+         }
+         }
+      }
+   etc.   
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 9, State, Proxy, Adaptor Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Using
+Polymorphism Implementation
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=198 WIDTH=365 SRC="state01.gif">
+</center></b>
+<BR>
+
+<PRE>
+class SPop {
+   private SPopState state = new Start();
+      
+   public void user( String userName ) {
+      state = state.user( userName );
+   }
+   
+   public void pass( String password ) {
+      state = state.pass( password );
+   }
+   
+   public void list( int messageNumber ) {
+      state = state.list( massageNumber );
+   }
+   
+   etc.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 9, State, Proxy, Adaptor Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+SPopStates
+</center></b>
+Defines
+default behavior
+<BR><BR>
+
+<PRE>
+abstract class SPopState {
+   public SPopState user( String userName ) {
+      return goToStartState(); 
+   }
+   
+   public SPopState pass( String password ) {
+      return goToStartState(); 
+   }
+   
+   public SPopState list( int massageNumber ) {
+      return goToStartState(); 
+   }
+   
+   public SPopState retr( int massageNumber ) {
+      return goToStartState(); 
+   }
+   
+   public SPopState quit(  ) {
+      return goToStartState(); 
+   }
+   protected SPopState goToStartState()  {
+      endLastSessionWithoutUpdate();
+      return new StartState();
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 9, State, Proxy, Adaptor Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+SpopStates
+- Continued
+
+</center></b>
+<BR>
+
+<PRE>
+class Start extends SPopState {
+   public SPopState user( String userName ) {
+      return new HaveUserName( userName );
+   }
+}
+   
+class HaveUserName extends SPopState {
+   String userName;
+   
+   public HaveUserName( String userName ) {
+      this.userName = userName;
+   }
+      
+   public SPopState pass( String password ) {
+      if ( validateUser( userName, password )
+         return new Authorized( userName );
+      else
+         return goToStartState();
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 9, State, Proxy, Adaptor Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+State<a name="_Toc510503971"></a>
+</center></b>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Intent</H2>
+Allow
+an object to alter its behavior when its internal state changes. The object
+will appear to change it class.
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=151 WIDTH=409 SRC="state02.gif">
+</center></b>
+<BR><a name="_Toc510503972"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+the State pattern in either of the following cases:
+<BR><BR>
+<UL>
+<LI>   An
+object's behavior depends on its state, and it must change its behavior at
+run-time depending on that state.
+</UL><BR>
+<UL>
+<LI>   Operations
+have large, multipart conditional statements that depend on the object's state.
+Often, several operations will contain this same conditional structure.
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 9, State, Proxy, Adaptor Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc510503973"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Issues<a name="_Toc510503974"></a></H2>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+How
+much State in the State
+</H3>
+<BR>In
+Example:
+<BR><BR>
+<UL>
+<LI>   SPop
+is the Context
+<LI>   SPopState
+is the abstract State
+<LI>   Start,
+HaveUserName are ConcreteStates
+</UL><BR>All
+the state &amp; all real behavior is in SPopState &amp; subclasses
+<BR><BR>This
+is an extreme example
+<BR><BR>In
+general the Context will have data &amp; methods
+<BR>
+<UL>
+<LI>   Besides
+State &amp; State methods
+<LI>   This
+data will not change states
+</UL><BR><BR>That
+is only some aspects of the Context will alter its behavior 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 9, State, Proxy, Adaptor Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Issue<a name="_Toc510503975"></a>
+</center></b>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Who
+defines the state transitions?
+</H3>
+
+<b><center>
+The
+Context
+
+</center></b>
+<BR>
+<UL>
+<LI>   If
+the states will be used in different state machines with different transitions
+</UL><BR>
+<UL>
+<LI>   If
+the criteria changing states is fixed
+</UL><BR>
+
+<PRE>
+class SPop
+   {
+   private SPopState state = new Start();
+      
+   public void user( String userName )
+      {
+      state.user( userName );
+      state = new HaveUserName( userName );
+      }
+   public void pass( String password )
+      {
+      if ( state.pass( password ) )
+         state = new Authorized( );
+      else
+         state = new Start();
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 9, State, Proxy, Adaptor Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Who
+defines the state transitions?
+
+</center></b>
+<BR>
+
+<b><center>
+The
+State
+
+</center></b>
+<BR>
+<UL>
+<LI>   More
+flexible to let State subclasses specify the next state
+</UL><BR>
+
+<PRE>
+class SPop
+   {
+   private SPopState state = new Start();
+      
+   public void user( String userName )
+      {
+      state = state.user( userName );
+      }
+   
+   public void pass( String password )
+      {
+      state = state.pass( password );
+      }
+   
+   public void list( int messageNumber )
+      {
+      state = state.list( massageNumber );
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 9, State, Proxy, Adaptor Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Issue<a name="_Toc510503976"></a>
+</center></b>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Sharing
+State Objects
+</H3>
+<BR>Multiple
+contexts (SPops) can use the same state object if the state object has no
+instance variables
+<BR><BR>A
+state object can have no instance variables if:
+<BR><BR>
+<UL>
+<LI>   The
+object has no need for instance variables or
+<LI>   The
+object stores its instance variables elsewhere
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 9, State, Proxy, Adaptor Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Storing
+Instance Variables Elsewhere
+
+</center></b>
+<BR>
+
+<b><center>
+Variant
+1
+
+</center></b>
+<BR>SPop
+stores them and passes them to states
+<BR><BR>
+
+<PRE>
+class SPop
+   {
+   private SPopState state = new Start();
+   
+   String userName;
+   String password;
+      
+   public void user( String newName )
+      {
+      this.userName = newName;
+      state.user( newName );
+      }
+   
+   public void pass( String password )
+      {
+      state.pass( userName , password );
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 9, State, Proxy, Adaptor Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Storing
+Instance Variables Elsewhere
+
+</center></b>
+<BR>
+
+<b><center>
+Variant
+2
+
+</center></b>
+<BR>SPop
+stores them and states get data from SPop
+<BR><BR>
+
+<PRE>
+class SPop {
+   private SPopState state = new Start();
+   
+   String userName;
+   String password;
+      
+   public String userName() { return userName; }
+   
+   public String password() { return password; }
+   
+   public void user( String newName ) {
+      this.userName = newName ;
+      state.user( this );
+   }
+   etc.
+</PRE>
+<BR>
+
+<PRE>
+class HaveUserName extends SPopState {
+   public SPopState pass( SPop mailServer ) {
+      String useName = mailServer.userName();
+      etc.
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 9, State, Proxy, Adaptor Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+
+<b><center>
+Issue<a name="_Toc510503977"></a>
+</center></b>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Creating
+and Destroying State Objects
+</H3>
+<BR>Options:<BR><BR>
+<UL>
+<LI>   Create
+state object when needed, destroy it when it is no longer needed
+</UL><BR>
+<UL>
+<LI>   Create
+states once, never destroy them (singleton) 
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 9, State, Proxy, Adaptor Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Issue<a name="_Toc510503978"></a>
+</center></b>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Changing
+the Context Class for Real
+</H3>
+<BR>Some
+languages allow an object to change its class
+<BR><BR>
+<UL>
+<LI>   CLOS
+(Common Lisp Object System)
+<LI>   Cincom's
+VisualWorks Smalltalk
+</UL><BR>
+
+<PRE>
+   | context |
+   context := Start new.
+   context changeClassTo: HaveUserName.
+   context changeClassTo: Authorized.
+</PRE>
+So
+why not forget State pattern and use:
+<BR><BR><IMG HEIGHT=158 WIDTH=289 SRC="state03.gif"><BR><BR>In
+VisualWorks Smalltalk
+<BR>
+<UL>
+<LI>   Subclassing
+and modifying ConcreteState becomes hard
+</UL><BR>In
+CLOS the State pattern may not be needed
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 9, State, Proxy, Adaptor Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc510503979"></a><BR>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>
+<UL>
+<LI>   It
+localize state-specific behavior and partitions for different states
+</UL><BR>
+<UL>
+<LI>   It
+makes state transitions explicit
+</UL><BR>
+<UL>
+<LI>   State
+objects can be shared
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 9, State, Proxy, Adaptor Slide # 20</A><!firstVideo20></pre></DIV><a name="_Toc510503980"></a><BR>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+State
+Verses Strategy
+</H2>
+<BR>How
+to tell the difference
+<BR><BR>
+
+<b><center>
+Rate
+of Change
+
+</center></b>
+Strategy<BR>
+
+<dl><dl>
+<dt>Context
+object usually contains one of several possible ConcreteStrategy objects
+</dl></dl>
+<BR>State<BR>
+
+<dl><dl>
+<dt>Context
+object often changes its ConcreteState object over its lifetime
+</dl></dl>
+<BR>
+
+<b><center>
+Exposure
+of Change
+
+</center></b>
+<BR>Strategy<BR>
+
+<dl><dl>
+<dt>All
+ConcreteStrategies do the same thing, but differently
+
+<dt>Clients
+do not see any difference in behavior in the Context
+</dl></dl>
+<BR>State<BR>
+
+<dl><dl>
+<dt>ConcreteState
+act differently
+
+<dt>Clients
+see different behavior in the Context
+
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 9, State, Proxy, Adaptor Slide # 21</A><!firstVideo21></pre></DIV><a name="_Toc511715265"></a></dl></dl>
+<A NAME="Heading14"></A><H1 ALIGN=CENTER>
+
+Proxy
+</H1>
+proxy
+n. pl prox-ies The agency for a person who acts as a substitute for another
+person, authority to act for another
+<BR><a name="_Toc511715266"></a><BR>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+Structure</H2>
+<BR><IMG HEIGHT=179 WIDTH=484 SRC="state04.gif"><BR><BR>
+
+<b><center>
+The
+Pattern
+
+</center></b>
+<BR>The
+proxy has the same interface as the original object
+<BR><BR>Use
+common interface (or abstract class) for both the proxy and original object
+<BR><BR>Proxy
+contains a reference to original object, so proxy can forward requests to the
+original object
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 9, State, Proxy, Adaptor Slide # 22</A><!firstVideo22></pre></DIV><a name="_Toc511715267"></a><BR>
+<A NAME="Heading16"></A><H2 ALIGN=CENTER>
+Dynamics</H2>
+<BR><IMG HEIGHT=211 WIDTH=465 SRC="state05.gif"><BR><BR>
+
+<b><center>
+Runtime
+Objects
+
+</center></b>
+<BR><IMG HEIGHT=71 WIDTH=453 SRC="state06.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 9, State, Proxy, Adaptor Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+Sample
+Proxy
+
+</center></b>
+<BR>
+
+<PRE>
+public class Proxy 
+   {
+   Foo target;
+   public float bar(int size )
+      {
+      preprocess here
+      float answer =  target.bar( size);
+      postProcess here
+      return answer;
+      }
+   
+   other methods as needed
+   }
+</PRE>
+<BR>Preprocessing
+&amp; post-processing depend on purpose of the proxy
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 9, State, Proxy, Adaptor Slide # 24</A><!firstVideo24></pre></DIV><a name="_Toc511715268"></a><BR>
+<A NAME="Heading17"></A><H2 ALIGN=CENTER>
+Reasons
+for Object Proxies
+</H2>
+
+<b><center>
+Remote
+Proxy 
+
+</center></b>
+The
+actual object is on a remote machine (remote address space)
+<BR><BR>Hide
+real details of accessing the object
+<BR><BR>Used
+in CORBA, Java RMI
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=169 WIDTH=408 SRC="state07.gif">
+</center></b>
+<BR>
+
+<PRE>
+public class HelloClient  {
+   public static void main(String args[])  {
+      try  {
+         String server = getHelloHostAddress( args);
+         Hello proxy = (Hello) Naming.lookup( server );
+         String message = proxy.sayHello();
+         System.out.println( message );
+      } 
+      catch ( Exception error) 
+         {  error.printStackTrace(); }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 9, State, Proxy, Adaptor Slide # 25</A><!firstVideo25></pre></DIV>
+</PRE>
+
+<b><center>
+Reasons
+for Object Proxies Continued
+
+</center></b>
+<BR>
+
+<b><center>
+Virtual
+Proxy
+
+</center></b>
+<UL>
+<LI>   Creates/accesses
+expensive objects on demand
+</UL><BR>
+<UL>
+<LI>   You
+may wish to delay creating an expensive object until it is really accessed
+</UL><BR>
+<UL>
+<LI>   It
+may be too expensive to keep entire state of the object in memory at one time
+</UL><BR>
+
+<b><center>
+Protection
+Proxy
+
+</center></b>
+<UL>
+<LI>   Provides
+different objects different level of access to original object
+</UL><BR>
+
+<b><center>
+Cache
+Proxy (Server Proxy)
+
+</center></b>
+<UL>
+<LI>   Multiple
+local clients can share results from expensive operations: remote accesses or
+long computations
+</UL><BR>
+
+<b><center>
+Firewall
+Proxy
+
+</center></b>
+<UL>
+<LI>   Protect
+local clients from outside world
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 9, State, Proxy, Adaptor Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+Synchronization
+Proxy
+
+</center></b>
+<UL>
+<LI>   Synchronize
+multiple accesses to real subject
+</UL><BR>
+
+<PRE>
+public class Table {   
+   public Object elementAt( int row, int column ){ blah   }
+   public void setElementAt(Object element, int row, int column )
+      { blah}
+}
+   
+public class RowLockTable {
+   Table realTable;
+   Integer[] locks;
+   
+   public RowLockTable( Table toLock) {
+      realTable = toLock;
+      locks = new String[ toLock.numberOfRows() ];
+      for (int row = 0; row&lt; toLock.numberOfRows(); row++ )
+         locks[row] = new Integer(row);
+      }
+   
+   public Object elementAt( int row, int column ) {
+      synchronized ( locks[row] ) {
+         return realTable.elementAt( row, column);
+      }
+   }
+   public void setElementAt(Object element, int row, int column ){
+      synchronized ( locks[row] )   {
+         return realTable.setElementAt(element, row, column);
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 9, State, Proxy, Adaptor Slide # 27</A><!firstVideo27></pre></DIV>
+</PRE>
+
+<b><center>
+Counting
+Proxy
+
+</center></b>
+<BR>Delete
+original object when there are no references to it
+<BR><BR>Prevent
+accidental deletion of real subject
+<BR><BR>Collect
+usage statistics
+<BR><BR>Sample
+use is making C++ pointer safe
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 9, State, Proxy, Adaptor Slide # 28</A><!firstVideo28></pre></DIV><a name="_Toc511715269"></a><BR>
+<A NAME="Heading18"></A><H2 ALIGN=CENTER>
+Smalltalk
+Proxy Tricks
+</H2>
+<BR>When
+an object is sent a message
+<BR><BR>The
+object's class and the object's class&#8217;s superclasses are searched for the
+method
+<BR><BR>If
+the method is not found the object is sent the message:
+<BR><BR>
+
+<dl><dl>
+<dt>doesNotUnderstand:</dl></dl>
+<BR>This
+method in Object raises an exception
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 9, State, Proxy, Adaptor Slide # 29</A><!firstVideo29></pre></DIV>
+
+<b><center>
+Prototyping
+of a Proxy
+
+</center></b>
+<BR>One
+can use doesNotUnderstand: to implement a pluggable proxy
+<BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+Object subclass: #Proxy
+   instanceVariableNames: 'target '
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+</PRE>
+<BR>
+
+<b><center>
+Class
+Method
+
+</center></b>
+<BR>
+
+<PRE>
+on: anObject
+   ^super new target: anObject
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+doesNotUnderstand: aMessage 
+   ^target
+      perform: aMessage selector 
+      withArguments: aMessage arguments
+</PRE>
+<BR>
+
+<PRE>
+target: anObject
+   target := anObject
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 9, State, Proxy, Adaptor Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+Examples
+of Using the Proxy
+
+</center></b>
+<BR>
+
+<PRE>
+| wrapper |
+wrapper := Proxy on: Transcript.
+wrapper open.
+wrapper show: 'Hi mom'.
+</PRE>
+<BR>
+
+<PRE>
+| wrapper |
+wrapper := Proxy on: 3.
+wrapper + 5.
+</PRE>
+<BR>
+
+<PRE>
+| wrapper |
+wrapper := Proxy on: 'Hi '.
+wrapper , ' mom'.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 9, State, Proxy, Adaptor Slide # 31</A><!firstVideo31></pre></DIV>
+
+<b><center>
+Why
+just for Prototyping
+
+</center></b>
+<BR>doesNotUnderstand:
+<BR><BR>
+<UL>
+<LI>   Can
+be hard to debug
+<LI>   Is
+slower than regular message send
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 9, State, Proxy, Adaptor Slide # 32</A><!firstVideo32></pre></DIV><a name="_Toc511715270"></a><BR>
+<A NAME="Heading19"></A><H1 ALIGN=CENTER>
+Adapter<a name="_Toc511715271"></a></H1>
+<A NAME="Heading20"></A><H2 ALIGN=CENTER>
+Motivating
+Adapter
+</H2>
+
+<b><center>
+Java
+CGI &amp; Servlets
+
+</center></b>
+<BR>Both
+Java CGI and servlets are used for server-side processing of certain HTML
+requests, like processing HTML forms
+<BR><BR>Servlets
+have greater functionality and are faster, but require special Web servers or
+servers with special extensions
+<BR><BR>To
+help write Java CGI programs there is class sdsu.net.CGI
+<BR><BR>It
+would be useful in moving code between servers to avoid having to rewrite the
+code
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 9, State, Proxy, Adaptor Slide # 33</A><!firstVideo33></pre></DIV>
+
+<b><center>
+One
+Problem
+
+</center></b>
+<BR>One
+issue is access to the CGI environment variables
+<BR><BR>There
+are about 20 common CGI environment variables
+<BR><BR>In
+servlets one has an HttpRequest class that has a getX() method for each CGI
+environment variable
+<BR><BR>sdsu.net.CGI
+class returns a hash table with one entry per CGI environment variable
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 9, State, Proxy, Adaptor Slide # 34</A><!firstVideo34></pre></DIV>
+
+<b><center>
+Solution
+</center></b>
+<BR>We
+can write a wrapper around HttpRequest to make it act like a hash table 
+<BR><BR>
+
+<b><center>
+The
+Wrapper or Adapter
+
+</center></b>
+<BR>
+
+<PRE>
+class CGIAdapter extends Hashtable
+   {
+   Hashtable CGIvariables = new Hashtable( 20);
+   
+   public CGIAdapter( HttpRequest CGIEnvironment )
+      {
+      CGIvariables.put( "AUTH_TYPE" , 
+                     CGIEnvironment.getAuthType());
+                     
+      CGIvariables.put( "REMOTE_USER" , 
+                     CGIEnvironment.getRemoteUser());
+      
+      etc.
+      }
+   
+   public Object get(Object key)
+      {
+      return CGIvariables.get( key );
+      }
+      
+      etc. 
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio35><A name="slide35">Doc 9, State, Proxy, Adaptor Slide # 35</A><!firstVideo35></pre></DIV>
+
+<b><center>
+Going
+the other Direction
+
+</center></b>
+<BR>Adapting
+servlet code to normal CGI requires extracting the CGI environment variables
+out of the hash table and putting them into an object that implements the
+public interface of the HttpRequest class
+<BR><BR><BR>
+
+<PRE>
+class HTTPAdapter extends HttpRequest
+   {
+   Hashtable CGIvariables;
+   
+   public HTTPAdapter( Hashtable CGIEnvironment )
+      {
+      CGIvariables = CGIEnvironment;
+      }
+   
+   public String getAuthType()
+      {
+      return (String) CGIvariables.get( "AUTH_TYPE" );
+      }
+      
+   public String getRemoteUser()
+      {
+      return (String) CGIvariables.get( "REMOTE_USER" );
+      }
+      
+      etc. 
+   }
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio36><A name="slide36">Doc 9, State, Proxy, Adaptor Slide # 36</A><!firstVideo36></pre></DIV><a name="_Toc511715272"></a><BR>
+<A NAME="Heading21"></A><H2 ALIGN=CENTER>
+Adapter</H2>
+<BR>The
+adapter pattern converts the interface of a class into another interface.
+<BR><BR><BR>Use
+the Adapter pattern when
+<BR><BR>
+<UL>
+<LI>   You
+want to use an existing class and its interface does not match the one you need
+</UL><BR>
+<UL>
+<LI>   You
+want to create a reusable class that cooperates with unrelated or unforeseen
+classes, that is classes that don&#8217;t necessarily have compatible interfaces
+</UL><BR>
+<UL>
+<LI>   You
+need to use several existing subclasses, but it&#8217;s impractical to adapt
+their interface by subclassing everyone. An object adapter can adapt the
+interface of its parent class
+</UL><BR>Adapter
+has two forms:
+<BR>
+<UL>
+<LI>   Class
+Adapter
+<LI>   Object
+Adapter
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio37><A name="slide37">Doc 9, State, Proxy, Adaptor Slide # 37</A><!firstVideo37></pre></DIV>
+
+<b><center>
+Class
+Adapter
+
+</center></b>
+<BR><IMG HEIGHT=157 WIDTH=494 SRC="state08.gif"><BR><BR>
+
+<b><center>
+Object
+Adapter
+
+</center></b>
+<BR><IMG HEIGHT=186 WIDTH=492 SRC="state09.gif"><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio38><A name="slide38">Doc 9, State, Proxy, Adaptor Slide # 38</A><!firstVideo38></pre></DIV>
+
+<b><center>
+Class
+Adapter Example
+
+</center></b>
+<BR>
+
+<PRE>
+class OldSquarePeg {
+   public:
+      void squarePegOperation()
+         { do something }
+}
+   
+class RoundPeg {
+   public:
+      void virtual roundPegOperation = 0;
+}
+   
+class PegAdapter: private OldSquarePeg, 
+            public RoundPeg  {
+   public:
+      void virtual roundPegOperation()  {
+         add some corners;
+         squarePegOperation();
+      }
+}
+   
+void clientMethod() {
+   RoundPeg* aPeg = new PegAdapter();
+   aPeg-&gt;roundPegOperation();
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio39><A name="slide39">Doc 9, State, Proxy, Adaptor Slide # 39</A><!firstVideo39></pre></DIV>
+
+<b><center>
+Object
+Adapter Example
+
+</center></b>
+<BR>
+
+<PRE>
+class OldSquarePeg   {
+   public:
+      void squarePegOperation() { do something }
+   }
+   
+class RoundPeg   {
+   public:
+      void virtual roundPegOperation = 0;
+   }
+   
+class PegAdapter:  public RoundPeg   {
+   private:
+      OldSquarePeg* square;
+      
+   public:
+      PegAdapter()  { square = new OldSquarePeg; }
+         
+      void virtual roundPegOperation()   {
+         add some corners;
+         square-&gt;squarePegOperation();
+         }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio40><A name="slide40">Doc 9, State, Proxy, Adaptor Slide # 40</A><!firstVideo40></pre></DIV><a name="_Toc511715273"></a><BR>
+<A NAME="Heading22"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>A
+Class adapter uses inheritance so
+<BR><BR>
+<UL>
+<LI>   Only
+adapts a class and all its parents, not all its subclasses
+</UL><BR>
+<UL>
+<LI>   Lets
+Adapter override some of Adaptee&#8217;s behavior
+</UL><BR>
+<UL>
+<LI>   Does
+not introduce an additional pointer indirection
+</UL><BR>An
+object adapter uses object composition so
+<BR><BR>
+<UL>
+<LI>   Lets
+a single Adapter work with many Adaptees
+</UL><BR>
+<UL>
+<LI>   Makes
+it harder to override Adaptee behavior as the Adapter may not know with Adaptee
+it is working with
+</UL><BR>Other
+issues:
+<BR><BR>
+<UL>
+<LI>   How
+much adapting does the Adapter do?
+</UL><BR>
+<UL>
+<LI>   Pluggable
+adapters
+</UL><BR>
+<UL>
+<LI>   Using
+two-way adapters
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio41><A name="slide41">Doc 9, State, Proxy, Adaptor Slide # 41</A><!firstVideo41></pre></DIV>
+
+<b><center>
+How
+Much Adapting does the Adapter do?
+
+</center></b>
+<BR>The
+adapter may have to work very little or a great deal to adapt the Adaptee to
+the Target
+<BR><BR>The
+Adapter may just map one operation to another
+<BR><BR>
+
+<PRE>
+class PegAdapter:  public RoundPeg   {
+   private:
+      OldSquarePeg* square;
+      
+   public:
+      PegAdapter()   { square = new OldSquarePeg;}
+         
+      void roundPegOperation()   {
+         square-&gt;squarePegOperation();
+      }
+}
+</PRE>
+<BR>The
+Adapter may have to work hard if the Target operation does not have a
+comparable operation in the Adaptee
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio42><A name="slide42">Doc 9, State, Proxy, Adaptor Slide # 42</A><!firstVideo42></pre></DIV>
+
+<b><center>
+Pluggable
+Adapters
+
+</center></b>
+<BR>In
+the CGI example we adapted a class with getX() methods to a hash table interface
+<BR><BR>It
+is likely that we may adapt a class with getX() methods to a hashtable in the
+future
+<BR><BR>It
+would be nice to write one class to do all such adapting
+<BR><BR>This
+class would be given a list of keys to getX methods and an Adaptee object
+<BR><BR>
+
+<PRE>
+HttpRequest CGIEnvironment = getHttpRequest();
+PluggableHashAdapter sample = 
+   new PluggableHashAdapter( CGIEnvironment );
+   
+sample.adapt( "AUTH_TYPE" , getAuthType );
+sample.adapt( "REMOTE_USER" , getRemoteUser );
+etc.
+   
+sample.get( &#8220;REMOTE_USER&#8221; );
+</PRE>
+<BR>Pluggable
+Adapters are used in interface components, where we know in advance that we
+will adapt the component to other interfaces
+<BR><BR>Pluggable
+Adapters are common in Smalltalk, were it is easier to map strings to method
+calls
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio43><A name="slide43">Doc 9, State, Proxy, Adaptor Slide # 43</A><!firstVideo43></pre></DIV>
+
+<b><center>
+Using
+two-way Adapter
+
+</center></b>
+<BR>In
+the SquarePeg-RoundPeg example the SquarePeg is adapted to the RoundPeg
+<BR><BR>So
+a SquarePeg can be used where a RoundPeg is needed, but not the other way
+around. 
+<BR><BR>A
+two-way adapter would also allow a RoundPeg be used in place of the SquarePeg
+<BR><BR>
+
+<PRE>
+class OldSquarePeg {
+   public:
+      void virtual squarePegOperation() { blah }
+}
+   
+class RoundPeg {
+   public:
+      void virtual roundPegOperation() { blah }
+}
+   
+class PegAdapter: public OldSquarePeg, RoundPeg {
+   public:
+      void virtual roundPegOperation() {
+         add some corners;
+         squarePegOperation();
+      }
+      void virtual squarePegOperation() {
+         add some corners;
+         roundPegOperation();
+      }
+}
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../strat/strat.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring02/cs635/notes/state/state.html&width=0&type=alt>
+	</SUB> visitors since 28-Feb-02
+	&nbsp&nbsp&nbsp<A HREF="../coupling/coupling.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

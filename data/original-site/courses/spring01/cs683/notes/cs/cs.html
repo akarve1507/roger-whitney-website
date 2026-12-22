@@ -1,0 +1,370 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Doc 25, Some Squeak Client-Server
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies: Embracing Change<BR>
+		Spring Semester, 2001<BR>
+		Some Squeak Client-Server
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../plug/plug.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 19-May-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 25, Some Squeak Client-Server </H3></CENTER>
+<UL>
+<A HREF="cs.html#Heading1">Squeak Client-Server</A><BR>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Squeak
+source code
+<BR><BR>Comanche
+4.7
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 25, Some Squeak Client-Server Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Squeak
+Client-Server
+</H1>
+<BR>
+When
+trying to develop client-server applications like Gnutella in Squeak one is led
+to the Socket class. In the examples in that class one finds sample client code
+like:
+<BR>
+<BR>
+
+<PRE>
+Socket class&gt;&gt;remoteTestClientTCP
+   | socket bytesToSend sendBuf receiveBuf done bytesSent bytesReceived packetsSent packetsReceived t serverName |
+   Transcript show: 'starting client/server TCP test'; cr.
+   Transcript show: 'initializing network ... '.
+   Socket initializeNetworkIfFail: [^Transcript show:'failed'].
+   socket := Socket newTCP.
+   serverName := FillInTheBlank
+      request: 'What is your remote Test Server?'
+      initialAnswer: ''.
+   socket connectTo: (NetNameResolver addressFromString: serverName) port: 54321.
+   socket waitForConnectionUntil: Socket standardDeadline.
+   bytesToSend := 1000000.
+   sendBuf := String new: 4000 withAll: $x.
+   receiveBuf := String new: 50000.
+   done := false.
+   bytesSent := bytesReceived := packetsSent := packetsReceived := 0.
+   t := Time millisecondsToRun: [
+      [done] whileFalse:
+         [(socket sendDone and: [bytesSent &lt; bytesToSend]) ifTrue:
+            [packetsSent := packetsSent + 1.
+            bytesSent := bytesSent + (socket sendData: sendBuf)].
+         socket dataAvailable ifTrue:
+            [packetsReceived := packetsReceived + 1.
+            bytesReceived := bytesReceived + (socket receiveDataInto: receiveBuf)].
+         done := (bytesSent &gt;= bytesToSend)].
+      [bytesReceived &lt; bytesToSend] whileTrue:
+         [socket dataAvailable ifTrue:
+            [packetsReceived := packetsReceived + 1.
+            bytesReceived := bytesReceived + (socket receiveDataInto: receiveBuf)]]].
+   socket closeAndDestroy.
+   Transcript show: 'remoteClient TCP test done; time = ', t printString; cr.
+   Transcript show: packetsSent printString, ' packets, ',
+                  bytesSent printString, ' bytes sent (',
+                  (bytesSent * 1000 // t) printString, ' bytes/sec)'; cr.
+   Transcript show: packetsReceived printString, ' packets, ',
+                  bytesReceived printString, ' bytes received (',
+                  (bytesReceived * 1000 // t) printString, ' bytes/sec)'; cr.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 25, Some Squeak Client-Server Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Problems
+</center></b>
+<BR>The
+above code contains some low-level work with buffers. When developing
+client-server applications such work has to be done. However, it is a good idea
+to do this low-level work once and encapsulate it in a class. 
+<BR><BR>Another
+issue is the disposing of sockets when one is done with them. If they are not
+disposed of they can interfere with the next socket on that port. This can make
+debugging very difficult. 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 25, Some Squeak Client-Server Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+SocketStream<A NAME="Index1"></A>
+</center></b>
+<BR><A HREF="SocketStream.st">SocketStream</A>
+here is a modified version of the class in Comanche 4.7. The modifications
+remove dependencies on the http protocol. SocketStream provides stream access
+to sockets so one does not have to deal with buffers. 
+<BR><BR>You
+also need <A HREF="BufferStream.st">BufferStream</A>, which is also modified from Comanche 4.7.
+<BR><BR>
+
+<b><center>
+Some
+Important Methods
+
+</center></b>
+binary
+<BR>
+
+<dl><dl>
+<dt>Set
+the SocketStream to read and write binary data from the socket. Data is
+read/written as bytes. ByteArray is used to handle collection of bytes
+</dl></dl>
+<BR>text<BR>
+
+<dl><dl>
+<dt>Set
+the SocketStream to read and write ascii data from the socket. Data is
+read/written as characters. String is used to handle collection of characters
+</dl></dl>
+autoFlushOff,
+autoFlushOn
+<BR>
+
+<dl><dl>
+<dt>Turn
+autoFlush on/off
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 25, Some Squeak Client-Server Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Writing
+data to other end of the connection
+
+</center></b>
+flush
+<BR>
+
+<dl><dl>
+<dt>Write
+all buffered data to socket
+</dl></dl>
+cr,
+lf, crlf 
+<BR>
+
+<dl><dl>
+<dt>Write
+a cr (ascii 13), lf (ascii 10), or both to the socket. Data is sent to the
+other end of the socket connection. If autoFlush is on data is sent
+immediately, if autoFlush is off data is buffered until flush is called.
+</dl></dl>
+<BR>nextPut:
+charOrByte
+<BR>nextPutAll:
+stringOrByteArray
+<BR>
+
+<dl><dl>
+<dt>Write
+the characters/bytes to the socket. If autoFlush is on data is sent
+immediately, if autoFlush is off data is buffered until flush is called.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 25, Some Squeak Client-Server Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Reading
+data sent to us
+
+</center></b>
+These
+methods read from the data sent from the other end of the connection
+<BR><BR>next
+<BR>
+
+<dl><dl>
+<dt>Return
+the next char/byte from the socket. 
+</dl></dl>
+<BR>next:
+integer
+<BR>
+
+<dl><dl>
+<dt>Return
+the next integer characters/bytes from the socket. 
+</dl></dl>
+<BR>nextChunk
+<BR>
+
+<dl><dl>
+<dt>Return
+all data from other end that is currently available. 
+</dl></dl>
+<BR>putDataBack:
+stringOrByteArray
+<BR>
+
+<dl><dl>
+<dt>Put
+the data back. It will be in front of the read queue
+</dl></dl>
+upTo:
+charOrByte
+<BR>
+
+<dl><dl>
+<dt>Return
+all data up to charOrByte. Skip over charOrByte.
+</dl></dl>
+upToAll:
+stringOrByteArray
+<BR>
+
+<dl><dl>
+<dt>Return
+all data up to stringOrByteArray. Skip over stringOrByteArray.
+</dl></dl>
+<BR>upToEnd<BR>
+
+<dl><dl>
+<dt>Read
+all data sent until other end closes connection
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 25, Some Squeak Client-Server Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Client
+Example
+
+</center></b>
+<BR>
+The
+following example reads a web page and displays it on the Transcript. Not a
+complex client but it shows how to use SocketStream.
+<BR>
+<BR>
+
+<PRE>
+   | socket clientStream crlfcrlf |
+   crlfcrlf := String crlf , String crlf.
+   Socket initializeNetworkIfFail: [^Transcript show:'failed'].
+   [socket := Socket newTCP.
+   socket 
+      connectTo: 
+         (NetNameResolver addressForName: 'www.eli.sdsu.edu') 
+      port: 80.
+   socket waitForConnectionUntil: Socket standardDeadline.
+   clientStream := SocketStream on: socket.
+   clientStream
+      autoFlushOff;
+      nextPutAll: 'GET / HTTP/1.0';
+      crlf;
+      crlf;
+      flush.
+   Transcript 
+      show: 'headers';
+      cr;
+      show: (clientStream upToAll: crlfcrlf);
+      cr;
+      show: (clientStream upToEnd);
+      cr.
+   clientStream close.]
+   ensure:
+      [socket closeAndDestroy]
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 25, Some Squeak Client-Server Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+
+<b><center>
+Server
+Example
+
+</center></b>
+<BR>
+The
+following is an example of a server using SocketStream. It implements an echo
+server for telnet. Start the server, then connect to the server (running on
+port 54320) with a telnet client. Each line you type is echoed back to you.
+Closing the connection allows the server to service a second connection. There
+is more work needed here, but enough for now.
+<BR>
+<BR>
+
+<PRE>
+   | server socketStream socket |
+   Socket initializeNetworkIfFail: [^Transcript show:'failed'].
+   [server := Socket newTCP.
+   server listenOn: 54320 backlogSize: 4.
+   2 timesRepeat: 
+      [ 
+      socket := server waitForAcceptUntil: (Socket deadlineSecs: 60).
+      socketStream := SocketStream on: socket.
+      [socket notNil and: [socketStream isConnected]] whileTrue: 
+         [data := socketStream upToAll: String crlf.
+         Transcript
+            show: data;
+            cr. 
+         socketStream
+            autoFlushOff;
+            nextPutAll: data;
+            crlf;
+            flush].
+      socket notNil
+         ifTrue:[socket closeAndDestroy]]]
+   ensure:
+      [server closeAndDestroy].
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../plug/plug.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs683/notes/cs/cs.html&width=0&type=alt>
+	</SUB> visitors since 19-May-01
+	&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

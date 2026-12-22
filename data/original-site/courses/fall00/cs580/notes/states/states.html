@@ -1,0 +1,1653 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 18, Servers & States
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2000<BR>
+		Servers & States
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../pop/pop.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../mysql/mysql.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2000, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 01-Nov-00</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 18, Servers & States </H3></CENTER>
+<UL>
+<A HREF="states.html#Heading1">Servers &amp; States</A><BR>
+<A HREF="states.html#Heading2">Complex Case - States</A><BR>
+<UL>
+<A HREF="states.html#Heading3">Finite Automata - State Machines</A><BR>
+<A HREF="states.html#Heading4">Implementing a State Machine: switch </A><BR>
+<A HREF="states.html#Heading5">Implementing a State Machine: Table </A><BR>
+</UL>
+<A HREF="states.html#Heading6">Function Pointers in C/C++</A><BR>
+<UL>
+<A HREF="states.html#Heading7">SPOP State table: C/C++ </A><BR>
+</UL>
+<A HREF="states.html#Heading8">Function Pointers in Java</A><BR>
+<UL>
+<A HREF="states.html#Heading9">Use Reflection</A><BR>
+<UL>
+<A HREF="states.html#Heading10">Java &amp; Reflection</A><BR>
+</UL>
+<A HREF="states.html#Heading11">Inner Classes</A><BR>
+</UL>
+<A HREF="states.html#Heading12">Objects as States</A><BR>
+<UL>
+<A HREF="states.html#Heading13">Strawman Driver Program</A><BR>
+<A HREF="states.html#Heading14">CardboardMan Driver Program</A><BR>
+<A HREF="states.html#Heading15">TinMan NoAuth</A><BR>
+<A HREF="states.html#Heading16">Issue - How to create Just One Object</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR><I>Design
+Patterns: Elements of Reusable Object-Oriented Software
+</I>,
+Gamma, Helm, Johnson, Vlissides, Addison-Wesley, 1995
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 18, Servers & States Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Servers
+&amp; States
+</H1>
+<BR>Common
+operations of servers
+<BR><BR>
+<UL>
+<LI>   Managing
+sockets
+<LI>   Managing
+threads
+<LI>   Parsing
+protocol
+<LI>   Handling
+Client requests
+<LI>   Interacting
+with databases
+</UL><BR>Design
+your server to keep these things independent
+<BR><BR>
+<UL>
+<LI>   Reduce
+complexity of the code
+<LI>   Promote
+reuse
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 18, Servers & States Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Some
+Context
+
+</center></b>
+Assume
+we are writing a server to handle Airline reservation system
+<BR><BR>Assume
+there are three possible commands from client to server:
+<BR><BR>
+<UL>
+<LI>   
+getCities
+<LI>   
+getLunchMenu
+<LI>   
+getManifest flightNumber
+</UL><BR><BR>We
+have components that handle sockets and threads
+<BR><BR>We
+have a class that implement the ServerEngine interface
+<BR><BR>The
+processRequest method is called to handle the client request
+<BR><BR>
+
+<PRE>
+interface ServerEngine<A NAME="Index1"></A>
+   {
+   public ServerEngine newInstance(ProgramProperties settings);
+   public ServerEngine cleanInstance( );
+   public void processRequest(InputStream in, OutputStream out, 
+      InetAddress clientAddress) throws IOException;
+   }
+</PRE>
+We
+have a class ProtocolParser, which will parse the protocol
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 18, Servers & States Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Using
+If statements to Handle a Request
+
+</center></b>
+<BR>
+
+<PRE>
+class AirlineServer implements ServerEngine {
+   public void processRequest(InputStream in, OutputStream out, 
+      InetAddress clientAddress) throws IOException {
+      ProtocolParser requestData = new ProtocolParser( in );
+      String request = requestData.getCommand();
+      if (request.equals( "getCities" ))
+         call get cities code
+      else if (request.equals( "getLunchMenu" ))
+         call get lunch code
+      else if (request.equals( "getManifest" ))
+         call get manifest code
+      else  //illegal request
+         deal with illegal request
+      etc.
+      }
+   }
+</PRE>
+<BR>For
+small number of commands if/switch statements work well
+<BR><BR>
+<UL>
+<LI>   They
+are fast
+<LI>   Easy
+to understand
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 18, Servers & States Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Complex
+Case - States
+</H1>
+
+<b><center>
+An
+Example
+
+</center></b>
+<BR>
+
+<b><center>
+SPOP
+</center></b>
+<BR><BR>Example
+protocol: Simple Post Office Protocol (SPOP)
+<BR><BR>Commands
+have the same functionality as POP but are limited to the following:
+<BR><BR>USER
+&lt;username&gt; 
+<BR>PASS
+&lt;password&gt; 
+<BR>LIST
+<BR>RETR
+&lt;message number&gt; 
+<BR>QUIT<BR><BR><BR>
+
+<b><center>
+SPOP
+features 
+
+</center></b>
+<BR>The
+authentication consists of two commands that have to come in sequence:
+<BR><BR>USER
+<BR>PASS<BR><BR>The
+other commands (except for QUIT) cannot be executed before the user has been
+authenticated.
+<BR><BR>What
+does this mean for the client and server?
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 18, Servers & States Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Parsing
+</center></b>
+<BR>Simple
+approach:
+<BR><BR>
+
+<PRE>
+start:
+get command
+if  command is "USER" then
+   username = argument
+   get command
+   if   command is "PASS" then
+      password = argument
+      if valid(username,password) then
+         while true
+            get command
+            if command is "LIST" then
+               performLIST
+            elsif command is "RETR" then
+               performRETR(argument)
+            elsif command is "QUIT" then
+               return
+            end if
+         end while
+      end if
+   end if
+end if
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 18, Servers & States Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Simple
+Parsing Problems 
+
+</center></b>
+<BR><BR>Major
+problems with this algorithm:
+<BR><BR>
+<UL>
+<LI>   Hard
+to read. 
+</UL>
+<dl><dl>
+<dt>
+<dt>Can
+the protocol be easily extracted from the code? 
+
+<dt>Are
+all cases handled correctly?
+</dl></dl>
+<BR>
+<UL>
+<LI>   Hard
+to modify. 
+</UL>
+<dl><dl>
+<dt>
+<dt>If
+the protocol changes, the code will most likely have to be rewritten 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 18, Servers & States Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Finite
+Automata - State Machines<A NAME="Index2"></A></H2>
+<BR>A
+better way of looking at all of this is using a picture.
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=270 WIDTH=470 SRC="states00.gif">
+</center></b>
+<BR>Naming
+the states 
+<BR><BR><BR>We
+will use the following names for the states:
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="45">
+      <COL width="108">
+</COLGROUP>
+<TR>
+<TD WIDTH=45 >
+0<BR>
+</TD>
+<TD WIDTH=108 >
+NoAuth
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=45 >
+1<BR>
+</TD>
+<TD WIDTH=108 >
+HaveUser
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=45 >
+2<BR>
+</TD>
+<TD WIDTH=108 >
+Process
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=45 >
+3<BR>
+</TD>
+<TD WIDTH=108 >
+Invalid
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=45 >
+4<BR>
+</TD>
+<TD WIDTH=108 >
+Quit<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 18, Servers & States Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Implementing
+a State Machine: switch 
+</H2>
+<BR>
+
+<PRE>
+int state = 0;
+while (true) {
+   command = next command;
+   switch (state) {
+      case 0:
+         if (command.equals("USER")) {
+            username = argument;
+            state = 1;
+         }
+         else if (command.equals("QUIT"))
+            state = 4;
+         else
+            error("Unknown: " + command);
+         break;
+      case 1:
+         if (command.equals("PASS")) {
+            if (valid(username, argument))
+               state = 2;
+            else {
+               error("Unauthorized");
+               state = 3;
+            }
+         }
+         else
+            error("Unknown: " + command);
+         break;
+...
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 18, Servers & States Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+
+<b><center>
+Switch
+Method Analysis 
+
+</center></b>
+<BR><BR>Major
+problems with this algorithm:
+<BR><BR>
+<UL>
+<LI>   Still
+hard to read. 
+</UL><BR>
+
+<dl><dl>
+<dt>Need
+the state machine picture to understand what is going on. 
+</dl></dl>
+<BR>
+<UL>
+<LI>   Hard
+to modify. 
+</UL><BR>
+
+<dl><dl>
+<dt>If
+the protocol (and therefore the state machine) changes, the code will most
+likely have to be rewritten.
+</dl></dl>
+
+<BR>
+<UL>
+<LI>   Hard
+to debug. 
+</UL><BR>
+<UL>
+<LI>   The
+code will get very long very quickly.
+</UL><BR><BR>Advantages:<BR><BR>
+<UL>
+<LI>   The
+code within the while(true) can be put into a function and only called when
+there is new input.
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 18, Servers & States Slide # 11</A><!firstVideo11></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Implementing
+a State Machine: Table 
+</H2>
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="113">
+      <COL width="85">
+      <COL width="99">
+      <COL width="94">
+      <COL width="81">
+      <COL width="63">
+</COLGROUP>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=2 VALIGN=TOP>
+Commands<BR>
+</TD>
+<TD WIDTH=423 COLSPAN=5 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER>States<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+NoAuth<BR>
+</TD>
+<TD WIDTH=99 >
+HaveUser<BR>
+</TD>
+<TD WIDTH=94 >
+Process<BR>
+</TD>
+<TD WIDTH=81 >
+Invalid<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+USER<BR>
+</TD>
+<TD WIDTH=85 >
+<BR></TD>
+<TD WIDTH=99 >
+<BR></TD>
+<TD WIDTH=94 >
+<BR></TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+PASS<BR>
+</TD>
+<TD WIDTH=85 >
+<BR></TD>
+<TD WIDTH=99 >
+<BR></TD>
+<TD WIDTH=94 >
+<BR></TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+LIST<BR>
+</TD>
+<TD WIDTH=85 >
+<BR></TD>
+<TD WIDTH=99 >
+<BR></TD>
+<TD WIDTH=94 >
+<BR></TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+RETR<BR>
+</TD>
+<TD WIDTH=85 >
+<BR></TD>
+<TD WIDTH=99 >
+<BR></TD>
+<TD WIDTH=94 >
+<BR></TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+QUIT<BR>
+</TD>
+<TD WIDTH=85 >
+<BR></TD>
+<TD WIDTH=99 >
+<BR></TD>
+<TD WIDTH=94 >
+<BR></TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+</TABLE></DIV>
+<BR>Each
+cell needs:
+<BR><BR>
+<UL>
+<LI>   A
+function to process request
+<LI>   Next
+state on success
+<LI>   Next
+state on failure
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 18, Servers & States Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+The
+State Table
+
+</center></b>
+<BR><BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="113">
+      <COL width="85">
+      <COL width="99">
+      <COL width="94">
+      <COL width="81">
+      <COL width="63">
+</COLGROUP>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=2 VALIGN=TOP>
+Commands<BR>
+</TD>
+<TD WIDTH=423 COLSPAN=5 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER>States<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+NoAuth<BR>
+</TD>
+<TD WIDTH=99 >
+HaveUser<BR>
+</TD>
+<TD WIDTH=94 >
+Process<BR>
+</TD>
+<TD WIDTH=81 >
+Invalid<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=3 VALIGN=TOP>
+USER<BR>
+</TD>
+<TD WIDTH=85 >
+actionUser<BR>
+</TD>
+<TD WIDTH=99 >
+actionNull<BR>
+</TD>
+<TD WIDTH=94 >
+actionNull<BR>
+</TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+HaveUser<BR>
+</TD>
+<TD WIDTH=99 >
+Invalid<BR>
+</TD>
+<TD WIDTH=94 >
+Invalid<BR>
+</TD>
+<TD WIDTH=81 >
+Quit<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=99 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=94 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=81 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=63 >
+<I>Quit</I><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=3 VALIGN=TOP>
+PASS<BR>
+</TD>
+<TD WIDTH=85 >
+actionNull<BR>
+</TD>
+<TD WIDTH=99 >
+actionPass<BR>
+</TD>
+<TD WIDTH=94 >
+actionNull<BR>
+</TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+Invalid<BR>
+</TD>
+<TD WIDTH=99 >
+Process<BR>
+</TD>
+<TD WIDTH=94 >
+Invalid<BR>
+</TD>
+<TD WIDTH=81 >
+Quit<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=99 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=94 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=81 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=63 >
+<I>Quit</I><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=3 VALIGN=TOP>
+LIST<BR>
+</TD>
+<TD WIDTH=85 >
+actionNull<BR>
+</TD>
+<TD WIDTH=99 >
+actionNull<BR>
+</TD>
+<TD WIDTH=94 >
+actionList<BR>
+</TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+Invalid<BR>
+</TD>
+<TD WIDTH=99 >
+Invalid<BR>
+</TD>
+<TD WIDTH=94 >
+Process<BR>
+</TD>
+<TD WIDTH=81 >
+Quit<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=99 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=94 >
+<I>Invalid?</I><BR>
+</TD>
+<TD WIDTH=81 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=63 >
+<I>Quit</I><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=3 VALIGN=TOP>
+RETR<BR>
+</TD>
+<TD WIDTH=85 >
+actionNull<BR>
+</TD>
+<TD WIDTH=99 >
+actionNull<BR>
+</TD>
+<TD WIDTH=94 >
+actionRetr<BR>
+</TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+Invalid<BR>
+</TD>
+<TD WIDTH=99 >
+Invalid<BR>
+</TD>
+<TD WIDTH=94 >
+Process<BR>
+</TD>
+<TD WIDTH=81 >
+Quit<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=99 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=94 >
+<I>Invalid?</I><BR>
+</TD>
+<TD WIDTH=81 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=63 >
+<I>Quit</I><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=3 VALIGN=TOP>
+QUIT<BR>
+</TD>
+<TD WIDTH=85 >
+actionQuit<BR>
+</TD>
+<TD WIDTH=99 >
+actionQuit<BR>
+</TD>
+<TD WIDTH=94 >
+actionQuit<BR>
+</TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+Quit<BR>
+</TD>
+<TD WIDTH=99 >
+Quit<BR>
+</TD>
+<TD WIDTH=94 >
+Quit<BR>
+</TD>
+<TD WIDTH=81 >
+Quit<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=99 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=94 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=81 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=63 >
+<I>Quit</I><BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>Key<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="257">
+</COLGROUP>
+<TR>
+<TD WIDTH=257 >
+Function
+to process request
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=257 >
+Next
+State on success
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=257 >
+<I>Next
+State on failure
+</I><BR>
+</TD>
+</TR>
+</TABLE>
+<BR><BR>How
+do we implement such a table?
+<BR>One
+way is to use function pointers
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 18, Servers & States Slide # 13</A><!firstVideo13></pre></DIV>
+<A NAME="Heading6"></A><H1 ALIGN=CENTER>
+Function
+Pointers in C/C++
+</H1>
+<BR>
+
+<PRE>
+void quickSort( int* array, int LowBound, int HighBound)
+{
+   // source code to sort array from LowBound to HighBound
+   // using quicksort has been removed to save room on page
+}
+void mergeSort(int* array, int LowBound, int HighBound)
+{   // same here}
+void insertionSort(int* array, int LowBound, int HighBound)
+{   // ditto }
+void main()
+{
+   void (*sort) (int*, int, int);
+   int size;
+   int data[100];
+   // pretend data and Size are initialized
+   if (size &lt; 25)
+      sort = insertionSort;
+   
+   else if (size &gt; 100) 
+      sort = quickSort;
+   else
+      sort = mergeSort;
+   sort(data, 0, 99);
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 18, Servers & States Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+
+<b><center>
+C/C++
+Function Pointers &amp; Airline Example
+
+</center></b>
+<BR>
+
+<PRE>
+typedef struct
+{
+   char *command;
+   int (*function)( char*);
+} vector;
+vector commandTable[] =
+{
+   {"Cities", getCitiesList},
+   {"LunchMenu", getLunchMenu},
+   {"Manifest", getFlightManifest}
+}; 
+void executeCommand( char* inputLine, vector commandTable)
+   {
+   char* command = getCommand( inputLine );
+   for ( int k = 0, k &lt; TABLESIZE; k++ )
+      if ( strcmp( command, commandTable[k].command ) == 0 )
+          commandTable[k].function( inputLine );
+   }
+</PRE>
+<BR>Notes:<BR>
+<UL>
+<LI>   Since
+getFlightManifest requires an argument, all functions given the same argument
+</UL><BR>
+<UL>
+<LI>   Use
+of hashtables would make all this easier
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 18, Servers & States Slide # 15</A><!firstVideo15></pre></DIV>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+SPOP
+State table: C/C++ 
+</H2>
+<BR>In
+C/C++ we can define the following:
+<BR><BR>
+
+<PRE>
+struct
+{
+   int      currentState;
+   char      *command;
+   int      stateIfSucceed;
+   int      stateIfFailed;
+   int      (*action)(char **);
+} actionTable[] =
+{
+   {0, "USER", 1, 3, actionUser},
+   {0, "QUIT", 4, 4, actionQuit},
+   {1, "PASS", 2, 3, actionPass},
+   {1, "QUIT", 4, 4, actionQuit},
+   {2, "LIST", 2, 2, actionList},
+   {2, "RETR", 2, 2, actionList},
+   {2, "QUIT", 4, 4, actionList},
+   {0, 0, 0, 0, 0}
+};
+</PRE>
+<BR>Advantages:
+<BR>
+<UL>
+<LI>   Easy
+to see what is going on. 
+</UL>
+<dl><dl>
+<dt>Even
+easier if the states are given names. 
+</dl></dl>
+<BR>
+<UL>
+<LI>   Easy
+to add new commands. 
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 18, Servers & States Slide # 16</A><!firstVideo16></pre></DIV>
+<A NAME="Heading8"></A><H1 ALIGN=CENTER>
+Function
+Pointers in Java</H1>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Use
+Reflection
+</H2>
+<BR>Class.getMethod
+maps strings to methods
+<BR><BR>
+
+<PRE>
+public Method getMethod(String name,Class parameterTypes[])
+      throws NoSuchMethodException, SecurityException
+</PRE>
+<BR><BR>Returns
+a Method object that reflects the specified public member method of the class
+or interface represented by this Class object. The name parameter is a String
+specifying the simple name the desired method, and the parameterTypes parameter
+is an array of Class objects that identify the method's formal parameter types,
+in declared order. 
+<BR><BR><BR>The
+method to reflect is located by searching all the member methods of the class
+or interface represented by this Class object for a public method with the
+specified name and exactly the same formal parameter types. 
+<BR><BR><BR>
+
+<PRE>
+Throws: NoSuchMethodException 
+   if a matching method is not found. 
+Throws: SecurityException 
+   if access to the information is denied. 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 18, Servers & States Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Simple
+Class for Example
+
+</center></b>
+<BR>
+
+<PRE>
+class Example
+   {
+   public void getLunch()
+      {
+      System.out.println( "Lunch Time!");
+      }
+   public void getLunch( String day)
+      {
+      System.out.println( "Lunch Time for " + day);
+      }
+      
+   public void eatOut( String where)
+      {
+      System.out.println( "MacDonalds? ");
+      }
+   public void eatOut( int where)
+      {
+      System.out.println( "PizzaHut? " + where );
+      }
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 18, Servers & States Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Using
+Class.getMethodSimple Example
+
+</center></b>
+<BR>
+
+<PRE>
+import java.lang.reflect.Method;
+class Test
+   {
+   public  static  void  main( String  args[] ) throws Exception
+      {
+      Example a = new Example();
+      Class[] stringType = { Class.forName( "java.lang.String" ) };
+      Object[] stringParameter = { "Monday" };
+      Method tryMe;
+      tryMe = a.getClass().getMethod( "getLunch", stringType );
+      tryMe.invoke( a, stringParameter );
+      }
+   }
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+Lunch
+Time for Monday
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 18, Servers & States Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Using
+Class.getMethod - Some Details
+
+</center></b>
+<BR>
+
+<PRE>
+import java.lang.reflect.Method;
+class Test
+   {
+   public  static  void  main( String  args[] ) throws Exception
+      {
+      Example a = new Example();
+      Class[] stringType = { Class.forName( "java.lang.String" ) };
+      Class[] intType = {  java.lang.Integer.TYPE  };
+      Class[] noType = { };
+      Object[] stringParameter = { "Monday" };
+      Object[] intParameter = {  new Integer(6) };
+      Object[] noParameter = { };
+      Method tryMe;
+      tryMe = a.getClass().getMethod( "getLunch", stringType );
+      tryMe.invoke( a, stringParameter );
+      tryMe = a.getClass().getMethod( "getLunch", noType);
+      tryMe.invoke( a, noParameter );
+      tryMe = a.getClass().getMethod( "eatOut", intType );
+      tryMe.invoke( a, intParameter );
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+Lunch
+Time for Monday
+<BR>Lunch
+Time
+<BR>PizzaHut?
+6
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 18, Servers & States Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Airline
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+class AirlineServer implements ServerEngine 
+   {
+   public String getCitiesList(  ) { blah }
+   public String getLunchMenu(  ) { blah }
+   public String getFlightManifest( String usedHere ) { blah }
+   public String invoke( String methodName, String argument )
+      {
+      Class[] argType = { };
+      Object[] parameter = { };
+      if (  argument != null )
+         {
+         argType = {  Class.forName( "java.lang.String" ) };
+         parameter = { argument };
+         }
+   
+      Method toInvoke;
+      toInvoke = this.getClass().getMethod( methodName, argType);
+   
+      return  toInvoke.invoke( this, parameter );
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 18, Servers & States Slide # 21</A><!firstVideo21></pre></DIV>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Java
+&amp; Reflection
+</H3>
+<BR>
+<UL>
+<LI>   Java's
+reflection can be very useful
+</UL><BR>
+<UL>
+<LI>   Awkward
+to use
+</UL><BR>
+<UL>
+<LI>   Slow</UL><BR>
+<UL>
+<LI>   Limited
+compared to:
+</UL>
+<dl><dl>
+<dt>Smalltalk
+<dt>Lisp
+<dt>Perl
+<dt>Python
+<dt>Ruby</dl></dl>
+<BR><BR>Using
+reflection we could implement a state table as on slide 13
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 18, Servers & States Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Function
+Pointers in Java #2
+</center></b>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Inner
+Classes
+</H2>
+
+<b><center>
+Airline
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+import java.util.HashMap;
+public interface Command {
+   public String execute(String agrument );
+}
+public class AirlineServer  implements ServerEngine {
+   public String getCitiesList(  ) { blah}
+   public String getLunchMenu(  ) {  more blah}
+   public String getFlightManifest( String usedHere ) { blah blah}
+   class CitiesCommand implements Command {
+      public String execute(String argument) {
+         return getCitiesList();
+      }
+   }
+   class LunchCommand implements Command {
+      public String execute(String argument) {
+         return getLunchMenu();
+      }
+   }
+   class FlightManifestCommand implements Command {
+      public String execute(String argument) {
+         return getFlightManifest(argument);
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 18, Servers & States Slide # 23</A><!firstVideo23></pre></DIV>
+</PRE>
+
+<b><center>
+Still
+in the AirlineServer Class
+
+</center></b>
+
+<PRE>
+
+   HashMap commands = new HashMap();
+   
+      {
+      commands.put( "getCitiesList", new CitiesCommand());
+      commands.put( "getLunchMenu", new LunchCommand());
+      commands.put( "getFlightManifest", 
+         new FlightManifestCommand());
+      }
+   public void processRequest(InputStream in, OutputStream out, 
+      InetAddress clientAddress) throws IOException {
+      ProtocolParser requestData = new ProtocolParser( in );
+      String request = requestData.getCommand();
+      String requestParameter = requestData.getParameter;
+      Command clientRequest =(Command) commands.get( request);
+      clientRequest.execute( requestParameter );
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 18, Servers & States Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Objects
+as Functions
+
+</center></b>
+<BR>Using
+"thin" classes allows us to create objects that are just functions
+<BR><BR><BR>The
+object functions can be mapped to strings
+<BR><BR>Allows
+us to implement state tables
+<BR><BR>A
+bit awkward to use
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 18, Servers & States Slide # 25</A><!firstVideo25></pre></DIV>
+<A NAME="Heading12"></A><H1 ALIGN=CENTER>
+Objects
+as States
+</H1>
+
+<b><center>
+The
+Basic Idea
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=267 WIDTH=333 SRC="states01.gif">
+</center></b>
+<BR><BR>Each
+method (pass, user, etc.) performs the proper action for the given state and
+returns the next state
+<BR><BR>SPopState
+is abstract state with the default behavior for each method
+<BR><BR>Server
+is done with client when we reach the Quit state, so I did not add methods to
+that state
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 18, Servers & States Slide # 26</A><!firstVideo26></pre></DIV>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+Strawman
+Driver Program
+</H2>
+
+<PRE>
+class SPopServer implements ServerEngine 
+   {
+   public void processRequest(InputStream in, OutputStream out, 
+      InetAddress clientAddress) throws IOException 
+      {
+      SPopState currentState = new NoAuth();
+      do
+         {
+         ProtocolParser requestData = new ProtocolParser( in );
+         String request = requestData.getCommand();
+         if ( request .startsWith( "PASS" ) )
+            currentState = currentState.pass();
+         else if ( request .startsWith( "USER" ) )
+            currentState = currentState.user();
+         etc.
+            
+            send response to client
+         }
+      while ( ! currentState instanceof Quit  );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 18, Servers & States Slide # 27</A><!firstVideo27></pre></DIV>
+</PRE>
+
+<b><center>
+Issues
+</center></b>
+<BR>The
+methods of SPopState and child classes:
+<BR><BR>
+<UL>
+<LI>   need
+arguments
+</UL><BR>
+<UL>
+<LI>   need
+to return two values: next state and response to user
+</UL><BR><BR>
+
+<b><center>
+Solution
+</center></b>
+<BR>Pass
+in arguments all the time
+<BR><BR>Return
+an array or 
+<BR><BR>Let
+one argument be a response object, which state can modify by adding proper
+response
+<BR><BR><BR>So
+create SPopResponse class!
+<BR><BR>What
+are the responsibilities of SPopResponse?
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 18, Servers & States Slide # 28</A><!firstVideo28></pre></DIV>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+CardboardMan
+Driver Program
+</H2>
+
+<PRE>
+class SPopServer implements ServerEngine 
+   {
+   public void processRequest(InputStream in, OutputStream out, 
+      InetAddress clientAddress) throws IOException 
+      {
+      ProtocolParser requestData = new ProtocolParser( in );
+      String request = requestData.getCommand();
+      SPopState currentState = new NoAuth();
+      do
+         {
+         SPopResponse answer = new SPopResponse();
+         if ( request .startsWith( "PASS" ) )
+            currentState = currentState.pass( answer );
+         else if ( request .startsWith( "USER" ) )
+            currentState = currentState.user( answer );
+         etc.
+            
+         output.println( answer );
+         }
+         while ( ! currentState instanceof Quit  );
+      }   
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 18, Servers & States Slide # 29</A><!firstVideo29></pre></DIV>
+</PRE>
+
+<b><center>
+CardboardMan
+SPOPState
+
+</center></b>
+<BR>
+
+<PRE>
+public class SPOPState {
+   public SPOPState USER( other arguments,
+                        SPopResponse serverResponse   )
+   {
+      return defaultAction( serverResponse );
+   }
+   public SPOPState PASS( other arguments,
+                  SPopResponse serverResponse   )
+   {
+      return defaultAction( serverResponse );
+   }
+   public SPOPState LIST( other arguments,
+                        SPopResponse serverResponse   )
+   {
+      return defaultAction( serverResponse );
+   }
+   private SPOPState defaultAction(      SPopResponse
+                      serverResponse )
+   {
+      serverResponse.error();
+      return new Invalid();
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 18, Servers & States Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+Issue
+- The State of the States
+
+</center></b>
+How
+do States get past Information?
+<BR><BR>The
+NoAuth state gets the user name
+<BR><BR>The
+HaveUser state gets the password
+<BR><BR>The
+HaveUser state  needs the user name to verify password 
+<BR><BR>But
+the PASS command from client does not contain user name
+<BR><BR><BR>The
+Process state needs user name to get mail messages
+<BR><BR>
+
+<b><center>
+SoggyCardboardMan
+NoAuth
+
+</center></b>
+<BR>
+
+<PRE>
+public class NoAuth extends SPOPState
+{
+   public SPOPState user( some other arguments,
+                     SPopResponse serverResponse   )
+   {
+      serverResponse = new SPopResponse.ok();
+      String userName = get userName from argument list;
+      return new HaveUser( userName );
+   }
+}
+</PRE>
+<BR>Now
+HaveUser object has user name!
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 18, Servers & States Slide # 31</A><!firstVideo31></pre></DIV>
+
+<b><center>
+Problem
+with State having States?!(Who is on first?)
+
+</center></b>
+<BR>Each
+client request can result in creating a new state object
+<BR><BR>If
+a large number of clients connect to a concurrent server at the same time, the
+creation of all the state objects can become a performance issue
+<BR><BR>Solution
+is to create one object per state class and reuse it 
+<BR><BR>If
+the objects have data fields (data members) then two threads can not use the
+same object
+<BR><BR>Solution
+is to not allow the state classes to have any data fields
+<BR><BR>So
+where do we store the user name so other state objects can access it?
+<BR><BR>Solution
+is to create a class to store the data needed by all states
+<BR><BR>Call
+this class SPopData
+<BR><BR>What
+are the responsibilities of SPopData?
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 18, Servers & States Slide # 32</A><!firstVideo32></pre></DIV>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+TinMan
+NoAuth
+</H2>
+<BR>
+
+<PRE>
+public class NoAuth extends SPOPState
+   {
+   public SPOPState user( some other arguments,SPopData data,
+                     SPopResponse serverResponse   )
+      {
+      serverResponse = new SPopResponse.ok();
+      String userName = get userName from argument list;
+      data.setUserName( userName );
+      return new HaveUser( );
+      }
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 18, Servers & States Slide # 33</A><!firstVideo33></pre></DIV>
+
+<b><center>
+TinMan
+SPopServer
+
+</center></b>
+
+<PRE>
+class SPopServer implements ServerEngine 
+   {
+   public void processRequest(InputStream in, OutputStream out, 
+      InetAddress clientAddress) throws IOException 
+      {
+      SPopState currentState = new NoAuth();
+      SPopData clientData,
+      do
+         {
+         ProtocolParser requestData = new ProtocolParser( in );
+         String request = requestData.getCommand();
+         SPopResponse answer = new SPopResponse();
+         if ( inputLine.startsWith( "PASS" ) )
+            currentState = currentState.pass( clientData, answer );
+         else if ( inputLine.startsWith( "USER" ) )
+            currentState = currentState.user( clientData, answer );
+            etc.
+            
+         output.println( answer );
+         }
+         while ( ! currentState instanceof Quit  );
+      }   
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 18, Servers & States Slide # 34</A><!firstVideo34></pre></DIV>
+<A NAME="Heading16"></A><H2 ALIGN=CENTER>
+Issue
+- How to create Just One Object
+</H2>
+<BR>
+
+<PRE>
+// Only one object of this class can be created
+public class NoAuth extends SPOPState {
+   private static NoAuth _instance = null;
+   private NoAuth()   { }
+   public static NoAuth getInstance() {
+      if (  _instance == null )
+          _instance = new NoAuth();
+      return _instance;
+   }
+   public SPOPState user( some other arguments,SPopData data,
+                     SPopResponse serverResponse   ) {
+      serverResponse = new SPopResponse.ok();
+      String userName = get userName from argument list;
+      data.setUserName( userName );
+      return new HaveUser( );
+   }
+}
+class Program {
+   public void aMethod() {
+      X = NoAuth.getInstance();
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio35><A name="slide35">Doc 18, Servers & States Slide # 35</A><!firstVideo35></pre></DIV>
+
+<b><center>
+The
+Interesting Questions
+
+</center></b>
+<BR>Who
+does the actual work?
+<BR><BR>
+
+<dl><dl>
+<dt>checking
+the password and user name
+
+<dt>getting
+the mail messages
+</dl></dl>
+<BR><BR>Who
+does the mapping from strings to functions?
+<BR><BR><BR>How
+does all this fit together?
+<BR><BR><BR>Does
+anyone understand this?
+<BR><BR><BR><BR>
+
+<b><center>
+Special
+Bonus Question
+
+</center></b>
+<BR>Can
+you determine how to eliminate the need for mapping from strings to functions
+without using if statement (or switch statements)?
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../pop/pop.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall00/cs580/notes/states/states.html&width=0&type=alt>
+	</SUB> visitors since 01-Nov-00
+	&nbsp&nbsp&nbsp<A HREF="../mysql/mysql.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

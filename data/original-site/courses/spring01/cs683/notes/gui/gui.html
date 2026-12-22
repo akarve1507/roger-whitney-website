@@ -1,0 +1,1209 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Doc 18, Squeak GUI
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies: Embracing Change<BR>
+		Spring Semester, 2001<BR>
+		Squeak GUI
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../someTesting/someTesting.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../menu/menu.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 03-Apr-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 18, Squeak GUI </H3></CENTER>
+<UL>
+<A HREF="gui.html#Heading1">References</A><BR>
+<A HREF="gui.html#Heading2">Squeak GUI</A><BR>
+<UL>
+<A HREF="gui.html#Heading3">Pen</A><BR>
+<A HREF="gui.html#Heading4">Some Pen Operations</A><BR>
+<A HREF="gui.html#Heading5">Color</A><BR>
+<A HREF="gui.html#Heading6">Forms</A><BR>
+</UL>
+<A HREF="gui.html#Heading7">Observer</A><BR>
+<UL>
+<A HREF="gui.html#Heading8">Structure</A><BR>
+<A HREF="gui.html#Heading9">Collaborations</A><BR>
+</UL>
+<A HREF="gui.html#Heading10">GUI Examples</A><BR>
+<UL>
+<A HREF="gui.html#Heading11">A Button Example</A><BR>
+<A HREF="gui.html#Heading12">Text Field Example</A><BR>
+<UL>
+<A HREF="gui.html#Heading13">PluggableButtonMorph</A><BR>
+</UL>
+<A HREF="gui.html#Heading14">Text &amp; Button Example</A><BR>
+<UL>
+<A HREF="gui.html#Heading15">Counter - No GUI</A><BR>
+<A HREF="gui.html#Heading16">Counter - With GUI</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR>Squeak:
+Object-Oriented Design with Multimedia Applications, Guzdial, 2001, Chapter 3,
+Chapter 5
+<BR><BR>Design
+Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, 1995 
+<BR><BR>Squeak
+Source Code
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 18, Squeak GUI Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Squeak
+GUI
+</H1>
+
+<b><center>
+For
+Fun - Worlds Smallest Drawing Program
+
+</center></b>
+<BR>Draws
+while Mouse is down (left-click windows)
+<BR><BR>End
+program with yellow button 
+<BR>
+
+<dl><dl>
+<dt>(right-click
+2 button, left click 3-button)
+</dl></dl>
+<BR>
+
+<PRE>
+| aPen color |
+aPen := Pen new.
+color := 0.
+[Sensor yellowButtonPressed]
+   whileFalse:
+      [aPen 
+         place: Sensor cursorPoint; 
+         color: (color := color + 1).
+      [Sensor redButtonPressed] 
+         whileTrue: [aPen goto: Sensor cursorPoint]].
+Sensor waitNoButton.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 18, Squeak GUI Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Pen<A NAME="Index1"></A></H2>
+<BR>
+
+<PRE>
+| pen |
+pen := Pen newOnForm: Display.
+pen defaultNib: 2.
+1 to: 50 do: 
+   [:i | 
+   pen 
+      go: i*4;
+      turn: 89].
+</PRE>
+<BR>
+
+<b><center>
+<IMG HEIGHT=293 WIDTH=294 SRC="gui00.gif">
+</center></b>
+<BR>Note
+that we are drawing directly on the screen over what ever is displayed
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 18, Squeak GUI Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Some
+Pen Operations
+</H2>
+
+<b><center>
+Initializing
+</center></b>
+defaultNib:
+nibSize 
+<BR>
+
+<dl><dl>
+<dt>square
+nib of given size, black ink
+</dl></dl>
+roundNib:
+nibSize
+<BR>
+
+<dl><dl>
+<dt>Sets
+nib shape to round with given diameter
+</dl></dl>
+squareNib:
+nibSize
+<BR>
+
+<dl><dl>
+<dt>Sets
+nib shape to square with given diameter
+</dl></dl>
+<BR>
+
+<b><center>
+Operations
+</center></b>
+<BR>color:
+aColor
+<BR>
+
+<dl><dl>
+<dt>Set
+the pen color
+
+<dt>
+</dl></dl>
+down
+<BR>
+
+<dl><dl>
+<dt>Set
+the pen down, so it will draw
+</dl></dl>
+fill:
+aDrawblock color: aColor
+<BR>
+
+<dl><dl>
+<dt>Draw
+a shape and fill it with a color. Shape must be closed
+</dl></dl>
+go:
+n
+<BR>
+
+<dl><dl>
+<dt>Go
+n pixels in the current direction. Pen draws if is down
+</dl></dl>
+goto:
+aPoint
+<BR>
+
+<dl><dl>
+<dt>Go
+to given point. Pen draws if it is down
+</dl></dl>
+home<BR>
+
+<dl><dl>
+<dt>Move
+pen to home, the center of the drawing area. Does not draw
+</dl></dl>
+
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 18, Squeak GUI Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Pen
+Operations continued
+
+</center></b>
+<BR>north
+<BR>
+
+<dl><dl>
+<dt>Set
+the pen direction heading north
+</dl></dl>
+place:
+aPoint
+<BR>
+
+<dl><dl>
+<dt>Move
+the pen to the given location. Does not draw.
+</dl></dl>
+print:
+aString withFont: aFont
+<BR>
+
+<dl><dl>
+<dt>Print
+aString using aFont, in the current direction and color.
+</dl></dl>
+turn:
+degrees
+<BR>
+
+<dl><dl>
+<dt>Turn
+the pen degrees clockwise
+</dl></dl>
+up<BR>
+
+<dl><dl>
+<dt>Lift
+the pen up. Pen only draws when down
+</dl></dl>
+<BR>
+
+<b><center>
+Geometric
+Designs
+
+</center></b>
+dragon:
+<BR>filberts:side:
+<BR>hilbert:side:
+<BR>hilberts:
+<BR>mandala:
+<BR>spiral:angle:
+<BR>web<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 18, Squeak GUI Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Some
+More Examples
+
+</center></b>
+<BR>
+
+<PRE>
+| pen |
+pen := Pen newOnForm: Display.
+pen defaultNib: 2.
+pen 
+   fill: [:each | 6 timesRepeat: [each go: 100;turn: 60]]
+   color: Color red
+</PRE>
+<BR>
+
+<b><center>
+<IMG HEIGHT=209 WIDTH=193 SRC="gui01.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 18, Squeak GUI Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Display
+restoreAfter:<A NAME="Index2"></A>
+</center></b>
+<BR>Drawing
+directly on the screen requires cleaning up afterwards
+<BR><BR>Display
+restoreAfter: aBlock
+<BR><BR>
+
+<dl><dl>
+<dt>Performs
+the block
+
+<dt>Updates
+the display after the user clicks the mouse
+</dl></dl>
+<BR>
+
+<b><center>
+Draw
+a Mandala
+
+</center></b>
+<BR>
+
+<PRE>
+Display restoreAfter: [Pen new mandala: 30]
+</PRE>
+<BR>
+
+<b><center>
+Draw
+Some Text
+
+</center></b>
+
+<PRE>
+Display restoreAfter:
+   [| pen |
+   pen := Pen new. 
+   pen
+      squareNib: 2; 
+      color: Color red; 
+      turn: 45.
+   pen
+      print: 'The owl and the pussycat went to sea
+in a beautiful pea green boat.' 
+      withFont: TextStyle defaultFont]
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 18, Squeak GUI Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Color<A NAME="Index3"></A></H2>
+
+<b><center>
+Instance
+Creation
+
+</center></b>
+The
+Color class responds to the following color names:
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="113">
+      <COL width="140">
+      <COL width="138">
+      <COL width="115">
+</COLGROUP>
+<TR>
+<TD WIDTH=113 >
+black<BR>
+</TD>
+<TD WIDTH=140 >
+blue<BR>
+</TD>
+<TD WIDTH=138 >
+brown<BR>
+</TD>
+<TD WIDTH=115 >
+cyan<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+darkGray<BR>
+</TD>
+<TD WIDTH=140 >
+gray<BR>
+</TD>
+<TD WIDTH=138 >
+green<BR>
+</TD>
+<TD WIDTH=115 >
+lightBlue<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+lightBrown<BR>
+</TD>
+<TD WIDTH=140 >
+lightCyan<BR>
+</TD>
+<TD WIDTH=138 >
+lightGray<BR>
+</TD>
+<TD WIDTH=115 >
+lightGreen<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+lightMagenta<BR>
+</TD>
+<TD WIDTH=140 >
+lightOrange<BR>
+</TD>
+<TD WIDTH=138 >
+lightRed<BR>
+</TD>
+<TD WIDTH=115 >
+lightYellow<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+magenta<BR>
+</TD>
+<TD WIDTH=140 >
+orange<BR>
+</TD>
+<TD WIDTH=138 >
+paleBlue<BR>
+</TD>
+<TD WIDTH=115 >
+paleBuff<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+paleGreen<BR>
+</TD>
+<TD WIDTH=140 >
+paleMagenta<BR>
+</TD>
+<TD WIDTH=138 >
+paleOrange<BR>
+</TD>
+<TD WIDTH=115 >
+palePeach<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+paleRed<BR>
+</TD>
+<TD WIDTH=140 >
+paleTan<BR>
+</TD>
+<TD WIDTH=138 >
+paleYellow<BR>
+</TD>
+<TD WIDTH=115 >
+red<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+tan<BR>
+</TD>
+<TD WIDTH=140 >
+transparent<BR>
+</TD>
+<TD WIDTH=138 >
+veryDarkGray<BR>
+</TD>
+<TD WIDTH=115 >
+veryLightGray<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+veryPaleRed<BR>
+</TD>
+<TD WIDTH=140 >
+veryVeryDarkGray<BR>
+</TD>
+<TD WIDTH=138 >
+veryVeryLightGray<BR>
+</TD>
+<TD WIDTH=115 >
+white<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+yellow<BR>
+</TD>
+<TD WIDTH=140 >
+<BR></TD>
+<TD WIDTH=138 >
+<BR></TD>
+<TD WIDTH=115 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>Some
+other instance creation methods
+<BR>All
+parameters are floats in the range 0.0 to 1.0
+<BR><BR>gray:
+aFloat
+<BR>
+
+<dl><dl>
+<dt></dl></dl>
+h:s:v:
+<BR>
+
+<dl><dl>
+<dt>hue,
+saturation, brightness
+</dl></dl>
+r:g:b:
+<BR>r:g:b:alpha:<BR>
+
+<dl><dl>
+<dt>red,
+green, blue, alpha
+</dl></dl>
+<BR>fromUser<BR>
+
+<dl><dl>
+<dt>User
+selects a color from a color palate
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 18, Squeak GUI Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Forms<A NAME="Index4"></A></H2>
+<BR>A
+rectangular array of pixels, used for holding images
+<BR><BR>Using
+a form we can draw an image then display it
+<BR><BR>
+
+<PRE>
+| form pen |
+form := Form extent: 150@150 depth: Display depth.
+form fillColor: Color green.
+pen := Pen newOnForm: form.
+pen 
+   roundNib: 2;
+   color: Color red;
+   dragon: 9.
+form displayAt: Display center - form center.
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 18, Squeak GUI Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+
+<b><center>
+A
+Less Ephemeral Drawing 
+
+</center></b>
+<BR>Up
+to now we have been drawing directly on the Screen
+<BR><BR>Usually
+one displays a drawing in a window so it can be moved, resized etc.
+<BR><BR>A
+form can be converted to a morph and displayed
+<BR><BR>
+
+<PRE>
+| form pen |
+form := Form extent: 150@150 depth: Display depth.
+form fillColor: Color green.
+pen := Pen newOnForm: form.
+pen 
+   roundNib: 2;
+   color: Color red;
+   dragon: 9.
+form asMorph openInWorld
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 18, Squeak GUI Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+In
+a Window
+
+</center></b>
+<BR>
+
+<PRE>
+| form pen |
+form := Form extent: 150@150 depth: Display depth.
+form fillColor: Color green.
+pen := Pen newOnForm: form.
+pen 
+   roundNib: 2;
+   color: Color red;
+   dragon: 9.
+window := SystemWindow labelled: 'Image'.
+window 
+   addMorph: form asMorph 
+   frame: (0@0 extent: 1@1).
+window openInWorld 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 18, Squeak GUI Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc509738213"></a><BR>
+<A NAME="Heading7"></A><H1 ALIGN=CENTER>
+Observer<A NAME="Index5"></A></H1>
+<BR>Defines
+a one-to-many dependency between objects so that when one object changes state,
+all its dependents are notified and updated automatically
+<BR><BR>Use
+the Observer pattern:
+<BR><BR>
+<UL>
+<LI>   When
+an abstraction has two aspects, one dependent on the other.
+</UL><BR>
+<UL>
+<LI>   When
+a change to one object requires changing others, and you don't how many objects
+need to be changed
+</UL><BR>
+<UL>
+<LI>   When
+an object should be able to notify other objects without making assumptions
+about who these objects are.
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 18, Squeak GUI Slide # 13</A><!firstVideo13></pre></DIV><a name="_Toc509738214"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Structure</H2>
+<BR>
+
+<b><center>
+<IMG HEIGHT=252 WIDTH=445 SRC="gui02.gif">
+</center></b>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 18, Squeak GUI Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc509738215"></a><BR>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Collaborations</H2>
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=155 WIDTH=347 SRC="gui03.gif">
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=218 WIDTH=439 SRC="gui04.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 18, Squeak GUI Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Smalltalk
+Observer
+
+</center></b>
+<BR>Subject
+is called model
+<BR><BR>A
+model can be:
+<BR><BR>
+<UL>
+<LI>   Subclass
+of Object
+<LI>   Subclass
+of Model
+</UL>
+<dl><dl>
+<dt>
+<dt>Handles
+circular references better
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 18, Squeak GUI Slide # 16</A><!firstVideo16></pre></DIV>
+<A NAME="Heading10"></A><H1 ALIGN=CENTER>
+GUI
+Examples</H1>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+A
+Button Example<A NAME="Index6"></A></H2>
+<BR>
+
+<PRE>
+Object subclass: #Toggle
+   instanceVariableNames: 'isOn '
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+</PRE>
+<BR>An
+example of using PluggableButtonMorph. This model toggles the color and text of
+the button when pressed.
+<BR><BR>Structure:<BR>
+
+<PRE>
+ isOn   boolean -- toggle between on and off state
+</PRE>
+<BR>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+
+<PRE>
+new
+   ^super new initialize
+</PRE>
+<BR>
+
+<PRE>
+openInWorld
+   "Toggle openInWorld"
+   ^self new openInWorld
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+initialize
+   isOn := true.
+</PRE>
+<BR>
+
+<PRE>
+isOn
+   ^isOn
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 18, Squeak GUI Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Instance
+Methods - Continued
+
+</center></b>
+<BR>
+
+<PRE>
+changeStateLabel
+   ^isOn
+      ifTrue:['Turn Off']
+      ifFalse:['Turn On']
+</PRE>
+<BR>
+
+<PRE>
+toggle
+   isOn := isOn not.
+   self changed: #changeStateLabel
+</PRE>
+<BR>
+
+<PRE>
+openInWorld
+   | window toggleButton |
+   window := SystemWindow labelled: 'Toggle Example'.
+   window model: self.
+   toggleButton := PluggableButtonMorph 
+      on: self
+      getState: #isOn
+      action: #toggle
+      label: #changeStateLabel
+      menu: nil.
+   toggleButton 
+      onColor: Color red
+      offColor: Color blue.
+   toggleButton
+      feedbackColor: Color yellow.      
+   window 
+      addMorph: toggleButton
+      frame: (0@0 extent: 1@1).
+   window openInWorld.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 18, Squeak GUI Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+How
+Does this Work
+
+</center></b>
+<BR>
+
+<PRE>
+   toggleButton := PluggableButtonMorph 
+      on: self
+      getState: #isOn
+      action: #toggle
+      label: #changeStateLabel
+      menu: nil.
+</PRE>
+<BR><BR>
+
+<b><center>
+PluggableTextMorph<A NAME="Index7"></A>
+</center></b>
+<BR>getTextSelector<A NAME="Index8"></A><BR>
+
+<dl><dl>
+<dt>Method
+sent to model to get text for display
+
+<dt>Sent
+when model changes with getTextSelector as parameter
+</dl></dl>
+setTextSelector<A NAME="Index9"></A><BR>
+
+<dl><dl>
+<dt>Method
+sent to model to send it the text
+
+<dt>Sent
+when user edits the text
+
+<dt>If
+model return false, changes are rejected
+
+<dt>If
+model returns true
+</dl></dl>
+<BR>getSelectionSelector<A NAME="Index10"></A><BR>
+
+<dl><dl>
+<dt>Method
+sent to model to get which text to select
+
+<dt>Sent
+when model changes with getSelectionSelector
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 18, Squeak GUI Slide # 19</A><!firstVideo19></pre></DIV>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Text
+Field Example
+</H2>
+<BR>
+
+<PRE>
+Object subclass: #TextModelExample
+   instanceVariableNames: 'changeCount text '
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+</PRE>
+<BR>
+This
+class is an example of using a PluggableTextMorph. When a user changes and
+saves text in the text field, the text and its reverse is displayed in the text
+field. A count of the number of changes is shown before the text. The original
+text saved by the user is highlighted.
+<BR>
+<BR>Structure:<BR>
+
+<PRE>
+ changeCount    integer   -- number of times user has saved text
+ text          String or Text -- text last saved by user
+</PRE>
+<BR>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+
+<PRE>
+new
+   ^super new initialize
+</PRE>
+<BR>
+
+<PRE>
+openInWorld
+   "TextModelExample openInWorld"
+   ^self new openInWorld
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+
+<PRE>
+initialize
+   changeCount := 0.
+   text := 'Starting'
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 18, Squeak GUI Slide # 20</A><!firstVideo20></pre></DIV>
+
+<PRE>
+openInWorld
+   "TextModelExample openInWorld"
+   | window display |
+   window := SystemWindow labelled: 'Text Example'.
+   window model: self.
+   display := PluggableTextMorph
+      on: self
+      text: #text
+      accept: #text:
+      readSelection: #selectTextInterval
+      menu: nil.
+   window 
+      addMorph: display
+      frame: (0@0 extent: 1@1).
+   window openInWorld.
+</PRE>
+<BR>
+
+<PRE>
+selectTextInterval
+   |headerSize |
+   headerSize := changeCount printString size + 1.
+   ^Interval
+      from: headerSize + 1
+      to: text size /2 + headerSize
+</PRE>
+<BR>
+
+<PRE>
+text
+   ^changeCount printString , ' ' , text
+</PRE>
+<BR>
+
+<PRE>
+text: aString
+   changeCount := changeCount + 1.
+   text :=  aString , aString reversed.
+   self changed: #text.
+   ^true
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 18, Squeak GUI Slide # 21</A><!firstVideo21></pre></DIV>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+PluggableButtonMorph<A NAME="Index11"></A></H3>
+<BR>Important
+PluggableButtonMorph state
+<BR><BR>label
+(label: aString)
+<BR>
+
+<dl><dl>
+<dt>Text
+displayed in the button
+</dl></dl>
+<BR>model
+(model: anObject)
+<BR>
+
+<dl><dl>
+<dt>When
+button has been triggered button requests action from model
+</dl></dl>
+<BR>actionSelector
+(action: aSymbol)
+<BR>
+
+<dl><dl>
+<dt>Method
+sent to the model when button is triggered
+</dl></dl>
+triggerOnMouseDown
+(triggerOnMouseDown: aBoolean)
+<BR>
+
+<dl><dl>
+<dt>If
+true, button is triggered when button is pressed
+
+<dt>If
+false, button is triggered when button is pressed and released
+</dl></dl>
+<BR>feedbackColor
+(feedbackColor: aColor)
+<BR>
+
+<dl><dl>
+<dt>Border
+color when user presses button for feedback
+</dl></dl>
+getLabelSelector
+<BR>
+
+<dl><dl>
+<dt>Method
+sent to model to get label. 
+
+<dt>Allows
+button label to change
+</dl></dl>
+getMenuSelector<BR>
+
+<dl><dl>
+<dt>Method
+sent to model to get the menu for the button
+</dl></dl>
+getStateSelector<BR>
+
+<dl><dl>
+<dt>Method
+sent to get a boolean state of the model
+
+<dt>Used
+to select onColor or offColor for button
+</dl></dl>
+<BR>askBeforeChanging
+(askBeforeChanging: aBoolean)
+<BR>
+
+<dl><dl>
+<dt>If
+true button sends #okToChange before actionSelector to model
+
+<dt>Model
+returns true (default) if it is willing to change
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 18, Squeak GUI Slide # 22</A><!firstVideo22></pre></DIV>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+Text
+&amp; Button Example</H2>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+Counter
+- No GUI
+</H3>
+<BR>
+
+<PRE>
+Object subclass: #Counter
+   instanceVariableNames: 'count '
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+</PRE>
+<BR>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+
+<PRE>
+new
+   ^super new initialize
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+
+<PRE>
+printOn: aStream
+   aStream nextPutAll: count printString
+   
+add: amount
+   count := count + amount.
+   
+decrease
+   self add: -1
+   
+increase
+   self add: 1
+   
+initialize
+   count := 0
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 18, Squeak GUI Slide # 23</A><!firstVideo23></pre></DIV>
+<A NAME="Heading16"></A><H3 ALIGN=CENTER>
+Counter
+- With GUI<A NAME="Index12"></A></H3>
+<BR>
+
+<PRE>
+Object subclass: #Counter
+   instanceVariableNames: 'count '
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+</PRE>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+
+<PRE>
+new
+   ^super new initialize
+   
+openInWorld
+   ^self new openInWorld
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+
+<PRE>
+printOn: aStream
+   aStream nextPutAll: count printString
+   
+add: amount
+   count := count + amount.
+   self changed: #printString
+   
+count: aNumberOrText
+   count := aNumberOrText asNumber.
+   ^true
+   
+decrease
+   self add: -1
+   
+increase
+   self add: 1
+   
+initialize
+   count := 0
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 18, Squeak GUI Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Instance
+Methods - Continued
+
+</center></b>
+<BR>
+
+<PRE>
+openInWorld
+   | window increaseButton decreaseButton display |
+   window := SystemWindow labelled: 'Counter'.
+   window model: self.
+   increaseButton := PluggableButtonMorph new
+      model: self;
+      action: #increase;
+      label: 'Increase';
+      borderWidth: 1.
+   decreaseButton := PluggableButtonMorph new
+      model: self;
+      action: #decrease;
+      label: 'Decrease';
+      borderWidth: 1.
+   display := PluggableTextMorph
+      on: self
+      text: #printString
+      accept: #count:.
+   window 
+      addMorph: display
+      frame: (0@0 extent: 1@0.5).
+   window 
+      addMorph: increaseButton
+      frame: (0@0.5 extent: 0.5@0.5).
+   window 
+      addMorph: decreaseButton
+      frame: (0.5@0.5 extent: 0.5@0.5).
+   window openInWorld.
+</PRE>
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../someTesting/someTesting.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs683/notes/gui/gui.html&width=0&type=alt>
+	</SUB> visitors since 03-Apr-01
+	&nbsp&nbsp&nbsp<A HREF="../menu/menu.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

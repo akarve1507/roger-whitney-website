@@ -1,0 +1,209 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Assignment 3
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies: Embracing Change<BR>
+		Spring Semester, 2001<BR>
+		Assignment 3
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<!PreviousDoc>&nbsp&nbsp&nbsp
+		<A HREF="index.html">Assignment Index</a>
+		&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 05-Mar-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+
+<HR size=1 noshade>
+<b><center>
+Assignment
+3
+</center></b>
+<BR>
+<b><center>
+Due
+March 22
+</center></b>
+<BR>0.
+Background. The expression: 
+<BR><BR>
+
+<PRE>
+Compiler evaluate: aString 
+</PRE>
+<BR>will
+compile and evaluate aString. So the expression:
+<BR><BR>
+
+<PRE>
+Compiler evaluate: '1 + 3'
+</PRE>
+<BR>when
+evaluated will return 4.
+<BR><BR>1.
+Script Files. Add a method "evaluate" to FileStream. This method should return
+the result of evaluating the contents of the file that FileStream represents.
+<BR><BR>2.
+Simple Active Squeak Pages (asp). A file with the extension ".asp" will contain
+html and Squeak code. The Squeak code will be inside &lt;% tags. When processed
+all the text between &lt;% and %&gt; will be evaluated as Squeak code. The
+result returned by the Squeak code will replace the entire &lt;% %&gt; tag. So
+the following:
+<BR><BR>
+
+<PRE>
+&lt;html&gt;
+&lt;body&gt;
+&lt;B&gt;Parents&lt;/B&gt; it is now &lt;% Time now %&gt; &lt;% Date today %&gt;. Do you know where your children are?
+&lt;/body&gt; &lt;/html&gt;
+</PRE>
+<BR>would
+become: 
+<BR><BR>
+
+<PRE>
+&lt;html&gt;
+&lt;body&gt;
+&lt;B&gt;Parents&lt;/B&gt; it is now 10:12:29 pm 4 March 2001. Do you know where your children are?
+&lt;/body&gt; &lt;/html&gt;
+</PRE>
+<BR>with
+the date and time depending on when the file was processed. Write Squeak code
+that will read an file ending in ".asp", find all &lt;% %&gt; tags, evaluate
+the code in the &lt;% %&gt; tags and replace the tags with the result of
+evaluating the code. 
+<BR><BR>You
+can use the following to test your result. This code will open a web browser on
+the given html.
+<BR><BR>
+
+<PRE>
+| browser document |
+document := MIMEDocument 
+   contentType: (MIMEDocument contentTypeHtml)
+   content: '&lt;html&gt;
+&lt;body&gt;
+&lt;B&gt;Parents&lt;/B&gt; it is now 10:12:29 pm 4 March 2001. Do you know where your children are?
+&lt;/body&gt; &lt;/html&gt;'
+   url: 'http://www.eli.sdsu.edu'.
+browser := Scamper new.
+browser 
+   displayTextHtmlPage: document;
+   openAsMorph
+</PRE>
+<BR>3.
+Serving Simple Active Squeak Pages. Active Squeak pages are more interesting
+when on can access them through a regular web browser. In this problem you will
+implement a Web server that serves active Squeak pages. Here is a simple
+exercise. 
+<BR><BR>Add
+the following class to you image.
+<BR><BR>
+
+<PRE>
+Object subclass: #SampleWebApplication
+   instanceVariableNames: ''
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: CS683-ASP'
+   
+process: aRequest
+   Transcript show: aRequest message.
+   aRequest 
+      inspect;
+      reply: PWS success;
+      reply: PWS contentHTML, PWS crlf;
+      reply: '&lt;HTML&gt;&lt;BODY&gt; Hi Mom &lt;/BODY&gt; &lt;/HTML&gt;'
+</PRE>
+<BR>The
+method above first prints in the Transcript the path in the URL that requests a
+page. The inspect message opens a window on the aRequest object, so you can see
+what it contains. The rest of the messages get PWS (Pluggable Web Server) to
+return your response. In Squeak execute the following code:
+<BR><BR>
+
+<PRE>
+PWS link: 'test' to: SampleWebApplication new.
+PWS serveOnPort: 8080 loggingTo: 'log'.
+</PRE>
+The
+first line tells PWS to use the SampleWebApplication object to process all
+requests with URL starting with test. The second line starts PWS running on
+port 8080 and creates a log file with the name 'log'. Now use your favorite web
+browser to access the page. If you run the web browser on the same machine as
+your Squeak image you can use the URL:
+<BR><BR><A HREF="http://127.0.0.1:8080/test/me/now">http://127.0.0.1:8080/test/me/now</A><BR><BR>The
+IP 127.0.0.1 refers to the local host. That is the computer the web browser is
+running on. To stop the PWS server use:
+<BR><BR>
+
+<PRE>
+PWS stopServer
+</PRE>
+<BR>Modify
+the above example to return processed active Squeak pages. The request URL will
+indicate what file to process. For example the URL:
+<BR><BR><A HREF="http://127.0.0.1/test/sample.asp">http://127.0.0.1/test/sample.asp</A><BR><BR>requests
+the file sample.asp. The URL:
+<BR><BR><A HREF="http://127.0.0.1:8080/test/cs683/sample2.asp">http://127.0.0.1:8080/test/cs683/sample2.asp</A><BR><BR>requests
+the file sample2.asp in the directory cs683. Your code should read the given
+file, process all the active Squeak tags, and return the resulting page to the
+browser. See pages 245-249 of the Squeak text or PWS source in your Squeak
+image for more details.
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><!PreviousDoc>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs683/assignments/ass3.html&width=0&type=alt>
+	</SUB> visitors since 05-Mar-01
+	&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

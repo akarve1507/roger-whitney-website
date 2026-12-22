@@ -1,0 +1,945 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Doc 16, SOAP Server 2
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies<BR>
+		Spring Semester, 2003<BR>
+		SOAP Server 2
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../SOAPServer/SOAPServer.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../AXIS/AXIS.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 20-Mar-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 16, SOAP Server 2 </H3></CENTER>
+<UL>
+<A HREF="SOAPServer2.html#Heading1">Axis</A><BR>
+<UL>
+<A HREF="SOAPServer2.html#Heading2">Deploying Web Service with WSDD</A><BR>
+</UL>
+<A HREF="SOAPServer2.html#Heading3">Axis Service Styles</A><BR>
+<UL>
+<A HREF="SOAPServer2.html#Heading4">Mapping between Java data types and XML</A><BR>
+<A HREF="SOAPServer2.html#Heading5">Using Default Bean Mappers</A><BR>
+<A HREF="SOAPServer2.html#Heading6">Custom Mappings</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Axis
+documentation and examples, 
+<A HREF="http://ws.apache.org/axis/">http://ws.apache.org/axis/</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 16, SOAP Server 2 Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc446664109"></a><BR>
+<A NAME="Heading1"></A><H2 ALIGN=CENTER>
+Axis</H2>
+<a name="_Toc446664110"></a><BR>
+<A NAME="Heading2"></A><H3 ALIGN=CENTER>
+Deploying
+Web Service with WSDD
+</H3>
+User
+guide example 3 from Axis Distribution
+<BR><BR>
+Copyright (c) 2001 The Apache Software Foundation.
+<BR><BR>
+
+<b><center>
+MyService.java
+</center></b>
+
+<PRE>
+public class MyService
+{
+    public String serviceMethod(String arg)
+    {
+        return arg;
+    }
+}
+</PRE>
+<BR>
+
+<b><center>
+deploy.wsdd
+</center></b>
+
+<PRE>
+&lt;deployment xmlns="http://xml.apache.org/axis/wsdd/"
+            xmlns:java="http://xml.apache.org/axis/wsdd/providers/java"&gt;
+ &lt;service name="MyService" provider="java:RPC"&gt;
+  &lt;parameter name="className" value="MyService"/&gt;
+  &lt;parameter name="allowedMethods" value="*"/&gt;
+ &lt;/service&gt;
+&lt;/deployment&gt;
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 16, SOAP Server 2 Slide # 3</A><!firstVideo3></pre></DIV>
+</PRE>
+
+<b><center>
+Running
+the Example
+
+</center></b>
+<BR>
+
+<b><center>
+Compile
+</center></b>
+<BR>Compile
+MyService.java
+<BR><BR>Place
+class files in TomcatDirectory/shared/classes
+<BR><BR>or<BR><BR>Place
+jar file in TomcatDirectory/shared/lib
+<BR><BR><BR>
+
+<b><center>
+Register
+service
+
+</center></b>
+<BR>Use
+the admin client
+<BR><BR>Assuming
+axis.jar is in your path, in the directory containing your wsdd file
+<BR><BR>
+
+<PRE>
+java org.apache.axis.client.AdminClient deploy.wsdd 
+</PRE>
+Response:<BR>
+
+<PRE>
+
+- Processing file deploy.wsdd
+- &lt;Admin&gt;Done processing&lt;/Admin&gt;
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 16, SOAP Server 2 Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+Client.java
+</center></b>
+
+<PRE>
+import org.apache.axis.client.Call;
+import org.apache.axis.client.Service;
+import org.apache.axis.encoding.XMLType;
+import org.apache.axis.utils.Options;
+import javax.xml.namespace.QName;
+import javax.xml.rpc.ParameterMode;
+public class Client
+{
+    public static void main(String [] args)
+   {
+      try {
+         Options options = new Options(args);
+         
+         String endpointURL = options.getURL();
+         String textToSend;
+         
+         args = options.getRemainingArgs();
+         if ((args == null) || (args.length &lt; 1)) {
+            textToSend = "&lt;nothing&gt;";
+         } else {
+            textToSend = args[0];
+         }
+         
+         Service  service = new Service();
+         Call    call   = (Call) service.createCall();
+         call.setTargetEndpointAddress( new java.net.URL(endpointURL) );
+         call.setOperationName( "serviceMethod" );
+         call.addParameter( "arg1", 
+               XMLType.XSD_STRING, ParameterMode.IN);
+         call.setReturnType( org.apache.axis.encoding.XMLType.XSD_STRING );
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 16, SOAP Server 2 Slide # 5</A><!firstVideo5></pre></DIV>
+         String ret = (String) call.invoke( new Object[] { textToSend } );
+         
+         System.out.println("You typed : " + ret);
+      } catch (Exception e) {
+         System.err.println(e.toString());
+      }
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 16, SOAP Server 2 Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Running
+the Client
+
+</center></b>
+<BR>java
+Client -lhttp://localhost:8080/axis/services/MyService "cat&#8221;
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 16, SOAP Server 2 Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Unregistering
+the Service
+
+</center></b>
+<BR>
+
+<b><center>
+undeploy.wsdd
+</center></b>
+
+<PRE>
+&lt;undeployment xmlns="http://xml.apache.org/axis/wsdd/"&gt;
+ &lt;service name="MyService"/&gt;
+&lt;/undeployment&gt;
+</PRE>
+<BR>
+
+<b><center>
+The
+command
+
+</center></b>
+java
+org.apache.axis.client.AdminClient deploy.wsdd
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 16, SOAP Server 2 Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc446664111"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Axis
+Service Styles
+</H2>
+<BR>
+<UL>
+<LI>   RPC<LI>   Document<LI>   Wrapped<LI>   Message<LI>&lt;HR&gt;</UL>
+<b><center>
+RPC
+</center></b>
+<BR>Axis
+maps request to a Java method
+<BR><BR>XML
+data is mapped to predefined Java types
+<BR><BR>
+
+<b><center>
+Document
+</center></b>
+<BR>Requests
+are mapped to Java Method
+<BR><BR>Data
+is mapped to a &#8220;Struct&#8221; class with fields for each of the XML types
+sent
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 16, SOAP Server 2 Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Wrapped
+</center></b>
+<BR>Requests
+mapped to Java Method
+<BR><BR>Java
+method name is top level type of XML data sent
+<BR><BR>Arguments
+are second level XML data sent
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 16, SOAP Server 2 Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+Soap<BR>
+
+<PRE>
+&lt;soap:Envelope xmlns="http://xml.apache.org/axis/wsdd/"
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; xmlns:java="http://xml.apache.org/axis/wsdd/providers/java"&gt;
+  &lt;soap:Body&gt;
+    &lt;myNS:PurchaseOrder xmlns:myNS="http://commerce.com/PO"&gt;
+      &lt;item&gt;SK001&lt;/item&gt;
+      &lt;quantity&gt;1&lt;/quantity&gt;
+      &lt;description&gt;Sushi Knife&lt;/description&gt;
+    &lt;/myNS:PurchaseOrder&gt;
+  &lt;/soap:Body&gt;
+&lt;/soap:Envelope&gt; 
+</PRE>
+<BR>Schema<BR><BR>
+
+<PRE>
+&lt;schema targetNamespace="http://commerce.com/PO"&gt;
+  &lt;complexType name="POType"&gt;
+    &lt;sequence&gt;
+      &lt;element name="item" type="xsd:string"/&gt;
+      &lt;element name="quantity" type="xsd:int"/&gt;
+      &lt;element name="description" type="xsd:string"/&gt;
+    &lt;/sequence&gt;
+  &lt;/complexType&gt;
+  &lt;element name="PurchaseOrder" type="POType"/&gt;
+&lt;/deployment&gt; 
+</PRE>
+<BR>Method
+called
+<BR><BR>
+
+<PRE>
+public void purchaseOrder(String item, int quantity,
+       String    description) 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 16, SOAP Server 2 Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+
+<b><center>
+Message
+</center></b>
+<BR>Axis
+passes XML to your Java method
+<BR><BR>
+
+<b><center>
+Possible
+methods
+
+</center></b>
+<BR>
+<UL>
+<LI>   public
+Element [] method(Element [] bodies)
+</UL>
+<PRE>
+
+</PRE>
+Elements
+contains DOM Element for each XML element in SOAP request
+<BR><BR>
+<UL>
+<LI>   public
+SOAPBodyElement [] method (SOAPBodyElement [] bodies)
+</UL>
+<PRE>
+ 
+</PRE>
+SOAPBodyElement
+contains SOAPBodyElement for each XML element in SOAP request
+<BR>
+
+<PRE>
+
+</PRE>
+<UL>
+<LI>   public
+Document method(Document body)
+</UL>
+<PRE>
+
+</PRE>
+body
+is a DOM Document representing SOAP request
+<BR>
+
+<PRE>
+
+</PRE>
+<UL>
+<LI>   public
+void method(SOAPEnvelope req, SOAPEnvelope resp)
+</UL>
+<PRE>
+
+</PRE>
+Get
+the SOAP request and response objects
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 16, SOAP Server 2 Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc446664112"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Mapping
+between Java data types and XML
+</H2>
+<BR>See
+Java API for XML-Based RPC for all the details
+<BR><A HREF="http://java.sun.com/xml/jaxrpc/">http://java.sun.com/xml/jaxrpc/</A><BR><BR>
+
+<b><center>
+Basic
+Types Mapped Automatically
+
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="203">
+      <COL width="318">
+</COLGROUP>
+<TR>
+<TD WIDTH=203 >
+<BR></TD>
+<TD WIDTH=318 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:string<BR>
+</TD>
+<TD WIDTH=318 >
+java.lang.String<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:integer<BR>
+</TD>
+<TD WIDTH=318 >
+java.math.BigInteger<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:int<BR>
+</TD>
+<TD WIDTH=318 >
+int<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:long<BR>
+</TD>
+<TD WIDTH=318 >
+long<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:short<BR>
+</TD>
+<TD WIDTH=318 >
+short<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:decimal<BR>
+</TD>
+<TD WIDTH=318 >
+java.math.BigDecimal<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:float<BR>
+</TD>
+<TD WIDTH=318 >
+float<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:double<BR>
+</TD>
+<TD WIDTH=318 >
+double<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:boolean<BR>
+</TD>
+<TD WIDTH=318 >
+boolean<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:byte<BR>
+</TD>
+<TD WIDTH=318 >
+byte<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:Qname<BR>
+</TD>
+<TD WIDTH=318 >
+javax.xml.namespace.QName<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:dateTime<BR>
+</TD>
+<TD WIDTH=318 >
+java.util.Calendar<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:base64Binary<BR>
+</TD>
+<TD WIDTH=318 >
+byte[]<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=203 >
+xsd:hexBinary<BR>
+</TD>
+<TD WIDTH=318 >
+byte[]<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 16, SOAP Server 2 Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Exceptions
+</center></b>
+<BR>java.rmi.RemoteException
+and subclasses map to SOAP Fault
+<BR><BR>Fault
+code is name of exception class
+<BR><BR><BR>Other
+exceptions map to wsdl:fault
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 16, SOAP Server 2 Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc446664113"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Using
+Default Bean Mappers
+</H2>
+<BR>A
+Bean is a class with getX() setX() methods for each field
+<BR><BR>From
+Axis samples/userguid/example5
+<BR>Author
+Glen Daniels 
+<BR>Copyright
+(c) 2001 The Apache Software Foundation.
+<BR><BR>
+
+<PRE>
+public class Order
+{
+    private String customerName;
+    private String shippingAddress;
+    private String itemCodes[];
+    private int quantities[];
+    
+    public String getCustomerName() { return customerName; }
+    public void setCustomerName(String name) 
+      { customerName = name; }
+    
+    public String getShippingAddress() { return shippingAddress; }
+    public void setShippingAddress(String address)
+    { shippingAddress = address; }
+    
+    public String [] getItemCodes() { return itemCodes; }
+    public void setItemCodes(String [] items)
+    { itemCodes = items; }
+    
+    public int [] getQuantities()  { return quantities; }
+    public void setQuantities(int [] quants)
+    { quantities = quants; }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 16, SOAP Server 2 Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+Specify
+in WSDD the Bean
+
+</center></b>
+<BR>
+
+<PRE>
+&lt;deployment xmlns="http://xml.apache.org/axis/wsdd/"
+            xmlns:java="http://xml.apache.org/axis/wsdd/providers/java"&gt;
+ &lt;service name="OrderProcessor" provider="java:RPC"&gt;
+  &lt;parameter name="className" 
+      value="samples.userguide.example5.BeanService"/&gt;
+  &lt;parameter name="allowedMethods" value="processOrder"/&gt;
+  &lt;beanMapping qname="myNS:Order" 
+      xmlns:myNS="urn:BeanService"
+             
+      languageSpecificType="java:samples.userguide.example5.Order"/&gt;
+ &lt;/service&gt;
+&lt;/deployment&gt;
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 16, SOAP Server 2 Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+
+<b><center>
+The
+Service
+
+</center></b>
+<BR>
+
+<PRE>
+package samples.userguide.example5;
+public class BeanService
+{
+    public String processOrder(Order order)
+    {
+        String sep = System.getProperty("line.separator");
+        
+        String response = "Hi, " + order.getCustomerName() + "!" + sep;
+        
+        response += sep + "You seem to have ordered the following:" + sep;
+        
+        String [] items = order.getItemCodes();
+        int [] quantities = order.getQuantities();
+        
+        for (int i = 0; i &lt; items.length; i++) {
+            response += sep + quantities[i] + " of item : " + items[i];
+        }
+        
+        response += sep + sep +
+                    "If this had been a real order processing system, "+
+                    "we'd probably have charged you about now.";
+        
+        return response;
+    }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 16, SOAP Server 2 Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc446664114"></a>
+</PRE>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Custom
+Mappings
+</H2>
+<BR>You
+need:
+<BR>
+<UL>
+<LI>   Factories<LI>   Serializers/Deserializers<LI>   WSDD
+entry
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 16, SOAP Server 2 Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Example
+&#8211; Axis samples/encoding
+
+</center></b>
+<BR>
+
+<b><center>
+Data.java
+</center></b>
+<BR>
+
+<PRE>
+package samples.encoding;
+   
+public class Data {
+    public String stringMember;
+    public Float floatMember;
+    public Data dataMember;
+    
+    public String toString()  {
+        return getStringVal("", this);
+    }
+    
+    public String getStringVal(String indent, Data topLevel)   {
+        String ret = "\n" + indent + "Data:\n";
+        ret +=       indent + " str[" + stringMember + "]\n";
+        ret +=       indent + " float[" + floatMember + "]\n";
+        ret +=       indent + " data[";
+        
+        if (dataMember != null) {
+            if (dataMember == topLevel) {
+                ret += " top level";
+            } else
+                ret += dataMember.getStringVal(indent + " ", topLevel)+"\n" + indent;
+        } else
+            ret += " null";
+        
+        ret += " ]";
+        return ret;
+    }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 16, SOAP Server 2 Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+
+<b><center>
+Factories
+</center></b>
+DeserializerFactory
+<BR>
+
+<PRE>
+package samples.encoding;
+import org.xml.sax.Attributes;
+import org.xml.sax.SAXException;
+import javax.xml.namespace.QName;
+import java.io.IOException;
+import org.apache.axis.encoding.Serializer;
+import org.apache.axis.encoding.SerializerFactory;
+import org.apache.axis.encoding.SerializationContext;
+import org.apache.axis.encoding.Deserializer;
+import org.apache.axis.encoding.DeserializerFactory;
+import org.apache.axis.encoding.DeserializationContext;
+import org.apache.axis.encoding.Deserializer;
+import org.apache.axis.Constants;
+   
+import java.util.Iterator;
+import java.util.Vector;
+   
+public class DataDeserFactory implements DeserializerFactory {
+    private Vector mechanisms;
+   
+    public DataDeserFactory() {
+    }
+    public javax.xml.rpc.encoding.Deserializer getDeserializerAs(
+         String mechanismType) {
+        return new DataDeser();
+    }
+    public Iterator getSupportedMechanismTypes() {
+        if (mechanisms == null) {
+            mechanisms = new Vector();
+            mechanisms.add(Constants.AXIS_SAX);
+        }
+        return mechanisms.iterator();
+    }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 16, SOAP Server 2 Slide # 20</A><!firstVideo20></pre></DIV>
+package samples.encoding;
+   
+import org.xml.sax.Attributes;
+import org.xml.sax.SAXException;
+import javax.xml.namespace.QName;
+import java.io.IOException;
+import org.apache.axis.encoding.Serializer;
+import org.apache.axis.encoding.SerializerFactory;
+import org.apache.axis.encoding.SerializationContext;
+import org.apache.axis.encoding.Deserializer;
+import org.apache.axis.encoding.DeserializerFactory;
+import org.apache.axis.encoding.DeserializationContext;
+import org.apache.axis.encoding.Deserializer;
+import org.apache.axis.Constants;
+   
+import java.util.Iterator;
+import java.util.Vector;
+      
+public class DataSerFactory implements SerializerFactory {
+    private Vector mechanisms;
+   
+    public DataSerFactory() {
+    }
+    public javax.xml.rpc.encoding.Serializer getSerializerAs(String 
+         mechanismType) {
+        return new DataSer();
+    }
+    public Iterator getSupportedMechanismTypes() {
+        if (mechanisms == null) {
+            mechanisms = new Vector();
+            mechanisms.add(Constants.AXIS_SAX);
+        }
+        return mechanisms.iterator();
+    }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 16, SOAP Server 2 Slide # 21</A><!firstVideo21></pre></DIV>
+</PRE>
+
+<b><center>
+Serializer
+</center></b>
+
+<PRE>
+package samples.encoding;
+</PRE>
+   <BR>
+
+<PRE>
+import org.apache.axis.encoding.SerializationContext;
+import org.apache.axis.encoding.Serializer;
+import org.apache.axis.message.SOAPHandler;
+import org.apache.axis.Constants;
+import org.xml.sax.Attributes;
+import org.xml.sax.SAXException;
+import org.apache.axis.Constants;
+import org.apache.axis.wsdl.fromJava.Types;
+import javax.xml.namespace.QName;
+import java.io.IOException;
+import java.util.Hashtable;
+   
+public class DataSer implements Serializer
+{
+    public static final String STRINGMEMBER = "stringMember";
+    public static final String FLOATMEMBER = "floatMember";
+    public static final String DATAMEMBER = "dataMember";
+    public static final QName myTypeQName = new QName("typeNS", "Data");
+   
+</PRE>
+
+  
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 16, SOAP Server 2 Slide # 22</A><!firstVideo22></pre></DIV>
+
+<PRE>
+   public void serialize(QName name, Attributes attributes,
+                          Object value, SerializationContext context)
+        throws IOException
+    {
+        if (!(value instanceof Data))
+            throw new IOException("Can't serialize a " + value.getClass().getName() 
+         + " with a DataSerializer.");
+        Data data = (Data)value;
+   
+        context.startElement(name, attributes);
+        context.serialize(
+         new QName("", STRINGMEMBER), null, data.stringMember);
+   
+        context.serialize(
+            new QName("", FLOATMEMBER), null, data.floatMember);
+   
+        context.serialize(
+            new QName("", DATAMEMBER), null, data.dataMember);
+   
+        context.endElement();
+    }
+   
+    public String getMechanismType() { return Constants.AXIS_SAX; }
+    public boolean writeSchema(Types types) throws Exception {
+        return false;
+    }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 16, SOAP Server 2 Slide # 23</A><!firstVideo23></pre></DIV>
+</PRE>
+
+<b><center>
+Deserializer
+</center></b>
+<BR>
+
+<PRE>
+package samples.encoding;
+   
+import org.apache.axis.encoding.DeserializationContext;
+import org.apache.axis.encoding.Deserializer;
+import org.apache.axis.encoding.DeserializerImpl;
+import org.apache.axis.encoding.FieldTarget;
+import org.apache.axis.Constants;
+import org.apache.axis.message.SOAPHandler;
+import org.xml.sax.Attributes;
+import org.xml.sax.SAXException;
+   
+import javax.xml.namespace.QName;
+import java.util.Hashtable;
+   
+public class DataDeser extends DeserializerImpl
+{
+    public static final String STRINGMEMBER = "stringMember";
+    public static final String FLOATMEMBER = "floatMember";
+    public static final String DATAMEMBER = "dataMember";
+    public static final QName myTypeQName = new QName("typeNS", "Data");
+    
+    private Hashtable typesByMemberName = new Hashtable();  
+    
+    public DataDeser()
+    {
+        typesByMemberName.put(STRINGMEMBER, Constants.XSD_STRING);
+        typesByMemberName.put(FLOATMEMBER, Constants.XSD_FLOAT);
+        typesByMemberName.put(DATAMEMBER, myTypeQName);
+        value = new Data();
+    }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 16, SOAP Server 2 Slide # 24</A><!firstVideo24></pre></DIV>
+    
+    /** DESERIALIZER STUFF - event handlers
+     */
+    public SOAPHandler onStartChild(String namespace,
+                                    String localName,
+                                    String prefix,
+                                    Attributes attributes,
+                                    DeserializationContext context)
+        throws SAXException
+    {
+        QName typeQName = (QName)typesByMemberName.get(localName);
+        if (typeQName == null)
+            throw new SAXException("Invalid element in Data struct - " + 
+               localName);
+        
+        // These can come in either order.
+        Deserializer dSer = context.getDeserializerForType(typeQName);
+        try {
+            dSer.registerValueTarget(new FieldTarget(value, localName));
+        } catch (NoSuchFieldException e) {
+            throw new SAXException(e);
+        }
+        
+        if (dSer == null)
+            throw new SAXException("No deserializer for a " + typeQName );
+        
+        return (SOAPHandler)dSer;
+    }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 16, SOAP Server 2 Slide # 25</A><!firstVideo25></pre></DIV>
+</PRE>
+
+<b><center>
+WSDD
+</center></b>
+<BR>
+
+<PRE>
+&lt;deployment name="test" 
+   xmlns="http://xml.apache.org/axis/wsdd/"
+           
+   xmlns:java="http://xml.apache.org/axis/wsdd/providers/java"
+   xmlns:xsi="http://www.w3.org/2000/10/XMLSchema-instance"&gt;
+  &lt;service name="ElementService" provider="java:RPC"&gt;
+    &lt;parameter name="className" 
+         value="samples.encoding.ElementService" /&gt;
+    &lt;parameter name="allowedMethods" value="echoElement" /&gt;
+   &lt;typeMapping qname="typeNS:Data" 
+      xmlns:typeNS="urn:DataExample"
+      languageSpecificType="java:samples.encoding"
+      serializer="samples.encoding..DataSerFactory"
+      deserializer="samples.encoding.DataDeserFactory"
+      encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/&gt;
+  &lt;/service&gt;
+&lt;/deployment&gt;
+</PRE>
+<BR>
+
+<PRE>
+
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../SOAPServer/SOAPServer.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring03/cs683/notes/SOAPServer2/SOAPServer2.html&width=0&type=alt>
+	</SUB> visitors since 20-Mar-03
+	&nbsp&nbsp&nbsp<A HREF="../AXIS/AXIS.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

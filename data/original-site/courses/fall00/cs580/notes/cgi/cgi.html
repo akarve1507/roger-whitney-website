@@ -1,0 +1,1218 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 15, WWW & Client-Server
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2000<BR>
+		WWW & Client-Server
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../forms/forms.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../fastcgi/fastcgi.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2000, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 23-Oct-00</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 15, WWW & Client-Server </H3></CENTER>
+<UL>
+<A HREF="cgi.html#Heading1">WWW as a Client-Server System</A><BR>
+<UL>
+<A HREF="cgi.html#Heading2">Special Web Servers</A><BR>
+<A HREF="cgi.html#Heading3">Special API for Web servers</A><BR>
+<UL>
+<A HREF="cgi.html#Heading4">Servlets</A><BR>
+</UL>
+<A HREF="cgi.html#Heading5">Common Gateway Interface (CGI)</A><BR>
+<UL>
+<A HREF="cgi.html#Heading6">Finding and running the CGI program</A><BR>
+<A HREF="cgi.html#Heading7">Sending a Response to the server</A><BR>
+<UL>
+<A HREF="cgi.html#Heading8">CGI Examples of Sending Data to a Sever</A><BR>
+</UL>
+<A HREF="cgi.html#Heading9">Information from the Web server to the CGI Program</A><BR>
+<UL>
+<A HREF="cgi.html#Heading10">Example of CGI Environment Variables</A><BR>
+<A HREF="cgi.html#Heading11">GET Method Example 1. URL</A><BR>
+<A HREF="cgi.html#Heading12">GET Method Example 2. URL bad form</A><BR>
+<A HREF="cgi.html#Heading13">GET Method Example 3. A Form</A><BR>
+</UL>
+<A HREF="cgi.html#Heading14">CGI &amp; Java</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<BR>
+
+<b><center>
+References
+</center></b>
+Apache
+Modules 
+<A HREF="http://modules.apache.org/">http://modules.apache.org/</A>
+<BR><BR>Servlets
+<A HREF="http://java.sun.com/products/servlet/2.2/javadoc/index.html">http://java.sun.com/products/servlet/2.2/javadoc/index.html</A><BR><BR>Tomcat
+<A HREF="http://jakarta.apache.org/">http://jakarta.apache.org/</A><BR><BR>JRun
+<A HREF="http://www.allaire.com/products/jrun/index.cfm">http://www.allaire.com/products/jrun/index.cfm</A><BR><BR>FastCGI
+<A HREF="http://www.fastcgi.com/">http://www.fastcgi.com/</A><BR><BR>The
+Common Gateway Interface 
+<A HREF="http://hoohoo.ncsa.uiuc.edu/cgi/overview.html">http://hoohoo.ncsa.uiuc.edu/cgi/overview.html</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 15, WWW & Client-Server Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+WWW
+as a Client-Server System
+</H1>
+<BR>Many
+people use WWW to implement client-server systems
+<BR><BR>Advantages:<BR><BR>
+<UL>
+<LI>   WWW
+browsers are everywhere
+<LI>   People
+know how to use WWW
+<LI>   No
+need to distribute updates to your client
+<LI>   Provides
+links to your services
+</UL><BR>Disadvantages:<BR><BR>
+<UL>
+<LI>   Browsers
+have limited functionality
+<LI>   http
+is stateless
+<LI>   http
+is slow for some applications
+<LI>   HTML
+is static
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 15, WWW & Client-Server Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Generating
+HTML pages dynamically
+
+</center></b>
+<BR>WWW
+client-server systems need more interaction than static web pages
+<BR><BR>
+<UL>
+<LI>   Dynamically
+generate HTML pages
+</UL><BR>
+<UL>
+<LI>   Augment
+the functionality of browsers
+</UL><BR><BR>Web
+server applications
+<BR><BR>
+<UL>
+<LI>   Code/programs
+used to dynamically generate HTML
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 15, WWW & Client-Server Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Ways
+to Dynamically generate HTML
+
+</center></b>
+<BR>
+<UL>
+<LI>   Special
+Web servers
+<LI>   Special
+API for Web servers
+<LI>   Servlets<LI>   CGI<LI>   FastCGI<LI>   Active
+Web pages
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 15, WWW & Client-Server Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Special
+Web Servers
+</H2>
+<BR>Basic
+HTTP is not hard to implement
+<BR><BR>Write
+your own server to produce dynamic responses
+<BR><BR>Not
+common
+<BR><BR><BR>Examples<BR><BR>
+<UL>
+<LI>   Assignment
+2
+<LI>   Class
+Wiki
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 15, WWW & Client-Server Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Special
+API for Web servers
+</H2>
+<BR>Web
+servers allow you to link code to extend their functionality
+<BR><BR>Examples<BR><BR>
+<UL>
+<LI>   Netscape
+Server API (NSAPI<A NAME="Index1"></A>)
+<LI>   Internet
+Server API (ISAPI<A NAME="Index2"></A>)
+- Microsoft
+<LI>   Apache
+Modules 
+<A HREF="http://modules.apache.org/">http://modules.apache.org/</A><LI>   Servlets</UL><BR>Pros:<BR><BR>
+<UL>
+<LI>   Fast
+response time
+</UL><BR>Cons<BR><BR>
+<UL>
+<LI>   Steep
+learning curve
+<LI>   Proprietary<LI>   Language
+dependence
+<LI>   No
+process isolation
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 15, WWW & Client-Server Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Servlets<A NAME="Index3"></A></H3>
+
+<b><center>
+Background
+</center></b>
+<BR>Started
+by Sun
+<BR><BR>Sun
+controls the Servlet API (
+<A HREF="http://java.sun.com/products/servlet/2.2/javadoc/index.html">http://java.sun.com/products/servlet/2.2/javadoc/index.html</A>)<BR><BR>Tomcat
+- Apache module that supports servlets &amp; Java Server pages
+<BR><BR>JRun
+- commercial product supporting servlets &amp; Java Server pages
+<BR><BR>
+
+<b><center>
+What
+are Servlets?
+
+</center></b>
+<BR>Java
+programs that are
+<BR>
+
+<dl><dl>
+<dt>Run
+as part of a web server
+
+<dt>Mapped
+to URLs
+</dl></dl>
+Servlet
+API contains 40 classes &amp; interfaces
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 15, WWW & Client-Server Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Sample
+Servlet Program
+
+</center></b>
+
+<PRE>
+import java.io.*;
+import java.util.Date;
+import javax.servlet.*;
+public class SimpleDateServlet extends GenericServlet 
+   {
+   public void service(ServletRequest request, 
+      ServletResponse response) 
+      throws ServletException, IOException
+      {
+      InputStream rawIn;
+      DataInputStream  parsedInput;
+      
+      rawIn = request.getInputStream();
+      parsedInput = new DataInputStream(rawIn);
+      
+      ServletOutputStream out = response.getOutputStream();
+      
+      String inputLine = parsedInput.readLine();
+      if (inputLine.startsWith("date"))
+         {
+         Date now = new Date();
+         out.println( now.toString() );
+         }
+      else
+         out.println( "Invalid Input" );
+      }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 15, WWW & Client-Server Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+Servlet
+that Displays Form Data
+
+</center></b>
+
+<PRE>
+import java.io.*;
+import java.util.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
+public class SnoopServlet extends HttpServlet 
+   {
+   public void doGet (HttpServletRequest request, 
+      HttpServletResponse response)
+      throws ServletException, IOException   
+      {
+      response.setContentType("text/html");
+      
+      ServletOutputStream out = response.getOutputStream();
+      Enumeration names = request.getParameterNames();
+      if (names.hasMoreElements()) 
+         {
+         out.println("&lt;pre&gt;");
+         while (names.hasMoreElements()) 
+            {
+            String formItemName = (String)names.nextElement();
+            String formItemValues[] = 
+               (String []) request.getParameterValues(formItemName);
+            if (formItemValues != null) 
+               {
+               out.print("&lt;b&gt; " + formItemName + " = &lt;/b&gt;"); 
+               out.println(formItemValues[0]);
+               }
+            out.println("&lt;p&gt;");
+            }
+         out.println("&lt;/pre&gt;");
+         }
+      out.println("&lt;/body&gt;&lt;/html&gt;");
+      }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 15, WWW & Client-Server Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Common
+Gateway Interface<A NAME="Index4"></A>
+(CGI<A NAME="Index5"></A>)</H2>
+<BR>Standard
+for calling external programs
+<BR><BR>The
+basic idea
+<BR><BR>
+
+<dl><dl>
+<dt>Web
+server receives a CGI request
+
+<dt>Web
+server starts the requested CGI program
+
+<dt>Web
+server passes request data to CGI program
+
+<dt>CGI
+program processes request
+
+<dt>CGI
+program return data to Web server
+
+<dt>Web
+server returns response to web client
+</dl></dl>
+<BR>Pros<BR>
+<UL>
+<LI>   Simplicity<LI>   Language
+independence
+<LI>   Process
+isolation
+</UL><BR>Cons<BR><BR>
+<UL>
+<LI>   Start
+up costs for CGI program per request
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 15, WWW & Client-Server Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+The
+basic questions
+
+</center></b>
+<BR>
+<UL>
+<LI>   How
+does the Web server find and run the CGI program?
+</UL><BR>
+<UL>
+<LI>   How
+do the Web server and CGI program communicate?
+</UL><BR>
+<UL>
+<LI>   What
+information can be sent from Web Server to the CGI program?
+</UL><BR>
+<UL>
+<LI>   What
+information can be sent from the CGI program to the Web Server?
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 15, WWW & Client-Server Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Finding
+and running the CGI program
+</H3>
+<BR>Web
+server is configured to treat files in particular directories as programs
+<BR><BR>Often
+cgi-bin indicates a such a CGI directory
+<BR><BR>All
+files in a CGI directory and subdirectories are treated as programs
+<BR><BR>A
+URL that references a program in a CGI directory will cause the Web server to
+run that program as a CGI program
+<BR><BR><BR><BR>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Sending
+a Response to the server
+</H3>
+<BR><BR>CGI
+program writes the response on the standard output
+<BR><BR>The
+server reads the output and forms http response
+<BR><BR>CGI
+defines headers for communication from CGI program to server
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 15, WWW & Client-Server Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+The
+CGI Return Headers (CGI/1.1)
+
+</center></b>
+<BR>
+The
+output of scripts begins with a small header. This header consists of text
+lines, in the same format as an HTTP header, terminated by a blank line (a line
+with only a linefeed or CR/LF). 
+<BR><BR>Any
+headers that are not server directives are sent directly back to the client.
+Currently, this specification defines three server directives:
+<BR>
+<BR>Content-type
+<BR><BR>
+
+<dl><dl>
+<dt>This
+is the MIME type of the document you are returning. 
+</dl></dl>
+<BR>Location
+<BR><BR>
+
+<dl><dl>
+<dt>Returns
+to the server a reference to a document
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>If
+is a URL, the server will issue a redirect to the client. 
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>If
+is a virtual path, the server will retrieve the document specified
+</dl></dl>
+<BR><BR>Status<BR><BR>
+
+<dl><dl>
+<dt>An
+HTTP/1.0 status line for the server to send to the client. 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 15, WWW & Client-Server Slide # 14</A><!firstVideo14></pre></DIV>
+<A NAME="Heading8"></A><H4 ALIGN=CENTER>
+CGI
+Examples of Sending Data to a Sever
+</H4>
+
+<b><center>
+Content-type
+Example 1 Simple Text
+
+</center></b>
+<BR><B>File</B>:
+ hiMomTextPlain
+<BR><BR><B>Location</B>:
+ /net/www/www-eli/cgi-bin/cgiExamples
+<BR><BR><B>CGI
+directory:
+</B>
+/net/www/www-eli/cgi-bin
+<BR><BR><B>File
+Contents:
+</B><BR><BR>
+
+<PRE>
+   #!/bin/sh
+   echo Content-type: text/plain
+   echo
+   echo Hi Mom,
+   echo
+   echo    How is Dad?
+   echo I am fine.
+</PRE>
+<BR><B>URL</B>:
+<BR><A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/hiMomTextPlain">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/hiMomTextPlain</A><BR><BR>Result
+in Netscape when open above URL:
+<BR><BR>
+
+<PRE>
+   Hi Mom,
+   How is Dad?
+   I am fine.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 15, WWW & Client-Server Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Content-type
+Example 1 Simple Text
+
+</center></b>
+<BR><BR><B>Telnet
+Session:
+</B><BR><BR>
+
+<PRE>
+   /net/www/www-eli-&gt; telnet www.eli.sdsu.edu 80
+   Trying 130.191.226.80...
+   Connected to www.eli.sdsu.edu.
+   Escape character is '^]'.
+   GET /cgi-bin/cgiExamples/hiMomTextPlain HTTP/1.0
+   HTTP/1.0 200 OK
+   Server: Netscape-Commerce/1.12
+   Date: Saturday, 29-Mar-97 05:04:17 GMT
+   Content-type: text/plain
+   Hi Mom,
+   How is Dad?
+   I am fine.
+   Connection closed by foreign host.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 15, WWW & Client-Server Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Content-type
+Example 2 HTML
+
+</center></b>
+<BR><B>File</B>:
+ hiMomTextHtml
+<BR><BR><B>Location</B>:
+ /net/www/www-eli/cgi-bin/cgiExamples
+<BR><BR><B>CGI
+directory
+</B>:
+/net/www/www-eli/cgi-bin
+<BR><BR><B>File
+Contents:
+</B><BR><BR>
+
+<PRE>
+   #!/bin/sh
+   echo Content-type: text/html
+   echo
+   echo Hi Mom,
+   echo
+   echo    How is Dad?
+   echo I am fine.
+</PRE>
+<BR><B>URL:
+</B><BR><A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/hiMomTextHtml">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/hiMomTextHtml</A><BR><BR><BR>Result
+in Netscape when open above URL:
+<BR><BR>   Hi
+Mom, How is Dad? I am fine. 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 15, WWW & Client-Server Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Content-type
+Example 3 Some Real HTML
+
+</center></b>
+<BR><B>File</B>:
+ hiMomFancy
+<BR><BR><B>Location</B>:
+ /net/www/www-eli/cgi-bin/cgiExamples
+<BR><BR><B>CGI
+directory
+</B>:
+/net/www/www-eli/cgi-bin
+<BR><BR><B>File
+Contents:
+</B><BR><BR>
+
+<PRE>
+   #!/bin/sh
+   echo Content-type: text/html
+   echo
+   echo "&lt;B&gt;Hi Mom&lt;/B&gt;",
+   echo
+   echo    "&lt;BIG&gt;How is Dad?&lt;/BIG&gt;"
+   echo "&lt;CENTER&gt;I am fine&lt;/CENTER&gt;".
+</PRE>
+<BR><B>URL:
+</B><BR><A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/hiMomFancy">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/hiMomFancy</A><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 15, WWW & Client-Server Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Redirection
+Example 1 URL
+
+</center></b>
+<BR><B>File</B>:
+ redirectURL
+<BR><BR><B>Location</B>:
+ /net/www/www-eli/cgi-bin/cgiExamples
+<BR><BR><B>CGI
+directory:
+</B>
+/net/www/www-eli/cgi-bin
+<BR><BR><B>File
+Contents:
+</B><BR><BR>   #!/bin/sh<BR><BR>   echo
+Location: http://www.eli.sdsu.edu/index.html
+<BR>   echo<BR>   #
+All the stuff after this is does no good
+<BR>   #
+Client is working on the redirection
+<BR><BR>   echo
+"&lt;B&gt;Hi Mom&lt;/B&gt;",
+<BR>   echo<BR>   echo
+   "&lt;BIG&gt;How is Dad?&lt;/BIG&gt;"
+<BR>   echo
+"&lt;CENTER&gt;I am fine&lt;/CENTER&gt;".
+<BR><BR><BR>URL:
+<BR><A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/redirectURL">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/redirectURL</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 15, WWW & Client-Server Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Redirection
+Example 1 URL
+
+</center></b>
+<BR><BR>Telnet
+Session:
+<BR><BR>
+
+<PRE>
+   /net/www/www-eli-&gt; telnet www.eli.sdsu.edu 80
+   Trying 130.191.226.80...
+   Connected to www.eli.sdsu.edu.
+   Escape character is '^]'.
+   GET /cgi-bin/cgiExamples/redirectURL HTTP/1.0
+   HTTP/1.0 302 Found
+   Server: Netscape-Commerce/1.12
+   Date: Saturday, 29-Mar-97 06:25:26 GMT
+   Location: http://www.eli.sdsu.edu/index.html
+   &lt;B&gt;Hi Mom&lt;/B&gt;,
+   &lt;BIG&gt;How is Dad?&lt;/BIG&gt;
+   &lt;CENTER&gt;I am fine&lt;/CENTER&gt;.
+   Connection closed by foreign host.
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 15, WWW & Client-Server Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Redirection
+Example 2 Path
+
+</center></b>
+<BR><B>File</B>:
+ redirectPath
+<BR><BR><B>Location</B>:
+ /net/www/www-eli/cgi-bin/cgiExamples
+<BR><BR><B>CGI
+directory
+</B>:
+/net/www/www-eli/cgi-bin
+<BR><BR><B>File
+Contents:
+</B><BR><BR>
+
+<PRE>
+   #!/bin/sh
+   echo Location: /cgi-bin/cgiExamples/hiMomFancy
+   echo
+</PRE>
+<BR><BR><B>URL:
+</B><BR><A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/redirectPath">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/redirectPath</A><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 15, WWW & Client-Server Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Redirection
+Example 2 Path
+
+</center></b>
+<BR><B>Telnet
+Session:
+</B><BR><BR>
+
+<PRE>
+   /net/www/www-eli-&gt; telnet www.eli.sdsu.edu 80
+   Trying 130.191.226.80...
+   Connected to www.eli.sdsu.edu.
+   Escape character is '^]'.
+   GET /cgi-bin/cgiExamples/redirectPath HTTP/1.0
+   HTTP/1.0 200 OK
+   Server: Netscape-Commerce/1.12
+   Date: Saturday, 29-Mar-97 06:38:56 GMT
+   Content-type: text/html
+   &lt;B&gt;Hi Mom&lt;/B&gt;,
+   &lt;BIG&gt;How is Dad?&lt;/BIG&gt;
+   &lt;CENTER&gt;I am fine&lt;/CENTER&gt;.
+   Connection closed by foreign host.
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 15, WWW & Client-Server Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Status
+Example 1
+
+</center></b>
+<BR><B>File</B>:
+ status
+<BR><BR><B>Location</B>:
+ /net/www/www-eli/cgi-bin/cgiExamples
+<BR><BR><B>CGI
+directory
+</B>:
+/net/www/www-eli/cgi-bin
+<BR><BR><B>File
+Contents:
+</B><BR><BR>
+
+<PRE>
+   #!/bin/sh
+   echo Content-type: text/plain
+   echo Status: 298 Okey Dokey with Me
+   echo
+   echo Hi Mom,
+   echo
+   echo    How is Dad?
+   echo I am fine.
+</PRE>
+<BR><BR><B>URL:
+</B><BR><A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/status">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/status</A><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 15, WWW & Client-Server Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+Status
+Example 1
+
+</center></b>
+<BR><B>Telnet
+Session:
+</B><BR><BR>
+
+<PRE>
+   /net/www/www-eli -&gt; telnet www.eli.sdsu.edu 80
+   Trying 130.191.226.80...
+   Connected to www.eli.sdsu.edu.
+   Escape character is '^]'.
+   GET /cgi-bin/cgiExamples/status HTTP/1.0
+   HTTP/1.0 298 Okey Dokey with Me
+   Server: Netscape-Commerce/1.12
+   Date: Saturday, 29-Mar-97 19:49:50 GMT
+   Content-type: text/plain
+   Hi Mom,
+   How is Dad?
+   I am fine.
+   Connection closed by foreign host.
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 15, WWW & Client-Server Slide # 24</A><!firstVideo24></pre></DIV>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Information
+from the Web server to the CGI Program
+</H3>
+<BR>Web
+server sends data to the CGI Program via:
+<BR><BR>
+<UL>
+<LI>   Environment
+variables
+<LI>   Command
+line
+<LI>   Standard
+input
+</UL><BR><BR>
+
+<b><center>
+Environment
+Variables
+
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="169">
+      <COL width="169">
+      <COL width="169">
+</COLGROUP>
+<TR>
+<TD WIDTH=169 >
+AUTH_TYPE<BR>
+</TD>
+<TD WIDTH=169 >
+CONTENT_LENGTH<BR>
+</TD>
+<TD WIDTH=169 >
+CONTENT_TYPE<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=169 >
+DOCUMENT_ROOT<BR>
+</TD>
+<TD WIDTH=169 >
+GATEWAY_INTERFACE<BR>
+</TD>
+<TD WIDTH=169 >
+HTTP_ACCEPT<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=169 >
+HTTP_USER_AGENT
+<BR>
+</TD>
+<TD WIDTH=169 >
+PATH_INFO<BR>
+</TD>
+<TD WIDTH=169 >
+PATH_TRANSLATED
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=169 >
+QUERY_STRING
+<BR>
+</TD>
+<TD WIDTH=169 >
+REMOTE_ADDR<BR>
+</TD>
+<TD WIDTH=169 >
+REMOTE_HOST<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=169 >
+REMOTE_IDENT<BR>
+</TD>
+<TD WIDTH=169 >
+REMOTE_USER<BR>
+</TD>
+<TD WIDTH=169 >
+REQUEST_METHOD<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=169 >
+SCRIPT_NAME<BR>
+</TD>
+<TD WIDTH=169 >
+SERVER_NAME<BR>
+</TD>
+<TD WIDTH=169 >
+SERVER_PORT<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=169 >
+SERVER_PROTOCOL<BR>
+</TD>
+<TD WIDTH=169 >
+SERVER_SOFTWARE<BR>
+</TD>
+<TD WIDTH=169 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>Not
+all variables are set for each request
+<BR><BR>See
+http://hoohoo.ncsa.uiuc.edu/cgi/env.html for more information.
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 15, WWW & Client-Server Slide # 25</A><!firstVideo25></pre></DIV>
+<A NAME="Heading10"></A><H4 ALIGN=CENTER>
+Example
+of CGI Environment Variables
+</H4>
+<BR><B>File</B>:
+ variables
+<BR><BR><B>Location</B>:
+ /net/www/www-eli/cgi-bin/cgiExamples
+<BR><BR><B>URL</B>:
+<BR><A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables</A><BR><BR><B>File
+Contents:
+</B><BR>
+
+<PRE>
+   #!/bin/sh
+   # Code from http://hoohoo.ncsa.uiuc.edu/cgi/test-cgi.txt
+   echo Content-type: text/plain
+   echo
+   echo CGI/1.0 test script report:
+   echo
+   echo argc is $#. argv is "$*".
+   echo
+   echo CONTENT_LENGTH = $CONTENT_LE
+   echo CONTENT_TYPE = $CONTENT_TYPE
+   echo GATEWAY_INTERFACE = $GATEWAY_INTERFACE
+   echo HTTP_ACCEPT = "$HTTP_ACCEPT"
+   echo PATH_INFO = $PATH_INFO
+   echo PATH_TRANSLATED = $PATH_TRANSLATED
+   echo QUERY_STRING = $QUERY_STRING
+   echo REMOTE_ADDR = $REMOTE_ADDR
+   echo REMOTE_HOST = $REMOTE_HOST
+   echo REMOTE_USER = $REMOTE_USER
+   echo REQUEST_METHOD = $REQUEST_METHOD
+   echo SCRIPT_NAME = $SCRIPT_NAME
+   echo SERVER_NAME = $SERVER_NAME
+   echo SERVER_PORT = $SERVER_PORT
+   echo SERVER_PROTOCOL = $SERVER_PROTOCOL
+   echo SERVER_SOFTWARE = $SERVER_SOFTWARE
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 15, WWW & Client-Server Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+Other
+Data sent to the CGI Program
+
+</center></b>
+<BR>The
+following http request methods can be used to send other data to the CGI program:
+<BR><BR>
+
+<dl><dl>
+<dt>GET
+<dt>POST
+<dt>PUT
+<dt>ISINDEX
+query
+</dl></dl>
+<BR><BR>
+
+<b><center>
+GET
+</center></b>
+<BR>GET
+sends data via the QUERY_STRING environment variable
+<BR><BR>GET
+data is sent in one of two ways:
+<BR><BR>
+
+<dl><dl>
+<dt>Via
+a html form 
+
+<dt>By
+placing name-value pairs at the end of a URL
+</dl></dl>
+<BR>The
+data is encoded in x-www-form-urlencoded format when send via html form
+<BR><BR>
+
+<dl><dl>
+<dt>A
+space is encoded as a '+"
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>All
+characters other than a-z,  A-Z,  0-9,  '_' and space are encoded as a %
+followed by two hex digits that make up the character. 
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 15, WWW & Client-Server Slide # 27</A><!firstVideo27></pre></DIV>
+<A NAME="Heading11"></A><H4 ALIGN=CENTER>
+GET
+Method Example 1. URL
+</H4>
+<BR>URL:
+<BR><A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables?name=Roger&amp;class=596">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables?name=Roger&amp;class=596</A><BR><BR>Result
+in Netscape when open above URL:
+<BR><BR>
+
+<PRE>
+   (I removed some variables to save space)
+   CGI/1.0 test script report:
+   CONTENT_LENGTH =
+   CONTENT_TYPE =
+   QUERY_STRING = name=Roger&amp;class=cs596
+   REQUEST_METHOD = GET
+   SCRIPT_NAME = /cgi-bin/cgiExamples/variables
+   SERVER_PORT = 80
+   SERVER_PROTOCOL = HTTP/1.0
+   SERVER_SOFTWARE = Netscape-Commerce/1.12
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 15, WWW & Client-Server Slide # 28</A><!firstVideo28></pre></DIV>
+<A NAME="Heading12"></A><H4 ALIGN=CENTER>
+GET
+Method Example 2. URL bad form
+</H4>
+<BR>URL:
+<BR><A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables?name&lt;Roger;class@cs596">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables?name&lt;Roger;class@cs596</A><BR><BR>Result
+in Netscape when open above URL:
+<BR><BR>
+
+<PRE>
+CGI/1.0 test script report:
+argc is 1. argv is name\&lt;Roger\;class@cs596.
+CONTENT_LENGTH =
+CONTENT_TYPE =
+GATEWAY_INTERFACE = CGI/1.1
+HTTP_ACCEPT = image/gif, image/x-xbitmap, image/jpeg, image/pjpeg, image/png, */*
+PATH_INFO =
+PATH_TRANSLATED =
+QUERY_STRING = name&lt;Roger;class@cs596
+REMOTE_ADDR = 24.177.53.118
+REMOTE_HOST =
+REMOTE_USER =
+REQUEST_METHOD = GET
+SCRIPT_NAME = /cgi-bin/cgiExamples/variables
+SERVER_NAME = www.eli.sdsu.edu
+SERVER_PORT = 80
+SERVER_PROTOCOL = HTTP/1.0
+SERVER_SOFTWARE = Apache/1.3.9 (Unix) PHP/3.0.12
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 15, WWW & Client-Server Slide # 29</A><!firstVideo29></pre></DIV>
+</PRE>
+<A NAME="Heading13"></A><H4 ALIGN=CENTER>
+GET
+Method Example 3. A Form
+</H4>
+<BR>The
+Form, HTML 
+<BR>
+
+<PRE>
+   &lt;P&gt;
+   &lt;FORM ACTION=
+   "http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables"
+   METHOD="GET"&gt;
+   &lt;INPUT TYPE="checkbox" NAME="top" VALUE="on"&gt;
+   &lt;INPUT TYPE="checkbox" NAME="left" VALUE="on"&gt;
+   &lt;INPUT TYPE="submit" VALUE="Submit"&gt; &lt;P&gt;
+   &lt;/FORM&gt;
+</PRE>
+<BR>The
+Form, Rendered
+<BR><BR>&lt;FORM
+METHOD="GET"  ACTION="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables"&gt;
+<BR>&lt;INPUT
+TYPE="CHECKBOX" NAME="top" VALUE="on"&gt;   
+<BR>&lt;INPUT
+TYPE="CHECKBOX" NAME="left" VALUE="on"&gt; 
+<BR>&lt;INPUT
+TYPE="SUBMIT" VALUE="Submit"&gt;  
+<BR>&lt;/FORM&gt;<BR><BR>Result
+in Netscape upon submit, both boxes checked:
+<BR><BR>
+
+<PRE>
+   CGI/1.0 test script report:
+   argc is 0. argv is .
+   CONTENT_LENGTH =
+   GATEWAY_INTERFACE = CGI/1.1
+   REQUEST_METHOD = GET
+   QUERY_STRING = top=on&amp;left=on
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 15, WWW & Client-Server Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+POST
+and PUT
+
+</center></b>
+<BR>When
+data is sent via POST or PUT, 
+<BR><BR>the
+CONTENT_LENGTH environment variable contains the number of bytes of data sent
+to the CGI program via the standard input
+<BR><BR><BR>
+
+<b><center>
+POST
+Method Example 1. A Form
+
+</center></b>
+<BR>The
+Form, HTML 
+<BR>
+
+<PRE>
+   &lt;P&gt;
+   &lt;FORM ACTION=
+   "http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables"
+   METHOD="POST"&gt;
+   &lt;INPUT TYPE="checkbox" NAME="top" VALUE="on"&gt;
+   &lt;INPUT TYPE="checkbox" NAME="left" VALUE="on"&gt;
+   &lt;INPUT TYPE="submit" VALUE="Submit"&gt; &lt;P&gt;
+   &lt;/FORM&gt;
+</PRE>
+<BR>The
+Form, Rendered
+<BR>&lt;FORM
+METHOD="POST"  ACTION="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables"&gt;
+<BR>&lt;INPUT
+TYPE="CHECKBOX" NAME="top" VALUE="on"&gt;   
+<BR>&lt;INPUT
+TYPE="CHECKBOX" NAME="left" VALUE="on"&gt; 
+<BR>&lt;INPUT
+TYPE="SUBMIT" VALUE="Submit"&gt;  
+<BR>&lt;/FORM&gt;<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 15, WWW & Client-Server Slide # 31</A><!firstVideo31></pre></DIV>Result
+in Netscape upon submit, both boxes checked:
+<BR><BR>
+
+<PRE>
+   CGI/1.0 test script report:
+   argc is 0. argv is .
+   CONTENT_LENGTH =
+   CONTENT_TYPE = application/x-www-form-urlencoded
+   GATEWAY_INTERFACE = CGI/1.1
+   HTTP_ACCEPT = image/gif, image/x-xbitmap, image/jpeg, image/pjpeg, */*
+   PATH_INFO =
+   PATH_TRANSLATED =
+   QUERY_STRING =
+   REMOTE_ADDR = 130.191.4.123
+   REMOTE_HOST = ebbsrv1p22.sdsu.edu
+   REMOTE_USER =
+   REQUEST_METHOD = POST
+   SCRIPT_NAME = /cgi-bin/cgiExamples/variables
+   SERVER_NAME = www.eli.sdsu.edu
+   SERVER_PORT = 80
+   SERVER_PROTOCOL = HTTP/1.0
+   SERVER_SOFTWARE = Netscape-Commerce/1.12
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 15, WWW & Client-Server Slide # 32</A><!firstVideo32></pre></DIV>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+CGI
+&amp; Java
+</H3>
+<BR>Problems
+using Java program as CGI
+<BR><BR>
+<UL>
+<LI>   Java
+can not read environment variables 
+</UL><BR>
+
+<dl><dl>
+<dt>CGI
+requires access to environment variables 
+</dl></dl>
+<BR>
+<UL>
+<LI>   Java
+programs are started with a two word command: 
+</UL><BR>
+
+<dl><dl>
+<dt>"java
+ClassName" 
+
+<dt>All
+methods of calling CGI programs (in Unix) only allow a one-word command to
+start the program 
+</dl></dl>
+<UL>
+<LI>   Java
+uses the CLASSPATH environment variable to find classes 
+</UL><BR>
+
+<dl><dl>
+<dt>The
+web server, not you, runs your CGI programs. 
+
+<dt>Your
+CGI programs do not use your environment
+</dl></dl>
+<BR><BR><BR>Problems
+with Java &amp; CGI on rohan
+<BR><BR>
+<UL>
+<LI>   CGI
+programs on rohan do not have write permission on rohan
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 15, WWW & Client-Server Slide # 33</A><!firstVideo33></pre></DIV>
+
+<b><center>
+Solution
+to Java &amp; CGI problems
+
+</center></b>
+<BR>Use
+a wrapper program
+<BR><BR>A
+sample CGI Java program
+<BR>
+
+<PRE>
+class HiMom {
+   public static void main(String args[]) {
+   System.out.print("Content-type: text/plain\n\n");
+   System.out.println("Hi Mom");
+   }  
+}
+</PRE>
+<BR>A
+simple wrapper for Hi Mom
+<BR><BR>
+
+<PRE>
+#!/bin/sh
+JAVA="/opt/java/bin/java"
+$JAVA  HiMom 
+</PRE>
+Make
+the URL request refer to the wrapper program
+<BR><BR>See
+<A HREF="http://www-rohan.sdsu.edu/faculty/vinge/courses/spring00/cs580/notes/cgiJava/cgiJava.html">http://www-rohan.sdsu.edu/faculty/vinge/courses/spring00/cs580/notes/cgiJava/cgiJava.html</A>
+for a complete solution
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../forms/forms.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall00/cs580/notes/cgi/cgi.html&width=0&type=alt>
+	</SUB> visitors since 23-Oct-00
+	&nbsp&nbsp&nbsp<A HREF="../fastcgi/fastcgi.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

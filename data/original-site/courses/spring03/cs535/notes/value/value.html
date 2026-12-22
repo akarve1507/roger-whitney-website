@@ -1,0 +1,216 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 12, ValueWithHistory
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming<BR>
+		Spring Semester, 2003<BR>
+		ValueWithHistory
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../OOTerms/OOTerms.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../dispatch/dispatch.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 13-Mar-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 12, ValueWithHistory </H3></CENTER>
+<UL>
+<A HREF="value.html#Heading1">ValueWithHistory</A><BR>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+Ralph
+Johnson&#8217;s Lecture notes, Lecture 8 Object Identity
+http://st-www.cs.uiuc.edu/users/cs497/lectures.html 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 12, ValueWithHistory Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+ValueWithHistory</H1>
+<BR>Represents
+a value that changes over time
+<BR><BR>Answer
+its value at any point in time
+<BR><BR>Update
+its value at any point in time
+<BR><BR>Add
+to value from any point in time into the future
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 12, ValueWithHistory Slide # 3</A><!firstVideo3></pre></DIV><BR>Instead
+of storing a value in a variable
+<BR><BR>Store
+it in a ValueWithHistory
+<BR><BR>
+
+<PRE>
+balance := ValueWithHistory zero.
+balance at: Date today put: 25.0s2.
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 12, ValueWithHistory Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+Main
+Access methods
+
+</center></b>
+<BR>at:
+aDate
+<BR>
+
+<dl><dl>
+<dt>Return
+value at the given date
+</dl></dl>
+<BR>at:
+aDate add: anAmount
+<BR>
+
+<dl><dl>
+<dt>Add
+an amount to the value at aDate and all times in the future
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 12, ValueWithHistory Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Sample
+Usage
+
+</center></b>
+<BR>
+
+<PRE>
+testAdding
+   | value today yesterday tomorrow |
+   today :=Date today.
+   yesterday :=today subtractDays: 1.
+   tomorrow := today addDays: 1.
+   value := ValueWithHistory zero.
+   value
+      at: today add: 1;
+      at: yesterday add: 2;
+      at: tomorrow add: 5.
+   self assert: (value at:  today ) = 3.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 12, ValueWithHistory Slide # 6</A><!firstVideo6></pre></DIV>
+
+<PRE>
+
+Smalltalk defineClass: #ValueWithHistory
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'dates valueHistory '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+   
+ValueWithHistory class methodsFor: 'instance creation'
+   
+zero
+   ^self new initialize 
+   
+ValueWithHistory methodsFor: 'initialize'
+   
+initialize
+   dates := SortedSequence new.
+   valueHistory := OrderedCollection new. 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 12, ValueWithHistory Slide # 7</A><!firstVideo7></pre></DIV>
+ValueWithHistory methodsFor: 'accessing'
+   
+at: aDate 
+   | index |
+   index := dates startIndexOfIntervalContaining: aDate.
+   index isZero ifTrue: [self error: 'date is too early'].
+   ^valueHistory at: index
+   
+at: aDate add: anAmount 
+   | start |
+   start := self indexForAccessing: aDate.
+   start 
+      to: valueHistory size
+      do: [:each | valueHistory at: each put: (valueHistory at: each) + anAmount]
+   
+indexForAccessing: aDate 
+   | index |
+   index := dates startIndexOfIntervalContaining: aDate.
+   index isZero
+      ifTrue: 
+         [dates add: aDate.
+         valueHistory addFirst: 0.
+         ^1].
+   (dates at: index) = aDate ifTrue: [^index].
+   dates add: aDate.
+   valueHistory add: (valueHistory at: index) beforeIndex: index + 1.
+   ^index + 1 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 12, ValueWithHistory Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+
+<b><center>
+SortedSequence
+</center></b>
+<BR>Subclass
+of SortedCollection with one method
+<BR><BR>
+
+<PRE>
+SortedSequence&gt;&gt;startIndexOfIntervalContaining: anElement
+   self isEmpty ifTrue: [^0].
+   ^(self indexForInserting: anElement) &#8211; firstIndex
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../OOTerms/OOTerms.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring03/cs535/notes/value/value.html&width=0&type=alt>
+	</SUB> visitors since 13-Mar-03
+	&nbsp&nbsp&nbsp<A HREF="../dispatch/dispatch.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

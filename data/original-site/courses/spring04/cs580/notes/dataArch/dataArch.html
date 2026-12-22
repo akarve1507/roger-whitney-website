@@ -1,0 +1,665 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 11, Databases & Architecture
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server<BR>
+		Spring Semester, 2004<BR>
+		Databases & Architecture
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../vwdatabase/vwdatabase.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../logging/logging.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 12-Feb-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+<b><center>
+References
+</center></b>
+<BR>Patterns
+of Enterprise Application Architecture, Martin Fowler, Addison-Wesley, 2003
+<BR><a name="_Toc475090932"></a><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 11, Databases & Architecture Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Databases
+&amp; Architecture
+</H1>
+<BR>How
+to keep Sql isolated?
+<BR><BR>How
+to isolate database connection details?
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 11, Databases & Architecture Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Example
+&#8211; Office Hours
+
+</center></b>
+<BR>Common
+Operations
+<BR><BR>
+<UL>
+<LI>   Find
+Office hours for instructor X
+<LI>   Find
+office hours of any graduate advisor
+<LI>   Find
+office hours of any undergraduate advisor
+<LI>   Find
+office hours of any TA
+<LI>   Who
+has office hours at time X
+<LI>   What
+times are there no office hours
+<LI>   Add
+office hours
+<LI>   Modify
+office hours
+</UL><BR>
+
+<b><center>
+Tables
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="130">
+      <COL width="130">
+      <COL width="130">
+      <COL width="130">
+</COLGROUP>
+<TR>
+<TD WIDTH=522 COLSPAN=4 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER>Faculty<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=130 >
+Id<BR>
+</TD>
+<TD WIDTH=130 >
+Name<BR>
+</TD>
+<TD WIDTH=130 >
+Office<BR>
+</TD>
+<TD WIDTH=130 >
+Phone<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=130 >
+1<BR>
+</TD>
+<TD WIDTH=130 >
+Eckberg<BR>
+</TD>
+<TD WIDTH=130 >
+GMCS-543<BR>
+</TD>
+<TD WIDTH=130 >
+594-6834<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=130 >
+2<BR>
+</TD>
+<TD WIDTH=130 >
+Donald<BR>
+</TD>
+<TD WIDTH=130 >
+GMCS-541<BR>
+</TD>
+<TD WIDTH=130 >
+594-7248<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=130 >
+3<BR>
+</TD>
+<TD WIDTH=130 >
+Carroll<BR>
+</TD>
+<TD WIDTH=130 >
+GMCS-537<BR>
+</TD>
+<TD WIDTH=130 >
+594-7242<BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="104">
+      <COL width="104">
+      <COL width="104">
+      <COL width="104">
+      <COL width="104">
+</COLGROUP>
+<TR>
+<TD WIDTH=522 COLSPAN=5 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER>OfficeHours<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+Id<BR>
+</TD>
+<TD WIDTH=104 >
+StartTime<BR>
+</TD>
+<TD WIDTH=104 >
+EndTime<BR>
+</TD>
+<TD WIDTH=104 >
+Day<BR>
+</TD>
+<TD WIDTH=104 >
+FacultyId<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+1<BR>
+</TD>
+<TD WIDTH=104 >
+10:00<BR>
+</TD>
+<TD WIDTH=104 >
+11:00<BR>
+</TD>
+<TD WIDTH=104 >
+Tuesday<BR>
+</TD>
+<TD WIDTH=104 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+2<BR>
+</TD>
+<TD WIDTH=104 >
+10:00<BR>
+</TD>
+<TD WIDTH=104 >
+11:00<BR>
+</TD>
+<TD WIDTH=104 >
+Thursday<BR>
+</TD>
+<TD WIDTH=104 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+<BR></TD>
+<TD WIDTH=104 >
+<BR></TD>
+<TD WIDTH=104 >
+<BR></TD>
+<TD WIDTH=104 >
+<BR></TD>
+<TD WIDTH=104 >
+<BR></TD>
+</TR>
+</TABLE></DIV>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 11, Databases & Architecture Slide # 4</A><!firstVideo4></pre></DIV><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="261">
+      <COL width="261">
+</COLGROUP>
+<TR>
+<TD WIDTH=522 COLSPAN=2 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER>RoleTypes<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+ID<BR>
+</TD>
+<TD WIDTH=261 >
+Role<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+1<BR>
+</TD>
+<TD WIDTH=261 >
+Undergraduate
+Advisor
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+2<BR>
+</TD>
+<TD WIDTH=261 >
+Graduate
+Advisor
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+3<BR>
+</TD>
+<TD WIDTH=261 >
+TA<BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="261">
+      <COL width="261">
+</COLGROUP>
+<TR>
+<TD WIDTH=522 COLSPAN=2 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER>Roles<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+FacultyId<BR>
+</TD>
+<TD WIDTH=261 >
+TypeId<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+1<BR>
+</TD>
+<TD WIDTH=261 >
+2<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+2<BR>
+</TD>
+<TD WIDTH=261 >
+2<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+3<BR>
+</TD>
+<TD WIDTH=261 >
+1<BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 11, Databases & Architecture Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+DatabaseConnector
+</center></b>
+Hides
+username and password
+<BR>Can
+we hide the connections completely?
+<BR>Should
+we hide connections?
+<BR><BR>
+
+<PRE>
+public class DatabaseConnector {
+   private String databaseUrl;
+   private String user;
+   private String password;
+   private ArrayList connectionPool;
+   private static DatabaseConnector instance =
+      DatabaseConnector(&#8220;filename&#8221;);
+   public static DatabaseConnector instance() {
+      return instance;
+   }
+   private DatabaseConnector(String filename) {
+      read file for database info
+      set private fields
+   }
+   public ResultSet executeQuery( String sql ) {
+      return getStatement().executeQuery( sql);
+   }
+   public Statement getStatement() {
+      return getConnection().createStatement();
+   }
+
+   private Connection getConnection() { return a connection}
+   
+   etc
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 11, Databases & Architecture Slide # 6</A><!firstVideo6></pre></DIV><a name="_Toc475090933"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Table
+Data Gateway
+</H2>
+<BR>One
+object handles all the rows in a table or view
+<BR><BR>Each
+table has one class that knows the table
+<BR><BR>One
+object represents the table &#8211; all the rows
+<BR><BR>Gateway
+hides all the Sql from the rest of the program
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 11, Databases & Architecture Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+OfficeHoursGateway
+</center></b>
+<BR>
+
+<PRE>
+public class OfficeHoursGateway {
+   private static    String addOfficeHoursSql =
+         &#8220;INSERT 
+           INTO officeHours ( startTime, endTime, day, facultyId )
+           VALUES ( ? , ?, &#8216;?&#8217;, ?)&#8221;;
+   Private static String officeHoursSql =
+         &#8220;SELECT startTime, endTime, day
+           FROM officeHours 
+           WHERE facultyId = ?&#8221;;
+   public ResultSet officeHoursFor(int facultyId,) {
+      Statement hoursStatement = 
+         DatabaseConnector.instance().prepareStatement(officeHoursSql);
+      hoursStatement.setObject( 1, facultyId);
+      return hoursStatement.executeQuery();
+   }
+   public int setOfficeHoursFor(int facultyId, Time start, Time end, String day) {
+   
+      Statement addOfficeHours = 
+         DatabaseConnector.instance().prepareStatement(addOfficeHoursSql);
+      addOfficeHours.setObject(1, start);
+      addOfficeHours.setObject(2, end);
+      addOfficeHours.setObject(3, day);
+      addOfficeHours.setObject(4, facutlyId);
+      return addOfficeHours.executeQuery();
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 11, Databases & Architecture Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc475090934"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Transaction
+Script + Table Gateway
+</H2>
+<BR>
+
+<PRE>
+public class OfficeHoursServer {
+   private OfficeHoursGateway officeHours;
+   private FacultyGateway faculty;
+   etc.
+   public Vector officeHoursFor(String facultyName) {
+      int facultyId = faculty.idFor(facultyName,);
+      ResultSet officeHoursRows = officeHours.officeHoursFor( facultyId);
+      Vector officeHours = new Vector();
+      while (officeHoursRows.next() ) {
+            Dictionary officeHour = new Dictionary();
+            officeHour.put( &#8220;start&#8221;, officeHoursRows.getObject( &#8220;start&#8221;));
+            officeHour.put( &#8220;end&#8221;, officeHoursRows.getObject( &#8220;end&#8221;));
+            officeHour.put( &#8220;day&#8221;, officeHoursRows.getObject( &#8220;day&#8221;));
+            officeHours.add( officeHour);
+      }
+      officeHoursRows.close();
+      return officeHours;
+   }
+   etc.
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 11, Databases & Architecture Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc475090935"></a>
+</PRE>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Active
+Record
+</H2>
+<BR>Each
+domain object know how add/remove/find it state in the database
+<BR><BR>In
+simple cases 
+<BR><BR>
+<UL>
+<LI>   Class
+for each table
+<LI>   An
+object represents one row in the table
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 11, Databases & Architecture Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Faculty
+</center></b>
+<BR>
+
+<PRE>
+public class Facutly {
+   String name;
+   String phoneNumber;
+   int id;
+   etc.
+   private final static String findByNameSql =
+      &#8220;SELECT *
+        FROM faculty
+       WHERE name = &#8216;?&#8217;&#8221;;
+   public static Faculty findByName(String name ) {
+         Statement find = 
+            dabaseConnnector.prepareStatement(findByNameSql);
+         find.setObject( 1, name);
+         ResultSet facultyRow = find.executeQuery();
+         return load(facultyRow);
+   }
+   public static Faculty load( ResultSet facultyRow) {
+      create faculty object.      
+      get data out of Resultset.
+      Put data into faculty object.
+      Return faculty object.
+   }
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 11, Databases & Architecture Slide # 11</A><!firstVideo11></pre></DIV>
+
+<PRE>
+
+   public boolean hasOfficeHoursAt(Time anHour) {
+      Iterator hours = officeHours().iterator();
+      while (hours.hasNext() ) {
+         OfficeHour officeHour = (OfficeHour) hours.next();
+         if (officeHour.contains( anHour) ) return true;
+      }
+      return false;
+   }
+   public ArrayList officeHours() {
+      if( officeHours = nil ) {
+         officeHours = OfficeHour.findFor( id );
+      }
+      return officeHours;
+   }
+      
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 11, Databases & Architecture Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc475090936"></a>
+</PRE>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Domain
+Model + Active Record
+</H2>
+
+<PRE>
+         
+public class OfficeHoursServer {
+   public Vector officeHoursFor(String facultyName) {
+      Faculty X = Faculty.findByName (facultyName,);
+      ArrayList officeHours = X.officeHours();
+      
+      Convert contents of officeHOurs to XML-RPC acceptable types
+      return vector of valid XML-RPC types;
+   }
+   etc.
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 11, Databases & Architecture Slide # 13</A><!firstVideo13></pre></DIV><a name="_Toc475090937"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Object-Relational
+Mapping Layers
+</H2>
+<BR>Tools
+to automate and perform the object-relational mapping
+<BR><BR>
+<UL>
+<LI>   JDO
+&#8211; Java Data Object
+<LI>   Smalltalk
+GLORP &#8211; Generic Lightweight Object-Relational Persistence
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 11, Databases & Architecture Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc438013013"></a><a name="_Toc475090938"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Object
+Databases
+</H2>
+<BR>Store
+and retrieve objects from the database
+<BR><BR>A
+partial list
+<BR><BR>
+<UL>
+<LI>   Gemstone
+(
+<A HREF="http://www.gemstone.com/">http://www.gemstone.com/</A>)<LI>   Objectivity
+(
+<A HREF="http://www.objectivity.com/">http://www.objectivity.com/</A>)<LI>   Matisse
+(
+<A HREF="http://www.matisse.com/">http://www.matisse.com/</A>)<LI>   OmniBase
+(
+<A HREF="http://www.gorisek.com/homepage/index.html">http://www.gorisek.com/homepage/index.html</A>)<LI>   Versant
+(
+<A HREF="http://www.versant.com/index">http://www.versant.com/index</A>)<LI>   ObjectStore
+(
+<A HREF="http://www.objectstore.net/index.ssp">http://www.objectstore.net/index.ssp</A>)<LI>   Zope
+Object Database (
+<A HREF="http://zope.org/Wikis/ZODB/FrontPage">http://zope.org/Wikis/ZODB/FrontPage</A>)</UL><BR><BR><BR>No
+need to convert between objects and sql
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 11, Databases & Architecture Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+OmniBase
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+database :=OmniBase createOn: 'examples'.
+</PRE>
+<BR>
+
+<PRE>
+[OmniBase root
+   at: 'restaurantTypes'
+   put: Set newPersistent
+] evaluateAndCommitIn: database newTransaction.
+</PRE>
+<BR>OmniBase
+root is a Dictionary
+<BR><BR>Entry
+point to data
+<BR><BR>
+
+<PRE>
+Server&gt;&gt;addType: aString
+   (aString isNil or: [aString isEmpty]) ifTrue:[^false].
+   [types := OmniBase root at: 'restaurantTypes'.
+   types add: aString.
+   types markDirty]   evaluateAndCommitIn: database newTransaction.
+   ^true
+</PRE>
+<BR>
+
+<PRE>
+Server&gt;&gt;types
+   [^(OmniBase root at: 'restaurantTypes') asSortedCollection] 
+      evaluateIn: database newTransaction.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 11, Databases & Architecture Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Simplistic
+Restaurants
+
+</center></b>
+<BR><BR>
+
+<PRE>
+[OmniBase root
+   at: 'restaurants'
+   put: OrderedCollection newPersistent
+] evaluateAndCommitIn: database newTransaction.
+
+
+Server&gt;&gt;restaurantById: anInteger
+   | restaurant |
+   [restaurants :=OmniBase root at: 'restaurants'.
+    restaurant :=restaurants 
+      detect: [:each | each id = anInteger]
+      ifNone: [Dictionary new].
+    ^restaurant asDictonary
+   ] evaluateIn: database newTransaction.
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../vwdatabase/vwdatabase.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs580/notes/dataArch/dataArch.html&width=0&type=alt>
+	</SUB> visitors since 12-Feb-04
+	&nbsp&nbsp&nbsp<A HREF="../logging/logging.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

@@ -1,0 +1,1277 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 12, Sample Concurrent Server
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2000<BR>
+		Sample Concurrent Server
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../hide/hide.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../ass1/ass1.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2000, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 04-Oct-00</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 12, Sample Concurrent Server </H3></CENTER>
+<UL>
+<A HREF="sam.html#Heading1">Sample Concurrent Server</A><BR>
+<UL>
+<A HREF="sam.html#Heading2">Framework Components</A><BR>
+<A HREF="sam.html#Heading3">Basic Action</A><BR>
+</UL>
+<A HREF="sam.html#Heading4">Reflection</A><BR>
+<UL>
+<A HREF="sam.html#Heading5">Obtaining Class Objects</A><BR>
+<A HREF="sam.html#Heading6">Information about a Class</A><BR>
+<A HREF="sam.html#Heading7">Creating Objects</A><BR>
+<A HREF="sam.html#Heading8">Calling Methods</A><BR>
+</UL>
+<A HREF="sam.html#Heading9">ConcurrentServer Source Code</A><BR>
+<UL>
+<A HREF="sam.html#Heading10">ServerEngine</A><BR>
+<A HREF="sam.html#Heading11">BoundedQueue</A><BR>
+<UL>
+<A HREF="sam.html#Heading12">Sample BoundedQueue Test</A><BR>
+</UL>
+<A HREF="sam.html#Heading13">ServerThread </A><BR>
+<UL>
+<A HREF="sam.html#Heading14">ServerThread - Tests</A><BR>
+</UL>
+<A HREF="sam.html#Heading15">ConcurrentServer</A><BR>
+<UL>
+<A HREF="sam.html#Heading16">Sample Server Test</A><BR>
+<A HREF="sam.html#Heading17">SleepAction - Test Helper Class</A><BR>
+<A HREF="sam.html#Heading18">ClientThread -Test Helper Class</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Previous
+Client-Server course notes
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 12, Sample Concurrent Server Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Sample
+Concurrent Server
+</H1>
+<BR>Goals<BR><BR>
+<UL>
+<LI>   Build
+a reusable framework
+<LI>   Use
+thread pool that grows &amp; shrinks
+<LI>   Demonstrate
+testing 
+</UL><BR>Framework
+Problems
+<BR><BR>
+<UL>
+<LI>   Thread
+pool growth policy
+<LI>   Does
+not shrink thread pool
+<LI>   First
+iteration, so a bit rough
+<LI>   Making
+a framework created some complexity
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 12, Sample Concurrent Server Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Framework
+Components
+</H2>
+<BR>
+<UL>
+<LI>   ConcurrentServer<LI>   ServerThread<LI>   BoundedQueue<LI>   ServerEngine</UL><BR>
+
+<b><center>
+BoundedQueue<A NAME="Index1"></A>
+</center></b>
+<BR>Manages
+list of client requests waiting to be processed
+<BR><BR>
+
+<b><center>
+ServerEngine<A NAME="Index2"></A>
+</center></b>
+<BR>Interface
+for classes that perform the work of the server
+<BR><BR>
+
+<b><center>
+ServerThread<A NAME="Index3"></A>
+</center></b>
+<BR>Removes
+requests from BoundedQueue and hands the request to a ServerEngine
+<BR><BR><BR>
+
+<b><center>
+ConcurrentServer<A NAME="Index4"></A>
+</center></b>
+<BR>Configurable<BR><BR>Manages
+the thread pool
+<BR><BR>Accepts
+client requests and adds them to BoundedQueue
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 12, Sample Concurrent Server Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Basic
+Action
+</H2>
+<BR>ConcurrentServer
+reads settings from:
+<BR><BR>
+
+<dl><dl>
+<dt>Configuration
+file and 
+
+<dt>Command
+line
+</dl></dl>
+<BR>Settings
+indicate which concrete ServerEngine to use
+<BR><BR>ConcurrentServer
+<BR><BR>
+
+<dl><dl>
+<dt>Creates
+prototype ServerEngine
+
+<dt>Creates
+ServerThreads with different copies of ServerEngine
+
+<dt>Creates
+ServerSocket
+</dl></dl>
+<BR><BR>Basic
+ConcurrentServer run loop
+<BR><BR>
+
+<PRE>
+while (true)
+   accept new client connection
+   if queue is full close connection, repeat loop
+   if need more threads create one
+   add connection to queue
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 12, Sample Concurrent Server Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Some
+Java Magic - Class
+
+</center></b>
+<BR>Instances
+of the class 
+<B>Class</B>
+represent classes and interfaces in a running Java application
+<BR><BR>
+
+<PRE>
+Class sampleClass = Class.forName( "java.util.Vector");
+Vector instance = (Vector) sampleClass.newInstance();
+instance.addElement( "hi");
+System.out.println( instance.elementAt( 0));
+</PRE>
+<BR><BR>Class.forName
+<BR>
+
+<dl><dl>
+<dt>Converts
+string class name to a class object
+
+<dt>String
+name must be full name of the class
+</dl></dl>
+<BR>This
+is an example of Java's Reflection
+<BR><a name="_Toc437839656"></a><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 12, Sample Concurrent Server Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading4"></A><H1 ALIGN=CENTER>
+Reflection<A NAME="Index5"></A></H1>
+Reflection
+refers to the ability of a program to inspect and manipulate itself. Java added
+reflection in JDK 1.1. The class java.lang.Class and the package
+java.lang.reflect (classes Array, Constructor, Field, Method, Modifier)
+implement Java's reflection. The methods of java.lang.Class are used to get
+information about a class. The methods of the classes in java.lang.reflect
+provide further information about a class and allow methods to be invoked.
+<BR>
+<BR>
+
+<b><center>
+java.lang.Class
+Methods
+
+</center></b>
+<TABLE >
+<COLGROUP>
+      <COL width="261">
+      <COL width="261">
+</COLGROUP>
+<TR>
+<TD WIDTH=261 >
+forName(String)
+<BR>getClasses()
+<BR>getClassLoader()
+<BR>getComponentType()
+<BR>getConstructor(Class[])
+<BR>getConstructors()
+<BR>getDeclaredClasses()
+<BR>getDeclaredConstructor(Class[])
+<BR>getDeclaredConstructors()
+<BR>getDeclaredField(String)
+<BR>getDeclaredFields()
+<BR>getDeclaredMethod(String,
+Class[]) 
+<BR>getDeclaredMethods()
+<BR>getDeclaringClass()
+<BR>getField(String)
+<BR>getFields()
+<BR>
+</TD>
+<TD WIDTH=261 >
+getInterfaces()
+<BR>getMethod(String,
+Class[]) 
+<BR>getMethods()
+<BR>getModifiers()
+<BR>getName()
+<BR>getResource(String)
+<BR>getResourceAsStream(String)
+<BR>getSigners()
+<BR>getSuperclass()
+<BR>isArray()
+<BR>isAssignableFrom(Class)
+<BR>isInstance(Object)
+<BR>isInterface()
+<BR>isPrimitive()
+<BR>newInstance()
+<BR>toString()<BR>
+</TD>
+</TR>
+</TABLE>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 12, Sample Concurrent Server Slide # 7</A><!firstVideo7></pre></DIV>
+<b><center>
+Sample
+Class
+
+</center></b>
+The
+following class will be used in examples in this document.
+<BR>
+<BR>
+
+<PRE>
+public class Sample {
+   static private int privateInt = 1;
+   protected float protectedField = 1.2F;
+   int[] data = { 4, 3, 2, 1 };
+   public String message = "Hi mom";
+   
+   public Sample() {
+      System.out.println( "Default Constructor" );
+   }
+   
+   public Sample( String newMessage ) {
+      System.out.println( "One arg Constructor"  );
+      message = newMessage;
+   }
+   
+   public final void setData( int[] newData ) {
+      System.out.println( "Set data" );
+      data = newData;
+   }
+   
+   public void setFields( int anInt, float aFloat ) {
+      System.out.println( "Set fields" );
+      privateInt = anInt;
+      protectedField = aFloat;
+   }
+   
+   public String toString() {
+      return "Sample(" + privateInt + ", " + protectedField + ", " + message +")";
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 12, Sample Concurrent Server Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc437839657"></a>
+</PRE>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Obtaining
+Class Objects
+</H2>
+<BR>
+There
+are a number of ways to get a Class object for a class: Class.forName(), class
+literals (.class - class is a keyword in java), and Object.getClass(). With
+forName() the full class name 
+<B>must</B>
+be used. Import statements do not affect forName(). With class literals, one
+can either use the full class name or use import statements. The class literal
+is faster than using forName(). However, forName() uses a string, which can be
+supplied dynamically.
+<BR><BR>
+
+<PRE>
+public class Test  {
+   public static void main( String args[] ) 
+         throws ClassNotFoundException {
+      Class aVectorClass = java.util.Vector.class;
+      Class bVectorClass = Class.forName( "java.util.Vector" );
+      
+      Vector aVector = new Vector();
+      Class cVectorClass = aVector.getClass();
+      System.out.println( cVectorClass.getName() );
+      
+      Class sampleClass = Sample.class;
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+java.util.Vector
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 12, Sample Concurrent Server Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc437839658"></a>
+</PRE>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Information
+about a Class
+</H2>
+The
+following example shows how to get information about the fields of a class.
+<BR>
+import
+java.lang.reflect.*;
+<BR><BR>
+
+<PRE>
+public class Test  {
+   public static void main( String args[] )  
+         throws ClassNotFoundException {
+      Class sampleClass = Sample.class;
+      
+      Field[] sampleFields = sampleClass.getDeclaredFields();
+      
+      System.out.println( "Field name, type, modifiers" );
+      for ( int k = 0; k &lt; sampleFields.length; k++ ) {
+         String name = sampleFields[k].getName();
+         Class type = sampleFields[k].getType();
+         int modifiers = sampleFields[k].getModifiers();
+         if ( type.isArray() )
+            System.out.println( name + ", Array of: " + 
+               type.getComponentType().getName() + ", " + 
+               Modifier.toString( modifiers) );
+         else
+            System.out.println( name + ", " + type.getName() + ", " + 
+               Modifier.toString( modifiers) );
+         }
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Field name, type, modifiers
+privateInt, int, private static
+protectedField, float, protected
+data, Array of: int, 
+message, java.lang.String, public
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 12, Sample Concurrent Server Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc437839659"></a>
+</PRE>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Creating
+Objects
+</H2>
+The
+following example shows how to use reflection to create new objects. The first
+example, using newInstance(), calls the default constructor, which must be
+public. The second example, uses a Constructor object.
+<BR>
+import
+java.lang.reflect.*;
+<BR><BR>
+
+<PRE>
+public class Test  {
+   public static void main( String args[] )  
+         throws ClassNotFoundException, IllegalAccessException, 
+                  InstantiationException,NoSuchMethodException,
+                  InvocationTargetException {
+      Class sampleClass = Sample.class;
+      
+      Sample aSample = (Sample) sampleClass.newInstance();
+      System.out.println( aSample );      
+      
+      Class aClass = Class.forName( "Sample" );
+      
+      Class[] argumentTypes = { java.lang.String.class };
+      Constructor oneArgument = 
+         aClass.getConstructor( argumentTypes ); 
+      
+      Object[] arguments = { "Test" };
+      Object newObject = oneArgument.newInstance( arguments );
+      System.out.println( newObject.getClass() );
+      System.out.println( newObject );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Default Constructor
+Sample(1, 1.2, Hi mom)
+One arg Constructor
+class Sample
+Sample(1, 1.2, Test)
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 12, Sample Concurrent Server Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc437839660"></a>
+</PRE>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Calling
+Methods
+</H2>
+This
+example shows how to call methods using reflection. If there are no arguments,
+set argumentTypes to new Class[0].
+<BR>
+import
+java.lang.reflect.*;
+<BR>
+
+<PRE>
+
+public class Test  {
+   public static void main( String args[] )  
+         throws ClassNotFoundException, IllegalAccessException, 
+                  InstantiationException,NoSuchMethodException,
+                  InvocationTargetException  {
+      Class sampleClass = Sample.class;
+      Class[] argumentTypes = { Integer.TYPE, String.class };
+      Method aMethod = 
+         sampleClass.getMethod( "setFields", argumentTypes ); 
+      Object aSample =  sampleClass.newInstance();
+      System.out.println( aSample );
+      Object[] arguments = { new Integer(23), "Bye" };
+      aMethod.invoke( aSample, arguments );
+      System.out.println( aSample );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Default Constructor
+Sample(1, 1.2, Hi mom)
+Set fields
+Sample(23, 1.2, Bye)
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 12, Sample Concurrent Server Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+Array
+Parameters
+
+</center></b>
+This
+example shows how to handle array parameters.
+<BR><BR>
+import
+java.lang.reflect.*;
+<BR><BR>
+
+<PRE>
+public class Test  {
+   public static void main( String args[] )  
+         throws ClassNotFoundException, 
+                  IllegalAccessException, 
+                  InstantiationException,
+                  NoSuchMethodException,
+                  InvocationTargetException 
+                  {
+      Class sampleClass = Sample.class;
+      Class[] argumentTypes = { int[].class };
+      Method aMethod = 
+         sampleClass.getMethod( "setData", argumentTypes ); 
+      Object aSample =  sampleClass.newInstance();
+      System.out.println( aSample );
+      int[] someData = { 1, 2, 3, 4 };
+      Object[] arguments = { someData };
+      aMethod.invoke( aSample, arguments );
+      System.out.println( aSample );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 12, Sample Concurrent Server Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+<A NAME="Heading9"></A><H1 ALIGN=CENTER>
+ConcurrentServer
+Source Code<A NAME="Index6"></A></H1>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+ServerEngine</H2>
+<BR>
+
+<PRE>
+package sdsu.net.server;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.IOException;
+import java.net.InetAddress;
+import sdsu.util.ProgramProperties;
+interface ServerEngine
+   {
+   public ServerEngine newInstance(ProgramProperties settings);
+   public ServerEngine cleanInstance( );
+   public void processRequest(InputStream in, OutputStream out, 
+      InetAddress clientAddress) throws IOException;
+   }
+</PRE>
+newInstance(...)<BR><BR>
+
+<dl><dl>
+<dt>return
+a new instance
+
+<dt>settings
+are used to pass data to the serverEngine
+</dl></dl>
+<BR>cleanInstance(
+)
+<BR><BR>
+
+<dl><dl>
+<dt>return
+new ServerEngine or return current object with original state
+</dl></dl>
+<BR>processRequest(...)
+<BR><BR>
+
+<dl><dl>
+<dt>perform
+the client request
+</dl></dl>
+
+<PRE>
+
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 12, Sample Concurrent Server Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+BoundedQueue</H2>
+<BR>
+
+<PRE>
+package sdsu.net.server;
+import java.util.*;
+public class BoundedQueue
+   {
+   List elements;
+   int maxSize;
+   
+   public BoundedQueue(int maxQueueSize)
+      {
+      elements = new ArrayList(maxQueueSize);
+      maxSize = maxQueueSize;
+      }
+   public synchronized Object remove() throws InterruptedException
+      {
+      while ( isEmpty() )
+         wait();
+      return elements.remove( 0 );
+      }
+   
+   public synchronized void add( Object item)
+      {
+      elements.add( item );
+      notifyAll();
+      }
+   
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 12, Sample Concurrent Server Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+BoundedQueue
+- Continued
+
+</center></b>
+
+<PRE>
+
+   public boolean isEmpty()
+      {
+      return elements.isEmpty();
+      }
+   public boolean isFull()
+      {
+      return elements.size() == maxSize;
+      }
+   public int capacity()
+      {
+      return maxSize;
+      }
+   
+   public int size()
+      {
+      return elements.size();
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 12, Sample Concurrent Server Slide # 16</A><!firstVideo16></pre></DIV>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+Sample
+BoundedQueue Test
+</H3>
+
+<PRE>
+
+package sdsu.net.server;
+import junit.framework.TestCase;
+public class TestBoundedQueue extends TestCase
+   {
+   public TestBoundedQueue(String name)
+      {
+      super(name);
+      }
+   
+   public void testAddRemove() throws InterruptedException
+      {
+      BoundedQueue buffer = new BoundedQueue( 4);
+      assert( "empty", buffer.isEmpty() );
+      assert( "not full", !buffer.isFull() );
+      String[] input = { "a", "b", "c", "d" };
+      for (int k = 0; k &lt; input.length; k++ )
+         buffer.add( input[k]);
+      assert( "full", buffer.isFull() );
+      
+      int k = 0;
+      while (! buffer.isEmpty() )
+         {
+         assert( "remove " + k, buffer.remove().equals( input[k]));
+         k++;
+         }
+      assert( "empty again", buffer.isEmpty() );      
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 12, Sample Concurrent Server Slide # 17</A><!firstVideo17></pre></DIV>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+ServerThread
+</H2>
+<BR>Note:
+Used inner class for tests
+<BR><BR>
+
+<PRE>
+package sdsu.net.server;
+import java.util.*;
+import java.net.Socket;
+import sdsu.logging.Logger;
+//For tests
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.IOException;
+import java.net.InetAddress;
+import sdsu.io.SimpleFile;
+import sdsu.logging.*;
+import sdsu.util.ProgramProperties;
+public class ServerThread extends Thread
+   {
+   private Set inactiveThreads;
+   private Set activeThreads;
+   private BoundedQueue requests;
+   private ServerEngine factory;
+   
+   public ServerThread(Set inactiveThreadList, Set activeThreadList, 
+      BoundedQueue input,  ServerEngine clientProcessor)
+      {
+      inactiveThreads = inactiveThreadList;
+      activeThreads = activeThreadList;
+      requests = input;
+      factory = clientProcessor;
+      inactivate();
+      }
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 12, Sample Concurrent Server Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+ServerThread
+- Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   public void run()
+      {
+      while (!isInterrupted())
+         {
+         try
+            {
+            processRequest();
+            }
+         catch (InterruptedException stopThread)
+            {
+            Logger.log( "InterruptedException, thread killed " + 
+               stopThread);
+            break; //end thread
+            }
+         catch (Exception problem)
+            {
+            Logger.error( "Error in processing client request" );
+            Logger.error( problem );
+            }
+         }
+      unlist();
+      }
+      
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 12, Sample Concurrent Server Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+
+<b><center>
+ServerThread
+- Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   public void processRequest() throws Exception
+      {
+      Socket client = null;
+      try
+         {
+         client = (Socket) requests.remove();
+         activate();
+         ServerEngine processor = factory.cleanInstance();
+         processor.processRequest( client.getInputStream(), 
+            client.getOutputStream(), client.getInetAddress());
+         }
+      finally
+         {
+         if (client != null)
+            client.close();
+         inactivate();
+         }
+      }
+   
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 12, Sample Concurrent Server Slide # 20</A><!firstVideo20></pre></DIV>
+</PRE>
+
+<b><center>
+ServerThread
+- Continued
+
+</center></b>
+
+<PRE>
+
+   private void activate()
+      {
+      inactiveThreads.remove(this);
+      activeThreads.add( this);
+      }
+   private void inactivate()
+      {
+      activeThreads.remove(this);
+      inactiveThreads.add( this);
+      }
+   private void unlist()
+      {
+      inactiveThreads.remove( this);
+      activeThreads.remove(this);
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 12, Sample Concurrent Server Slide # 21</A><!firstVideo21></pre></DIV>
+</PRE>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+ServerThread
+- Tests
+</H3>
+
+<b><center>
+Normal
+Case
+
+</center></b>
+
+<PRE>
+
+   public static class TestServerThread extends junit.framework.TestCase
+      {
+      public TestServerThread(String name)
+         {
+         super( name);
+         }
+      
+      public void testThreadNormalCase() throws Exception
+         {
+         int testSize = 2;
+         Set active = new HashSet();
+         Set inactive = new HashSet();
+         CountAction  recorder = new CountAction();
+         BoundedQueue buffer = new BoundedQueue( testSize);
+         ServerThread a = new ServerThread(inactive, active, buffer, recorder);
+         for (int k = 0; k &lt; testSize; k++)
+            buffer.add( new Socket("www.sdsu.edu", 80) );
+         a.setPriority( 8);   
+         a.start();
+         assert( "inactive 1", inactive.contains( a));
+         assert( "count" , recorder.actionsDone == testSize);
+         }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 12, Sample Concurrent Server Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+ServerThread
+Tests  - Interrupted Case
+
+</center></b>
+
+<PRE>
+      public void testThreadInteruptCase() throws Exception
+         {
+         String logName = "Log";
+         FileLogger.register( logName );
+         SimpleFile logFile = new SimpleFile( logName + ".log");
+         try
+            {
+            Set active = new HashSet();
+            Set inactive = new HashSet();
+            CountAction  recorder = new CountAction();
+            BoundedQueue buffer = new BoundedQueue( 4);
+            ServerThread a = new ServerThread(inactive, active, buffer, recorder);
+            a.setPriority( 8);   
+            a.start();
+            a.interrupt();
+            Thread.currentThread().yield( ); //let thread react to interrupt
+            assert( "inactive 1", !inactive.contains( a));
+            assert( "inactive 2", !active.contains( a));
+            assert( "file exists" , logFile.exists());
+            String contents = logFile.getContents();
+            assert( "contents", 
+               contents.indexOf( "InterruptedException, thread killed " ) &gt; -1 );
+            }
+         finally 
+            {
+            logFile.delete();
+            }
+         }
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 12, Sample Concurrent Server Slide # 23</A><!firstVideo23></pre></DIV>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+ConcurrentServer</H2>
+<BR>
+
+<PRE>
+package sdsu.net.server;
+import sdsu.util.ProgramProperties;
+import java.util.*;
+import sdsu.logging.Logger;
+import java.net.ServerSocket;
+import java.net.Socket;
+import sdsu.logging.FileLogger;
+public class ConcurrentServer extends Thread
+   {
+   static final String PORT_KEY = "p";
+   static final String MAX_THREADS_KEY = "maxThreads";
+   static final String INITIAL_THREADS_KEY = "initialThreads";
+   static final String MAX_WAIT_SIZE_KEY = "maxWaitSize";
+   static final String SERVER_TYPE_KEY = "s";
+   static final String LOG_FILE_KEY = "log";
+   static final String CONFIGURATION_FILE = "server.labeledData'";
+   static final int CLIENT_THREAD_PRIORITY = 7;
+   static final int MAIN_THREAD_PRIORITY = 8;
+   
+   ServerSocket clientInput;
+   int maxThreads;
+   BoundedQueue waitingClients;
+   ServerEngine processorClone;
+   Set activeThreads = Collections.synchronizedSet( new HashSet());
+   Set inactiveThreads = Collections.synchronizedSet( new HashSet());
+   ProgramProperties settings;
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 12, Sample Concurrent Server Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+ConcurrentServer
+Main
+
+</center></b>
+<BR>
+
+<PRE>
+   public static void main( String[] args)
+      {
+      try
+         {
+         ProgramProperties serverSettings = 
+            new ProgramProperties( args, CONFIGURATION_FILE );
+         
+         if ( !serverSettings.containsKey( PORT_KEY) &amp;&amp;  
+            !serverSettings.containsKey( SERVER_TYPE_KEY))
+            {
+            System.out.println( "comand line format: java " +
+               "sdsu.net.server.ConcurrentServer " +
+               "-p portNumber -s serverClassFile");
+            System.exit( 0);
+            }
+         ConcurrentServer server = 
+            new ConcurrentServer( serverSettings);
+         server.run(); 
+         }
+      catch (Exception error)
+         {
+         System.err.println( "Exception on start up of server");
+         error.printStackTrace( System.err);
+         System.exit( 0);
+         }
+      }
+</PRE>
+      <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 12, Sample Concurrent Server Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+ConcurrentServer
+Constructor &amp; Run
+
+</center></b>
+
+<PRE>
+
+   public ConcurrentServer( ProgramProperties serverSettings) throws Exception
+      {
+      settings = serverSettings;
+      maxThreads = serverSettings.getInt(MAX_THREADS_KEY , 4);
+      waitingClients = 
+         new BoundedQueue( serverSettings.getInt( MAX_WAIT_SIZE_KEY, 5));
+      String ServerEngineClass = serverSettings.getString( SERVER_TYPE_KEY);
+      processorClone = 
+         (ServerEngine) Class.forName( ServerEngineClass ).newInstance();
+      int port = serverSettings.getInt( PORT_KEY);
+      clientInput = new ServerSocket( port );
+      setPriority( MAIN_THREAD_PRIORITY );
+      String logFileName = serverSettings.getString( SERVER_TYPE_KEY);
+      FileLogger.register( logFileName );
+      
+      //do last as uses state of object
+      addThreads(  serverSettings.getInt( INITIAL_THREADS_KEY, 1));
+      }
+   
+   public void run() 
+      {
+      while (true)
+         {
+         processNewConnection();
+         }
+      }
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 12, Sample Concurrent Server Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+ConcurrentServer
+Main Loop
+
+</center></b>
+<BR>
+
+<PRE>
+   private void processNewConnection()
+      {
+      try
+         {
+         Socket newClient = clientInput.accept();
+         if (null == newClient) 
+            return;
+         
+         if (waitingClients.isFull() )
+            {
+            newClient.close();
+            Logger.log( "Wait queue full, client connection refused" );
+            return;
+            }
+         
+         if (!waitingClients.isEmpty() )
+            {
+            addThreads( 1);
+            }
+         waitingClients.add( newClient);
+         }
+      catch (Exception trouble)
+         {
+         Logger.error("Exception on accept");
+         Logger.error(trouble);      
+         }
+      }
+</PRE>
+      <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 12, Sample Concurrent Server Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+ConcurrentServer
+Helper Functions
+
+</center></b>
+
+<PRE>
+
+   int threadPoolSize( )
+      {
+      return activeThreads.size() + inactiveThreads.size();
+      }
+      
+   private void addThreads( int count)
+      {
+      int numberToAdd = 
+         Math.min( count, maxThreads - threadPoolSize());
+      for (int k = 0; k &lt; numberToAdd; k++)
+         {
+         ServerEngine clientProcessor = 
+            processorClone.newInstance( settings);
+         ServerThread addMe =  new ServerThread(inactiveThreads, 
+               activeThreads, waitingClients, clientProcessor);
+         addMe.setPriority(CLIENT_THREAD_PRIORITY);
+         addMe.start();
+         }
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 12, Sample Concurrent Server Slide # 28</A><!firstVideo28></pre></DIV>
+<A NAME="Heading16"></A><H3 ALIGN=CENTER>
+Sample
+Server Test
+</H3>
+
+<PRE>
+package sdsu.net.server;
+import sdsu.util.*;
+import sdsu.io.*;
+import sdsu.logging.*;
+import java.io.*;
+import java.net.Socket;
+public  class TestConcurrentServer extends junit.framework.TestCase
+   {
+   static int port = 3000;
+   
+   SimpleFile configFile;
+   public TestConcurrentServer(String name)
+      {
+      super( name);
+      }
+   public void setUp() throws IOException
+      {
+      LabeledData configData = new LabeledData();
+      configData.put( ConcurrentServer.PORT_KEY, "33333");
+      configData.put( ConcurrentServer.MAX_THREADS_KEY, "2");
+      configData.put( ConcurrentServer.INITIAL_THREADS_KEY, "1");
+      configData.put( ConcurrentServer.MAX_WAIT_SIZE_KEY, "3");
+      configFile = new    SimpleFile("server.LabeledData");
+      configFile.setContents( configData.toString());
+      
+      CountAction.reset();
+      port ++;
+      }
+   
+   public void tearDown() { configFile.delete(); }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 12, Sample Concurrent Server Slide # 29</A><!firstVideo29></pre></DIV>
+
+<b><center>
+Sample
+Server Test - The Test
+
+</center></b>
+
+<PRE>
+
+   public void testLoadedServerCase() throws Exception
+      {
+      Logger.log( "Start load test");
+      String[] args = { "-p=" + port, "-s=sdsu.net.server.SleepAction"};
+      ProgramProperties serverSettings = 
+            new ProgramProperties( args, "server.LabeledData" );
+      ConcurrentServer test = new ConcurrentServer( serverSettings );
+      test.setPriority( 7);
+      test.start();
+      assert( "active ", 0 == test.activeThreads.size()  );
+      assert( " inactive", 1 == test.inactiveThreads.size()  );
+      assert( "max threads", 2 == test.maxThreads );
+      assert( "socket", null != test.clientInput );
+      assert( "wait capacity", 3 == test.waitingClients.capacity() );
+      assert( "wait size", 0 == test.waitingClients.size() );
+      assert( "Server engine", null != test.processorClone  &amp;&amp; 
+         test.processorClone instanceof SleepAction);
+      for (int k = 0; k &lt; 6 ;k++)
+         {
+         ClientThread a = new ClientThread( port);
+         a.setPriority( 6);
+         a.start();
+         Thread.currentThread().yield();
+         }
+      assert( "after wait size", 3 == test.waitingClients.size() );
+      assert( "after active ", 2 == test.activeThreads.size()  );
+      assert( "after inactive", 0 == test.inactiveThreads.size()  );
+      Logger.log( "Load test done");
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 12, Sample Concurrent Server Slide # 30</A><!firstVideo30></pre></DIV>
+<A NAME="Heading17"></A><H3 ALIGN=CENTER>
+SleepAction
+- Test Helper Class
+</H3>
+<BR>
+
+<PRE>
+package sdsu.net.server;
+import java.io.*;
+import java.net.InetAddress;
+import sdsu.io.SimpleFile;
+import sdsu.logging.*;
+import sdsu.util.ProgramProperties;
+public class SleepAction implements ServerEngine
+   {
+   public ServerEngine newInstance(ProgramProperties settings)
+      {
+      return this;
+      }
+   public ServerEngine cleanInstance( )
+      {
+      return this;
+      }
+   public void processRequest(InputStream in, OutputStream out, 
+      InetAddress clientAddress) throws IOException
+      {
+      try
+         {
+         //Force server to accumulate requests
+         Thread.currentThread().sleep( 10000);
+         }
+      catch (Exception e)
+         {
+         }
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 12, Sample Concurrent Server Slide # 31</A><!firstVideo31></pre></DIV>
+<A NAME="Heading18"></A><H3 ALIGN=CENTER>
+ClientThread
+-Test Helper Class
+</H3>
+
+<PRE>
+package sdsu.net.server;
+import java.io.*;
+import java.net.*;
+import sdsu.io.SimpleFile;
+import sdsu.logging.*;
+import sdsu.util.ProgramProperties;
+public class ClientThread extends Thread
+   {
+   int port;
+   String result;
+   
+   public ClientThread(int portNumber)
+      {
+      port = portNumber;
+      }
+   
+   public String answer()
+      {
+      return result;
+      }
+</PRE>
+      <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 12, Sample Concurrent Server Slide # 32</A><!firstVideo32></pre></DIV>
+
+<b><center>
+ClientThread
+- Continued
+
+</center></b>
+
+<PRE>
+
+   public void run()
+      {
+      try
+         {
+         Socket toServer = new Socket( "127.0.0.1", port);
+         if (null == toServer)
+            Logger.error( "Null socket");
+         else
+            {
+            InputStream in = toServer.getInputStream();
+            BufferedReader easyIn = 
+               new BufferedReader(new InputStreamReader( in ));
+            result = easyIn.readLine().trim();
+            }
+         }
+      catch (Exception p)
+         {
+         Logger.error( "client error");
+         Logger.error( p);
+         }
+      }
+   }
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../hide/hide.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall00/cs580/notes/sam/sam.html&width=0&type=alt>
+	</SUB> visitors since 04-Oct-00
+	&nbsp&nbsp&nbsp<A HREF="../ass1/ass1.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

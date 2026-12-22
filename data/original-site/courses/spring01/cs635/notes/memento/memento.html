@@ -1,0 +1,897 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 11, Memento, Command, Command Processor
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2001<BR>
+		Memento, Command, Command Processor
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../observer/observer.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../singleton/singleton.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 21-Mar-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 11, Memento, Command, Command Processor </H3></CENTER>
+<UL>
+<A HREF="memento.html#Heading1">Memento</A><BR>
+<UL>
+<A HREF="memento.html#Heading2">Structure</A><BR>
+<A HREF="memento.html#Heading3">Applicability</A><BR>
+<A HREF="memento.html#Heading4">Consequences/ Implementation</A><BR>
+<A HREF="memento.html#Heading5">Iterators &amp; Mementos</A><BR>
+</UL>
+<A HREF="memento.html#Heading6">Command</A><BR>
+<UL>
+<A HREF="memento.html#Heading7">Structure</A><BR>
+<A HREF="memento.html#Heading8">When to Use the Command Pattern</A><BR>
+<A HREF="memento.html#Heading9">Consequences</A><BR>
+</UL>
+<A HREF="memento.html#Heading10">Command Processor</A><BR>
+<UL>
+<A HREF="memento.html#Heading11">Structure</A><BR>
+<A HREF="memento.html#Heading12">Consequences</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Design
+Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, Addison-Wesley, 1995, pp. 233-242, Command Pattern, pp. 283-291
+<BR><BR>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, Addision-Wesley,
+1998, pp. 297-304, 245-260
+<BR><BR>Pattern-Oriented
+Software: A System of Patterns, Buschman, Meunier, Rohnert, Sommerlad, Stal,
+1996, pp. 277-290, Command Processor
+<BR><BR>Command
+Processor, Sommerlad in Pattern Languages of Program Design 2, Eds. Vlissides,
+Coplien, Kerth, Addison-Wesley, 1996, pp. 63-74
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 11, Memento, Command, Command Processor Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Memento<A NAME="Index1"></A></H1>
+<BR>Store
+an object's internal state, so the object can be restored to this state later
+without violating encapsulation
+<BR><BR>
+
+<b><center>
+Motivation
+</center></b>
+<BR>Allow
+undo, rollbacks, etc.
+<BR><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Structure</H2>
+<BR><IMG HEIGHT=163 WIDTH=492 SRC="memento00.gif"><BR><BR>Only
+originator:
+<BR><BR>
+<UL>
+<LI>   Can
+access Memento&#8217;s get/set state methods
+</UL><BR>
+<UL>
+<LI>   Create
+Memento
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 11, Memento, Command, Command Processor Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+when you:
+<BR><BR>
+<UL>
+<LI>   Need
+to save all or part of the state of an object and
+</UL><BR>
+<UL>
+<LI>   Do
+not wish to expose the saved state to the outside world
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 11, Memento, Command, Command Processor Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+An
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+package Examples;
+class Memento
+   {
+   private Hashtable savedState = new Hashtable();
+   
+   protected Memento() {}; //Give some protection
+   
+   protected void setState( String stateName, Object stateValue )
+      { 
+      savedState.put( stateName, stateValue );
+      } 
+   protected Object getState( String stateName)
+      {
+      return savedState.get( stateName);
+      } 
+      
+   protected Object getState(String stateName, Object defaultValue )
+      {
+      if ( savedState.containsKey( stateName ) )
+         return savedState.get( stateName);
+      else
+         return defaultValue;
+      } 
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 11, Memento, Command, Command Processor Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+A
+Class whose state is Saved
+
+</center></b>
+<BR>
+
+<PRE>
+package Examples;
+class ComplexObject
+   {
+   private String name;
+   private int someData;
+   private Vector objectAsState = new Vector();
+   
+   public Memento createMemento()
+      {
+      Memento currentState = new Memento();
+      currentState.setState( "name", name );
+      currentState.setState( "someData", new Integer(someData) );
+      currentState.setState( "objectAsState", objectAsState.clone() );
+      return currentState;
+      }
+   
+   public void restoreState( Memento oldState)
+      {
+      name = (String) oldState.getState( "name", name );
+      objectAsState = (Vector) oldState.getState( "objectAsState" );
+      Integer data = (Integer) oldState.getState( "someData");
+      someData = data.intValue();
+      }
+</PRE>
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 11, Memento, Command, Command Processor Slide # 6</A><!firstVideo6></pre></DIV>
+
+<PRE>
+   // Show a way to do incremental saves
+   public Memento setName( String aName )
+      {
+      Memento deltaState = saveAState( "name", name);
+      name = aName;
+      return deltaState;
+      }
+</PRE>
+   <BR>   <BR>
+
+<PRE>
+   public void setSomeData( int value )
+      {
+      someData = value;
+      }
+   private Memento saveAState(String stateName, Object stateValue)
+      {
+      Memento currentState = new Memento();
+      currentState.setState( stateName, stateValue );
+      return currentState;
+      }   
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 11, Memento, Command, Command Processor Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Consequences/
+Implementation
+</H2>
+<BR>
+
+<b><center>
+Simplifies
+Originator
+
+</center></b>
+<BR>You
+may be tempted to let the originator manage its state history
+<BR><BR>This
+adds to the complexity of the Originator
+<BR><BR>
+
+<dl><dl>
+<dt>How
+to store state history and for how long?
+</dl></dl>
+<BR>
+
+<b><center>
+Using
+Mementos might be expensive
+
+</center></b>
+<BR>Copying
+state takes time and space
+<BR><BR>If
+this takes too much time/space pattern may not be appropriate
+<BR><BR>
+
+<b><center>
+Preserve
+encapsulation boundaries
+
+</center></b>
+<BR>Give
+Memento two interfaces: wide and narrow
+<BR><BR>Let
+originator have access to all set/get/state of Memento
+<BR><BR>Let
+others only hold Mementos and destroy them
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 11, Memento, Command, Command Processor Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Defining
+Narrow and Wide Interfaces
+
+</center></b>
+<BR>C++<BR><BR>
+
+<dl><dl>
+<dt>Make
+Memento's interface private
+
+<dt>Make
+Originator a friend of the Memento
+</dl></dl>
+
+<PRE>
+   Class Memento {
+   public:
+      virtual ~Memento();
+   private:
+      friend class Originator;
+      Memento();
+      void setState(State*);
+      State* GetState();
+      ...
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 11, Memento, Command, Command Processor Slide # 9</A><!firstVideo9></pre></DIV>Java<A NAME="fnB1" HREF="#fn1">[1]</A><BR><BR>
+
+<dl><dl>
+<dt>Use
+private nested/inner class to hide memento's interface
+</dl></dl>
+<BR>
+
+<PRE>
+class ComplexObject {
+   private String name;
+   private int someData;
+   
+   public Memento createMemento() {
+      return new Memento();
+   }
+      
+   public void  restoreState( Memento oldState) {
+      oldState.restoreStateTo( this );
+   }
+   
+   public class Memento {
+      private String savedName;
+      private int savedSomeData;
+      
+      private Memento() {
+         savedName = name;
+         savedSomeData = someData;
+      }
+      
+      private void restoreStateTo(ComplexObject target) {
+         target.name = savedName;
+         target.someData = savedSomeData;
+      }
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 11, Memento, Command, Command Processor Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Using
+Clone to Save State
+
+</center></b>
+<BR>One
+can wrap a clone of the Originator in a Memento or
+<BR><BR>Just
+return the clone as a type with no methods
+<BR><BR>
+
+<PRE>
+interface Memento extends Cloneable { }
+</PRE>
+<BR>
+
+<PRE>
+class ComplexObject implements Memento {
+   private String name;
+   private int someData;
+   
+   public Memento createMemento() {
+      Memento myState = null;
+      try {
+         myState =  (Memento) this.clone();
+      }
+      catch (CloneNotSupportedException notReachable) {
+      }
+      return myState;
+   }
+      
+   public void  restoreState( Memento savedState) {
+      ComplexObject myNewState = (ComplexObject)savedState;
+      name = myNewState.name;
+      someData = myNewState.someData;
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 11, Memento, Command, Command Processor Slide # 11</A><!firstVideo11></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Iterators
+&amp; Mementos
+</H2>
+<BR>Using
+a Momento we can allow multiple concurrent iterations
+<BR><BR>
+
+<PRE>
+class IteratorState {
+   int currentPosition = 0;
+   
+   protected IteratorState() {}
+   
+   protected int getPosition() {   return currentPosition;   }
+   
+   protected void advancePosition() { currentPosition++; }
+   }
+   
+class Vector {
+   protected Object elementData[];
+   protected int elementCount;
+   
+   public IteratorState newIteration() { return new IteratorState(); }
+   
+   public boolean hasMoreElements(IteratorState aState) {
+      return aState.getPosition() &lt; elementCount;
+   }
+   
+   public Object nextElement( IteratorState aState ) {
+      if (hasMoreElements( aState ) ) {
+         int currentPosition = aState.getPosition();
+         aState.advancePosition();
+         return elementData[currentPosition];
+         }
+   throw new NoSuchElementException("VectorIterator");
+   }
+   ...
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 11, Memento, Command, Command Processor Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading6"></A><H1 ALIGN=CENTER>
+Command<A NAME="Index2"></A></H1>
+<BR>Encapsulates
+a request as an object
+<BR><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Structure</H2>
+<BR><IMG HEIGHT=189 WIDTH=477 SRC="memento01.gif"><BR><BR>Example<BR><BR>Let
+<BR>
+
+<dl><dl>
+<dt>Invoker
+be a menu
+
+<dt>Client
+be a word processing program
+
+<dt>Receiver
+a document
+
+<dt>Action
+be save
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 11, Memento, Command, Command Processor Slide # 13</A><!firstVideo13></pre></DIV>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+When
+to Use the Command Pattern
+</H2>
+<BR>
+<UL>
+<LI>   When
+you need an action as a parameter
+</UL>
+<dl><dl>
+<dt>Commands
+replace callback functions
+</dl></dl>
+<BR>
+<UL>
+<LI>   When
+you need to specify, queue, and execute requests at different times
+</UL><BR>
+<UL>
+<LI>   When
+you need to support undo
+</UL><BR>
+<UL>
+<LI>   When
+you need to support logging changes
+</UL><BR>
+<UL>
+<LI>   When
+you structure a system around high-level operations built on primitive operations
+</UL><BR>
+
+<dl><dl>
+<dt>A
+Transactions encapsulates a set of changes to data
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Systems
+that use transaction often can use the command pattern
+</dl></dl>
+<BR>
+<UL>
+<LI>   When
+you need to support a macro language
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 11, Memento, Command, Command Processor Slide # 14</A><!firstVideo14></pre></DIV>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>Command
+decouples the object that invokes the operation from the one that knows how to
+perform it
+<BR><BR>It
+is easy to add new commands, because you do not have to change existing classes 
+<BR><BR>You
+can assemble commands into a composite object
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 11, Memento, Command, Command Processor Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Example
+- Menu Callbacks
+
+</center></b>
+<BR>
+
+<PRE>
+abstract class Command
+   {
+   abstract public void execute();
+   }
+   
+class OpenCommand extends Command
+   {
+   private Application opener;
+   
+   public OpenCommand( Application theOpener )
+      {
+      opener = theOpener;
+      }
+   
+   public void execute()
+      {
+      String documentName = AskUserSomeHow();
+      
+      if ( name != null )
+         {
+         Document toOpen = 
+               new Document( documentName );
+         opener.add( toOpen );
+         opener.open();
+         }
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 11, Memento, Command, Command Processor Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Using
+Command
+
+</center></b>
+
+<PRE>
+
+class Menu
+   {
+   private Hashtable menuActions = new Hashtable();
+   
+   public void addMenuItem( String displayString, 
+                  Command itemAction )
+      {
+      menuActions.put( displayString, itemAction );
+      }
+   public void handleEvent( String itemSelected )
+      {
+      Command runMe;
+      runMe = (Command) menuActions.get( itemSelected );
+      runMe.execute();
+      }
+   // lots of stuff missing
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 11, Memento, Command, Command Processor Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+MacroCommand
+</center></b>
+<BR>
+
+<PRE>
+class MacroCommand extends Command
+   {
+   private Vector commands = new Vector();
+   
+   public void add( Command toAdd )
+      {
+      commands.addElement( toAdd );
+      }
+   
+   public void remove( Command toRemove )
+      {
+      commands.removeElement( toAdd );
+      }
+   
+   public void execute()
+      {
+      Enumeration commandList = commands.elements();
+      
+      while ( commandList.hasMoreElements() )
+         {
+         Command nextCommand;
+         nextCommand = (Command)
+                      commandList.nextElement();
+         nextCommand.execute();
+         }
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 11, Memento, Command, Command Processor Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Pluggable
+Commands<A NAME="Index3"></A>
+</center></b>
+<BR>Using
+reflection it is possible to create one general Command
+<BR><BR>
+
+<PRE>
+import java.util.*;
+import java.lang.reflect.*;
+</PRE>
+<BR>
+
+<PRE>
+public class Command
+   {
+   private Object receiver;
+   private Method command;
+   private Object[] arguments;
+   
+   public Command(Object receiver, Method command, 
+                           Object[] arguments )
+      {
+      this.receiver = receiver;
+      this.command = command;
+      this.arguments = arguments;
+      }
+   public void execute() throws InvocationTargetException, 
+                                 IllegalAccessException
+      {
+      command.invoke( receiver, arguments );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 11, Memento, Command, Command Processor Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+
+<b><center>
+Using
+the Pluggable Command
+
+</center></b>
+<BR>One
+does have to be careful with the primitive types
+<BR><BR>
+
+<PRE>
+public class Test {
+   public static void main(String[] args) throws Exception 
+      {
+      Vector sample = new Vector();
+      Class[] argumentTypes = { Object.class };
+      Method add = 
+         Vector.class.getMethod( "addElement", argumentTypes);
+      Object[] arguments = { "cat" };
+      
+      Command test = new Command(sample, add, arguments );
+      test.execute();
+      System.out.println( sample.elementAt( 0));
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+cat<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 11, Memento, Command, Command Processor Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Pluggable
+Command Smalltalk Version
+
+</center></b>
+<BR>
+
+<PRE>
+Object subclass: #PluggableCommand
+   instanceVariableNames: 'receiver selector arguments '
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+</PRE>
+   <BR>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+
+<PRE>
+receiver: anObject selector: aSymbol arguments: anArrayOrNil
+   ^super new
+      setReceiver: anObject 
+      selector: aSymbol 
+      arguments: anArrayOrNil
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+   
+</center></b>
+
+<PRE>
+setReceiver: anObject selector: aSymbol arguments: anArrayOrNil
+   receiver := anObject.
+   selector := aSymbol.
+   arguments := anArrayOrNil isNil
+               ifTrue:[#( )]
+               ifFalse: [anArrayOrNil]
+</PRE>
+   <BR>
+
+<PRE>
+execute
+   ^receiver 
+      perform: selector 
+      withArguments: arguments
+</PRE>
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 11, Memento, Command, Command Processor Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Using
+the Pluggable Command
+
+</center></b>
+<BR>
+
+<PRE>
+| sample command |
+sample := OrderedCollection new.
+command := PluggableCommand
+      receiver: sample
+      selector: #add:
+      arguments: #( 5 ).
+command execute.
+^sample at: 1
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 11, Memento, Command, Command Processor Slide # 22</A><!firstVideo22></pre></DIV>
+<A NAME="Heading10"></A><H1 ALIGN=CENTER>
+Command
+Processor<A NAME="Index4"></A></H1>
+<BR>Similar
+to the command pattern
+<BR><BR>Command
+Processor manages the command objects
+<BR><BR><BR>The
+command processor:
+<BR><BR>
+<UL>
+<LI>   Contains
+all command objects
+</UL><BR>
+<UL>
+<LI>   Schedules
+the execution of commands
+</UL><BR>
+<UL>
+<LI>   May
+store the commands for later unto
+</UL><BR>
+<UL>
+<LI>   May
+log the sequence of commands for testing purposes
+</UL><BR>
+<UL>
+<LI>   Uses
+singleton to insure only one instance
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 11, Memento, Command, Command Processor Slide # 23</A><!firstVideo23></pre></DIV>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Structure</H2>
+<BR><IMG HEIGHT=199 WIDTH=497 SRC="memento02.gif"><BR>
+
+<b><center>
+Dynamics
+</center></b>
+<BR><IMG HEIGHT=272 WIDTH=494 SRC="memento03.gif"><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 11, Memento, Command, Command Processor Slide # 24</A><!firstVideo24></pre></DIV>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+
+<b><center>
+Benefits
+</center></b>
+<BR>
+<UL>
+<LI>   Flexibility
+in the way requests are activated
+</UL><BR>
+
+<dl><dl>
+<dt>Different
+user interface elements can generate the same kind of command object
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Allows
+the user to configure commands performed by a user interface element
+</dl></dl>
+<BR>
+<UL>
+<LI>   Flexibility
+in the number and functionality of requests
+</UL><BR>
+
+<dl><dl>
+<dt>
+Adding new commands and providing for a macro language comes easy
+</dl></dl>
+<BR>
+<UL>
+<LI>   Programming
+execution-related services
+</UL><BR>
+
+<dl><dl>
+<dt>Commands
+can be stored for later replay
+
+<dt>Commands
+can be logged
+
+<dt>Commands
+can be rolled back
+</dl></dl>
+<BR>
+<UL>
+<LI>   Testability
+at application level
+</UL><BR>
+<UL>
+<LI>   Concurrency</UL><BR>
+
+<dl><dl>
+<dt>Allows
+for the execution of commands in separate threads
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 11, Memento, Command, Command Processor Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+Liabilities
+</center></b>
+<BR>
+<UL>
+<LI>   Efficiency
+loss
+</UL><BR>
+<UL>
+<LI>   Potential
+for an excessive number of command classes
+</UL><BR>
+
+<dl><dl>
+<dt>Try
+reducing the number of command classes by:
+<DL>
+<DT>Grouping
+commands around abstractions
+
+<DT>Unifying
+simple commands classes by passing the receiver object as a parameter
+</DL>
+<dt></dl></dl>
+<BR>
+<UL>
+<LI>   Complexity</UL><BR>
+
+<dl><dl>
+<dt>How
+do commands get additional parameters they need?
+</dl></dl>
+<BR>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 11, Memento, Command, Command Processor Slide # 26</A><!firstVideo26></pre></DIV><A NAME="fn1" HREF="#fnB1">[1]</A>
+RestoreStateTo does not access the fields of the outer object in case one wants
+to restore the state to a different ComplexObject object. One may wish to use
+an nested class to avoid tangling the memento to the outer object
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../observer/observer.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs635/notes/memento/memento.html&width=0&type=alt>
+	</SUB> visitors since 21-Mar-01
+	&nbsp&nbsp&nbsp<A HREF="../singleton/singleton.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

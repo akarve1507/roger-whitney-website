@@ -1,0 +1,493 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 17, Model-View-Controller part 2
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2004<BR>
+		Model-View-Controller part 2
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../mvc/mvc.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../pipes/pipes.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 20-Apr-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+
+<BR>
+
+<b><center>
+References
+</center></b>
+<BR><BR>Patterns
+of Enterprise Application Architecture, Folwer, 2003, pp 330-386
+<BR><BR>Core
+J2EE Patterns: Best Practices and Design Strategies, 2nd, Alur, Crupi, Malks,
+2003
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 17, Model-View-Controller part 2 Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc480966250"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Transform
+View
+</H1>
+<BR>A
+view that processes domain data elements by element and transforms them into HTML
+<BR><BR><BR>Given
+a domain object, MusicAlbum, how to generate a web page for the object?
+<BR><BR><BR>
+<UL>
+<LI>   Use
+Template View
+<LI>   Convert
+object into html
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 17, Model-View-Controller part 2 Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Converting
+object into html
+
+</center></b>
+<BR>One
+could add toHtml to the object
+<BR><BR>
+
+<PRE>
+MusicAlbum ragas = new MusicAlbum.find(&#8220;Passages&#8221;);
+String html = ragas.toHtml(); 
+</PRE>
+<BR><BR>
+<UL>
+<LI>   Domain
+object is coupled to view language
+<LI>   Provides
+only one way to display object
+</UL><BR><BR>Better
+use XML and XSLT
+<BR><BR>
+<UL>
+<LI>   Convert
+domain object to XML
+</UL><BR>
+<UL>
+<LI>   Use
+XSLT to convert XML into HTML
+</UL>
+<b><center>
+
+</center></b>
+Now
+we can produce many different views of the object without changing the object
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 17, Model-View-Controller part 2 Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Transform
+View Verses Template View
+
+</center></b>
+<BR>
+
+<b><center>
+Template
+View
+
+</center></b>
+<BR>More
+tools support
+<BR><BR>No
+language to learn
+<BR><BR>
+
+<b><center>
+Transform
+View
+
+</center></b>
+<BR>Easier
+to avoid domain logic in view
+<BR><BR>Testing
+can be done without Web server
+<BR><BR>Easier
+to make global changes to Web site
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 17, Model-View-Controller part 2 Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc480966251"></a><BR>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Context
+Object
+</H1>
+<BR>
+
+<b><center>
+Problem
+</center></b>
+<BR>Avoid
+using protocol-specific system information outside its relevant context
+<BR><BR>
+
+<b><center>
+Forces
+</center></b>
+<BR>
+<UL>
+<LI>   You
+have components and services that need access to system information
+</UL><BR>
+<UL>
+<LI>   Decouple
+application components &amp; services from protocol specifics
+</UL><BR>
+<UL>
+<LI>   You
+want to expose only relevant APIs within a context
+</UL><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+public class AlbumController extends ActionServlet {
+   public void doGet(HttpServletRequest request, 
+         HttpServletResponse response)
+         throws IOException, ServletException {
+</PRE>
+<BR>HttpServletRequest
+&amp; HttpServletReponse contain protocol specific information and API
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 17, Model-View-Controller part 2 Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Solution
+</center></b>
+<BR>Use
+Context Object to encapsulate state in a protocol-independent way to be shared
+throughout the application
+<BR><BR><IMG HEIGHT=115 WIDTH=503 SRC="mvc200.gif"><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 17, Model-View-Controller part 2 Slide # 7</A><!firstVideo7></pre></DIV><a name="_Toc480966252"></a><BR>
+<A NAME="Heading3"></A><H1 ALIGN=CENTER>
+Application
+Controller
+</H1>
+<BR>Action
+management &#8211; map a request to an action that handles request
+<BR><BR>View
+management &#8211; locate and use the correct view 
+<BR><BR><BR>
+
+<b><center>
+Problem
+</center></b>
+<BR>Centralize
+&amp; modularize action and view management
+<BR><BR>
+
+<b><center>
+Forces
+</center></b>
+<BR>
+<UL>
+<LI>   Want
+to reuse action &amp; view management
+<LI>   Improve
+request-handling extensibility
+<LI>   Improve
+code modularity &amp; maintainability
+</UL><BR><BR>
+
+<b><center>
+Solution
+</center></b>
+<BR>Use
+an Application Controller to centralize retrieval and invocation of commands
+and views
+<BR><BR>A
+centralized point for handling screen navigation and the flow of the applications
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 17, Model-View-Controller part 2 Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Structure
+</center></b>
+<BR><IMG HEIGHT=199 WIDTH=336 SRC="mvc201.gif"><BR><BR>
+
+<b><center>
+When
+to use it
+
+</center></b>
+<BR>When
+web pages should be visited in particular order
+<BR><BR>Different
+views are used depending on the state of objects
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 17, Model-View-Controller part 2 Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc480966253"></a><BR>
+<A NAME="Heading4"></A><H1 ALIGN=CENTER>
+Continuation-Based
+Web Servers
+</H1>
+<BR>
+<UL>
+<LI>   Cocoon
+Flow (Java +Javascript+XSLT)
+</UL>http://wiki.cocoondev.org/
+<BR><BR>
+<UL>
+<LI>   Seaside
+(Smalltalk)
+</UL>http://www.beta4.com/seaside2/<BR><BR>
+<UL>
+<LI>   PLT
+Scheme
+</UL>http://www.plt-scheme.org/<BR><BR>
+<UL>
+<LI>   Sisc
+(Scheme in Java)
+</UL><A HREF="http://sisc.sourceforge.net/">http://sisc.sourceforge.net/</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 17, Model-View-Controller part 2 Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Seaside
+</center></b>
+<BR>http://beta4.com/seaside2/<BR><BR>Free
+with source 
+<BR>
+<UL>
+<LI>   Squeak
+Smalltalk
+<LI>   VisualWorks
+Smalltalk
+<LI>   Ruby
+(called Borges)
+</UL>http://segment7.net/projects/ruby/borges/index.html<BR><BR>Runs
+on:
+<BR>
+<UL>
+<LI>   Unix<LI>   MacOS<LI>   Linux<LI>   Windows</UL><BR>Runs
+standalone or behind:
+<BR><BR>
+<UL>
+<LI>   Apache<LI>   Microsoft
+IIS   
+<LI>   Netscape
+Server
+<LI>   Others
+(CGI, FastCGI)
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 17, Model-View-Controller part 2 Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+<BR>ContinuationExample
+Subclass of WAComponent
+<BR><BR>
+
+<PRE>
+renderContentOn: html 
+   html title: 'Continuation Example'.
+   html heading: 'The First Page'.
+   html anchorWithAction: [self tryMe] text: 'Start'
+</PRE>
+<BR>
+
+<PRE>
+tryMe
+   | name count message |
+   name := self request: 'Your name'.
+   count := 1.
+   message := name , ' ready to stop yet? '.
+   [self confirm: message , count printString] 
+      whileFalse: [count := count + 1].
+   self inform: 'Good bye'
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 17, Model-View-Controller part 2 Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Java
+Psuedocode
+
+</center></b>
+<BR>
+
+<PRE>
+renderContentOn(WAHtmlRenderer html) {
+    html.title(&#8221;Continuation Example&#8221;);
+    html.heading(&#8221;The First Page&#8221;);
+    html.anchorWithAction( tryMe, &#8220;Start&#8221;);
+}
+   
+tryMe() {
+    String name = request(&#8221;Your name&#8221;);
+    int count = 1;
+    String message = name + &#8220; ready to stop yet&#8221;;
+    while ( !confirm( message + count) ) {
+        count = count + 1;
+    }
+    inform( &#8220;Good bye&#8221;);
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 17, Model-View-Controller part 2 Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Wafer
+Project
+
+</center></b>
+<BR>
+<UL>
+<LI>   Simple
+web blog implementation
+<LI>   Used
+to compare Java Web frameworks
+<LI>   http://www.waferproject.org<LI>   Implemented
+in Seaside by Todd Blanchard
+</UL><BR><BR>
+
+<b><center>
+Wafer
+Web Blog Implementation
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="189">
+      <COL width="158">
+      <COL width="174">
+</COLGROUP>
+<TR>
+<TD WIDTH=189 >
+Metric<BR>
+</TD>
+<TD WIDTH=158 >
+Java
+Struts
+<BR>
+</TD>
+<TD WIDTH=174 >
+Seaside<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+Development
+Time
+<BR>
+</TD>
+<TD WIDTH=158 >
+1-2
+weeks
+<BR>
+</TD>
+<TD WIDTH=174 >
+~6
+hours
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+Size<BR>
+</TD>
+<TD WIDTH=158 >
+4
+MB
+<BR>
+</TD>
+<TD WIDTH=174 >
+26
+KB
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+Files<BR>
+</TD>
+<TD WIDTH=158 >
+155<BR>
+</TD>
+<TD WIDTH=174 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+Source
+Size
+<BR>
+</TD>
+<TD WIDTH=158 >
+159
+KB
+<BR>
+</TD>
+<TD WIDTH=174 >
+26
+KB
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+Classes<BR>
+</TD>
+<TD WIDTH=158 >
+36<BR>
+</TD>
+<TD WIDTH=174 >
+12<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../mvc/mvc.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs635/notes/mvc2/mvc2.html&width=0&type=alt>
+	</SUB> visitors since 20-Apr-04
+	&nbsp&nbsp&nbsp<A HREF="../pipes/pipes.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

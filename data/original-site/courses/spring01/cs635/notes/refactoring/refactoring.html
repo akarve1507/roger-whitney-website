@@ -1,0 +1,1527 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 14, Patterns, Refactoring & Testing
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2001<BR>
+		Patterns, Refactoring & Testing
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../state/state.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../ass1/ass1.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 03-Apr-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 14, Patterns, Refactoring & Testing </H3></CENTER>
+<UL>
+<A HREF="refactoring.html#Heading1">Patterns and Coding</A><BR>
+<UL>
+<A HREF="refactoring.html#Heading2">Refactoring</A><BR>
+</UL>
+<A HREF="refactoring.html#Heading3">Testing</A><BR>
+<UL>
+<A HREF="refactoring.html#Heading4">Johnson's Law</A><BR>
+<A HREF="refactoring.html#Heading5">Why Unit Testing</A><BR>
+<A HREF="refactoring.html#Heading6">Testing First</A><BR>
+<A HREF="refactoring.html#Heading7">JUnit</A><BR>
+<UL>
+<A HREF="refactoring.html#Heading8">Using JUnit</A><BR>
+<UL>
+<A HREF="refactoring.html#Heading9">Test Fixtures</A><BR>
+<A HREF="refactoring.html#Heading10">Suites &#8211; Multiple Test Classes</A><BR>
+</UL>
+</UL>
+<A HREF="refactoring.html#Heading11">What to Test</A><BR>
+</UL>
+<A HREF="refactoring.html#Heading12">Back To Refactoring</A><BR>
+<UL>
+<A HREF="refactoring.html#Heading13">Code Smells</A><BR>
+<A HREF="refactoring.html#Heading14">Most Common Refactoring: Extract Method</A><BR>
+<UL>
+<A HREF="refactoring.html#Heading15">Motivation</A><BR>
+<A HREF="refactoring.html#Heading16">Mechanics</A><BR>
+<A HREF="refactoring.html#Heading17">Example</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+JUnit
+Cookbook Local copy at: 
+<A HREF="http://www.eli.sdsu.edu/java-SDSU/junit/cookbook/cookbook.htm">http://www.eli.sdsu.edu/java-SDSU/junit/cookbook/cookbook.htm</A><BR><BR>JUnit
+Test Infected: Programmers Love Writing Tests Local copy at: 
+<A HREF="http://www.eli.sdsu.edu/java-SDSU/junit/testinfected/testing.htm">http://www.eli.sdsu.edu/java-SDSU/junit/testinfected/testing.htm</A><BR><BR>JUnit
+on-line documentation Local copy at: 
+<A HREF="http://www.eli.sdsu.edu/java-SDSU/docs/">http://www.eli.sdsu.edu/java-SDSU/docs/</A><BR><BR>Originals
+of the above can be found at: 
+<A HREF="http://www.junit.org/">http://www.junit.org/</A><BR><BR>Refactoring:
+Improving the Design of Existing Code, Fowler, 1999,
+<BR><BR>Testing
+for Programmers: A tutorial for OOPSLA 2000, Brian Marick, 
+<A HREF="http://www.testing.com/writings/half-day-programmer.pdf">http://www.testing.com/writings/half-day-programmer.pdf</A><BR><BR>
+
+<dl><dl>
+<dt>Used
+here with permission from Brian Marick
+</dl></dl>
+<BR>A
+Short Catalog of Test Ideas, Brian Marick, 
+<A HREF="http://www.testing.com/writings/short-catalog.pdf">http://www.testing.com/writings/short-catalog.pdf</A><BR><BR>
+
+<dl><dl>
+<dt>Used
+here with permission from Brian Marick
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 14, Patterns, Refactoring & Testing Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Patterns
+and Coding
+</H1>
+<BR>Ralph
+Johnson recommends using patterns with you know you really need it
+<BR><BR><BR>You
+have a program in development
+<BR><BR>You
+discover that using a pattern would improve the existing code
+<BR><BR>But
+adding the pattern requires modifying existing code!
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 14, Patterns, Refactoring & Testing Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc509739369"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Refactoring<A NAME="Index1"></A></H2>
+<BR>Refactoring
+is the modifying existing code without adding functionality
+<BR><BR><BR>Changing
+existing code is dangerous
+<BR><BR>
+<UL>
+<LI>   Changes
+can break existing code
+</UL><BR><BR>To
+avoid breaking code while refactoring:
+<BR><BR>
+<UL>
+<LI>   Need
+tests for the code
+</UL>
+<dl><dl>
+<dt>
+<dt>Tests
+need to be automated
+</dl></dl>
+<BR>
+<UL>
+<LI>   Proceed
+in small steps
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 14, Patterns, Refactoring & Testing Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc492269233"></a><a name="_Toc507320621"></a><BR>
+<A NAME="Heading3"></A><H1 ALIGN=CENTER>
+Testing</H1>
+<a name="_Toc492269234"></a><a name="_Toc507320622"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Johnson's
+Law<A NAME="Index2"></A></H2>
+<BR>If
+it is not tested it does not work
+<BR><BR><BR><BR>
+
+<b><center>
+Types
+of tests
+
+</center></b>
+<BR>
+<UL>
+<LI>   Unit
+Tests<A NAME="Index3"></A></UL><BR>
+
+<dl><dl>
+<dt>Tests
+individual code segments
+</dl></dl>
+<BR>
+<UL>
+<LI>   Functional
+Tests<A NAME="Index4"></A></UL><BR>
+
+<dl><dl>
+<dt>Test
+functionality of an application
+</dl></dl>
+<BR>
+<UL>
+<LI>   Regression
+Tests<A NAME="Index5"></A></UL><BR>
+
+<dl><dl>
+<dt>Determine
+if new code produces results as old code
+</dl></dl>
+<BR>
+<UL>
+<LI>   White
+box testing<A NAME="Index6"></A></UL><BR>
+
+<dl><dl>
+<dt>Testing
+with knowledge of the code
+</dl></dl>
+<BR>
+<UL>
+<LI>   Black
+box testing<A NAME="Index7"></A></UL><BR>
+
+<dl><dl>
+<dt>Testing
+with no knowledge of the code
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 14, Patterns, Refactoring & Testing Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc492269235"></a><a name="_Toc507320623"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Why
+Unit Testing
+</H2>
+<BR>If
+it is not tested it does not work
+<BR><BR><BR>The
+more time between coding and testing
+<BR><BR>
+<UL>
+<LI>   More
+effort is needed to write tests
+<LI>   More
+effort is needed to find bugs
+<LI>   Fewer
+bugs are found
+<LI>   Time
+is wasted working with buggy code
+<LI>   Development
+time increases
+<LI>   Quality
+decreases
+</UL><BR><BR>Without
+unit tests
+<BR><BR>
+<UL>
+<LI>   Code
+integration is a nightmare
+<LI>   Changing
+code is a nightmare
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 14, Patterns, Refactoring & Testing Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Who
+Writes Unit Tests?
+
+</center></b>
+<BR>Programmers<BR><BR>Waiting
+for QA or testing wastes time
+<BR><BR>
+<UL>
+<LI>   Long
+delay for feedback on code
+<LI>   Programmers
+forget code in this delay
+<LI>   Programmers
+use untested code in new code
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 14, Patterns, Refactoring & Testing Slide # 7</A><!firstVideo7></pre></DIV><a name="_Toc507320624"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Testing
+First
+</H2>
+<BR>First
+write the tests
+<BR><BR>Then
+write the code to be tested
+<BR><BR><BR>Writing
+tests first:
+<BR><BR>
+<UL>
+<LI>   Removes
+temptation to skip tests
+</UL><BR>
+<UL>
+<LI>   Makes
+you define of the interface &amp; functionality of the code before 
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 14, Patterns, Refactoring & Testing Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Why
+Automated Tests
+
+</center></b>
+<BR>Why
+bother with automated test?
+<BR><BR>
+
+<dl><dl>
+<dt>Just
+print results to standard out
+</dl></dl>
+<BR>Automated
+tests
+<BR><BR>
+<UL>
+<LI>   Allow
+you to run many tests at once
+<LI>   Allow
+others to run the tests
+<LI>   Allows
+you to keep the tests for later
+</UL><a name="_Toc492269237"></a><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 14, Patterns, Refactoring & Testing Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+JUnit<A NAME="Index8"></A></H2>
+<BR><BR>Framework
+for unit testing Java code
+<BR><BR>Available
+at: 
+<A HREF="http://www.junit.org/">http://www.junit.org/</A><BR><BR>Already
+installed in JDK 1.2 &amp; 1.3 on rohan and moria
+<BR><BR><BR>Ports
+of JUnit are available in 
+<BR><BR>
+<TABLE >
+<COLGROUP>
+      <COL width="147">
+      <COL width="147">
+      <COL width="147">
+</COLGROUP>
+<TR>
+<TD WIDTH=147 >
+C++<BR>
+</TD>
+<TD WIDTH=147 >
+Delphi<BR>
+</TD>
+<TD WIDTH=147 >
+Eiffel<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=147 >
+Forte
+4GL
+<BR>
+</TD>
+<TD WIDTH=147 >
+Objective-C<BR>
+</TD>
+<TD WIDTH=147 >
+Perl<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=147 >
+PowerBuilder<BR>
+</TD>
+<TD WIDTH=147 >
+Python<BR>
+</TD>
+<TD WIDTH=147 >
+Ruby<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=147 >
+Smalltalk<BR>
+</TD>
+<TD WIDTH=147 >
+Visual
+Basic
+<BR>
+</TD>
+<TD WIDTH=147 >
+.net<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>See
+<A HREF="http://www.xprogramming.com/software.htm">http://www.xprogramming.com/software.htm</A>
+to download ports of JUnit
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 14, Patterns, Refactoring & Testing Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc492269238"></a><BR>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Using
+JUnit
+</H3>
+
+<b><center>
+Example
+</center></b>
+<BR>
+Goal:
+Implement a Stack containing integers.
+<BR><BR>Tests:<BR><BR>
+
+<dl><dl>
+<dt>Subclass
+junit.framework.TestCase
+
+<dt>Methods
+starting with 'test" are run by TestRunner<A NAME="Index9"></A></dl></dl>
+First
+tests for the constructors:
+<BR><BR>
+
+<PRE>
+package example;
+   
+Import junit.framework.TestCase;
+   
+public class  StackTest extends TestCase {
+   
+   //required constructor
+   public StackTest(String name) {
+      super(name);
+   }
+   
+   public void testDefaultConstructor() {
+      Stack test = new Stack();
+      assert( test.isEmpty() );
+   }
+      
+   public void testSizeConstructor() {
+      Stack test = new Stack(5);
+      assert( test.isEmpty() );
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 14, Patterns, Refactoring & Testing Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+First
+part of the Stack
+
+</center></b>
+<BR>
+
+<PRE>
+package example;
+   
+public class Stack  {
+   int[] elements;
+   int topElement = -1;
+   
+   public Stack() {
+    this(10); 
+   }
+   
+   public Stack(int size) { 
+      elements = new int[size]; 
+   }
+   
+   public boolean isEmpty() {
+      return topElement == -1;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 14, Patterns, Refactoring & Testing Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+Running
+JUnit
+
+</center></b>
+<BR>JUnit
+has three interfaces
+<BR><BR>
+<UL>
+<LI>   Text      (junit.textui.*)</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   AWT      (junit.ui.*)</UL><BR>
+<UL>
+<LI>   Swing      (junit.swingui.*)</UL>
+<dl><dl>
+<dt><DL>
+<DT>Shows
+list of previously run test classes
+</DL>
+<dt></dl></dl>
+<BR><BR>JUnit
+has two class loaders
+<BR><BR>
+<UL>
+<LI>   Normal
+java class loader
+      (TestRunner<A NAME="Index10"></A>)</UL><BR>
+<UL>
+<LI>   junit.util.TestCaseClassLoader   (LoadingTestRunner<A NAME="Index11"></A>)</UL><BR>
+
+<dl><dl>
+<dt>Reloads
+classes without having to restart program
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 14, Patterns, Refactoring & Testing Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Starting
+TestRunner
+
+</center></b>
+<BR>Make
+sure your classpath includes the code to tested
+<BR><BR>On
+Rohan use:
+<BR><BR>
+
+<PRE>
+java junit.ui.LoadingTestRunner
+You get a window like:
+<IMG HEIGHT=313 WIDTH=392 SRC="refactoring00.gif">
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 14, Patterns, Refactoring & Testing Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+Enter
+the full name of the test class 
+<BR><BR>Click
+on the Run button
+<BR><BR>
+
+<PRE>
+<IMG HEIGHT=313 WIDTH=391 SRC="refactoring01.gif">
+If there are errors/failures select one and click on Show
+You will see a stack trace of the error
+With LoadingTestRunner you can recompile the Stack &amp; StackTest classes without exiting LoadingTestRunner
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 14, Patterns, Refactoring & Testing Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+Testing
+the Tests
+
+</center></b>
+<BR>If
+can be useful to modify the code to break the tests
+<BR><BR>
+
+<PRE>
+package example;
+public class Stack  {
+   int[] elements;
+   int topElement = -1;
+   
+   etc.
+   
+   public boolean isEmpty() {
+      return topElement == 1;
+   }
+}
+</PRE>
+<BR>
+One
+company had an automatic build and test cycle that ran at night. The daily
+build was created and all the tests were run at night. The test results were
+available first thing in the morning. One night the build process crashed, so
+the daily build was not made. Hence there was no code to test. Still 70% of the
+tests passed. If they had tested their tests, they would have discovered
+immediately that their tests were broken.
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 14, Patterns, Refactoring & Testing Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc492269239"></a><BR>
+<A NAME="Heading9"></A><H4 ALIGN=CENTER>
+Test
+Fixtures
+</H4>
+<BR>Before
+each test setUp<A NAME="Index12"></A>()
+is run
+<BR><BR>After
+each test tearDown<A NAME="Index13"></A>()
+is run
+<BR><BR>
+
+<PRE>
+package example;
+   
+import junit.framework.TestCase;
+   
+public class  StackTest extends TestCase {
+   Stack test;
+   
+   public StackTest(String name) {
+      super(name);
+   }
+   
+   public void setUp() {
+      test = new Stack(5);
+      for (int k = 1; k &lt;=5;k++)
+         test.push( k);   
+   }
+   
+   public void testPushPop() {
+      for (int k = 5; k &gt;= 1; k--)
+         assert( "Popping element " + k,  test.pop() == k);
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 14, Patterns, Refactoring & Testing Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc492269240"></a><BR>
+<A NAME="Heading10"></A><H4 ALIGN=CENTER>
+Suites
+&#8211; Multiple Test Classes
+</H4>
+<BR>Multiple
+test classes can be run at the same time
+<BR><BR>Running
+AllTests in TestRunner runs the test in
+<BR><BR>
+
+<dl><dl>
+<dt>StackTest
+<dt>QueueTest</dl></dl>
+<BR>
+
+<PRE>
+package example;
+import junit.framework.TestSuite;
+   
+public class AllTests 
+{
+   static public TestSuite suite()
+      {
+         TestSuite suite= new TestSuite();
+      try
+         {
+          suite.addTest(new TestSuite(StackTest.class));
+          suite.addTest(new TestSuite(QueueTest.class));
+          }
+       catch (Exception e)
+          {
+          }
+          return suite;
+      }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 14, Patterns, Refactoring & Testing Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Using
+Main
+
+</center></b>
+
+<PRE>
+
+</PRE>
+We
+can use main to run the test via textui.TestRunner
+<BR><BR>The
+command:
+<BR><BR>
+
+<PRE>
+   java example.AllTests
+</PRE>
+will
+run all the tests in StackTest &amp; QueueTest
+<BR><BR>
+
+<PRE>
+package example;
+   
+import junit.framework.TestSuite;
+import junit.textui.TestRunner;
+   
+public class AllTests 
+   {
+   static public void main(String[] args) 
+      {
+      TestRunner.main(args);
+      }
+      
+   static public TestSuite suite()
+      {
+      same as last page
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 14, Patterns, Refactoring & Testing Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+What
+to Test
+</H2>
+<BR>
+
+<b><center>
+Fowler
+on Testing
+<A NAME="fnB1" HREF="#fn1">[1]</A>
+</center></b>
+<BR>"It
+is better to write and run incomplete tests than not to run complete tests"
+<BR><BR>"Don't
+let the fear that testing can't catch all bugs stop you from writing the tests
+that will catch most bugs"
+<BR><BR>"Trying
+to write too many tests usually leads to not writing enough"
+<BR><BR>"Run
+your tests frequently"
+<BR><BR>"When
+you get a bug report, start by writing a unit test that exposes the bug"
+<BR><BR>Think
+of the boundary conditions and concentrate your tests there
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 14, Patterns, Refactoring & Testing Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Programming
+Errors
+
+</center></b>
+<BR>Programmers
+tend to make the same errors many times
+<BR><BR>Keep
+a list or catalog of your errors
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 14, Patterns, Refactoring & Testing Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+A
+Short Catalog of Test Ideas
+
+</center></b>
+<BR>Tests
+develop catalogs of commonly found errors in programs
+<BR><BR>Since
+errors are often repeated, this helps testers find common errors
+<BR><BR>As
+programmers such a catalog:
+<BR>
+<UL>
+<LI>   Suggests
+tests to uncover errors
+<LI>   Help
+avoid errors when writing code
+</UL>
+<dl><dl>
+<dt>
+<dt>If
+we know these are common errors, we can keep them in mind while coding
+</dl></dl>
+<BR><BR><BR>The
+following catalog is from Brian Marick 
+<BR><BR>
+
+<dl><dl>
+<dt><A HREF="http://www.testing.com/writings/short-catalog.pdf">http://www.testing.com/writings/short-catalog.pdf</A></dl></dl>
+<BR>The
+catalog is used here with permission
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 14, Patterns, Refactoring & Testing Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Any
+Object
+
+</center></b>
+<BR>Test
+nil(null) references and pointers to objects
+<BR><BR>In
+Java/Smalltalk
+<BR><BR>
+
+<dl><dl>
+<dt>Does
+the code handle correctly variables &amp; parameters that are null(nil)
+</dl></dl>
+<BR>Java<BR><BR>
+
+<PRE>
+   String firstName = null
+</PRE>
+Smalltalk<BR><BR>
+
+<PRE>
+   | firstName  |
+   firstName := nil.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 14, Patterns, Refactoring & Testing Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+Strings
+</center></b>
+<BR>Test
+the empty string
+<BR><BR>Does
+the code to the correct thing when string variables/parameters are the empty
+string
+<BR><BR>In
+Java/Smalltalk an empty string is not the same as a null(nil) reference to a
+string
+<BR><BR>Java<BR><BR>
+
+<PRE>
+   String firstName = "";
+   String secondName = new String();
+</PRE>
+Smalltalk<BR><BR>
+
+<PRE>
+   | firstName secondName |
+   firstName := ''.
+   secondName := String new
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 14, Patterns, Refactoring & Testing Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Numbers
+</center></b>
+<BR>Test
+the code using:
+<BR><BR>
+<UL>
+<LI>   0<LI>   The
+smallest number
+</UL>
+<dl><dl>
+<dt>
+<dt>Often
+numbers are used in a context with a valid range
+
+<dt>The
+smallest number refers to the smallest valid number in the range
+</dl></dl>
+<UL>
+<LI>   Just
+below the smallest number
+<LI>   The
+largest number
+<LI>   Just
+above the largest number
+</UL><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+int planetIndex;   //Represents the I'th planet from the Sun
+</PRE>
+<BR>Numbers
+to test
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="41">
+      <COL width="466">
+</COLGROUP>
+<TR>
+<TD WIDTH=41 >
+0<BR>
+</TD>
+<TD WIDTH=466 >
+Below
+the smallest
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=41 >
+1<BR>
+</TD>
+<TD WIDTH=466 >
+Smallest<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=41 >
+9<BR>
+</TD>
+<TD WIDTH=466 >
+Largest
+(Pluto is still considered a planet)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=41 >
+10<BR>
+</TD>
+<TD WIDTH=466 >
+Above
+the largest 
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 14, Patterns, Refactoring & Testing Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+Collections
+</center></b>
+<BR>Test
+the code using:
+<BR>
+<UL>
+<LI>   An
+empty collection
+<LI>   A
+collection with one element
+<LI>   The
+largest possible collection
+</UL>
+<dl><dl>
+<dt>
+<dt>Not
+the largest possible collection allowed by the language/hardware
+
+<dt>The
+largest possible collection the system will encounter
+
+<dt>If
+this is not possible use a collection with more than one element
+</dl></dl>
+<UL>
+<LI>   A
+collection with duplicate elements
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 14, Patterns, Refactoring & Testing Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+Linked
+Structures (trees, graphs, etc.)
+
+</center></b>
+<BR>Test
+the code using:
+<BR>
+<UL>
+<LI>   An
+empty structure
+<LI>   Minimal
+non-empty structure
+<LI>   A
+circular structure
+<LI>   A
+structure with depth greater than one
+</UL><BR>
+
+<dl><dl>
+<dt>The
+test must make the code reach the lowest depth
+
+<dt>If
+the structure in the context has a maximally deep use that level
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 14, Patterns, Refactoring & Testing Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+Equality
+Testing of Objects
+
+</center></b>
+<BR>Objects
+have two meanings of equality
+<BR><BR>
+<UL>
+<LI>   Pointer
+Identical
+</UL>
+<dl><dl>
+<dt>Two
+object references point to the same memory location
+</dl></dl>
+<BR>
+<UL>
+<LI>   Equal</UL>
+<dl><dl>
+<dt>The
+fields of the two objects have the same value
+</dl></dl>
+<BR>Java<BR><BR>
+<UL>
+<LI>   ==
+</UL>
+<dl><dl>
+<dt>Tests
+if two object references are pointer identical
+</dl></dl>
+<UL>
+<LI>   equals()</UL>
+<dl><dl>
+<dt>Tests
+if two objects are equal
+
+<dt>If
+this method is not implemented in a class it defaults to ==
+</dl></dl>
+<BR><BR>Smalltalk<BR><BR>
+<UL>
+<LI>   ==
+</UL>
+<dl><dl>
+<dt>Tests
+if two object references are pointer identical
+</dl></dl>
+<UL>
+<LI>   =</UL>
+<dl><dl>
+<dt>Tests
+if two objects are equal
+
+<dt>If
+this method is not implemented in a class it defaults to ==
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 14, Patterns, Refactoring & Testing Slide # 28</A><!firstVideo28></pre></DIV><BR>Test
+the code with objects equal but not identical
+<BR><BR>
+
+<dl><dl>
+<dt>Lack
+of pointer identity should extend as far down as is meaningful to the code 
+</dl></dl>
+<BR>
+
+<b><center>
+<IMG HEIGHT=192 WIDTH=263 SRC="refactoring02.gif">
+</center></b>
+<BR><BR>Test
+the code with objects different at the lowest level
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=192 WIDTH=263 SRC="refactoring03.gif"><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 14, Patterns, Refactoring & Testing Slide # 29</A><!firstVideo29></pre></DIV>Don't
+Forget
+
+</center></b>
+<BR>"Trying
+to write too many tests usually leads to not writing enough ... You get many
+benefits from testing even if you do a little testing ..."
+<BR><BR>
+
+<dl><dl>
+<dt>Fowler</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 14, Patterns, Refactoring & Testing Slide # 30</A><!firstVideo30></pre></DIV>
+<A NAME="Heading12"></A><H1 ALIGN=CENTER>
+Back
+To Refactoring
+</H1>
+<BR>Refactoring
+requires:
+<BR>
+<UL>
+<LI>   Testing</UL><BR>
+<UL>
+<LI>   Knowing
+when code could be improved
+</UL><BR>
+<UL>
+<LI>   Knowing
+how to improve the code
+</UL><BR>
+<UL>
+<LI>   Knowing
+the benefits of the improvement
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 14, Patterns, Refactoring & Testing Slide # 31</A><!firstVideo31></pre></DIV>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+Code
+Smells
+</H2>
+<BR>If
+it stinks, change it
+<BR><BR>--
+Grandma Beck on child-rearing
+<BR><BR><BR>
+
+<b><center>
+Some
+Smells
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="243">
+      <COL width="261">
+</COLGROUP>
+<TR>
+<TD WIDTH=243 >
+Duplicate
+Code
+<BR>
+</TD>
+<TD WIDTH=261 >
+Long
+Method
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=243 >
+Large
+Class
+<BR>
+</TD>
+<TD WIDTH=261 >
+Long
+Parameter List
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=243 >
+Divergent
+Change
+<BR>
+</TD>
+<TD WIDTH=261 >
+Shotgun
+Surgery
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=243 >
+Feature
+Envy
+<BR>
+</TD>
+<TD WIDTH=261 >
+Data
+Clumps
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=243 >
+Primitive
+Obsession
+<BR>
+</TD>
+<TD WIDTH=261 >
+Switch
+Statements
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=243 >
+Parallel
+Inheritance Hierarchies
+<BR>
+</TD>
+<TD WIDTH=261 >
+Lazy
+Class
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=243 >
+Speculative
+Generality
+<BR>
+</TD>
+<TD WIDTH=261 >
+Temporary
+Field
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=243 >
+Message
+Chains
+<BR>
+</TD>
+<TD WIDTH=261 >
+Middle
+Man
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=243 >
+Inappropriate
+Intimacy
+<BR>
+</TD>
+<TD WIDTH=261 >
+Alternative
+Classes with Different Interfaces
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=243 >
+Incomplete
+Library Class
+<BR>
+</TD>
+<TD WIDTH=261 >
+Data
+Class
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=243 >
+Refused
+Bequest
+<BR>
+</TD>
+<TD WIDTH=261 >
+Comments<BR>
+</TD>
+</TR>
+</TABLE>
+<a name="_Toc509739370"></a><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 14, Patterns, Refactoring & Testing Slide # 32</A><!firstVideo32></pre></DIV>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+Most
+Common Refactoring: Extract Method<A NAME="Index14"></A><A NAME="fnB2" HREF="#fn2">[2]</A></H2>
+<BR>You
+have a code fragment that can be grouped together.
+<BR><BR><I>Turn
+the fragment into a method whose name explains the purpose of the method
+</I><BR><a name="_Toc509739371"></a><BR>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+Motivation</H3>
+<BR>Short
+methods:
+<BR><BR>
+<UL>
+<LI>   Increase
+possible reuse
+<LI>   Makes
+high level methods easier to read
+<LI>   Makes
+easier to override methods
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 14, Patterns, Refactoring & Testing Slide # 33</A><!firstVideo33></pre></DIV><a name="_Toc509739372"></a><BR>
+<A NAME="Heading16"></A><H3 ALIGN=CENTER>
+Mechanics</H3>
+<BR>
+<UL>
+<LI>   Create
+a new method - the target method
+</UL>
+<dl><dl>
+<dt>
+<dt>Name
+the target method after the intention of the method
+
+<dt>With
+short code only extract if the new method name is better than the code at
+revealing the code's intention
+</dl></dl>
+<BR>
+<UL>
+<LI>   Copy
+the extracted code from the source method into the target method
+</UL><BR>
+<UL>
+<LI>   Scan
+extracted code for references to local variables (temporary variables or
+parameters) of the source method
+</UL><BR>
+<UL>
+<LI>   If
+a temporary variable is used only in the extracted code declare it local in the
+target method
+</UL><BR>
+<UL>
+<LI>   If
+a parameter of the source method is used in the extracted code, pass the
+parameter to the target method
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 14, Patterns, Refactoring & Testing Slide # 34</A><!firstVideo34></pre></DIV>
+
+<b><center>
+Mechanics
+- Continued
+
+</center></b>
+<BR>
+<UL>
+<LI>   See
+if the extracted code modifies any of the local variables of the source method
+</UL>
+<dl><dl>
+<dt>
+<dt>If
+only one variable is modified, then try to return the modified value 
+
+<dt>If
+more than one variable is modified, then the extracted code must be modified
+before it can be extracted
+
+<dt>Split
+Temporary Variables or Replace Temp with Query may help
+</dl></dl>
+<BR>
+<UL>
+<LI>   Compile
+when you have dealt with all the local variables
+</UL><BR>
+<UL>
+<LI>   Replace
+the extracted code in source code with a call to the target method
+</UL><BR>
+<UL>
+<LI>   Compile
+and test
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio35><A name="slide35">Doc 14, Patterns, Refactoring & Testing Slide # 35</A><!firstVideo35></pre></DIV><a name="_Toc509739373"></a><BR>
+<A NAME="Heading17"></A><H3 ALIGN=CENTER>
+Example<A NAME="fnB3" HREF="#fn3">[3]</A></H3>
+
+<b><center>
+No
+Local Variables
+
+</center></b>
+<BR>Note
+I will use Fowler's convention of starting instance variables with "_" even
+though one can not do this is Squeak.
+<BR><BR>
+
+<PRE>
+void printOwing() {
+   
+   //print banner
+   System.out.println( "*************************");
+   System.out.println( "****Customer Owes*********");
+   System.out.println( "*************************");
+</PRE>
+   <BR>
+
+<PRE>
+   Iterator orders = _orders.iterator();
+   double outstanding = 0.0;
+   
+   // Calculate outstanding
+   while (orders.hasNext() ) {
+      Order each = (Order) orders.next();
+      outstanding = outstanding + each.getAmount();
+   }
+   
+   //Print Details
+   System.out.println("name: " + _name);
+   System.out.println("amout: " + outstanding);
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio36><A name="slide36">Doc 14, Patterns, Refactoring & Testing Slide # 36</A><!firstVideo36></pre></DIV>
+</PRE>
+Extracting
+the banner code we get:
+<BR><BR>
+
+<PRE>
+void printOwing() {
+   
+   printBanner();
+</PRE>
+   <BR>
+
+<PRE>
+   Iterator orders = _orders.iterator();
+   double outstanding = 0.0;
+</PRE>
+   <BR>
+
+<PRE>
+   // Calculate outstanding
+   while (orders.hasNext() ) {
+      Order each = (Order) orders.next();
+      outstanding = outstanding + each.getAmount();
+   }
+   
+   //Print Details
+   System.out.println("name: " + _name);
+   System.out.println("amout: " + outstanding);
+}
+</PRE>
+   <BR>
+
+<PRE>
+void printBanner() {
+   System.out.println( "*************************");
+   System.out.println( "****Customer Owes*********");
+   System.out.println( "*************************");
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio37><A name="slide37">Doc 14, Patterns, Refactoring & Testing Slide # 37</A><!firstVideo37></pre></DIV>
+
+<b><center>
+Examples:
+Using Local Variables
+
+</center></b>
+<BR>We
+can extract printDetails() to get
+<BR><BR>
+
+<PRE>
+void printOwing() {
+   
+   printBanner();
+   
+   Iterator orders = _orders.iterator();
+   double outstanding = 0.0;
+   
+   // Calculate outstanding
+   while (orders.hasNext() ) {
+      Order each = (Order) orders.next();
+      outstanding = outstanding + each.getAmount();
+   }
+   
+   printDetails(outstanding); 
+}
+</PRE>
+<BR>
+
+<PRE>
+void printDetails( double amountOwed) {
+   System.out.println("name: " + _name);
+   System.out.println("amout: " + outstanding);
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio38><A name="slide38">Doc 14, Patterns, Refactoring & Testing Slide # 38</A><!firstVideo38></pre></DIV>Then
+we can extract outstanding to get:
+<BR><BR>
+
+<PRE>
+void printOwing() {
+   
+   printBanner();
+   double outstanding = outStanding();
+   printDetails(outstanding); 
+}
+</PRE>
+<BR>
+
+<PRE>
+double outStanding() {
+   Iterator orders = _orders.iterator();
+   double outstanding = 0.0;
+   
+   while (orders.hasNext() ) {
+      Order each = (Order) orders.next();
+      outstanding = outstanding + each.getAmount();
+   }
+   return outstanding;
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio39><A name="slide39">Doc 14, Patterns, Refactoring & Testing Slide # 39</A><!firstVideo39></pre></DIV>Using
+Replace Parameter with Method
+<A NAME="fnB4" HREF="#fn4">[4]</A>
+we can change this to:
+<BR><BR>
+
+<PRE>
+void printOwing() {
+   printBanner();
+   printDetails(); 
+}
+</PRE>
+<BR>
+
+<PRE>
+void printDetails() {
+   System.out.println("name: " + _name);
+   System.out.println("amout: " + outstanding());
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio40><A name="slide40">Doc 14, Patterns, Refactoring & Testing Slide # 40</A><!firstVideo40></pre></DIV>
+
+<b><center>
+Reducing
+Coupling
+
+</center></b>
+<BR>The
+printing is still coupled to System.out
+<BR><BR>Using
+Add Parameter we get:
+<BR><BR>
+
+<PRE>
+void printOwing(PrintString out) {
+   printBanner(out);
+   printDetails(out); 
+}
+</PRE>
+<BR>where<BR><BR>
+
+<PRE>
+void printDetails(PrintString out) {
+   out.println("name: " + _name);
+   out.println("amout: " + outstanding());
+}
+</PRE>
+<BR>
+
+<PRE>
+void printBanner(PrintString out) {
+   out.println( "*************************");
+   out.println( "****Customer Owes*********");
+   out.println( "*************************");
+}
+</PRE>
+<BR>If
+you really do print to the screen a lot, you might add:
+<BR><BR>
+
+<PRE>
+void printOwing() {
+   printOwing(System.out);
+}
+</PRE>
+<BR>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio41><A name="slide41">Doc 14, Patterns, Refactoring & Testing Slide # 41</A><!firstVideo41></pre></DIV><A NAME="fn1" HREF="#fnB1">[1]</A>
+Fowler Chapter 4, pp. 89-102
+<BR><A NAME="fn2" HREF="#fnB2">[2]</A>
+Refactoring Text, pp. 110-116
+<BR><A NAME="fn3" HREF="#fnB3">[3]</A>
+Example code is Squeak version of Fowler's Java example
+<BR><A NAME="fn4" HREF="#fnB4">[4]</A>
+Fowler pp. 292-294
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../state/state.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs635/notes/refactoring/refactoring.html&width=0&type=alt>
+	</SUB> visitors since 03-Apr-01
+	&nbsp&nbsp&nbsp<A HREF="../ass1/ass1.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

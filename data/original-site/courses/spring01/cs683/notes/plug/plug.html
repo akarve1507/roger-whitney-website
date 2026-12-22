@@ -1,0 +1,815 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Doc 24, Pluggable Lists & TextViews
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies: Embracing Change<BR>
+		Spring Semester, 2001<BR>
+		Pluggable Lists & TextViews
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../integration/integration.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../cs/cs.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 17-May-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 24, Pluggable Lists & TextViews </H3></CENTER>
+<UL>
+<A HREF="plug.html#Heading1">Pluggable List Example</A><BR>
+<UL>
+<A HREF="plug.html#Heading2">Source Code</A><BR>
+<A HREF="plug.html#Heading3">Pluggable List Example Explained</A><BR>
+</UL>
+<A HREF="plug.html#Heading4">Spreadsheet like Views</A><BR>
+<UL>
+<A HREF="plug.html#Heading5">Solution 1 Different Models</A><BR>
+<A HREF="plug.html#Heading6">Solution 2 Same Model</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 24, Pluggable Lists & TextViews Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Pluggable
+List Example</H1>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Source
+Code
+</H2>
+
+<PRE>
+Object subclass: #PluggableListExample
+   instanceVariableNames: 'selectedIndex gradeList '
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+</PRE>
+<BR>
+
+<b><center>
+Comment
+</center></b>
+An
+example of using a PluggableListMorph<A NAME="Index1"></A>.
+Display a list of grades in a list that users can select.
+<BR><BR>PluggableListMorph
+needs to know three different methods on its model. The first is the method to
+get the list to display. The second method is to get the currently selected in
+the list. The third is the method to call to inform the model that the user has
+selected a different item in the list.
+<BR><BR>Structure:<BR>
+selectedIndex
+   &lt;integer&gt;
+the index in gradeList of currently selected grade 
+<BR>
+gradeList 
+   &lt;Array
+or OrderedCollection of Strings&gt; the grades displayed
+<BR>
+<BR>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+
+<PRE>
+new
+   ^super new initialize 
+openAsMorph
+   "PluggableListExample openAsMorph"
+   ^self new openAsMorph 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 24, Pluggable Lists & TextViews Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+gradeList
+   "return a list to be displayed"
+   ^gradeList 
+gradeListIndex
+   ^selectedIndex 
+gradeListIndex: integer
+   selectedIndex := integer min: gradeList size.
+   
+   "The changed message tells the PluggableListMorph to 
+      update itself"
+   self changed: #gradeListIndex.
+   Transcript 
+      show: ' You selected: ' ,  (gradeList at: selectedIndex);
+      cr. 
+initialize
+   selectedIndex := 1.
+   gradeList := #('A' 'A-' 'B+' 'B' 'B-' 'C+' 'C' 'C-' 'D+' 'D' 'D-' 'F'). 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 24, Pluggable Lists & TextViews Slide # 4</A><!firstVideo4></pre></DIV>
+
+<PRE>
+openAsMorph
+   "PluggableListExample openAsMorph"
+   | window list |
+   window := SystemWindow labelled: 'List'.
+   window model: self.
+   list := PluggableListMorph 
+      on: self 
+      list: #gradeList 
+      selected: #gradeListIndex 
+      changeSelected: #gradeListIndex:.
+   window 
+      addMorph: list
+      frame: (0@0 extent: 1@1).
+   window openInWorld. 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 24, Pluggable Lists & TextViews Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Pluggable
+List Example Explained
+</H2>
+<BR>
+
+<b><center>
+The
+List
+
+</center></b>
+<BR>
+
+<PRE>
+   list := PluggableListMorph 
+      on: self 
+      list: #gradeList 
+      selected: #gradeListIndex 
+      changeSelected: #gradeListIndex:
+</PRE>
+<BR>The
+list uses three methods to interact with its model
+<BR><BR>getListSelector
+<BR>
+
+<dl><dl>
+<dt>#gradeList
+in the example above
+
+<dt>Sent
+to the model to get the list to display
+
+<dt>
+</dl></dl>
+GetIndexSelector<BR>
+
+<dl><dl>
+<dt>#gradeListIndex
+in the example above
+
+<dt>Sent
+to the model to get index of the item to highlight in the list
+</dl></dl>
+SetIndexSelector<BR>
+
+<dl><dl>
+<dt>#gradeListIndex:in
+the example above
+
+<dt>Sent
+to the model to inform the model that the user has selected a new item in the
+list
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 24, Pluggable Lists & TextViews Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+The
+Model
+
+</center></b>
+<BR>The
+model can send two different arguments in changed: method
+<BR><BR>getListSelector
+<BR><BR>
+
+<dl><dl>
+<dt>self
+changed: #gradeList
+
+<dt>Informs
+the PluggableListMorph that the display list has changed
+</dl></dl>
+<BR>GetIndexSelector<BR><BR>
+
+<dl><dl>
+<dt>self
+changed: #gradeListIndex 
+
+<dt>Informs
+the PluggableListMorph that selected item has changed
+
+<dt>Must
+be sent to indicate a change, even if the PluggableListMorph notified the model
+of the change
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 24, Pluggable Lists & TextViews Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading4"></A><H1 ALIGN=CENTER>
+Spreadsheet
+like Views<A NAME="Index2"></A></H1>
+<BR>We
+wish to display a grid of editable text fields (PluggableTextMorphs)
+<BR><BR>Solution
+1
+<BR>
+
+<dl><dl>
+<dt>Give
+each PluggableTextMorph a different model
+</dl></dl>
+Solution
+2
+<BR>
+
+<dl><dl>
+<dt>Have
+one model
+
+<dt>Give
+each PluggableTextMorph a way to identify itself to the model
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 24, Pluggable Lists & TextViews Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Solution
+1 Different Models
+</H2>
+<BR>First
+we need a model for each different value to display
+<BR><BR>ValueHolder
+<BR>
+
+<dl><dl>
+<dt>Squeak
+class
+
+<dt>Holds
+one value
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>contents
+returns the value
+
+<dt>contents:
+sets the value &amp; broadcasts the change
+</dl></dl>
+<BR>We
+need our model to interact with a PluggableTextMorph 
+<BR><BR>PluggableTextMorph
+sets/gets values at Text objects
+<BR><BR>ValueModel<BR>
+
+<dl><dl>
+<dt>New
+class
+
+<dt>Subclass
+of ValueHolder
+
+<dt>Adds
+stringContents &amp; stringContents: for interaction with PluggableTextMorph 
+
+<dt>Assumes
+value is a number, so should be called NumberValue
+</dl></dl>
+Both
+ValueHolder &amp; ValueModel could use more work to make them more flexible
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 24, Pluggable Lists & TextViews Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+ValueModel
+</center></b>
+<BR>
+
+<PRE>
+ValueHolder subclass: #ValueModel
+   instanceVariableNames: ''
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+</PRE>
+<BR>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+contents: anObject
+   ^super new 
+      contents: anObject;
+      yourself 
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+stringContents
+   ^self contents asString.
+stringContents: aText
+   "PluggableTextMorph sets results as a Text object
+   convert to number"
+   super contents: aText asString asNumber.
+   self changed: #stringContents.
+   ^true 
+</PRE>
+<BR>Note
+rather than assume the ValueModel holds a number and provide stringContents,
+stringContents: methods it would be better to provide an adapter between
+ValueHolder and PluggableTextMorph 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 24, Pluggable Lists & TextViews Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+ArrayedTextExample
+</center></b>
+<BR>Maintains
+a N by M grid of numbers
+<BR><BR>Each
+number is in an ValueModel
+<BR><BR>All
+ValueModels are in a Array2D object
+<BR><BR>Each
+number is displayed in a different PluggableTextMorph 
+<BR><BR>To
+open a window:
+<BR>
+
+<PRE>
+(ArrayedTextExample 
+   width: 4
+   height: 3) openAsMorph
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 24, Pluggable Lists & TextViews Slide # 11</A><!firstVideo11></pre></DIV>
+
+<PRE>
+Object subclass: #ArrayedTextExample
+   instanceVariableNames: 'text2DArray '
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+</PRE>
+<BR>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+width: x height: y
+   ^super new
+      setArrayWidth: x
+      height: y 
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methodsinitialize
+
+</center></b>
+
+<PRE>
+setArrayWidth: x height: y
+   | count value  |
+   text2DArray := Array2D 
+      width: x
+      height: y.
+   count := 1.
+   text2DArray rowsAndColumnsDo:
+      [:row :column |
+      value := ValueModel contents: count.
+      text2DArray
+         at: column
+         at: row
+         put: value.
+      count := count + 1.] 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 24, Pluggable Lists & TextViews Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+accessing
+</center></b>
+<BR>
+
+<PRE>
+at: aPoint
+   "Unwrap content from ValueModel"
+   | holder |
+   holder := text2DArray 
+      at: aPoint x
+      at: aPoint y.
+   ^holder  contents 
+</PRE>
+<BR>
+
+<PRE>
+at: aPoint put: anObject
+   "Wrap value in ValueModel"
+   | holder |
+   holder := text2DArray 
+      at: aPoint x
+      at: aPoint y.
+   ^holder contents: anObject 
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 24, Pluggable Lists & TextViews Slide # 13</A><!firstVideo13></pre></DIV>
+
+<PRE>
+openAsMorph
+   | window textView testViewRectangle |
+   window := SystemWindow labelled: 'Text Array'.
+   window model: self.
+   text2DArray rowsAndColumnsDo:
+      [:row :column |
+      textView := self textViewOnRow: row 
+               column: column.  
+      testViewRectangle := self rectangleForRow: row 
+                        column: column.
+      window 
+         addMorph: textView
+         frame: testViewRectangle].
+   window openInWorld. 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 24, Pluggable Lists & TextViews Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Private
+</center></b>
+<BR>
+
+<PRE>
+rectangleForRow: row column: column
+   | width height extent left top |
+   width := 1/text2DArray width.
+   height := 1/text2DArray height.
+   extent := width @ height.
+   left := width * ( column - 1).
+   top :=    height * (row -1).
+   ^left@ top extent: extent.
+ 
+textViewOnRow: row column: column
+   | model textView |
+   model := text2DArray 
+            at: column 
+            at: row.
+   textView := PluggableTextMorph 
+      on: model
+      text: #stringContents
+      accept:  #stringContents:.  
+   textView hideScrollBarIndefinitely.
+   ^textView 
+</PRE>
+<BR><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 24, Pluggable Lists & TextViews Slide # 15</A><!firstVideo15></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Solution
+2 Same Model
+</H2>
+<BR>This
+solution requires more work
+<BR><BR>PluggableTextMorph
+must be modified to let the model which view is sending information to the model
+<BR><BR>
+
+<PRE>
+PluggableTextMorph subclass: #PluggableArrayedTextMorph
+   instanceVariableNames: 'index '
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+</PRE>
+<BR>index
+is used to store an identifier for the view. It will be an index into the
+Array2D that holds the models. The name should be changed
+<BR>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+on: anObject text: getTextSel accept: setTextSel index: anIntegerOrPoint
+   | textMorph |
+   textMorph :=self new index: anIntegerOrPoint.
+   textMorph   
+      on: anObject 
+      text: getTextSel 
+      accept: setTextSel
+      readSelection: nil
+      menu: nil.
+   textMorph hideScrollBarIndefinitely.
+   ^textMorph 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 24, Pluggable Lists & TextViews Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Instance
+Methodsaccessing
+
+</center></b>
+
+<PRE>
+index: integerOrPoint
+   index := integerOrPoint 
+</PRE>
+<BR>
+
+<b><center>
+updating
+</center></b>
+<BR>
+
+<PRE>
+update: aSymbol with: aParameter
+   aParameter = index
+      ifTrue:[self update: aSymbol] 
+</PRE>
+<BR>
+
+<b><center>
+Overridden
+Methods
+
+</center></b>
+<BR>The
+following methods from PluggableTextMorph are modified to inform the one model
+which morph it is.
+<BR><BR>
+
+<PRE>
+getText 
+   "Retrieve the current model text"
+   | newText |
+   getTextSelector == nil ifTrue: [^ Text new].
+   newText _ model 
+      perform: getTextSelector
+      with: index.
+   newText ifNil: [^Text new].
+   ^ newText shallowCopy 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 24, Pluggable Lists & TextViews Slide # 17</A><!firstVideo17></pre></DIV>
+
+<PRE>
+accept 
+   "Inform the model of text to be accepted, and return true if OK."
+   | textToAccept ok |
+   self canDiscardEdits ifTrue: [^ self flash].
+   self hasEditingConflicts ifTrue:
+      [(self confirm: 
+'Caution This method may have been
+changed elsewhere since you started
+editing it here.  Accept anyway?') ifFalse: [^ self flash]].
+   textToAccept _ textMorph asText.
+   ok _ (setTextSelector == nil) or:
+      [model 
+         perform: setTextSelector 
+         with: index
+         with: textToAccept asString].
+   ok ifTrue:
+      [self setText: self getText.
+      self hasUnacceptedEdits: false.
+      (model dependents detect: [:dep | (dep isKindOf: PluggableTextMorph) and: [dep getTextSelector == #annotation]] ifNone: [nil]) doIfNotNil:
+         [:aPane | model changed: #annotation]] 
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 24, Pluggable Lists & TextViews Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+ArrayedTextExample
+</center></b>
+<BR>Start
+with:
+<BR>
+
+<PRE>
+(ArrayedTextExample 
+   width: 4
+   height: 3) openAsMorph
+</PRE>
+<BR><BR>
+
+<PRE>
+Object subclass: #ArrayedTextExample
+   instanceVariableNames: 'text2DArray '
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+</PRE>
+<BR><BR>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+width: x height: y
+   ^super new
+      setArrayWidth: x
+      height: y 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 24, Pluggable Lists & TextViews Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Instance
+MethodsInitialize
+
+</center></b>
+<BR>
+
+<PRE>
+setArrayWidth: x height: y
+   | sampleText |
+   text2DArray := Array2D 
+      width: x
+      height: y.
+   sampleText := 1.
+   text2DArray rowsAndColumnsDo:
+      [:row :column |
+      text2DArray
+         at: column
+         at: row
+         put: sampleText asString.
+      sampleText := sampleText + 1.] 
+</PRE>
+<BR><BR>
+
+<PRE>
+at: aPoint
+   ^text2DArray 
+      at: aPoint x
+      at: aPoint y 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 24, Pluggable Lists & TextViews Slide # 20</A><!firstVideo20></pre></DIV>Do
+not allow any changes on the first row
+<BR><BR>This
+is done just to show how it is done
+<BR>
+
+<PRE>
+
+at: aPoint put: anObject
+   "To accept the changes return true, to reject return false"
+   aPoint x = 1
+      ifTrue:
+         [self 
+            changed: #at:
+            with: aPoint.
+         ^false].
+   text2DArray 
+      at: aPoint x
+      at: aPoint y
+      put: anObject.
+   self 
+      changed: #at:
+      with: aPoint.
+   ^true 
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 24, Pluggable Lists & TextViews Slide # 21</A><!firstVideo21></pre></DIV>
+
+<PRE>
+openAsMorph
+   | window textView testViewRectangle |
+   window := SystemWindow labelled: 'Text Array'.
+   window model: self.
+   text2DArray rowsAndColumnsDo:
+      [:row :column |
+      textView := self textViewOnRow: row 
+               column: column.  
+      testViewRectangle := self rectangleForRow: row 
+                        column: column.
+      window 
+         addMorph: textView
+         frame: testViewRectangle].
+   window openInWorld. 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 24, Pluggable Lists & TextViews Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Private
+</center></b>
+<BR>
+
+<PRE>
+rectangleForRow: row column: column
+   | width height extent left top |
+   width := 1/text2DArray width.
+   height := 1/text2DArray height.
+   extent := width @ height.
+   left := width * ( column - 1).
+   top :=    height * (row -1).
+   ^left@ top extent: extent.
+</PRE>
+<BR>
+
+<PRE>
+textViewOnRow: row column: column
+   ^PluggableArrayedTextMorph 
+         on: self 
+         text: #at: 
+         accept:  #at:put:
+         index: ( column @ row).  
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 24, Pluggable Lists & TextViews Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+Object
+</center></b>
+<BR>The
+above example needs the following method in Object
+<BR><BR>
+
+<PRE>
+changed: aSymbol with: aParameter
+   "Receiver changed. The change is denoted by the argument  
+   aParameter. Usually the argument is a Symbol that is part of the  
+   dependent's change protocol. Inform all of the dependents."
+   self dependents do: 
+      [:aDependent | 
+      aDependent 
+         update: aSymbol
+         with: aParameter]
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../integration/integration.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs683/notes/plug/plug.html&width=0&type=alt>
+	</SUB> visitors since 17-May-01
+	&nbsp&nbsp&nbsp<A HREF="../cs/cs.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

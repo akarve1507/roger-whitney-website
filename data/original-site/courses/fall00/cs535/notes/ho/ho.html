@@ -1,0 +1,688 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 17, Heuristics: Separating Abstractions
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming & Design<BR>
+		Fall Semester, 2000<BR>
+		Heuristics: Separating Abstractions
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../nested/nested.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../inher/inher.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2000, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 20-Nov-00</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 17, Heuristics: Separating Abstractions </H3></CENTER>
+<UL>
+<A HREF="ho.html#Heading1">References</A><BR>
+<A HREF="ho.html#Heading2">Too Many Abstractions</A><BR>
+<A HREF="ho.html#Heading3">Independence from Users</A><BR>
+<UL>
+<A HREF="ho.html#Heading4">Observer Pattern</A><BR>
+<UL>
+<A HREF="ho.html#Heading5">Applicability</A><BR>
+<A HREF="ho.html#Heading6">Participants</A><BR>
+<A HREF="ho.html#Heading7">Collaborations</A><BR>
+<A HREF="ho.html#Heading8">Example Code and Java API</A><BR>
+<A HREF="ho.html#Heading9">Variants</A><BR>
+<A HREF="ho.html#Heading10">Consequences of Observer Pattern</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR><I>Design
+Patterns: Elements of Reusable Object-Oriented Software
+</I>,
+Gamma, Helm, Johnson, Vlissides, 1995, pp. 293-303 Observer Pattern
+<BR><BR>
+<I>Object-Oriented
+Design Heuristics
+</I>,
+Riel, Addison-Wesley, 1996, Heuristics  2.2, 2.8, 2.10, 3.4, 3.5, 4.6, 4.13
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 17, Heuristics: Separating Abstractions Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Too
+Many Abstractions
+</H1>
+<BR>2.8
+A class should capture one and only one key abstraction
+<BR><BR>2.10
+Spin off nonrelated information into another class
+<BR><BR>3.4
+Beware of classes that have too much noncommunicating behavior
+<BR><BR>4.6
+Most of the methods defined in a class should be using most of the data members
+most of the time
+<BR><BR><IMG HEIGHT=181 WIDTH=368 SRC="ho00.gif"><BR><BR><IMG HEIGHT=150 WIDTH=368 SRC="ho01.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 17, Heuristics: Separating Abstractions Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading3"></A><H1 ALIGN=CENTER>
+Independence
+from Users
+</H1>
+<BR>2.2
+Users of a class must be dependent on its public interface, but a class should
+not be dependent on its users
+<BR><BR>4.13
+A class must know what it contains, but it should not know who contains it.
+<BR><BR>3.5
+In applications that consist of an object-oriented model interacting with a
+user interface, the model should never be dependent on the interface
+<BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>Build
+a Timer class (or alarm clock). 
+<BR><BR>We
+need to be able to display the time remaining and notify an object when the
+alarm goes off.
+<BR><BR>How
+do we satisfy the above heuristics?
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 17, Heuristics: Separating Abstractions Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Basic
+Timer Class
+
+</center></b>
+Here
+is a class that works, but violates the heuristics. It talks directly to the
+screen.
+<BR>
+
+<PRE>
+import sdsu.test.Assert;
+public class Timer extends Thread {
+   int secondsRemaining;
+   
+   public Timer( int minutes, int seconds ) {
+      Assert.condition( ( minutes &gt;= 0 ) &amp;&amp; ( seconds &gt;= 0 ));
+      secondsRemaining = (minutes * 60) + seconds; 
+      setPriority( Thread.MAX_PRIORITY );
+   }
+   
+   public String toString()  {
+      int minutes = secondsRemaining / 60;
+      int seconds = secondsRemaining % 60;
+      
+      return "" + minutes + ":" + seconds;
+   }
+   
+   public void run() {
+      try {
+         while (secondsRemaining &gt; 0 ) {
+            sleep( 1000 );
+            secondsRemaining--;
+            System.out.println( this.toString() );
+         }
+         System.out.println( "Time to wake up" );
+      } catch ( InterruptedException stopTimer ){ //stop the timer }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 17, Heuristics: Separating Abstractions Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+Using
+the Timer class
+
+</center></b>
+<BR>
+
+<PRE>
+public class Test  {
+   public static void main( String args[] )  throws Exception
+      {
+      Timer clock = new Timer( 0, 8 );
+      clock.start();
+      }
+</PRE>
+<BR><BR>How
+do we decouple the Timer class from the interface and the users?
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 17, Heuristics: Separating Abstractions Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Observer<A NAME="Index1"></A>
+Pattern<A NAME="Index2"></A></H2>
+<BR>Also
+know as Observer-Observable<A NAME="Index3"></A>,
+dependants<A NAME="Index4"></A>,
+and publish-subscribe<A NAME="Index5"></A>.
+This basic idea is used in the model-view-controller<A NAME="Index6"></A>
+(MVC<A NAME="Index7"></A>).
+The model is the observable, the view and controller are the observer.
+<BR><BR>Defines
+a one-to-many dependency between objects so that when one object changes state,
+all its dependents are notified and updated automatically
+<BR>
+<BR>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Applicability</H3>
+Use
+the Observer pattern:
+<BR><BR>
+<UL>
+<LI>   
+When an abstraction has two aspects, one dependent on the other.
+</UL><BR>
+<UL>
+<LI>   
+When a change to one object requires changing others, and you don't how many
+objects need to be changed
+</UL><BR>
+<UL>
+<LI>   
+When an object should be able to notify other objects without making
+assumptions about who these objects are.
+</UL><BR>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Participants</H3>
+<BR>Observable
+(Subject, or model)
+<BR>
+
+<dl><dl>
+<dt>The
+model of the application
+
+<dt>Maintains
+a list of dependents
+
+<dt>When
+it changes state, it notifies its dependents
+</dl></dl>
+<BR>Observer<BR>
+
+<dl><dl>
+<dt>Object
+with interest in knowing when observable changes state
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 17, Heuristics: Separating Abstractions Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Collaborations</H3>
+<BR>
+
+<b><center>
+Object
+Diagram
+
+</center></b>
+<BR><DIV ALIGN=CENTER><IMG HEIGHT=155 WIDTH=383 SRC="ho02.gif"><BR></DIV><BR>
+
+<b><center>
+Timing
+Diagram
+
+</center></b>
+<BR><DIV ALIGN=CENTER><IMG HEIGHT=218 WIDTH=468 SRC="ho03.gif"><BR></DIV><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 17, Heuristics: Separating Abstractions Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Example
+Code and Java API
+</H3>
+<BR>
+Java
+does include Observable and Observer in the JDK API. They are more complex than
+the implementation I use here. I did not use the built-in classes to avoid
+additional complexity. The goal here is to understand the concept not to cover
+details about Java API. See the JDK on-line documentation
+(java.util.Observable, java.util.Observer) and 
+<A HREF="http://www.eli.sdsu.edu/courses/fall97/cs535/notes/observer/observer.html">http://www.eli.sdsu.edu/courses/fall97/cs535/notes/observer/observer.html</A>
+for more information about the standard Java classes.
+<BR><BR>Java&#8217;s
+class Object has a notify() method which is related to threads. To avoid
+confusion with this method I will use the method name notifyObservers().
+<BR><BR>The
+implementation of Observable below does not have all the functionality of
+java.util.Observable. In particular, my Observable class does not handle the
+synchronization of threads as best it could. The notifyObservers method needs
+to be refined. See the source code of java.util.Observable or see
+notifyModelChanged() method on slide 4 of 
+<A HREF="http://www.eli.sdsu.edu/courses/spring98/cs696/notes/beanEvents/beanEvents.html">http://www.eli.sdsu.edu/courses/spring98/cs696/notes/beanEvents/beanEvents.html</A>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 17, Heuristics: Separating Abstractions Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Observer
+</center></b>
+
+<PRE>
+public interface Observer{
+   public void update( String message );
+}
+</PRE>
+
+<b><center>
+Observable
+</center></b>
+
+<PRE>
+import java.util.ArrayList;
+import java.util.Iterator;
+public class Observable{
+   private ArrayList observerList = new ArrayList();
+   
+   public synchronized void addObserver( Observer myObserver) {
+      observerList.add( myObserver);
+   }
+   public synchronized void removeObserver( Observer myObserver ) {
+      observerList.remove( myObserver);
+   }
+   public synchronized void notifyObservers( String message ) {
+      if (message == null )
+         message = "";
+      Iterator observers = observerList.iterator();
+      
+      while ( observers.hasNext() ) {
+         Observer anObserver =(Observer) observers.next();
+         anObserver.update( message );
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 17, Heuristics: Separating Abstractions Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+
+<b><center>
+Using
+the Observer/ObservableTimer
+
+</center></b>
+
+<PRE>
+import sdsu.test.Assert;
+public class Timer extends Thread {
+   public static final String TICK = "tick";
+   public static final String ALARM = "alarm";
+   Observable observers = new Observable();
+   
+   int secondsRemaining;
+   
+   public Timer( int minutes, int seconds ) {
+      Assert.condition( ( minutes &gt;= 0 ) &amp;&amp; ( seconds &gt;= 0 ));
+      secondsRemaining = (minutes * 60) + seconds; 
+      setPriority( Thread.MAX_PRIORITY );
+   }
+   
+   public void addObserver( Observer myObserver ){
+      observers.addObserver( myObserver );
+   }
+      
+   public String toString() {
+      int minutes = secondsRemaining / 60;
+      int seconds = secondsRemaining % 60;
+      
+      return "" + minutes + ":" + seconds;
+   }
+   
+   public void run() {
+      try {
+         while (secondsRemaining &gt; 0 ) {
+            sleep( 1000 );
+            secondsRemaining--;
+            observers.notifyObservers( TICK );
+         }
+         observers.notifyObservers( ALARM );
+      } catch ( InterruptedException stopTimer ) { //stop the timer
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 17, Heuristics: Separating Abstractions Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+
+<b><center>
+ASCIITimerView
+
+</center></b>
+
+<PRE>
+public class ASCIITimerView implements Observer {
+   Timer myTimer;
+   
+   public ASCIITimerView( Timer aTimer ) {
+      myTimer = aTimer;
+      myTimer.addObserver( this );
+   }
+   
+   public void update( String message ) {
+      if ( message.equals( Timer.TICK ) )
+         System.out.println( "Time left: " + myTimer.toString() );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 17, Heuristics: Separating Abstractions Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+Person
+</center></b>
+
+<PRE>
+public class Person implements Observer {
+   
+   public void setAlarm( Timer aTimer ) {
+      aTimer.addObserver( this );
+   }
+   
+   public void update( String message ) {
+      if ( message.equals( Timer.ALARM ) )
+         wakeUp();
+   }
+   
+   public void wakeUp() {
+      System.out.println( "Mom, I am awake");
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 17, Heuristics: Separating Abstractions Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+
+<b><center>
+Sample
+Usage
+
+</center></b>
+
+<PRE>
+public static void main() {
+   Timer clock = new Timer( 0, 8 );
+   ASCIITimerView aView = new ASCIITimerView( clock );
+   Person teenager = new Person();
+   Person child = new Person();
+   teenager.setAlarm( clock);
+   child.setAlarm( clock);
+   clock.start();
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Time left: 0:7
+Time left: 0:6
+Time left: 0:5
+Time left: 0:4
+Time left: 0:3
+Time left: 0:2
+Time left: 0:1
+Time left: 0:0
+Mom, I am awake
+Mom, I am awake
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 17, Heuristics: Separating Abstractions Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Variants</H3>
+<BR>
+<UL>
+<LI>   Use
+multiple observer sets for different types of events
+</UL><BR>
+
+<dl><dl>
+<dt>The
+Timer has two different type of events, tick and alarm. The observers must
+check for the type of event. If the observable contained more than one set of
+observers, the observers could register interest only in the events they need
+to know about. Java uses the term &#8220;listeners<A NAME="Index8"></A>&#8221;
+to refer to this use of the pattern.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Send
+a reference to the source of the event in the update message
+</UL><BR>
+
+<dl><dl>
+<dt>This
+will allow observers to observer more than one observable and permit them to
+not keep a reference to the observable.
+</dl></dl>
+For
+more variants see 
+<I>Design
+Patterns: Elements of Reusable Object-Oriented Software.
+</I><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 17, Heuristics: Separating Abstractions Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Modified
+ExampleObserver 
+
+</center></b>
+
+<PRE>
+public interface Observer {
+   public void update( Object message );
+}
+</PRE>
+
+<b><center>
+Observable
+
+</center></b>
+
+<PRE>
+import java.util.ArrayList;
+import java.util.Iterator;
+public class Observable {
+   private ArrayList observerList = new ArrayList();
+   
+   public synchronized void addObserver( Observer myObserver ){
+      observerList.add( myObserver );
+   }
+   public synchronized void removeObserver( Observer myObserver ) {
+      observerList.remove( myObserver );
+   }
+   public synchronized void notifyObservers( Object message ) {
+      Iterator observers = observerList.iterator();
+      
+      while ( observers.hasNext() ) {
+         Observer anObserver =(Observer) observers.next();
+         anObserver.update( message );
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 17, Heuristics: Separating Abstractions Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+
+<b><center>
+Timer
+</center></b>
+
+<PRE>
+import sdsu.test.Assert;
+public class Timer extends Thread {
+   Observable timeObservers = new Observable();
+   Observable alarmObservers = new Observable();
+   
+   int secondsRemaining;
+   
+   public Timer( int minutes, int seconds ) {
+      Assert.condition( ( minutes &gt;= 0 ) &amp;&amp; ( seconds &gt;= 0 ));
+      secondsRemaining = (minutes * 60) + seconds; 
+      setPriority( Thread.MAX_PRIORITY );
+   }
+   
+   public void addTimeObserver( Observer myObserver ){
+      timeObservers.addObserver( myObserver );
+   }
+   public void addAlarmObserver( Observer myObserver ){
+      alarmObservers.addObserver( myObserver );
+   }
+      
+   public String toString() {
+      int minutes = secondsRemaining / 60;
+      int seconds = secondsRemaining % 60;
+      
+      return "" + minutes + ":" + seconds;
+   }
+   
+   public void run() {
+      try {
+         while (secondsRemaining &gt; 0 ) {
+            sleep( 1000 );
+            secondsRemaining--;
+            timeObservers.notifyObservers( this );
+         }
+         alarmObservers.notifyObservers( this );
+      } catch ( InterruptedException stopTimer ) { //stop the timer
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 17, Heuristics: Separating Abstractions Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+
+<b><center>
+ASCIITimerView
+
+</center></b>
+
+<PRE>
+public class ASCIITimerView implements Observer {   
+   public ASCIITimerView( Timer aTimer ) {
+      aTimer.addTimeObserver( this );
+   }
+   
+   public void update( Object aTimer ) {
+      System.out.println( "Time left: " + aTimer.toString() );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 17, Heuristics: Separating Abstractions Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Consequences
+of Observer Pattern
+</H3>
+<BR>Abstract
+coupling between Observable and Observer
+<BR>
+
+<dl><dl>
+<dt>The
+observable only knows that it has a lists of observers. It does not know the
+exact type of the observer. It just knows that the observer has an update
+method. Hence the coupling is abstract (between the observable and the
+interface observer) and minimal
+</dl></dl>
+<BR>Support
+for broadcast communication
+<BR>
+
+<dl><dl>
+<dt>The
+update message is a broadcast to all observers
+</dl></dl>
+<BR>Unexpected
+updates
+<BR>
+
+<dl><dl>
+<dt>Simple
+change one observable can cause numerous updates in the observers of that
+observable. Those observers may also be observable, so will send update
+messages to their observers. So one update message can trigger many updates,
+which can be expensive or distracting. 
+</dl></dl>
+<BR>Updates
+can take too long
+<BR>
+
+<dl><dl>
+<dt>The
+observable can not perform any work until all observers are done
+</dl></dl>
+<BR>For
+more implementation details see: 
+<I>Design
+Patterns: Elements of Reusable Object-Oriented Software
+</I><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 17, Heuristics: Separating Abstractions Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Spreadsheet
+Example
+
+</center></b>
+<BR>How
+to implement a spreadsheet?
+<BR><BR>
+
+<dl><dl>
+<dt>Make
+SpreadsheetCells both observer and observable. It observers other
+SpreadsheetCells. When a cell changes it notifies its observers
+(SpreadsheetCells and SpreadsheetCellsViews) of the change
+
+<dt>Make
+SpreedsheetCellView observers of SpreadsheetCells 
+</dl></dl>
+<BR>How
+do we make cell C update it self and its view when the user changes the value
+of cell A?
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=78 WIDTH=116 SRC="ho04.gif">
+</center></b>
+<BR><DIV ALIGN=CENTER><IMG HEIGHT=171 WIDTH=359 SRC="ho05.gif"><BR></DIV><BR>
+When
+the user types a new value in view A, the view changes the value in cell A.
+Cell A then sends an update message to its observers, which includes cell C.
+Cell C then recomputes its sum, and sends an update message to its observers,
+which includes the view on cell C. The view then updates its display value.
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../nested/nested.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall00/cs580/notes/ho/ho.html&width=0&type=alt>
+	</SUB> visitors since 20-Nov-00
+	&nbsp&nbsp&nbsp<A HREF="../inher/inher.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

@@ -1,0 +1,1547 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 11, Testing
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2002<BR>
+		Testing
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../serverIntro/serverIntro.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../serverTypes/serverTypes.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 29-Sep-02</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 11, Testing </H3></CENTER>
+<UL>
+<A HREF="testing.html#Heading1">Testing</A><BR>
+<UL>
+<A HREF="testing.html#Heading2">Johnson's Law</A><BR>
+<A HREF="testing.html#Heading3">Why Unit Testing</A><BR>
+<A HREF="testing.html#Heading4">When to Write Unit Tests</A><BR>
+</UL>
+<A HREF="testing.html#Heading5">SUnit &amp; JUnit</A><BR>
+<UL>
+<A HREF="testing.html#Heading6">How to Use SUnit</A><BR>
+<UL>
+<A HREF="testing.html#Heading7"> TestCase methods of interest</A><BR>
+</UL>
+<A HREF="testing.html#Heading8">Using JUnit</A><BR>
+<UL>
+<A HREF="testing.html#Heading9">Running JUnit</A><BR>
+<A HREF="testing.html#Heading10">assert Methods</A><BR>
+<A HREF="testing.html#Heading11">Testing the Tests</A><BR>
+<A HREF="testing.html#Heading12">Test Fixtures</A><BR>
+<A HREF="testing.html#Heading13">Suites &#8211; Multiple Test Classes</A><BR>
+<A HREF="testing.html#Heading14">How to Test Exceptions</A><BR>
+</UL>
+</UL>
+<A HREF="testing.html#Heading15">Testing and Hidden Methods/State</A><BR>
+<UL>
+<A HREF="testing.html#Heading16">How to Test Hidden Methods Directly?</A><BR>
+<UL>
+<A HREF="testing.html#Heading17">Method 1: Relax the protection level</A><BR>
+<A HREF="testing.html#Heading18">Method 2: Use inner classes</A><BR>
+<A HREF="testing.html#Heading19">Method 3: Use reflection</A><BR>
+</UL>
+</UL>
+<A HREF="testing.html#Heading20">What to Test</A><BR>
+<A HREF="testing.html#Heading21">Testing Network Code</A><BR>
+</UL>
+<HR size=1 noshade>
+
+<BR>
+
+<b><center>
+References
+</center></b>
+<BR>JUnit
+Cookbook 
+<A HREF="http://junit.sourceforge.net/doc/cookbook/cookbook.htm">http://junit.sourceforge.net/doc/cookbook/cookbook.htm</A><BR>
+<BR>JUnit
+Test Infected: Programmers Love Writing Tests 
+<A HREF="http://junit.sourceforge.net/doc/testinfected/testing.htm">http://junit.sourceforge.net/doc/testinfected/testing.htm</A><BR>
+<BR>JUnit
+Javadoc: 
+<A HREF="http://www.junit.org/junit/javadoc/3.8/index.htm">http://www.junit.org/junit/javadoc/3.8/index.htm</A><BR>
+<BR>Brian
+Marick&#8217;s Testing Web Site: <a href="http://www.testing.com/">http://www.testing.com/</a>
+<BR><BR>Testing
+for Programmers, Brian Marick, Available at: <a href="http://www.testing.com/writings.html">http://www.testing.com/writings.html</a>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 11, Testing Slide # 2</A><!firstVideo2></pre></DIV>
+
+<b><center>
+Reading
+Assignment
+
+</center></b>
+<BR>Test
+Infected - Programmers Love Writing Tests, 
+<A HREF="http://junit.sourceforge.net/doc/testinfected/testing.htm">http://junit.sourceforge.net/doc/testinfected/testing.htm</A><BR><BR>JUnit
+FAQ, 
+<A HREF="http://junit.sourceforge.net/doc/faq/faq.htm">http://junit.sourceforge.net/doc/faq/faq.htm</A><BR><BR>Programming
+with Assertions, 
+<A HREF="http://java.sun.com/j2se/1.4/docs/guide/lang/assert.html">http://java.sun.com/j2se/1.4/docs/guide/lang/assert.html</A><BR><BR>
+
+<b><center>
+Lecture
+Source Code
+
+</center></b>
+<BR>Java
+&#8211; CVS module testExamples
+<BR><BR>Smalltalk
+&#8211; Store package testExamples
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 11, Testing Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc431823951"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Testing</H1>
+<a name="_Toc431823952"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Johnson's
+Law
+</H2>
+<BR>If
+it is not tested it does not work
+<BR><BR><BR><BR>
+
+<b><center>
+Types
+of tests
+
+</center></b>
+<BR>
+<UL>
+<LI>   Unit
+Tests
+</UL>
+<dl><dl>
+<dt><DL>
+<DT>Tests
+individual code segments
+</DL>
+<dt></dl></dl>
+<UL>
+<LI>   Functional
+Tests
+</UL>
+<dl><dl>
+<dt><DL>
+<DT>Test
+functionality of an application
+</DL>
+<dt></dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 11, Testing Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc431823953"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Why
+Unit Testing
+</H2>
+<BR>If
+it is not tested it does not work
+<BR><BR><BR>The
+more time between coding and testing
+<BR>
+
+<dl><dl>
+<dt><UL>
+<LI>   More
+effort is needed to write tests
+<LI>   More
+effort is needed to find bugs
+<LI>   Fewer
+bugs are found
+<LI>   Time
+is wasted working with buggy code
+<LI>   Development
+time increases
+<LI>   Quality
+decreases
+</UL>
+<dt></dl></dl>
+<BR>Without
+unit tests
+<BR>
+
+<dl><dl>
+<dt><UL>
+<LI>   Code
+integration is a nightmare
+<LI>   Changing
+code is a nightmare
+</UL>
+<dt>
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 11, Testing Slide # 5</A><!firstVideo5></pre></DIV></dl></dl>
+
+<b><center>
+Why
+Automated Tests?
+
+</center></b>
+<BR>What
+wrong with:
+<BR><BR>
+<UL>
+<LI>   Using
+print statements
+<LI>   Writing
+driver program in main
+<LI>   Writing
+small sample programs to run code
+<LI>   Running
+program and testing it be using it
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 11, Testing Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Repeatability
+&amp; Scalability
+
+</center></b>
+<BR><BR>Need
+testing methods that:
+<BR><BR>
+<UL>
+<LI>   Work
+with N programmers working for K months (years)
+</UL><BR>
+<UL>
+<LI>   Help
+when modify code 6 months after it was written
+</UL><BR>
+<UL>
+<LI>   Check
+impact of code changes in rest of system
+</UL><BR><BR>Practices
+that work in a school project may not be usable in industry
+<BR><BR>Standard
+industry practices may seem overkill in a school project
+<BR><BR>Work
+on building good habits and skills
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 11, Testing Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+We
+have a QA Team, so why should I write tests?
+
+</center></b>
+<BR><BR>How
+long does it take QA to test your code?
+<BR><BR>How
+much time does your team spend working around bugs before QA tests?
+<BR><BR>How
+easy is it to find &amp; correct the errors after QA finds them?
+<BR><BR><BR>Most
+programmers have an informal testing process 
+<BR><BR>With
+a little more work you can develop a useful test suite
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 11, Testing Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc431823954"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+When
+to Write Unit Tests
+</H2>
+<BR>First
+write the tests
+<BR><BR>Then
+write the code to be tested
+<BR><BR><BR><BR>Writing
+tests first saves time
+<BR><UL>
+<LI>   Makes
+you clear of the interface &amp; functionality of the code 
+</UL><BR>
+
+<dl><dl>
+<dt><UL>
+<LI>   Removes
+temptation to skip tests
+</UL>
+<dt></dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 11, Testing Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc431823955"></a><BR>
+<A NAME="Heading5"></A><H1 ALIGN=CENTER>
+SUnit
+&amp; JUnit
+</H1>
+<BR>Free
+frameworks for Unit testing
+<BR><BR>SUnit
+originally written by Kent Beck 1994
+<BR><BR>
+<UL>
+<LI>   Built
+into VisualWorks 7.0
+</UL><BR>JUnit
+written by Kent Beck &amp; Erich Gamma
+<BR><BR>
+<UL>
+<LI>   Available
+at: 
+<A HREF="http://www.junit.org/">http://www.junit.org/</A></UL><BR>Already
+installed in JDK 1.2 on rohan and moria
+<BR><BR><BR>Ports
+are available in 
+<BR><BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="126">
+      <COL width="126">
+      <COL width="126">
+      <COL width="126">
+</COLGROUP>
+<TR>
+<TD WIDTH=126 >
+.NET<BR>
+</TD>
+<TD WIDTH=126 >
+Ada<BR>
+</TD>
+<TD WIDTH=126 >
+AppleScript<BR>
+</TD>
+<TD WIDTH=126 >
+C<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+C#<BR>
+</TD>
+<TD WIDTH=126 >
+C++<BR>
+</TD>
+<TD WIDTH=126 >
+Curl<BR>
+</TD>
+<TD WIDTH=126 >
+Delphi<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+Eiffel<BR>
+</TD>
+<TD WIDTH=126 >
+Eiffel<BR>
+</TD>
+<TD WIDTH=126 >
+Flash<BR>
+</TD>
+<TD WIDTH=126 >
+Forte
+4GL
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+Gemstone/S<BR>
+</TD>
+<TD WIDTH=126 >
+Haskell<BR>
+</TD>
+<TD WIDTH=126 >
+HTML<BR>
+</TD>
+<TD WIDTH=126 >
+Jade<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+LISP<BR>
+</TD>
+<TD WIDTH=126 >
+Objective-C<BR>
+</TD>
+<TD WIDTH=126 >
+Oracle<BR>
+</TD>
+<TD WIDTH=126 >
+Palm<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+Perl<BR>
+</TD>
+<TD WIDTH=126 >
+Php<BR>
+</TD>
+<TD WIDTH=126 >
+PowerBuilder<BR>
+</TD>
+<TD WIDTH=126 >
+Python<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+Ruby<BR>
+</TD>
+<TD WIDTH=126 >
+Scheme<BR>
+</TD>
+<TD WIDTH=126 >
+Smalltalk<BR>
+</TD>
+<TD WIDTH=126 >
+Visual
+Basic
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+XML<BR>
+</TD>
+<TD WIDTH=126 >
+XSLT<BR>
+</TD>
+<TD WIDTH=126 >
+<BR></TD>
+<TD WIDTH=126 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>See
+<A HREF="http://www.xprogramming.com/software.htm">http://www.xprogramming.com/software.htm</A>
+to download ports
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 11, Testing Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc431823956"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+How
+to Use SUnit
+</H2>
+<BR>1.
+Make test class a subclass of TestCase
+<BR><BR><BR>2.
+Make test methods
+<BR>
+
+<dl><dl>
+<dt>
+<dt>The
+framework treats methods starting with 'test' as test methods
+</dl></dl>
+<BR>3.
+Run the tests
+<BR><BR>
+
+<dl><dl>
+<dt>You
+can run the test using TestRunner
+</dl></dl>
+
+<PRE>
+      TestRunner open
+</PRE>
+
+<dl><dl>
+<dt>
+<dt>Use
+Browser SUnit Extensions
+
+<dt>Load
+parcel/RBSUnitExtensions.pcl to run the tests from the browser
+
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 11, Testing Slide # 11</A><!firstVideo11></pre></DIV></dl></dl>
+
+<b><center>
+Broswer
+SUnit Extensions
+
+</center></b>
+<BR><IMG HEIGHT=361 WIDTH=493 SRC="testing00.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 11, Testing Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Sample
+TestClass
+
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #TestCounter
+   superclass: #{XProgramming.SUnit.TestCase}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'counter '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Course-Examples'
+</PRE>
+<BR>CS535.TestCounter
+methodsFor: 'testing'
+<BR><BR>
+
+<PRE>
+setUp
+   counter := Counter new.
+</PRE>
+<BR>
+
+<PRE>
+tearDown
+   counter := nil.
+</PRE>
+<BR>
+
+<PRE>
+testDecrease
+   counter decrease.
+   self assert: counter count = -1.
+</PRE>
+<BR>
+
+<PRE>
+testDecreaseWithShould
+   "Just an example to show should: syntax"
+   counter decrease.
+   self should: [counter count = -1].
+</PRE>
+<BR>
+
+<PRE>
+testIncrease
+   self deny: counter isNil.
+   counter increase.
+   self assert: counter count = 1.
+</PRE>
+   <BR>
+
+<PRE>
+testZeroDivide
+   "Just an example to show should:raise: syntax"
+   self 
+      should: [1/0]
+      raise: ZeroDivide.
+   
+   self 
+      shouldnt: [1/2]
+      raise: ZeroDivide
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 11, Testing Slide # 13</A><!firstVideo13></pre></DIV><a name="_Toc507320632"></a><a name="_Toc526228699"></a><BR>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+
+<a name="_Toc431823957"></a>TestCase
+methods of interest
+</H3>
+<BR>Methods
+to assert conditions:
+<BR><BR>
+
+<PRE>
+   assert: aBooleanExpression
+   deny: aBooleanExpression
+   should: [aBooleanExpression]
+   should: [aBooleanExpression] raise: AnExceptionClass
+   shouldnt: [aBooleanExpression]
+   shouldnt: [aBooleanExpression] raise: AnExceptionClass
+   signalFailure: aString
+    
+setUp
+</PRE>
+
+<dl><dl>
+<dt>Called
+before running each test method in the class.
+
+<dt>Used
+to:
+<DL>
+<DT>Open
+files
+
+<DT>Open
+database connections
+
+<DT>Create
+objects needed for test methods
+</DL>
+<dt></dl></dl>
+
+<PRE>
+tearDown
+</PRE>
+
+<dl><dl>
+<dt>Called
+after running each test method in the class.
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Used
+to:
+<DL>
+<DT>Close
+files
+
+<DT>Close
+database connections
+
+<DT>Nil
+out references to objects 
+</DL></dl></dl>
+
+<PRE>
+
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 11, Testing Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc431823958"></a>
+</PRE>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Using
+JUnit
+</H2>
+
+<b><center>
+Example
+</center></b>
+<BR>
+Goal:
+Implement a Stack containing integers.
+<BR><BR>Tests:<BR><BR>
+
+<dl><dl>
+<dt>Subclass
+junit.framework.TestCase
+
+<dt>Methods
+starting with 'test" are run by TestRunner
+</dl></dl>
+First
+tests for the constructors:
+<BR><BR>
+
+<PRE>
+public class  TestStack extends TestCase {
+   //required constructor
+   public TestStack(String name) {
+      super(name);
+   }
+   
+   public void testDefaultConstructor() {
+      Stack test = new Stack();
+      assertTrue("Default constructor", test.isEmpty() );
+   }
+      
+   public void testSizeConstructor() {
+      Stack test = new Stack(5);
+      assertTrue( test.isEmpty() );
+   }
+   
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 11, Testing Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+First
+part of the Stack
+
+</center></b>
+<BR>
+
+<PRE>
+package example;
+public class Stack  {
+   int[] elements;
+   int topElement = -1;
+   
+   public Stack() {
+    this(10); 
+   }
+   public Stack(int size) { 
+      elements = new int[size]; 
+   }
+   
+   public boolean isEmpty() {
+      return topElement == -1;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 11, Testing Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc431823959"></a>
+</PRE>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Running
+JUnit
+</H3>
+<BR>JUnit
+has three interfaces
+<BR><BR>
+<UL>
+<LI>   Text      (junit.textui.*)</UL>
+<dl><dl>
+<dt>
+<dt>Fastest
+to run
+</dl></dl>
+<UL>
+<LI>   AWT      (junit.ui.*)</UL><BR>
+<UL>
+<LI>   Swing      (junit.swingui.*)</UL>
+<dl><dl>
+<dt>
+<dt>Can
+reload class files so you can 
+
+<dt>Run
+TestRunner once
+
+<dt>Recompile
+program until it passes tests 
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 11, Testing Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Starting
+Swingui TestRunner
+
+</center></b>
+<BR>Make
+sure your classpath includes the code to tested
+<BR><BR>On
+Rohan use:
+<BR><BR>
+
+<PRE>
+java  junit.swingui.TestRunner
+</PRE>
+You
+get a window similar to that on the next page
+<BR><BR>
+
+<PRE>
+
+</PRE>
+Enter
+the full name of the test class 
+<BR><BR>Click
+on the Run button
+<BR><BR>If
+there are errors/failures select one 
+<BR><BR>You
+will see a stack trace of the error
+<BR>
+
+<PRE>
+
+</PRE>
+The
+&#8220;...&#8221; button will search for all test classes in your classpath
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 11, Testing Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Swing
+version of JUnit TestRunner
+
+</center></b>
+<BR>
+
+<PRE>
+<IMG HEIGHT=387 WIDTH=499 SRC="testing01.gif">
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 11, Testing Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Running
+the textui TestRunner
+
+</center></b>
+<BR>Sample
+Program using main
+<BR><BR>
+
+<PRE>
+public class Testing {
+   public static void main (String args[]) {
+      junit.textui.TestRunner.run( example.TestStack.class);
+   }
+}
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+<BR>
+
+<PRE>
+..
+Time: 0.067
+OK (2 tests)
+java has exited with status 0.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 11, Testing Slide # 20</A><!firstVideo20></pre></DIV><a name="_Toc431823960"></a><BR>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+assert
+Methods
+</H3>
+<BR>assertTrue()<BR>assertFalse()<BR>assertEquals()<BR>assertNotEquals()<BR>assertSame()<BR>assertNotSame()<BR>assertNull()<BR>assertNotNull()<BR>fail()<BR><BR>For
+a complete list of the assert methods &amp; arguments see
+<BR><BR>
+<A HREF="http://www.junit.org/junit/javadoc/3.8/index.htm/allclasses-frame.html/junit/junit/framework/Assert.html/Assert.html">http://www.junit.org/junit/javadoc/3.8/index.htm/allclasses-frame.html/junit/junit/framework/Assert.html/Assert.html</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 11, Testing Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+JUnit,
+Java 1.4 &amp; assert
+
+</center></b>
+<BR>JUnit
+had a method called assert()
+<BR><BR>Java
+1.4 makes assert a reserved word
+<BR><BR>JUnit
+starting 3.7 replaces assert() with assertTrue()
+<BR><BR>Use
+JUnit 3.7 or later with JDK 1.4
+<BR><BR><BR>To
+use JDK 1.4 asserts:
+<BR><BR>
+<UL>
+<LI>   Compile
+with option -source 1.4 
+</UL><BR>
+
+<PRE>
+   java -source 1.4 programFile.java
+</PRE>
+<BR>
+<UL>
+<LI>   Run
+with the option -ea 
+</UL><BR>
+
+<PRE>
+   java -ea programFile
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 11, Testing Slide # 22</A><!firstVideo22></pre></DIV><a name="_Toc431823961"></a><BR>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Testing
+the Tests
+</H3>
+<BR>If
+can be useful to modify the code to break the tests
+<BR><BR>
+
+<PRE>
+package example;
+public class Stack  {
+   int[] elements;
+   int topElement = -1;
+   
+   etc.
+   
+   public boolean isEmpty() {
+      return topElement == 1;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 11, Testing Slide # 23</A><!firstVideo23></pre></DIV>
+</PRE>
+
+<b><center>
+Result
+of running Textui.TestRunner
+
+</center></b>
+.F.F<BR>Time:
+0.113
+<BR>There
+were 2 failures:
+<BR>1)
+testDefaultConstructor(example.TestStack)junit.framework.AssertionFailedError:
+Default constructor
+<BR>   at
+example.TestStack.testDefaultConstructor(TestStack.java:22)
+<BR>   at
+Testing.main(Testing.java:14)
+<BR>2)
+testSizeConstructor(example.TestStack)junit.framework.AssertionFailedError
+<BR>   at
+example.TestStack.testSizeConstructor(TestStack.java:27)
+<BR>   at
+Testing.main(Testing.java:14)
+<BR><BR>FAILURES!!!<BR>Tests
+run: 2,  Failures: 2,  Errors: 0
+<BR><BR><BR>java
+has exited with status 0.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 11, Testing Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Why
+Test the Tests?
+
+</center></b>
+<BR>
+One
+company had an automatic build and test cycle that ran at night. The daily
+build was created and all the tests were run at night. The test results were
+available first thing in the morning. One night the build process crashed, so
+the daily build was not made. Hence there was no code to test. Still 70% of the
+tests passed. If they had tested their tests, they would have discovered
+immediately that their tests were broken.
+<BR>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 11, Testing Slide # 25</A><!firstVideo25></pre></DIV><a name="_Toc431823962"></a><BR>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+Test
+Fixtures
+</H3>
+<BR>Before
+each test setUp() is run
+<BR><BR>After
+each test tearDown() is run
+<BR><BR>
+
+<PRE>
+package example;
+import junit.framework.TestCase;
+public class  StackTest extends TestCase {
+   Stack test;
+   
+   public StackTest(String name) {
+      super(name);
+   }
+   
+   public void setUp() {
+      test = new Stack(5);
+      for (int k = 1; k &lt;=5;k++)
+         test.push( k);   
+   }
+   public void testPushPop() {
+      for (int k = 5; k &gt;= 1; k--)
+         assertEquals( "Pop fail on element " + k,  test.pop() , k);
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 11, Testing Slide # 26</A><!firstVideo26></pre></DIV><a name="_Toc431823963"></a><BR>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+Suites
+&#8211; Multiple Test Classes
+</H3>
+<BR>Multiple
+test classes can be run at the same time
+<BR><BR>Add
+Queue &amp; TestQueue to Stack classes
+<BR><BR>
+
+<PRE>
+package example;
+import junit.framework.TestCase;
+public class TestQueue extends TestCase{
+   public TestQueue ( String name){
+      super(name);
+   }
+   public void testConstructor() {
+      Queue test = new Queue();
+      assert( test.isEmpty());
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+package example;
+import java.util.Vector;
+public class  Queue{
+   Vector elements = new Vector();
+   public boolean isEmpty() {
+      return elements.isEmpty();
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 11, Testing Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+Using
+a Suite to Run Multiple Test Classes
+
+</center></b>
+<BR>Running
+AllTests in TestRunner runs the test in
+<BR><BR>
+
+<dl><dl>
+<dt>StackTest
+<dt>QueueTest</dl></dl>
+<BR>
+
+<PRE>
+package example;
+import junit.framework.TestSuite;
+import junit.textui.TestRunner;
+public class AllTests  {
+   static public void main(String[] args) {
+       TestRunner.run( example.AllTests.suite());;
+   }
+   static public TestSuite suite() {
+         TestSuite suite= new TestSuite();
+      Try {
+          suite.addTest(new TestSuite(StackTest.class));
+          suite.addTest(new TestSuite(QueueTest.class));
+       } catch (Exception e){
+       }
+       return suite;
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 11, Testing Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+Using
+Main
+
+</center></b>
+
+<PRE>
+
+</PRE>
+We
+can use main to run the test via textui.TestRunner
+<BR><BR>The
+command:
+<BR><BR>
+
+<PRE>
+   java example.AllTests
+</PRE>
+will
+run all the tests in StackTest &amp; QueueTest
+<BR><BR>
+
+<PRE>
+package example;
+import junit.framework.TestSuite;
+import junit.textui.TestRunner;
+public class AllTests 
+   {
+   static public void main(String[] args) 
+      {
+      TestRunner.run(AllTests.class);
+      }
+      
+   static public TestSuite suite()
+      {
+      same as last page
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 11, Testing Slide # 29</A><!firstVideo29></pre></DIV><a name="_Toc495306554"></a><a name="_Toc431823964"></a>
+</PRE>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+How
+to Test Exceptions
+</H3>
+<BR>At
+times you may wish to test input to methods that will cause an exception to be
+thrown
+<BR><BR>Here
+is an example of a test that 
+<BR><BR>
+<UL>
+<LI>   passes
+when an exception is thrown
+<LI>   fails
+when the exception is not thrown
+</UL>&#160;<BR>Example
+is from the JUnit FAQ
+<BR><BR><BR>
+
+<PRE>
+public void testIndexOutOfBoundsException() {
+      
+    ArrayList list = new ArrayList(10);
+      
+    try {
+   
+        Object o = list.get(11);
+   
+        fail("Should raise an IndexOutOfBoundsException");
+   
+    } catch (IndexOutOfBoundsException success) {}
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 11, Testing Slide # 30</A><!firstVideo30></pre></DIV><a name="_Toc431823965"></a><BR>
+<A NAME="Heading15"></A><H1 ALIGN=CENTER>
+Testing
+and Hidden Methods/State
+</H1>
+<BR>Issues:<BR><BR>
+<UL>
+<LI>   How
+does one test hidden methods?
+</UL><BR>
+<UL>
+<LI>   Direct
+access to an object's state can reduce the time needed to write a test
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 11, Testing Slide # 31</A><!firstVideo31></pre></DIV>
+
+<b><center>
+Testing
+Hidden Methods One Position Don't Do it
+
+</center></b>
+<BR>Pro:<BR><BR>
+<UL>
+<LI>   Can
+not test everything
+<LI>   Clients
+of an object only care if public interface works correctly
+<LI>   Testing
+public interface also tests hidden methods
+<LI>   Hidden
+methods are more likely to change, requiring changes to the tests
+</UL><BR>
+The
+basic idea is to work smarter not harder. One cannot completely test each
+class, and one does not have infinite time two write tests one should write the
+most effective tests possible. Tests of the public interface of class will also
+test hidden methods of the class. Bugs in hidden methods that never affect the
+public methods are not a problem. Since the most important thing is that the
+pubic interface works correctly, concentrate your tests on the public interface.
+<BR><BR>
+Con:<BR><BR>
+<UL>
+<LI>   The
+closer the test is to the code it tests the easier the test
+<LI>   Bugs
+in hidden methods can make it hard to debug public methods
+</UL><BR>
+My
+experience is that the more code I write without tests, the more time I spend
+on finding and correcting bugs. How many times have you spent hours (days?)
+tracking down a bug that turned out to a simple bug in some simple untested
+method, which would have been easy to test? The argument that one cannot test
+everything and must make effective use of ones testing time is correct. Given
+the differences in programmer skill level, programmer experience, etc. everyone
+has to work out their own solution to this. The XP solution is to try to test
+everything that could possible break. Since most students are not used to
+testing, you have to fight the habit of not testing and testing after you have
+completely finished coding. Given the current state of affairs in commercial
+software, the industry has a lot to learn about testing. 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 11, Testing Slide # 32</A><!firstVideo32></pre></DIV><a name="_Toc495306555"></a><a name="_Toc431823966"></a><BR>
+<A NAME="Heading16"></A><H2 ALIGN=CENTER>
+How
+to Test Hidden Methods Directly?
+<a name="_Toc495306556"></a><a name="_Toc431823967"></a></H2>
+<A NAME="Heading17"></A><H3 ALIGN=CENTER>
+Method
+1: Relax the protection level
+</H3>
+<BR>In
+Java one can 
+<BR><BR>
+<UL>
+<LI>   Make
+the method package level access
+<LI>   Place
+the test class in the same package as the tested code
+</UL><BR><BR>Pro:<BR><BR>
+<UL>
+<LI>   Makes
+it possible to test the hidden method
+<LI>   Clients
+outside the package can not access the method
+</UL><BR><BR>Con:<BR><BR>
+<UL>
+<LI>   Clients
+in the package may then use the method
+<LI>   Requires
+organizational discipline to avoid using the method
+</UL><BR>
+You
+should comment the method to inform the clients that the method is not to be used
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 11, Testing Slide # 33</A><!firstVideo33></pre></DIV>
+
+<b><center>
+How
+to Test Hidden Methods Directly?
+<a name="_Toc495306557"></a><a name="_Toc431823968"></a>
+</center></b>
+<A NAME="Heading18"></A><H3 ALIGN=CENTER>
+Method
+2: Use inner classes
+</H3>
+<BR>
+
+<PRE>
+import junit.framework.TestCase;
+public class Foo {
+    private int value;
+    private void bar() {
+        value = 10;
+    }
+    public static class FooTest extends TestCase {
+        public FooTest(String name) {
+            super(name );
+        }
+        public void testBar() {
+            Foo a = new Foo();
+            a.bar();
+            assert( 10 == a.value );
+        }
+    }
+}
+</PRE>
+<BR>Pro:<BR>
+<UL>
+<LI>   Provides
+access to all methods/fields
+<LI>   Test
+does not have to be shipped with production code
+<LI>   Test
+stays with tested class
+</UL><BR>Con:<BR>
+<UL>
+<LI>   Source
+files are bit harder to read
+<LI>   Must
+remove all inner $class files from production code 
+<LI>   Test
+not with other test classes
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 11, Testing Slide # 34</A><!firstVideo34></pre></DIV>
+
+<b><center>
+How
+to Test Hidden Methods Directly?
+<a name="_Toc495306558"></a><a name="_Toc431823969"></a>
+</center></b>
+<A NAME="Heading19"></A><H3 ALIGN=CENTER>
+Method
+3: Use reflection
+</H3>
+<BR>Pro:<BR>
+<UL>
+<LI>   Java
+reflection provides access to all methods/fields of a class
+<LI>   Does
+not require any changes to tested class
+</UL><BR>Con:<BR>
+<UL>
+<LI>   Reflection
+can be slow
+<LI>   Reflection
+is cumbersome to use
+<LI>   Requires
+setting permission files
+</UL><BR>See
+<A HREF="http://www.eli.sdsu.edu/courses/fall98/cs596/notes/reflection/reflection.html">http://www.eli.sdsu.edu/courses/fall98/cs596/notes/reflection/reflection.html</A>
+for more information about reflection
+<BR><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio35><A name="slide35">Doc 11, Testing Slide # 35</A><!firstVideo35></pre></DIV><a name="_Toc431823970"></a><BR>
+<A NAME="Heading20"></A><H1 ALIGN=CENTER>
+What
+to Test
+</H1>
+<BR>Everything
+that could possibly break
+<BR><BR><BR>Test
+values
+<BR><BR>
+
+<dl><dl>
+<dt>Inside
+valid range
+
+<dt>Outside
+valid range
+
+<dt>On
+the boundary between valid/invalid 
+</dl></dl>
+<BR><BR>GUIs
+are very hard to test
+<BR><BR>
+
+<dl><dl>
+<dt>Keep
+GUI layer very thin
+
+<dt>Unit
+test program behind the GUI, not the GUI
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio36><A name="slide36">Doc 11, Testing Slide # 36</A><!firstVideo36></pre></DIV>
+
+<b><center>
+Common
+Things that Programs Handle Incorrectly
+
+</center></b>
+<BR>Adapted
+with permission from &#8220;A Short Catalog of Test Ideas&#8221; by Brian
+Marick, 
+<A HREF="http://www.testing.com/writings.html">http://www.testing.com/writings.html</A><BR><BR><BR>
+
+<b><center>
+Strings
+</center></b>
+<BR>Test
+using empty String
+<BR><BR>
+
+<b><center>
+Collections
+</center></b>
+<BR>Test
+using:
+<BR>
+<UL>
+<LI>   Empty
+Collection
+<LI>   Collection
+with one element
+<LI>   Collection
+with duplicate elements
+<LI>   Collections
+with maximum possible size
+</UL><BR>
+
+<b><center>
+Numbers
+</center></b>
+<BR>Test
+using:
+<BR>
+<UL>
+<LI>   Zero<LI>   The
+smallest number
+<LI>   Just
+below the smallest number
+<LI>   The
+largest number
+<LI>   Just
+above the largest number
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio37><A name="slide37">Doc 11, Testing Slide # 37</A><!firstVideo37></pre></DIV><a name="_Toc431823971"></a><BR>
+<A NAME="Heading21"></A><H1 ALIGN=CENTER>
+Testing
+Network Code
+</H1>
+<BR>Writing
+automated tests for network code can be hard
+<BR><BR>Make
+the network code very thin
+<BR><BR>Write
+automated tests for the non-network code
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio38><A name="slide38">Doc 11, Testing Slide # 38</A><!firstVideo38></pre></DIV>
+
+<b><center>
+Example
+&#8211; SimpleDateServer
+
+</center></b>
+<BR>The
+SimpleDateServer has two methods
+<BR>
+<UL>
+<LI>   One
+with network code
+<LI>   One
+for handling the request with no network code
+</UL><BR>Write
+tests for processRequestOn:
+<BR><BR>
+
+<PRE>
+SimpleDateServer&gt;&gt;run
+   | childSocket clientIOStream |
+   [childSocket := serverSocket accept.
+   clientIOStream := childSocket readAppendStream.
+   clientIOStream lineEndTransparent.
+   self processRequestOn: clientIOStream.] repeat
+</PRE>
+<BR>
+
+<PRE>
+SimpleDateServer&gt;&gt;processRequestOn: anReadAppendStream 
+   | clientRequest |
+   clientRequest := anReadAppendStream through: Character cr.
+   (clientRequest startsWith: 'date') 
+      ifTrue: 
+         [anReadAppendStream
+            nextPutAll: Time dateAndTimeNow printString;
+            commit].
+   anReadAppendStream close
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio39><A name="slide39">Doc 11, Testing Slide # 39</A><!firstVideo39></pre></DIV>
+
+<b><center>
+Issues
+in Writing test for processRequestOn:
+
+</center></b>
+<BR>
+
+<b><center>
+processRequestOn:
+Input
+
+</center></b>
+Need
+to create an ExternalAppendStream for input
+<BR><BR>Would
+be easier to test if arguments were:
+<BR>
+<UL>
+<LI>   ReadStream<LI>   WriteStream</UL><BR>
+
+<b><center>
+Server
+Output
+
+</center></b>
+<BR>Initial
+sever was written without thought to parsing output
+<BR><BR>It
+will be hard for tests to parse current output
+<BR><BR>So
+it will be hard for a client to parse server response
+<BR><BR>Conclusion:<BR><BR>
+<UL>
+<LI>   Change
+server to make writing tests &amp; client easier
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio40><A name="slide40">Doc 11, Testing Slide # 40</A><!firstVideo40></pre></DIV>
+
+<b><center>
+Modified
+Server
+
+</center></b>
+<BR>
+
+<PRE>
+SimpleDateServer&gt;&gt;run
+   | childSocket |
+   
+   [childSocket := serverSocket accept.
+   self 
+      processRequest: childSocket readStream lineEndTransparent
+      response: childSocket writeStream lineEndTransparent] 
+         repeat
+</PRE>
+<BR>
+
+<PRE>
+SimpleDateServer&gt;&gt;processRequest: aReadStream response: aWriteStream
+   | clientRequest |
+   clientRequest := aReadStream through: Character cr.
+   (clientRequest startsWith: 'date') 
+      ifTrue: 
+         [aWriteStream
+            nextPutAll: Date today printString;
+            commit].
+   (clientRequest startsWith: 'time') 
+      ifTrue: 
+         [aWriteStream
+            nextPutAll: Time now printString;
+            commit].
+   aWriteStream close.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio41><A name="slide41">Doc 11, Testing Slide # 41</A><!firstVideo41></pre></DIV>
+
+<b><center>
+Some
+Tests
+
+</center></b>
+<BR>TestSimpleDateServer
+is subclass of TestCase
+<BR><BR>
+
+<PRE>
+TestSimpleDateServer&gt;&gt;testDate
+   | command response server serverDate serverDateString |
+   command := 'date \' withCRs readStream.
+   response := WriteStream on: String new.
+   server := SimpleDateServer new.
+   server processRequest: command response: response.
+   serverDateString := response contents.
+   serverDate :=Date readFrom: serverDateString readStream. 
+   self assert: serverDate = Date today.
+</PRE>
+<BR>
+
+<PRE>
+TestSimpleDateServer&gt;&gt;testTime
+   | command response server serverTimeString serverTime |
+   command := 'time \' withCRs readStream.
+   response := WriteStream on: String new.
+   server := SimpleDateServer new.
+   server processRequest: command response: response.
+   serverTimeString := response contents.
+   serverTime :=Time readFrom: serverTimeString readStream. 
+   self assert: (Time now asSeconds - serverTime asSeconds) &lt; 2.
+   
+TestSimpleDateServer&gt;&gt;testBadInput
+   | command response server |
+   command := 'fooBar \' withCRs readStream.
+   response := WriteStream on: String new.
+   server := SimpleDateServer new.
+   server processRequest: command response: response.
+   self assert: response contents trimBlanks isEmpty
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio42><A name="slide42">Doc 11, Testing Slide # 42</A><!firstVideo42></pre></DIV>
+</PRE>
+
+<b><center>
+Lessons
+</center></b>
+<BR>Keep
+the network layer thin
+<BR><BR>Server
+design may need to be modified to make it testable
+<BR><BR><BR>See
+<BR>Test
+networked code the easy way, 
+<B>Nelson
+Minar
+</B><BR><A HREF="http://www.javaworld.com/javaworld/jw-07-2002/jw-0719-networkunittest.html">http://www.javaworld.com/javaworld/jw-07-2002/jw-0719-networkunittest.html</A><BR><BR>for
+another example
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../serverIntro/serverIntro.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall02/cs580/notes/testing/testing.html&width=0&type=alt>
+	</SUB> visitors since 29-Sep-02
+	&nbsp&nbsp&nbsp<A HREF="../serverTypes/serverTypes.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

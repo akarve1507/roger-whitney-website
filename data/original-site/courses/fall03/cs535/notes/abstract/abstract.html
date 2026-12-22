@@ -1,0 +1,824 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 14, Abstract Classes, Inheritance & Testing
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming<BR>
+		Fall Semester, 2003<BR>
+		Abstract Classes, Inheritance & Testing
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../link/link.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../invariant/invariant.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 21-Oct-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 14, Abstract Classes, Inheritance & Testing </H3></CENTER>
+<UL>
+<A HREF="abstract.html#Heading1">Abstract Classes</A><BR>
+<A HREF="abstract.html#Heading2">Inheritance</A><BR>
+<A HREF="abstract.html#Heading3">What to Test</A><BR>
+</UL>
+<HR size=1 noshade>
+
+<BR>
+
+<b><center>
+References
+</center></b>
+Object-Oriented
+Design Heuristics, Riel
+<BR>
+³A Short Catalog of Test Ideas² by Brian Marick, <a href="http://www.testing.com/writings.html">http://www.testing.com/writings.html</a> 
+<BR><BR>
+
+<b><center>
+Reading
+</center></b>
+<BR>Object-Oriented
+Design Heuristics, Chapter 2. 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 14, Abstract Classes, Inheritance & Testing Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc465229423"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Abstract
+Classes
+</H1>
+<BR>Abstract
+class &#8211; a class not used to create instances of itself
+<BR><BR>Concrete
+class &#8211; a class that we do create direct instances of
+<BR><BR><BR>Why
+Abstract Classes
+<BR><BR>
+<UL>
+<LI>   Define
+interface for subclasses
+<LI>   Define
+methods for subclasses
+<LI>   Define
+a type 
+<LI>   Hide
+the existence of concrete subclasses
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 14, Abstract Classes, Inheritance & Testing Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Defining
+an Abstract Class
+
+</center></b>
+<BR>Some
+languages have special syntax for abstract classes
+<BR><BR>
+
+<PRE>
+public abstract  class  NoObjects  {
+   public  void  aFunction()  {
+      System.out.println(  "Hi Mom"  );
+   }
+   public  abstract  void  subClassMustImplement(  int  foo  );
+} 
+</PRE>
+<BR><BR>Smalltalk
+does not have special syntax for abstract classes
+<BR><BR><BR>
+<UL>
+<LI>   Mark
+methods as abstract with &#8220;self subclassResponsibility&#8221;
+</UL><BR>
+
+<PRE>
+      Collection&gt;&gt;do: aBlock
+          self subclassResponsibility
+</PRE>
+<BR><BR>
+<UL>
+<LI>   Indicate
+class is abstract in class comment
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 14, Abstract Classes, Inheritance & Testing Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+What
+does self subclassResponsibility do?
+
+</center></b>
+<BR>Inform
+reader 
+<BR>
+<UL>
+<LI>   Method
+is abstract
+<LI>   Concrete
+subclasses need to implement the method
+</UL><BR>Raises
+an exception when executed to indicate
+<BR><BR>
+<UL>
+<LI>   Subclass
+did not implement an abstract method
+</UL><BR>
+<UL>
+<LI>   Created
+an instance of an abstract class
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 14, Abstract Classes, Inheritance & Testing Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+How
+to Prohibit Instances of Abstract Class
+
+</center></b>
+<BR><BR>Documentation
+is normally enough
+<BR><BR><BR>Implement
+new so it throws an exception
+<BR><BR>
+
+<PRE>
+Stream class&gt;&gt;new
+   "Provide an error notification that Streams are not created
+   using this message."
+   self error: ('Streams are created with on: and with:')
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 14, Abstract Classes, Inheritance & Testing Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+How
+do subclass objects get created?
+
+</center></b>
+<BR>PositionableStream
+is a subclass of Stream
+<BR><BR>
+
+<PRE>
+PositionableStream class&gt;&gt;on: aCollection
+   ^super new on: aCollection   &#8220;Throws and Exception&#8221;
+</PRE>
+Use
+basicNew
+<BR><BR>
+
+<PRE>
+PositionableStream class&gt;&gt;on: aCollection
+   ^self basicNew on: aCollection   
+</PRE>
+<BR><BR>basicNew<BR><BR>
+<UL>
+<LI>   Does
+the same thing as new
+<LI>   Is
+used to get around super class&#8217;s new method
+<LI>   Only
+used in class instance creation methods
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 14, Abstract Classes, Inheritance & Testing Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Some
+Collection Classes
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=315 WIDTH=499 SRC="abstract00.gif">
+</center></b>
+<BR>(N)
+indicates number of methods defined the class
+<BR><BR><B>Bold</B>
+indicates concrete classes
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 14, Abstract Classes, Inheritance & Testing Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Abstract
+Classes and Data
+
+</center></b>
+<BR><BR>Abstract
+classes commonly do not have instance variables
+<BR><BR>How
+can they implement methods?
+<BR><BR><BR>Identify
+a core set of abstract operations
+<BR><BR>Implement
+other methods using core methods
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 14, Abstract Classes, Inheritance & Testing Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Collection
+Class
+
+</center></b>
+<BR>Collection
+does not have any instance variables
+<BR><BR>Collection
+implements 
+<BR>
+<UL>
+<LI>   collect:<LI>   detect:<LI>   detect:ifNone:<LI>   do:separatedBy:<LI>   fold:<LI>   groupedBy:<LI>   inject:into:<LI>   reject:<LI>   select:</UL><BR>All
+are defined in terms of do:
+<BR><BR>
+
+<PRE>
+Collection&gt;&gt;detect: aBlock ifNone: exceptionBlock 
+   self do: [:each | (aBlock value: each) ifTrue: [^each]].
+   ^exceptionBlock value
+</PRE>
+<BR><BR>
+
+<PRE>
+Collection&gt;&gt;do: aBlock
+    self subclassResponsibility
+</PRE>
+<BR><BR>Subclass
+just implements do:  the rest will work
+<BR><BR>All
+the above enumerations work on your BinarySearchTree
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 14, Abstract Classes, Inheritance & Testing Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Abstract
+Classes, Types and Hinges
+
+</center></b>
+<BR>Tagging
+(declaring) a variable to be an Abstract class instance
+<BR><BR>
+<UL>
+<LI>   Indicates
+which operations are allowed on the variable
+</UL><BR>
+<UL>
+<LI>   Allows
+any subclass to be used in the variable
+</UL><BR>
+<UL>
+<LI>   Provides
+flexibility particularly in languages with static type checking
+</UL><BR>
+
+<PRE>
+SomeClass&gt;&gt;foo: aCollection
+   ^aCollection fold: [:a :b | a max: b].
+</PRE>
+<BR>
+
+<PRE>
+public class SomeClass {
+   public int foo(Collection a) { blah}
+}
+</PRE>
+<BR>
+
+<PRE>
+public class Resticted {
+   public int foo(Array a) { blah}
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 14, Abstract Classes, Inheritance & Testing Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Abstract
+Classes and Hiding
+
+</center></b>
+<BR><IMG HEIGHT=154 WIDTH=444 SRC="abstract01.gif"><BR><BR>Smalltalk
+VM on startup informs Filename of the correct concrete class for the current
+platform
+<BR><BR>
+
+<PRE>
+&#8216;foo&#8217; asFilename
+Filename named: &#8216;foo&#8217;
+</PRE>
+<BR>Create
+an instance of the correct concrete Filename class
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 14, Abstract Classes, Inheritance & Testing Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Platform
+Independence Aside
+
+</center></b>
+<BR>
+
+<b><center>
+End
+of line Characters
+
+</center></b>
+<BR>Mac,
+PC and Unix have different end of line characters
+<BR><BR>When
+you read a file:
+<BR><BR>
+<UL>
+<LI>   Smalltalk
+converts the platform&#8217;s end of line character to cr
+</UL><BR><BR>When
+you write a file
+<BR><BR>
+<UL>
+<LI>   Smalltalk
+converts cr to the platform&#8217;s end of line character
+</UL><BR><BR>Same
+code 
+<BR>
+<UL>
+<LI>   Works
+on all three platforms 
+<LI>   Produces
+files with the correct end of line character
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 14, Abstract Classes, Inheritance & Testing Slide # 13</A><!firstVideo13></pre></DIV><a name="OLE_LINK3"></a><a name="OLE_LINK4"></a><BR>
+
+<b><center>
+Abstract
+Classes and Hiding
+
+</center></b>
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=171 WIDTH=431 SRC="abstract02.gif">
+</center></b>
+<BR>String
+is an abstract class
+<BR><BR>String
+new 
+<BR>
+<UL>
+<LI>   Does
+not create a string object
+<LI>   Creates
+an instance of a subclass
+<LI>   Appears
+to create a String object
+</UL><BR>String
+subclasses 
+<BR>
+<UL>
+<LI>   Don&#8217;t
+add new methods
+<LI>   Provide
+specific implementations
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 14, Abstract Classes, Inheritance & Testing Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Strings
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+| a |
+a :=String new.
+a class.              "returns ByteString"
+</PRE>
+<BR>
+
+<PRE>
+| b | 
+b :=(String with: (Character value: 3585)) "3585 is Thai character".
+b class             "returns TwoByteString"
+</PRE>
+<BR>
+
+<PRE>
+| c |
+c := String with: $a.
+c class.             &#8220;returns ByteString&#8221;
+c at: 1 put:  (Character value: 3585).
+c class             &#8220;returns TwoByteString&#8221;
+</PRE>
+<BR>To
+learn about character encodings read:
+<BR><A HREF="http://www.joelonsoftware.com/articles/Unicode.html">http://www.joelonsoftware.com/articles/Unicode.html</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 14, Abstract Classes, Inheritance & Testing Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+become:
+Smalltalk Magic
+
+</center></b>
+<BR>
+
+<PRE>
+| c |
+c := String with: $a.
+c class.             &#8220;returns ByteString&#8221;
+c at: 1 put:  (Character value: 3585).
+c class             &#8220;returns TwoByteString&#8221;
+</PRE>
+<BR><BR>How
+did c change class?
+<BR><BR><BR>a
+become: b
+<BR><BR>
+<UL>
+<LI>   Change
+all references to &#8216;a&#8217; to reference &#8216;b&#8217;
+</UL><BR>
+<UL>
+<LI>   Change
+all references to &#8216;b&#8217; to reference &#8216;a&#8217; 
+</UL><BR>
+<UL>
+<LI>   &#8216;a&#8217;
+basically becomes &#8216;b&#8217; and &#8216;b&#8217; becomes &#8216;a&#8217;
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 14, Abstract Classes, Inheritance & Testing Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+String
+Transformation without become?
+
+</center></b>
+<BR>Use
+composition
+<BR><BR>String
+has instance variable that holds real string
+<BR><BR>String
+forwards messages to the real string
+<BR><BR>String
+can replace the real string with a different object
+<BR><BR>
+
+<PRE>
+Smalltalk.Core defineClass: #String
+   superclass: #{Core.CharacterArray}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'realString'
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Collections-Text'
+</PRE>
+<BR>
+
+<PRE>
+size
+   ^realString size
+</PRE>
+<BR>
+
+<PRE>
+at: anInteger
+   ^realString at: anInteger
+</PRE>
+<BR>
+
+<PRE>
+at: anInteger put: aCharacter
+   aCharacter value &gt; 256 
+      ifTrue: [realString := realString atTwoByteString].
+   realString at: anInteger put: aCharacter.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 14, Abstract Classes, Inheritance & Testing Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc465229424"></a><BR>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Inheritance</H1>
+<BR>What
+should I use as a super class?
+<BR><BR><BR>
+<UL>
+<LI>   A
+has a B
+</UL><BR>Indicates
+that an instance variable of A is an instance of B
+<BR><BR><BR>
+<UL>
+<LI>   A
+is a B
+<LI>   A
+is a type of B
+</UL><BR>Indicates
+that A is a subclass of B
+<BR><BR><BR>A
+car has an engine, so car object contains an engine object
+<BR><BR>A
+BinarySearchTree has nodes, so it has instance variables left and right
+<BR><BR>A
+WordStream is a type of ReadStream so it is a subclass of ReadStream
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 14, Abstract Classes, Inheritance & Testing Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Common
+Mistakes
+
+</center></b>
+<BR>
+
+<b><center>
+Engine
+Subclass of Car
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=98 WIDTH=66 SRC="abstract03.gif">
+</center></b>
+<BR><BR>Using
+a has-a relation for inheritance
+<BR><BR>
+
+<b><center>
+Car
+subclass of Engine
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=97 WIDTH=67 SRC="abstract04.gif">
+</center></b>
+<BR><BR>&#8220;I
+need access to engine methods in the car class and now I have it.&#8221;
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 14, Abstract Classes, Inheritance & Testing Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Roles
+Verses Classes
+
+</center></b>
+<BR>2.11
+Be sure the abstractions you model are classes and not simply the roles objects
+play
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=89 WIDTH=233 SRC="abstract05.gif">
+</center></b>
+<a name="OLE_LINK5"></a><a name="OLE_LINK6"></a><BR>BinarySearchTree&gt;&gt;initialize<BR>   left
+:= LeftNode new.
+<BR>   right
+:= RightNode new.
+<BR><BR><BR>
+
+<b><center>
+<IMG HEIGHT=30 WIDTH=57 SRC="abstract06.gif">
+</center></b>
+<BR>BinarySearchTree&gt;&gt;initialize<BR>   left
+:= Node new.
+<BR>   right
+:= Node new.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 14, Abstract Classes, Inheritance & Testing Slide # 20</A><!firstVideo20></pre></DIV><BR><BR>
+
+<b><center>
+<IMG HEIGHT=96 WIDTH=244 SRC="abstract07.gif">
+</center></b>
+<a name="OLE_LINK1"></a><a name="OLE_LINK2"></a><BR>
+
+<PRE>
+initialize
+   mother := Mother new.
+   father := Father new.
+etc.
+</PRE>
+
+<b><center>
+<IMG HEIGHT=28 WIDTH=73 SRC="abstract08.gif">
+</center></b>
+
+<PRE>
+
+initialize
+   mother := Person new.
+   father := Person new.
+etc.
+</PRE>
+<a name="_Toc431823970"></a><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 14, Abstract Classes, Inheritance & Testing Slide # 21</A><!firstVideo21></pre></DIV><a name="_Toc465229425"></a><BR>
+<A NAME="Heading3"></A><H1 ALIGN=CENTER>
+What
+to Test
+</H1>
+<BR>
+
+<b><center>
+Everything
+that could possibly break
+
+</center></b>
+<BR>How
+often do accessor methods have errors?
+<BR><BR>
+
+<PRE>
+Node&gt;&gt;value
+   ^value
+</PRE>
+<BR>How
+many errors did your WordStream&gt;&gt;next method have?
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 14, Abstract Classes, Inheritance & Testing Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Some
+Guidelines
+
+</center></b>
+<BR>Test
+values
+<BR><BR>
+<UL>
+<LI>   Inside
+valid range
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   Outside
+valid range
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   On
+the boundary between valid/invalid 
+</UL><BR><BR>GUIs
+are very hard to test
+<BR><BR>
+<UL>
+<LI>   Keep
+GUI layer very thin
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   Unit
+test program behind the GUI, not the GUI
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 14, Abstract Classes, Inheritance & Testing Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+Common
+Things that Programs Handle Incorrectly
+
+</center></b>
+<BR>Adapted
+with permission from &#8220;A Short Catalog of Test Ideas&#8221; by Brian
+Marick, 
+<A HREF="http://www.testing.com/writings.html">http://www.testing.com/writings.html</A><BR><BR><BR>
+
+<b><center>
+Strings
+</center></b>
+<BR>Test
+using empty String
+<BR><BR>
+
+<b><center>
+Collections
+</center></b>
+<BR>Test
+using:
+<BR>
+<UL>
+<LI>   Empty
+Collection
+<LI>   Collection
+with one element
+<LI>   Collection
+with duplicate elements
+<LI>   Collections
+with maximum possible size
+</UL><BR>
+
+<b><center>
+Numbers
+</center></b>
+<BR>Test
+using:
+<BR>
+<UL>
+<LI>   Zero<LI>   The
+smallest number
+<LI>   Just
+below the smallest number
+<LI>   The
+largest number
+<LI>   Just
+above the largest number
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 14, Abstract Classes, Inheritance & Testing Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Do
+we need to test all methods?
+
+</center></b>
+<BR>
+
+<PRE>
+Character&gt;&gt;isWordSeparator
+   ^self isSeparator | (#($, $. $; $' $" $? $!) includes: self)
+</PRE>
+<BR>
+
+<PRE>
+Character&gt;&gt;dollarValue
+   self isAlphabetic ifFalse:[^0].
+   ^self asLowercase asInteger - $a asInteger + 1
+</PRE>
+<BR>
+
+<PRE>
+String&gt;&gt;dollarValue
+   ^self inject: 0 into: [:subTotal :next | subTotal + next dollarValue]
+</PRE>
+<BR>
+
+<PRE>
+String&gt;&gt;words
+   ^self runsFailing: [:each | each isWordSeparator]
+</PRE>
+<BR>
+
+<PRE>
+String&gt;&gt;dollarWords
+   ^self words select: [:each | each dollarValue = 100]
+</PRE>
+Can
+we just test String&gt;&gt;dollarWords?
+<BR><BR>If
+String&gt;&gt;dollarWords works correctly then all the other methods are highly
+likely to also work correctly
+<BR><BR>Benefit<BR>
+<UL>
+<LI>   Fewer
+tests to write
+<LI>   Fewer
+tests to maintain
+<LI>   More
+time to write code and write tests that matter
+</UL><BR>Drawbacks<BR>
+<UL>
+<LI>   Harder
+to find errors
+<LI>   Harder
+to test important cases
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 14, Abstract Classes, Inheritance & Testing Slide # 25</A><!firstVideo25></pre></DIV>Can
+we just test 
+<BR><BR>
+
+<PRE>
+String&gt;&gt;dollarValue
+String&gt;&gt;words
+</PRE>
+<BR>If
+these methods work what could be wrong with String&gt;&gt;dollarWords?
+<BR>
+
+<PRE>
+
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../link/link.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall03/cs535/notes/abstract/abstract.html&width=0&type=alt>
+	</SUB> visitors since 21-Oct-03
+	&nbsp&nbsp&nbsp<A HREF="../invariant/invariant.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

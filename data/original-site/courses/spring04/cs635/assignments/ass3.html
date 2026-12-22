@@ -1,0 +1,304 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Assignment 3
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2004<BR>
+		Assignment 3
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<!PreviousDoc>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 26-Feb-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+<b><center>
+Assignment
+3<BR>
+Due March 11
+
+</center></b>
+<BR><BR>1.
+External FilterIterator. Implement a FilterIterator class. The class implements
+the same interface as an Iterator in your language. However you construct a
+FilterIterator on another iterator. You also provide the FilterIterator a
+filter, which is used to filter out some of the elements of in the stream. A
+filter implements an interface with one method:
+<BR><BR>interface
+Filter {
+<BR>   boolean
+accept( Object value);
+<BR>}<BR><BR>The
+accept method returns true if the FilterIterator is to accept the object value.
+If it returns false the FilterIterator ignores the object value. 
+<BR><BR>For
+example assume that StartsWithVowelFilter class is implemented so that accept(
+aString) returns true if aString starts with a vowel and false if it does not.
+We then have the following Java example.
+<BR><BR>
+
+<PRE>
+ArrayList names = new ArrayList();
+names.add( &#8220;Sam&#8221; );
+names.add( &#8220;Able&#8221;);
+names.add( &#8220;Adam&#8221;);
+names.add( &#8220;Brian&#8221;);
+Iterator onNames = names.iterator();
+FilterIterator vowelNames = 
+   new FilterIterator(
+      onNames, 
+      new StartsWithVowelFilter());
+while ( vowelNames.hasNext() ) {
+   System.out.println( vowelNames.next());
+}
+</PRE>
+<BR>This
+will print out 
+<BR><BR>
+
+<PRE>
+Able
+Adam
+</PRE>
+<BR>Note
+one has to be careful with the hasNext() in the FilterIterator. The following
+will illustrate.
+<BR><BR><BR>
+
+<PRE>
+ArrayList names = new ArrayList();
+names.add( &#8220;Sam&#8221; );
+names.add( &#8220;Brian&#8221;);
+Iterator onNames = names.iterator();
+FilterIterator vowelNames = 
+   new FilterIterator(
+      onNames, 
+      new StartsWithVowelFilter());
+</PRE>
+<BR>At
+this point vowelNames.hasNext() will return false. 
+<BR><BR>Implement
+FilterIterator on the iterator interface in your language. Since Smalltalk
+already has a filtering iterator implement your FilterIterator on a Readstream.
+Everyone can implement the StartsWithVowelFilter for testing your FilterIterator.
+<BR><BR>2.
+Stream Adapter. A Reader, InputStream and ReadStreams are a type of iterator.
+However the interface for the streams is different than the interface for an
+iterator. Write an adaptor that operations on a stream and provides an iterator
+interface. 
+<BR><BR>C#
+and Java have a well-defined external iterator interface. So in these languages
+create an Adaptor class that accepts a stream or reader on a string. The
+adaptor class implements the iterator interface in your language. For example
+in Java the interface is the methods hasNext() and next(). 
+<BR><BR>C++
+does not have standard streams so replace streams with get() method on ifstream
+on a file. You can use either the iterator interface used in STL or the Java
+interface for iterators.
+<BR><BR>Some
+of you may be tempted to read all the elements in the stream, put them in a
+collection and then use the iterator for that collection. This violates the
+part of the semantics of a stream. If I have a stream on a 100 MB file the
+stream only reads from the disk the characters requested (plus a small amount
+of buffering).
+<BR>
+<BR>In
+Smalltalk streams already implement the iterator interface. So implement an
+adapter that provides the Java interface for an iterator on a stream.
+<BR><BR>3.
+In this problem we will use a Chain-of-Responsibility like solution finding
+substrings in a string with wild characters. We will use the characters
+&#8220;*&#8221; and &#8220;.&#8221; for wild characters. The character
+&#8220;.&#8221; matches any single character. The character &#8220;*&#8221;
+matches zero or more characters. So &#8220;c.t&#8221; with match
+&#8220;cat&#8221;, &#8220;cbt&#8221;, etc. While &#8220;c*t&#8221; with match
+&#8220;ct&#8221;, &#8220;cat&#8221;, &#8220;caat&#8221;, &#8220;cbt&#8221;,
+&#8220;casdert&#8221; and many others. Now a Match object will find the first
+match of a pattern in a string. For example:
+<BR><BR>match
+= new Match( &#8220;c.t&#8221; );
+<BR>startIndex
+= match.findFirstIn( &#8220;cacacat&#8221;);
+<BR><BR>startIndex
+will be 4. Recall in C based languages the index of the first element in a
+string is zero, while in Smalltalk the index of the first element is 1. So in a
+Smalltalk version findFirstIn: would return 5 in the above example. 
+<BR><BR>Now
+it is not too hard to implement a pattern matcher. For practice we will use a
+chain of objects to do the matching. There will be one object in the chain for
+each character in the pattern. I will use &#8220;ca.t&#8221; to illustrate. The
+chain for this pattern will contain at least four objects. The first object
+(head) in the chain is special. It needs to find the first occurrence of the
+character c in the target string and pass the target string and the location in
+the string to the next object in chain. If the next object in the chain reports
+success, then the head of the chain returns the location of the pattern. If the
+next object reports failure to match, the head object needs to find the second
+occurrence of c in the string. The head object will try all occurrences of c in
+the string until a match is found or it is determined that the pattern is not
+in the string. The second object in the chain behaves slightly differently. It
+is given a position and the string from the head object. If the next character
+is an &#8220;a&#8221; it passes the request to match to the next object in the
+chain. It then reports to the head object the result returned by the rest of
+the chain. If the next character is not an &#8220;a&#8221; it returns failure
+to the head chain. 
+<BR><BR>You
+will need to think about the how to implement the objects that handle the wild
+characters. Also there are several ways to handle the end of the chain.
+<BR><BR>4.
+Command. Write a command class to add an element to a collection. You can use
+your favorite collection class in your language. The command has to support
+undo. Also write a command class that removes an element from a collection. It
+also has to support undo. 
+<BR><BR>5.
+Proxy. Implement a proxy to the collection class used in problem 4. The proxy
+needs to support undo. If you perform N adds and removes on the collection the
+proxy has to undo all N operations in the correct order. You do not have to
+support redo. 
+<BR><BR>
+
+<b><center>
+Grading
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="261">
+      <COL width="180">
+</COLGROUP>
+<TR>
+<TD WIDTH=261 >
+<BR></TD>
+<TD WIDTH=180 >
+Percent
+of Grade
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+Working
+Code
+<BR>
+</TD>
+<TD WIDTH=180 >
+15%<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+Unit
+Tests
+<BR>
+</TD>
+<TD WIDTH=180 >
+10%<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+Comments<BR>
+</TD>
+<TD WIDTH=180 >
+10%<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+Quality
+of Code
+<BR>
+</TD>
+<TD WIDTH=180 >
+15%<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+Proper
+implementation of Patterns
+<BR>
+</TD>
+<TD WIDTH=180 >
+50%<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<b><center>
+What
+to Turn in
+
+</center></b>
+<BR>Turn
+in hard copy of your code and unit tests. 
+<BR><BR>
+
+<b><center>
+Late
+Policy
+
+</center></b>
+<BR>The
+penalty for turning in the assignment late is 3% of the grade per day. Once
+solutions to the assignment have been posted or discussed in class no more late
+assignments will be accepted.
+<BR><BR>
+
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><!PreviousDoc>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs635/assignments/ass3.html&width=0&type=alt>
+	</SUB> visitors since 26-Feb-04
+	&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

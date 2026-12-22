@@ -1,0 +1,566 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 23, Refactoring with Patterns
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2001<BR>
+		Refactoring with Patterns
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../mediator/mediator.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 10-May-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 23, Refactoring with Patterns </H3></CENTER>
+<UL>
+<A HREF="refactorPatterns.html#Heading1">Some Refactorings with Patterns</A><BR>
+<UL>
+<A HREF="refactorPatterns.html#Heading2">Replace Nested Conditional with Guard Clauses (250)</A><BR>
+<A HREF="refactorPatterns.html#Heading3">Replace Conditional with Polymorphism (255)</A><BR>
+<A HREF="refactorPatterns.html#Heading4">Replace Type Code with State/Strategy (227)</A><BR>
+<A HREF="refactorPatterns.html#Heading5">Form Template Method (345)</A><BR>
+<A HREF="refactorPatterns.html#Heading6">Replace Constructor with Factory Method (304)</A><BR>
+<A HREF="refactorPatterns.html#Heading7">Encapsulate Constructors with Factory Methods</A><BR>
+<A HREF="refactorPatterns.html#Heading8">Encapsulate Subclass Constructors with Superclass Factory Methods</A><BR>
+<A HREF="refactorPatterns.html#Heading9">Extract Special-Case Logic into Decorators</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Refactoring
+to Patterns, Joshua Kerievsky, 2001, 
+<A HREF="http://industriallogic.com/xp/refactoring/">http://industriallogic.com/xp/refactoring/</A><BR><BR>Refactoring:
+Improving the Design of Existing Code, Fowler, 1999
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 23, Refactoring with Patterns Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Some
+Refactorings with Patterns
+</H1>
+<BR>But
+first some common refactorings
+<BR><BR><a name="_Toc509739379"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Replace
+Nested Conditional with Guard Clauses (250)<A NAME="Index1"></A><A NAME="fnB1" HREF="#fn1">[1]</A></H2>
+<BR>You
+have a method with nested conditionals
+<BR><BR>The
+method is hard to read
+<BR><BR>The
+method does not make clear the normal path of execution
+<BR><BR>So
+<BR><BR><I>Use
+guard clauses for all the special cases
+</I><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 23, Refactoring with Patterns Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+payAmount() {
+   double result;
+   if (_isDead )
+      result = deadAmount();
+   else {
+      if (_isSeparated )
+         result = separatedAmount();
+      else {
+         if (_isRetired )
+            result = retiredAmount();
+         else
+            result = self normalPayAmount();
+      }
+   }
+   return result;
+}
+</PRE>
+<BR>becomes<BR><BR>
+
+<PRE>
+payAmount() {
+   if (_isDead )
+      return deadAmount();
+   if (_isSeparated )
+      return separatedAmount();
+   if (_isRetired )
+      return retiredAmount();
+   return normalPayAmount();
+}
+</PRE>
+<a name="_Toc509739380"></a><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 23, Refactoring with Patterns Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Replace
+Conditional with Polymorphism (255)<A NAME="Index2"></A><A NAME="fnB2" HREF="#fn2">[2]</A></H2>
+<BR>You
+have case statements or ifs
+<BR><BR>The
+cases depend on types
+<BR><BR><BR><I>Move
+each leg of the conditional to an overriding method in a subclass. Make the
+original method abstract
+</I><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 23, Refactoring with Patterns Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+class Employee {
+   public double payAmount()
+      if (_type = Employee.ENGINEER)
+         return _monthlySalary;
+      if (_type = Employee.MANAGER)
+         return _monthlySalary * 2;
+      if (_type = Employee.ENGINEER)
+         return _monthlySalary/2;
+}
+</PRE>
+<BR>So<BR><BR>
+<UL>
+<LI>   Create
+an EmployeeType class 
+<LI>   Create
+Engineer, Manager &amp; Instructor subclasses of EmployeeType
+</UL><BR>We
+get the code on the next page
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 23, Refactoring with Patterns Slide # 6</A><!firstVideo6></pre></DIV>
+
+<PRE>
+class Employee {
+   public double payAmount() {
+      return _type.payAmount(this);
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+abstract class EmployeeType {
+   pubic abstract double payAmount(Employee x);
+}
+</PRE>
+<BR>
+
+<PRE>
+class Engineer extends EmployeeType {
+   pubic double payAmount(Employee anEmployee) {
+      return anEmployee.monthlySalary();
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+class Manager extends EmployeeType {
+   pubic double payAmount(Employee anEmployee) {
+      return anEmployee.monthlySalary() * 2;
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+class Instructor extends EmployeeType {
+   pubic double payAmount(Employee anEmployee) {
+      return anEmployee.monthlySalary() / 2;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 23, Refactoring with Patterns Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Replace
+Type Code with State/Strategy<A NAME="Index3"></A>
+(227)
+<A NAME="fnB3" HREF="#fn3">[3]</A></H2>
+<BR>You
+have a type code that affects the behavior of a class, but you can not use
+subclassing
+<BR><BR>So<BR><BR>Replace
+the type code with a state object
+<BR><BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>See
+example for Replace Conditional with Polymorphism
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 23, Refactoring with Patterns Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Form
+Template Method<A NAME="Index4"></A>
+(345)
+<A NAME="fnB4" HREF="#fn4">[4]</A></H2>
+<BR>We
+have two methods in subclasss that perform similar steps in the same order
+<BR><BR>So:<BR><BR>
+<UL>
+<LI>   Extract
+the steps into methods with the same signatures. 
+<LI>   The
+original methods in each class become the same. 
+<LI>   Pull
+the original method up to the parent class
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 23, Refactoring with Patterns Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+<BR>We
+start with:
+<BR><BR>
+
+<PRE>
+class ResidentialSite extends Site {
+   public double getBillableAmount() {
+      double base = _units * _rate;
+      double tax = base * Site.TAX_RATE;
+      return base * tax;
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+class LifelineSite extends Site {
+   public double getBillableAmount() {
+      double base = _units * _rate * 0.5;
+      double tax = base * Site.TAX_RATE * 0.3;
+      return base * tax;
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 23, Refactoring with Patterns Slide # 10</A><!firstVideo10></pre></DIV>We
+refactor to:
+<BR><BR>
+
+<PRE>
+abstract class Site {
+   public double getBillableAmount() {
+      return getBaseAmount() + getTaxAmount();
+   }
+   public abstract double getBaseAmount();
+   public abstract double getTaxAmount();
+}
+class ResidentialSite extends Site {
+   public double getBaseAmount() {
+      return  _units * _rate;
+   }
+   public double getTaxAmount() {
+      return  getBaseAmount() * Site.TAX_RATE;
+   }
+}
+class LifelineSite extends Site {
+   public double getBaseAmount() {
+      return  _units * _rate * 0.5;
+   }
+   public double getTaxAmount() {
+      return  getBaseAmount() * Site.TAX_RATE * 0.3;
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 23, Refactoring with Patterns Slide # 11</A><!firstVideo11></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Replace
+Constructor with Factory Method<A NAME="Index5"></A>
+(304)
+<A NAME="fnB5" HREF="#fn5">[5]</A></H2>
+<BR>You
+want to do more than simple construction when you create an object
+<BR><BR>So<BR><BR>Replace
+the constructor with a factory method
+<BR><BR>
+
+<b><center>
+One
+Motivation
+
+</center></b>
+<BR>You
+want to create an object based on a type code
+<BR><BR>Different
+type codes require different types of objects from subclasses
+<BR><BR>A
+constructor can only return one type
+<BR><BR>So
+use a factory method
+<BR><BR>The
+factory method
+<BR><BR>
+
+<dl><dl>
+<dt>Returns
+the correct type of object for the type code
+
+<dt>Return
+type is declared to be the base type
+</dl></dl>
+<BR><BR>static
+Money currency(String currencyType&amp;Amount) {
+<BR>   blah<BR>}<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 23, Refactoring with Patterns Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Encapsulate
+Constructors with Factory Methods<A NAME="Index6"></A><A NAME="fnB6" HREF="#fn6">[6]</A></H2>
+<BR>You
+have a class with lots of constructors
+<BR><BR>Constructors
+do not communicate intent well
+<BR><BR>Many
+constructors on a class make it hard to decide which constructor to use
+<BR><BR>So<BR><BR>Encapsulate
+the constructors with intention-revealing factory methods
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 23, Refactoring with Patterns Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Mechanics
+</center></b>
+<BR>Identify
+the class that has many constructors
+<BR><BR>Identify
+the catchall constructor
+<BR><BR>
+
+<dl><dl>
+<dt>Make
+this constructor protected
+</dl></dl>
+<BR>For
+every type of object that can be created, write an intention-revealing factory
+method.
+<BR><BR>Replace
+all calls to constructors with calls to the proper factory method
+<BR><BR>Remove
+all unneeded constructors
+<BR><BR><BR>Often
+these constructors/Factory methods will have many arguments
+<BR><BR>Consider
+using Introduce Parameter Object (295) of Fowler 99
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 23, Refactoring with Patterns Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+<BR>Loan
+Constructors
+<BR><BR>public
+Loan(notional, outstanding, customerRating, expire)
+<BR>public
+Loan(notional, outstanding, customerRating, expire, maturity)
+<BR>public
+Loan(capitalStategy, outstanding, customerRating, expire, maturity)
+<BR>public
+Loan(type, capitalStategy, outstanding, customerRating, expire)
+<BR>public
+Loan(type, capitalStategy, outstanding, customerRating, expire, maturity)
+<BR><BR>After
+refactoring:
+<BR><BR>protected
+Loan(type, capitalStategy, outstanding, customerRating, expire, maturity)
+<BR><BR>static
+Loan newTermLoan(notional, outstanding, customerRating, expire)
+<BR>static
+Loan newTermLoanWithStategy(capitalStategy, notional, outstanding,
+customerRating, expire)
+<BR><BR>static
+Loan newRevolver(notional, outstanding, customerRating, expire)
+<BR>static
+Loan newRevolverWithStategy(capitalStategy, notional, outstanding,
+customerRating, expire)
+<BR><BR>static
+Loan newRCTL(notional, outstanding, customerRating, expire, maturity)
+<BR>static
+Loan newRCTLWithStategy(capitalStategy, notional, outstanding, customerRating,
+expire, maturity)
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 23, Refactoring with Patterns Slide # 15</A><!firstVideo15></pre></DIV>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Encapsulate
+Subclass Constructors with Superclass Factory Methods<A NAME="Index7"></A><A NAME="fnB7" HREF="#fn7">[7]</A></H2>
+<BR>You
+have a number of subclasses that implement a common interface
+<BR><BR>You
+want client code to interact with subclass instances through the common interface
+<BR><BR>Subclass
+instances are created from subclass constructors
+<BR><BR>This
+allows clients to know the subclass type
+<BR><BR>This
+leads programmers to add new features to subclasses, not the common interface
+<BR><BR>So<BR><BR>Encapsulate
+subclass constructors with intention-revealing factory methods in the parent
+class
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 23, Refactoring with Patterns Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Mechanics
+</center></b>
+<BR>Make
+the subclass constructor protected
+<BR><BR>Create
+an intention-revealing Factory Method in the superclass
+<BR><BR>
+
+<dl><dl>
+<dt>The
+declared return type is the superclass
+</dl></dl>
+<BR>Replace
+all calls to the subclass constructor with calls to the superclass Factory Method
+<BR><BR>Compile
+and test after each replacement
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 23, Refactoring with Patterns Slide # 17</A><!firstVideo17></pre></DIV>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Extract
+Special-Case Logic into Decorators<A NAME="Index8"></A><A NAME="fnB8" HREF="#fn8">[8]</A></H2>
+<BR>Your
+classes/methods have lots of special case logic
+<BR><BR>Most
+of the time the normal case is used
+<BR><BR>There
+are lots of special cases
+<BR><BR>The
+special cases make the code hard to read &amp; maintain
+<BR><BR>So
+<BR><BR>Keep
+only normal case logic in the class and extract the special case logic into
+decorators
+<BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+Class CarRental {
+   public double calculatePrice() {
+      double price = _model.price() * _days;
+      if (_hasInsurance)
+         price += insuranceAmount();
+      if (_neededRefuelOnReturn)
+         price += refuelPrice();
+      return price;
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 23, Refactoring with Patterns Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Refactored
+Classes
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=297 WIDTH=507 SRC="refactorPatterns00.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 23, Refactoring with Patterns Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Decorator
+Code
+
+</center></b>
+<BR>
+
+<PRE>
+class Insurance extends CarRentalDecorator {
+   public double calculatePrice() {
+      return rental.calculatePrice() + insuranceAmount();
+   }
+   
+   private double insuranceAmount() {
+      blah
+   }
+}
+   
+class RefuelOnReturn extends CarRentalDecorator {
+   public double calculatePrice() {
+      return rental.calculatePrice() + refuelPrice();
+   }
+   
+   private double refuelPrice() {
+      blah
+   }
+}
+</PRE>
+<BR>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 23, Refactoring with Patterns Slide # 20</A><!firstVideo20></pre></DIV><A NAME="fn1" HREF="#fnB1">[1]</A>
+Fowler 99, pp. 250-254
+<BR><A NAME="fn2" HREF="#fnB2">[2]</A>
+Fowler 99 pp. 255-259
+<BR><A NAME="fn3" HREF="#fnB3">[3]</A>
+Fowler 99, pp. 227-231
+<BR><A NAME="fn4" HREF="#fnB4">[4]</A>
+Fowler 99
+<BR><A NAME="fn5" HREF="#fnB5">[5]</A>
+Fowler 99
+<BR><A NAME="fn6" HREF="#fnB6">[6]</A>
+Kerievsky 2000, pp. 4-8
+<BR><A NAME="fn7" HREF="#fnB7">[7]</A>
+Kerievsky 2000, pp. 9-12
+<BR><A NAME="fn8" HREF="#fnB8">[8]</A>
+Kerievsky 2000, pp. 21-29
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../mediator/mediator.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs635/notes/refactorPatterns/refactorPatterns.html&width=0&type=alt>
+	</SUB> visitors since 10-May-01
+	&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

@@ -1,0 +1,325 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 5, Java Server Intro
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2000<BR>
+		Java Server Intro
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../networks/networks.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../http/http.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2000, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 04-Sep-00</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 5, Java Server Intro </H3></CENTER>
+<UL>
+<A HREF="javaServer.html#Heading1">What is a Server?</A><BR>
+<A HREF="javaServer.html#Heading2">A Simple Server</A><BR>
+</UL>
+<HR size=1 noshade>
+
+<BR>
+
+<b><center>
+References
+</center></b>
+<BR>Dr.
+Vinge's CS580 class notes, Spring 2000, 
+<A HREF="http://www-rohan.sdsu.edu/faculty/vinge/courses/spring00/cs580/">http://www-rohan.sdsu.edu/faculty/vinge/courses/spring00/cs580/</A><BR><BR>Parts
+of this document are from Dr. Vinge's lecture notes, which in turn based on
+earlier CS 580 classes taught by Andrew Scherpbier &amp; Roger Whitney
+<BR><BR>java.net.ServerSocket
+&amp; Socket. See 
+<A HREF="http://www-rohan.sdsu.edu/doc/java/jdk1.2/docs/api/java/net/package-summary.html">http://www-rohan.sdsu.edu/doc/java/jdk1.2/docs/api/java/net/package-summary.html</A>
+or 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/api/java/net/package-summary.html">http://java.sun.com/products/jdk/1.2/docs/api/java/net/package-summary.html</A><BR><BR>
+
+<b><center>
+Reading
+</center></b>
+<BR>java.net.ServerSocket.
+<BR>java.net.Socket
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 5, Java Server Intro Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc492732371"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+What
+is a Server?
+</H1>
+<BR><B>Server<A NAME="Index1"></A></B><BR><BR>
+
+<dl><dl>
+<dt>Any
+program that waits for incoming communication requests from a client
+
+<dt>Extracts
+requested information from data and return to client
+</dl></dl>
+<BR>Basic
+algorithm: 
+<BR><BR>
+
+<PRE>
+   while (true) {
+     Wait for an incoming request;
+     Perform whatever actions are requested;
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 5, Java Server Intro Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Some
+Basic Server Issues
+
+</center></b>
+<BR>
+<UL>
+<LI>   How
+to wait for an incoming request?
+<LI>   How
+to know when there is a request?
+<LI>   What
+happens when there are multiple requests?
+<LI>   How
+do clients know how to contact server?
+<LI>   How
+to parse client request?
+<LI>   How
+do we know when the server has the entire request?
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 5, Java Server Intro Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Java
+TCP Sockets
+
+</center></b>
+<BR>ServerSocket
+basic methods
+<BR><BR>
+
+<PRE>
+public ServerSocket(int port) //port = 0 gives random port
+</PRE>
+<BR>public
+Socket accept() throws IOException
+<BR>public
+void close() throws IOException
+<BR>public
+int getLocalPort()
+<BR><BR>Socket
+basic methods
+<BR><BR>
+
+<PRE>
+public InputStream getInputStream() throws IOException
+public OutputStream getOutputStream() throws IOException
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 5, Java Server Intro Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc492732372"></a><BR>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+A
+Simple Server
+</H1>
+<BR>
+
+<PRE>
+import java.net.Socket;
+import java.net.ServerSocket;
+import java.io.*;
+import java.util.Date;
+class SimpleDateServer<A NAME="Index2"></A> {
+</PRE>
+<BR>
+
+<PRE>
+   public static void main(String[] args) throws IOException {
+      ServerSocket acceptor = new ServerSocket(0);
+      System.out.println("On port " + acceptor.getLocalPort());
+      while (true) {
+         Socket client = acceptor.accept();
+         processRequest( 
+            client.getInputStream(),
+            client.getOutputStream());
+         client.close();
+      }
+   }
+</PRE>
+<BR>(Why
+"new ServerSocket(0)"?) 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 5, Java Server Intro Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Processing
+Client Request
+
+</center></b>
+<BR>
+
+<PRE>
+   static void processRequest(InputStream in,OutputStream out)
+      throws IOException {
+      
+      BufferedReader parsedInput = 
+            new BufferedReader(new InputStreamReader(in));
+      // the "true" is to get autoflushing:
+      PrintWriter parsedOutput = new PrintWriter(out,true);
+      String inputLine = parsedInput.readLine();
+      if (inputLine.startsWith("date")) {
+         Date now = new Date();
+         parsedOutput.println(now.toString());
+      }
+   }
+}
+</PRE>
+<BR>
+Note:
+This server is just a first example. It needs a lot of work. We will be working
+on improving it in later lectures.
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 5, Java Server Intro Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Running
+the Server
+
+</center></b>
+<BR>Sample
+run of SimpleDateServer.
+<BR>(I
+typed everything appearing in bold font here.) 
+<BR><BR>rohan
+16-&gt; 
+<B>java
+SimpleDateServer &amp;
+</B><BR>[1]
+16269
+<BR>On
+port 62047
+<BR><BR>rohan
+17-&gt; 
+<B>telnet
+rohan 62047
+</B><BR>Trying
+130.191.3.100...
+<BR>Connected
+to rohan.sdsu.edu.
+<BR>Escape
+character is '^]'.
+<BR><B>date
+today
+</B><BR>Mon
+Sep 04 13:37:30 PDT 2000
+<BR>Connection
+closed by foreign host.
+<BR><BR>rohan
+18-&gt; 
+<B>telnet
+rohan 62047
+</B><BR>Trying
+130.191.3.100...
+<BR>Connected
+to rohan.sdsu.edu.
+<BR>Escape
+character is '^]'.
+<BR><B>time</B><BR>Connection
+closed by foreign host.
+<BR><BR>In
+this class, shut things down: 
+<BR><BR>rohan
+19-&gt; fg
+<BR>java
+SimpleDateServer
+<BR>^C<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 5, Java Server Intro Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Simple
+Server Issues 
+
+</center></b>
+<BR>
+<UL>
+<LI>   How
+do we write tests for our server?
+</UL>
+<dl><dl>
+<dt>
+<dt>Automate
+testing of method processRequest()
+
+<dt>Test
+main by hand (for now)
+</dl></dl>
+<UL>
+<LI>   Request
+processing blocks any other connections. 
+</UL><BR>Using
+our SimpleDateServer 
+<BR><BR>
+
+<PRE>
+      Client A builds connection to server, 
+      Client A goes to lunch 
+      Client B builds connection to server and ... :-( 
+</PRE>
+<BR>Solution:<BR>Multiple
+connections need to be accepted concurrently. 
+<BR><BR>
+More
+on this in later lectures.
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../networks/networks.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall00/cs580/notes/javaServer/javaServer.html&width=0&type=alt>
+	</SUB> visitors since 04-Sep-00
+	&nbsp&nbsp&nbsp<A HREF="../http/http.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

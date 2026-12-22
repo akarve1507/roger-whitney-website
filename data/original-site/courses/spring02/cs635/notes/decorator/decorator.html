@@ -1,0 +1,665 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 15, Decorator, Chain of Responsibility, OO Recursion
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2002<BR>
+		Decorator, Chain of Responsibility, OO Recursion
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../interpreter/interpreter.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../bridge/bridge.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 18-Apr-02</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+
+<BR>
+
+<b><center>
+References
+</center></b>
+<BR><I>Design
+Patterns: Elements of Reusable Object-Oriented Software
+</I>,
+Gamma, Helm, Johnson, Vlissides, Addison-Wesley, 1995, pp. 175-184, 223-232
+<BR><BR>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, 1998, pp. 161-178,
+225-244
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc512327051"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Decorator<A NAME="Index1"></A></H1>
+<BR>Changing
+the Skin of an Object
+<BR><a name="_Toc512327052"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Class
+Structure
+</H2>
+<BR>
+
+<b><center>
+<IMG HEIGHT=347 WIDTH=509 SRC="decorator00.gif">
+</center></b>
+<BR>
+
+<b><center>
+Runtime
+Structure
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=70 WIDTH=374 SRC="decorator01.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc512327053"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Motivation
+- Text Views
+</H2>
+<BR>A
+text view has the following features:
+<BR><BR>
+
+<dl><dl>
+<dt>side
+scroll bar
+
+<dt>Bottom
+scroll bar
+
+<dt>3D
+border
+
+<dt>Flat
+border
+</dl></dl>
+<BR>This
+gives 12 different options:
+<BR><BR>
+
+<dl><dl>
+<dt>TextView
+<dt>TextViewWithNoBorder&amp;SideScrollbar
+<dt>TextViewWithNoBorder&amp;BottomScrollbar
+<dt>TextViewWithNoBorder&amp;Bottom&amp;SideScrollbar
+<dt>TextViewWith3DBorder
+<dt>TextViewWith3DBorder&amp;SideScrollbar
+<dt>TextViewWith3DBorder&amp;BottomScrollbar
+<dt>TextViewWith3DBorder&amp;Bottom&amp;SideScrollbar
+<dt>TextViewWithFlatBorder
+<dt>TextViewWithFlatBorder&amp;SideScrollbar
+<dt>TextViewWithFlatBorder&amp;BottomScrollbar
+<dt>TextViewWithFlatBorder&amp;Bottom&amp;SideScrollbar</dl></dl>
+<BR>How
+to implement?
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Solution
+1 - Use Object Composition
+
+</center></b>
+<BR><IMG HEIGHT=209 WIDTH=482 SRC="decorator02.gif"><BR><BR>
+
+<PRE>
+class TextView {
+   Border myBorder;
+   ScrollBar verticalBar;
+   ScrollBar horizontalBar;
+   
+   public  void draw() {
+      myBorder.draw();
+      verticalBar.draw();
+      horizontalBar.draw();
+      code to draw self
+   }   
+   etc.
+}
+</PRE>
+<BR>But
+TextView knows about all the variations!
+<BR>New
+type of variations require changing TextView
+<BR>
+(and any other type of view we have)
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Solution
+2 - Use Decorator
+
+</center></b>
+<BR>
+
+<b><center>
+Object
+Composition Inside out
+
+</center></b>
+<BR>
+
+<b><center>
+Change
+the skin of an object not it guts
+
+</center></b>
+<BR>TextView
+has no borders or scrollbars!
+<BR>Add
+borders and scrollbars on top of a TextView
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=287 WIDTH=445 SRC="decorator03.gif">
+</center></b>
+<BR>
+
+<b><center>
+Runtime
+Structure
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=72 WIDTH=447 SRC="decorator04.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 6</A><!firstVideo6></pre></DIV><a name="_Toc512327054"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+Decorator:
+<BR><BR>
+<UL>
+<LI>   To
+add responsibilities to individual objects dynamically and transparently
+</UL><BR>
+<UL>
+<LI>   For
+responsibilities that can be withdrawn
+</UL><BR>
+<UL>
+<LI>   When
+subclassing is impractical - may lead to too many subclasses
+</UL><BR>Commonly
+used in basic system frameworks
+<BR><BR>
+
+<dl><dl>
+<dt>Windows,
+streams, fonts
+</dl></dl>
+<BR><a name="_Toc512327055"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>More
+flexible than static inheritance
+<BR><BR>Avoids
+feature laden classes high up in hierarchy
+<BR><BR>Lots
+of little objects
+<BR><BR>A
+decorator and its components are not identical 
+<BR><BR>
+
+<dl><dl>
+<dt>So
+checking object identification can cause problems
+</dl></dl>
+<BR>
+
+<PRE>
+   if ( aComponent instanceof TextView ) blah
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 7</A><!firstVideo7></pre></DIV><a name="_Toc512327056"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Implementation
+Issues
+</H2>
+<BR>Keep
+Decorators lightweight
+<BR><BR>Don't
+put data members in VisualComponent
+<BR><BR>Have
+Decorator forward all component operations
+<BR><BR>Three
+ways to forward messages
+<BR>
+<UL>
+<LI>   Simple
+forward
+<LI>   Extended
+forward
+<LI>   Override</UL><BR><IMG HEIGHT=241 WIDTH=429 SRC="decorator05.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc512327057"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Examples</H2>
+
+<b><center>
+Java
+Streams
+
+</center></b>
+<BR><IMG HEIGHT=105 WIDTH=407 SRC="decorator06.gif"><BR><BR>
+
+<PRE>
+import java.io.*;
+import sdsu.io.*;
+class  ReadingFileExample
+   {
+   public  static  void  main( String  args[]  ) throws Exception
+      {
+      FileInputStream inputFile;
+      BufferedInputStream bufferedFile;
+      ASCIIInputStream  cin;
+         
+      inputFile = new FileInputStream( "ReadingFileExample.java" );
+      bufferedFile = new BufferedInputStream( inputFile );
+      cin = new ASCIIInputStream( bufferedFile );
+   
+      System.out.println(  cin.readWord()  );
+   
+      for  ( int  k = 1 ;  k  &lt;  4;  k++ )
+         System.out.println(  cin.readLine()  );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+Insurance
+</center></b>
+<BR>Insurance
+policies have payment caps for claims
+<BR><BR>Sometimes
+the people with the same policy will have different caps
+<BR><BR>A
+decorator can be used to provide different caps on the same policy object
+<BR><BR><BR>Similarly
+for deductibles &amp; copayments
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc512327058"></a><BR>
+<A NAME="Heading8"></A><H1 ALIGN=CENTER>
+Chain
+of Responsibility<A NAME="Index2"></A><a name="_Toc512327059"></a></H1>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Intent</H2>
+<BR>Avoid
+coupling the sender of a request to its receiver by giving more than one object
+a chance to handle the request. Chain the receiving objects and pass the
+request along the chain until an object handles it.
+<BR><a name="_Toc512327060"></a><BR>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+Class
+Structure
+</H2>
+<BR><IMG HEIGHT=193 WIDTH=478 SRC="decorator07.gif"><BR><BR>
+
+<b><center>
+Sample
+Object Structure
+
+</center></b>
+<BR><IMG HEIGHT=76 WIDTH=466 SRC="decorator08.gif"><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc512327061"></a><BR>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Participants</H2>
+Handler<BR>
+<UL>
+<LI>   Defines
+the interface for handling the requests
+</UL>   <BR>
+<UL>
+<LI>   May
+implement the successor link
+</UL><BR>ConcreteHandler<BR>
+<UL>
+<LI>   Handles
+requests it is responsible for
+</UL><BR>
+<UL>
+<LI>   Can
+access its successor
+</UL><BR>
+<UL>
+<LI>   Handles
+the request if it can do so, otherwise it forwards the request to its successor
+</UL><BR><a name="_Toc512327062"></a><BR>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<UL>
+<LI>   Reduced
+coupling
+</UL><BR>
+<UL>
+<LI>   Added
+flexibility in assigning responsibilities to objects
+</UL><BR>
+<UL>
+<LI>   Not
+guaranteed that request will be handled
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc512327063"></a><BR>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+Motivation</H2>
+<BR>
+
+<b><center>
+Context
+Help System
+
+</center></b>
+<BR><IMG HEIGHT=173 WIDTH=478 SRC="decorator09.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 13</A><!firstVideo13></pre></DIV><a name="_Toc512327064"></a><BR>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+When
+to Use
+</H2>
+<BR>When
+more than on object may handle a request, and the handler isn't known a priori
+<BR><BR>When
+you want to issue a request to one of several objects without specifying the
+receiver explicitly
+<BR><BR>When
+the set of objects that can handle a request should be specified dynamically
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+How
+does this differ from Decorator?
+
+</center></b>
+<BR><IMG HEIGHT=173 WIDTH=478 SRC="decorator09.gif"><BR><BR><BR><IMG HEIGHT=54 WIDTH=464 SRC="decorator10.gif"><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Chain
+of Command
+
+</center></b>
+<BR>Like
+the military
+<BR><BR>
+
+<dl><dl>
+<dt>A
+request is made
+
+<dt>It
+goes up the chain of command until someone has the authority to answer the
+request
+</dl></dl>
+<IMG HEIGHT=186 WIDTH=487 SRC="decorator11.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc512327065"></a><BR>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+Implementation
+Issues
+</H2>
+
+<b><center>
+The
+successor chain
+
+</center></b>
+<BR>
+<UL>
+<LI>   Use
+existing links in the program
+</UL><BR>
+
+<dl><dl>
+<dt>The
+concrete handlers may already have pointers to their successors, so just use them
+</dl></dl>
+<BR>
+<UL>
+<LI>   Define
+new links 
+</UL><BR>
+
+<dl><dl>
+<dt>Give
+each handler a link to its successor
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Representing
+Requests
+
+</center></b>
+<BR>
+<UL>
+<LI>   Each
+request can be a hard-coded
+</UL><BR>
+
+<PRE>
+abstract class HardCodedHandler
+   {
+   private HardCodedHandler successor;
+      
+   public HardCodedHandler( HardCodedHandler aSuccessor)
+      { successor = aSuccessor; }
+      
+   public void handleOpen()
+      { successor.handleOpen(); }
+      
+   public void handleClose()
+      { successor.handleClose(); }
+      
+   public void handleNew( String fileName)
+      { successor.handleClose( fileName ); }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Representing
+Requests
+
+</center></b>
+<BR>
+<UL>
+<LI>   A
+single method implements all requests
+</UL><BR>
+
+<PRE>
+abstract class SingleHandler {
+   private SingleHandler successor;
+      
+   public SingleHandler( SingleHandler aSuccessor) {
+      successor = aSuccessor;
+   }
+      
+   public void handle( String request) {
+      successor.handle( request );
+   }
+}
+      
+class ConcreteOpenHandler extends SingleHandler {
+   public void handle( String request) {
+      switch ( request ) {
+         case "Open" : do the right thing;
+         case "Close" : more right things;
+         case "New" : even more right things;
+         default: successor.handle( request );
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+
+<b><center>
+Representing
+Requests
+
+</center></b>
+<UL>
+<LI>   Single
+handle method with Request Object for parameters
+</UL><BR>
+
+<PRE>
+abstract class SingleHandler {
+   private SingleHandler successor;
+      
+   public SingleHandler( SingleHandler aSuccessor)
+      {successor = aSuccessor; }
+      
+   public void handle( Request data)
+      { successor.handle( data ); }
+}
+      
+class ConcreteOpenHandler extends SingleHandler {
+   public void handle( Open data)
+      { // handle the open here }
+}
+   
+class Request {
+   private int size;
+   private String name;
+   public Request( int mySize, String myName)
+      { size = mySize;  name = myName; }
+   
+   public int size() { return size; }
+   public String name() { return name;}
+}
+   
+class Open extends Request
+   {// add Open specific stuff here}
+   
+class Close extends Request
+   { // add Close specific stuff here}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 20</A><!firstVideo20></pre></DIV><a name="_Toc512327066"></a><BR>
+<A NAME="Heading16"></A><H1 ALIGN=CENTER>
+Object-Oriented
+Recursion<A NAME="Index3"></A></H1>
+
+<b><center>
+Recursive
+Delegation<A NAME="Index4"></A>
+</center></b>
+<BR>A
+method polymorphically sends its message to a different receiver
+<BR><BR>Eventually
+a method is called that performs the task
+<BR><BR>The
+recursion then unwinds back to the original message send
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+class BinarySearchTree {
+   Node root
+   
+   boolean containsKey( Object key ) {
+      return root.containsKey(key);
+   }
+   
+   String toString() {
+      return "Tree( " + root.toString() + ")";
+   }
+   blah
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 15, Decorator, Chain of Responsibility, OO Recursion Slide # 22</A><!firstVideo22></pre></DIV>
+</PRE>
+
+<b><center>
+Example
+Continued
+
+</center></b>
+
+<PRE>
+class BinaryNode implements Node {
+   Node left;
+   Node right;
+   Object key;
+   Object value;
+   
+   boolean containsKey( Object key ) {
+      if this.key == key
+         return true;
+      if this.key &lt; key
+         return right.containsKey(key);
+      if this.key &gt; key
+         return left.containsKey( key);
+   }
+   
+   String toString() {
+      return "( " + left.toString() + key + right.toString() + ")";
+   }
+   blah
+}
+class NullNode implements Node {
+   
+   boolean containsKey( Object key ) {
+      return false;
+   }
+   
+   String toString() {
+      return " ";
+   }
+   blah
+}
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../interpreter/interpreter.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring02/cs635/notes/decorator/decorator.html&width=0&type=alt>
+	</SUB> visitors since 18-Apr-02
+	&nbsp&nbsp&nbsp<A HREF="../bridge/bridge.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

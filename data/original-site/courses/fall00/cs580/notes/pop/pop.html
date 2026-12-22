@@ -1,0 +1,644 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 17, Types of Servers
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2000<BR>
+		Types of Servers
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../fastcgi/fastcgi.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../states/states.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2000, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 30-Oct-00</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 17, Types of Servers </H3></CENTER>
+<UL>
+<A HREF="pop.html#Heading1">Types Of Servers</A><BR>
+<UL>
+<A HREF="pop.html#Heading2">Iterative verses Concurrent</A><BR>
+<A HREF="pop.html#Heading3">Stateless verses Stateful Servers</A><BR>
+<A HREF="pop.html#Heading4">Modes of Operation</A><BR>
+</UL>
+<A HREF="pop.html#Heading5">POP3 Protocol</A><BR>
+<UL>
+<A HREF="pop.html#Heading6">AUTHORIZATION</A><BR>
+<A HREF="pop.html#Heading7">TRANSACTION</A><BR>
+<A HREF="pop.html#Heading8">UPDATE State</A><BR>
+<A HREF="pop.html#Heading9">Optional POP3 Commands</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Internetworking
+with TCP/IP, BSD Socket Version Vol. 3, Comer, Stevens, Prentice-Hall, 1993
+<BR><BR>RFC
+1939 Post Office Protocol - Version 3, Myers, Rose, 1996, 
+<A HREF="http://info.internet.isi.edu:80/in-notes/rfc/files/rfc1939.txt">http://info.internet.isi.edu:80/in-notes/rfc/files/rfc1939.txt</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 17, Types of Servers Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Types
+Of Servers
+</H1>
+<BR>
+<UL>
+<LI>   Connectionless(UDP)
+verse Connection-Oriented (TCP)
+</UL><BR>
+<UL>
+<LI>   Iterative
+verses Concurrent
+</UL><BR>
+<UL>
+<LI>   Stateless
+verse stateful
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 17, Types of Servers Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Iterative<A NAME="Index1"></A>
+verses Concurrent<A NAME="Index2"></A></H2>
+<BR>Iterative<BR><BR>
+
+<dl><dl>
+<dt>Single
+process
+
+<dt>Handles
+requests one at a time
+
+<dt>Good
+for low volume &amp; requests that are easy to satisfy
+</dl></dl>
+<BR><BR>Concurrent<BR><BR>
+
+<dl><dl>
+<dt>Handle
+multiple requests concurrently
+
+<dt>Normally
+uses thread/processes
+
+<dt>Needed
+for high volume &amp; complex requests
+
+<dt>Harder
+to implement than iterative
+
+<dt>Must
+deal with currency
+<DL>
+<DT>Create
+threads/processes
+
+<DT>Handle
+deadlock/livelock issues
+
+<DT>How
+to detect a "bad" thread/process
+</DL>
+<dt></dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 17, Types of Servers Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Single
+Process/Thread Concurrent Server
+
+</center></b>
+<BR>One
+can implement a concurrent server using one thread/process
+<BR><BR>
+
+<PRE>
+while (true) {
+   check if any new connects (non-block accept)
+   if new connection accept
+   process a little on each current request
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 17, Types of Servers Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Stateless<A NAME="Index3"></A>
+verses Stateful<A NAME="Index4"></A>
+Servers
+</H2>
+<BR>State
+information
+<BR>
+
+<dl><dl>
+<dt>Information
+maintained by server about ongoing interactions with clients
+</dl></dl>
+<BR>Stateless
+server
+<BR>
+
+<dl><dl>
+<dt>Server
+that does not maintain state information
+</dl></dl>
+<BR>Stateful
+server
+<BR>
+
+<dl><dl>
+<dt>Server
+that does maintain state information
+</dl></dl>
+<BR>State
+information cause problems
+<BR><BR>
+
+<dl><dl>
+<dt>Consumes
+resources
+
+<dt>How
+long does one maintain the state?
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 17, Types of Servers Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Modes
+of Operation
+</H2>
+<BR>Stateful
+servers sometimes have different modes of operation
+<BR><BR>Each
+mode has a set of legal commands 
+<BR><BR><BR>In
+Login mode only the commands password &amp; username are accepable
+<BR><BR>After
+successful login client-server connection in transaction mode
+<BR><BR>In
+transaction mode command X, Y Z are legal
+<BR><BR><BR>These
+modes are also called server states or just states
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 17, Types of Servers Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading5"></A><H1 ALIGN=CENTER>
+POP3<A NAME="Index5"></A>
+Protocol
+</H1>
+<BR>Purpose:
+ Allow PC's, Macs, etc. to download mail from server
+<BR><BR>Port
+number 110
+<BR><BR>Protocol
+uses ASCII only
+<BR><BR>Command
+to server
+<BR><BR>
+
+<dl><dl>
+<dt>keyword
+ blank  argument1  [ blank argumentk ]  CRLF
+
+<dt>|
+keyword  | = 3, 4 characters
+
+<dt>|
+argument |  &lt;= 40 characters
+
+<dt>keyword
+ and arguments are separated by single space character
+</dl></dl>
+Server
+Response
+<BR>
+
+<dl><dl>
+<dt>
+<dt>Status
+ keyword  additionalInfo
+
+<dt>Status
+is either "+OK" or "-ERR"
+
+<dt>A
+single line response ends in CRLF
+
+<dt>If
+response requires more than one line:
+<DL>
+<DT>
+<DT>Each
+line ends in a CRLF
+
+<DT>The
+response ends in CRLF.CRLF  
+
+<DT>If
+a line starts with a "." prepend a "." to it
+</DL>
+<dt></dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 17, Types of Servers Slide # 8</A><!firstVideo8></pre></DIV>A
+POP3 server may have an autologout timer
+<BR><BR>A
+server must wait at least 10 minutes before timing out a client 
+<BR><BR>The
+POP3 server on saturn times out in 2 minutes
+<BR><BR><BR><BR>
+
+<b><center>
+States
+</center></b>
+<BR>AUTHORIZATION<BR><BR>
+
+<dl><dl>
+<dt>Must
+log in with password before entering the transaction state
+</dl></dl>
+<BR><BR>TRANSACTION<BR><BR>
+
+<dl><dl>
+<dt>Client
+can request actions of server, get mail for example
+</dl></dl>
+<BR><BR>UPDATE<BR><BR>
+
+<dl><dl>
+<dt>Updates
+mail box to reflect actions taken in the transaction state
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 17, Types of Servers Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+AUTHORIZATION</H2>
+<BR>Server
+acknowledges connection from client with
+<BR><BR>
+
+<dl><dl>
+<dt>+OK
+ "message"
+
+<dt>+OK
+UCB Pop server (version 2.1.2-R3) at saturn starting.
+</dl></dl>
+<BR>Commands:
+ USER,  PASS,  APOP,  QUIT
+<BR><BR><BR>
+
+<b><center>
+USER
+PASS
+
+</center></b>
+<BR>Combination
+of commands are used to progress to the transaction state
+<BR><BR>USER
+must come first
+<BR>PASS
+or QUIT must come after USER
+<BR><BR>Example<BR>
+
+<dl><dl>
+<dt>rohan
+14-&gt; 
+<B>telnet
+saturn 110
+</B>
+<dt>Trying
+130.191.229.1...
+
+<dt>Connected
+to saturn.sdsu.edu.
+
+<dt>Escape
+character is '^]'.
+
+<dt>+OK
+UCB Pop server (version 2.1.2-R3) at saturn starting.
+
+<dt><B>USER
+whitney
+</B>
+<dt>+OK
+Password required for whitney.
+
+<dt><B>PASS
+don'tyouwish
+</B>
+<dt>+OK
+whitney has 21 message(s) (44285 octets).
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 17, Types of Servers Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+TRANSACTION</H2>
+<BR>Commands:
+STAT, LIST, RETR, RSET, QUIT
+<BR><BR>
+
+<b><center>
+STAT
+</center></b>
+<BR>Arguments:
+none
+<BR><BR>Returns
+"+OK" numberOfMessages SizeOfMail
+<BR><BR>Example<BR><BR>
+
+<dl><dl>
+<dt><B>STAT</B>
+<dt>+OK
+22 45595
+</dl></dl>
+<BR><BR>
+
+<b><center>
+LIST
+</center></b>
+<BR>Arguments:
+a message-number ( optional )
+<BR><BR>Returns:
+size of message in octets
+<BR><BR>Examples:<BR><BR>
+
+<dl><dl>
+<dt><B>LIST
+2
+</B>
+<dt>+OK
+2 3064
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt><B>LIST</B>
+<dt>+OK
+22 messages (45595 octets)
+
+<dt>1
+2980
+
+<dt>2
+3064
+
+<dd>(
+message 3 - 21 deleted to save space )
+
+<dt>22
+1290
+
+<dt>.</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 17, Types of Servers Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+RETR
+</center></b>
+<BR>Arguments:
+a message-number 
+<BR><BR>Returns:
+the message
+<BR><BR>Example:<BR><BR>
+
+<dl><dl>
+<dt><B>RETR
+21
+</B>
+<dt>+OK
+825 octets
+
+<dt>Received:
+from [130.191.9.18] (ebb2p9.sdsu.edu [130.191.9.18]) by saturn.sdsu.ed
+
+<dt>u
+(4.1/8.6.10) with SMTP id UAA29486 for &lt;whitney@saturn.sdsu.edu&gt;; Mon, 11
+Mar
+
+<dt>1996
+20:16:07 -0800 (PST)
+
+<dt>X-Sender:
+whitney@cs.sdsu.edu (Unverified)
+
+<dt>Message-Id:
+&lt;v02110100ad6aaaf097b6@[130.191.9.70]&gt;
+
+<dt>Mime-Version:
+1.0
+
+<dt>Content-Type:
+text/plain; charset="us-ascii"
+
+<dt>Date:
+Mon, 11 Mar 1996 20:16:50 -0800
+
+<dt>To:
+whitney@saturn.sdsu.edu
+
+<dt>From:
+whitney@saturn.sdsu.edu (Roger Whitney)
+
+<dt>Subject:
+Sample Mail
+
+<dt>X-UIDL:
+826604201.000
+
+<dt>this
+is a test
+
+<dt>..
+<dt>the
+end
+
+<dt>---
+<dt>Roger
+Whitney               Mathematical Science Department
+
+<dt>whitney@cs.sdsu.edu
+                   San Diego State University
+
+<dt>http://cs.sdsu.edu:8080/~whitney
+      San Diego, CA 92182-7720
+
+<dt>(619)
+594-3535
+
+<dt>(619)
+594-6746 (fax)
+
+<dt>.</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 17, Types of Servers Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+DELE
+</center></b>
+<BR>Arguments:
+a message-number to delete
+<BR><BR>Returns:
+a confirmation of deletion
+<BR><BR>Marks
+a message to be deleted
+<BR><BR><BR>
+
+<b><center>
+NOOP
+</center></b>
+<BR>Arguments:
+none
+<BR><BR>Returns:
+a positive response
+<BR><BR>Does
+nothing
+<BR><BR><BR>
+
+<b><center>
+QUIT
+</center></b>
+<BR>Arguments:
+none
+<BR><BR>Returns:
+a positive response
+<BR><BR>Send
+POP3 server to UPDATE state
+<BR><BR><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+UPDATE
+State
+</H2>
+<BR>Updates
+mail box to reflect transactions taken during the transaction state, then logs
+user out
+<BR><BR>If
+session ends by any method except the QUIT command during the transaction
+state, the update state is not entered
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 17, Types of Servers Slide # 13</A><!firstVideo13></pre></DIV>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Optional
+POP3 Commands
+</H2>
+
+<b><center>
+TOP
+</center></b>
+<BR>Arguments:
+a message-number
+<BR><BR>Returns:
+Top 10 lines of indicated message
+<BR><BR>State
+allowed in:  transaction
+<BR><BR>
+
+<b><center>
+UIDL
+</center></b>
+<BR>Arguments:
+a message-number ( optional )
+<BR><BR>Returns:
+a unique-id listing for message
+<BR><BR>State
+allowed in:  transaction
+<BR><BR>Examples:<BR>
+
+<dl><dl>
+<dt><B>UIDL
+1
+</B>
+<dt>+OK
+1 826312760.001
+
+<dt><B>UIDL</B>
+<dt>+OK
+uidl command accepted.
+
+<dt>1
+826312760.001
+
+<dt>2
+826312760.006
+
+<dt>3
+826493796.004
+
+<dt>4
+826510843.001
+
+<dt>5
+826510843.002
+
+<dt>6
+826576073.000
+
+<dt>7
+826594928.004
+
+<dt>8
+826603475.000
+
+<dt>9
+826648617.001
+
+<dt>10
+826648617.002
+
+<dt>.</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 17, Types of Servers Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+APOP
+</center></b>
+<BR>Arguments:
+a mailbox and a MD5 digest string
+<BR><BR><BR>State
+allowed in:  authorization
+<BR><BR>Action:
+If MD5 string is correct move to transaction state
+<BR><BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../fastcgi/fastcgi.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall00/cs580/notes/pop/pop.html&width=0&type=alt>
+	</SUB> visitors since 30-Oct-00
+	&nbsp&nbsp&nbsp<A HREF="../states/states.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

@@ -1,0 +1,900 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 13, Assignment 1 Solution
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2000<BR>
+		Assignment 1 Solution
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../sam/sam.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../forms/forms.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2000, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 09-Oct-00</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 13, Assignment 1 Solution </H3></CENTER>
+<UL>
+<A HREF="ass1.html#Heading1">ByteReader &amp; ByteQueue</A><BR>
+<UL>
+<A HREF="ass1.html#Heading2">ByteQueue</A><BR>
+<A HREF="ass1.html#Heading3">Tesing ByteQueue</A><BR>
+<A HREF="ass1.html#Heading4">ByteReader</A><BR>
+<A HREF="ass1.html#Heading5">Sample ByteReader Test</A><BR>
+</UL>
+<A HREF="ass1.html#Heading6">HttpRequest &amp; HttpResponse</A><BR>
+<UL>
+<A HREF="ass1.html#Heading7">HttpTransaction</A><BR>
+<A HREF="ass1.html#Heading8">HttpResponse </A><BR>
+<A HREF="ass1.html#Heading9">Sample HttpResponse Test</A><BR>
+<A HREF="ass1.html#Heading10">HttpRequest </A><BR>
+<A HREF="ass1.html#Heading11">Sample HttpRequest Test</A><BR>
+</UL>
+<A HREF="ass1.html#Heading12">Main Program</A><BR>
+</UL>
+<HR size=1 noshade>
+<b><center>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 13, Assignment 1 Solution Slide # 2</A><!firstVideo2></pre></DIV>Assignment
+1 Solution
+
+</center></b>
+<BR>Problem
+areas:
+<BR><BR>
+<UL>
+<LI>   Reading
+the correct amount from streams
+</UL><BR>
+<UL>
+<LI>   Not
+knowing how much data server is going to send
+</UL><BR>
+<UL>
+<LI>   How
+to test
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 13, Assignment 1 Solution Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Some
+performance Issues
+
+</center></b>
+<BR>Always
+make the program work then worry about performance
+<BR><BR>Profile
+code to find out were the code is slow
+<BR><BR>
+
+<b><center>
+Some
+Common places that Slow down Java servers
+
+</center></b>
+<BR>Reading
+one char per read in a stream
+<BR><BR>Unicode
+Strings
+<BR><BR>
+
+<dl><dl>
+<dt>new
+String( byteArray,0)
+</dl></dl>
+<BR>Avoid
+synchronized  methods when possible
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 13, Assignment 1 Solution Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+System.arraycopy
+</center></b>
+<BR>Primitive
+to copy arrays
+<BR><BR><BR>
+
+<PRE>
+System.arrayCopy(Source, sourceStartIndex, 
+   Destination, destinationStartIndex, lengthToCopy )
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 13, Assignment 1 Solution Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+ByteReader
+&amp; ByteQueue
+</H1>
+<BR>ByteQueue<A NAME="Index1"></A><BR><BR>
+
+<dl><dl>
+<dt>Growable
+queue of bytes
+
+<dt>Used
+in reading data from server
+</dl></dl>
+<BR><BR>ByteReader<A NAME="Index2"></A><BR><BR>
+
+<dl><dl>
+<dt>Reads
+bytes from an input stream
+
+<dt>Not
+a proper Java Reader
+
+<dt>Methods:
+<dt>readUpTo(
+byte[] pattern)
+
+<dt>readThrough(
+byte[] pattern)
+
+<dt>read(
+int length) 
+
+<dt>skip(
+int length) 
+
+<dt>readAll()
+
+<dt>isAtEnd()</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 13, Assignment 1 Solution Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+ByteQueue</H2>
+
+<PRE>
+package WebProxy;
+public class ByteQueue
+   {
+   byte[] elements; 
+   int queueSize = 0;
+   
+   public ByteQueue() 
+      { 
+      this(128); 
+      }
+      
+   public ByteQueue( int  size) 
+      { 
+      elements = new byte[size]; 
+      }
+   
+   public byte[] removeAll()
+      {
+      return remove(queueSize);
+      }
+   
+   public int size()
+      {
+      return queueSize;
+      }
+      
+   public void add(byte[] bytes) 
+      {
+      add( bytes,0, bytes.length);
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 13, Assignment 1 Solution Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+ByteQueue
+</center></b>
+
+<PRE>
+   public void add(byte[] bytes, int offset, int length) 
+      {
+      if (queueSize + length &gt; elements.length)
+         growelements();
+      System.arraycopy(bytes, offset, elements,queueSize, length);
+      queueSize = queueSize  + length;
+      }
+   public byte[] remove( int size) 
+      {
+      int avaliableSize = Math.min( size, queueSize);
+      byte[] response = new byte[avaliableSize];
+      System.arraycopy(elements, 0, response, 0,avaliableSize);
+      System.arraycopy(elements, avaliableSize, elements, 0,
+            queueSize - avaliableSize);
+      queueSize = queueSize - avaliableSize;      
+      return response;
+      }
+   
+   public boolean contains(byte[] pattern)
+      {
+      return -1 != indexOf( pattern);
+      }
+      
+   
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 13, Assignment 1 Solution Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+
+<b><center>
+ByteQueue
+</center></b>
+<BR>
+
+<PRE>
+   public int indexOf( byte[] pattern )
+      {
+      for (int k = 0; k &lt; queueSize - pattern.length + 1; k++)
+         {
+         int offset =0;
+         while (offset &lt; pattern.length &amp;&amp; pattern[offset] == 
+               elements[k + offset])
+            offset++;
+         if (offset == pattern.length)
+            return k;
+         }
+      return -1;
+      }
+   private void growelements()
+      {
+      byte[] oldelements = elements;
+      elements = new byte[oldelements.length * 2 ];
+      System.arraycopy(oldelements, 0, elements, 0,queueSize);
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 13, Assignment 1 Solution Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Tesing
+ByteQueue
+</H2>
+<BR>Sample
+Test
+<BR><BR>
+
+<PRE>
+   public void testQueueIndex()
+      {
+      ByteQueue queue = new ByteQueue( );
+      queue.add( "0123456789112342".getBytes() );
+      assert("a",  queue.indexOf( "12".getBytes()) == 1);
+      assert("b",  queue.indexOf( "3".getBytes()) == 3);
+      assert("c",  queue.indexOf( "6".getBytes()) == 6);
+      assert("d",  queue.indexOf( "11".getBytes()) == 10);
+      assert("e",  queue.indexOf( "112342".getBytes()) == 10);
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 13, Assignment 1 Solution Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+ByteReader</H2>
+<BR>
+
+<PRE>
+package WebProxy;
+import java.io.*;
+public class ByteReader
+   {
+   static int READ_SIZE = 512;
+   static int BUFFER_CAPACITY = 1024 * 4;
+   BufferedInputStream in;
+   ByteQueue buffer = new ByteQueue(BUFFER_CAPACITY);
+   boolean atEOF = false;
+   
+   public ByteReader( InputStream input)
+      {
+      in = new BufferedInputStream( input );
+      }
+   
+   public byte[] readUpTo( byte[] pattern) throws IOException
+      {
+      int location = readToFindIndexOf( pattern);
+      return remove( location);
+      }
+   public byte[] readThrough( byte[] pattern) throws IOException
+      {
+      int location = readToFindIndexOf( pattern);
+      return remove( location + pattern.length);
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 13, Assignment 1 Solution Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+
+<b><center>
+ByteReader
+</center></b>
+
+<PRE>
+
+   public byte[] read( int length) throws IOException
+      {
+      while ( (!isAtEnd() &amp;&amp; length &gt; buffer.size()))
+         readBlock();
+      return remove( length);
+      }
+      
+   public void skip( int length) throws IOException
+      {
+      read( length);
+      }
+   public byte[] readAll()  throws IOException
+      {
+      while (!isAtEnd())
+         readBlock();
+      return remove( buffer.size());   
+      }
+      
+   public boolean isAtEnd()
+      {
+      return atEOF;
+      }
+   private int readToFindIndexOf( byte[] pattern) throws IOException
+      {
+      int location;
+      while ((location = buffer.indexOf( pattern)) == -1)
+         readBlock();
+      return location;
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 13, Assignment 1 Solution Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+ByteReader
+</center></b>
+
+<PRE>
+      
+   private byte[] remove( int size) throws IOException
+      {
+      return buffer.remove( size);
+      }
+      
+   private void readBlock() throws IOException
+      {
+      byte[] readBuffer = new byte[READ_SIZE];
+      int bytesRead = in.read( readBuffer);
+      if (-1 == bytesRead)
+         atEOF = true;
+      else
+               buffer.add( readBuffer, 0, bytesRead);
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 13, Assignment 1 Solution Slide # 13</A><!firstVideo13></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Sample
+ByteReader Test
+</H2>
+
+<PRE>
+
+   public void testByteInput() throws IOException
+      {
+      String response= "caaaat\r\n" +
+         "do\rg\r\n\r\nacat";
+      ByteReader in = 
+         new ByteReader(new StringBufferInputStream( response));
+      
+      byte[] answer = in.readUpTo("\r\n".getBytes());
+      assert( "line 1", (new String( answer)).equals( "caaaat"));
+      in.skip( 2);
+      answer = in.readThrough("\r\n".getBytes());
+      assert( "line 2", (new String( answer)).equals( "do\rg\r\n"));
+      in.readThrough("\r\n".getBytes());
+      answer = in.readAll();
+      assert( "line 3", (new String( answer)).equals( "acat"));
+      assert( "end", ( in.isAtEnd()));
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 13, Assignment 1 Solution Slide # 14</A><!firstVideo14></pre></DIV>
+<A NAME="Heading6"></A><H1 ALIGN=CENTER>
+HttpRequest
+&amp; HttpResponse
+</H1>
+<BR>The
+http request and response have structure, which is similar
+<BR><BR>Give
+each a class to parse/create requests and responses
+<BR><BR>Use
+super class to leverage common structure
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 13, Assignment 1 Solution Slide # 15</A><!firstVideo15></pre></DIV>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+HttpTransaction</H2>
+<BR>Super
+class of HttpRequest &amp; HttpResponse
+<BR><BR>
+
+<PRE>
+package WebProxy;
+import java.io.*;
+import java.util.StringTokenizer;
+import java.util.HashMap;
+import java.util.Iterator;
+public abstract class HttpTransaction
+   {
+   HashMap headers = new HashMap();
+   byte[] body;
+   abstract void  parseFirstLine(ByteReader input ); 
+   abstract String firstLineToString();
+   public void fromStream( InputStream input) throws IOException
+      {
+      ByteReader bufferedInput = new ByteReader( input);
+      
+      parseFirstLine(bufferedInput);
+      if ( hasHeaders() )
+         parseHeaders(bufferedInput);
+      if (hasBody() )
+         parseBody(bufferedInput);
+      }
+      
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 13, Assignment 1 Solution Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+
+<b><center>
+HttpTransaction
+</center></b>
+
+<PRE>
+
+   public byte[] toBytes()
+      {
+      if (!hasBody())
+         return toString().getBytes();
+      String headerString = toString();
+      int length = headerString.length() + body.length;
+      byte[]  transaction = new byte[length];
+      System.arraycopy(headerString.getBytes(), 0, 
+         transaction, 0, headerString.length());
+      System.arraycopy(body, 0, 
+         transaction, headerString.length(), body.length);
+      return transaction;
+      }
+      
+   public boolean hasContentLength()
+      {
+      return (headers.containsKey( "Content-length" ) || 
+         headers.containsKey( "Content-Length" ));
+      }    
+   public int contentLength()
+      {
+      String length =  null;
+      if (headers.containsKey( "Content-length" ) )
+         length = (String)headers.get(   "Content-length" );
+      else
+         length = (String)headers.get( "Content-Length" );
+      return Integer.parseInt (length);
+      }    
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 13, Assignment 1 Solution Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+
+<b><center>
+HttpTransaction
+</center></b>
+
+<PRE>
+
+   public boolean hasBody()
+      {
+      return hasContentLength();
+      }
+   
+   public byte[] body()
+      {
+      return body;
+      }
+      
+   void parseBody( ByteReader input) throws IOException
+      {
+      if (hasContentLength())
+         {
+         int bodyLength = contentLength();
+         body = input.read( bodyLength);
+         }
+      else
+         body = input.readAll();
+      }
+      
+   public String toString()
+      {
+      if (hasHeaders())
+         return firstLineToString() + headerToString();
+      else
+         return firstLineToString();
+      }
+   
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 13, Assignment 1 Solution Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+
+<b><center>
+HttpTransaction
+</center></b>
+
+<PRE>
+
+   String headerToString()
+      {
+      StringBuffer headerString = new StringBuffer();
+      Iterator keys = headers.keySet().iterator();
+      while (keys.hasNext())
+         {
+         Object key = keys.next();
+         Object value = headers.get( key);
+         headerString.append(key );
+         headerString.append(": " );
+         headerString.append(value );
+         headerString.append("\r\n");      
+         }
+      headerString.append("\r\n");   
+      return headerString.toString();
+      }
+      
+   public String header( String headerName )
+      {
+      return (String) headers.get( headerName);
+      }
+      
+   public boolean hasHeaders()
+      {
+      return true;
+      }   
+      
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 13, Assignment 1 Solution Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+
+<b><center>
+HttpTransaction
+</center></b>
+
+<PRE>
+
+   void parseHeaders( ByteReader input  )
+      {
+      try
+         {
+         String requestLine = readLine(input);
+         while (requestLine.length() &gt; 0 )
+            {
+            int separatorIndex = requestLine.indexOf(':');
+            String name = requestLine.substring(0, separatorIndex);
+            String value = requestLine.substring(separatorIndex + 1).trim();
+            headers.put( name, value);
+            requestLine = readLine(input);
+            }
+         }
+      catch (IOException readError )
+         {
+         }
+      }
+      
+   String readLine( ByteReader input ) throws IOException
+      {
+      byte[] line = input.readUpTo( "\r\n".getBytes());
+      input.skip(2);
+      return new String( line, 0);
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 13, Assignment 1 Solution Slide # 20</A><!firstVideo20></pre></DIV>
+</PRE>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+HttpResponse
+</H2>
+
+<PRE>
+
+package WebProxy;
+import java.io.IOException;
+public class HttpResponse extends HttpTransaction
+   {
+   String statusLine;
+   
+   public String firstLineToString()
+      {
+      return statusLine + "\r\n";
+      }
+         
+   void parseFirstLine(ByteReader input)
+      {
+      try
+         {
+         statusLine = readLine(input);
+         }
+      catch (IOException readError )
+         {
+         }
+      }
+   public boolean hasBody()
+      {
+      return true;
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 13, Assignment 1 Solution Slide # 21</A><!firstVideo21></pre></DIV>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Sample
+HttpResponse Test
+</H2>
+<BR>
+
+<PRE>
+public void testHTTPResponseNoContentBytes() throws IOException
+   {
+   String response= "HTTP/1.1 200 OK\r\n" + "Date: hi\r\n\r\nacat";
+   HttpResponse request = new HttpResponse();
+   request.fromStream( new StringBufferInputStream( response));
+   assert( "no content body", 
+         (new String( request.body())).equals( "acat"));
+   byte[] requestBytes = request.toBytes();
+   assert( "no content all", 
+         (new String(requestBytes)).equals( response));
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 13, Assignment 1 Solution Slide # 22</A><!firstVideo22></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+HttpRequest
+</H2>
+<BR>
+
+<PRE>
+package WebProxy;
+import java.io.*;
+import java.util.StringTokenizer;
+import java.net.Socket;
+public class HttpRequest extends HttpTransaction
+   {
+   String requestUri;
+   String host;
+   int port = 80;
+   String requestType;    //GET, POST, etc
+   String httpVersion;   
+   
+   public String firstLineToString()
+      {
+      StringBuffer request = new StringBuffer();
+      request.append( requestType);
+      request.append( ' ');
+      request.append( requestUri);
+      if ( isHttp09() )
+         {
+         request.append("\r\n");
+         return request.toString();
+         }
+      request.append( ' ');
+      request.append( httpVersion);
+      request.append("\r\n");
+      return request.toString();
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 13, Assignment 1 Solution Slide # 23</A><!firstVideo23></pre></DIV>
+</PRE>
+
+<b><center>
+HttpRequest
+
+</center></b>
+
+<PRE>
+   public HttpResponse getResponse() throws IOException
+      {
+      Socket webServer = new Socket(host, port);
+      BufferedOutputStream toServer = 
+         new BufferedOutputStream( webServer.getOutputStream() );
+      byte[] requestBytes = this.toBytes();
+      toServer.write(    requestBytes);
+      toServer.flush();
+      HttpResponse response = new HttpResponse();
+      response.fromStream( webServer.getInputStream() );
+      webServer.close();
+      return response;
+      }
+      
+   public String getHost(  )
+      {
+      return host;
+      }
+   public int getPort( )
+      {
+      return port ;
+      }
+   
+   public void setHost( String hostName)
+      {
+      host = hostName;
+      }
+   public void setPort( int portNumber) { port = portNumber; }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 13, Assignment 1 Solution Slide # 24</A><!firstVideo24></pre></DIV>
+</PRE>
+
+<b><center>
+HttpRequest
+
+</center></b>
+
+<PRE>
+
+   public void setUri( String pageUri)
+      {
+      requestUri = reduceURI( pageUri);
+      }
+      
+   public boolean hasHeaders()
+      {
+      return !isHttp09();
+      }
+   public boolean isGet()
+      {
+      if (requestType == null)
+         return false;
+      return requestType.equals( "GET");
+      }
+   
+   public String getUri()
+      {
+      return requestUri;
+      }
+   public boolean isHttp09()
+      {
+      return httpVersion.equals("0.9");
+      }
+   public boolean isHttp10()
+      {
+      return httpVersion.equals("HTTP/1.0");
+      }
+      
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 13, Assignment 1 Solution Slide # 25</A><!firstVideo25></pre></DIV>
+</PRE>
+
+<b><center>
+HttpRequest
+
+</center></b>
+
+<PRE>
+
+   private String reduceURI(String uri)
+      {
+      if (uri.toLowerCase().startsWith( "http://") )
+         {
+         int pathStart = uri.indexOf( "/", 7);
+         setPortAndHost( uri.substring(7,pathStart));
+         return uri.substring(pathStart);
+         }
+      return uri;
+      }
+   
+   private void setPortAndHost(String hostPort)
+      {
+      int portIndicator = hostPort.indexOf( ":");
+      if (-1 == portIndicator )
+         {
+         host = hostPort;
+         return;
+         }
+      host = hostPort.substring(0, portIndicator);
+      port = Integer.parseInt( hostPort.substring( portIndicator + 1 ));
+      }
+         
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 13, Assignment 1 Solution Slide # 26</A><!firstVideo26></pre></DIV>
+</PRE>
+
+<b><center>
+HttpRequest
+
+</center></b>
+
+<PRE>
+
+   private void parseFirstLine(ByteReader input)
+      {
+      try
+         {
+         String requestLine = readLine(input);
+         StringTokenizer parser = new StringTokenizer( requestLine);
+         requestType = parser.nextToken();
+         requestUri = reduceURI(parser.nextToken());
+         if (parser.hasMoreTokens() )
+            httpVersion = parser.nextToken();
+         else
+            httpVersion = "0.9";
+         }
+      catch (IOException readError )
+         {
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 13, Assignment 1 Solution Slide # 27</A><!firstVideo27></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Sample
+HttpRequest Test
+</H2>
+
+<PRE>
+
+public void testHTTPBody() throws IOException
+   {
+   String simpleRequest = "GET /index.html  HTTP/1.0\r\n" +
+      "Content-length:  4\r\n\r\nacat";
+   HttpRequest request = new HttpRequest();
+   request.fromStream( new StringBufferInputStream( simpleRequest));
+   assert( "GET", request.isGet() );
+   assert( "uri",request.getUri().equals("/index.html"));
+   byte[] body = request.body();
+   assert( "body", (new String( body)).equals( "acat"));
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 13, Assignment 1 Solution Slide # 28</A><!firstVideo28></pre></DIV>
+</PRE>
+<A NAME="Heading12"></A><H1 ALIGN=CENTER>
+Main
+Program
+</H1>
+Using
+the Server example in the notes we get our processRequest:
+<BR><BR><BR>
+
+<PRE>
+static void processRequest(InputStream in,OutputStream out) 
+      throws Exception 
+   {
+   HttpRequest request = new HttpRequest();
+   request.fromStream( in );
+   System.out.println(request.toString());
+   System.out.println( "Contacting server");
+   HttpResponse response = request.getResponse();
+   System.out.println( "Response");
+   System.out.println( response.toString());
+      
+   byte[] responseBytes = response.toBytes();
+   BufferedOutputStream bufferedOut = 
+      new BufferedOutputStream( out );
+   bufferedOut.write( responseBytes);
+   bufferedOut.flush();
+   }
+</PRE>
+<BR>
+
+<PRE>
+
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../sam/sam.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall00/cs580/notes/ass1/ass1.html&width=0&type=alt>
+	</SUB> visitors since 09-Oct-00
+	&nbsp&nbsp&nbsp<A HREF="../forms/forms.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

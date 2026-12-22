@@ -1,0 +1,1137 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 12, Memento, Prototype & Abstract Factory
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2004<BR>
+		Memento, Prototype & Abstract Factory
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../observer/observer.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../bridge/bridge.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 08-Mar-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+
+<BR>
+
+<b><center>
+References
+</center></b>
+<BR>Design
+Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, Addison-Wesley, 1995, pp. 283-292, 117-126, 87-96
+<BR><BR>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, Addision-Wesley,
+1998, pp. 297-304, 77-90, 31-46
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 12, Memento, Prototype & Abstract Factory Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc509848012"></a><a name="_Toc477267035"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Memento</H1>
+<BR>Store
+an object's internal state, so the object can be restored to this state later
+without violating encapsulation
+<BR><BR>
+
+<b><center>
+Motivation
+</center></b>
+<BR>Allow
+undo, rollbacks, etc.
+<BR><a name="_Toc509848013"></a><a name="_Toc477267036"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Structure</H2>
+<BR><BR>Only
+originator:
+<BR><BR>
+<UL>
+<LI>   Can
+access Memento&#8217;s get/set state methods
+</UL><BR>
+<UL>
+<LI>   Create
+Memento
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 12, Memento, Prototype & Abstract Factory Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc509848014"></a><a name="_Toc477267037"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+when you:
+<BR><BR>
+<UL>
+<LI>   Need
+to save all or part of the state of an object and
+</UL><BR>
+<UL>
+<LI>   Do
+not wish to expose the saved state to the outside world
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 12, Memento, Prototype & Abstract Factory Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+An
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+package Examples;
+class Memento
+   {
+   private Hashtable savedState = new Hashtable();
+   
+   protected Memento() {}; //Give some protection
+   
+   protected void setState( String stateName, Object stateValue )
+      { 
+      savedState.put( stateName, stateValue );
+      } 
+   
+   protected Object getState( String stateName)
+      {
+      return savedState.get( stateName);
+      } 
+      
+   protected Object getState(String stateName, Object defaultValue )
+      {
+      if ( savedState.containsKey( stateName ) )
+         return savedState.get( stateName);
+      else
+         return defaultValue;
+      } 
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 12, Memento, Prototype & Abstract Factory Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+A
+Class whose state is saved
+
+</center></b>
+<BR>
+
+<PRE>
+package Examples;
+class ComplexObject
+   {
+   private String name;
+   private int someData;
+   private Vector objectAsState = new Vector();
+   
+   public Memento createMemento()
+      {
+      Memento currentState = new Memento();
+      currentState.setState( "name", name );
+      currentState.setState( "someData", new Integer(someData) );
+      currentState.setState( "objectAsState", objectAsState.clone() );
+      return currentState;
+      }
+   
+   public void restoreState( Memento oldState)
+      {
+      name = (String) oldState.getState( "name", name );
+      objectAsState = (Vector) oldState.getState( "objectAsState" );
+      Integer data = (Integer) oldState.getState( "someData");
+      someData = data.intValue();
+      }
+</PRE>
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 12, Memento, Prototype & Abstract Factory Slide # 6</A><!firstVideo6></pre></DIV>
+
+<PRE>
+   // Show a way to do incremental saves
+   public Memento setName( String aName )
+      {
+      Memento deltaState = saveAState( "name", name);
+      name = aName;
+      return deltaState;
+      }
+</PRE>
+   <BR>   <BR>
+
+<PRE>
+   public void setSomeData( int value )
+      {
+      someData = value;
+      }
+   
+   private Memento saveAState(String stateName, Object stateValue)
+      {
+      Memento currentState = new Memento();
+      currentState.setState( stateName, stateValue );
+      return currentState;
+      }   
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 12, Memento, Prototype & Abstract Factory Slide # 7</A><!firstVideo7></pre></DIV><a name="_Toc509848015"></a><a name="_Toc477267038"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Consequences/
+Implementation
+</H2>
+<BR>
+
+<b><center>
+Simplifies
+Originator
+
+</center></b>
+<BR>You
+may be tempted to let the originator manage its state history
+<BR><BR>This
+adds to the complexity of the Originator
+<BR><UL>
+<LI>   How
+to store state history and for how long?
+</UL><BR><BR>
+
+<b><center>
+Using
+Mementos might be expensive
+
+</center></b>
+<BR>Copying
+state takes time and space
+<BR><BR>If
+this takes too much time/space pattern may not be appropriate
+<BR><BR>
+
+<b><center>
+Preserve
+encapsulation boundaries
+
+</center></b>
+<BR>Give
+Memento two interfaces: wide and narrow
+<BR><BR>Let
+originator have access to all set/get/state of Memento
+<BR><BR>Let
+others only hold Mementos and destroy them
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 12, Memento, Prototype & Abstract Factory Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Defining
+Narrow and Wide Interfaces
+
+</center></b>
+<BR>
+
+<b><center>
+C++
+</center></b>
+<BR>
+
+<dl><dl>
+<dt>Make
+Memento's interface private
+
+<dt>Make
+Originator a friend of the Memento
+</dl></dl>
+
+<PRE>
+   Class Memento {
+   public:
+      virtual ~Memento();
+   private:
+      friend class Originator;
+      Memento();
+      void setState(State*);
+      State* GetState();
+      ...
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 12, Memento, Prototype & Abstract Factory Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Java<A NAME="fnB1" HREF="#fn1">[1]</A>
+</center></b>
+<BR>
+
+<dl><dl>
+<dt>Use
+private nested/inner class to hide memento's interface
+</dl></dl>
+<BR>
+
+<PRE>
+class ComplexObject {
+   private String name;
+   private int someData;
+   
+   public Memento createMemento() {
+      return new Memento();
+   }
+      
+   public void  restoreState( Memento oldState) {
+      oldState.restoreStateTo( this );
+   }
+   
+   public class Memento {
+      private String savedName;
+      private int savedSomeData;
+      
+      private Memento() {
+         savedName = name;
+         savedSomeData = someData;
+      }
+      
+      private void restoreStateTo(ComplexObject target) {
+         target.name = savedName;
+         target.someData = savedSomeData;
+      }
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 12, Memento, Prototype & Abstract Factory Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Using
+Clone to Save State
+
+</center></b>
+<BR>One
+can wrap a clone of the Originator in a Memento or
+<BR><BR>Just
+return the clone as a type with no methods
+<BR><BR>
+
+<PRE>
+interface Memento extends Cloneable { }
+</PRE>
+<BR>
+
+<PRE>
+class ComplexObject implements Memento {
+   private String name;
+   private int someData;
+   
+   public Memento createMemento() {
+      Memento myState = null;
+      try {
+         myState =  (Memento) this.clone();
+      }
+      catch (CloneNotSupportedException notReachable) {
+      }
+      return myState;
+   }
+      
+   public void  restoreState( Memento savedState) {
+      ComplexObject myNewState = (ComplexObject)savedState;
+      name = myNewState.name;
+      someData = myNewState.someData;
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 12, Memento, Prototype & Abstract Factory Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc509848016"></a><a name="_Toc477267039"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Iterators
+&amp; Mementos
+</H2>
+<BR>Using
+a Memento we can allow multiple concurrent iterations
+<BR><BR>
+
+<PRE>
+class IteratorState {
+   int currentPosition = 0;
+   
+   protected IteratorState() {}
+   
+   protected int getPosition() {   return currentPosition;   }
+   
+   protected void advancePosition() { currentPosition++; }
+   }
+   
+class Vector {
+   protected Object elementData[];
+   protected int elementCount;
+   
+   public IteratorState newIteration() { return new IteratorState(); }
+   
+   public boolean hasMoreElements(IteratorState aState) {
+      return aState.getPosition() &lt; elementCount;
+   }
+   
+   public Object nextElement( IteratorState aState ) {
+      if (hasMoreElements( aState ) ) {
+         int currentPosition = aState.getPosition();
+         aState.advancePosition();
+         return elementData[currentPosition];
+         }
+   throw new NoSuchElementException("VectorIterator");
+   }
+   ...
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 12, Memento, Prototype & Abstract Factory Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc418675819"></a><a name="_Toc477267040"></a><BR>
+<A NAME="Heading6"></A><H1 ALIGN=CENTER>
+Prototype<a name="_Toc418675820"></a><a name="_Toc477267041"></a></H1>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Intent</H2>
+<BR>Specify
+the kinds of objects to create using a prototypical instance, and create new
+objects by copying this prototype
+<BR><BR><a name="_Toc418675821"></a><a name="_Toc477267042"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+the Prototype pattern when
+<BR><BR>
+<UL>
+<LI>   A
+system should be independent of how its products are created, composed, and
+represented; 
+<B>and</B></UL><BR>
+<UL>
+<LI>   when
+the classes to instantiate are specified at run-time; or
+</UL><BR>
+<UL>
+<LI>   to
+avoid building a class hierarchy of factories that parallels the class
+hierarchy of products; or
+</UL><BR>
+<UL>
+<LI>   when
+instances of a class can have one of only a few different combinations of state. 
+<LI>   </UL>
+<dl><dl>
+<dt>It
+may be easier to have the proper number of prototypes and clone them rather
+than instantiating the class manually each time
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 12, Memento, Prototype & Abstract Factory Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Insurance
+Example
+
+</center></b>
+<BR>Insurance
+agents start with a standard policy and customize it
+<BR><BR><BR><BR>Two
+basic strategies:
+<BR><BR>
+<UL>
+<LI>   Copy
+the original and edit the copy
+</UL><BR>
+<UL>
+<LI>   Store
+only the differences between original and the customize version in a decorator
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 12, Memento, Prototype & Abstract Factory Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc418675822"></a><a name="_Toc477267043"></a><BR>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Copying
+Issues
+<a name="_Toc418675823"></a><a name="_Toc477267044"></a></H3>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Shallow
+Copy Verse Deep Copy
+</H3>
+<BR>
+
+<b><center>
+Original
+Objects
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=99 WIDTH=333 SRC="memento01.gif">
+</center></b>
+<BR>
+
+<b><center>
+Shallow
+Copy
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=218 WIDTH=335 SRC="memento02.gif">
+</center></b>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 12, Memento, Prototype & Abstract Factory Slide # 15</A><!firstVideo15></pre></DIV><a name="OLE_LINK5"></a><a name="OLE_LINK6"></a><BR>
+
+<b><center>
+Shallow
+Copy Verse Deep Copy
+
+</center></b>
+<BR>
+
+<b><center>
+Original
+Objects
+
+</center></b>
+<a name="OLE_LINK3"></a><a name="OLE_LINK4"></a><BR>
+
+<b><center>
+<IMG HEIGHT=99 WIDTH=333 SRC="memento01.gif">
+</center></b>
+<BR>
+
+<b><center>
+Deep
+Copy
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=214 WIDTH=333 SRC="memento03.gif">
+</center></b>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 12, Memento, Prototype & Abstract Factory Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Shallow
+Copy Verse Deep CopyOriginal Objects
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=99 WIDTH=333 SRC="memento01.gif">
+</center></b>
+<BR><BR>
+
+<b><center>
+Deeper
+Copy
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=214 WIDTH=333 SRC="memento04.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 12, Memento, Prototype & Abstract Factory Slide # 17</A><!firstVideo17></pre></DIV>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+
+<a name="_Toc418675824"></a><a name="_Toc477267045"></a>Cloning
+Issues
+</H2>
+
+<b><center>
+How
+to in C++ - Copy Constructors
+
+</center></b>
+
+<PRE>
+
+class Door 
+   {
+   public:
+      Door();
+      Door( const Door&amp;);
+   
+      virtual Door* clone() const;
+   
+      virtual void Initialize( Room*, Room* );
+      // stuff not shown
+   private:
+      Room* room1;
+      Room* room2;
+   }
+   
+Door::Door ( const Door&amp; other ) //Copy constructor
+   {
+   room1 = other.room1;
+   room2 = other.room2;
+   }
+   
+Door* Door::clone()  const 
+   {
+   return new Door( *this );
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 12, Memento, Prototype & Abstract Factory Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+How
+to in Java - Object clone()
+
+</center></b>
+<BR>protected
+Object clone() throws CloneNotSupportedException
+<BR><BR>
+
+<dl><dl>
+<dt>Default
+is shallow copy 
+</dl></dl>
+<BR>Returns:
+A clone of this Object. 
+<BR><BR>Throws:
+OutOfMemoryError 
+<BR>
+<BR>
+<BR>Throws:
+CloneNotSupportedException 
+<BR>
+<BR>
+<BR>
+
+<PRE>
+class Door implements Cloneable {
+   public void Initialize( Room a, Room b) 
+      { room1 = a; room2 = b; }
+   public Object clone() throws
+                CloneNotSupportedException {
+      // modify this method for deep copy
+      // no need to implement this method for shallow copy
+      return super.clone();
+   }
+   Room room1;
+   Room room2;
+}<a name="OLE_LINK1"></a><a name="OLE_LINK2"></a>
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 12, Memento, Prototype & Abstract Factory Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+VisualWorks
+Smalltalk
+
+</center></b>
+<BR>
+
+<PRE>
+Object&gt;&gt;shallowCopy
+   Does a shallowCopy of the receiver
+</PRE>
+<BR>
+
+<PRE>
+Object&gt;&gt;copy
+   ^self shallowCopy postCopy
+   
+   &#8220;Template method for copy&#8221;
+</PRE>
+<BR>Copy
+is the primary method for copying an object
+<BR><BR>Classes
+override postCopy to do more than shallow copyDoor
+<BR><BR>
+
+<PRE>
+Smalltalk.CS635 defineClass: #Door
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'room1 room2 '
+</PRE>
+<BR>
+
+<PRE>
+postCopy
+   room1 := room1 copy.
+   room2 := room2 copy. 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 12, Memento, Prototype & Abstract Factory Slide # 20</A><!firstVideo20></pre></DIV><a name="_Toc418675825"></a><a name="_Toc477267046"></a><BR>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>
+<UL>
+<LI>   Adding
+and removing products at run-time
+</UL><BR>
+<UL>
+<LI>   Specifying
+new objects by varying values
+</UL><BR>
+<UL>
+<LI>   Specifying
+new objects by varying structure
+</UL><BR>
+<UL>
+<LI>   Reducing
+subclassing (from factory method)
+</UL><BR>
+<UL>
+<LI>   Configuring
+an application with classes dynamically
+</UL><BR><a name="_Toc418675826"></a><a name="_Toc477267047"></a><BR>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+Implementation
+Issues
+</H2>
+<BR>
+<UL>
+<LI>   Using
+a prototype manager
+</UL><BR>
+<UL>
+<LI>   Implementing
+the Clone operation
+</UL><BR>
+<UL>
+<LI>   Initializing
+clones
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 12, Memento, Prototype & Abstract Factory Slide # 21</A><!firstVideo21></pre></DIV><a name="_Toc513359666"></a><a name="_Toc418222164"></a><a name="_Toc477267048"></a><BR>
+<A NAME="Heading14"></A><H1 ALIGN=CENTER>
+Abstract
+Factory
+</H1>
+<BR>Task
+- Write a cross platform window toolkit
+<BR><BR>GUI
+interfaces to run on 
+<BR>
+<UL>
+<LI>   Mac,
+PC &amp; Unix 
+<LI>   Use
+the look and feel of each platform
+</UL><BR>We
+will look at widgets: Windows, Menu's and Buttons
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 12, Memento, Prototype & Abstract Factory Slide # 22</A><!firstVideo22></pre></DIV>Create
+<BR>
+<UL>
+<LI>   An
+interface (or abstract class) for each widget
+<LI>   A
+concrete class for each platform:
+</UL><BR><IMG HEIGHT=236 WIDTH=403 SRC="memento05.gif"><BR><BR><IMG HEIGHT=158 WIDTH=404 SRC="memento06.gif"><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 12, Memento, Prototype & Abstract Factory Slide # 23</A><!firstVideo23></pre></DIV>This
+allows the application to write to the widget interface
+<BR><BR>
+
+<PRE>
+public void installDisneyMenu()
+   {
+   Menu disney = create a menu somehow
+   disney.addItem( "Disney World" );
+   disney.addItem( "Donald Duck" );
+   disney.addItem( "Mickey Mouse" );
+   disney.addGrayBar( );
+   disney.addItem( "Minnie Mouse" );
+   disney.addItem( "Pluto" );
+   etc.
+   }
+</PRE>
+<BR>How
+to create the widget so
+<BR><BR>
+<UL>
+<LI>   We
+get the correct interface widgets
+</UL><BR>
+<UL>
+<LI>   Minimize
+places in code that know the platform
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 12, Memento, Prototype & Abstract Factory Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Use
+Abstract Factory
+
+</center></b>
+<BR>
+
+<PRE>
+abstract class WidgetFactory
+   {
+   public Window createWindow();
+   public Menu createMenu();
+   public Button createButton();
+   }
+   
+class MacWidgetFactory extends WidgetFactory
+   {
+   public Window createWindow() 
+      { code to create a mac window }
+      
+   public Menu createMenu() 
+      { code to create a mac Menu }
+      
+   public Button createButton() 
+      { code to create a mac button }
+   }   
+   
+class Win95WidgetFactory extends WidgetFactory
+   {
+   public Window createWindow() 
+      { code to create a Win95 window }
+      
+   public Menu createMenu() 
+      { code to create a Win95 Menu }
+      
+   public Button createButton() 
+      { code to create a Win95 button }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 12, Memento, Prototype & Abstract Factory Slide # 25</A><!firstVideo25></pre></DIV>Now
+to get code that works for all platforms we get:
+<BR><BR>
+
+<PRE>
+public void installDisneyMenu(WidgetFactory myFactory)
+   {
+   Menu disney = myFactory.createMenu();
+   disney.addItem( "Disney World" );
+   disney.addItem( "Donald Duck" );
+   disney.addItem( "Mickey Mouse" );
+   disney.addGrayBar( );
+   disney.addItem( "Minnie Mouse" );
+   disney.addItem( "Pluto" );
+   etc.
+   }
+</PRE>
+<BR>We
+just need to make sure that the application for each platform creates the
+proper factory
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 12, Memento, Prototype & Abstract Factory Slide # 26</A><!firstVideo26></pre></DIV><a name="_Toc513359667"></a><a name="_Toc418222165"></a><a name="_Toc477267049"></a><BR>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+How
+Do Factories create Widgets?
+<a name="_Toc513359668"></a><a name="_Toc418222166"></a><a name="_Toc477267050"></a></H2>
+<A NAME="Heading16"></A><H3 ALIGN=CENTER>
+Method
+1) My Factory Method
+</H3>
+<BR>
+
+<PRE>
+abstract class WidgetFactory
+   {
+   public Window createWindow();
+   public Menu createMenu();
+   public Button createButton();
+   }
+   
+class MacWidgetFactory extends WidgetFactory
+   {
+   public Window createWindow() 
+      { return new MacWidow() }
+      
+   public Menu createMenu() 
+      { return new MacMenu() }
+      
+   public Button createButton() 
+      { return new MacButton()  }
+   }   
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 12, Memento, Prototype & Abstract Factory Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+How
+Do Factories create Widgets?
+<a name="_Toc513359669"></a><a name="_Toc418222167"></a><a name="_Toc477267051"></a>
+</center></b>
+<A NAME="Heading17"></A><H3 ALIGN=CENTER>
+Method
+2) Their Factory Method
+</H3>
+<BR>
+
+<PRE>
+abstract class WidgetFactory {
+   private Window windowFactory;
+   private Menu menuFactory;
+   private Button buttonFactory;
+   
+   public Window createWindow()
+      { return windowFactory.createWindow() }
+   
+   public Menu createMenu();
+      { return menuFactory.createMenu() }
+   
+   public Button createButton()
+      { return buttonFactory.createMenu() }
+}
+   
+class MacWidgetFactory extends WidgetFactory {
+   public MacWidgetFactory() {
+      windowFactory = new MacWindow();
+      menuFactory = new MacMenu();
+      buttonFactory = new MacButton();
+   }
+}   
+   
+class MacWindow extends Window {
+   public Window createWindow() { blah }
+   etc.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 12, Memento, Prototype & Abstract Factory Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+Method
+2) Their Factory Method
+
+</center></b>
+<BR>
+
+<b><center>
+When
+does this make Sense?
+
+</center></b>
+<BR>There
+might be more than one way to create a widget
+<BR><BR>
+
+<PRE>
+abstract class WidgetFactory {
+   private Window windowFactory;
+   private Menu menuFactory;
+   private Button buttonFactory;
+   
+   public Window createWindow()
+      { return windowFactory.createWindow() }
+   
+   public Window createWindow( Rectangle size)
+      { return windowFactory.createWindow( size ) }
+   
+   public Window createWindow( Rectangle size, String title)
+      { return windowFactory.createWindow( size, title) }
+   
+   public Window createFancyWindow()
+      { return windowFactory.createFancyWindow() }
+   
+   public Window createPlainWindow()
+      { return windowFactory.createPlainWindow() }
+</PRE>
+<BR>Using
+factory method allows abstract class to do all the different ways to create a
+window. 
+<BR><BR>Subclasses
+just provide the objects windowFactory, menuFactory, buttonFactory, etc.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 12, Memento, Prototype & Abstract Factory Slide # 29</A><!firstVideo29></pre></DIV>
+
+<b><center>
+How
+Do Factories create Widgets?
+<a name="_Toc513359670"></a><a name="_Toc418222168"></a><a name="_Toc477267052"></a>
+</center></b>
+<A NAME="Heading18"></A><H3 ALIGN=CENTER>
+Method
+2.5) Subclass returns Class
+</H3>
+<BR>
+
+<PRE>
+abstract class WidgetFactory {
+   
+   public Window createWindow()
+      { return windowClass().newInstance() }
+   
+   public Menu createMenu();
+      { return menuClass().newInstance()  }
+   
+   public Button createButton()
+      {  return buttoneClass().newInstance() }
+   
+   public Class windowClass();
+   public Class menuClass();
+   public Class buttonClass();
+}
+   
+class MacWidgetFactory extends WidgetFactory {
+   public Class windowClass() 
+      { return MacWindow.class; }
+   
+   public Class menuClass() 
+      { return MacMenu.class; }
+   
+   public Class buttonClass() 
+      { return MacButton.class; }
+}   
+</PRE>
+Smalltalk
+practice
+<BR>Parent
+class normally does more complex stuff 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 12, Memento, Prototype & Abstract Factory Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+How
+Do Factories create Widgets?
+<a name="_Toc513359671"></a><a name="_Toc418222169"></a><a name="_Toc477267053"></a>
+</center></b>
+<A NAME="Heading19"></A><H3 ALIGN=CENTER>
+Method
+3) Prototype
+</H3>
+<BR>
+
+<PRE>
+class WidgetFactory
+   {
+   private Window windowPrototype;
+   private Menu menuPrototype;
+   private Button buttonPrototype;
+   
+   public WidgetFactory( Window windowPrototype,
+                  Menu menuPrototype,
+                  Button buttonPrototype)
+      {
+      this.windowPrototype = windowPrototype;
+      this.menuPrototype = menuPrototype;
+      this.buttonPrototype = buttonPrototype;
+      }
+   
+   public Window createWindow()
+      { return windowFactory.createWindow() }
+   
+   public Window createWindow( Rectangle size)
+      { return windowFactory.createWindow( size ) }
+   
+   public Window createWindow( Rectangle size, String title)
+      { return windowFactory.createWindow( size, title) }
+   
+   public Window createFancyWindow()
+      { return windowFactory.createFancyWindow() }
+   
+   etc.
+</PRE>
+<BR>There
+is no need for subclasses of WidgetFactory.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 12, Memento, Prototype & Abstract Factory Slide # 31</A><!firstVideo31></pre></DIV><a name="_Toc513359672"></a><a name="_Toc418222170"></a><a name="_Toc477267054"></a><BR>
+<A NAME="Heading20"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+when
+<BR><BR>
+<UL>
+<LI>   A
+system should be independent of how its products are created, composed and
+represented
+</UL><BR>
+<UL>
+<LI>   A
+system should be configured with one of multiple families of products
+</UL><BR>
+<UL>
+<LI>   A
+family of related product objects is designed to be used together, and you need
+to enforce this constraint
+</UL><BR>
+<UL>
+<LI>   You
+want to provide a class library of products, and you want to reveal just their
+interfaces, not their implementation
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 12, Memento, Prototype & Abstract Factory Slide # 32</A><!firstVideo32></pre></DIV>
+
+<b><center>
+Consequences
+</center></b>
+<BR>
+<UL>
+<LI>   It
+isolates concrete classes
+</UL><BR>
+<UL>
+<LI>   It
+makes exchanging product families easy
+</UL><BR>
+<UL>
+<LI>   It
+promotes consistency among products
+</UL><BR>
+<UL>
+<LI>   Supporting
+new kinds of products is difficult
+</UL><BR><BR>
+
+<b><center>
+Implementation
+</center></b>
+<BR>
+<UL>
+<LI>   Factories
+as singletons
+</UL><BR>
+<UL>
+<LI>   Defining
+extensible factories
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 12, Memento, Prototype & Abstract Factory Slide # 33</A><!firstVideo33></pre></DIV>
+
+<b><center>
+Problem:
+Cheating Application Code
+
+</center></b>
+<BR>
+
+<PRE>
+public void installDisneyMenu(WidgetFactory myFactory)
+   {
+   // We ship next week, I can't get the stupid generic Menu 
+   // to do the fancy Mac menu stuff
+   // Windows version won't ship for 6 months
+   // Will fix this later
+   
+   MacMenu disney = (MacMenu) myFactory.createMenu();
+   disney.addItem( "Disney World" );
+   disney.addItem( "Donald Duck" );
+   disney.addItem( "Mickey Mouse" );
+   disney.addMacGrayBar( );
+   disney.addItem( "Minnie Mouse" );
+   disney.addItem( "Pluto" );
+   etc.
+   }
+</PRE>
+<BR>How
+to avoid this problem?
+<BR><BR>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 12, Memento, Prototype & Abstract Factory Slide # 34</A><!firstVideo34></pre></DIV><A NAME="fn1" HREF="#fnB1">[1]</A>
+RestoreStateTo does not access the fields of the outer object in case one wants
+to restore the state to a different ComplexObject object. One may wish to use
+an nested class to avoid tangling the memento to the outer object
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../observer/observer.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs635/notes/memento/memento.html&width=0&type=alt>
+	</SUB> visitors since 08-Mar-04
+	&nbsp&nbsp&nbsp<A HREF="../bridge/bridge.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

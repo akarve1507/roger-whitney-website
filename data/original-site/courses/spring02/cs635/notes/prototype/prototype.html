@@ -1,0 +1,748 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 17, Prototype, Flyweight, Facade
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2002<BR>
+		Prototype, Flyweight, Facade
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../bridge/bridge.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../mediator/mediator.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 30-Apr-02</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+<b><center>
+References
+</center></b>
+<BR><I>Design
+Patterns: Elements of Reusable Object-Oriented Software
+</I>,
+Gamma, Helm, Johnson, Vlissides, Addison-Wesley, 1995, pp. 117-126, 185-206
+<BR><BR>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, 1998, pp. 63-89,
+179-211
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 17, Prototype, Flyweight, Facade Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc418675819"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Prototype<A NAME="Index1"></A><a name="_Toc418675820"></a></H1>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Intent</H2>
+<BR>Specify
+the kinds of objects to create using a prototypical instance, and create new
+objects by copying this prototype
+<BR><BR><a name="_Toc418675821"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+the Prototype pattern when
+<BR><BR>
+<UL>
+<LI>   A
+system should be independent of how its products are created, composed, and
+represented; 
+<B>and</B></UL><BR>
+<UL>
+<LI>   when
+the classes to instantiate are specified at run-time; or
+</UL><BR>
+<UL>
+<LI>   to
+avoid building a class hierarchy of factories that parallels the class
+hierarchy of products; or
+</UL><BR>
+<UL>
+<LI>   when
+instances of a class can have one of only a few different combinations of state. 
+<LI>   </UL>
+<dl><dl>
+<dt>It
+may be easier to have the proper number of prototypes and clone them rather
+than instantiating the class manually each time
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 17, Prototype, Flyweight, Facade Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Insurance
+Example
+
+</center></b>
+<BR>Insurance
+agents start with a standard policy and customize it
+<BR><BR><BR><BR>Two
+basic strategies:
+<BR><BR>
+<UL>
+<LI>   Copy
+the original and edit the copy
+</UL><BR>
+<UL>
+<LI>   Store
+only the differences between original and the customize version in a decorator
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 17, Prototype, Flyweight, Facade Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc418675822"></a><BR>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Copying
+Issues
+<a name="_Toc418675823"></a></H3>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Shallow
+Copy<A NAME="Index2"></A>
+Verse Deep Copy
+</H3>
+<BR>
+
+<b><center>
+Original
+Objects
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=99 WIDTH=333 SRC="prototype00.gif">
+</center></b>
+<BR>
+
+<b><center>
+Shallow
+Copy
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=218 WIDTH=335 SRC="prototype01.gif">
+</center></b>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 17, Prototype, Flyweight, Facade Slide # 5</A><!firstVideo5></pre></DIV><a name="OLE_LINK5"></a><a name="OLE_LINK6"></a><BR>
+
+<b><center>
+Shallow
+Copy Verse Deep Copy<A NAME="Index3"></A>
+</center></b>
+<BR>
+
+<b><center>
+Original
+Objects
+
+</center></b>
+<a name="OLE_LINK3"></a><a name="OLE_LINK4"></a><BR>
+
+<b><center>
+<IMG HEIGHT=99 WIDTH=333 SRC="prototype00.gif">
+</center></b>
+<BR>
+
+<b><center>
+Deep
+Copy
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=214 WIDTH=333 SRC="prototype02.gif">
+</center></b>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 17, Prototype, Flyweight, Facade Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Shallow
+Copy Verse Deep Copy<A NAME="Index4"></A>Original
+Objects
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=99 WIDTH=333 SRC="prototype00.gif">
+</center></b>
+<BR><BR>
+
+<b><center>
+Deeper
+Copy
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=214 WIDTH=333 SRC="prototype03.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 17, Prototype, Flyweight, Facade Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+
+<a name="_Toc418675824"></a>Cloning
+Issues
+</H2>
+
+<b><center>
+How
+to in C++ - Copy Constructors
+
+</center></b>
+
+<PRE>
+
+class Door 
+   {
+   public:
+      Door();
+      Door( const Door&amp;);
+      virtual Door* clone() const;
+      virtual void Initialize( Room*, Room* );
+      // stuff not shown
+   private:
+      Room* room1;
+      Room* room2;
+   }
+Door::Door ( const Door&amp; other ) //Copy constructor
+   {
+   room1 = other.room1;
+   room2 = other.room2;
+   }
+Door* Door::clone()  const 
+   {
+   return new Door( *this );
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 17, Prototype, Flyweight, Facade Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+How
+to in Java - Object clone()
+
+</center></b>
+<BR>protected
+Object clone() throws CloneNotSupportedException
+<BR><BR>
+
+<dl><dl>
+<dt>Default
+is shallow copy 
+</dl></dl>
+<BR>Returns:
+<BR>
+
+<dl><dl>
+<dt>A
+clone of this Object. 
+</dl></dl>
+<BR>Throws:
+OutOfMemoryError 
+<BR>
+
+<dl><dl>
+<dt>If
+there is not enough memory. 
+</dl></dl>
+<BR>Throws:
+CloneNotSupportedException 
+<BR>
+
+<dl><dl>
+<dt>Object
+explicitly does not want to be cloned, or it does not support the Cloneable
+interface. 
+</dl></dl>
+<BR>
+
+<PRE>
+class Door implements Cloneable {
+   public void Initialize( Room a, Room b) 
+      { room1 = a; room2 = b; }
+   public Object clone() throws
+                CloneNotSupportedException {
+      // modify this method for deep copy
+      // no need to implement this method for shallow copy
+      return super.clone();
+   }
+   Room room1;
+   Room room2;
+}<a name="OLE_LINK1"></a><a name="OLE_LINK2"></a>
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 17, Prototype, Flyweight, Facade Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+VisualWorks
+Smalltalk
+
+</center></b>
+<BR>Object&gt;&gt;shallowCopy<BR>
+
+<dl><dl>
+<dt>Does
+a shallowCopy of the receiver
+</dl></dl>
+<BR>
+
+<PRE>
+Object&gt;&gt;copy
+   ^self shallowCopy postCopy
+   
+   &#8220;Template method for copy&#8221;
+</PRE>
+<BR>Copy
+is the primary method for copying an object
+<BR><BR>Classes
+override postCopy to do more than shallow copyDoor
+<BR><BR>
+
+<PRE>
+Smalltalk.CS635 defineClass: #Door
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'room1 room2 '
+</PRE>
+<BR>
+
+<PRE>
+postCopy
+   room1 := room1 copy.
+   room2 := room2 copy. 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 17, Prototype, Flyweight, Facade Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc418675825"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>
+<UL>
+<LI>   Adding
+and removing products at run-time
+</UL><BR>
+<UL>
+<LI>   Specifying
+new objects by varying values
+</UL><BR>
+<UL>
+<LI>   Specifying
+new objects by varying structure
+</UL><BR>
+<UL>
+<LI>   Reducing
+subclassing (from factory method)
+</UL><BR>
+<UL>
+<LI>   Configuring
+an application with classes dynamically
+</UL><BR><a name="_Toc418675826"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Implementation
+Issues
+</H2>
+<BR>
+<UL>
+<LI>   Using
+a prototype manager
+</UL><BR>
+<UL>
+<LI>   Implementing
+the Clone operation
+</UL><BR>
+<UL>
+<LI>   Initializing
+clones
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 17, Prototype, Flyweight, Facade Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc513520106"></a><a name="_Toc418675827"></a><BR>
+<A NAME="Heading9"></A><H1 ALIGN=CENTER>
+Sharable
+&amp; Flyweight
+</H1>
+
+<b><center>
+Nation
+Example
+
+</center></b>
+<BR>Each
+country, like India or China, has a lot of information
+<BR><BR>A
+Nation object for one country may have a lot of data
+<BR><BR>A
+program may only have a few references to an India object
+<BR><BR>Having
+all references share the same object 
+<BR>
+
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   Saves
+space
+</UL><BR>
+<UL>
+<LI>   Saves
+time creating/copying the object
+</UL><BR>
+<UL>
+<LI>   Keeps
+all references consistent
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 17, Prototype, Flyweight, Facade Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Symbol
+&amp; Interned Strings
+
+</center></b>
+<BR>
+
+<b><center>
+Smalltalk
+</center></b>
+<BR>Only
+one instance a symbol with a give character sequence in an image
+<BR><BR>
+
+<PRE>
+| a b |
+a := #cat.
+b := (&#8216;ca&#8217; , &#8216;t&#8217;) asSymbol.
+a = b    &#8220;True&#8221;
+a == b    &#8220;True &#8211; a &amp; b point to same location&#8221;
+</PRE>
+<BR>Symbols
+<BR><BR>
+<UL>
+<LI>   Save
+space
+</UL><BR>
+<UL>
+<LI>   Make
+comparing symbols fast
+</UL><BR>
+<UL>
+<LI>   Make
+hashing symbols fast
+</UL><BR><BR>
+
+<b><center>
+Java
+</center></b>
+<BR>Compiler
+tries to use only one instance of a string with a given character sequence
+<BR><BR>String&gt;&gt;intern()
+returns a reference to a unique instance of a string
+<BR><DIV ALIGN=CENTER><A NAME="Index5"></A><BR></DIV>
+
+<b><center>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 17, Prototype, Flyweight, Facade Slide # 13</A><!firstVideo13></pre></DIV>Text
+Example
+
+</center></b>
+<BR>Use
+objects to represent individual characters of the alphabet 
+<BR><BR>Using
+objects allows the program to treat characters like any other part of the
+document - as an object
+<BR><BR>A
+character, like &#8220;G&#8221;, may require a fair amount of information:
+<BR><BR>
+<UL>
+<LI>   The
+character type - G not h or y
+<LI>   Its
+font
+<LI>   Its
+width, height, ascenders, descenders, etc.
+<LI>   How
+to display/print the character
+<LI>   Where
+it is in the document
+</UL><BR>Most
+of this information is the same for all instances of the same letter
+<BR><BR>So
+<BR><BR>
+<UL>
+<LI>   Have
+one G object and 
+<LI>   Have
+all places that need a G reference the same object
+</UL><BR>What
+if there is state information that is different between references? 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 17, Prototype, Flyweight, Facade Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Intrinsic
+State<A NAME="Index6"></A>
+</center></b>
+<BR>
+<UL>
+<LI>   Information
+that is independent from the objects context
+</UL><BR>
+<UL>
+<LI>   The
+information that can be shared among many objects
+</UL><BR><BR>
+
+<b><center>
+Extrinsic
+State<A NAME="Index7"></A>
+</center></b>
+<BR>
+<UL>
+<LI>   Information
+that is dependent on the objects context
+</UL><BR>
+<UL>
+<LI>   The
+information that can not be shared among objects
+</UL><BR>So
+create one instance of the object and use the same object wherever you need an
+instance
+<BR><BR>The
+one object can store the intrinsic state, but someone else needs to store the
+extrinsic state for each context of the object
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 17, Prototype, Flyweight, Facade Slide # 15</A><!firstVideo15></pre></DIV><a name="_Toc513520107"></a><a name="_Toc418675828"></a><BR>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+Structure</H2>
+<BR>
+
+<b><center>
+<IMG HEIGHT=381 WIDTH=493 SRC="prototype04.gif">
+</center></b>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 17, Prototype, Flyweight, Facade Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc513520108"></a><a name="_Toc418675829"></a><BR>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>The
+pattern can be used when all the following are true
+<BR><BR>
+<UL>
+<LI>   The
+program uses a large number of objects
+</UL><BR>
+<UL>
+<LI>   Storage
+cost are high due to the sheer quantity of objects
+</UL><BR>
+<UL>
+<LI>   The
+program does not use object identity
+</UL><BR>
+
+<PRE>
+      MyClass* objectPtrA;
+      MyClass* objectPtrB;
+      if ( objectPtrA == objectPtrB ) //testing object identity
+</PRE>
+<BR>
+<UL>
+<LI>   Most
+object state can be made 
+<B>extrinsic</B></UL><BR>
+
+<dl><dl>
+<dt>Extrinsic
+state is data that is stored outside the object
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>The
+extrinsic state is passed to the object as an argument in each method
+</dl></dl>
+<BR>
+<UL>
+<LI>   Many
+objects can be replaced by a relatively few shared objects, once the extrinsic
+state is removed
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 17, Prototype, Flyweight, Facade Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc513520110"></a><a name="_Toc418675830"></a><BR>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Implementation</H2>
+<BR>
+
+<b><center>
+Separating
+state from the flyweight
+
+</center></b>
+<BR>This
+is the hard part
+<BR><BR>Must
+remove the extrinsic state from the object
+<BR><BR>Store
+the extrinsic state elsewhere 
+<BR><BR>
+
+<dl><dl>
+<dt>This
+needs to take up less space for the pattern to work
+</dl></dl>
+<BR>Each
+time you use the flyweight you must give it the proper extrinsic state
+<BR><BR><BR>
+
+<b><center>
+Managing
+Flyweights
+
+</center></b>
+<BR>Cannot
+use object identity on flyweights
+<BR><BR>Need
+factory to create flyweights, cannot create directly
+<BR><BR>How
+do we know when we are done with a flyweight? 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 17, Prototype, Flyweight, Facade Slide # 18</A><!firstVideo18></pre></DIV><a name="_Toc418675831"></a><BR>
+<A NAME="Heading13"></A><H1 ALIGN=CENTER>
+Fa&ccedil;ade</H1>
+
+<b><center>
+Compiler
+Example
+
+</center></b>
+<BR>The
+VisualWorks Smalltalk compiler system has 75 classes
+<BR><BR>Programmers
+only use Compiler, which uses the other classes
+<BR><BR>
+
+<PRE>
+Compiler evaluate: '100 factorial'
+</PRE>
+<BR>
+
+<PRE>
+| method compiler |
+method := 'reset
+   "Resets the counter to zero"
+   count := 0.'.
+</PRE>
+<BR>
+
+<PRE>
+compiler := Compiler new.
+compiler 
+   parse:method
+   in: Counter 
+   notifying: nil
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 17, Prototype, Flyweight, Facade Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Distributed
+Object Systems
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=242 WIDTH=451 SRC="prototype05.gif">
+</center></b>
+<BR><BR><BR>
+
+<b><center>
+<IMG HEIGHT=228 WIDTH=451 SRC="prototype06.gif"><A NAME="Index8"></A>
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 17, Prototype, Flyweight, Facade Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Subsystems
+
+</center></b>
+<BR>Subsystems
+are groups of classes, or groups of classes and other subsystems, that
+collaborate among themselves to support a set of contracts
+<BR><BR>There
+is no conceptual difference between the responsibilities of a class and a
+subsystem of classes
+<BR><BR>The
+difference between a class and subsystem of classes is a matter of scale
+<BR><BR>A
+subsystem should be a good abstraction
+<BR><BR>There
+should be as little communication between different subsystems as possible
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=238 WIDTH=242 SRC="prototype07.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 17, Prototype, Flyweight, Facade Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+The
+Facade Pattern - Basic Idea
+
+</center></b>
+<BR>Create
+a class that is the interface to the subsystem
+<BR><BR>Clients
+interface with the Facade class to deal with the subsystem
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=215 WIDTH=404 SRC="prototype08.gif">
+</center></b>
+<BR>
+
+<b><center>
+Consequences
+of Facade Pattern
+
+</center></b>
+<BR>It
+hides the implementation of the subsystem from clients
+<BR><BR>It
+promotes weak coupling between the subsystems and its clients
+<BR><BR>It
+does not prevent clients from using subsystem classes directly, should it?
+<BR><BR>Facade
+does not add new functionality to the subsystem
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../bridge/bridge.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring02/cs635/notes/prototype/prototype.html&width=0&type=alt>
+	</SUB> visitors since 30-Apr-02
+	&nbsp&nbsp&nbsp<A HREF="../mediator/mediator.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

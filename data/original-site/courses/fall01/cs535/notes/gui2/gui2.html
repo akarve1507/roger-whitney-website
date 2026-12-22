@@ -1,0 +1,1273 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 19, GUIs & MVC
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming & Design<BR>
+		Fall Semester, 2001<BR>
+		GUIs & MVC
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../dialog/dialog.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../example/example.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 15-Nov-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 19, GUIs & MVC </H3></CENTER>
+<UL>
+<A HREF="gui2.html#Heading1">Cohesion</A><BR>
+<A HREF="gui2.html#Heading2">GUIs </A><BR>
+<UL>
+<A HREF="gui2.html#Heading3">Model-View-Controller (MVC)</A><BR>
+<A HREF="gui2.html#Heading4">Smalltalk MVC Example</A><BR>
+<UL>
+<A HREF="gui2.html#Heading5">Opening a Customer Window</A><BR>
+</UL>
+<A HREF="gui2.html#Heading6">Window Specs</A><BR>
+<UL>
+<A HREF="gui2.html#Heading7">Specifying the Window Spec</A><BR>
+<A HREF="gui2.html#Heading8">Multiple Specs</A><BR>
+</UL>
+<A HREF="gui2.html#Heading9">ValueHolder</A><BR>
+<A HREF="gui2.html#Heading10">Hiding Instance Variable Access</A><BR>
+<A HREF="gui2.html#Heading11">AspectAdaptor</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Pattern-Oriented
+Software Architecture, Buschmann et al., 1996
+<BR><BR>The
+Smalltalk Developer's Guide to VisualWorks, Tim Howard, 1995
+<BR><BR>VisualWorks
+GUI Developer's Guide, GUIDevGuide.pdf in the docs directory of the VW 5i4
+distribution
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 19, GUIs & MVC Slide # 2</A><!firstVideo2></pre></DIV>
+
+<b><center>
+Design
+</center></b>
+<BR>Design
+is a series of trade-offs
+<BR><BR>Often
+we trade flexibility for complexity
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 19, GUIs & MVC Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Cohesion<A NAME="Index1"></A></H1>
+<BR>Measure
+of the interdependence among modules
+<BR><BR>"<I>Unnecessary
+object coupling needlessly decreases the reusability of the coupled objects
+</I>"<BR><BR>"<I>Unnecessary
+object coupling also increases the chances of system corruption when changes
+are made to one or more of the coupled objects"
+</I><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 19, GUIs & MVC Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Customer
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'name phone id '
+   classInstanceVariableNames: 'NextFreeID '
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+
+<PRE>
+newID
+   NextFreeID isNil ifTrue:[NextFreeID := 0].
+   NextFreeID := NextFreeID + 1.
+   ^NextFreeID 
+</PRE>
+<BR>
+
+<PRE>
+name: aString phone: aPhoneString
+   ^self new 
+      setName: aString
+      setPhone: aPhoneString
+      setID: self newID 
+</PRE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+setName: aNameString setPhone: aPhoneString setID: anInteger
+   name := aNameString.
+   phone := aPhoneString.
+   id := anInteger. 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 19, GUIs & MVC Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+How
+to print out the CustomerSolution 1
+
+</center></b>
+
+<PRE>
+Customer&gt;&gt;display
+   Transcript
+      show: 'Customer(';
+      print: name;
+      show: ', ';
+      print: phone;
+      show: ', ';
+      print: id;
+      show: ')' 
+</PRE>
+<BR>Simple
+and direct
+<BR>Couples
+Customer to Transcript
+<BR>Limited
+usefulness
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 19, GUIs & MVC Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Solution
+2
+
+</center></b>
+
+<PRE>
+Customer&gt;&gt;printOn: aStream
+   aStream
+      print: 'Customer(';
+      print: name;
+      print: ', ';
+      print: phone;
+      print: ', ';
+      print: id;
+      print: ')' 
+</PRE>
+<BR><BR>Couples
+Customer to Stream interface (print:)
+<BR><BR>Can
+be used to write Customer many different places
+<BR><BR><BR>
+
+<PRE>
+test := Customer name: 'Foo' phone: '222-1111'.
+Transcript
+   show: test printString
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 19, GUIs & MVC Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+GUIs
+</H1>
+<BR>
+
+<b><center>
+Domain
+information<A NAME="Index2"></A>
+</center></b>
+<BR>Information
+about the subject of the program
+<BR><BR>
+<UL>
+<LI>   Customer
+records
+<LI>   Inventory<LI>   Names<LI>   Reports<LI>   Addresses</UL><BR><BR><BR>
+
+<b><center>
+Application
+information<A NAME="Index3"></A>
+</center></b>
+<BR>Information
+needed to make visual interface function
+<BR><BR>
+<UL>
+<LI>   Menus<LI>   Error
+Messages
+<LI>   Help
+information
+<LI>   Labels</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 19, GUIs & MVC Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Separation
+of Domain and Application Information
+
+</center></b>
+<BR><BR>Keep
+domain and application information separate
+<BR><BR><BR>Application
+information changes faster
+<BR><BR>Often
+there is multiple view of domain information
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 19, GUIs & MVC Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Model-View-Controller
+(MVC<A NAME="Index4"></A>)</H2>
+<BR>Architectural
+structure for GUI applications
+<BR><BR><BR>
+
+<b><center>
+Model<A NAME="Index5"></A>
+</center></b>
+<BR>Encapsulates
+<BR><BR>
+
+<dl><dl>
+<dt>Domain
+information
+
+<dt>Core
+data and functionality
+</dl></dl>
+<BR>Independent
+of 
+<BR><BR>
+
+<dl><dl>
+<dt>Specific
+output representations
+
+<dt>Input
+behavior
+</dl></dl>
+<BR>
+
+<b><center>
+View<A NAME="Index6"></A>
+</center></b>
+<BR>Display
+data to the user
+<BR><BR>Obtains
+data from the model
+<BR><BR>Multiple
+views of the model are possible
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 19, GUIs & MVC Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Controller<A NAME="Index7"></A>
+</center></b>
+<BR>Handles
+input
+<BR><BR>
+
+<dl><dl>
+<dt>Mouse
+movements and clicks
+
+<dt>Keyboard
+events
+</dl></dl>
+<BR><BR>Each
+view has it's own controller
+<BR><BR>Programmers
+commonly don't see controllers 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 19, GUIs & MVC Slide # 11</A><!firstVideo11></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Smalltalk
+MVC Example
+</H2>
+<BR>
+
+<b><center>
+Customer
+with Window Created with UI Painter
+
+</center></b>
+
+<PRE>
+
+Smalltalk.CS535 defineClass: #Customer
+   superclass: #{UI.ApplicationModel}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'id phone name '
+   classInstanceVariableNames: 'NextFreeID '
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+newID
+   NextFreeID isNil ifTrue:[NextFreeID := 0].
+   NextFreeID := NextFreeID + 1.
+   ^NextFreeID 
+   
+name: aString phone: aPhoneString
+   ^self new 
+      setName: aString
+      setPhone: aPhoneString 
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 19, GUIs & MVC Slide # 12</A><!firstVideo12></pre></DIV>
+
+<PRE>
+windowSpec
+   "UIPainter new openOnClass: self andSelector: #windowSpec"
+   &lt;resource: #canvas&gt;
+   ^#(#{UI.FullSpec} 
+      #window: 
+      #(#{UI.WindowSpec} 
+         #label: 'Customer' 
+         #bounds: #(#{Graphics.Rectangle} 512 384 712 584 ) ) 
+      #component: 
+      #(#{UI.SpecCollection} 
+         #collection: #(
+            #(#{UI.InputFieldSpec} 
+               #layout: #(#{Graphics.Rectangle} 79 30 179 52 ) 
+               #name: #name 
+               #model: #name ) 
+            #(#{UI.InputFieldSpec} 
+               #layout: #(#{Graphics.Rectangle} 79 75 181 99 ) 
+               #name: #phone 
+               #model: #phone 
+               #type: #string 
+               #formatString: '#@' ) 
+            #(#{UI.InputFieldSpec} 
+               #layout: #(#{Graphics.Rectangle} 79 120 179 142 ) 
+               #name: #id 
+               #model: #id 
+               #isReadOnly: true 
+               #type: #number 
+               #formatString: '0' ) 
+            #(#{UI.LabelSpec} 
+               #layout: #(#{Core.Point} 24 31 ) 
+               #name: #Label1 
+               #label: 'Name' ) 
+            #(#{UI.LabelSpec} 
+               #layout: #(#{Core.Point} 24 76 ) 
+               #name: #Label2 
+               #label: 'Phone' ) 
+            #(#{UI.LabelSpec} 
+               #layout: #(#{Core.Point} 24 121 ) 
+               #name: #Label3 
+               #label: 'ID' ) ) ) ) 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 19, GUIs & MVC Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+
+<PRE>
+
+initialize
+   self initializeID
+initializeID
+   id isNil ifTrue:[id := self class newID asValue]
+setName: aNameString setPhone: aPhoneString 
+   self name value:  aNameString.
+   self phone value: aPhoneString.
+   self initializeID. 
+printOn: aStream
+   aStream
+      print: 'Customer(';
+      print: name value;
+      print: ', ';
+      print: phone value;
+      print: ', ';
+      print: id value;
+      print: ')' 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 19, GUIs & MVC Slide # 14</A><!firstVideo14></pre></DIV>
+<pre>
+CS535.Customer methodsFor: 'aspects'
+id
+   "This method was generated by UIDefiner."
+   ^id isNil
+      ifTrue:
+         [id := 0 asValue]
+      ifFalse:
+         [id]
+name
+   "This method was generated by UIDefiner."
+   ^name isNil
+      ifTrue:
+         [name := String new asValue]
+      ifFalse:
+         [name]
+phone
+   "This method was generated by UIDefiner."
+   ^phone isNil
+      ifTrue:
+         [phone := String new asValue]
+      ifFalse:
+         [phone] 
+</pre>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 19, GUIs & MVC Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Opening
+a Customer Window
+</H3>
+<BR>
+
+<b><center>
+A
+New Customer 
+
+</center></b>
+<BR>
+
+<PRE>
+Customer open
+</PRE>
+<BR>
+
+<b><center>
+<IMG HEIGHT=194 WIDTH=214 SRC="gui200.gif">
+</center></b>
+<BR>
+
+<b><center>
+An
+Existing Customer
+
+</center></b>
+<BR>
+
+<PRE>
+existingCustomer := Customer name: 'Foo' phone: '222-1111'.
+existingCustomer open
+</PRE>
+<BR>
+
+<b><center>
+<IMG HEIGHT=182 WIDTH=205 SRC="gui201.gif"><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 19, GUIs & MVC Slide # 16</A><!firstVideo16></pre></DIV>How
+Does this Work
+
+</center></b>
+<BR>
+
+<b><center>
+Things
+to Explain
+
+</center></b>
+<BR>Window
+specs
+<BR><BR>ValueHolders
+- asValue
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 19, GUIs & MVC Slide # 17</A><!firstVideo17></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Window
+Specs
+</H2>
+<BR>
+
+<PRE>
+windowSpec
+   "UIPainter new openOnClass: self andSelector: #windowSpec"
+   &lt;resource: #canvas&gt;
+   ^#(#{UI.FullSpec} 
+      #window: 
+      #(#{UI.WindowSpec} 
+         #label: 'Customer' 
+         #bounds: #(#{Graphics.Rectangle} 512 384 712 584 ) ) 
+      #component: 
+      #(#{UI.SpecCollection} 
+</PRE>
+<BR>Window
+Spec tells how to put a window together
+<BR><BR>When
+you "open" a window a builder object constructs the window
+<BR><BR>Your
+program can interact with the builder to modify the window as it is being built
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 19, GUIs & MVC Slide # 18</A><!firstVideo18></pre></DIV>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Specifying
+the Window Spec
+</H3>
+<BR>
+
+<b><center>
+New
+Customer
+
+</center></b>
+<BR>
+
+<PRE>
+Customer openWithSpec: #windowSpec
+</PRE>
+<BR><BR><BR>
+
+<b><center>
+Existing
+Customer
+
+</center></b>
+<BR>
+
+<PRE>
+existingCustomer := Customer name: 'Foo' phone: '222-1111'.
+existingCustomer openInterface: #windowSpec.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 19, GUIs & MVC Slide # 19</A><!firstVideo19></pre></DIV>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Multiple
+Specs
+</H3>
+<BR>A
+class can have multiple specs to provide different views of the same object
+<BR><BR>
+
+<b><center>
+Clerk
+View
+
+</center></b>
+In
+UIPainter I removed the phone label and input field
+<BR><BR>I
+stalled the new window spec on the Customer class as clerkView
+<BR><BR>
+
+<PRE>
+Customer class&gt;&gt;clerkView
+   "UIPainter new openOnClass: self andSelector: #clerkView"
+   &lt;resource: #canvas&gt;
+   ^#(#{UI.FullSpec} 
+      #window: 
+      #(#{UI.WindowSpec} 
+         #label: 'Customer' 
+         #bounds: #(#{Graphics.Rectangle} 460 362 654 478 ) ) 
+      #component: 
+      #(#{UI.SpecCollection} 
+         #collection: #(
+            #(#{UI.InputFieldSpec} 
+               #layout: #(#{Graphics.Rectangle} 79 30 179 52 ) 
+               #name: #name 
+               #model: #name ) 
+            #(#{UI.InputFieldSpec} 
+               #layout: #(#{Graphics.Rectangle} 81 66 181 88 ) 
+               #name: #id 
+               #model: #id 
+               #isReadOnly: true 
+               #type: #number 
+               #formatString: '0' ) 
+            #(#{UI.LabelSpec} 
+               #layout: #(#{Core.Point} 24 31 ) 
+               #name: #Label1 
+               #label: 'Name' ) 
+            #(#{UI.LabelSpec} 
+               #layout: #(#{Core.Point} 26 67 ) 
+               #name: #Label3 
+               #label: 'ID' ) ) ) )
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 19, GUIs & MVC Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Using
+the Clerk View
+
+</center></b>
+<BR>
+
+<PRE>
+Customer openWithSpec: #clerkView
+</PRE>
+<BR>
+
+<PRE>
+existingCustomer := Customer name: 'Foo' phone: '222-1111'.
+existingCustomer openInterface: #clerkView.
+</PRE>
+<BR>
+
+<b><center>
+<IMG HEIGHT=147 WIDTH=208 SRC="gui202.gif"><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 19, GUIs & MVC Slide # 21</A><!firstVideo21></pre></DIV>Two
+Views at Once
+
+</center></b>
+<BR>
+
+<PRE>
+existingCustomer := Customer name: 'Foo' phone: '222-1111'.
+existingCustomer open.
+existingCustomer openInterface: #clerkView.
+</PRE>
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=230 WIDTH=213 SRC="gui203.gif">
+</center></b>
+This
+will open two windows on the same customer object
+<BR><BR>Each
+window shows a different view
+<BR><BR>The
+windows open in the same location!
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 19, GUIs & MVC Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Specifying
+where to open a Window
+
+</center></b>
+<BR>
+
+<PRE>
+| existingCustomer builder window |
+   
+existingCustomer := Customer name: 'Foo' phone: '222-1111'.
+existingCustomer open.
+   
+builder := existingCustomer allButOpenInterface: #clerkView.
+window := builder window.
+window openIn: (50@50 extent: 200@100).
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 19, GUIs & MVC Slide # 23</A><!firstVideo23></pre></DIV>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+ValueHolder</H2>
+<BR>The
+following create a value holders
+<BR><BR>
+
+<PRE>
+0 asValue
+String new asValue
+anyObject asValue
+</PRE>
+<BR><BR>A
+value holder 
+<BR><BR>
+
+<dl><dl>
+<dt>Holds
+a value
+
+<dt>Can
+have observers
+</dl></dl>
+<BR><BR>The
+message value: aNewValue
+<BR><BR>
+
+<dl><dl>
+<dt>Replaces
+the value of the ValueHolder
+
+<dt>Tells
+the observers that the value has changed
+
+<dt>Observers
+can then perform the appropriate action
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 19, GUIs & MVC Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+ValueHolders
+and Windows
+
+</center></b>
+<BR>
+
+<PRE>
+#(#{UI.InputFieldSpec} 
+         #layout: #(#{Graphics.Rectangle} 79 30 179 52 ) 
+         #name: #name 
+         #model: #name ) 
+</PRE>
+<BR>When
+the customer window is built the builder
+<BR><BR>
+
+<dl><dl>
+<dt>Calls
+the name method on customer object
+
+<dt>Gives
+the name value holder to the name input field
+
+<dt>The
+input field registers as an observer to the name value holder
+
+<dt>Keeps
+a reference to the value holder
+</dl></dl>
+<BR>When
+the user changes a value in the window
+<BR><BR>
+
+<dl><dl>
+<dt>The
+widget send value: to the value holder
+
+<dt>Your
+program and other observers know the change
+</dl></dl>
+<BR>When
+your program changes the value of a value holder
+<BR><BR>
+
+<dl><dl>
+<dt>All
+observers are informed
+
+<dt>Widgets
+then redisplay the new value
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 19, GUIs & MVC Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+ValueHolders
+and Model-View Separation
+
+</center></b>
+<BR>Customer
+object is the model
+<BR><BR>Customer
+objects 
+<BR><BR>
+
+<dl><dl>
+<dt>Have
+no direct knowledge of any views
+
+<dt>Instance
+variables are now value holders
+</dl></dl>
+<BR><BR>All
+access to instance variables is changed
+<BR><BR>We
+have:
+<BR><BR>
+
+<PRE>
+printOn: aStream
+   aStream
+      print: 'Customer(';
+      print: name value;
+</PRE>
+<BR>
+
+<PRE>
+not 
+printOn: aStream
+   aStream
+      print: 'Customer(';
+      print: name;
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 19, GUIs & MVC Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+Dealing
+with the ValueHolder Instance Variables
+
+</center></b>
+<BR>In
+many cases dealing with the value holders is not a problem
+<BR><BR>If
+it is a problem try using:
+<BR><BR>
+
+<dl><dl>
+<dt>Information
+Hiding
+
+<dt>AspectAdaptor</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 19, GUIs & MVC Slide # 27</A><!firstVideo27></pre></DIV>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+Hiding
+Instance Variable Access
+</H2>
+<BR>Some
+people claim all accesses of instance variables in a class should be through
+method access
+<BR><BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Customer
+   instanceVariableNames: 'name '
+</PRE>
+<BR>
+
+<PRE>
+printOn: aStream
+   aStream
+      print: 'Customer(';
+      print: self name;
+      print: ')' 
+name
+   ^name
+name: aString
+   name := aString
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 19, GUIs & MVC Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+WindowSpec
+and Information Hiding in Class
+
+</center></b>
+<BR>Define
+a special method for widgets to get value holders on instance variables
+<BR><BR>Define
+setters and getter methods for the instance variables
+<BR><BR>
+
+<dl><dl>
+<dt>Getter
+returns actual value not value holder
+
+<dt>Setter
+changes the value of the value holder
+</dl></dl>
+<BR>Methods
+in the class use getters and setters to interact with the instance variables
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 19, GUIs & MVC Slide # 29</A><!firstVideo29></pre></DIV>
+
+<b><center>
+Example
+with Information Hiding
+
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Customer
+   superclass: #{UI.ApplicationModel}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'id phone name '
+   classInstanceVariableNames: 'NextFreeID '
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+<BR>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+newID
+   NextFreeID isNil ifTrue:[NextFreeID := 0].
+   NextFreeID := NextFreeID + 1.
+   ^NextFreeID 
+</PRE>
+<BR>
+
+<PRE>
+name: aString phone: aPhoneString
+   ^self new 
+      setName: aString
+      setPhone: aPhoneString 
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 19, GUIs & MVC Slide # 30</A><!firstVideo30></pre></DIV>
+
+<PRE>
+windowSpec
+   "UIPainter new openOnClass: self andSelector: #windowSpec"
+   &lt;resource: #canvas&gt;
+   ^#(#{UI.FullSpec} 
+      #window: 
+      #(#{UI.WindowSpec} 
+         #label: 'Customer' 
+         #bounds: #(#{Graphics.Rectangle} 512 384 712 584 ) ) 
+      #component: 
+      #(#{UI.SpecCollection} 
+         #collection: #(
+            #(#{UI.InputFieldSpec} 
+               #layout: #(#{Graphics.Rectangle} 79 30 179 52 ) 
+               #name: #name 
+               #model: #nameValueHolder ) 
+            #(#{UI.InputFieldSpec} 
+               #layout: #(#{Graphics.Rectangle} 79 75 181 99 ) 
+               #name: #phone 
+               #model: #phoneValueHolder 
+               #type: #string 
+               #formatString: '#@' ) 
+            #(#{UI.InputFieldSpec} 
+               #layout: #(#{Graphics.Rectangle} 79 120 179 142 ) 
+               #name: #id 
+               #model: #idValueHolder 
+               #isReadOnly: true 
+               #type: #number 
+               #formatString: '0' ) 
+            #(#{UI.LabelSpec} 
+               #layout: #(#{Core.Point} 24 31 ) 
+               #name: #Label1 
+               #label: 'Name' ) 
+            #(#{UI.LabelSpec} 
+               #layout: #(#{Core.Point} 24 76 ) 
+               #name: #Label2 
+               #label: 'Phone' ) 
+            #(#{UI.LabelSpec} 
+               #layout: #(#{Core.Point} 24 121 ) 
+               #name: #Label3 
+               #label: 'ID' ) ) ) ) 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 19, GUIs & MVC Slide # 31</A><!firstVideo31></pre></DIV>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+initialize
+   self initializeID
+</PRE>
+<BR>
+
+<PRE>
+initializeID
+   id isNil ifTrue:[id := self class newID asValue]
+</PRE>
+<BR>
+
+<PRE>
+setName: aNameString setPhone: aPhoneString 
+   self name:  aNameString.
+   self phone: aPhoneString.
+   self initializeID. 
+</PRE>
+<BR>
+
+<PRE>
+printOn: aStream
+   aStream
+      print: 'Customer(';
+      print: self name;
+      print: ', ';
+      print: self phone;
+      print: ', ';
+      print: self id;
+      print: ')' 
+</PRE>
+<BR>
+
+<PRE>
+idValueHolder
+   ^id isNil ifTrue: [id := 0 asValue] ifFalse: [id]
+</PRE>
+<BR>
+
+<PRE>
+nameValueHolder
+   ^name isNil 
+      ifTrue: [name := String new asValue] 
+      ifFalse: [name]
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 19, GUIs & MVC Slide # 32</A><!firstVideo32></pre></DIV>
+
+<PRE>
+phoneValueHolder
+   ^phone isNil 
+      ifTrue: [phone := String new asValue] 
+      ifFalse: [phone] 
+</PRE>
+<BR>
+
+<PRE>
+id
+   ^self idValueHolder value
+</PRE>
+<BR>
+
+<PRE>
+id: anInteger
+   ^self idValueHolder value: anInteger
+</PRE>
+<BR>
+
+<PRE>
+name
+   ^self nameValueHolder value
+</PRE>
+<BR>
+
+<PRE>
+name: aString
+   ^self nameValueHolder value: aString
+</PRE>
+<BR>
+
+<PRE>
+phone
+   ^self phoneValueHolder value
+</PRE>
+<BR>
+
+<PRE>
+phone: aString
+   ^self phoneValueHolder value: aString 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 19, GUIs & MVC Slide # 33</A><!firstVideo33></pre></DIV>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+AspectAdaptor</H2>
+<BR>A
+GUI widget expects to get a ValueHolder from the model
+<BR><BR>We
+want the GUI to call accessor methods
+<BR><BR>Use
+an adapter
+<BR><BR>
+<UL>
+<LI>   Acts
+like an ValueHolder to the GUI widget
+</UL><BR>
+<UL>
+<LI>   Converts
+value, value: messages to accessor method on model
+</UL><BR>
+<UL>
+<LI>   When
+model changes it must broadcast the change
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 19, GUIs & MVC Slide # 34</A><!firstVideo34></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Customer
+   superclass: #{UI.ApplicationModel}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'id phone name '
+   classInstanceVariableNames: 'NextFreeID '
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+<BR>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+
+<PRE>
+newID
+   NextFreeID isNil ifTrue:[NextFreeID := 0].
+   NextFreeID := NextFreeID + 1.
+   ^NextFreeID 
+</PRE>
+<BR>
+
+<PRE>
+name: aString phone: aPhoneString
+   ^self new 
+      setName: aString
+      setPhone: aPhoneString 
+</PRE>
+<BR>
+
+<PRE>
+windowSpec
+   &lt;resource: #canvas&gt;
+   ^#(#{UI.FullSpec} 
+      #window: 
+      #(#{UI.WindowSpec} 
+         #label: 'Customer' 
+         #bounds: #(#{Graphics.Rectangle} 512 384 712 584 ) ) 
+      #component: 
+      #(#{UI.SpecCollection} 
+         #collection: #(
+            #(#{UI.InputFieldSpec} 
+               #layout: #(#{Graphics.Rectangle} 79 30 179 52 ) 
+               #name: #name 
+               #model: #nameValueHolder ) 
+               "same as example on page 30) ) ) ) 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio35><A name="slide35">Doc 19, GUIs & MVC Slide # 35</A><!firstVideo35></pre></DIV>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+initialize
+   self initializeID
+</PRE>
+<BR>
+
+<PRE>
+initializeID
+   id isNil ifTrue:[id := self class newID]
+</PRE>
+<BR>
+
+<PRE>
+setName: aNameString setPhone: aPhoneString 
+   self name:  aNameString.
+   self phone: aPhoneString.
+   self initializeID. 
+</PRE>
+<BR>
+
+<PRE>
+printOn: aStream
+   aStream
+      print: 'Customer(';
+      print: self name;
+      print: ', ';
+      print: self phone;
+      print: ', ';
+      print: self id;
+      print: ')' 
+</PRE>
+<BR>
+
+<PRE>
+idValueHolder
+   | adaptor |
+   adaptor := AspectAdaptor forAspect: #id.
+   adaptor 
+      subject: self;
+      subjectSendsUpdates: true.
+   ^adaptor
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio36><A name="slide36">Doc 19, GUIs & MVC Slide # 36</A><!firstVideo36></pre></DIV>
+</PRE>
+<BR>
+
+<PRE>
+nameValueHolder
+   | adaptor |
+   adaptor := AspectAdaptor forAspect: #name.
+   adaptor 
+      subject: self;
+      subjectSendsUpdates: true.
+   ^adaptor
+</PRE>
+<BR>
+
+<PRE>
+phoneValueHolder
+   | adaptor |
+   adaptor := AspectAdaptor forAspect: #phone.
+   adaptor 
+      subject: self;
+      subjectSendsUpdates: true.
+   ^adaptor 
+</PRE>
+<BR>
+
+<PRE>
+id
+   ^id
+</PRE>
+<BR>
+
+<PRE>
+id: anInteger
+   id := anInteger.
+   self changed: #id
+</PRE>
+<BR>
+
+<PRE>
+name
+   ^name
+</PRE>
+<BR>
+
+<PRE>
+name: aString
+   name := aString.
+   self changed: #name
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio37><A name="slide37">Doc 19, GUIs & MVC Slide # 37</A><!firstVideo37></pre></DIV>
+
+<PRE>
+phone
+   ^phone
+</PRE>
+<BR>
+
+<PRE>
+phone: aString
+   phone := aString.
+   self changed: #phone 
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../dialog/dialog.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall01/cs535/notes/gui2/gui2.html&width=0&type=alt>
+	</SUB> visitors since 15-Nov-01
+	&nbsp&nbsp&nbsp<A HREF="../example/example.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

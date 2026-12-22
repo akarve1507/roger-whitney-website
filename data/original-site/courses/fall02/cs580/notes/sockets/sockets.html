@@ -1,0 +1,567 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 15, Socket Options
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2002<BR>
+		Socket Options
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../pop/pop.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../streamless/streamless.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 15-Oct-02</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 15, Socket Options </H3></CENTER>
+<UL>
+<A HREF="sockets.html#Heading1">Socket Options</A><BR>
+<UL>
+<A HREF="sockets.html#Heading2">Timeouts</A><BR>
+<A HREF="sockets.html#Heading3">Buffer Size</A><BR>
+<A HREF="sockets.html#Heading4">Nagle&#8217;s Algorithm</A><BR>
+<A HREF="sockets.html#Heading5">Linger on close</A><BR>
+<A HREF="sockets.html#Heading6">Keep Alive</A><BR>
+<A HREF="sockets.html#Heading7">Urgent (Out of Band) Data</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<BR>
+
+<b><center>
+References
+</center></b>
+<BR>Java
+On-line API 
+<A HREF="http://java.sun.com/j2se/1.4.1/docs/api/">http://java.sun.com/j2se/1.4.1/docs/api/</A><BR><BR>VisualWorks
+Internet
+Client Developer's Guide, Socket Programming Chapter 2,
+docs/NetClientDevGuide.pdf in VW 7 distribution
+<BR><BR><BR>Unix
+Network Programming, Stevens, 1990, Berkeley Sockets chapter 6.
+<BR><BR>TCP/IP
+Illustrated Vol 1, Stevens, 1994, chapter 20.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 15, Socket Options Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc433192075"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Socket
+Options
+</H1>
+<BR>
+<UL>
+<LI>   Timeouts<LI>   Buffer
+Size
+<LI>   Multi-Homing<LI>   No
+Delay for small data 
+<LI>   Linger
+on close
+<LI>   Keep-Alive<LI>   Urgent-Data</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 15, Socket Options Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Setting
+Socket Options - VisualWorks
+
+</center></b>
+<BR>One
+method to set standard TCP socket options
+<BR><BR>Uses
+Berkley sockets naming conventions
+<BR><BR>
+
+<PRE>
+SocketAccessor&gt;&gt; setOptionsLevel: SocketAccessor SOL_SOCKET
+      name: optionToSet
+      value: optionValue.
+</PRE>
+<BR>setOptionsLevel:
+is always set to SocketAccessor SOL_SOCKET
+<BR><BR>Values
+for name: are found in SocketAccessor class under constants-socket options
+protocol
+<BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+| serverSocket |
+serverSocket := SocketAccessor newTCPserverAtPort: 4444.
+serverSocket 
+   setOptionsLevel: SocketAccessor SOL_SOCKET
+   name: SocketAccessor SO_RCVBUF
+   value: 56 * 1024.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 15, Socket Options Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Reading
+Current Values
+
+</center></b>
+<BR>
+
+<PRE>
+SocketAccessor&gt;&gt; getOptionsLevel: SocketAccessor SOL_SOCKET
+      name: option
+</PRE>
+<BR>Returns
+result in a byte array
+<BR><BR>To
+interpret the bytes
+<BR><BR>
+<UL>
+<LI>   Change
+the result&#8217;s class to UninterpretedBytes
+<LI>   Convert
+to the type expected
+</UL><BR>
+
+<PRE>
+   | childSocket rawBytes bufferSize |
+   childSocket := SocketAccessor 
+            newTCPclientToHost: 'rugby.sdsu.edu'
+            port: 8008.
+   rawBytes := childSocket 
+            getOptionsLevel: SocketAccessor SOL_SOCKET
+            name: SocketAccessor SO_RCVBUF.
+   rawBytes changeClassTo: UninterpretedBytes.
+   bufferSize := rawBytes longAt: 1.
+   ^bufferSize
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 15, Socket Options Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc433192076"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Timeouts</H2>
+<BR>Socket
+will time out after specified time of inactivity
+<BR><BR>
+
+<b><center>
+Java
+JDK 1.4 and later
+
+</center></b>
+<BR>Both
+Socket and ServerSocket class support:
+<BR><BR>
+
+<PRE>
+void setSoTimeout(int timeoutInMilliseconds) throws SocketException
+void getSoTimeout() throws SocketException
+</PRE>
+<BR>Must
+be sent before performing a read
+<BR><BR>Read
+throws SocketTimeoutException when socket times out
+<BR><BR>Not
+normally used on ServerSockets
+<BR><BR><BR>
+
+<b><center>
+VisualWorks
+</center></b>
+<BR>Does
+not support SO_RCVTIMEO or SO_SNDTIMEO
+<BR><BR>Need
+to use non-stream access for timeouts
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 15, Socket Options Slide # 6</A><!firstVideo6></pre></DIV><a name="_Toc433192077"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Buffer
+Size
+</H2>
+<BR>Each
+TCP socket has
+<BR><BR>
+<UL>
+<LI>   Receive
+buffer
+<LI>   Send
+Buffer
+</UL><BR>Buffers
+are in the TCP stack space (not the VM)
+<BR><BR>Buffer
+size should:
+<BR><BR>
+<UL>
+<LI>   Be
+at least 16KB on Ethernet
+<LI>   Applications
+that send lots of data use 48KB or 64KB
+</UL><BR><BR><BR>TCP
+does not allow the sender to overflow the receiver&#8217;s buffer
+<BR><BR>So
+the receiver&#8217;s receive buffer as large as the sender&#8217;s send buffer
+<BR><BR>Buffers
+larger than 64KB require special set up
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 15, Socket Options Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Default
+Buffer Size
+
+</center></b>
+<BR>Depends
+on platform
+<BR><BR>Has
+changed over time
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="253">
+      <COL width="253">
+</COLGROUP>
+<TR>
+<TD WIDTH=253 >
+OS<BR>
+</TD>
+<TD WIDTH=253 >
+Receive
+buffer Size
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=253 >
+Solaris<BR>
+</TD>
+<TD WIDTH=253 >
+32KB<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=253 >
+Mac
+OS 10
+<BR>
+</TD>
+<TD WIDTH=253 >
+32KB+
+(33304 bytes)
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 15, Socket Options Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Setting
+the Buffer Size &#8211; VisualWorks
+
+</center></b>
+<BR>Setting
+the Receive buffer
+<BR><BR>
+
+<PRE>
+aSocketAccesor setOptionsLevel: SocketAccessor SOL_SOCKET
+   name: SocketAccessor SO_RCVBUF
+   value: newBufferSize.
+</PRE>
+<BR><BR>Setting
+the Send buffer
+<BR><BR>
+
+<PRE>
+aSocketAccesor setOptionsLevel: SocketAccessor SOL_SOCKET
+   name: SocketAccessor SO_SNDBUF
+   value: newBufferSize.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 15, Socket Options Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Setting
+the Buffer Size &#8211; Java
+
+</center></b>
+<BR>void
+setReceiveBufferSize(int size) throws SocketException
+<BR>int
+getReceiveBufferSize() throws SocketException
+<BR><BR>void
+setSendBufferSize(int size) throws SocketException
+<BR>int
+getSendBufferSize() throws SocketException
+<BR><BR><BR>A
+Socket object has both a send &amp; receive buffer
+<BR><BR>A
+ServerSocket only has a receive buffer
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 15, Socket Options Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Java
+Example
+
+</center></b>
+<BR>In
+this example the default buffer size will be fine
+<BR><BR>Setting
+the buffer size just to show how to do it
+<BR><BR>
+
+<PRE>
+import java.net.*;
+import java.io.*;
+import java.util.Date;
+public class ServerWithTimeout extends Thread {
+   static final int CLIENT_TIMEOUT = 3 * 1000; // in milliseconds
+   static final int BUFFER_SIZE = 16 * 1024;
+   ServerSocket acceptor;
+   
+   public static void main(String[] args) throws IOException {
+      int port = Integer.parseInt( args[1]);   
+      
+      ServerWithTimeout server = new ServerWithTimeout( port );
+      server.start();
+   }
+   
+   public ServerWithTimeout(int port ) throws IOException {
+      acceptor = new ServerSocket(port);
+      acceptor.setReceiveBufferSize( BUFFER_SIZE );
+   }
+</PRE>
+      <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 15, Socket Options Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Java
+Example Continued
+
+</center></b>
+
+<PRE>
+
+   public void run() 
+      {
+      while (true) 
+         {
+         try
+            {
+            Socket client = acceptor.accept();
+            processRequest( client );
+            }
+         catch (IOException acceptError)
+            {
+            // for a later lecture
+            }
+         }
+      }
+   
+   void processRequest( Socket  client) throws IOException
+      {
+      try
+         {
+         client.setReceiveBufferSize( BUFFER_SIZE);
+         client.setSoTimeout( CLIENT_TIMEOUT);
+         processRequest( 
+            client.getInputStream(),
+            client.getOutputStream());
+         }
+      finally
+         {
+         client.close();
+         }
+      }
+</PRE>
+      <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 15, Socket Options Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Java
+Example Continued
+
+</center></b>
+
+<PRE>
+
+   void processRequest(InputStream in,OutputStream out)
+      throws IOException 
+      {
+      BufferedReader parsedInput = null;
+      PrintWriter parsedOutput = null;
+      try
+         {
+         parsedInput = new BufferedReader(new InputStreamReader(in));
+         parsedOutput = new PrintWriter(out,true);
+   
+         String inputLine = parsedInput.readLine();
+   
+         if (inputLine.startsWith("date")) 
+            {
+            Date now = new Date();
+            parsedOutput.println(now.toString());
+            }
+         }
+      catch (SocketTimeoutException clientTooSlow)
+         {
+         parsedOutput.println("Connection timed out");
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 15, Socket Options Slide # 13</A><!firstVideo13></pre></DIV><a name="_Toc433192078"></a>
+</PRE>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Nagle&#8217;s
+Algorithm
+</H2>
+<BR><BR>Delays
+transmission of new TCP packets while any data remains unacknowledged
+<BR><BR>Allows
+TCP to merge data into larger packets before sending
+<BR><BR>Introduced
+to avoid lots of small packets across a WAN
+<BR><BR>Delay
+is on be default 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 15, Socket Options Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Java
+</center></b>
+
+<PRE>
+class Socket 
+   {
+   void setTcpNoDelay(Boolean noDelay) throws SocketException
+   void getTcpNoDelay() throws SocketException
+   }
+</PRE>
+<BR>Set
+noDelay to true to turn delay off
+<BR><BR><BR><BR>
+
+<b><center>
+VisualWorks
+</center></b>
+<BR>
+
+<PRE>
+aSocketAccesor setOptionsLevel: SocketAccessor SOL_SOCKET
+   name: SocketAccessor TCP_NODELAY
+   value: delayValue.
+</PRE>
+<BR>Set
+delayValue to 
+<BR>
+<UL>
+<LI>   1
+to turn delay off 
+<LI>   0
+to turn delay on
+</UL><BR>or
+use the shorter method
+<BR><BR>
+
+<PRE>
+aSocketAccesor tcpNoDelay: noDelay
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 15, Socket Options Slide # 15</A><!firstVideo15></pre></DIV><a name="_Toc433192079"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Linger
+on close
+</H2>
+<BR>Determines
+what happens when a socket is closed
+<BR><BR>How
+long does the socket remain after close to 
+<BR><BR>
+<UL>
+<LI>   Acknowledge
+packets
+<LI>   Retransmit
+lost packets
+</UL><BR><BR>Default
+is to 
+<BR><BR>
+<UL>
+<LI>   Allow
+the application to continue
+<LI>   TCP
+handles sending unsent data &amp; rejecting new requests
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 15, Socket Options Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc433192080"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Keep
+Alive
+</H2>
+<BR><BR>Send
+packet on inactive connection to prevent timeouts
+<BR><BR>At
+least 2 hour delay between sending keep alive packets
+<BR><BR>Long
+delay limits it usefulness
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 15, Socket Options Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc433192081"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Urgent
+(Out of Band) Data
+</H2>
+<BR>Urgent
+data can be read out of order
+<BR><BR>
+<UL>
+<LI>   Read
+before data that was sent before it
+</UL><BR><BR>Java
+1.4 
+<BR><BR>
+<UL>
+<LI>   Supports
+sending of urgent data
+</UL><BR>
+<UL>
+<LI>   Does
+not promote urgent data in the input stream
+</UL><BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../pop/pop.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall02/cs580/notes/sockets/sockets.html&width=0&type=alt>
+	</SUB> visitors since 15-Oct-02
+	&nbsp&nbsp&nbsp<A HREF="../streamless/streamless.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

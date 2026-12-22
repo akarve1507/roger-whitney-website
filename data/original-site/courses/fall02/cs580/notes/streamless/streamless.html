@@ -1,0 +1,528 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 16, Streamless Socket Access
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2002<BR>
+		Streamless Socket Access
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../sockets/sockets.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../config/config.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 17-Oct-02</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 16, Streamless Socket Access </H3></CENTER>
+<UL>
+<A HREF="streamless.html#Heading1">Streamless Socket Access</A><BR>
+<UL>
+<A HREF="streamless.html#Heading2">VisualWorks</A><BR>
+<UL>
+<A HREF="streamless.html#Heading3">Example &#8211; From Date Server</A><BR>
+<A HREF="streamless.html#Heading4">Testing</A><BR>
+</UL>
+<A HREF="streamless.html#Heading5">Java JDK 1.4 NIO &amp; Sockets</A><BR>
+<UL>
+<A HREF="streamless.html#Heading6">Date Server Example</A><BR>
+<A HREF="streamless.html#Heading7">How do we Test this?</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Java
+On-line API 
+<A HREF="http://java.sun.com/j2se/1.4.1/docs/api/">http://java.sun.com/j2se/1.4.1/docs/api/</A><BR><BR>VisualWorks
+Internet
+Client Developer's Guide, Socket Programming Chapter 2,
+docs/NetClientDevGuide.pdf in VW 7 distribution
+<BR><BR><BR>NIO
+On-line Examples 
+<A HREF="http://java.sun.com/j2se/1.4/docs/guide/nio/example/index.html">http://java.sun.com/j2se/1.4/docs/guide/nio/example/index.html</A><BR><BR>Martin
+Kobetic, private communications
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 16, Streamless Socket Access Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc433347250"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Streamless
+Socket Access
+</H1>
+<BR>Both
+VisualWorks and Java (JDK 1.4) support 
+<BR><BR>Reading/writing
+on sockets without streams
+<BR><BR>Provides
+access to more socket functionality
+<BR>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 16, Streamless Socket Access Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc433347251"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+VisualWorks</H2>
+<BR>Supports
+two versions:
+<BR><BR>
+<UL>
+<LI>   Read/Write<LI>   Send/Receive</UL><BR>
+
+<b><center>
+Read/Write
+</center></b>
+<BR>Works
+for TPC only
+<BR><BR>Slightly
+simpler than send/receive
+<BR><BR>Exceptions
+raised differ on Window &amp; UNIX
+<BR><BR><BR><BR>
+
+<b><center>
+Send/Receive
+</center></b>
+<BR>Works
+with UDP &amp; TCP
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 16, Streamless Socket Access Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Waiting
+for Data
+
+</center></b>
+<BR>SocketAccessor
+supports:
+<BR><BR>
+<UL>
+<LI>   readWait</UL><BR>
+
+<dl><dl>
+<dt>Blocks
+until there is data to read on socket
+</dl></dl>
+<BR>
+<UL>
+<LI>   readWaitWithTimeoutMs:
+aninteger
+</UL><BR>
+
+<dl><dl>
+<dt>Blocks
+until there is data to read or socket or time out occurs
+
+<dt>Return
+true if a time out occurred
+</dl></dl>
+<BR>
+<UL>
+<LI>   writeWait<LI>   writeWaitWithTimeoutMs:
+anInteger
+</UL>
+<dl><dl>
+<dt>
+<dt>Same
+as read versions but used on writing data
+</dl></dl>
+<BR><BR>Send/Receive
+always requires the use of these waits
+<BR><BR>Read/Write
+sometimes works without them 
+<BR><BR>So
+always use them
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 16, Streamless Socket Access Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Read/Write<a name="_Toc433347252"></a>
+</center></b>
+<A NAME="Heading3"></A><H3 ALIGN=CENTER>
+Example
+&#8211; From Date Server
+</H3>
+<BR>
+
+<PRE>
+processRequest: aSocketAccessor 
+   | timedOut readBuffer charactersRead date |
+   
+   [timedOut := aSocketAccessor readWaitWithTimeoutMs: 10000.
+   timedOut ifTrue: [^nil].
+   readBuffer := String new: 50.
+   charactersRead := aSocketAccessor readInto: readBuffer
+            untilFalse: [:count | count &lt; 5].
+   (readBuffer startsWith: 'date') 
+      ifTrue: 
+         [aSocketAccessor writeWait.
+         date := Date today printString.
+         aSocketAccessor writeFrom: date]] 
+         ensure: [aSocketAccessor close]
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 16, Streamless Socket Access Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Basic
+Operation
+
+</center></b>
+<BR>Before
+read/write call wait operation ready
+<BR><BR>In
+both read &amp; write only part of the data may be processed!
+<BR><BR>Read/write
+methods return the number of bytes processed
+<BR><BR>You
+code has to make sure all data is processed
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 16, Streamless Socket Access Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Read/Write
+operations
+
+</center></b>
+<BR><B>readInto:
+</B><I>aBuffer</I><BR><B>readInto:
+</B><I>aBuffer
+</I><B>startingAt:
+</B><I>index
+</I><B>for:
+</B><I>count</I><BR><B>readInto:
+</B><I>aBuffer
+</I><B>untilFalse:
+</B><I>aBlock</I><BR><BR><B>writeAll:
+</B><I>aBuffer</I><BR><B>writeFrom:
+</B><I>aBuffer</I><BR><B>writeFrom:
+</B><I>aBuffer
+</I><B>startingAt:
+</B><I>index
+</I><B>for:
+</B><I>count</I><BR><B>writeFrom:
+</B><I>aBuffer
+</I><B>startingAt:
+</B><I>index
+</I><B>forSure:
+</B><I>count</I><BR><B>writeFrom:
+</B><I>aBuffer
+</I><B>startingAt:
+</B><I>index
+</I><B>for:
+</B><I>count
+</I><B>untilFalse:
+</B><I>aBlock</I><BR><BR>See
+Internet Client Developer&#8217;s Guide Chapter 2 for details
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 16, Streamless Socket Access Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc433347253"></a><BR>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Testing</H3>
+<BR>
+How to test processRequest: aSocketAccessor ?
+<BR><BR>Build
+a mock SocketAccessor
+<BR><BR>Implement
+the read/write/wait methods
+<BR><BR>Read
+methods read from stream on a String
+<BR><BR>Write
+methods write to a write stream on a String
+<BR><BR>Provide
+methods to access data written to the mock object
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 16, Streamless Socket Access Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Waiting
+for Data &amp; Streams
+
+</center></b>
+<BR>One
+can do a readWait with streams
+<BR><BR>
+
+<PRE>
+processWithStreamsRequest: aSocketAccessor 
+   | clientRequest aReadStream aWriteStream |
+   
+   [aReadStream := aSocketAccessor readStream lineEndTransparent.
+   aWriteStream := aSocketAccessor writeStream lineEndTransparent.
+   (aSocketAccessor readWaitWithTimeoutMs: 10000) ifTrue: [^nil].
+   clientRequest := aReadStream through: Character cr.
+   (clientRequest startsWith: 'date') 
+      ifTrue: 
+         [aWriteStream
+            nextPutAll: Date today printString;
+            commit]] 
+         ensure: [aSocketAccessor close]
+</PRE>
+<BR>One
+wants to use
+<BR><BR>
+
+<PRE>
+ aReadStream basicAtEnd not or: 
+   [ (aSocketAccessor readWaitWithTimeoutMs: timeout) not ]
+</PRE>
+<BR>before
+reading
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 16, Streamless Socket Access Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc433347254"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Java
+JDK 1.4 NIO &amp; Sockets
+</H2>
+<BR>JDK
+1.4 has streamless access to sockets
+<BR><BR>Important
+new classes
+<BR><BR>
+<UL>
+<LI>   Channels<LI>   Buffers<LI>   Encoders<LI>   Decoders</UL><BR>New
+packages
+<BR><BR>
+<UL>
+<LI>   java.nio<LI>   java.nio.channels<LI>   java.nio.charset</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 16, Streamless Socket Access Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Channels
+</center></b>
+<BR>Two-way
+connection to an IO device
+<BR>
+
+<dl><dl>
+<dt></dl></dl>
+Has
+<BR><BR>
+<UL>
+<LI>   Blocking
+IO
+<LI>   Multiplexed
+non-blocking IO with selectors
+</UL><BR>Supports<BR><BR>
+<UL>
+<LI>   Sockets<LI>   Files<LI>   Pipes<LI>&lt;HR&gt;</UL>
+<b><center>
+Buffers
+</center></b>
+<BR><BR>Channels
+read/write into buffers
+<BR><BR>Buffer
+class for each primitive data type
+<BR><BR>
+
+<dl><dl>
+<dt>Byte,
+int, float, char, double, long, short
+</dl></dl>
+<BR><BR>
+
+<b><center>
+Encoders
+&amp; Decoders
+
+</center></b>
+<BR>Maps
+Unicode strings to/from bytes
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 16, Streamless Socket Access Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc433347255"></a><BR>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Date
+Server Example
+</H3>
+
+<PRE>
+import java.io.*;
+import java.net.*;
+import java.nio.*;
+import java.nio.channels.*;
+import java.nio.charset.*;
+import java.util.*;
+public class NIOTimeServer 
+   {
+   ServerSocketChannel acceptor;
+    private static Charset usAscii = Charset.forName("US-ASCII");
+    private static CharsetDecoder asciiDecoder = usAscii.newDecoder();
+    private static CharsetEncoder asciiEncoder = usAscii.newEncoder();
+   
+   public static void main(String[] args) throws IOException {
+      int port = Integer.parseInt( args[0]);   
+      
+      NIOTimeServer server = new NIOTimeServer( port );
+      server.run();
+   }
+   
+   public NIOTimeServer(int port ) throws IOException {
+      InetSocketAddress serverAddress =
+         new InetSocketAddress(InetAddress.getLocalHost(), port);
+      acceptor = ServerSocketChannel.open();
+      acceptor.socket().bind( serverAddress );
+   }
+</PRE>
+      <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 16, Streamless Socket Access Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Date
+Server Example Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   public void run() 
+      {
+      while (true) 
+         {
+         try
+            {
+            SocketChannel client = acceptor.accept();
+            processRequest( client );
+            }
+         catch (IOException acceptError)
+            {
+            // for a later lecture
+            }
+         }
+      }
+   
+   void processRequest( SocketChannel  client) throws IOException
+      {
+      try
+         {
+         String request = readLine( client );
+         String response = processRequest( request);
+         CharBuffer charsOut = CharBuffer.wrap( response + "\r\n");
+         ByteBuffer bytesOut = asciiEncoder.encode(charsOut);
+         client.write(bytesOut);
+         }
+      finally  
+         {
+         client.close();
+         }
+      }
+      
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 16, Streamless Socket Access Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+
+<b><center>
+Date
+Server Example Continued
+
+</center></b>
+
+<PRE>
+
+   String readLine( SocketChannel  client) throws IOException
+      {
+      ByteBuffer inputBytes = ByteBuffer.allocate(1024);
+      String input = "";
+      CharBuffer inputChars;
+      while (input.lastIndexOf( "\n") &lt; 0 )
+         {
+         inputBytes.clear();
+         client.read( inputBytes );
+         inputBytes.flip();
+         inputChars = asciiDecoder.decode(inputBytes);
+         input = input + inputChars.toString();
+         }
+      return input;
+      }
+      
+   String processRequest( String request )
+      {
+      if (request.startsWith("date")) 
+         return new Date().toString();
+      else
+         return "";
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 16, Streamless Socket Access Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Comments
+</center></b>
+<BR>Note
+the variation of detail in 
+processRequest(
+SocketChannel  client) 
+<BR><BR>Would
+it be better to have:
+<BR><BR>
+
+<PRE>
+      try
+         {
+         String request = readLine( client );
+         String response = processRequest( request);
+         write( client, response);
+         }
+</PRE>
+<BR>Does
+it make sense to have so many methods is such a small example?
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 16, Streamless Socket Access Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc433347256"></a><BR>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+How
+do we Test this?
+</H3>
+<BR>
+<UL>
+<LI>   Keep
+the IO separate from the handling of the request
+</UL><BR>
+
+<dl><dl>
+<dt>Allows
+us to test the logic of handling without IO
+</dl></dl>
+<BR><BR>
+<UL>
+<LI>   Create
+a Mock SocketChannel
+</UL><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../sockets/sockets.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall02/cs580/notes/streamless/streamless.html&width=0&type=alt>
+	</SUB> visitors since 17-Oct-02
+	&nbsp&nbsp&nbsp<A HREF="../config/config.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

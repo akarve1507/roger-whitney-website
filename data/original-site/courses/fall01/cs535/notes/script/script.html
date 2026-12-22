@@ -1,0 +1,1040 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 16, Scripts and Data Files
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming & Design<BR>
+		Fall Semester, 2001<BR>
+		Scripts and Data Files
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../except/except.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../gui1/gui1.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 08-Nov-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 16, Scripts and Data Files </H3></CENTER>
+<UL>
+<A HREF="script.html#Heading1">Smalltalk as Script</A><BR>
+<UL>
+<A HREF="script.html#Heading2">Errors in the Evaluated String</A><BR>
+<A HREF="script.html#Heading3">External Variables in the Script</A><BR>
+<A HREF="script.html#Heading4">Undefined Variables</A><BR>
+</UL>
+<A HREF="script.html#Heading5">Some Simple Data Storage </A><BR>
+<UL>
+<A HREF="script.html#Heading6">Delimited Files</A><BR>
+<A HREF="script.html#Heading7">ASCII Serialized Objects</A><BR>
+<A HREF="script.html#Heading8">Binary Object Storage System - BOSS</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>VisualWorks
+Application Developer Guide, doc/vwadg.pdf in the VisualWorks installation.
+Chapter 20 pages 446-448
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 16, Scripts and Data Files Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Smalltalk
+as Script
+</H1>
+<BR>Compiler
+evaluate: aString 
+<BR><BR>
+
+<dl><dl>
+<dt>Compiles
+and executes the Smalltalk code in aString
+</dl></dl>
+<BR>
+
+<PRE>
+
+</PRE>
+
+<b><center>
+Examples
+</center></b>
+<BR>Evaluate
+these in a workspace
+<BR><BR>
+
+<PRE>
+Compiler evaluate: ' 1 + 2'.
+</PRE>
+<BR>
+
+<PRE>
+Compiler evaluate: 'Transcript show: (1 + 2) printString'
+</PRE>
+<BR>
+
+<b><center>
+User
+strings via Dialog
+
+</center></b>
+<BR>
+
+<PRE>
+| userScript |
+userScript := Dialog 
+               request: 'Write a Smalltalk expression' 
+               initialAnswer: '1 + 2'.
+Compiler evaluate: userScript.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 16, Scripts and Data Files Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Evaluating
+Blocks
+
+</center></b>
+<BR>Blocks
+can be created and executed
+<BR><BR>
+
+<PRE>
+| script |
+script := Compiler evaluate:  '[1 + 2]'.
+script value
+</PRE>
+<BR>
+
+<b><center>
+Embedding
+code in a Block
+
+</center></b>
+<BR>
+
+<PRE>
+| userScript compiledCode |
+userScript := Dialog 
+               request: 'Write a Smalltalk expression' 
+               initialAnswer: '1 + 2'.
+compiledCode := Compiler evaluate: '[' , userScript , ']'.
+compiledCode value
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 16, Scripts and Data Files Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Errors
+in the Evaluated String
+</H2>
+
+<b><center>
+Syntax
+error
+
+</center></b>
+<BR>Syntax
+errors open a text window on the error
+<BR><BR>
+
+<PRE>
+Compiler evaluate: '2;'
+</PRE>
+<BR>
+
+<b><center>
+<IMG HEIGHT=107 WIDTH=315 SRC="script00.gif">
+</center></b>
+<BR>
+
+<b><center>
+Runtime
+Errors
+
+</center></b>
+<BR>Runtime
+Errors open a debugger
+<BR><BR>
+
+<PRE>
+Compiler evaluate: 'bar + 3'
+</PRE>
+
+<b><center>
+<IMG HEIGHT=193 WIDTH=367 SRC="script01.gif">
+</center></b>
+
+<PRE>
+
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 16, Scripts and Data Files Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+Handling
+Errors
+
+</center></b>
+<BR>If
+the default action is not correct for your situation then
+<BR><BR>on:do:
+can be used to catch the errors
+<BR><BR>
+
+<PRE>
+[Compiler evaluate: '2;']
+   on: Notification
+   do: [:error | error handling code]
+</PRE>
+<BR>
+
+<PRE>
+[Compiler evaluate: 'foo + 2']
+   on: Notification
+   do: [:error | error handling code]
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 16, Scripts and Data Files Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+External
+Variables in the Script
+</H2>
+<BR>There
+are several easy ways to provide scripts access to existing variables in a
+program
+<BR><BR>
+<UL>
+<LI>   Use
+block variables
+<LI>   Use
+evaluate:for:logged:
+</UL><BR><BR>
+
+<b><center>
+Using
+Blocks
+
+</center></b>
+<BR>
+
+<PRE>
+| scriptString scriptBlockString scriptBlock |
+scriptString := 'price &gt; 10 
+               ifTrue:[ ''expensive'']
+               ifFalse:[ ''cheap'']'.
+scriptBlockString := '[:price | ' , scriptString , ' ]'.
+scriptBlock := Compiler evaluate: scriptBlockString.
+scriptBlock value: 12
+</PRE>
+<BR>In
+the string literal assigned to scriptString, contains code that is to have a
+string literal ('expensive'), the inner string literals need to be quoted with
+two single quotes. If the script is not created from a string literal the
+double single quotes are not needed. 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 16, Scripts and Data Files Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+evaluate:for:logged:
+</center></b>
+<BR>Evaluates
+code as if it were part of an object
+<BR><BR>Used
+primarily for tools like debugger
+<BR><BR>Violates
+information hiding should be avoided
+<BR><BR>Can
+be used to add methods to objects
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 16, Scripts and Data Files Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #SampleClass
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'name '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Course-Examples'
+</PRE>
+<BR>
+
+<b><center>
+Instance
+method
+
+</center></b>
+<BR>
+
+<PRE>
+name: aString
+   name := aString 
+</PRE>
+<BR>
+
+<b><center>
+Script
+</center></b>
+<BR>
+
+<PRE>
+| dataObject |
+dataObject := SampleClass new.
+dataObject name: 'sam'.
+script := ' ''the name is: '' , name '.
+Compiler
+   evaluate: script
+   for: dataObject
+   logged: false
+</PRE>
+<BR>Since
+the script is run as part of the object dataObject it can access instance
+variable 'name'
+<BR><BR>If
+the logged: parameter is true the execution of the code is recorded in the
+change file
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 16, Scripts and Data Files Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Undefined
+Variables
+</H2>
+<BR>Evaluate
+the following twice
+<BR><BR>
+
+<PRE>
+Compiler evaluate: 'foobar'
+</PRE>
+<BR><BR>The
+first time you will see in the transcript:
+<BR><BR>
+
+<PRE>
+UndefinedObject #DoIt - foobar is undeclared
+</PRE>
+The
+second time this message will not appear.
+<BR><BR><BR>
+
+<b><center>
+What
+is going on?
+
+</center></b>
+<BR>When
+running code runs across an undefined variable it is stored in Undeclared. So
+the second time foobar already exists in Undeclared. 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 16, Scripts and Data Files Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Just
+say no to Undeclared 
+
+</center></b>
+<BR>To
+see if you have any undeclared variables run:
+<BR><BR>
+
+<PRE>
+Undeclared inspect
+</PRE>
+<BR>The
+inspector allows you to check for existing references to undeclared variables
+<BR><BR>The
+inspector also allows you to remove variables from Undeclared that do not have
+any references. 
+<BR><BR>Or
+you can run:
+<BR><BR>
+
+<PRE>
+Undeclared purgeUnusedBindings
+</PRE>
+<BR><BR>To
+see how many undeclared variables are in your image run:
+<BR><BR>
+
+<PRE>
+Undeclared size
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 16, Scripts and Data Files Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H1 ALIGN=CENTER>
+Some
+Simple Data Storage </H1>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Delimited
+Files
+</H2>
+<BR>How
+to read data delineated by a special character
+<BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>Let
+the file 'names' contain the following text:
+<BR><BR>
+
+<PRE>
+roger;tom;sally;rhea;ritu;smita
+</PRE>
+<BR>The
+following will read each name and put it into an ordered collection
+<BR><BR>
+
+<PRE>
+| dataFile stream names readingBlock |
+dataFile := 'names' asFilename.
+stream := dataFile readStream.
+separator := $;.
+names := OrderedCollection new.
+readingBlock := [
+   [stream atEnd] whileFalse: [
+      names add: (stream upTo: separator)]].
+readingBlock valueNowOrOnUnwindDo: [stream close].
+^names
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 16, Scripts and Data Files Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+ASCII
+Serialized Objects
+</H2>
+<BR>Smalltalk
+will serialize objects
+<BR><BR>The
+serialize object 
+<BR>
+<UL>
+<LI>   Is
+stored in a string
+<LI>   Can
+be used to recreate the object
+<LI>   Can
+not handle object with circular references
+<LI>   Limited
+ability to handle changes in a class
+</UL><BR>
+
+<b><center>
+Serializing
+an Object
+
+</center></b>
+<BR>Send
+storeOn: to the object
+<BR><BR>storeOn:
+requires a writeStream as an argument
+<BR><BR>
+
+<PRE>
+anObject storeOn: aWriteStream
+</PRE>
+<BR>
+
+<b><center>
+Simple
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+| dataStream serializedFive  |
+dataStream := WriteStream on: String new.
+5 storeOn: dataStream.
+serializedFive := dataStream contents
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 16, Scripts and Data Files Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Deserializing
+an Object
+
+</center></b>
+<BR>Use
+the one of the following class methods of Object
+<BR><BR>readFrom:
+aStream
+<BR>readFromString:
+aString
+<BR><BR>
+
+<b><center>
+Simple
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+| dataStream serializedFive five |
+dataStream := WriteStream on: String new.
+5 storeOn: dataStream.
+serializedFive := dataStream contents.
+five := Object readFromString: serializedFive
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 16, Scripts and Data Files Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+More
+Complex ExampleClass Used in Example
+
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Student
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'name phone graduationDate '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Course-Examples'
+</PRE>
+<BR>
+
+<b><center>
+CS535.Student
+class methods
+
+</center></b>
+
+<PRE>
+name: aString phone: aPhoneNumberString graduation: aDate 
+   ^super new 
+      setName: aString
+      setPhone: aPhoneNumberString
+      setGraduation: aDate 
+</PRE>
+<BR>
+
+<b><center>
+CS535.Student
+instance methods
+
+</center></b>
+<BR>
+
+<PRE>
+printOn: aStream
+   aStream
+      nextPutAll: 'Student: ';
+      nextPutAll: name;
+      nextPutAll: ', ' ;
+      nextPutAll: phone;
+      nextPutAll: ', ';
+      nextPutAll: graduationDate printString 
+</PRE>
+<BR>
+
+<PRE>
+setName: aNameString setPhone: aPhoneString setGraduation: aDate 
+   name := aNameString.
+   phone := aPhoneString.
+   graduationDate := aDate 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 16, Scripts and Data Files Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Example
+Continued
+
+</center></b>
+<BR>In
+this example we serialize a collection of different objects
+<BR><BR>
+
+<PRE>
+| jeff data dataStream serializedObject deserializedObject |
+   
+jeff := Student
+         name: 'jeff'
+         phone: '543-3445'
+         graduation: Date dateAndTimeNow.
+   
+data := OrderedCollection new
+         add: 1;
+         add: 'cat';
+         add: jeff;
+         yourself.
+dataStream := WriteStream on: String new.
+data storeOn: dataStream.
+serializedObject := dataStream contents.
+deserializedObject := Object readFromString: serializedObject.
+deserializedObject at: 3 
+</PRE>
+
+<b><center>
+Result
+</center></b>
+<BR>deserializedObject
+at: 3 is a Student object.
+<BR><BR>serializedObject
+ is '((Core.OrderedCollection new) add: 1; add: ''cat''; add: (CS535.Student
+basicNew instVarAt: 1 put: ''jeff''; instVarAt: 2 put: ''543-3445''; instVarAt:
+3 put: ((Core.Array new: 2) at: 1 put: (Core.Date readFromString:
+''11/7/2001''); at: 2 put: (Core.Time readFromString: ''9:59:00 pm'');
+yourself); yourself); yourself)'
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 16, Scripts and Data Files Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Changing
+the Shape of the Class
+
+</center></b>
+<BR>Changes
+you can make to the class and still read old objects
+<BR><BR>
+<UL>
+<LI>   Add/Delete
+methods
+<LI>   Add
+instance variables at the end of the instance var list
+</UL><BR><BR>Changes
+which make old objects unreadable
+<BR><BR>
+<UL>
+<LI>   Changing
+the name of a class
+<LI>   Deleting
+instance variables 
+<LI>   Changing
+the order of instance variables
+<LI>   Adding
+instance variables other than at the end of the list
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 16, Scripts and Data Files Slide # 17</A><!firstVideo17></pre></DIV>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Binary
+Object Storage System - BOSS
+</H2>
+<BR>BOSS
+<BR>
+<UL>
+<LI>   Stores
+objects in binary
+<LI>   Can
+handle circular references
+<LI>   Must
+load BOSS parcel before using
+</UL><BR><BR>
+
+<b><center>
+Loading
+BOSS Parcel
+
+</center></b>
+<BR>In
+the Tools menu in the launcher select the "Load Parcel Named..." menu item. 
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=141 WIDTH=249 SRC="script02.gif">
+</center></b>
+<BR>You
+will be asked which parcel to load, enter BOSS. 
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=110 WIDTH=214 SRC="script03.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 16, Scripts and Data Files Slide # 18</A><!firstVideo18></pre></DIV>After
+a search of all parcels you will be asked if BOSS 5i4 is the one you wish to
+load. 
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=153 WIDTH=180 SRC="script04.gif">
+</center></b>
+<BR>Select
+it and click on yes.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 16, Scripts and Data Files Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Simple
+Examples of Using BOSS
+
+</center></b>
+<BR>
+
+<PRE>
+| binaryFile binaryWriter binaryReader five |
+binaryFile := 'binaryFile' asFilename.
+binaryWriter := 
+      BinaryObjectStorage onNew: (binaryFile writeStream).
+binaryWriter nextPut: 5.
+binaryWriter close.
+   
+binaryReader := 
+      BinaryObjectStorage onOld: (binaryFile readStream).
+five := binaryReader next.
+binaryReader close.
+^five
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 16, Scripts and Data Files Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+BinaryObjectStorage
+Methods
+
+</center></b>
+<BR>
+
+<b><center>
+Instance
+Creation (Class Methods)
+
+</center></b>
+<BR>onNew:
+aWriteStream
+<BR>
+
+<dl><dl>
+<dt>Uses
+aWriteStream to write binary objects
+
+<dt>Overwrites
+current contents of aWriteStream
+</dl></dl>
+<BR>onOld:
+aReadStream
+<BR>
+
+<dl><dl>
+<dt>Reads
+binary objects from aReadStream
+</dl></dl>
+<BR><BR>
+
+<b><center>
+Writing
+(Instance methods)
+
+</center></b>
+<BR>nextPut:
+anObject
+<BR>
+
+<dl><dl>
+<dt>Writes
+anObject in binary format onto the stream
+</dl></dl>
+<BR>nextPutAll:
+aCollection
+<BR>
+
+<dl><dl>
+<dt>Writes
+all elements of aCollection to the stream in binary format
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 16, Scripts and Data Files Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Reading
+</center></b>
+<BR>next<BR>
+
+<dl><dl>
+<dt>Return
+the next object from the stream
+
+<dt>Object
+is deserialized
+</dl></dl>
+skipNext<BR>
+
+<dl><dl>
+<dt>Skip
+the next object in the stream
+</dl></dl>
+contents<BR>
+
+<dl><dl>
+<dt>Return
+all objects in the stream from current location
+</dl></dl>
+atEnd<BR>
+
+<dl><dl>
+<dt>Return
+true if at the end of the stream
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 16, Scripts and Data Files Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Student
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+jeff := Student
+         name: 'jeff'
+         phone: '543-3445'
+         graduation: Date dateAndTimeNow.
+   
+binaryFile := 'binaryFile' asFilename.
+binaryWriter := 
+   BinaryObjectStorage onNew: (binaryFile writeStream).
+binaryWriter nextPut: jeff.
+binaryWriter close.
+   
+binaryWriter := 
+   BinaryObjectStorage onOld: (binaryFile readStream).
+recovered := binaryWriter next.
+binaryWriter close.
+recovered
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 16, Scripts and Data Files Slide # 23</A><!firstVideo23></pre></DIV>
+</PRE>
+
+<b><center>
+Changing
+the Shape of a Class
+
+</center></b>
+<BR>Changes
+you can make to the class and still read old objects with no extra work
+<BR><BR>
+<UL>
+<LI>   Add/Delete
+methods
+</UL><BR><BR>Changes
+you can make to the class and still read old objects with extra work
+<BR><BR>
+<UL>
+<LI>   Modify
+the list of instance variables
+</UL><BR><BR>Changes
+which make old objects unreadable
+<BR><BR>
+<UL>
+<LI>   Changing
+the name of a class
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 16, Scripts and Data Files Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+How
+to handle changing the Instance Variable listExample with Student
+
+</center></b>
+<BR>First
+start with the instance variable list as:
+<BR><BR>   instanceVariableNames:
+'name phone graduationDate 
+'<BR>
+
+<PRE>
+
+</PRE>
+Now
+save an object:
+<BR><BR>
+
+<PRE>
+jeff := Student
+         name: 'jeff'
+         phone: '543-3445'
+         graduation: Date dateAndTimeNow.
+binaryFile := 'binaryFile' asFilename.
+binaryWriter := 
+   BinaryObjectStorage onNew: (binaryFile writeStream).
+binaryWriter nextPut: jeff.
+binaryWriter close.
+</PRE>
+<BR>Now
+change the instance variable list to:
+<BR><BR>   instanceVariableNames:
+'name phone graduationDate foo 
+'<BR><BR>If
+you try to read the object you will get an error
+<BR><BR>
+
+<PRE>
+binaryWriter := 
+   BinaryObjectStorage onOld: (binaryFile readStream).
+recovered := binaryWriter next.
+binaryWriter close.
+recovered
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 16, Scripts and Data Files Slide # 25</A><!firstVideo25></pre></DIV>
+</PRE>
+
+<b><center>
+Add
+the Class Method to Student
+
+</center></b>
+
+<PRE>
+
+</PRE>
+The
+following class method in Student will convert the old instance variable list
+to the new one.
+<BR><BR>After
+adding this to the class you will be able to read objects in the old format and
+the new format
+<BR>
+
+<PRE>
+
+binaryReaderBlockForVersion: oldVersion format: oldFormat
+   oldVersion isNil
+      ifTrue:
+         [| inst |
+         inst := self basicNew.
+         ^[:oldInstanceVarList | | newList |
+         newList := Array new: oldInstanceVarList size+1.
+         newList at: 1 put: (oldInstanceVarList at: 1).
+         newList at: 2 put: (oldInstanceVarList at: 2).
+         newList at: 3 put: (oldInstanceVarList at: 3).
+         oldInstanceVarList become: newList.
+         oldInstanceVarList changeClassToThatOf: inst]].
+   ^super 
+      binaryReaderBlockForVersion: oldVersion 
+      format: oldFormat
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 16, Scripts and Data Files Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+How
+does this Work
+
+</center></b>
+<BR>Each
+class has a format number.
+<BR><BR>
+
+<PRE>
+Student format
+</PRE>
+Returns
+the format of the current version of the Student class
+<BR><BR>When
+you serialize an object with BOSS the classes format number is stored
+<BR><BR>When
+reading a serialize object BOSS checks the current and old format numbers
+<BR><BR>If
+the formats match the default process is used to deserialize the object
+<BR><BR>If
+the formats do not match then 
+<BR><BR>
+
+<PRE>
+   binaryReaderBlockForVersion:format: 
+</PRE>
+<BR>is
+called on the objects class
+<BR><BR>This
+method returns a block to perform the conversion
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 16, Scripts and Data Files Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+The
+Conversion Block
+
+</center></b>
+<BR>OldInstanceVarList
+is the list of the instance variable objects from the old object
+<BR><BR>
+
+<PRE>
+^[:oldInstanceVarList | | newList |
+</PRE>
+Now
+put the list in the correct order for the new object.
+<BR>This
+is the section of the code to change for your classes.
+<BR>The
+rest of the code remains the same in the block
+<BR><BR>
+
+<PRE>
+newList := Array new: oldInstanceVarList size+1.
+newList at: 1 put: (oldInstanceVarList at: 1).
+newList at: 2 put: (oldInstanceVarList at: 2).
+newList at: 3 put: (oldInstanceVarList at: 3).
+</PRE>
+Now
+some magic. Transform the list into a student object
+<BR><BR>
+
+<PRE>
+oldInstanceVarList become: newList.
+oldInstanceVarList changeClassToThatOf: inst]].
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 16, Scripts and Data Files Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+Multiple
+Old Versions
+
+</center></b>
+<BR>If
+you have multiple old versions of objects that are stored you need to have a
+different convert block for each one. 
+<BR><BR>The
+format: parameter is the format of the object you are converting
+<BR><BR>Use
+that to select the correct convert block
+<BR><BR>
+
+<PRE>
+binaryReaderBlockForVersion: oldVersion format: oldFormat
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../except/except.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall01/cs535/notes/script/script.html&width=0&type=alt>
+	</SUB> visitors since 08-Nov-01
+	&nbsp&nbsp&nbsp<A HREF="../gui1/gui1.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

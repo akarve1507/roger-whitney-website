@@ -1,0 +1,1537 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 22, States
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server<BR>
+		Spring Semester, 2004<BR>
+		States
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../someProtocol/someProtocol.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../streamless/streamless.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 01-Apr-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+<b><center>
+References
+</center></b>
+<BR><I>Design
+Patterns: Elements of Reusable Object-Oriented Software
+</I>,
+Gamma, Helm, Johnson, Vlissides, Addison-Wesley, 1995
+<BR><BR>Past
+CS580 lecture notes
+<BR><BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 22, States Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc497725055"></a><a name="_Toc479320647"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+States</H1>
+<BR>Some
+Servers are stateful
+<BR><BR>Each
+connection has different states
+<BR><BR>Some
+commands are only legal in some states
+<BR><BR>How
+to deal with states?
+<BR><BR>
+<UL>
+<LI>   If
+(case) statements
+<LI>   Table
+of function pointers
+<LI>   State
+Objects (State pattern)
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 22, States Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc497725056"></a><a name="_Toc479320648"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Finite
+Automata - State Machines
+</H2>
+<BR>A
+better way of looking at all of this is using a picture.
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=270 WIDTH=470 SRC="states00.gif">
+</center></b>
+<BR>Naming
+the states 
+<BR><BR><BR>We
+will use the following names for the states:
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="45">
+      <COL width="108">
+</COLGROUP>
+<TR>
+<TD WIDTH=45 >
+0<BR>
+</TD>
+<TD WIDTH=108 >
+NoAuth
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=45 >
+1<BR>
+</TD>
+<TD WIDTH=108 >
+HaveUser
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=45 >
+2<BR>
+</TD>
+<TD WIDTH=108 >
+Process
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=45 >
+3<BR>
+</TD>
+<TD WIDTH=108 >
+Invalid
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=45 >
+4<BR>
+</TD>
+<TD WIDTH=108 >
+Quit<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 22, States Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc497725057"></a><a name="_Toc479320649"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Implementing
+a State Machine: switch 
+</H2>
+<BR>
+
+<PRE>
+int state = 0;
+while (true) {
+   command = input.read();
+   switch (state) {
+      case 0:
+         if (command.isUser()) {
+            username = command.argument();
+            state = 1;
+         }
+         else if (command.isQuit())
+            state = 4;
+         else
+            error("Illegal command: " + command);
+         break;
+      case 1:
+         if (command.isPassword()) {
+            if (valid(username, command.argument()))
+               state = 2;
+            else {
+               error("Unauthorized User");
+               state = 3;
+            }
+         }
+         else
+            error("Unknown: " + command);
+         break;
+...
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 22, States Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+More
+Readable version
+
+</center></b>
+
+<PRE>
+int state = 0;
+while (true) {
+   command = input.read();
+   switch (state) {
+      case NO_AUTH:
+         noAuthorizationStateHandle( command );
+         break;
+      case HAVE_USER:
+         haveUserStateHandle( command );
+         break;
+      case PROCESS:
+         processStateHandle( command );
+         break;
+      case INVALID:
+         invalidStateHandle( command );
+         break;
+      case QUIT:
+         quitStateHandle( command );
+         break;
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 22, States Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Example
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+void noAuthorizationStateHandle(PopCommand a Command) {
+   if (command.isUser()) {
+      username = command.argument();
+      state = 1;
+   }
+   else if (command.isQuit())
+      state = 4;
+   else
+      error("Illegal command: " + command);
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 22, States Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Switch
+Method Analysis 
+
+</center></b>
+<BR>
+
+<b><center>
+Disadvantages
+</center></b>
+<BR>
+<UL>
+<LI>   Hard
+to read. 
+</UL><BR>
+
+<dl><dl>
+<dt>Need
+the state machine picture to understand what is going on. 
+</dl></dl>
+<BR>
+<UL>
+<LI>   Hard
+to modify. 
+</UL><BR>
+
+<dl><dl>
+<dt>If
+the protocol (and therefore the state machine) changes, the code will most
+likely have to be rewritten.
+</dl></dl>
+
+<BR>
+<UL>
+<LI>   Hard
+to debug. 
+</UL><BR>
+<UL>
+<LI>   The
+code will get very long very quickly.
+</UL><BR><BR>
+
+<b><center>
+Advantages:
+</center></b>
+<BR>
+<UL>
+<LI>   The
+code within the while (true) can be put into a function and only called when
+there is new input.
+<LI>   Everyone
+understands if statements
+<LI>   Easy
+to start out with
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 22, States Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc497725058"></a><a name="_Toc479320650"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Implementing
+a State Machine with a Table 
+</H2>
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="113">
+      <COL width="85">
+      <COL width="99">
+      <COL width="94">
+      <COL width="81">
+      <COL width="63">
+</COLGROUP>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=2 VALIGN=TOP>
+Commands<BR>
+</TD>
+<TD WIDTH=423 COLSPAN=5 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER>States<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+NoAuth<BR>
+</TD>
+<TD WIDTH=99 >
+HaveUser<BR>
+</TD>
+<TD WIDTH=94 >
+Process<BR>
+</TD>
+<TD WIDTH=81 >
+Invalid<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+USER<BR>
+</TD>
+<TD WIDTH=85 >
+<BR></TD>
+<TD WIDTH=99 >
+<BR></TD>
+<TD WIDTH=94 >
+<BR></TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+PASS<BR>
+</TD>
+<TD WIDTH=85 >
+<BR></TD>
+<TD WIDTH=99 >
+<BR></TD>
+<TD WIDTH=94 >
+<BR></TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+LIST<BR>
+</TD>
+<TD WIDTH=85 >
+<BR></TD>
+<TD WIDTH=99 >
+<BR></TD>
+<TD WIDTH=94 >
+<BR></TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+RETR<BR>
+</TD>
+<TD WIDTH=85 >
+<BR></TD>
+<TD WIDTH=99 >
+<BR></TD>
+<TD WIDTH=94 >
+<BR></TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=113 >
+QUIT<BR>
+</TD>
+<TD WIDTH=85 >
+<BR></TD>
+<TD WIDTH=99 >
+<BR></TD>
+<TD WIDTH=94 >
+<BR></TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+</TABLE></DIV>
+<BR>Each
+cell needs:
+<BR><BR>
+<UL>
+<LI>   A
+function to process request
+<LI>   Next
+state on success
+<LI>   Next
+state on failure
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 22, States Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+The
+State Table
+
+</center></b>
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="113">
+      <COL width="85">
+      <COL width="99">
+      <COL width="94">
+      <COL width="81">
+      <COL width="63">
+</COLGROUP>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=2 VALIGN=TOP>
+Commands<BR>
+</TD>
+<TD WIDTH=423 COLSPAN=5 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER>States<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+NoAuth<BR>
+</TD>
+<TD WIDTH=99 >
+HaveUser<BR>
+</TD>
+<TD WIDTH=94 >
+Process<BR>
+</TD>
+<TD WIDTH=81 >
+Invalid<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=3 VALIGN=TOP>
+USER<BR>
+</TD>
+<TD WIDTH=85 >
+actionUser<BR>
+</TD>
+<TD WIDTH=99 >
+actionNull<BR>
+</TD>
+<TD WIDTH=94 >
+actionNull<BR>
+</TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+HaveUser<BR>
+</TD>
+<TD WIDTH=99 >
+Invalid<BR>
+</TD>
+<TD WIDTH=94 >
+Invalid<BR>
+</TD>
+<TD WIDTH=81 >
+Quit<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=99 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=94 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=81 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=63 >
+<I>Quit</I><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=3 VALIGN=TOP>
+PASS<BR>
+</TD>
+<TD WIDTH=85 >
+actionNull<BR>
+</TD>
+<TD WIDTH=99 >
+actionPass<BR>
+</TD>
+<TD WIDTH=94 >
+actionNull<BR>
+</TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+Invalid<BR>
+</TD>
+<TD WIDTH=99 >
+Process<BR>
+</TD>
+<TD WIDTH=94 >
+Invalid<BR>
+</TD>
+<TD WIDTH=81 >
+Quit<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=99 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=94 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=81 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=63 >
+<I>Quit</I><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=3 VALIGN=TOP>
+LIST<BR>
+</TD>
+<TD WIDTH=85 >
+actionNull<BR>
+</TD>
+<TD WIDTH=99 >
+actionNull<BR>
+</TD>
+<TD WIDTH=94 >
+actionList<BR>
+</TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+Invalid<BR>
+</TD>
+<TD WIDTH=99 >
+Invalid<BR>
+</TD>
+<TD WIDTH=94 >
+Process<BR>
+</TD>
+<TD WIDTH=81 >
+Quit<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=99 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=94 >
+<I>Invalid?</I><BR>
+</TD>
+<TD WIDTH=81 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=63 >
+<I>Quit</I><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=3 VALIGN=TOP>
+RETR<BR>
+</TD>
+<TD WIDTH=85 >
+actionNull<BR>
+</TD>
+<TD WIDTH=99 >
+actionNull<BR>
+</TD>
+<TD WIDTH=94 >
+actionRetr<BR>
+</TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+Invalid<BR>
+</TD>
+<TD WIDTH=99 >
+Invalid<BR>
+</TD>
+<TD WIDTH=94 >
+Process<BR>
+</TD>
+<TD WIDTH=81 >
+Quit<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=99 >
+<I>Invalid</I><BR>
+</TD>
+<TD WIDTH=94 >
+<I>Invalid?</I><BR>
+</TD>
+<TD WIDTH=81 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=63 >
+<I>Quit</I><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=113 COLSPAN=1 ROWSPAN=3 VALIGN=TOP>
+QUIT<BR>
+</TD>
+<TD WIDTH=85 >
+actionQuit<BR>
+</TD>
+<TD WIDTH=99 >
+actionQuit<BR>
+</TD>
+<TD WIDTH=94 >
+actionQuit<BR>
+</TD>
+<TD WIDTH=81 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+Quit<BR>
+</TD>
+<TD WIDTH=99 >
+Quit<BR>
+</TD>
+<TD WIDTH=94 >
+Quit<BR>
+</TD>
+<TD WIDTH=81 >
+Quit<BR>
+</TD>
+<TD WIDTH=63 >
+Quit<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=85 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=99 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=94 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=81 >
+<I>Quit</I><BR>
+</TD>
+<TD WIDTH=63 >
+<I>Quit</I><BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>Key<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="257">
+</COLGROUP>
+<TR>
+<TD WIDTH=257 >
+Function
+to process request
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=257 >
+Next
+State on success
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=257 >
+<I>Next
+State on failure
+</I><BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 22, States Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Basic
+Operation
+
+</center></b>
+<BR>Get
+request from user
+<BR><BR>Use
+current state and new request to find in table operation to perform
+<BR><BR>Perform
+the operation
+<BR><BR>Change
+state based on table and result of operation
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 22, States Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+How
+to place Operation in a Table
+
+</center></b>
+<BR>
+
+<b><center>
+C/C++
+</center></b>
+<BR>
+<UL>
+<LI>   Use
+function pointers
+</UL><BR>
+
+<b><center>
+Smalltalk
+</center></b>
+<BR>
+<UL>
+<LI>   Use
+symbols and reflection
+<LI>   Use
+blocks
+</UL><BR><BR>
+
+<b><center>
+Java
+</center></b>
+<BR>
+<UL>
+<LI>   Use
+reflection
+<LI>   Use
+Inner classes
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 22, States Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc497725059"></a><a name="_Toc479320651"></a><BR>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Function
+Pointers in C/C++
+</H3>
+<BR>
+
+<PRE>
+void quickSort( int* array, int LowBound, int HighBound)
+{
+   // source code to sort array from LowBound to HighBound
+   // using quicksort has been removed to save room on page
+}
+   
+void mergeSort(int* array, int LowBound, int HighBound)
+{   // same here}
+   
+void insertionSort(int* array, int LowBound, int HighBound)
+{   // ditto }
+   
+void main()
+{
+   void (*sort) (int*, int, int);
+   int size;
+   int data[100];
+   
+   // pretend data and Size are initialized
+   
+   if (size &lt; 25)
+      sort = insertionSort;
+   
+   else if (size &gt; 100) 
+      sort = quickSort;
+   
+   else
+      sort = mergeSort;
+   
+   sort(data, 0, 99);
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 22, States Slide # 13</A><!firstVideo13></pre></DIV><a name="_Toc497725060"></a>
+</PRE>
+
+<b><center>
+SPOP
+State table: C/C++ 
+
+</center></b>
+<BR>In
+C/C++ we can define the following:
+<BR><BR>
+
+<PRE>
+struct
+{
+   int      currentState;
+   char      *command;
+   int      stateIfSucceed;
+   int      stateIfFailed;
+   int      (*action)(char **);
+} actionTable[] =
+{
+   {0, "USER", 1, 3, actionUser},
+   {0, "QUIT", 4, 4, actionQuit},
+   {1, "PASS", 2, 3, actionPass},
+   {1, "QUIT", 4, 4, actionQuit},
+   {2, "LIST", 2, 2, actionList},
+   {2, "RETR", 2, 2, actionList},
+   {2, "QUIT", 4, 4, actionList},
+   {0, 0, 0, 0, 0}
+};
+</PRE>
+<BR>Advantages:
+<BR>
+<UL>
+<LI>   Easy
+to see what is going on. 
+<UL>
+<LI>   Even
+easier if the states are given names. 
+</UL></UL><BR>
+<UL>
+<LI>   Easy
+to add new commands. 
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 22, States Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc479320652"></a><BR>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Smalltalk
+- Symbols &amp; Reflection
+</H3>
+<BR>Direct
+method execution
+<BR><BR>
+
+<PRE>
+   3 squared
+   2 + 3 
+   'A cat in the hat' copyFrom: 3 to: 5
+</PRE>
+<BR>Method
+execution via reflection
+<BR><BR>
+
+<PRE>
+   3 perform: #squared 
+   2 perform: #+ with: 3
+   'A cat in the hat' perform: #copyFrom:to: with: 3 with: 5
+</PRE>
+<BR>The
+method to execute is an argument of perform: 
+<BR><BR><BR>So
+store the symbol (#squared) of the method in the table
+<BR><BR>
+
+<b><center>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 22, States Slide # 15</A><!firstVideo15></pre></DIV><a name="_Toc497725061"></a><a name="_Toc479320653"></a>
+</center></b>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Function
+Pointers in Java
+<a name="_Toc497725062"></a></H3>
+
+<b><center>
+Use
+Reflection
+
+</center></b>
+<BR>Class.getMethod
+maps strings to methods
+<BR><BR>
+
+<PRE>
+public Method getMethod(String name,Class parameterTypes[])
+      throws NoSuchMethodException, SecurityException
+</PRE>
+<BR><BR>Returns
+a Method object that reflects the specified public member method of the class
+or interface represented by this Class object. The name parameter is a String
+specifying the simple name the desired method, and the parameterTypes parameter
+is an array of Class objects that identify the method's formal parameter types,
+in declared order. 
+<BR><BR><BR>The
+method to reflect is located by searching all the member methods of the class
+or interface represented by this Class object for a public method with the
+specified name and exactly the same formal parameter types. 
+<BR><BR><BR>
+
+<PRE>
+Throws: NoSuchMethodException 
+   if a matching method is not found. 
+Throws: SecurityException 
+   if access to the information is denied. 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 22, States Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Simple
+Class for Example
+
+</center></b>
+<BR>
+
+<PRE>
+class Example
+   {
+   public void getLunch()
+      {
+      System.out.println( "Lunch Time!");
+      }
+   public void getLunch( String day)
+      {
+      System.out.println( "Lunch Time for " + day);
+      }
+      
+   public void eatOut( String where)
+      {
+      System.out.println( "MacDonalds? ");
+      }
+   
+   public void eatOut( int where)
+      {
+      System.out.println( "PizzaHut? " + where );
+      }
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 22, States Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Using
+Class.getMethodSimple Example
+
+</center></b>
+<BR>
+
+<PRE>
+import java.lang.reflect.Method;
+   
+class Test
+   {
+   public  static  void  main( String  args[] ) throws Exception
+      {
+      Example a = new Example();
+   
+      Class[] stringType = { Class.forName( "java.lang.String" ) };
+   
+      Object[] stringParameter = { "Monday" };
+   
+      Method tryMe;
+   
+      tryMe = a.getClass().getMethod( "getLunch", stringType );
+   
+      tryMe.invoke( a, stringParameter );
+   
+      }
+   }
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+Lunch
+Time for Monday
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 22, States Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+State
+Table Analysis
+
+</center></b>
+<BR>
+
+<b><center>
+Advantages
+</center></b>
+<BR>
+<UL>
+<LI>   Compact
+view of states and transitions
+</UL><BR>
+<UL>
+<LI>   Easy
+to add remove states
+</UL><BR>
+<UL>
+<LI>   Easy
+to modify transitions 
+</UL><BR><BR>
+
+<b><center>
+Disadvantages
+</center></b>
+<BR>
+<UL>
+<LI>   Language
+support varies
+</UL><BR>
+<UL>
+<LI>   Compile
+time checks are replaced by runtime check
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 22, States Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc479320654"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Implementing
+a State Machine: Objects
+</H2>
+
+<b><center>
+The
+Basic Idea
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=267 WIDTH=333 SRC="states01.gif">
+</center></b>
+<BR><BR>Each
+method (pass, user, etc.) performs the proper action for the given state and
+returns the next state
+<BR><BR>SPopState
+is abstract state with the default behavior for each method
+<BR><BR>Server
+is done with client when we reach the Quit state, so I did not add methods to
+that state
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 22, States Slide # 20</A><!firstVideo20></pre></DIV><a name="_Toc497725066"></a><a name="_Toc479320655"></a><BR>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Strawman
+Driver Program
+</H3>
+
+<PRE>
+class SPopServer 
+   {
+   public void processRequest(InputStream in, OutputStream out, 
+      InetAddress clientAddress) throws IOException 
+      {
+   
+      SPopState currentState = new NoAuth();
+      do
+         {
+         ProtocolParser requestData = new ProtocolParser( in );
+         String request = requestData.getCommand();
+         if ( request.isPassword() )
+            currentState = currentState.pass( request, this);
+   
+         else if ( request.isUser())
+            currentState = currentState.user(this);
+         etc.
+            
+            send response to client
+         }
+      while ( ! currentState instanceof Quit  );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 22, States Slide # 21</A><!firstVideo21></pre></DIV>
+</PRE>
+
+<b><center>
+SPopState
+Implements Default Behavior
+
+</center></b>
+<BR><BR>
+
+<PRE>
+public class SPopState {
+   public SPopState quit( SPopServer parent) {
+      return new Quit();
+      }
+   
+   public SPopState pass( PopCommand clientRequest, SPopServer parent) 
+      throws IllegalCommand {
+      throw new IllegalCommand();
+      }
+   
+   public SPopState user( PopCommand clientRequest, SPopServer parent) 
+      throws IllegalCommand {
+      throw new IllegalCommand();
+      }
+   
+   public SPopState list( PopCommand clientRequest, SPopServer parent) 
+      throws IllegalCommand {
+      throw new IllegalCommand();
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 22, States Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Subclasses
+Implement Correct behavior for that State
+
+</center></b>
+<BR>
+
+<PRE>
+public class NoAuth extends SPopState {
+   public SPopState user( PopCommand clientRequest, SPopServer parent) {
+      parent.setUser( clientRequest.getArgument() );
+      parent.sendOKResponse();
+      return new HaveUser();
+   }
+}
+   
+public class HaveUser extends SPopState {
+   public SPopState pass( PopCommand clientRequest, SPopServer parent) {
+      parent.setPassword( clientRequest.getArgument() );
+      if ( parent.user&amp;PasswordValid() ) {
+         parent.sendOKResponse();
+         return new Process();
+      }
+      else {
+         parent.sendErrorResponse();
+         return new NoAuth();
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 22, States Slide # 23</A><!firstVideo23></pre></DIV><a name="_Toc479320656"></a>
+</PRE>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Smalltalk
+Example From VW 7 POP3 Client
+</H3>
+<BR>Client
+has abstract state class Pop3State
+<BR><BR>Concrete
+states
+<BR>
+<UL>
+<LI>   Pop3AuthorizationState<LI>   Pop3TransactionState</UL><BR>Pop3Client
+that does the work
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 22, States Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Pop3State
+- Java Version
+
+</center></b>
+<BR>public
+class Pop3State {
+<BR><BR>   public
+Object listFor( int number, Pop3Client connection) {
+<BR>      throw
+ new Pop3StateError();
+<BR>   }<BR>   <BR>   public
+void pass( Pop3Client aConnection) {
+<BR>      throw
+ new Pop3StateError();
+<BR>   }<BR>   <BR>   public
+void quit( Pop3Client aConnection) {
+<BR>      aConnection.sendQuit();<BR>   }<BR>   <BR>   public
+Object retrieveMessageFor( int number, Pop3Client connection) {
+<BR>      throw
+ new Pop3StateError();
+<BR>   }<BR>   <BR>   public
+Object stat( Pop3Client aConnection) {
+<BR>      throw
+ new Pop3StateError();
+<BR>   }<BR>   <BR>   
+public void user( Pop3Client aConnection) {
+<BR>      throw
+ new Pop3StateError();
+<BR>   }<BR>}<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 22, States Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+Pop3State
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk.Net defineClass: #Pop3State
+   superclass: #{Core.Object}
+   private: false
+   instanceVariableNames: ''
+   classInstanceVariableNames: ''
+   category: 'Net-Pop Rocks'
+   
+Net.Pop3State methodsFor: 'commands'
+   
+delete: message for: connection
+   Pop3StateError raiseSignal
+   
+list: number for: connection 
+   Pop3StateError raiseSignal
+   
+pass: aConnection 
+   Pop3StateError raiseSignal
+   
+quit: aConnection 
+   aConnection sendQuit
+   
+retrieveMessage: number for: connection 
+   Pop3StateError raiseSignal
+   
+stat: aConnection 
+   Pop3StateError raiseSignal
+   
+user: aConnection 
+   Pop3StateError raiseSignal 
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 22, States Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+Pop3AuthorizationState
+&#8211; Java Version
+
+</center></b>
+<BR>
+
+<PRE>
+public class Pop3AuthorizationState extends Pop3State  {
+   
+   public void pass( Pop3Client aConnection) {
+      aConnection.sendPassword();
+   }
+   
+   public void user( Pop3Client aConnection) {
+      aConnection.sendUser();
+   }
+}
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 22, States Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+Pop3AuthorizationState
+&#8211; Smalltalk Version
+
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk.Net defineClass: #Pop3AuthorizationState
+   superclass: #{Net.Pop3State}
+   indexedType: #none
+   private: false
+   instanceVariableNames: ''
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Net-Pop Rocks'
+   
+Net.Pop3AuthorizationState methodsFor: 'commands' 
+   
+pass: aConnection 
+   aConnection sendPassword
+   
+user: aConnection 
+   aConnection sendUser 
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 22, States Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+Pop3TransactionState
+&#8211; Java Version
+
+</center></b>
+
+<PRE>
+
+public class Pop3TransactionState extends Pop3State  {
+   
+   public Object deleteFor( message, Pop3Client connection) {
+      return connection.sendDeleteMessage(message);
+   }
+   
+   public Object list( Pop3Client aConnection) {
+      return aConnection.sendList();
+   }
+   
+   public Object listFor( int number, Pop3Client connection) {
+      return connection.sendList( number);
+   }
+   
+   public Object retrieveMessageFor( int number, Pop3Client connection) {
+      return connection.sendRetrieveMessage( number);
+   }
+   
+   public Object stat( Pop3Client aConnection) {
+      return aConnection.sendStat();
+   }
+   
+   public void user( Pop3Client aConnection) {
+      throw new Pop3StateError();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 22, States Slide # 29</A><!firstVideo29></pre></DIV>
+</PRE>
+
+<b><center>
+Pop3TransactionState
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk.Net defineClass: #Pop3TransactionState
+   superclass: #{Net.Pop3State}
+   indexedType: #none
+   private: false
+   instanceVariableNames: ''
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Net-Pop Rocks'
+   
+Net.Pop3TransactionState methodsFor: 'commands'
+   
+delete: message for: connection
+   ^connection sendDeleteMessage: message
+   
+list: aConnection
+   ^aConnection sendList
+   
+list: number for: connection 
+   ^connection sendList: number
+   
+retrieveMessage: number for: connection 
+   ^connection sendRetrieveMessage: number
+   
+stat: aConnection
+   ^aConnection sendStat
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 22, States Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+Pop3Client
+Declaration
+
+</center></b>
+<BR>Pop3Client
+is used by a GUI to interact with server
+<BR><BR>
+
+<PRE>
+public class Pop3Client extends NetClient  {
+   
+   private NetUser user;      //Contains user name and password
+   private String hostName;
+   private int portNumber;
+   private int retries;
+   private Socket connection;
+   private ReadAppendStream stream;
+   private Pop3State state;
+   private String serverResponse;
+</PRE>
+<BR>
+
+<PRE>
+   public Pop3Client() {
+      this.state( new Pop3State());
+   }
+   public Pop3State state() {
+      return state;
+   }
+   public void state(Pop3State aState) {
+      state = aState;
+   }
+many methods not shown
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 22, States Slide # 31</A><!firstVideo31></pre></DIV>
+
+<b><center>
+Login
+on &#8211; A Short trace of Action
+
+</center></b>
+<BR>
+
+<PRE>
+(Pop3Client)
+   public boolean login() {
+      this.state().user( this);
+      if (this.hasPositiveResponse())
+         return false;
+      this.state().pass( this);
+      if (this.hasPositiveResponse() )
+         return false;
+      this.state( new Pop3TransactionState());
+      return true;
+   }
+</PRE>
+   <BR>
+
+<PRE>
+(Pop3AuthorizationState)
+   public void user( Pop3Client aConnection) {
+      aConnection.sendUser();
+   }
+</PRE>
+   <BR>
+
+<PRE>
+(Pop3Client)
+   public void sendUser() {
+      this.sendCommand("USER " , this.user().username());
+      this.waitForResponse();
+      if (!this.hasPositiveResponse() ) 
+         throw new NetClientError();
+   }
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 22, States Slide # 32</A><!firstVideo32></pre></DIV><BR>
+
+<PRE>
+   public void sendCommand( aString) {
+      this.log("C: &#8221; , hostname() , &#8220;S: &#8220; , aString);
+      stream.write( aString , CRLF);
+      stream.flush();
+   }
+</PRE>
+   <BR>
+
+<PRE>
+   public void waitForResponse() 
+      String result = stream.throughAll( CRLF);
+      this.serverResponse( result);
+   }
+</PRE>
+   <BR>
+
+<PRE>
+   public boolean hasPositiveResponse() {
+      return (this.serverResponse().startsWith( "+OK" );
+   }
+</PRE>
+   <BR>
+
+<PRE>
+   public void sendPassword() {
+      this.sendCommand("PASS " , this.user().password());
+      this.waitForResponse();
+      if (!this.hasPositiveResponse() ) 
+         throw new NetClientError();
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 22, States Slide # 33</A><!firstVideo33></pre></DIV>
+
+<b><center>
+State
+Object Analysis 
+
+</center></b>
+<BR>Problems<BR><BR>
+<UL>
+<LI>   Lots
+of little parts 
+</UL><BR>
+<UL>
+<LI>   Algorithm
+distributed among different classes 
+</UL><BR><BR>Advantages:<BR><BR>
+<UL>
+<LI>   Easy
+to add new states
+</UL><BR>
+<UL>
+<LI>   Easy
+to change state transitions
+</UL><BR>
+<UL>
+<LI>   Each
+State class deals with one state
+</UL><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../someProtocol/someProtocol.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs580/notes/states/states.html&width=0&type=alt>
+	</SUB> visitors since 01-Apr-04
+	&nbsp&nbsp&nbsp<A HREF="../streamless/streamless.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

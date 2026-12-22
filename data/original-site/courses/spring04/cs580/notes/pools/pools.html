@@ -1,0 +1,1345 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 24, Thread Pools
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server<BR>
+		Spring Semester, 2004<BR>
+		Thread Pools
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../streamless/streamless.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 08-Apr-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+<b><center>
+References
+</center></b>
+<BR>Java
+Performance and Scalability Vol. 1, Dov Bulka, 2000
+<BR><BR>Past
+CS580 lecture notes
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 24, Thread Pools Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc433969939"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Concurrent
+Server With Threads
+</H1>
+<BR>
+
+<PRE>
+import java.net.Socket;
+import java.net.ServerSocket;
+import java.io.*;
+import java.util.Date;
+import java.util.logging.*;
+import sdsu.util.ProgramProperties;
+   
+public class DateServer {
+   private static Logger log = Logger.getLogger("dateLogger");
+   
+   public static void main (String args[]) throws IOException {
+      ProgramProperties flags = new ProgramProperties( args);
+      int port = flags.getInt( "port" , 8765);
+         new DateServer().run(port);
+   }
+   
+   public void run(int port) throws IOException {
+      Thread.currentThread().setPriority(Thread.NORM_PRIORITY + 1);
+      ServerSocket input = new ServerSocket( port );
+      log.info("Server running on port " + input.getLocalPort());
+      while (true) {
+         Socket client = input.accept();
+         log.info("Request from " + client.getInetAddress());
+         DateHandler clientHandler = new DateHandler( 
+            client.getInputStream(),
+            client.getOutputStream());
+         clientHandler.setPriority( Thread.NORM_PRIORITY);
+         clientHandler.start();
+      }
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 24, Thread Pools Slide # 3</A><!firstVideo3></pre></DIV>
+
+<PRE>
+class DateHandler extends Thread {
+   private InputStream in;
+   private OutputStream out;
+   
+   public DateHandler(InputStream fromClient,OutputStream toClient) {
+      in = fromClient;
+      out = toClient;
+   }
+   
+   public void run() {
+      try {
+         processRequest();
+      }
+      catch (IOException error) {
+         // Log and handle error
+      }
+   }
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 24, Thread Pools Slide # 4</A><!firstVideo4></pre></DIV>
+
+<PRE>
+
+   void processRequest() throws IOException {
+      try {
+         BufferedReader parsedInput = 
+            new BufferedReader(new InputStreamReader(in));
+   
+         boolean autoflushOn = true;
+         PrintWriter parsedOutput = new PrintWriter(out,autoflushOn);
+   
+         String inputLine = parsedInput.readLine();
+   
+         if (inputLine.startsWith("date")) {
+            Date now = new Date();
+            parsedOutput.println(now.toString());
+         }
+      }
+      finally {
+         in.close();
+         out.close();
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 24, Thread Pools Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+Smalltalk
+Version
+
+</center></b>
+
+<PRE>
+Smalltalk defineClass: #ConcurrentDateServer
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'serverSocket '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'cs580'
+</PRE>
+
+<b><center>
+ConcurrentDateServer
+class methods
+
+</center></b>
+
+<PRE>
+
+port: anInteger
+   ^super new setPort: anInteger 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 24, Thread Pools Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+ConcurrentDateServer
+instance methods
+
+</center></b>
+
+<PRE>
+   
+processRequestOn: anReadAppendStream 
+   | clientRequest |
+   clientRequest := anReadAppendStream through: Character cr.
+   (clientRequest startsWith: 'date') 
+      ifTrue: [anReadAppendStream 
+                     nextPutAll: Time dateAndTimeNow printString].
+   anReadAppendStream close
+   
+run
+   | childSocket clientIOStream |
+   
+   [childSocket := serverSocket accept.
+   clientIOStream := childSocket readAppendStream.
+   clientIOStream lineEndTransparent.
+   [self processRequestOn: clientIOStream] forkAt: 45] 
+         repeat
+   
+setPort: anInteger 
+   serverSocket := SocketAccessor newTCPserverAtPort: anInteger.
+   serverSocket
+      listenFor: 4;
+      soReuseaddr: true
+   
+shutdown
+   serverSocket close
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 24, Thread Pools Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Thread
+Pools
+<a name="_Toc433969940"></a></H1>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Iterative
+Server
+</H2>
+<BR><BR>
+
+<PRE>
+while (true)
+   {
+   Socket client = serverSocket.accept();
+   Sequential code to handle request
+   }
+</PRE>
+<BR><BR>
+
+<b><center>
+When
+usable
+
+</center></b>
+<BR>TP
+= Time to process a request 
+<BR><BR>A
+= arrival time between two consecutive requests
+<BR><BR>Then
+we need TP &lt;&lt; A
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 24, Thread Pools Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc433969941"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Basic
+Concurrent Server
+</H2>
+<BR>
+
+<PRE>
+while (true)
+   {
+   Socket client = serverSocket.accept();
+   Create a new thread to handle request
+   }
+</PRE>
+<BR><BR>
+
+<b><center>
+When
+usable
+
+</center></b>
+<BR>Let
+TC = time to create a thread
+<BR><BR>Let
+A = arrival time between two consecutive requests
+<BR><BR>We
+need TC &lt;&lt; A
+<BR><BR>Often
+this is good enough
+<BR><BR><BR>Thread
+consume resources
+<BR><BR>
+<UL>
+<LI>   Memory<LI>   CPU
+cycles
+</UL><BR>A
+program has a limit of 
+<BR>
+<UL>
+<LI>   Threads
+it can productively support
+<LI>   Sockets
+it can have open
+</UL><BR>We
+need to insure we don&#8217;t create too many threads
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 24, Thread Pools Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Thread
+Creation Time - VisualWorks
+
+</center></b>
+<BR>Time
+in milliseconds
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="185">
+      <COL width="72">
+      <COL width="67">
+      <COL width="81">
+      <COL width="94">
+</COLGROUP>
+<TR>
+<TD WIDTH=500 COLSPAN=5 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER>VisualWorks
+Smalltalk
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+<BR></TD>
+<TD WIDTH=315 COLSPAN=4 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER>Iterations
+or Number Created (n)
+<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+<BR></TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>100<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>1,000<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>10,000<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>100,000<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+Loop
+<BR></TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>1<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+Integer
+add
+<BR>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>3<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+Collection
+create
+<BR>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>4<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>34<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+Thread
+create
+<BR>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>1<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>5<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>45<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>380<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+Thread
+create &amp; run
+<BR>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>1<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>5<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>152<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>1268<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+Thread
+create &amp; run
+<BR>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>3<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>82<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>1048<BR></DIV>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="185">
+      <COL width="72">
+      <COL width="67">
+      <COL width="81">
+      <COL width="94">
+</COLGROUP>
+<TR>
+<TD WIDTH=500 COLSPAN=5 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER>Java<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+<BR></TD>
+<TD WIDTH=315 COLSPAN=4 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER>Iterations
+or Number Created (n)
+<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+<BR></TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>100<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>1,000<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>10,000<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>100,000<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+Loop
+<BR></TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>1<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>7<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+Integer
+add
+<BR>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>1<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>7<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+Vector
+create
+<BR>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>0<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>5<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>10<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>42<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+Thread
+create
+<BR>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>2<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>62<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>185<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>1771<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+Thread
+create &amp; run
+<BR>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>40<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>402<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>2626<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>24909<BR></DIV>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+Thread
+create &amp; run
+<BR>
+</TD>
+<TD WIDTH=72 >
+<DIV ALIGN=RIGHT>51<BR></DIV>
+</TD>
+<TD WIDTH=67 >
+<DIV ALIGN=RIGHT>351<BR></DIV>
+</TD>
+<TD WIDTH=81 >
+<DIV ALIGN=RIGHT>2507<BR></DIV>
+</TD>
+<TD WIDTH=94 >
+<DIV ALIGN=RIGHT>24767<BR></DIV>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>Run
+on 
+<BR>
+<UL>
+<LI>   Macintosh
+PowerBook with 1.25GHz PowerPC processor 
+<LI>   OS
+10.3.3
+<LI>   VW
+7.2nc
+<LI>   Java
+1.4.2_03 with HotSpot Client
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 24, Thread Pools Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+VisualWorks
+DetailsStatements Timed
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="180">
+      <COL width="387">
+</COLGROUP>
+<TR>
+<TD WIDTH=180 >
+Loop<BR>
+</TD>
+<TD WIDTH=387 >
+n
+timesRepeat:[ ]  
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+Integer
+add
+<BR>
+</TD>
+<TD WIDTH=387 >
+n
+timesRepeat:[ x := 3 +4]   
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+Collection
+create 
+<BR>
+</TD>
+<TD WIDTH=387 >
+n
+timesRepeat:[x := OrderedCollection new] 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+Thread
+create
+<BR>
+</TD>
+<TD WIDTH=387 >
+n
+timesRepeat:[ [x :=  3 +4 ] newProcess] 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+Thread
+create &amp; run
+<BR>
+</TD>
+<TD WIDTH=387 >
+n
+timesRepeat:[ [x := 3 +4 ] fork] 
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<b><center>
+Code
+used
+
+</center></b>
+<BR>
+
+<PRE>
+Transcript clear.
+#(100 1000 10000 100000) do: 
+      [:n | 
+      | x |
+      ObjectMemory garbageCollect.
+      time := Time millisecondsToRun: 
+         [n timesRepeat: [[x := 3 + 4] fork]].
+      Transcript
+         print: n;
+         tab;
+         print: time;
+         tab;
+         print: x;
+         cr;
+         flush]
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 24, Thread Pools Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Java
+Details - Program Used
+
+</center></b>
+
+<PRE>
+import java.util.*;
+import sdsu.util.Timer;
+public class TimeTests {
+   public static void main (String args[]) {
+      Timer clock = new Timer();
+      SampleThread x = new SampleThread();
+   
+      for (int n = 100; n &lt; 200000; n = n * 10) {
+         System.gc();
+         clock.start();
+         for (int k = 0; k &lt; n; k++){
+            x = new SampleThread();
+            x.start();
+         }
+         long time = clock.stop();
+         x.x();
+         System.out.println("" +  n + "\t" + time);
+         clock.reset();
+      }
+   }
+}
+   
+class SampleThread extends Thread {
+   int x;
+   public void run() {
+      x = 3 + 4;
+   }
+   
+   public int x() {
+      return x;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 24, Thread Pools Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+Java
+Code Timed 
+
+</center></b>
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="180">
+      <COL width="387">
+</COLGROUP>
+<TR>
+<TD WIDTH=180 >
+Loop<BR>
+</TD>
+<TD WIDTH=387 >
+
+<PRE>
+for (int k = 0; k &lt; n; k++){
+         }
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+Integer
+add
+<BR>
+</TD>
+<TD WIDTH=387 >
+
+<PRE>
+for (int k = 0; k &lt; n; k++){
+            x = 3 + 4
+         }
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+Collection
+create 
+<BR>
+</TD>
+<TD WIDTH=387 >
+
+<PRE>
+for (int k = 0; k &lt; n; k++){
+            x = new Vector();
+         }
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+Thread
+create
+<BR>
+</TD>
+<TD WIDTH=387 >
+
+<PRE>
+for (int k = 0; k &lt; n; k++){
+            x = new SampleThread();
+         }
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+Thread
+create &amp; run
+<BR>
+</TD>
+<TD WIDTH=387 >
+
+<PRE>
+for (int k = 0; k &lt; n; k++){
+            x = new SampleThread();
+            x.start();
+         }
+</PRE>
+</TD>
+</TR>
+</TABLE>
+<BR><BR>
+
+<b><center>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 24, Thread Pools Slide # 13</A><!firstVideo13></pre></DIV>Warning
+about Micro-benchmarks
+
+</center></b>
+<BR>Micro-benchmarks
+are
+<BR><BR>
+<UL>
+<LI>   Hard
+to do well
+<LI>   Misleading</UL><BR><BR>Better
+to measure the performance of your system
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 24, Thread Pools Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc433969942"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Concurrent
+Server With Thread Pool
+</H2>
+<BR><BR>
+
+<PRE>
+Create N worker threads
+while (true)
+   {
+   Socket client = serverSocket.accept();
+   Use an existing worker thread to handle request
+   }
+</PRE>
+<BR>
+
+<b><center>
+When
+usable
+
+</center></b>
+<BR>TP
+= Time to process a request 
+<BR><BR>A
+= arrival time between two consecutive requests
+<BR><BR>Then
+we need TP &lt;&lt; A * N
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 24, Thread Pools Slide # 15</A><!firstVideo15></pre></DIV><a name="_Toc433969943"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Concurrent
+Server With Thread Pool &amp; Thread Creation
+</H2>
+<BR><BR>
+
+<PRE>
+Create N worker threads
+while (true)
+   {
+   Socket client = serverSocket.accept();
+   if worker thread is idle
+      Use an existing worker thread to handle request
+   else
+      create new worker thread to handle the request 
+   }
+</PRE>
+<BR>
+
+<b><center>
+When
+usable
+
+</center></b>
+<BR>Number
+of requests we can handle at a unit of time
+<BR><BR>   TP
+/ N  + 1/TC 
+<BR><BR>where
+N is not constant
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 24, Thread Pools Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+What
+to do with the new Worker Threads?
+
+</center></b>
+<BR><BR>Client
+requests are not constant over time
+<BR><BR>Requests
+can come in bursts
+<BR><BR><BR>Threads
+consume resources
+<BR><BR>Don&#8217;t
+want a large pool of threads sitting idle
+<BR><BR><BR>
+
+<b><center>
+Common
+strategy
+
+</center></b>
+<BR>Have
+a minimum number of threads in a pool
+<BR><BR>When
+needed add threads to the pool up to some maximum
+<BR><BR>When
+traffic slows down remove idle threads
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 24, Thread Pools Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Threads
+&amp; Memory Cache
+
+</center></b>
+<BR>Threads
+require a fair amount of memory (why?)
+<BR><BR>Virtual
+memory divides memory into pages
+<BR><BR>A
+page may be in
+<BR>
+<UL>
+<LI>   Memory<LI>   Memory
+Cache
+<LI>   Disk
+Cache
+<LI>   Disk</UL><BR>Access
+to a page is faster if it is in memory
+<BR><BR>Last
+thread that completed is likely to be in memory or cache
+<BR><BR><BR>Reusing
+last thread that complete can improve performance
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 24, Thread Pools Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Which
+Should I use?
+
+</center></b>
+<BR>Which
+method to use?
+<BR><BR>Which
+values (number of threads, etc) to use?
+<BR><BR>Depends
+on your
+<BR>
+<UL>
+<LI>   Application<LI>   Implementation<LI>   Hardware<LI>   Performance
+requirements
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 24, Thread Pools Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc433969944"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+How
+to reuse a Thread?
+</H2>
+<BR><BR>Classic
+idea
+<BR><BR>Server
+places client requests in a queue
+<BR><BR>Worker
+repeats forever
+<BR><BR>
+<UL>
+<LI>   Read
+request from queue
+<LI>   Process
+request
+</UL><BR><BR>Queue<BR><BR>
+<UL>
+<LI>   Block
+on read if queue is empty
+<LI>   Signals
+waiting threads when data is added
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 24, Thread Pools Slide # 20</A><!firstVideo20></pre></DIV><a name="_Toc433969945"></a><BR>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+VisualWorks
+Example
+</H3>
+<BR>
+
+<PRE>
+Smalltalk defineClass: #ThreadedDateServer
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'serverSocket workers workQueue '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'SimpleServer'
+</PRE>
+<BR>ThreadedDateServer
+class methods
+<BR><BR>
+
+<PRE>
+port: anInteger
+   ^super new setPort: anInteger 
+</PRE>
+<BR>ThreadedDateServer
+instance methods
+<BR><BR>
+
+<PRE>
+setPort: anInteger 
+   serverSocket := SocketAccessor newTCPserverAtPort: anInteger.
+   serverSocket
+      listenFor: 4;
+      soReuseaddr: true.
+   workQueue := SharedQueue new.
+   workers := OrderedCollection new.
+   5 timesRepeat: [workers add: self createWorker]
+</PRE>
+<BR>
+
+<PRE>
+createWorker
+   ^[[self processRequestOn: workQueue next] repeat] fork
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 24, Thread Pools Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Example
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+processRequestOn: aSocket 
+   | clientRequest clientIOStream |
+   
+   [(aSocket readWaitWithTimeoutMs: 10000) ifTrue: [^nil].
+   clientIOStream := aSocket readAppendStream.
+   clientIOStream lineEndTransparent.
+   clientRequest := clientIOStream through: Character cr.
+   (clientRequest startsWith: 'date') 
+      ifTrue: 
+         [clientIOStream
+            nextPutAll: Time dateAndTimeNow printString;
+            cr;
+            nextPut: Character lf;
+            commit].
+   clientIOStream close] 
+         ensure: [aSocket close] 
+</PRE>
+<BR>
+
+<PRE>
+start
+   [serverSocket isActive] whileTrue: 
+         [workQueue nextPut: serverSocket accept.
+         workQueue size &gt; 2 ifTrue: [workers add: self createWorker]] 
+shutdown
+   serverSocket close 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 24, Thread Pools Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Issues
+not addressed
+
+</center></b>
+<BR>How
+big to make the thread pool
+<BR>Setting
+priority of threads
+<BR>Using
+a thread for the server 
+<BR>Maximum
+number of threads to allow
+<BR>Making
+values configuration settings
+<BR>How
+to reduce the number of threads
+<BR>Separating
+the Server from parsing the protocol
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 24, Thread Pools Slide # 23</A><!firstVideo23></pre></DIV><a name="_Toc433969946"></a><BR>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Java
+Example
+</H3>
+<BR>
+
+<b><center>
+SharedQueue
+</center></b>
+
+<PRE>
+import java.util.ArrayList;
+public class SharedQueue 
+   {
+   ArrayList elements = new ArrayList(); 
+      
+   public synchronized void append( Object item ) 
+      {
+      elements.add( item);
+      notify();
+      }
+      
+   public synchronized Object get( ) 
+      {
+      try 
+         {
+         while ( elements.isEmpty() )
+            wait();
+         }
+      catch (InterruptedException threadIsDone ) 
+         {
+         return null;
+         }
+      return elements.remove( 0);
+      }
+   
+   public int size()
+      {
+      return elements.size();
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 24, Thread Pools Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+DateHandler
+</center></b>
+<BR>
+
+<PRE>
+import java.net.*;
+import java.io.*;
+import java.util.Date;
+public class DateHandler extends Thread 
+   {
+   SharedQueue workQueue;
+   
+   public DateHandler(SharedQueue workSource )
+      {
+      workQueue = workSource;
+      }
+   
+   public void run()
+      {
+      while (!isInterrupted() )
+         try
+            {
+            Socket client = (Socket) workQueue.get();
+            processRequest(client);
+            }
+         catch (Exception error )
+            {
+            /* log error*/
+            }
+      }
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 24, Thread Pools Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+DateHandler
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   void processRequest(Socket client) throws IOException
+      {
+      try
+         {
+         client.setSoTimeout( 10 * 1000 );
+         processRequest(
+            client.getInputStream(),
+            client.getOutputStream());
+         }
+      finally
+         {
+         client.close();
+         }
+      }
+      
+   void processRequest(InputStream in, OutputStream out) 
+         throws IOException
+      {
+      BufferedReader parsedInput = 
+            new BufferedReader(new InputStreamReader(in));
+      PrintWriter parsedOutput = new PrintWriter(out,true);
+      String inputLine = parsedInput.readLine();
+      if (inputLine.startsWith("date")) 
+         {
+         Date now = new Date();
+         parsedOutput.println(now.toString());
+         }
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 24, Thread Pools Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+DateServer
+</center></b>
+<BR>
+
+<PRE>
+import java.util.*;
+import java.net.*;
+import java.io.*;
+public class DateServer
+   {
+   SharedQueue workQueue;
+   ServerSocket listeningSocket;
+   ArrayList workers = new ArrayList();
+   public static void main( String[] args )
+      {
+      System.out.println( "Starting");
+      new DateServer( 33333).run();
+      }
+</PRE>
+      <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 24, Thread Pools Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+DateServer
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   public DateServer( int port )
+      {
+      try
+         {
+         listeningSocket = new ServerSocket(port);
+         workQueue = new SharedQueue();
+         for (int k = 0; k &lt; 5; k++)
+            {
+            Thread worker = new DateHandler( workQueue);
+            worker.start();
+            workers.add( worker);
+            }
+         }
+      catch (IOException socketCreateError)
+         {
+         //log and exit here
+         }
+      }
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 24, Thread Pools Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+DateServer
+Continued
+
+</center></b>
+
+<PRE>
+
+   public void run()
+      {
+      Socket client = null;
+      while (true)
+         {
+         try
+            {
+            client = listeningSocket.accept();
+            workQueue.append( client);
+            }
+         catch (IOException acceptError)
+            {
+            // need to log error and make sure client is closed
+            }
+         }
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 24, Thread Pools Slide # 29</A><!firstVideo29></pre></DIV>
+
+<b><center>
+How
+to Remove Extra Workers
+
+</center></b>
+<BR>Let
+each worker above the minimum end after K requests
+<BR><BR>When
+system is idle have reaper thread remove some workers
+<BR><BR><BR>Have
+get() on shared queue time out
+<BR><BR>When
+workers get time out on the queue, they exit 
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../streamless/streamless.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs580/notes/pools/pools.html&width=0&type=alt>
+	</SUB> visitors since 08-Apr-04
+	&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

@@ -1,0 +1,708 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Doc 7, Aspects & Observer Pattern
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies<BR>
+		Spring Semester, 2003<BR>
+		Aspects & Observer Pattern
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../aspectS/aspectS.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../xml/xml.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 06-Feb-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 7, Aspects & Observer Pattern </H3></CENTER>
+<UL>
+<A HREF="observer.html#Heading1">Observer Pattern</A><BR>
+<UL>
+<A HREF="observer.html#Heading2">Structure</A><BR>
+<A HREF="observer.html#Heading3">Collaborations</A><BR>
+<A HREF="observer.html#Heading4">Consequences</A><BR>
+</UL>
+<A HREF="observer.html#Heading5">Point Example Without Aspects</A><BR>
+<UL>
+<A HREF="observer.html#Heading6"> Observer</A><BR>
+<A HREF="observer.html#Heading7">Subject</A><BR>
+<A HREF="observer.html#Heading8">Point </A><BR>
+<A HREF="observer.html#Heading9">Screen </A><BR>
+<A HREF="observer.html#Heading10">Sample Program</A><BR>
+</UL>
+<A HREF="observer.html#Heading11">Point Example Without Aspects</A><BR>
+<UL>
+<A HREF="observer.html#Heading12">Point</A><BR>
+<A HREF="observer.html#Heading13">Screen</A><BR>
+<A HREF="observer.html#Heading14">ObserverProtocol</A><BR>
+<A HREF="observer.html#Heading15">ColorObserver </A><BR>
+<A HREF="observer.html#Heading16">CoordinateObserver </A><BR>
+<A HREF="observer.html#Heading17">Sample Program</A><BR>
+<A HREF="observer.html#Heading18">Important Features</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Design
+Pattern Implementation in Java and AspectJ, Hannemann &amp; Kiczales, OOPSAL
+2002, Seattle Washington Conference proceedings, Available at 
+<A HREF="http://www.cs.ubc.ca/~jan/AODPs/">http://www.cs.ubc.ca/~jan/AODPs/</A><BR><BR>Design
+Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, 1995, pp. 293-303
+<BR><BR>Source
+Code for examples in Design Pattern Implementation in Java and AspectJ, See 
+<A HREF="http://www.cs.ubc.ca/~jan/AODPs/">http://www.cs.ubc.ca/~jan/AODPs/</A>
+do download the examples
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 7, Aspects & Observer Pattern Slide # 2</A><!firstVideo2></pre></DIV>
+
+<b><center>
+Notice
+</center></b>
+<BR>This
+document contains source code written and copy written by 
+Jan
+Hannemann and Gregor Kiczales. The code used is their Observer example from 
+Design
+Pattern Implementation in Java and AspectJ, Hannemann &amp; Kiczales, OOPSAL
+2002, Seattle Washington Conference proceedings. The paper and source code is
+available at 
+<A HREF="http://www.cs.ubc.ca/~jan/AODPs/">http://www.cs.ubc.ca/~jan/AODPs/</A>.
+<BR><BR>The
+source code is under the Mozilla Public License Version 1.1.  You may obtain a
+copy of the License at 
+<A HREF="http://www.mozilla.org/MPL/">http://www.mozilla.org/MPL/</A>.
+<BR><BR>The
+source code here as been modified to fit onto slides for display in a
+classroom. The edits include removing comments and some minor reformatting to
+conserve space.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 7, Aspects & Observer Pattern Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Coupling
+&amp; Cohesion
+
+</center></b>
+<BR>
+<UL>
+<LI>   Coupling
+</UL><BR>
+
+<dl><dl>
+<dt>Strength
+of interaction between objects in system 
+</dl></dl>
+<BR><BR>
+<UL>
+<LI>   Cohesion
+</UL><BR>
+
+<dl><dl>
+<dt>Degree
+to which the tasks performed by a single module are functionally related 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 7, Aspects & Observer Pattern Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc443034101"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Observer
+Pattern
+</H1>
+Defines
+a one-to-many dependency between objects so that when one object changes state,
+all its dependents are notified and updated automatically
+<BR><BR>Use
+the Observer pattern:
+<BR><BR>
+<UL>
+<LI>   When
+an abstraction has two aspects, one dependent on the other.
+</UL><BR>
+<UL>
+<LI>   When
+a change to one object requires changing others, and you don't how many objects
+need to be changed
+</UL><BR>
+<UL>
+<LI>   When
+an object should be able to notify other objects without making assumptions
+about who these objects are.
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 7, Aspects & Observer Pattern Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc509738214"></a><a name="_Toc417019521"></a><a name="_Toc443034102"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Structure</H2>
+<BR>
+
+<b><center>
+<IMG HEIGHT=252 WIDTH=445 SRC="observer00.gif">
+</center></b>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 7, Aspects & Observer Pattern Slide # 6</A><!firstVideo6></pre></DIV><a name="_Toc509738215"></a><a name="_Toc417019522"></a><a name="_Toc443034103"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Collaborations</H2>
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=155 WIDTH=347 SRC="observer01.gif">
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=218 WIDTH=439 SRC="observer02.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 7, Aspects & Observer Pattern Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Simple
+ExampleReplace
+
+</center></b>
+Note
+example does not use legal Java
+<BR><BR>
+
+<PRE>
+public class Subject {
+   Window display;
+   public void someMethod() {
+      this.modifyMyStateSomeHow();
+      display.addText( this.text() );
+   }
+}
+</PRE>
+
+<b><center>
+With
+</center></b>
+
+<PRE>
+public class Subject {
+   ArrayList observers = new ArrayList();
+   
+   public void someMethod() {
+      this.modifyMyStateSomeHow();
+      changed();
+   }
+   
+   private void changed() {
+      Iterator needsUpdate = observers.iterator();
+      while (needsUpdate.hasNext() )
+         needsUpdate.next().update( this );
+   }
+}
+   
+public class SampleWindow {
+   public void update(Object subject) {
+      text = ((Subject) subject).getText();
+      etc.
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 7, Aspects & Observer Pattern Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc509738220"></a><a name="_Toc417019523"></a><a name="_Toc443034104"></a>
+</PRE>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>
+<UL>
+<LI>   Abstract
+coupling between Subject and Observer
+</UL><BR>
+<UL>
+<LI>   Support
+for broadcast communication
+</UL><BR>
+<UL>
+<LI>   Unexpected
+updates
+</UL><BR>
+
+<dl><dl>
+<dt>Simple
+change in subject can cause numerous updates, which can be expensive or
+distracting
+</dl></dl>
+<BR><BR>
+<UL>
+<LI>   Updates
+can take too long
+</UL><BR>
+
+<dl><dl>
+<dt>Subject
+cannot perform any work until all observers are done
+</dl></dl>
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 7, Aspects & Observer Pattern Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc443034105"></a><BR>
+<A NAME="Heading5"></A><H1 ALIGN=CENTER>
+Point
+Example Without Aspects
+</H1>
+<BR>Point
+that is to be displayed on the screen
+<BR><BR>
+
+<PRE>
+
+</PRE>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+
+<a name="_Toc443034106"></a>Observer</H2>
+
+<PRE>
+public interface Observer {
+    public void update(Subject s);
+}<a name="_Toc443034107"></a>
+</PRE>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Subject</H2>
+
+<PRE>
+public interface Subject {
+    
+    public void attach(Observer o);
+    public void detach(Observer o);
+    public void notifyObservers();
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 7, Aspects & Observer Pattern Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc443034108"></a>
+</PRE>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Point
+</H2>
+
+<PRE>
+import java.awt.Color;  
+import java.util.HashSet;
+import java.util.Iterator;
+   
+public class Point implements Subject { 
+    
+    private HashSet observers;
+   
+    private int x;
+    private int y;
+    private Color color;
+    
+    public Point(int x, int y, Color color) {
+        this.x=x;
+        this.y=y;
+        this.color=color; 
+        this.observers = new HashSet();
+    }
+    
+    public int getX() { return x; }
+   
+    public int getY() { return y; }
+   
+    public void setX(int x) { 
+        this.x=x; 
+        notifyObservers();
+    }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 7, Aspects & Observer Pattern Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Point
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+    public void setY(int y) { 
+        this.y=y; 
+        notifyObservers();
+    }
+    public Color getColor() { return color; }
+    public void setColor(Color color) { 
+        this.color=color; 
+        notifyObservers();
+    }      
+    
+    public void attach(Observer o) {
+        this.observers.add(o);
+    }
+    
+    public void detach(Observer o) {
+        this.observers.remove(o);
+    }
+    
+    public void notifyObservers() {
+        for (Iterator e = observers.iterator() ; e.hasNext() ;) {
+            ((Observer)e.next()).update(this);
+        }
+    }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 7, Aspects & Observer Pattern Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc443034109"></a>
+</PRE>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Screen
+</H2>
+<BR>
+
+<PRE>
+import java.util.HashSet;
+import java.util.Iterator;
+ 
+public class Screen implements Subject, Observer {
+         
+    private HashSet observers;
+    private String name;
+    
+    public Screen(String s) {
+        this.name = s; 
+        observers = new HashSet();
+    }
+    public void display (String s) {
+       System.out.println(name + ": " + s);
+       notifyObservers();
+    }   
+    public void attach(Observer o) {
+        this.observers.add(o);
+    }
+    
+    public void detach(Observer o) {
+        this.observers.remove(o);
+    }
+    
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 7, Aspects & Observer Pattern Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+
+<b><center>
+Screen
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+    public void notifyObservers() {
+        for (Iterator e = observers.iterator() ; e.hasNext() ;) {
+            ((Observer)e.next()).update(this);
+        }
+    }
+    public void update(Subject s) { 
+        
+        display("update received from a "+s.getClass().getName()+
+         " object");
+    }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 7, Aspects & Observer Pattern Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc443034110"></a>
+</PRE>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+Sample
+Program
+</H2>
+<BR>
+
+<PRE>
+public static void main(String argv[]) {
+   
+   Point p = new Point(5, 5, Color.blue);
+   
+   System.out.println("Creating Screen s1,s2,s3,s4,s5 and Point p");
+   
+   Screen s1 = new Screen("s1");
+   Screen s2 = new Screen("s2");
+   
+   Screen s3 = new Screen("s3");
+   Screen s4 = new Screen("s4");
+   
+   Screen s5 = new Screen("s5");
+   p.attach(s1); 
+   p.attach(s2);
+   
+   p.attach(s3); 
+   p.attach(s4);
+   
+   s2.attach(s5);
+   s4.attach(s5);
+   p.setColor(Color.red);
+   p.setX(4); 
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 7, Aspects & Observer Pattern Slide # 15</A><!firstVideo15></pre></DIV><a name="_Toc443034111"></a>
+</PRE>
+<A NAME="Heading11"></A><H1 ALIGN=CENTER>
+Point
+Example Without Aspects
+</H1>
+<a name="_Toc443034112"></a><BR>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Point</H2>
+
+<PRE>
+import java.awt.Color;  
+   
+public class Point implements Subject { 
+   
+    private int x;
+    private int y;
+    private Color color;
+    
+    public Point(int x, int y, Color color) {
+        this.x=x;
+        this.y=y;
+        this.color=color; 
+    }
+    
+    public int getX() { return x; }
+   
+    public int getY() { return y; }
+   
+    public void setX(int x) {        this.x=x;    }
+</PRE>
+   <BR>
+
+<PRE>
+    public void setY(int y) {      this.y=y;    }
+   
+    public Color getColor() { return color; }
+   
+    public void setColor(Color color) {     this.color=color;   }      
+    
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 7, Aspects & Observer Pattern Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc443034113"></a>
+</PRE>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+Screen</H2>
+<BR>
+
+<PRE>
+public class Screen {
+    
+    private String name;
+    
+    
+    public Screen(String s) {
+        this.name = s;
+    }
+     
+    public void display (String s) {
+        System.out.println(name + ": " + s);
+    }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 7, Aspects & Observer Pattern Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc443034114"></a>
+</PRE>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+ObserverProtocol</H2>
+
+<PRE>
+import java.util.WeakHashMap;
+import java.util.List;
+import java.util.LinkedList;
+import java.util.Iterator;
+   
+public abstract aspect ObserverProtocol {  
+    protected interface Subject  { }    
+    protected interface Observer { }
+    private WeakHashMap perSubjectObservers;
+    protected List getObservers(Subject s) { 
+        if (perSubjectObservers == null) {
+            perSubjectObservers = new WeakHashMap();
+        }
+        List observers = (List)perSubjectObservers.get(s);
+        if ( observers == null ) {
+            observers = new LinkedList();
+            perSubjectObservers.put(s, observers);
+        }
+        return observers;
+    }
+    
+    public void    addObserver(Subject s, Observer o) { 
+        getObservers(s).add(o);    
+    }
+    
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 7, Aspects & Observer Pattern Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+
+<b><center>
+ObserverProtocol
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+    public void removeObserver(Subject s, Observer o) { 
+        getObservers(s).remove(o); 
+    }
+    protected abstract pointcut subjectChange(Subject s);
+    protected abstract void updateObserver(Subject s, Observer o);
+    after(Subject s): subjectChange(s) {
+        Iterator iter = getObservers(s).iterator();
+        while ( iter.hasNext() ) {
+            updateObserver(s, ((Observer)iter.next()));
+        }
+    } 
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 7, Aspects & Observer Pattern Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc443034115"></a><BR>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+ColorObserver
+</H2>
+
+<PRE>
+import java.awt.Color; 
+  
+public aspect ColorObserver extends ObserverProtocol{
+  
+ 
+  declare parents: Point  implements Subject; 
+  declare parents: Screen implements Observer;
+  protected pointcut subjectChange(Subject s): 
+       call(void Point.setColor(Color)) &amp;&amp; target(s);
+  protected void updateObserver(Subject s, Observer o) {
+      ((Screen)o).display("Screen updated because color changed.");
+  }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 7, Aspects & Observer Pattern Slide # 20</A><!firstVideo20></pre></DIV><a name="_Toc443034116"></a><BR>
+<A NAME="Heading16"></A><H2 ALIGN=CENTER>
+CoordinateObserver
+</H2>
+<BR>
+
+<PRE>
+public aspect CoordinateObserver extends ObserverProtocol{
+ 
+  declare parents: Point  implements Subject;
+   
+  declare parents: Screen implements Observer;
+ 
+  protected pointcut subjectChange(Subject s): 
+    ( call(void Point.setX(int)) ||
+      call(void Point.setY(int)) ) &amp;&amp; target(s);
+ 
+  protected void updateObserver(Subject s, Observer o) {
+      ((Screen)o).display("Screen updated as coordinates changed.");
+  }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 7, Aspects & Observer Pattern Slide # 21</A><!firstVideo21></pre></DIV><a name="_Toc443034117"></a>
+</PRE>
+<A NAME="Heading17"></A><H2 ALIGN=CENTER>
+Sample
+Program
+</H2>
+<BR>
+
+<PRE>
+   public static void main(String argv[]) {
+   
+       Point p = new Point(5, 5, Color.blue);
+       
+       System.out.println("Creating Screen s1,s2,s3,s4,s5 and Point p");
+       
+       Screen s1 = new Screen("s1");
+       Screen s2 = new Screen("s2");
+       
+       Screen s3 = new Screen("s3");
+       Screen s4 = new Screen("s4");
+       
+       Screen s5 = new Screen("s5");
+       ColorObserver.aspectOf().addObserver(p, s1);    
+       ColorObserver.aspectOf().addObserver(p, s2);
+       
+       CoordinateObserver.aspectOf().addObserver(p, s3);   
+       CoordinateObserver.aspectOf().addObserver(p, s4);
+       
+       ScreenObserver.aspectOf().addObserver(s2, s5);
+       ScreenObserver.aspectOf().addObserver(s4, s5);
+       p.setColor(Color.red);
+       p.setX(4); 
+       
+    }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 7, Aspects & Observer Pattern Slide # 22</A><!firstVideo22></pre></DIV><a name="_Toc443034118"></a>
+</PRE>
+<A NAME="Heading18"></A><H2 ALIGN=CENTER>
+Important
+Features
+</H2>
+<BR>
+<UL>
+<LI>   Locality</UL>
+<dl><dl>
+<dt>
+<dt>Point
+does not have any Observer/Subject code
+
+<dt>All
+Observer/Subject code is localized in the aspects
+</dl></dl>
+<BR>
+<UL>
+<LI>   Reusability</UL>
+<dl><dl>
+<dt>
+<dt>ObserverProtocol
+can be used any Observer pattern instance
+</dl></dl>
+<UL>
+<LI>   Composition
+Transparency
+</UL>
+<dl><dl>
+<dt>
+<dt>Subjects
+&amp; Observers can be in multiple observer/subject relationships without their
+code becoming more complex
+</dl></dl>
+<UL>
+<LI>   Pluggability</UL>
+<dl><dl>
+<dt></dl></dl>
+
+<dl><dl>
+<dt>Subjects
+and observers can be used with or without the pattern
+</dl></dl>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../aspectS/aspectS.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring03/cs683/notes/observer/observer.html&width=0&type=alt>
+	</SUB> visitors since 06-Feb-03
+	&nbsp&nbsp&nbsp<A HREF="../xml/xml.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

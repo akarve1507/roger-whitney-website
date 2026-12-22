@@ -1,0 +1,818 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 16, Bridge & Abstract Factory
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2002<BR>
+		Bridge & Abstract Factory
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../decorator/decorator.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../prototype/prototype.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 25-Apr-02</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+
+<BR>
+
+<b><center>
+References
+</center></b>
+Design
+Patterns: Elements of Resuable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, Addison Wesley, 1995 pp. 
+87-106,
+151-162<BR><BR>Advanced
+C++: Programming Styles and Idioms, James Coplien, 1992, pp. 31-62, 58-72
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 16, Bridge & Abstract Factory Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc512757497"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Bridge<A NAME="Index1"></A></H1>
+<BR>Decouple
+the abstraction from its implementation
+<BR><BR>This
+allows the implementation to vary from its abstraction
+<BR><BR>The
+abstraction defines and implements the interface
+<BR><BR>All
+operations in the abstraction call method(s) its implementation object
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=151 WIDTH=467 SRC="bridge00.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 16, Bridge & Abstract Factory Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+What
+is Wrong with Using an Interface?
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=146 WIDTH=245 SRC="bridge01.gif">
+</center></b>
+<BR>Make
+Abstraction a pure abstract class or Java interface
+<BR><BR>In
+client code:
+<BR><BR>Abstraction
+widget = new ConcreteImplA();
+<BR>widget.operation();<BR><BR>This
+will separate the abstraction from the implementation
+<BR><BR>We
+can vary the implementation!
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 16, Bridge & Abstract Factory Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc512757498"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+the Bridge pattern when
+<BR><BR>
+<UL>
+<LI>   You
+want to avoid a permanent binding between an abstraction and its implementation
+</UL><BR>
+<UL>
+<LI>   Both
+the abstractions and their implementations should be independently extensible
+by subclassing 
+</UL><BR>
+<UL>
+<LI>   Changes
+in the implementation of an abstraction should have no impact on the clients;
+that is, their code should not have to be recompiled
+</UL><BR>
+<UL>
+<LI>   You
+want to hide the implementation of an abstraction completely from clients (users)
+</UL><BR>
+<UL>
+<LI>   You
+want to share an implementation among multiple objects (reference counting),
+and this fact should be hidden from the client
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 16, Bridge & Abstract Factory Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc512757499"></a><BR>
+<A NAME="Heading3"></A><H3 ALIGN=CENTER>
+Binding
+between abstraction &amp; implementation
+</H3>
+<BR>In
+the Bridge pattern:
+<BR><BR>
+<UL>
+<LI>   An
+abstraction can use different implementations
+</UL><BR>
+<UL>
+<LI>   An
+implementation can be used in different abstraction
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 16, Bridge & Abstract Factory Slide # 6</A><!firstVideo6></pre></DIV><a name="_Toc512757500"></a><BR>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Hide
+implementation from clients
+</H3>
+<BR>Using
+just an interface the client can cheat!
+<BR><BR>
+
+<PRE>
+   Abstraction widget = new ConcreteImplA();
+   widget.operation();
+   ((ConcreteImplA) widget).concreteOperation();
+</PRE>
+<BR>In
+the Bridge pattern the client code can not access the implementation
+<BR><BR>Java
+AWT uses Bridge to prevent programmer from accessing platform specific
+implementations of interface widgets, etc.
+<BR><BR>Peer<A NAME="Index2"></A>
+= implementation
+<BR><BR>
+
+<PRE>
+   public synchronized void setCursor(Cursor cursor) {
+      this.cursor = cursor;
+      ComponentPeer peer = this.peer;
+      if (peer != null) {
+         peer.setCursor(cursor);
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 16, Bridge & Abstract Factory Slide # 7</A><!firstVideo7></pre></DIV><a name="_Toc512757501"></a><BR>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Abstractions
+&amp; Imps independently subclassable
+</H3>
+<BR>Start
+with Widow interface and two implementations:
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=102 WIDTH=198 SRC="bridge02.gif">
+</center></b>
+<BR>Now
+what do we do if we need some more types of windows: say IconWindow and
+DialogWindow?
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=170 WIDTH=399 SRC="bridge03.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 16, Bridge & Abstract Factory Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Or
+using multiple inheritance
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=171 WIDTH=465 SRC="bridge04.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 16, Bridge & Abstract Factory Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+The
+Bridge pattern provides a cleaner solution
+
+</center></b>
+<BR><IMG HEIGHT=109 WIDTH=455 SRC="bridge05.gif"><BR><BR>IconWindow
+and DialogWindow will add functionality to or modify existing functionality of
+Window
+<BR><BR>Methods
+in IconWindow and DialogWindow need to use the implementation methods to
+provide the new/modified functionality
+<BR><BR>This
+means that the WindowImp&#160;interface must provide the base functionality for
+window implementation
+<BR><BR>This
+does not mean that WindowImp&#160;interface must explicitly provide an
+iconifyWindow method
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 16, Bridge & Abstract Factory Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc512757502"></a><BR>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Share
+an implementation among multiple objects
+</H3>
+<BR>Example
+use is creating smart pointers<A NAME="Index3"></A>
+in C++
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=60 WIDTH=198 SRC="bridge06.gif">
+</center></b>
+<BR>String
+contains a StringRep object
+<BR><BR>StringRep
+holds the text and reference count
+<BR><BR>String
+passes actual string operations to StringRep object
+<BR><BR>String
+handles pointer operations and deleting StringRep object when reference count
+reaches zero
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="253">
+      <COL width="253">
+</COLGROUP>
+<TR>
+<TD WIDTH=253 >
+String
+a( &#8220;cat&#8221;);
+<BR>String
+b( &#8220;dog&#8221;);
+<BR>String
+c( &#8220;mouse&#8221;);
+<BR>
+</TD>
+<TD WIDTH=253 >
+<IMG HEIGHT=95 WIDTH=164 SRC="bridge07.gif"><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=253 >
+a
+= b;
+<BR>
+</TD>
+<TD WIDTH=253 >
+<IMG HEIGHT=104 WIDTH=180 SRC="bridge08.gif"><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=253 >
+a
+= c;
+<BR>
+</TD>
+<TD WIDTH=253 >
+<IMG HEIGHT=90 WIDTH=164 SRC="bridge09.gif"><BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 16, Bridge & Abstract Factory Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+C++
+Implementation from Coplien
+
+</center></b>
+
+<PRE>
+class StringRep   {
+   friend String;
+      
+   private:
+      char *text;
+      int refCount;
+         
+      StringRep()   { *(text = new char[1] = '\0'; }
+         
+      StringRep( const StringRep&amp; s )   {
+         ::strcpy( text = new char[::strlen(s.text) + 1, s.text);
+      }
+         
+      StringRep( const char *s)   {
+         ::strcpy( text = new char[::strlen(s) + 1, s);
+      }
+         
+      StringRep( char** const *r)   {
+         text = *r;
+         *r = 0;
+         refCount = 1;;
+      }
+         
+      ~StringRep()   { delete[] text; }
+         
+      int length() const   { return ::strlen( text ); }
+         
+      void print() const   { ::printf("%s\n", text ); }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 16, Bridge & Abstract Factory Slide # 12</A><!firstVideo12></pre></DIV>
+class String   {
+   friend StringRep
+   
+   public:
+      String operator+(const String&amp; add) const {
+         return *imp + add;
+      }
+      
+      StringRep* operator-&gt;() const   { return imp; }
+      
+      String()   { (imp = new StringRep()) -&gt; refCount = 1;   }
+      
+      String(const char* charStr)   {
+         (imp = new StringRep(charStr)) -&gt; refCount = 1;
+      }
+      
+      String operater=( const String&amp; q)   {
+         (imp-&gt;refCount)--;
+         if (imp-&gt;refCount &lt;= 0 &amp;&amp;
+             imp != q.imp )
+            delete imp;
+      
+         imp = q.imp;
+         (imp-&gt;refCount)++;
+         return *this;
+      }
+      
+      ~String()   {
+         (imp-&gt;refCount)--;
+         if (imp-&gt;refCount &lt;= 0 ) delete imp;
+      }
+      
+   private:
+      String(char** r)  {imp = new StringRep(r);}
+      StringRep *imp;
+};
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 16, Bridge & Abstract Factory Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+
+<b><center>
+Using
+Counter Pointer Classes
+
+</center></b>
+<BR>
+
+<PRE>
+int main() {
+   String a( &#8220;abcd&#8221;);
+   String b( &#8220;efgh&#8221;);
+   printf( &#8220;a is &#8220;);
+   a-&gt;print();
+   
+   printf( &#8220;b is &#8220;);
+   b-&gt;print();
+   
+   printf( &#8220;length of b is %d\n&#8220;, b-&lt;length() );
+   
+   printf( &#8220; a + b &#8220;);
+   (a+b)-&gt;print();
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 16, Bridge & Abstract Factory Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc513359666"></a><BR>
+<A NAME="Heading7"></A><H1 ALIGN=CENTER>
+Abstract
+Factory<A NAME="Index4"></A></H1>
+<BR>Task
+- Write a cross platform window toolkit
+<BR><BR>GUI
+interfaces to run on 
+<BR>
+<UL>
+<LI>   Mac,
+PC &amp; Unix 
+<LI>   Use
+the look and feel of each platform
+</UL><BR>We
+will look at widgets: Windows, Menu's and Buttons
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 16, Bridge & Abstract Factory Slide # 15</A><!firstVideo15></pre></DIV>Create
+<BR>
+<UL>
+<LI>   An
+interface (or abstract class) for each widget
+<LI>   A
+concrete class for each platform:
+</UL><BR><IMG HEIGHT=236 WIDTH=403 SRC="bridge10.gif"><BR><BR><IMG HEIGHT=158 WIDTH=404 SRC="bridge11.gif"><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 16, Bridge & Abstract Factory Slide # 16</A><!firstVideo16></pre></DIV>This
+allows the application to write to the widget interface
+<BR><BR>
+
+<PRE>
+public void installDisneyMenu()
+   {
+   Menu disney = create a menu somehow
+   disney.addItem( "Disney World" );
+   disney.addItem( "Donald Duck" );
+   disney.addItem( "Mickey Mouse" );
+   disney.addGrayBar( );
+   disney.addItem( "Minnie Mouse" );
+   disney.addItem( "Pluto" );
+   etc.
+   }
+</PRE>
+<BR>How
+to create the widget so
+<BR><BR>
+<UL>
+<LI>   We
+get the correct interface widgets
+</UL><BR>
+<UL>
+<LI>   Minimize
+places in code that know the platform
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 16, Bridge & Abstract Factory Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Use
+Abstract Factory
+
+</center></b>
+<BR>
+
+<PRE>
+abstract class WidgetFactory
+   {
+   public Window createWindow();
+   public Menu createMenu();
+   public Button createButton();
+   }
+   
+class MacWidgetFactory extends WidgetFactory
+   {
+   public Window createWindow() 
+      { code to create a mac window }
+      
+   public Menu createMenu() 
+      { code to create a mac Menu }
+      
+   public Button createButton() 
+      { code to create a mac button }
+   }   
+   
+class Win95WidgetFactory extends WidgetFactory
+   {
+   public Window createWindow() 
+      { code to create a Win95 window }
+      
+   public Menu createMenu() 
+      { code to create a Win95 Menu }
+      
+   public Button createButton() 
+      { code to create a Win95 button }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 16, Bridge & Abstract Factory Slide # 18</A><!firstVideo18></pre></DIV>Now
+to get code that works for all platforms we get:
+<BR><BR>
+
+<PRE>
+public void installDisneyMenu(WidgetFactory myFactory)
+   {
+   Menu disney = myFactory.createMenu();
+   disney.addItem( "Disney World" );
+   disney.addItem( "Donald Duck" );
+   disney.addItem( "Mickey Mouse" );
+   disney.addGrayBar( );
+   disney.addItem( "Minnie Mouse" );
+   disney.addItem( "Pluto" );
+   etc.
+   }
+</PRE>
+<BR>We
+just need to make sure that the application for each platform creates the
+proper factory
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 16, Bridge & Abstract Factory Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc513359667"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+How
+Do Factories create Widgets?
+<a name="_Toc513359668"></a></H2>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Method
+1) My Factory Method
+</H3>
+<BR>
+
+<PRE>
+abstract class WidgetFactory
+   {
+   public Window createWindow();
+   public Menu createMenu();
+   public Button createButton();
+   }
+   
+class MacWidgetFactory extends WidgetFactory
+   {
+   public Window createWindow() 
+      { return new MacWidow() }
+      
+   public Menu createMenu() 
+      { return new MacMenu() }
+      
+   public Button createButton() 
+      { return new MacButton()  }
+   }   
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 16, Bridge & Abstract Factory Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+How
+Do Factories create Widgets?
+<a name="_Toc513359669"></a>
+</center></b>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Method
+2) Their Factory Method
+</H3>
+<BR>
+
+<PRE>
+abstract class WidgetFactory {
+   private Window windowFactory;
+   private Menu menuFactory;
+   private Button buttonFactory;
+   
+   public Window createWindow()
+      { return windowFactory.createWindow() }
+   
+   public Menu createMenu();
+      { return menuFactory.createMenu() }
+   
+   public Button createButton()
+      { return buttonFactory.createMenu() }
+}
+   
+class MacWidgetFactory extends WidgetFactory {
+   public MacWidgetFactory() {
+      windowFactory = new MacWindow();
+      menuFactory = new MacMenu();
+      buttonFactory = new MacButton();
+   }
+}   
+   
+class MacWindow extends Window {
+   public Window createWindow() { blah }
+   etc.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 16, Bridge & Abstract Factory Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Method
+2) Their Factory Method
+
+</center></b>
+<BR>
+
+<b><center>
+When
+does this make Sense?
+
+</center></b>
+<BR>There
+might be more than one way to create a widget
+<BR><BR>
+
+<PRE>
+abstract class WidgetFactory {
+   private Window windowFactory;
+   private Menu menuFactory;
+   private Button buttonFactory;
+   
+   public Window createWindow()
+      { return windowFactory.createWindow() }
+   
+   public Window createWindow( Rectangle size)
+      { return windowFactory.createWindow( size ) }
+   
+   public Window createWindow( Rectangle size, String title)
+      { return windowFactory.createWindow( size, title) }
+   
+   public Window createFancyWindow()
+      { return windowFactory.createFancyWindow() }
+   
+   public Window createPlainWindow()
+      { return windowFactory.createPlainWindow() }
+</PRE>
+<BR>Using
+factory method allows abstract class to do all the different ways to create a
+window. 
+<BR><BR>Subclasses
+just provide the objects windowFactory, menuFactory, buttonFactory, etc.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 16, Bridge & Abstract Factory Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+How
+Do Factories create Widgets?
+<a name="_Toc513359670"></a>
+</center></b>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Method
+2.5) Subclass returns Class
+</H3>
+<BR>
+
+<PRE>
+abstract class WidgetFactory {
+   
+   public Window createWindow()
+      { return windowClass().newInstance() }
+   
+   public Menu createMenu();
+      { return menuClass().newInstance()  }
+   
+   public Button createButton()
+      {  return buttoneClass().newInstance() }
+   
+   public Class windowClass();
+   public Class menuClass();
+   public Class buttonClass();
+}
+   
+class MacWidgetFactory extends WidgetFactory {
+   public Class windowClass() 
+      { return MacWindow.class; }
+   
+   public Class menuClass() 
+      { return MacMenu.class; }
+   
+   public Class buttonClass() 
+      { return MacButton.class; }
+}   
+</PRE>
+Smalltalk
+practice
+<BR>Parent
+class normally does more complex stuff 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 16, Bridge & Abstract Factory Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+How
+Do Factories create Widgets?
+<a name="_Toc513359671"></a>
+</center></b>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+Method
+3) Prototype
+</H3>
+<BR>
+
+<PRE>
+class WidgetFactory
+   {
+   private Window windowPrototype;
+   private Menu menuPrototype;
+   private Button buttonPrototype;
+   
+   public WidgetFactory( Window windowPrototype,
+                  Menu menuPrototype,
+                  Button buttonPrototype)
+      {
+      this.windowPrototype = windowPrototype;
+      this.menuPrototype = menuPrototype;
+      this.buttonPrototype = buttonPrototype;
+      }
+   
+   public Window createWindow()
+      { return windowFactory.createWindow() }
+   
+   public Window createWindow( Rectangle size)
+      { return windowFactory.createWindow( size ) }
+   
+   public Window createWindow( Rectangle size, String title)
+      { return windowFactory.createWindow( size, title) }
+   
+   public Window createFancyWindow()
+      { return windowFactory.createFancyWindow() }
+   
+   etc.
+</PRE>
+<BR>There
+is no need for subclasses of WidgetFactory.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 16, Bridge & Abstract Factory Slide # 24</A><!firstVideo24></pre></DIV><a name="_Toc513359672"></a><BR>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+when
+<BR><BR>
+<UL>
+<LI>   A
+system should be independent of how its products are created, composed and
+represented
+</UL><BR>
+<UL>
+<LI>   A
+system should be configured with one of multiple families of products
+</UL><BR>
+<UL>
+<LI>   A
+family of related product objects is designed to be used together, and you need
+to enforce this constraint
+</UL><BR>
+<UL>
+<LI>   You
+want to provide a class library of products, and you want to reveal just their
+interfaces, not their implementation
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 16, Bridge & Abstract Factory Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+Consequences
+</center></b>
+<BR>
+<UL>
+<LI>   It
+isolates concrete classes
+</UL><BR>
+<UL>
+<LI>   It
+makes exchanging product families easy
+</UL><BR>
+<UL>
+<LI>   It
+promotes consistency among products
+</UL><BR>
+<UL>
+<LI>   Supporting
+new kinds of products is difficult
+</UL><BR><BR>
+
+<b><center>
+Implementation
+</center></b>
+<BR>
+<UL>
+<LI>   Factories
+as singletons
+</UL><BR>
+<UL>
+<LI>   Defining
+extensible factories
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 16, Bridge & Abstract Factory Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+Problem:
+Cheating Application Code
+
+</center></b>
+<BR>
+
+<PRE>
+public void installDisneyMenu(WidgetFactory myFactory)
+   {
+   // We ship next week, I can't get the stupid generic Menu 
+   // to do the fancy Mac menu stuff
+   // Windows version won't ship for 6 months
+   // Will fix this later
+   
+   MacMenu disney = (MacMenu) myFactory.createMenu();
+   disney.addItem( "Disney World" );
+   disney.addItem( "Donald Duck" );
+   disney.addItem( "Mickey Mouse" );
+   disney.addMacGrayBar( );
+   disney.addItem( "Minnie Mouse" );
+   disney.addItem( "Pluto" );
+   etc.
+   }
+</PRE>
+<BR>How
+to avoid this problem?
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../decorator/decorator.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring02/cs635/notes/bridge/bridge.html&width=0&type=alt>
+	</SUB> visitors since 25-Apr-02
+	&nbsp&nbsp&nbsp<A HREF="../prototype/prototype.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

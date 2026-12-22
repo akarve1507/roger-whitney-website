@@ -1,0 +1,819 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 16, FastCGI and PHP
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2000<BR>
+		FastCGI and PHP
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../cgi/cgi.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../pop/pop.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2000, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 25-Oct-00</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 16, FastCGI and PHP </H3></CENTER>
+<UL>
+<A HREF="fastcgi.html#Heading1">FastCGI</A><BR>
+<UL>
+<A HREF="fastcgi.html#Heading2">Fast CGI &amp; Java</A><BR>
+<A HREF="fastcgi.html#Heading3">Count Example</A><BR>
+<A HREF="fastcgi.html#Heading4">Printing Environment Variables</A><BR>
+</UL>
+<A HREF="fastcgi.html#Heading5">Active Web Pages</A><BR>
+<UL>
+<A HREF="fastcgi.html#Heading6">PHP Examples</A><BR>
+<UL>
+<A HREF="fastcgi.html#Heading7">File: hello.php3</A><BR>
+<A HREF="fastcgi.html#Heading8">File: settings.php3</A><BR>
+<A HREF="fastcgi.html#Heading9">Form Data</A><BR>
+<A HREF="fastcgi.html#Heading10">Functions</A><BR>
+<A HREF="fastcgi.html#Heading11">IF Statements</A><BR>
+<A HREF="fastcgi.html#Heading12">Arrays</A><BR>
+<A HREF="fastcgi.html#Heading13">Reading Files</A><BR>
+<A HREF="fastcgi.html#Heading14">The Complete Example</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Integrating
+FastCGI with Java, 
+<A HREF="http://www.fastcgi.com/devkit/doc/fcgi-java.htm">http://www.fastcgi.com/devkit/doc/fcgi-java.htm</A><BR><BR><BR>Philip
+and Alex's Guide to Web Publishing 
+<A HREF="http://www.arsdigita.com/books/panda/">http://www.arsdigita.com/books/panda/</A><BR><BR><BR>PHP:
+Hypertext Processing manual 
+<A HREF="http://www.php.net/manual/">http://www.php.net/manual/</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 16, FastCGI and PHP Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+FastCGI<A NAME="Index1"></A></H1>
+
+<b><center>
+Background
+</center></b>
+<BR>Languages
+supported: 
+<BR><BR>
+
+<dl><dl>
+<dt>C,
+C++, Perl, Java, Python, TCL
+</dl></dl>
+<BR>Web
+servers supported:
+<BR><BR>
+
+<dl><dl>
+<dt>Apache,
+Zeus
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Netscape,
+Microsoft were supported
+
+<dt>Third
+party vendor was bought out, currently not supplying the required modules
+</dl></dl>
+
+<b><center>
+Basic
+Idea
+
+</center></b>
+<BR>FastCGI
+program runs all the time
+<BR><BR>Web
+server communicates with FastCGI program via socket
+<BR><BR>Socket
+connection stays open
+<BR><BR><BR><BR>Web
+server will restart FastCGI program if needed
+<BR><BR>FastCGI
+programs can be run as CGI program
+<BR><BR>Wrapper
+program available so CGI program can run as FastCGI
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 16, FastCGI and PHP Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Fast
+CGI
+
+</center></b>
+<BR>Pros:<BR><BR>
+<UL>
+<LI>   Fast
+response time
+<LI>   Simple<LI>   Multiple
+language support
+<LI>   Process
+isolation
+<LI>   CGI
+compatible
+</UL><BR>Cons<BR><BR>
+<UL>
+<LI>   No
+Netscape/Microsoft support
+<LI>   Requires
+server to know about each fastCGI program
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 16, FastCGI and PHP Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Fast
+CGI &amp; Java
+</H2>
+<BR>FastCGI
+classes map Standard.out to server socket
+<BR><BR>FCGIInterface
+reads data from server stream and places CGI environment variables in System
+properties (dictionary)
+<BR><BR><BR>Standard
+FastCGI loop
+<BR><BR>
+
+<PRE>
+   FCGIInterface serverConnection = new FCGIInterface().
+   while(serverConnection.FCGIaccept()&gt;= 0) {
+      handle the new request here
+   }
+</PRE>
+<BR><BR>FCGIaccept()
+<BR><BR>
+
+<dl><dl>
+<dt>Accepts
+connection from server if not open
+
+<dt>Waits
+for a server request
+
+<dt>Processes
+data in request (form data in System properties)
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 16, FastCGI and PHP Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Count
+Example
+</H2>
+
+<PRE>
+import com.fastcgi.*;
+public class FastCGICount 
+   {
+   public static void main(String args[]) 
+      { 
+      int count = 0;
+      FCGIInterface serverConnection = new FCGIInterface().
+      while(serverConnection.FCGIaccept()&gt;= 0) 
+         {
+         count ++;
+         System.out.println("Content-type: text/html\n\n");
+         System.out.println("&lt;html&gt;");
+         System.out.println("&lt;head&gt;&lt;TITLE&gt;Hello&lt;/TITLE&gt;&lt;/head&gt;");
+         System.out.println("&lt;body&gt;");
+         System.out.println("&lt;H3&gt;Hello&lt;/H3&gt;");
+         System.out.println("request number " + count );
+         System.out.println("&lt;/body&gt;");
+         System.out.println("&lt;/html&gt;"); 
+         }   
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 16, FastCGI and PHP Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Printing
+Environment Variables
+</H2>
+<BR>
+
+<PRE>
+import com.fastcgi.*;
+</PRE>
+import
+java.io.IOException;
+<BR>
+
+<PRE>
+
+public class FastCGICount  {
+   public static void main(String args[])  {
+      FCGIInterface intf = new FCGIInterface();
+      while(intf.FCGIaccept()&gt;= 0)  {
+         System.out.println("Content-type: text/html\n\n");
+         System.out.println("&lt;html&gt;");
+         System.out.println("&lt;head&gt;&lt;TITLE&gt;echo&lt;/TITLE&gt;&lt;/head&gt;");
+         System.out.println("&lt;body&gt;");         
+         System.out.println("&lt;H2&gt;FastCGI echo&lt;/H2&gt;");
+         System.out.println("&lt;H3&gt;Environment Variables:&lt;/H3&gt;");
+         Properties environment = System.getProperties();
+         Enumeration names = environment.propertyNames();
+         while (names.hasMoreElements() ) {
+            String name = (String) names.nextElement();
+            String value = formData.getProperty(name);
+            System.out.println("Name: " + name + " Value: " + value);
+         }
+         System.out.println("&lt;/body&gt;");
+         System.out.println("&lt;/html&gt;");
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 16, FastCGI and PHP Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H1 ALIGN=CENTER>
+Active
+Web Pages<A NAME="Index2"></A></H1>
+
+<b><center>
+Basic
+Idea
+
+</center></b>
+<BR>Imbed
+code in html pages
+<BR><BR>When
+the web server reads a page the imbedded code is run
+<BR><BR>
+
+<b><center>
+Examples
+</center></b>
+<BR>Java
+Server Pages
+<BR>ASP<BR>PHP<BR>Etc.<BR><BR>
+
+<b><center>
+Pros
+</center></b>
+<BR>Scalable<BR>
+
+<dl><dl>
+<dt>Put
+web server on one machine
+
+<dt>Web
+pages access data from database on another machine
+</dl></dl>
+Keep
+parts of program together
+<BR><BR>Scripting
+languages designed for text manipulation
+<BR><BR><BR>
+
+<b><center>
+Cons
+</center></b>
+Testing<BR><BR>Some
+scripting languages are owned by one company
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 16, FastCGI and PHP Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+PHP<A NAME="Index3"></A>
+Examples</H2>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+File:
+hello.php3
+</H3>
+<BR>
+
+<PRE>
+&lt;HTML&gt;
+&lt;BODY&gt;
+    This is a php example&lt;BR&gt;
+    &lt;?php 
+        //Support C++ sytle comments
+        echo "&lt;B&gt;Hello World&lt;/B&gt;&lt;BR&gt;";
+        echo "How are you?&lt;BR&gt;"
+    ?&gt;
+    &lt;?  /*A short version of the tag
+          which is not always enabled */
+        $a = 1;         // $ indicates a variable
+        $b = 2;
+        echo "$a plus $b is  $a + $b &lt;BR&gt;";
+        // Single quotes don't evaluate variables
+        echo '$a plus $b is  $a + $b &lt;BR&gt;';
+    ?&gt;
+    &lt;script language="php"&gt;
+        echo "Some html editors do not like &lt;?php tags"
+    &lt;/script&gt;
+&lt;/BODY&gt;
+&lt;/HTML&gt;
+</PRE>
+<BR><A HREF="http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/hello.php3">http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/hello.php3</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 16, FastCGI and PHP Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+PHP
+Settings
+
+</center></b>
+<BR>PHP
+has a lot of useful build in functions
+<BR><BR>The
+phpinfo() method prints out the setting for php
+<BR><BR>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+File:
+settings.php3
+</H3>
+
+<PRE>
+&lt;HTML&gt;
+&lt;BODY&gt;
+   &lt;?php phpinfo() ?&gt;
+&lt;/BODY&gt;
+&lt;/HTML&gt;
+</PRE>
+<BR><A HREF="http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/settings.php3">http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/settings.php3</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 16, FastCGI and PHP Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Form
+Data
+</H3>
+<BR>Following
+example is used to demo php form variables
+<BR><BR>
+
+<b><center>
+File
+formTest.html
+
+</center></b>
+
+<PRE>
+&lt;HTML&gt;
+&lt;BODY&gt;
+   &lt;CENTER&gt;Get version&lt;/CENTER&gt;
+   &lt;FORM    
+   ACTION="formTest.php3" 
+   METHOD="GET"&gt;
+   ID &lt;INPUT TYPE="text" NAME="id" SIZE= 30&gt;&lt;P&gt;
+   Password &lt;INPUT TYPE="text" NAME="password" SIZE= 30&gt;&lt;P&gt;
+   Course &lt;INPUT TYPE="text" NAME="course" SIZE= 30&gt;&lt;P&gt;
+   &lt;INPUT TYPE="submit" VALUE="Submit"&gt; 
+&lt;/FORM&gt;
+   &lt;CENTER&gt;Post version&lt;/CENTER&gt;
+&lt;FORM    
+   ACTION="formTest.php3" 
+   METHOD="POST"&gt;
+   ID &lt;INPUT TYPE="text" NAME="id" SIZE= 30&gt;&lt;P&gt;
+   Password &lt;INPUT TYPE="text" NAME="password" SIZE= 30&gt;&lt;P&gt;
+   Course &lt;INPUT TYPE="text" NAME="course" SIZE= 30&gt;&lt;P&gt;
+   &lt;INPUT TYPE="submit" VALUE="Submit"&gt; 
+&lt;/FORM&gt;
+&lt;/BODY&gt;
+&lt;/HTML&gt;
+</PRE>
+The
+above is the contents of:
+<BR><A HREF="http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/formTest.html">http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/formTest.html</A><BR>
+
+<PRE>
+
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 16, FastCGI and PHP Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+
+<b><center>
+Form
+Data in PHP
+
+</center></b>
+
+<PRE>
+
+</PRE>
+Forms
+contain name/value pairs
+<BR><BR>Names
+become variables in the PHP page a form is sent to
+<BR>
+
+<PRE>
+
+</PRE>
+The
+variable contains the value of the form name/value pair
+<BR>
+
+<PRE>
+
+</PRE>
+
+<b><center>
+File:
+formTest.php3
+
+</center></b>
+
+<PRE>
+&lt;HTML&gt;
+&lt;BODY&gt;
+    &lt;?php 
+        echo "ID = $id&lt;BR&gt;";
+        echo "Password = $password&lt;BR&gt;";
+        echo "Course = $course&lt;BR&gt;";
+    ?&gt;
+&lt;/BODY&gt;
+&lt;/HTML&gt;
+</PRE>
+<A HREF="http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/formTest.html">http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/formTest.html</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 16, FastCGI and PHP Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Functions</H3>
+This
+example shows how to define a function
+<BR>
+
+<PRE>
+
+</PRE>
+
+<b><center>
+File:
+GradeReporter1.php3
+
+</center></b>
+
+<PRE>
+&lt;HTML&gt;
+&lt;BODY&gt;
+   &lt;?php
+      function login ($id, $course) {
+         return "&lt;FORM    
+            ACTION=\"gradeReporter1.php3\" 
+            METHOD=\"GET\"&gt;
+            ID &lt;INPUT TYPE=\"text\" SIZE= 30 NAME=\"id\" VALUE=$id&gt;&lt;P&gt;
+            Password &lt;INPUT TYPE=\"password\" NAME=\"password\" 
+               SIZE= 30&gt;&lt;P&gt;
+            Course &lt;INPUT TYPE=\"text\" SIZE= 30NAME=\"course\" 
+               VALUE=$course &gt;&lt;P&gt;
+            &lt;INPUT TYPE=\"submit\" VALUE=\"Submit\"&gt; 
+            &lt;/FORM&gt;";
+      }
+   ?&gt;
+   &lt;?php
+      echo login( "", "" )
+   ?&gt;
+&lt;/FORM&gt;
+&lt;/BODY&gt;
+&lt;/HTML&gt;
+</PRE>
+<A HREF="http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/gradeReporter2.php3">http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/gradeReporter2.php3</A><BR>
+
+<PRE>
+
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 16, FastCGI and PHP Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+IF
+Statements
+</H3>
+<BR>
+
+<b><center>
+File
+gradeReporter2.php3
+
+</center></b>
+
+<PRE>
+&lt;HTML&gt;
+&lt;BODY&gt;
+    &lt;?php
+        function login ($id, $course) { //Similar to last slide
+        }
+    ?&gt;
+    &lt;?php
+        $idLength = strlen($id);
+        $courseLength = strlen($course);
+        $passwordLength = strlen($password);
+        //first login attempt
+        if (($idLength == 0) &amp;&amp; ($courseLength == 0) &amp;&amp;
+            ($passwordLength == 0)) {
+            echo login( " ", "" ) . "\n&lt;/BODY&gt;\n&lt;/HTML&gt;";
+            die();
+        };
+        //Missing fields
+        if (($idLength == 0) || ($courseLength == 0) ||
+            ($passwordLength == 0)) {
+            echo "You must provide all fields";
+            echo login( $id , $course ) . "\n&lt;/BODY&gt;\n&lt;/HTML&gt;";
+            die();
+        };
+    ?&gt;
+&lt;/FORM&gt;
+&lt;/BODY&gt;
+&lt;/HTML&gt;
+</PRE>
+<A HREF="http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/gradeReporter2.php3">http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/gradeReporter2.php3</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 16, FastCGI and PHP Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+About
+gradeReporter2.php3
+
+</center></b>
+<BR>PHP
+borrows from C and PERL
+<BR><BR>Control
+structures are like C
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="112">
+      <COL width="94">
+</COLGROUP>
+<TR>
+<TD WIDTH=112 >
+if<BR>
+</TD>
+<TD WIDTH=94 >
+if
+else
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=112 >
+if
+elseif
+<BR>
+</TD>
+<TD WIDTH=94 >
+while<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=112 >
+do..while<BR>
+</TD>
+<TD WIDTH=94 >
+for<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=112 >
+foreach<BR>
+</TD>
+<TD WIDTH=94 >
+switch<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><BR>
+
+<b><center>
+Concatenation
+of Strings
+
+</center></b>
+<BR>The
+period "." is used to concatenate strings
+<BR><BR><BR>
+
+<b><center>
+die()
+</center></b>
+<BR>This
+function ends the processing of the file
+<BR><BR>I
+don't like using this, but I am new to PHP and can't find a return or exit
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 16, FastCGI and PHP Slide # 15</A><!firstVideo15></pre></DIV>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+Arrays</H3>
+
+<b><center>
+File
+array.php3
+
+</center></b>
+
+<PRE>
+&lt;HTML&gt;
+&lt;BODY&gt;
+    Array Example&lt;BR&gt;
+    &lt;? 
+        $a[0] = "cat";
+        $a["mouse"] = "cheese";
+        $a[2] = "jump";
+        $a["dog"] = 5;
+        list( $value ) = current($a);
+        echo "First value: $value &lt;BR&gt;";
+        list( $value ) = next($a);
+        echo "Next value $value &lt;BR&gt;";
+        list( $value ) = next($a);
+        echo "Next value $value &lt;BR&gt;";
+        list( $value ) = next($a);
+        echo "Next value $value &lt;BR&gt;";
+    ?&gt;
+&lt;/BODY&gt;
+&lt;/HTML&gt;
+</PRE>
+<BR><A HREF="http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/array.php3">http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/array.php3</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 16, FastCGI and PHP Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+About
+Arrays
+
+</center></b>
+<BR>An
+array is both a hash table (associative array) and an indexed array
+<BR><BR>$a[0]
+= "cat";
+<BR>$a["dog"]
+= 5;
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 16, FastCGI and PHP Slide # 17</A><!firstVideo17></pre></DIV>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+Reading
+Files
+</H3>
+
+<PRE>
+&lt;HTML&gt;
+&lt;BODY&gt;
+    &lt;?php
+        function login ($id, $course) { \\same as before
+        }
+    ?&gt;
+    &lt;?php
+     \\ login checks as before
+    ?&gt;
+    &lt;?php
+        $fcontents = file ('passwordFile');
+        while (list ($line_num, $line) = each ($fcontents)) {
+            list($realID, $realPassword) = explode(":",Chop( $line));
+            $passwords[$realID] = $realPassword;
+        }
+        if ($passwords[$id] != $password) {
+            echo "Invalid password, try again";
+            echo login( $id, $course );
+            die();
+        }
+        if (! file_exists(str_replace(" ","",$course) )) {
+            echo "Course $course does not exist";
+            echo login( $id, $course ). "\n&lt;/BODY&gt;\n&lt;/HTML&gt;";
+            die();
+        }
+    ?&gt;
+You made it
+&lt;/FORM&gt;&lt;/BODY&gt;&lt;/HTML&gt;
+<A HREF="http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/gradeReporter3.php3">http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/phpExamples/gradeReporter3.php3</A>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 16, FastCGI and PHP Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+
+<b><center>
+About
+GradeReporter3
+
+</center></b>
+<BR>
+
+<PRE>
+$fcontents = file ('passwordFile');
+</PRE>
+<BR>File
+returns as array. 
+<BR>Each
+array element is on line in the file
+<BR><BR>
+
+<PRE>
+while (list ($line_num, $line) = each ($fcontents)) {
+</PRE>
+each()
+iterates through the elements of the array. 
+<BR>Returns
+the index and value as an array
+<BR><BR>list
+($line_num, $line)
+<BR><BR>Assigns
+the two elements of the array to $line_num and $line
+<BR><BR>
+
+<PRE>
+list($realID, $realPassword) = explode(":",Chop( $line));
+</PRE>
+Chop
+removes whitespace from end of a string
+<BR><BR>Explode
+divides the string into array of strings separated by ":"
+<BR><BR>
+
+<PRE>
+$passwords[$realID] = $realPassword;
+</PRE>
+Sets
+the password array
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 16, FastCGI and PHP Slide # 19</A><!firstVideo19></pre></DIV><BR>
+
+<PRE>
+if (! file_exists(str_replace(" ","",$course) )) {
+</PRE>
+<BR><BR>str_replace("
+","",$course) removes all spaces from the string
+<BR><BR>file_exists
+return TRUE (non zero) if the file exists
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 16, FastCGI and PHP Slide # 20</A><!firstVideo20></pre></DIV>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+The
+Complete Example
+</H3>
+
+<PRE>
+&lt;HTML&gt;&lt;BODY&gt;
+   &lt;?php
+      function login ($id, $course) {
+         return "&lt;FORM   
+            ACTION=\"gradeReporter3.php3\" 
+            METHOD=\"GET\"&gt;
+            ID &lt;INPUT TYPE=\"text\" SIZE=30 NAME=\"id\" VALUE=$id &gt;&lt;P&gt;
+            Password &lt;INPUT TYPE=\"password\" NAME=\"password\" SIZE= 30&gt;&lt;P&gt;
+            Course &lt;INPUT TYPE=\"text\" SIZE=30 NAME=\"course\" VALUE=$course &gt;&lt;P&gt;
+            &lt;INPUT TYPE=\"submit\" VALUE=\"Submit\"&gt; 
+            &lt;/FORM&gt;";
+      }
+   ?&gt;
+   &lt;?php
+      $idLength = strlen($id);
+      $courseLength = strlen($course);
+      $passwordLength = strlen($password);
+      if (($idLength == 0) &amp;&amp; ($courseLength == 0) &amp;&amp;
+         ($passwordLength == 0)) {
+         echo login( " ", "" ). "\n&lt;/BODY&gt;\n&lt;/HTML&gt;";
+         die();
+      };
+      if (($idLength == 0) || ($courseLength == 0) ||
+         ($passwordLength == 0)) {
+         echo "You must provide all fields";
+         echo login( $id , $course ). "\n&lt;/BODY&gt;\n&lt;/HTML&gt;";
+         die();
+      };
+      $fcontents = file ('passwordFile');
+      while (list ($line_num, $line) = each ($fcontents)) {
+         list($realID, $realPassword) = explode(":",Chop( $line));
+         $passwords[$realID] = $realPassword;
+      }
+      if ($passwords[$id] != $password) {
+         echo "Invalid password, try again";
+         echo login( $id, $course ). "\n&lt;/BODY&gt;\n&lt;/HTML&gt;";
+         die();
+      }
+      if (! file_exists(str_replace(" ","",$course) )) {
+         echo "Course $course does not exist";
+         echo login( $id, $course ). "\n&lt;/BODY&gt;\n&lt;/HTML&gt;";
+         die();
+      }
+   ?&gt;You made it&lt;/FORM&gt;&lt;/BODY&gt;&lt;/HTML&gt;
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../cgi/cgi.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall00/cs580/notes/fastcgi/fastcgi.html&width=0&type=alt>
+	</SUB> visitors since 25-Oct-00
+	&nbsp&nbsp&nbsp<A HREF="../pop/pop.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

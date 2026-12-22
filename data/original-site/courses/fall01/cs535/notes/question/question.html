@@ -1,0 +1,735 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 23, Two Questions
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming & Design<BR>
+		Fall Semester, 2001<BR>
+		Two Questions
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../list/list.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../odds/odds.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 06-Dec-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 23, Two Questions </H3></CENTER>
+<UL>
+<A HREF="question.html#Heading1">Question 11</A><BR>
+<UL>
+<A HREF="question.html#Heading2">So what are the Problems?</A><BR>
+<A HREF="question.html#Heading3">Code Smells</A><BR>
+<A HREF="question.html#Heading4">GUI &amp; Program read/writes values at the same time</A><BR>
+<UL>
+<A HREF="question.html#Heading5">Option 1 - Use Value Holder</A><BR>
+<A HREF="question.html#Heading6">Option 2 - Use Adapter</A><BR>
+</UL>
+<A HREF="question.html#Heading7">Program doesn't change the value while GUI is displayed</A><BR>
+<UL>
+<A HREF="question.html#Heading8">Option 3 - Use Adapter no broadcast</A><BR>
+</UL>
+<A HREF="question.html#Heading9">GUI is read-only</A><BR>
+<UL>
+<A HREF="question.html#Heading10">Option 4 - No setter method with adaptor</A><BR>
+<A HREF="question.html#Heading11">Option 5 - No setter method with ValueHolder</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Refactoring:
+Improving the Design of Existing Code, Fowler, Addison-Wesley, 1999
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 23, Two Questions Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Question
+11
+</H1>
+<BR>Q11.
+In my employee class there are many instance variable like ID, name address
+phone number...? What is the best way to organize it? should I divide it into
+subclass? 
+<BR><BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Customer
+   superclass: #{UI.ApplicationModel}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'firstName lastName middleName homePhoneNumber workPhoneNumber cellPhoneNumber streetAddress city state zipCode id '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+<BR>firstName:
+aFirstNameString middleName: aMiddleNameString lastName: aLastNameString
+homePhoneNumber: aHomePhoneNumberString workPhoneNumber: aWorkPhoneNumberString
+cellPhoneNumber: aCellPhoneNumberString streetAddress: aStreetAddressString
+city: aCityString state: aStateString zipCode: aZipCodeString id: aNumber
+<BR>
+
+<PRE>
+   ^super new
+      firstName: aFirstNameString;
+      middleName: aMiddleNameString; 
+      lastName: aLastNameString;
+      homePhoneNumber: aHomePhoneNumberString;
+      workPhoneNumber: aWorkPhoneNumberString; 
+      cellPhoneNumber: aCellPhoneNumberString; 
+      streetAddress: aStreetAddressString;
+      city: aCityString;
+      state: aStateString; 
+      zipCode: aZipCodeString;
+      id: aNumber
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 23, Two Questions Slide # 3</A><!firstVideo3></pre></DIV>
+</PRE>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+
+<PRE>
+city
+   ^city
+city: aString
+   city:= aString
+firstName
+   ^firstName
+firstName: aString
+   firstName:= aString
+id
+   ^id
+id: anInteger
+   id := anInteger.
+lastName
+   ^lastName
+lastName: aString 
+   lastName := aString
+middleName
+   ^middleName
+middleName: aString 
+   middleName := aString
+streetAddress
+   ^streetAddress
+streetAddress: aString
+   streetAddress:= aString 
+etc.
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 23, Two Questions Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+So
+what are the Problems?
+</H2>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 23, Two Questions Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+So
+what are the Solutions?
+
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 23, Two Questions Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Code
+Smells<A NAME="Index1"></A></H2>
+<BR>If
+it stinks, change it
+<BR><BR>--
+Grandma Beck on child-rearing
+<BR><BR><BR>
+
+<b><center>
+Some
+Smells
+
+</center></b>
+<BR><B>Long
+Parameter List
+</B><BR><BR>Data
+Class
+<BR>
+
+<dl><dl>
+<dt>A
+class with instance variable, setter and getter methods and nothing else
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 23, Two Questions Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Some
+Classes
+
+</center></b>
+<BR>Address<BR>Name<BR>PhoneNumber<BR><BR>It
+is clear what the instance variable would be
+<BR><BR>What
+are the responsibilities of each class?
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 23, Two Questions Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Name
+</center></b>
+<BR>Knowing
+when two names are equal
+<BR>Knowing
+the full name
+<BR>Knowing
+the short name
+<BR>Knowing
+when two names might be equal
+<BR>
+
+<dl><dl>
+<dt>One
+name mispelled
+
+<dt>One
+name with an abbreviation
+
+<dt>Roger
+Whitney
+
+<dt>Roger
+E Whitney
+
+<dt>Roger
+Earl Whitney
+</dl></dl>
+Displaying
+self in a Window
+<BR><BR>Serialize/deserialize
+it to/from an ASCII string
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 23, Two Questions Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Phone
+Number
+
+</center></b>
+<BR>Know
+the number
+<BR>Know
+type of phone number
+<BR>
+
+<dl><dl>
+<dt>Cell
+phone
+
+<dt>Work
+<dt>Home
+<dt>Beeper</dl></dl>
+<BR>Format
+the number
+<BR><BR>Know
+if it is local or long distance
+<BR><BR>Serialize/deserialize
+it to/from an ASCII string
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 23, Two Questions Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Start
+of a Name Class
+
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Name
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'title first middle last '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+<BR>CS535.Name
+class methodsFor: 'Instance Creation'
+<BR><BR>
+
+<PRE>
+title: titleString first: firstNameString middle: middleNameString last: lastNameString 
+   ^super new
+      setTitle: titleString
+      setFirst: firstNameString
+      setMiddle: middleNameString
+      setLast: lastNameString 
+</PRE>
+<BR>CS535.Name
+methodsFor: 'accessing'
+<BR><BR>
+
+<PRE>
+fullName
+   | name |
+   name := String new writeStream.
+   title isNil ifFalse: [name nextPutAll: title , ' '].
+   name nextPutAll: first , ' '.   
+   middle isNil ifFalse: [name nextPutAll: middle , ' '].   
+   name nextPutAll: last.   
+   ^name contents
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 23, Two Questions Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+<BR>
+
+<PRE>
+shortName
+   ^title isNil
+      ifTrue:[first , ' ' , last]
+      ifFalse:[title , ' ' , last] 
+</PRE>
+<BR>CS535.Name
+methodsFor: 'initialize'
+<BR><BR>
+
+<PRE>
+setTitle: titleString 
+   titleString isNil ifTrue:[^nil].
+   titleString isEmpty ifTrue:[^nil].
+   titleString size &gt; 3 ifTrue:[^title := titleString].
+   title := titleString last = $.
+      ifTrue:[titleString]
+      ifFalse:[titleString , (String with: $.)]
+</PRE>
+<BR>
+
+<PRE>
+setTitle: titleString setFirst: firstString setMiddle: middleString setLast: lastString 
+   self setTitle: titleString.
+   first := firstString.
+   middle := middleString.
+   last := lastString 
+</PRE>
+<BR>CS535.Name
+methodsFor: 'comparing'
+<BR><BR>
+
+<PRE>
+= aName
+   ^self fullName = aName fullName 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 23, Two Questions Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+Customer
+Class Becomes
+
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Customer
+   superclass: #{UI.ApplicationModel}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'name phoneNumber address id '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+name: aName address: anAddress id: id
+   ^super new
+      setName: aName
+      setAddress: aNumber
+      setId: id
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 23, Two Questions Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Question
+12
+
+</center></b>
+<BR>If
+one of my methods maybe in my video class is simply '^ videoID', what is the
+simplest way for the GUI to use that? 
+<BR><BR>There
+are a number of ways depending on:
+<BR><BR>
+<UL>
+<LI>   Does
+your class need to change the value when the GUI is showing?
+<LI>   Does
+the GUI need to change the value?
+<LI>   Is
+the GUI in the video class or not?
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 23, Two Questions Slide # 14</A><!firstVideo14></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+GUI
+&amp; Program read/writes values at the same time
+</H2>
+<BR>There
+are two options when 
+<BR><BR>
+<UL>
+<LI>   GUI
+needs to read and write the value
+<LI>   Program
+may change the value while the GUI is showing
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 23, Two Questions Slide # 15</A><!firstVideo15></pre></DIV>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Option
+1 - Use Value Holder
+</H3>
+<BR>We
+can 
+<BR>
+<UL>
+<LI>   Make
+the instance variable a value holder
+<LI>   Provide
+the GUI access to the value holder
+<LI>   Provide
+the program access to the actual value
+<LI>   Only
+provide access program needs
+</UL><BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Video
+   superclass: #{UI.ApplicationModel}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'id '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+<BR>
+
+<PRE>
+id
+   ^self idHolder value
+</PRE>
+<BR>
+
+<PRE>
+idHolder
+   ^id isNil
+      ifTrue:
+         [id := String new asValue]
+      ifFalse:
+         [id] 
+</PRE>
+
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 23, Two Questions Slide # 16</A><!firstVideo16></pre></DIV>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Option
+2 - Use Adapter
+</H3>
+<BR>
+<UL>
+<LI>   Make
+sure when value is changed call changed: #id
+<LI>   Provide
+different program/GUI access to the value
+</UL><BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Video
+   superclass: #{UI.ApplicationModel}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'id '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+<BR>id:
+aNumber
+<BR>   id
+:= aNumber.
+<BR>   self
+changed: #id
+<BR><BR>
+
+<PRE>
+id
+   ^id
+</PRE>
+<BR>
+
+<PRE>
+idHolder
+</PRE>
+   |
+adaptor |
+<BR>   adaptor
+:= AspectAdaptor forAspect: #id.
+<BR>   adaptor<BR>      subject:
+self;
+<BR>      subjectSendsUpdates:
+true.
+<BR>   ^adaptor<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 23, Two Questions Slide # 17</A><!firstVideo17></pre></DIV>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Program
+doesn't change the value while GUI is displayed
+</H2>
+<BR>In
+this case option 1 &amp; 2 still work, but we another option
+<BR><BR>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Option
+3 - Use Adapter no broadcast
+</H3>
+<BR>
+<UL>
+<LI>   Provide
+different program/GUI access to the value
+<LI>   No
+need to change existing get/set values
+</UL><BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Video
+   superclass: #{UI.ApplicationModel}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'id '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+<BR>id:
+aNumber
+<BR>   id
+:= aNumber.
+<BR><BR>
+
+<PRE>
+id
+   ^id
+</PRE>
+<BR>
+
+<PRE>
+idHolder
+</PRE>
+   |
+adaptor |
+<BR>   adaptor
+:= AspectAdaptor forAspect: #id.
+<BR>   adaptor
+subject: self;
+<BR>   ^adaptor<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 23, Two Questions Slide # 18</A><!firstVideo18></pre></DIV>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+GUI
+is read-only
+</H2>
+
+<b><center>
+Program
+doesn't change value when GUI displayed
+
+</center></b>
+<BR>Options
+1-3 work but we have option 4 &amp; 5
+<BR><BR>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Option
+4 - No setter method with adaptor
+</H3>
+<BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Video
+   superclass: #{UI.ApplicationModel}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'id '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+<BR>
+
+<PRE>
+id
+   ^id
+</PRE>
+<BR>
+
+<PRE>
+idHolder
+</PRE>
+   |
+adaptor |
+<BR>   adaptor
+:= AspectAdaptor forAspect: #id.
+<BR>   adaptor
+subject: self;
+<BR>   ^adaptor<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 23, Two Questions Slide # 19</A><!firstVideo19></pre></DIV>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Option
+5 - No setter method with ValueHolder
+</H3>
+<BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Video
+   superclass: #{UI.ApplicationModel}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'id '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+<BR>
+
+<PRE>
+id
+   ^id
+</PRE>
+<BR>
+
+<PRE>
+idHolder
+   ^self id asValue
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 23, Two Questions Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Comments
+on Option 4 &amp; 5
+
+</center></b>
+<BR>The
+original questioner
+<BR>
+<UL>
+<LI>   Had
+one getter method
+<LI>   Wanted
+the simplest way to add a GUI
+</UL><BR>Option
+4 &amp; 5 require
+<BR>
+<UL>
+<LI>   Only
+adding one method
+<LI>   No
+changes to other methods/variable
+<LI>   The
+idHolder method does not have to be in the same class
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 23, Two Questions Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+For
+those Who like to live Dangerously
+
+</center></b>
+<BR>
+
+<b><center>
+No
+accessors needed
+
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk.CS535 defineClass: #Video
+   superclass: #{UI.ApplicationModel}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'id '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+<BR>
+
+<PRE>
+idHolder
+   |adaptor idIndex |
+   idIndex := self class allInstVarNames indexOf: 'id'.
+   adaptor := SlotAdaptor forIndex: idIndex.
+   adaptor subject: self.
+   ^adaptor
+</PRE>
+SlotAdaptor
+will set/get values of instance variable without needing accessor methods
+<BR>
+
+<PRE>
+
+</PRE>
+Code
+above breaks if change the name of the instance variable
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../list/list.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall01/cs535/notes/question/question.html&width=0&type=alt>
+	</SUB> visitors since 06-Dec-01
+	&nbsp&nbsp&nbsp<A HREF="../odds/odds.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

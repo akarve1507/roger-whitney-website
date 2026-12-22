@@ -1,0 +1,213 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Assignment 2
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies<BR>
+		Spring Semester, 2003<BR>
+		Assignment 2
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<!PreviousDoc>&nbsp&nbsp&nbsp
+		<A HREF="index.html">Assignment Index</a>
+		&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 12-Feb-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<b><center>
+Binary
+Search Trees 
+
+</center></b>
+<BR>We
+will use binary search trees to explore some features of aspects. 
+<BR><BR>You
+will implement a binary search tree that contains a key and a value. The tree
+is ordered by the key. It does not have to be a balanced tree. The keys can be
+integers. The method add(key, value) should be used to add elements to the
+tree. The method get(key) should return the value stored in the node that
+contains the given key. There is no need to handle duplicate keys in the tree. 
+<BR><BR>(Modified Feb 12) Have two add methods in your Tree (or node or what ever names(s) you are using in your code). The first add method is:
+<pre>
+void add(int key, int value) { /* no code in the this method */ }
+</pre>
+The second is:
+<pre>
+void add(int key, Object value) {
+	/* put code here to do the add*/
+}
+</pre>
+The first add method does nothing. The second actually does the work of adding. You are to write an aspect using advise to trap all add(int, int) calls  and use the add(int, Object) method to perform the add into the tree. This is intended only as an exercise is using aspects. This does not mean to imply that is how one should actually do this in a binary tree. (End modification)
+
+<BR><BR>The
+second issue is multiple traversal algorithms. One can traverse a binary search
+tree in several different ways, for example in pre-order or post-order. One
+could have a preOrderTraversal and a postOrderTraveral method on the tree. We
+want just one method called traverse() on the tree. It will return a collection
+(Vector, ArrayList or an array - your choice) of the elements in the tree in
+the order visited by the traversal algorithm. Implement traverse() in the tree
+classes to do pre-order traversal. Implement an aspect that uses the post-order
+algorithm when traverse() is used on a tree.
+<BR><BR>The
+third issue is the use of the nil nodes in the tree. In typical binary search
+tree implementation boundary conditions make the code messy: one continually
+checks to see if the subtrees exist or not. For example on gets something like:
+<BR><BR>
+
+<PRE>
+public class BinaryNode extends Node {
+   Node left;
+   Node right;
+   int key;
+   
+   public boolean includes( int value ) {
+      if (key == value)
+         return true;
+      else if value &lt; key ){
+            if (left == null) 
+               return false;
+            else
+               return left.includes( value );
+         } 
+      else {
+            if (right == null) 
+               return false;
+            else
+               return right.includes( value );
+         } 
+   } 
+</PRE>
+<BR>Using
+a NullNode that represents an empty leaf node in the tree we get:
+<BR><BR>
+
+<PRE>
+public class BinaryNode extends Node {
+   Node left = new NullNode();
+   Node right = new NullNode();
+   int key;
+   
+   public boolean includes( int value ) {
+      if (key == value)
+         return true;
+      else if (value &lt; key )
+         return left.includes( value );
+      else
+         return right.includes(value);
+   }
+}
+   
+public class NullNode extends Node {
+   public boolean includes( int value ) {
+      return false;
+   }
+} 
+</PRE>
+<BR>That
+is we use polymorphism to a message to a node. The node does the correct thing
+for its type. There are several problems. First is that we may end up creating
+a lot of NullNodes (you should be able to compute how many). Since a NullNode
+is an empty leaf node it does not have any data so we can use just one NullNode
+object for the entire tree (singleton pattern for those that know the term).
+The other problem is adding a new element to the tree. This requires replacing
+a NullNode with a regular node.  We can do something like:
+<BR><BR>
+
+<PRE>
+public class BinaryNode extends Node {
+   Node left = new NullNode( this);
+   Node right = new NullNode( this);
+   int key;
+   
+   public void addKey( int newKey ) {
+      if (key == newKey )
+         return;
+      else if (newKey &lt; key )
+         return left.addKey( newKey );
+      else
+         return right.includes(newKey );
+   }
+   viod addNode( BinaryNode newChild) {
+      code to add the new child
+   }
+}
+   
+public class NullNode extends Node {
+   BinaryNode parent;
+   
+   public NullNode(BinaryNode parent) {
+      this.parent = parent;
+   }
+   
+   public void addKey( int newKey ) {
+      parent.addNode( new BinaryNode( newKey));
+   }
+} 
+</PRE>
+<BR>However
+this requires the NullNode to know its parent. We cannot use this solution if
+we wish to use one NullNode for the entire tree. It is possible to use the
+NullNode that does not know it parent, is not passed any reference to the
+parent and when (in the above example) addKey is sent to the NullNode object an
+aspect is used to add the new child node to the correct Binary node. The third
+part of your assignment is to do this.
+<BR><BR>See
+<A HREF="http://www.eli.sdsu.edu/courses/spring02/cs635/notes/null/null.html">http://www.eli.sdsu.edu/courses/spring02/cs635/notes/null/null.html</A>
+for more on the Null node in a binary search tree.  
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><!PreviousDoc>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring03/cs683/assignments/ass2.html&width=0&type=alt>
+	</SUB> visitors since 04-Feb-03
+	&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

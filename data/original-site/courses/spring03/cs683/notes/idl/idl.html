@@ -1,0 +1,1384 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Doc 14, IDL, RMI, CORBA, WSDL
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies<BR>
+		Spring Semester, 2003<BR>
+		IDL, RMI, CORBA, WSDL
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../javaSoap/javaSoap.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../SOAPServer/SOAPServer.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 13-Mar-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 14, IDL, RMI, CORBA, WSDL </H3></CENTER>
+<UL>
+<A HREF="idl.html#Heading1">Some Basic Questions</A><BR>
+<UL>
+<A HREF="idl.html#Heading2">The Broker Pattern</A><BR>
+<UL>
+<A HREF="idl.html#Heading3">Dynamics</A><BR>
+<A HREF="idl.html#Heading4">Variants</A><BR>
+<A HREF="idl.html#Heading5">Known Uses</A><BR>
+<A HREF="idl.html#Heading6">Consequences</A><BR>
+</UL>
+</UL>
+<A HREF="idl.html#Heading7">Some RMI</A><BR>
+<UL>
+<A HREF="idl.html#Heading8">The Remote Interface</A><BR>
+<A HREF="idl.html#Heading9">The Server Implementation</A><BR>
+<A HREF="idl.html#Heading10">The Client Code</A><BR>
+<A HREF="idl.html#Heading11">Running The Example</A><BR>
+<UL>
+<A HREF="idl.html#Heading12">Server Side</A><BR>
+<A HREF="idl.html#Heading13">Client Side</A><BR>
+</UL>
+<A HREF="idl.html#Heading14">Proxies</A><BR>
+</UL>
+<A HREF="idl.html#Heading15">Some Corba</A><BR>
+<UL>
+<A HREF="idl.html#Heading16">A Simple CORBA Example using OrbixWeb</A><BR>
+</UL>
+<A HREF="idl.html#Heading17">WSDL</A><BR>
+</UL>
+<HR size=1 noshade>
+<b><center>
+CS
+683 Emerging Technologies
+
+</center></b>
+<DIV ALIGN=CENTER><B>Spring
+Semester, 2003
+</B><BR></DIV>
+
+<b><center>
+Doc
+14 IDL, RMI, CORBA, WSDLContents
+
+</center></b>
+<BR>
+
+<b><center>
+References
+</center></b>
+<BR>Web
+Services Description Language (WSDL) 1.1 
+<A HREF="http://www.w3.org/TR/wsdl">http://www.w3.org/TR/wsdl</A><BR>Building
+Web Services with Java, Graham et all, Chapter 6
+<BR><BR>CS
+696 
+Emerging
+Technologies: Distributed Objects Spring Semester, 1998, Lecture notes Doc 4
+and Doc 19.
+<BR><BR>2003
+SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+OpenContent (
+<A HREF="http://www.opencontent.org/opl.shtml">http://www.opencontent.org/opl.shtml</A>)
+license defines the copyright on this document.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 14, IDL, RMI, CORBA, WSDL Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc446059460"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Some
+Basic Questions
+</H1>
+<BR>How
+do I find a service?
+<BR>Where
+is the service?
+<BR>What
+does the service do?
+<BR>How
+does one interact with the service?
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 14, IDL, RMI, CORBA, WSDL Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc446059461"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+The
+Broker Pattern
+</H2>
+<BR><IMG HEIGHT=324 WIDTH=520 SRC="idl00.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 14, IDL, RMI, CORBA, WSDL Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+A
+broker 
+
+</center></b>
+<BR>
+<UL>
+<LI>   Handles
+the transmission of requests from clients to servers
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   Handles
+the transmission of responses from servers to clients
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   Must
+have some means to identify and locate server
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   If
+server is hosted by different broker, forwards the request to other broker
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   If
+server is inactive, active the server
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   Provides
+APIs for registering servers and invoking server methods
+</UL><BR>
+
+<b><center>
+Bridge
+</center></b>
+<BR><BR>
+<UL>
+<LI>   Optional
+components used for hiding implementation details when two brokers interoperate
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 14, IDL, RMI, CORBA, WSDL Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc446059462"></a><BR>
+<A NAME="Heading3"></A><H3 ALIGN=CENTER>
+Dynamics</H3>
+<BR>
+
+<b><center>
+Registering
+Server
+
+</center></b>
+<BR><DIV ALIGN=CENTER><IMG HEIGHT=241 WIDTH=409 SRC="idl01.gif"><BR></DIV><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 14, IDL, RMI, CORBA, WSDL Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Client
+Server Interaction
+
+</center></b>
+<BR><IMG HEIGHT=363 WIDTH=513 SRC="idl02.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 14, IDL, RMI, CORBA, WSDL Slide # 7</A><!firstVideo7></pre></DIV><a name="_Toc446059463"></a><BR>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Variants</H3>
+<BR>
+
+<b><center>
+Direct
+Communication Broker System
+
+</center></b>
+<BR>
+<UL>
+<LI>   Broker
+gives the client a communication channel to the server
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   Client
+and server interact directly
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   Many
+CORBA implementation use this variant
+</UL><BR>
+
+<b><center>
+Message
+Passing Broker System
+
+</center></b>
+<BR>
+<UL>
+<LI>   Clients
+and servers pass messages rather than services (methods)
+</UL><BR>
+
+<b><center>
+Trader
+System
+
+</center></b>
+<BR>
+<UL>
+<LI>   Clients
+request a service, not a server
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   Broker
+forwards the request to a server that provides the service
+</UL><BR>
+
+<b><center>
+Adapter
+Broker System
+
+</center></b>
+<BR>
+<UL>
+<LI>   Hide
+the interface of the broker component to the servers using an additional layer
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   The
+adapter layer is responsible for registering servers and interacting with servers
+</UL><BR>
+<UL>
+<LI>   For
+example if all server objects are on the same machine as application a special
+adapter could link the objects to the application directly
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 14, IDL, RMI, CORBA, WSDL Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Callback
+Broker System
+
+</center></b>
+<BR>
+<UL>
+<LI>   Eliminate
+the difference between clients and servers
+</UL><BR>
+<UL>
+<LI>   When
+an event is registered with a broker, it calls the component that is registered
+to handle the event
+</UL><BR><IMG HEIGHT=363 WIDTH=513 SRC="idl03.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 14, IDL, RMI, CORBA, WSDL Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc446059464"></a><BR>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Known
+Uses
+</H3>
+<BR>CORBA<BR><BR>IBM's
+SOM/DSOM
+<BR><BR>Mircosoft
+OLE 2.x
+<BR><BR>RMI<BR><a name="_Toc446059465"></a><BR>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Consequences</H3>
+
+<b><center>
+Benefits
+</center></b>
+<BR>
+
+<b><center>
+Location
+Transparency
+
+</center></b>
+<BR>Clients
+(servers) do not care where servers (clients)are located
+<BR><BR>
+
+<b><center>
+Changeability
+and extensibility of components
+
+</center></b>
+<BR>Changes
+to server implementations are transparent to clients if they don't change
+interfaces
+<BR>
+
+<dl><dl>
+<dt></dl></dl>
+Changes
+to internal broker implementation does not affect clients and servers
+<BR>
+
+<dl><dl>
+<dt></dl></dl>
+One
+can change communication mechanisms without changing client and server code
+<BR><BR>
+
+<b><center>
+Portability
+of Broker System
+
+</center></b>
+<BR>Porting
+client &amp; servers to a new system usually just requires recompiling the code
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 14, IDL, RMI, CORBA, WSDL Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Benefits
+- Continued
+
+</center></b>
+<BR><BR>
+
+<b><center>
+Interoperability
+between different Broker System
+
+</center></b>
+<BR>Different
+broker systems may interoperate if they have a common protocol for the exchange
+of messages
+<BR>
+
+<dl><dl>
+<dt></dl></dl>
+DCOM
+and CORBA interoperate
+<BR>
+
+<dl><dl>
+<dt></dl></dl>
+DCOM
+and RMI interoperate
+<BR><BR>RMI
+and CORBA interoperate
+<BR><BR>
+
+<b><center>
+Reusability
+</center></b>
+<BR>In
+building new clients you can reuse existing services
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 14, IDL, RMI, CORBA, WSDL Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Liabilities
+</center></b>
+<BR>Restricted
+Efficiency
+<BR><BR>Lower
+fault tolerance compared to non-distributed software
+<BR><BR><BR><BR>
+
+<b><center>
+Benefits
+and Liabilities
+
+</center></b>
+<BR>Testing
+and Debugging
+<BR><BR>A
+client application using tested services is easier to test than creating the
+software from scratch
+<BR>
+
+<dl><dl>
+<dt></dl></dl>
+Debugging
+a Broker system can be difficult
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 14, IDL, RMI, CORBA, WSDL Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc446059466"></a><BR>
+<A NAME="Heading7"></A><H1 ALIGN=CENTER>
+Some
+RMI
+</H1>
+<BR>
+
+<b><center>
+A
+First Program - Hello World
+
+</center></b>
+<BR>Modified
+from "Getting Started Using RMI"
+<BR><a name="_Toc446059467"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+The
+Remote Interface
+</H2>
+<BR>
+
+<PRE>
+public interface Hello extends java.rmi.Remote 
+   {
+   String sayHello() throws java.rmi.RemoteException;
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 14, IDL, RMI, CORBA, WSDL Slide # 13</A><!firstVideo13></pre></DIV><a name="_Toc446059468"></a><BR>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+The
+Server Implementation
+</H2>
+<BR>
+
+<PRE>
+// Required for Remote Implementation
+import java.rmi.*;
+import java.rmi.server.UnicastRemoteObject;
+// Used in method getUnixHostName
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+public class HelloServer 
+      extends UnicastRemoteObject
+      implements Hello
+   {
+   public HelloServer() throws RemoteException 
+      {
+      }
+   // The actual remote sayHello
+   public String sayHello() throws RemoteException 
+      {
+      return  "Hello World from " + getUnixHostName();
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 14, IDL, RMI, CORBA, WSDL Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+
+<b><center>
+//
+Works only on UNIX machines
+
+</center></b>
+<BR>
+
+<PRE>
+   protected String getUnixHostName()
+      {
+      try
+         {
+         Process  hostName;
+         BufferedReader  answer;
+         hostName = Runtime.getRuntime().exec( "hostname" );
+         answer = new BufferedReader( 
+                        new InputStreamReader( 
+                           hostName.getInputStream()) );
+         hostName.waitFor();
+         return answer.readLine().trim();
+         }
+      catch (Exception noName)
+         {
+         return "Nameless";
+         }
+      }
+      
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 14, IDL, RMI, CORBA, WSDL Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+//
+Main that registers with Server with Registry
+
+</center></b>
+<BR>
+
+<PRE>
+   public static void main(String args[])
+      {
+      // Create and install a security manager
+      System.setSecurityManager(new RMISecurityManager());
+      try 
+         {
+         HelloServer serverObject = new HelloServer ();
+         Naming.rebind("//roswell.sdsu.edu/HelloServer", 
+                           serverObject );
+         System.out.println("HelloServer bound in registry");
+         } 
+      catch (Exception error) 
+         {
+         System.out.println("HelloServer err: ");
+         error.printStackTrace();
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 14, IDL, RMI, CORBA, WSDL Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc446059469"></a>
+</PRE>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+The
+Client Code
+</H2>
+<BR>
+
+<PRE>
+import java.rmi.*;
+import java.net.MalformedURLException;
+public class HelloClient 
+   {
+   public static void main(String args[]) 
+      {
+      try {
+         Hello remote = (Hello) Naming.lookup( 
+                              "//roswell.sdsu.edu/HelloServer");
+         String message = remote.sayHello();
+         System.out.println( message );
+         } 
+      catch ( Exception error)
+         {
+         error.printStackTrace();
+         }
+      }
+   }
+</PRE>
+Note
+the multiple catches are to illustrate which exceptions are thrown
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 14, IDL, RMI, CORBA, WSDL Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc446059470"></a><BR>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Running
+The Example
+<a name="_Toc446059471"></a></H2>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+Server
+Side
+</H3>
+<BR><B>Step
+1
+</B>.
+Compile the source code
+<BR><BR>
+
+<dl><dl>
+<dt>Server
+side needs interface Hello and class HelloServer
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>javac
+Hello.java  HelloServer.java
+</dl></dl>
+<B>Step
+2
+</B>.
+Generate Stubs and Skeletons (to be explained later)
+<BR><BR>The
+rmi compiler generates the stubs and skeletons
+<BR><BR>
+
+<dl><dl>
+<dt>rmic
+  HelloServer
+</dl></dl>
+<BR>This
+produces the files:
+<BR><BR>
+
+<dl><dl>
+<dt>HelloServer_Skel.class
+<dt>HelloServer_Stub.class</dl></dl>
+<BR>The
+Stub is used by the client and server
+<BR>The
+Skel is used by the server
+<BR><BR><BR>The
+normal command is:
+<BR><BR>
+
+<dl><dl>
+<dt>rmic
+  fullClassname
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 14, IDL, RMI, CORBA, WSDL Slide # 18</A><!firstVideo18></pre></DIV><B>Step
+3
+</B>.
+Insure that the RMI Registry is running
+<BR><BR>For
+the default port number
+<BR><BR>
+
+<dl><dl>
+<dt>rmiregistry
+&amp;
+</dl></dl>
+<BR>For
+a specific port number
+<BR><BR>
+
+<dl><dl>
+<dt>rmiregistry
+portNumber &amp;
+</dl></dl>
+On
+a UNIX machine the rmiregistry will run in the background and will continue to
+run after you log out
+<BR><BR>This
+means you manually kill the rmiregistry 
+<BR><BR><BR><B>Step
+4.
+</B>
+Register the server object with the rmiregistry by running HelloServer.main()
+<BR><BR><BR>
+
+<dl><dl>
+<dt>java
+HelloServer &amp;
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 14, IDL, RMI, CORBA, WSDL Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc446059472"></a><BR>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+Client
+Side
+</H3>
+<BR>The
+client can be run on the same machine or a different machine than the server
+<BR><BR><B>Step
+1
+</B>.
+Compile the source code
+<BR><BR>
+
+<dl><dl>
+<dt>Client
+side needs interface Hello and class HelloClient
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>javac
+Hello.java HelloClient.java
+</dl></dl>
+<BR><B>Step
+2.
+</B>
+Make the HelloServer_Stub.class is available
+<BR><BR>
+
+<dl><dl>
+<dt>Either
+copy the file from the server machine
+
+<dt>or
+<dt>Compile
+HelloServer.java on client machine and rum rmic
+</dl></dl>
+<BR><B>Step
+3.
+</B>
+Run the client code
+<BR><BR>
+
+<dl><dl>
+<dt>java
+HelloClient
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 14, IDL, RMI, CORBA, WSDL Slide # 20</A><!firstVideo20></pre></DIV><a name="_Toc446059473"></a><BR>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+Proxies</H2>
+
+<center>
+How do HelloClient and HelloSever communicate?
+</center>
+<BR><BR>
+
+<center>
+<IMG HEIGHT=159 WIDTH=407 SRC="idl04.gif">
+</center>
+<BR><BR>Client
+talks to a Stub that relays the request to the server over a network
+<BR><BR>Server
+responds via a skeleton that relays the response to the Client
+<BR>
+<BR><DIV ALIGN=CENTER><IMG HEIGHT=159 WIDTH=407 SRC="idl05.gif"><BR></DIV><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 14, IDL, RMI, CORBA, WSDL Slide # 21</A><!firstVideo21></pre></DIV><a name="_Toc446059474"></a><BR>
+<A NAME="Heading15"></A><H1 ALIGN=CENTER>
+Some
+Corba
+</H1>
+<a name="_Toc446059475"></a><BR>
+<A NAME="Heading16"></A><H2 ALIGN=CENTER>
+A
+Simple CORBA Example using OrbixWeb
+</H2>
+<BR><B>Step
+1
+</B>
+Create an interface for the server using the CORBA interface definition
+language (IDL)
+<BR><BR>Place
+the following code in the file Hello.idl
+<BR><BR>
+
+<PRE>
+interface Hello
+   {
+   string sayHello();
+   };
+</PRE>
+<BR><B>Step
+2
+</B>
+Compile the IDL interface
+<BR><BR>
+
+<PRE>
+idl Hello.idl
+</PRE>
+<BR>This
+creates a directory called java_output which contains:
+<BR><BR>
+<TABLE BORDER>
+   <TR>
+      <TD>Hello.java</TD><TD>HelloPackage/</TD><TD>_HelloSkeleton.java</TD>
+   </TR>
+   <TR>
+      <TD>HelloHelper.java</TD><TD>_HelloImplBase.java</TD><TD>_HelloStub.java</TD>
+   </TR>
+   <TR>
+      <TD>HelloHolder.java</TD><TD>_HelloOperations.java</TD><TD>_tie_Hello.java</TABLE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 14, IDL, RMI, CORBA, WSDL Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+IDL
+output
+
+</center></b>
+Hello<BR>
+
+<dl><dl>
+<dt>Client
+interface to server
+</dl></dl>
+<BR>_HelloStub<BR>
+
+<dl><dl>
+<dt>Client
+side proxy for server
+</dl></dl>
+<BR>_HelloSkeleton<BR>
+
+<dl><dl>
+<dt>Server
+side proxy 
+</dl></dl>
+<BR>_HelloImplBase<BR>
+
+<dl><dl>
+<dt>Abstract
+class to use as parent class to server
+</dl></dl>
+<BR>HelloPackage<BR>
+
+<dl><dl>
+<dt>A
+Java package used to contain any IDL types nested in the Hello interface
+</dl></dl>
+<BR>HelloHelper<BR>
+
+<dl><dl>
+<dt>A
+Java class that allows IDL user-defined types to be manipulated in various ways
+</dl></dl>
+<BR>HelloHolder<BR>
+
+<dl><dl>
+<dt>Used
+for passing Hello objects as parameters
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 14, IDL, RMI, CORBA, WSDL Slide # 23</A><!firstVideo23></pre></DIV><B>Step
+3
+</B>
+Implementing the Server using Inheritance
+<BR><BR>
+
+<b><center>
+Classes
+generated by OrbixWeb IDL compiler Hello
+
+</center></b>
+
+<PRE>
+public interface Hello
+    extends org.omg.CORBA.Object
+{
+    public String sayHello() ;
+    public java.lang.Object _deref() ;
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 14, IDL, RMI, CORBA, WSDL Slide # 24</A><!firstVideo24></pre></DIV>
+</PRE>
+
+<b><center>
+_HelloImplBase
+</center></b>
+
+<PRE>
+import IE.Iona.OrbixWeb._OrbixWeb;
+public abstract class _HelloImplBase 
+    extends _HelloSkeleton 
+    implements Hello 
+{
+    public _HelloImplBase() {
+        org.omg.CORBA.ORB.init().connect(this);
+    }
+    public _HelloImplBase(String marker) {
+        _OrbixWeb.ORB(org.omg.CORBA.ORB.init()).connect(this,marker);
+    }
+    public _HelloImplBase(IE.Iona.OrbixWeb.Features.LoaderClass loader) {
+        _OrbixWeb.ORB(org.omg.CORBA.ORB.init()).connect(this,loader);
+    }
+    public _HelloImplBase(String marker,
+                        IE.Iona.OrbixWeb.Features.LoaderClass loader) {
+        _OrbixWeb.ORB(org.omg.CORBA.ORB.init()).connect(this,marker,loader);
+    }
+    public java.lang.Object _deref() {
+        return this;
+    }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 14, IDL, RMI, CORBA, WSDL Slide # 25</A><!firstVideo25></pre></DIV>
+</PRE>
+
+<b><center>
+Programmer
+Implemented ClassesHelloImplementation 
+
+</center></b>
+
+<PRE>
+public class HelloImplementation extends _HelloImplBase
+   {
+   public String sayHello()
+      {
+      return "Hello World";
+      }
+   }
+</PRE>
+
+<b><center>
+HelloServer
+</center></b>
+
+<PRE>
+import IE.Iona.OrbixWeb._CORBA;
+import IE.Iona.OrbixWeb.CORBA.ORB;
+public class HelloServer
+   {
+   public static void main (String args[])
+      {
+      org.omg.CORBA.ORB ord =
+         org.omg.CORBA.ORB.init();
+      
+      try
+         {
+         Hello server = new HelloImplementation();
+         _CORBA.Orbix.impl_is_ready( "HelloServer" );
+         System.out.println("Server going Down");
+         }
+      catch ( org.omg.CORBA.SystemException corbaError)
+         {
+         System.out.println("Exception " + corbaError);
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 14, IDL, RMI, CORBA, WSDL Slide # 26</A><!firstVideo26></pre></DIV>
+</PRE>
+<B>Step
+4
+</B>
+Compiling the Server
+<BR><BR>The
+classpath must include the following:
+<BR><BR>
+
+<dl><dl>
+<dt>Java
+JDK classes
+
+<dt>org.omg.CORBA
+package
+
+<dt>IR.Iona.OrbixWeb
+package
+</dl></dl>
+<BR>Must
+compile the following classes:
+<BR><BR>
+
+<PRE>
+Hello.java
+_HelloSkeleton.java
+_HelloImplBase.java
+HelloImplementation.java
+HelloServer.java
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 14, IDL, RMI, CORBA, WSDL Slide # 27</A><!firstVideo27></pre></DIV><B>Step
+5
+</B>
+Registering and running the Server
+<BR><BR>Make
+sure that the OrbixWeb daemon (orbixdj) is running on the server machine
+<BR><BR>You
+start the deamon by the command:
+<BR><BR>
+
+<PRE>
+orbixdj -textConsole
+</PRE>
+<BR>Now
+register the server via:
+<BR><BR>
+
+<PRE>
+putit HelloServer -java HelloServer
+</PRE>
+<BR>Now
+run the server via 
+<BR><BR>
+
+<PRE>
+java HelloServer
+</PRE>
+<BR>Note
+running the server is not normally required, however, since the server is not
+in a package it is hard to get the ORB to activate the server. We will address
+this issue later
+<BR><BR>Details
+of the above process will be discussed later
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 14, IDL, RMI, CORBA, WSDL Slide # 28</A><!firstVideo28></pre></DIV><B>Step
+6
+</B>
+Writing the client
+<BR><BR>
+
+<b><center>
+HelloClient.java
+</center></b>
+<BR>
+
+<PRE>
+import IE.Iona.OrbixWeb._CORBA;
+import org.omg.CORBA.ORB;
+public class HelloClient
+   {
+   public static void main(String args[])
+      {
+      ORB.init();
+      
+      String hostname = "eli.sdsu.edu";
+      String serverLabel = ":HelloServer";
+      Hello server = HelloHelper.bind( serverLabel, hostname);
+      System.out.println( server.sayHello() );
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 14, IDL, RMI, CORBA, WSDL Slide # 29</A><!firstVideo29></pre></DIV><B>Step
+7
+</B>
+Compiling and Running the client
+<BR><BR>Compile
+the classes:
+<BR><BR>
+
+<PRE>
+_HelloStub.java
+HelloClient.java
+</PRE>
+<BR>Now
+run the client with the command:
+<BR><BR>java
+HelloClient
+<BR><BR>
+
+<b><center>
+Output
+- Client Window
+
+</center></b>
+
+<PRE>
+[New IIOP Connection (eli.sdsu.edu,IT_daemon, null,null,pid=0) ]
+[New IIOP Connection (eli.sdsu.edu,HelloServer, null,null,pid=0) ]
+Hello World
+</PRE>
+<BR><BR>
+
+<b><center>
+Output
+- Server Window
+
+</center></b>
+
+<PRE>
+[ HelloServer: New Connection (eli.sdsu.edu:59201) ]
+[ HelloServer: End of IIOP connection (eli.sdsu.edu:59201) ]
+</PRE>
+<BR><BR>
+
+<b><center>
+Output
+- Daemon Window
+
+</center></b>
+
+<PRE>
+[ IT_daemon: New Connection (eli.sdsu.edu:59200) ]
+[ IT_daemon: End of IIOP connection (eli.sdsu.edu:59200) ]
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 14, IDL, RMI, CORBA, WSDL Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+IDL
+</center></b>
+<BR>Interface
+Definition language
+<BR><BR>
+
+<b><center>
+RMI
+</center></b>
+<BR>
+
+<PRE>
+public interface Hello extends java.rmi.Remote 
+   {
+   String sayHello() throws java.rmi.RemoteException;
+   }
+</PRE>
+<BR>
+
+<b><center>
+CORBA
+</center></b>
+<BR>
+
+<PRE>
+interface Hello
+   {
+   string sayHello();
+   };
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 14, IDL, RMI, CORBA, WSDL Slide # 31</A><!firstVideo31></pre></DIV><a name="_Toc446059476"></a><BR>
+<A NAME="Heading17"></A><H1 ALIGN=CENTER>
+WSDL</H1>
+<BR>
+
+<b><center>
+WSDL
+Elements
+
+</center></b>
+<BR>
+<UL>
+<LI>   Types
+
+</UL>
+<dl><dl>
+<dt>Container
+for data type definitions
+
+<dt>XML
+schema defining types used
+</dl></dl>
+<UL>
+<LI>   Message</UL>
+<dl><dl>
+<dt>Abstract,
+typed definition of the data being communicated
+
+<dt>Defines
+the set of parameters used in method signatures
+</dl></dl>
+
+<BR>
+<UL>
+<LI>   Operation</UL>
+<dl><dl>
+<dt>Abstract
+description of an action supported by the service
+
+<dt>Set
+of messages
+</dl></dl>
+<BR>
+<UL>
+<LI>   Port
+Type
+</UL>
+<dl><dl>
+<dt>Abstract
+set of operations supported by one or more endpoints
+
+<dt>Each
+child operation defines an abstract method signature
+
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 14, IDL, RMI, CORBA, WSDL Slide # 32</A><!firstVideo32></pre></DIV></dl></dl>
+<BR>
+<UL>
+<LI>   Binding
+</UL>
+<dl><dl>
+<dt>A
+concrete protocol and data format specification for a particular port type
+
+<dt>Details
+of how elements in portType are converted into concrete representation of data
+formats (XML) and protocols( http)
+</dl></dl>
+<BR>
+<UL>
+<LI>   Port
+</UL>
+<dl><dl>
+<dt>A
+single endpoint defined as a combination of a binding and a network address
+</dl></dl>
+<BR>
+<UL>
+<LI>   Service</UL>
+<dl><dl>
+<dt>A
+collection of related endpoints
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 14, IDL, RMI, CORBA, WSDL Slide # 33</A><!firstVideo33></pre></DIV>
+
+<b><center>
+Standard
+WSDL Namespaces
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="95">
+      <COL width="317">
+      <COL width="108">
+</COLGROUP>
+<TR>
+<TD WIDTH=95 >
+Namespace<BR>
+</TD>
+<TD WIDTH=317 >
+URI<BR>
+</TD>
+<TD WIDTH=108 >
+Definition
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+wsdl<BR>
+</TD>
+<TD WIDTH=317 >
+<A HREF="http://schemas.xmlsoap.org/wsdl/">http://schemas.xmlsoap.org/wsdl/</A><BR>
+</TD>
+<TD WIDTH=108 >
+WSDL
+framework
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+soap<BR>
+</TD>
+<TD WIDTH=317 >
+<A HREF="http://schemas.xmlsoap.org/wsdl/soap/">http://schemas.xmlsoap.org/wsdl/soap/</A><BR>
+</TD>
+<TD WIDTH=108 >
+WSDL
+SOAP binding
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+http<BR>
+</TD>
+<TD WIDTH=317 >
+<A HREF="http://schemas.xmlsoap.org/wsdl/http/">http://schemas.xmlsoap.org/wsdl/http/</A><BR>
+</TD>
+<TD WIDTH=108 >
+WSDL
+HTTP GET &amp; POST binding
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+mime<BR>
+</TD>
+<TD WIDTH=317 >
+<A HREF="http://schemas.xmlsoap.org/wsdl/mime/">http://schemas.xmlsoap.org/wsdl/mime/</A><BR>
+</TD>
+<TD WIDTH=108 >
+WSDL
+MIME binding
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+soapenc<BR>
+</TD>
+<TD WIDTH=317 >
+<A HREF="http://schemas.xmlsoap.org/soap/encoding/">http://schemas.xmlsoap.org/soap/encoding/</A><BR>
+</TD>
+<TD WIDTH=108 >
+SOAP
+1.1Encoding
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+soapenv<BR>
+</TD>
+<TD WIDTH=317 >
+<A HREF="http://schemas.xmlsoap.org/soap/envelope/">http://schemas.xmlsoap.org/soap/envelope/</A><BR>
+</TD>
+<TD WIDTH=108 >
+SOAP
+1.1 Envelope
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+xsi<BR>
+</TD>
+<TD WIDTH=317 >
+http://www.w3.org/2000/10/XMLSchema-instance
+
+<BR>
+</TD>
+<TD WIDTH=108 >
+XSD
+Instance namespace
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+xsd<BR>
+</TD>
+<TD WIDTH=317 >
+<A HREF="http://www.w3.org/2000/10/XMLSchema">http://www.w3.org/2000/10/XMLSchema</A><BR>
+</TD>
+<TD WIDTH=108 >
+Schema
+namespace 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+tns<BR>
+</TD>
+<TD WIDTH=317 >
+Varies
+<BR>
+</TD>
+<TD WIDTH=108 >
+This
+namespace
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 14, IDL, RMI, CORBA, WSDL Slide # 34</A><!firstVideo34></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+&lt;?xml version="1.0"?&gt;
+&lt;definitions name="BabelFishService" 
+   xmlns:tns="http://www.xmethods.net/sd/BabelFishService.wsdl" 
+   targetNamespace="http://www.xmethods.net/sd/BabelFishService.wsdl" 
+   xmlns:xsd="http://www.w3.org/1999/XMLSchema" 
+   xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" 
+   xmlns="http://schemas.xmlsoap.org/wsdl/"&gt;
+   &lt;message name="BabelFishRequest"&gt;
+      &lt;part name="translationmode" type="xsd:string"/&gt;
+      &lt;part name="sourcedata" type="xsd:string"/&gt;
+   &lt;/message&gt;
+   &lt;message name="BabelFishResponse"&gt;
+      &lt;part name="return" type="xsd:string"/&gt;
+   &lt;/message&gt;
+   &lt;portType name="BabelFishPortType"&gt;
+      &lt;operation name="BabelFish"&gt;
+         &lt;input message="tns:BabelFishRequest" name="BabelFish"/&gt;
+         &lt;output message="tns:BabelFishResponse" 
+            name="BabelFishResponse"/&gt;
+      &lt;/operation&gt;
+   &lt;/portType&gt;
+   &lt;binding name="BabelFishBinding" type="tns:BabelFishPortType"&gt;
+      &lt;soap:binding style="rpc" 
+         transport="http://schemas.xmlsoap.org/soap/http"/&gt;
+      &lt;operation name="BabelFish"&gt;
+         &lt;soap:operation soapAction="urn:xmethodsBabelFish#BabelFish"/&gt;
+         &lt;input&gt;
+            &lt;soap:body use="encoded" namespace="urn:xmethodsBabelFish" 
+            encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/&gt;
+         &lt;/input&gt;
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio35><A name="slide35">Doc 14, IDL, RMI, CORBA, WSDL Slide # 35</A><!firstVideo35></pre></DIV>
+         &lt;output&gt;
+            &lt;soap:body use="encoded" namespace="urn:xmethodsBabelFish" 
+            encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/&gt;
+         &lt;/output&gt;
+      &lt;/operation&gt;
+   &lt;/binding&gt;
+   &lt;service name="BabelFish"&gt;
+      &lt;documentation&gt;
+            Translates text of up to 5k in length, between a variety of languages.
+      &lt;/documentation&gt;
+      &lt;port name="BabelFishPort" binding="tns:BabelFishBinding"&gt;
+         &lt;soap:address 
+            location="http://services.xmethods.net:80/perl/soaplite.cgi"/&gt;
+      &lt;/port&gt;
+   &lt;/service&gt;
+&lt;/definitions&gt;
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../javaSoap/javaSoap.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring03/cs683/notes/idl/idl.html&width=0&type=alt>
+	</SUB> visitors since 13-Mar-03
+	&nbsp&nbsp&nbsp<A HREF="../SOAPServer/SOAPServer.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

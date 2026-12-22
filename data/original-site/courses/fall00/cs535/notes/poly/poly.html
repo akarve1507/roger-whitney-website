@@ -1,0 +1,566 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 4, Polymorphism
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming & Design<BR>
+		Fall Semester, 2000<BR>
+		Polymorphism
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../testing/testing.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../explore/explore.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2000, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 05-Sep-00</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 4, Polymorphism </H3></CENTER>
+<UL>
+<A HREF="poly.html#Heading1">Polymorphism</A><BR>
+<UL>
+<A HREF="poly.html#Heading2">Polymorphism and C++ </A><BR>
+<A HREF="poly.html#Heading3">Simplistic Example</A><BR>
+<A HREF="poly.html#Heading4">Banking Classes</A><BR>
+<A HREF="poly.html#Heading5">Avoid Case (and if) Statements</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR><I>Designing
+Object-Oriented Software
+</I>,
+Wirfs-Brock, Wilkerson, Wiener, Chapter 2
+<BR><BR>Design
+Patterns: Elements of Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, 1995
+<BR><BR>
+
+<b><center>
+Reading
+</center></b>
+<BR><I>Designing
+Object-Oriented Software
+</I>,
+Wirfs-Brock, Wilkerson, Wiener, Chapter 2
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 4, Polymorphism Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc441995152"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Polymorphism<A NAME="Index1"></A><A NAME="Index2"></A></H1>
+
+<dl><dl>
+<dt></dl></dl>
+Objects
+with the same interface can be substituted for each other at run-time
+<BR><BR>Objects
+will behave according to their type
+<BR><BR>In
+C++ polymorphism requires
+<BR>
+<UL>
+<LI>   Inheritance<LI>   Pointers<LI>   Virtual
+functions
+</UL><BR>In
+Java polymorphism requires
+<BR>
+<UL>
+<LI>   Inheritance
+or
+<LI>   Interfaces</UL><BR><BR>In
+Smalltalk polymorphism does not require inheritance
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 4, Polymorphism Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Java
+Inheritance Example
+
+</center></b>
+
+<PRE>
+public class Parent{
+   public void foo() {
+      System.out.println( "Parent foo" );
+      bar();
+   }
+   
+   public void bar(){
+      System.out.println( "Parent bar" );
+   }
+}
+public class ChildFoo extends Parent{
+   public void foo(){
+      System.out.println( "ChildFoo foo" );
+      bar();
+   }
+}
+public class ChildBar extends Parent{
+   public void bar(){
+      System.out.println( "ChildBar bar" );
+   }
+}
+</PRE>
+
+<b><center>
+What
+is the Output Here?
+
+</center></b>
+
+<PRE>
+public  class Test {   
+   public static void main(String[] args)   {
+      Parent test = new Parent();
+      test.foo();
+      test = new ChildFoo();
+      test.foo();
+      test = new ChildBar();
+      test.foo();
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 4, Polymorphism Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Java
+Interface Example
+
+</center></b>
+
+<PRE>
+public interface Parent{
+   public void foo();
+   public void bar();
+}
+public class ChildFoo implements Parent{
+   public void foo(){
+      System.out.println( "ChildFoo foo" );
+      bar();
+   }
+   public void bar(){
+      System.out.println( "ChildFoo bar" );
+   }
+}
+public class ChildBar implements Parent{
+   public void foo(){
+      System.out.println( "ChildBar foo" );
+      bar();
+   }
+   public void bar(){
+      System.out.println( "ChildBar bar" );
+   }
+}
+</PRE>
+
+<b><center>
+What
+is the Output Here?
+
+</center></b>
+
+<PRE>
+public  class Test{   
+   public static void main(String[] args) {
+      Parent test = new ChildFoo();
+      test.foo();
+      test = new ChildBar();
+      test.foo();
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 4, Polymorphism Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc441995153"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Polymorphism
+and C++<A NAME="Index3"></A>
+</H2>
+See
+<A HREF="http://www.eli.sdsu.edu/courses/fall95/cs596_1/notes/Poly/Poly.html">http://www.eli.sdsu.edu/courses/fall95/cs596_1/notes/Poly/Poly.html</A>
+for a more complete example of polymorphism and C++
+<BR><BR>
+
+<PRE>
+#include &lt;iostream.h&gt;
+class  Parent {
+public:
+   void virtual foo();
+   void virtual bar();
+};
+void Parent::foo() {
+   cout &lt;&lt; "Parent foo" &lt;&lt; endl;
+   bar();
+}
+void Parent::bar() { cout &lt;&lt; "Parent bar" &lt;&lt; endl; }
+class ChildFoo : public Parent {
+   void virtual foo();
+};
+void ChildFoo::foo() {
+   cout &lt;&lt; "ChildFoo foo" &lt;&lt; endl;
+   bar();
+}
+class ChildBar : public Parent {
+   void virtual bar();
+};
+void ChildBar::bar() { cout &lt;&lt; "ChildBar bar" &lt;&lt; endl; }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 4, Polymorphism Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Virtual
++ Pointers
+
+</center></b>
+<BR>
+
+<PRE>
+int main() {
+   Parent*  test = new Parent;
+   test-&gt;foo();
+   test = new ChildFoo;
+   test-&gt;foo();
+   test = new ChildBar;
+   test-&gt;foo();
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Parent foo
+Parent bar
+ChildFoo foo
+Parent bar
+Parent foo
+ChildBar bar
+</PRE>
+<BR>
+
+<b><center>
+Just
+Virtual
+
+</center></b>
+
+<PRE>
+int main() {
+   Parent  test;
+   test.foo();
+   ChildFoo child;
+   test = child;
+    test.foo();
+}
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Parent foo
+Parent bar
+Parent foo
+Parent bar
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 4, Polymorphism Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+C++
+without Virtual Functions
+
+</center></b>
+
+<PRE>
+#include &lt;iostream.h&gt;
+class  Parent {
+public:
+   void foo();
+   void bar();
+};
+void Parent::foo() {
+   cout &lt;&lt; "Parent foo" &lt;&lt; endl;
+   bar();
+}
+void Parent::bar() { cout &lt;&lt; "Parent bar" &lt;&lt; endl; }
+class ChildFoo : public Parent {
+public:
+   void virtual foo();
+};
+void ChildFoo::foo() {
+   cout &lt;&lt; "ChildFoo foo" &lt;&lt; endl;
+   bar();
+}
+class ChildBar : public Parent {
+   void virtual bar();
+};
+void ChildBar::bar() { cout &lt;&lt; "ChildBar bar" &lt;&lt; endl; }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 4, Polymorphism Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Pointers
+but not Virtual
+
+</center></b>
+<BR>
+
+<PRE>
+int main() {
+   Parent*  test = new Parent;
+   test-&gt;foo();
+   test = new ChildFoo;
+   test-&gt;foo();
+   test = new ChildBar;
+   test-&gt;foo();
+   ChildFoo child;
+   child.foo();
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Parent foo
+Parent bar
+Parent foo
+Parent bar
+Parent foo
+Parent bar
+ChildFoo foo
+Parent bar
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 4, Polymorphism Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc441995154"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Simplistic
+Example
+</H2>
+<BR>Last
+Federal Virtual Bank wants its entire banking software redone in Java, so it
+can shut down its branch offices and perform all its business via the WWW. 
+<BR><BR>Customer
+records include the customers name, address, personal information, passwords,
+etc. and accounts. 
+<BR><BR>The
+bank offers various types of accounts: checking, savings, CD, Junior savings
+accounts.
+<BR><BR>Bank
+officers will introduce new types of accounts from time to time.
+<BR><BR>Checking
+account charge 12 cents/check unless the average account balance for the month
+is greater than $1,000. The first three ATM transactions per month are free.
+Additional ATM transactions cost 50 cents.
+<BR><BR>All
+transactions over $1,000 dollars must be reported to the federal government.
+<BR><BR>Junior
+savings accounts are for children under the age of 13. Children can deposit any
+amount into the account. Deposits of over $100 are reported to their parents.
+Children can withdrawal up to $10 from the account. Individual withdrawals over
+$10 must be verified by a parent. Total withdrawals over $100 per month are
+reported to the parents.
+<BR><BR>Transactions
+include time &amp; date, amount, location, type of transaction, account number
+and teller.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 4, Polymorphism Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc441995155"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Banking
+Classes
+</H2>
+<BR>Customer<BR><BR>Transaction<BR><BR>Currency<BR><BR><BR>
+
+<center>
+<IMG HEIGHT=195 WIDTH=307 SRC="poly00.gif">
+</center>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 4, Polymorphism Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Account
+</center></b>
+<BR>
+
+<PRE>
+abstract class account {
+   public static final boolean VALID = true;
+   protected Customer accountOwner;
+   protected Currency   balance;
+   protected Stack accountHistory;
+   // Other fields left out
+   public void processTransaction( Transaction accountActivity ) {
+      
+      if ( validateTransaction( accountActivity ) == VALID )
+         commitTransaction( accountActivity );
+      else
+         // report the problem. Code not shown
+   }
+   
+   protected abstract boolean validateTransaction( Transaction 
+                                       accountActivity 
+                                      );
+   protected abstract void commitTransaction( Transaction 
+                                      accountActivity 
+                                    );
+   // other methods left out
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 4, Polymorphism Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Account
+Class Inheritance
+
+</center></b>
+<BR>
+
+<center>
+<IMG HEIGHT=544 WIDTH=496 SRC="poly01.gif"><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 4, Polymorphism Slide # 13</A><!firstVideo13></pre></DIV>
+</center>
+
+<b><center>
+Polymorphism
+</center></b>
+<BR>
+
+<PRE>
+Account  newCustomer;
+newCustomer = magicFunctionToCreateNewAccount()
+newCustomer.processTransaction( amount );
+</PRE>
+Which
+processTransaction is called?
+<BR><BR><BR><BR>Adding
+new types of accounts to program requires:
+<BR><BR>
+
+<dl><dl>
+<dt>Adding
+new subclasses
+
+<dt>Changing
+code that creates objects
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 4, Polymorphism Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Modular
+Design Rule<A NAME="Index4"></A>
+</center></b>
+<BR>
+
+<center>
+<IMG HEIGHT=102 WIDTH=107 SRC="poly02.gif">
+</center>
+<a name="_Toc441995156"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Avoid
+Case (and if) Statements
+</H2>
+
+<center>
+
+</center>
+
+<PRE>
+switch  (  newCustomer.accountType ) {
+   case SAVINGS:
+      // Code to process Savings account
+   case CD:
+      // Code to process CD account
+   case CHECKING:
+      // Code to process Checking account
+   // etc.
+}
+</PRE>
+
+<dl><dl>
+<dt></dl></dl>
+
+<b><center>
+Use
+Polymorphism
+
+</center></b>
+
+<center>
+
+</center>
+
+<PRE>
+newCustomer.processTransaction( amount );
+</PRE>
+<BR>Supports:<BR><BR>
+<TABLE >
+<COLGROUP>
+      <COL width="247">
+      <COL width="247">
+</COLGROUP>
+<TR>
+<TD WIDTH=247 >
+
+<dl><dl>
+<dt>Composability</dl></dl>
+</TD>
+<TD WIDTH=247 >
+
+<dl><dl>
+<dt>Continuity</dl></dl>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../testing/testing.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall00/cs580/notes/poly/poly.html&width=0&type=alt>
+	</SUB> visitors since 05-Sep-00
+	&nbsp&nbsp&nbsp<A HREF="../explore/explore.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

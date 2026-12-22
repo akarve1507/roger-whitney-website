@@ -1,0 +1,840 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 18, Saving Data in Files
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming<BR>
+		Fall Semester, 2003<BR>
+		Saving Data in Files
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../webToolkit/webToolkit.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 04-Dec-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 18, Saving Data in Files </H3></CENTER>
+<UL>
+<A HREF="data.html#Heading1">References</A><BR>
+<A HREF="data.html#Heading2">Saving Data in Files</A><BR>
+<UL>
+<A HREF="data.html#Heading3">Simple Text Files</A><BR>
+<A HREF="data.html#Heading4">StoreString &#8211; Saving Objects in ASCII</A><BR>
+<A HREF="data.html#Heading5">BOSS &#8211; Binary Object Storage System</A><BR>
+<A HREF="data.html#Heading6">XML Configuration Files</A><BR>
+<A HREF="data.html#Heading7">OmniBase &#8211; Object Database</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<H1 ALIGN=CENTER>
+<a name="_Toc450101960"></a><BR>
+References</H1>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+</H1>
+<BR>VisualWorks
+Developer&#8217;s Guide, Chapter 21 Binary Object Files
+<BR><BR>OmniBase
+documentation, 
+<A HREF="http://www.gorisek.com/homepage/index.html">http://www.gorisek.com/homepage/index.html</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 18, Saving Data in Files Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc450101961"></a><BR>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Saving
+Data in Files
+</H1>
+<BR>
+
+<b><center>
+Some
+Issues
+
+</center></b>
+<UL>
+<LI>   ASCII
+verses Binary Files
+<LI>   Extracting
+data from objects verse saving objects
+<LI>   Multiple
+program access of data
+<LI>   Concurrent
+access to data file
+<LI>   Nested
+Objects
+<LI>   Circular
+references
+<LI>   Handling
+changes in class of a saved object
+<LI>   Searching
+for data in the saved file
+<LI>   Updating
+file after change of object
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 18, Saving Data in Files Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Handling
+changes in class of a saved object
+
+</center></b>
+<BR>Save
+an object or data in an object to a file
+<BR><BR>Modify
+the class by:
+<BR><BR>
+<UL>
+<LI>   Adding
+methods
+<LI>   Removing
+methods
+<LI>   Adding
+instance variables
+<LI>   Removing
+instance variables
+<LI>   Renaming
+instance variables
+<LI>   Reordering
+instance variables
+</UL><BR>Read
+the data in the file
+<BR><BR>Recreate
+the object
+<BR><BR>What
+happens?
+<BR><BR><BR>In
+Smalltalk adding/removing methods does not affect recreating the object
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 18, Saving Data in Files Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Customer
+Class Used in Examples
+
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk defineClass: #Customer
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'name phone id '
+   classInstanceVariableNames: 'nextId '
+   imports: ''
+   category: 'Course-GUI-Examples'
+</PRE>
+<BR>"--
+-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- "!
+<BR><BR><BR>
+
+<b><center>
+Customer
+class methods
+
+</center></b>
+<BR>
+
+<PRE>
+name: nameString phone: phoneString
+   ^self new 
+      name: nameString;
+      phone: phoneString;
+      id: self nextId
+</PRE>
+<BR>
+
+<PRE>
+nextId
+   nextId ifNil: [nextId := 0].
+   ^nextId := nextId + 1.
+</PRE>
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 18, Saving Data in Files Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+<BR>
+
+<PRE>
+= aCustomer
+   ^(name = aCustomer name) &amp; 
+   (phone = aCustomer phone) &amp; 
+   (id = aCustomer id)
+</PRE>
+<BR>
+
+<PRE>
+id
+   ^id
+</PRE>
+<BR>
+
+<PRE>
+id: anInteger
+   id := anInteger
+</PRE>
+<BR>
+
+<PRE>
+name
+   ^name
+</PRE>
+<BR>
+
+<PRE>
+name: aString
+   name := aString
+</PRE>
+<BR>
+
+<PRE>
+phone
+   ^phone
+</PRE>
+<BR>
+
+<PRE>
+phone: aString
+   phone := aString
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 18, Saving Data in Files Slide # 6</A><!firstVideo6></pre></DIV><a name="_Toc450101962"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Simple
+Text Files
+</H2>
+<BR>Let
+an Object know how to save/restore itself
+<BR><BR>Convert
+instance variables to strings
+<BR><BR>Use
+characters to separate instance variables
+<BR><BR>
+
+<b><center>
+Saving
+</center></b>
+
+<PRE>
+Customer&gt;&gt;saveOn: aStream 
+   aStream
+      nextPutAll: name;
+      nextPut: self fieldSeparator;
+      nextPutAll: phone;
+      nextPut: self fieldSeparator;
+      nextPutAll: id printString;
+      nextPut: self objectTerminator
+</PRE>
+<BR>
+
+<PRE>
+Customer&gt;&gt;objectTerminator
+   ^Character cr
+</PRE>
+<BR>
+
+<PRE>
+Customer&gt;&gt;fieldSeparator
+   ^$,
+</PRE>
+
+<b><center>
+Restoring
+</center></b>
+
+<PRE>
+Customer class&gt;&gt;readFrom: aStream
+   ^super new readFrom: aStream
+</PRE>
+<BR>
+
+<PRE>
+Customer&gt;&gt;readFrom: aStream
+   name := aStream upTo: self fieldSeparator.
+   phone := aStream upTo: self fieldSeparator.
+   id := (aStream upTo: self objectTerminator) asNumber
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 18, Saving Data in Files Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Sample
+UseSaving
+
+</center></b>
+
+<PRE>
+   | out customers dataFile |
+   dataFile := 'dataFile.txt' asFilename.
+   out := dataFile writeStream.
+   customers := (OrderedCollection new)
+      add: (Customer name: 'roger' phone: '1234567');
+      add: (Customer name: 'pete' phone: '1111111');
+      add: (Customer name: 'jose' phone: '2222222');
+      yourself.
+   customers do: [:each | each saveOn: out].
+   out close.
+</PRE>
+<BR>
+
+<b><center>
+Restoring
+</center></b>
+
+<PRE>
+   | customers in dataFile |
+   dataFile := 'dataFile.txt' asFilename.
+   in := dataFile readStream.
+   customers := OrderedCollection new.
+   [in atEnd] whileFalse: [customers add: (Customer readFrom: in)].
+</PRE>
+<BR>
+
+<b><center>
+dataFile.txt
+Contents
+
+</center></b>
+
+<PRE>
+roger,1234567,34
+pete,1111111,35
+jose,2222222,36
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 18, Saving Data in Files Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Issues
+</center></b>
+<BR>What
+characters to use to separate instance variables?
+<BR>What
+character to use to end an object data?
+<BR>How
+to handle nested objects?
+<BR>What
+happens when you add/remove instance fields to the class?
+<BR><BR>Properly
+selected separators allow other programs to manipulate data files
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 18, Saving Data in Files Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc450101963"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+StoreString
+&#8211; Saving Objects in ASCII
+</H2>
+<BR>
+
+<PRE>
+storeString
+   "Answer a String representation of the receiver from which 
+   the receiver can be reconstructed."
+</PRE>
+<BR><B>Automatically</B>
+serializes objects into strings
+<BR><BR>No
+need to add code to existing classes
+<BR><BR>This
+is appropriate only for smaller simpler objects. 
+<BR><BR>Can
+handle nested objects
+<BR><BR>Cannot
+handle circular references of objects.
+<BR><BR>Uses
+order of instance variables, can handle
+<BR>
+<UL>
+<LI>   Adding
+new instance variables at end
+<LI>   Renaming
+instance variables
+</UL><BR>Cannot
+handle
+<BR>
+<UL>
+<LI>   Reordering
+of instance variables
+<LI>   Removing
+of instance variables
+<LI>   Adding
+instance variable in the middle of the variable list
+</UL><BR>Calls
+storeOn: to perform work (in case you want to modify it)
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 18, Saving Data in Files Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Saving
+</center></b>
+
+<PRE>
+   | out customer dataFile |
+   dataFile := 'dataFile.txt' asFilename.
+   out := dataFile writeStream.
+   customer := Customer name: 'roger' phone: '1234567'.
+   customer storeOn: out.
+   out close.
+</PRE>
+<BR>
+
+<b><center>
+Restoring
+</center></b>
+
+<PRE>
+   |  contents customer dataFile |
+   dataFile := 'dataFile.txt' asFilename.
+   contents := dataFile contentsOfEntireFile.
+   customer :=Compiler evaluate: contents.
+   customer inspect
+</PRE>
+<BR>
+
+<b><center>
+dataFile.txt
+Contents
+
+</center></b>
+
+(Customer basicNew instVarAt: 1 put: 'roger'; instVarAt: 2 put: '1234567';
+instVarAt: 3 put: 37; yourself)
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 18, Saving Data in Files Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+storeString
+Nested Object Example
+
+</center></b>
+<BR><BR>
+
+<b><center>
+Saving
+</center></b>
+
+<PRE>
+   | out customers dataFile |
+   dataFile := 'dataFile.txt' asFilename.
+   out := dataFile writeStream.
+   customers := (OrderedCollection new)
+      add: (Customer name: 'roger' phone: '1234567');
+      add: (Customer name: 'pete' phone: '1111111');
+      add: (Customer name: 'jose' phone: '2222222');
+      yourself.
+   out          
+      nextPutAll: customers storeString;
+      close
+   &#8220;Could also use customers storeOn: out&#8221;
+</PRE>
+
+<b><center>
+Restoring
+</center></b>
+
+<PRE>
+   |  contents customers dataFile |
+   dataFile := 'dataFile.txt' asFilename.
+   contents := dataFile contentsOfEntireFile.
+   customers :=Compiler evaluate: contents.
+</PRE>
+<BR>
+
+<b><center>
+dataFile.txt
+Contents
+
+</center></b>
+((Core.OrderedCollection
+new) add: (Customer basicNew instVarAt: 1 put: 'roger'; instVarAt: 2 put:
+'1234567'; instVarAt: 3 put: 39; yourself); add: (Customer basicNew instVarAt:
+1 put: 'pete'; instVarAt: 2 put: '1111111'; instVarAt: 3 put: 40; yourself);
+add: (Customer basicNew instVarAt: 1 put: 'jose'; instVarAt: 2 put: '2222222';
+instVarAt: 3 put: 41; yourself); yourself)
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 18, Saving Data in Files Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+What
+happens when you change an object?
+
+</center></b>
+<BR>You
+must save it again
+<BR><BR>If
+saved in a collection must save the entire collection
+<BR><BR><BR>
+
+<PRE>
+   |  contents customers dataFile |
+   dataFile := 'dataFile.txt' asFilename.
+   contents := dataFile contentsOfEntireFile.
+   customers :=Compiler evaluate: contents.
+   customers first name: &#8216;foo&#8217;.
+   out := dataFile writeStream.
+   customers storeOn: out.
+   out close. 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 18, Saving Data in Files Slide # 13</A><!firstVideo13></pre></DIV><a name="_Toc450101964"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+BOSS
+&#8211; Binary Object Storage System
+</H2>
+<BR>Stores
+objects in binary
+<BR><BR>Handles
+nested objects
+<BR><BR>Handles
+circular references of objects
+<BR><BR>Very
+sensitive to changes in Class
+<BR><BR>You
+must provide code to convert between old and new format
+<BR><BR><BR>Need
+to load the BOSS parcel
+<BR><BR>In
+the Parcel Manager it is located in Application development
+<BR><BR>See
+Chapter 21 Binary Object Files in VisualWorks Developer&#8217;s Guide
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 18, Saving Data in Files Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Storing
+</center></b>
+
+<PRE>
+   | bos customers dataFile |
+   dataFile := 'dataFile.txt' asFilename.
+   bos  := BinaryObjectStorage onNew: dataFile writeStream.
+   customers := (OrderedCollection new)
+      add: (Customer name: 'roger' phone: '1234567');
+      add: (Customer name: 'pete' phone: '1111111');
+      add: (Customer name: 'jose' phone: '2222222');
+      yourself.
+   [bos nextPutAll: customers] ensure: [bos close]
+</PRE>
+<BR><BR>
+
+<b><center>
+Restoring
+</center></b>
+
+<PRE>
+   |  customers dataFile |
+   dataFile := 'dataFile.txt' asFilename.
+   bos  := BinaryObjectStorage onOldNoScan: dataFile readStream.
+   [customers := bos contents] ensure: [bos close].
+</PRE>
+<BR>
+
+<b><center>
+Searching
+the file
+
+</center></b>
+
+<PRE>
+   |  nextCustomer dataFile |
+   dataFile := 'dataFile.txt' asFilename.
+   bos  := BinaryObjectStorage onOldNoScan: dataFile readStream.
+   [[bos atEnd]
+      whileFalse: 
+         [nextCustomer := bos next.
+         nextCustomer name = 'pete' ifTrue:[^nextCustomer]]] 
+   ensure: [bos close]
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 18, Saving Data in Files Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+What
+happens when you change an object?
+
+</center></b>
+<BR>You
+must save it again
+<BR><BR>If
+saved in a collection must save the entire collection
+<BR><BR><BR>
+
+<PRE>
+
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 18, Saving Data in Files Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc450101965"></a>
+</PRE>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+XML
+Configuration Files
+</H2>
+<BR>Download
+from main course page
+<BR><BR>Stores
+objects using XML
+<BR><BR>Handles
+nested objects
+<BR><BR>Handles
+circular references of objects
+<BR><BR>Very
+tolerant of changes in class of stored objects
+<BR><BR>Uses
+name of instance variable to restore object, so can
+<BR><BR>
+<UL>
+<LI>   Add
+instance variable 
+<LI>   Remove
+instance variables
+<LI>   Reorder
+instance variables
+</UL><BR><BR>Note
+the full name of the class is Tools.XMLConfigFileSupport.XMLConfigFile 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 18, Saving Data in Files Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Saving
+Multiple Objects
+
+</center></b>
+<BR>
+
+<PRE>
+   |  xmlFile |
+   xmlFile :=XMLConfigFile filename: 'dataFile.txt'.
+   xmlFile 
+      saveObject: (Customer name: 'roger' phone: '1234567');
+      saveObject: (Customer name: 'pete' phone: '1111111');
+      saveObject: (Customer name: 'jose' phone: '2222222');
+      saveConfiguration.
+</PRE>
+<BR>
+
+<b><center>
+Restoring
+</center></b>
+
+<PRE>
+   |  xmlFile objects customer1 customer2  customer3 |
+   xmlFile :=XMLConfigFile filename: 'dataFile.txt'.
+   objects :=xmlFile loadConfiguration.
+   customer1 := objects first.
+   customer2 := objects at: 2.
+   customer3 := objects at: 3
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 18, Saving Data in Files Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+
+<b><center>
+Saving
+a Collection
+
+</center></b>
+<BR>
+
+<PRE>
+   |  xmlFile |
+   xmlFile :=XMLConfigFile filename: 'dataFile.txt'.
+   customers := (OrderedCollection new)
+      add: (Customer name: 'roger' phone: '1234567');
+      add: (Customer name: 'pete' phone: '1111111');
+      add: (Customer name: 'jose' phone: '2222222');
+      yourself.
+   xmlFile 
+      saveObject: customers;
+      saveConfiguration.
+</PRE>
+<BR>
+
+<b><center>
+Restoring
+</center></b>
+
+<PRE>
+   |  xmlFile |
+   xmlFile :=XMLConfigFile filename: 'dataFile.txt'.
+   objects :=xmlFile loadConfiguration.
+   customers := objects first.
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 18, Saving Data in Files Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc450101966"></a>
+</PRE>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+OmniBase
+&#8211; Object Database
+</H2>
+<BR>Handles
+nested objects
+<BR><BR>Handles
+circular references of objects
+<BR><BR>Very
+tolerant of changes in Classes of stored objects.
+<BR><BR>Can
+search for an object
+<BR><BR>Edit
+and save one object with having to resave all objects
+<BR><BR>Handles
+concurrent access
+<BR><BR>Supports
+transactions with rollback
+<BR><BR>Do
+not need separate database process
+<BR><BR>Download
+educational version at: 
+<A HREF="http://www.gorisek.com/homepage/index.html">http://www.gorisek.com/homepage/index.html</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 18, Saving Data in Files Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Creating
+</center></b>
+<BR>
+
+<PRE>
+   |  database |
+   database :=OmniBase createOn: 'data'.
+   database close.
+</PRE>
+<BR>You
+can create and use the database before closing
+<BR>Creating
+is done once, so I do it here to get to over with
+<BR>
+
+<PRE>
+
+</PRE>
+
+<b><center>
+Simple
+adding to Database
+
+</center></b>
+
+<PRE>
+
+   |  database |
+   database :=OmniBase openOn: 'data'.
+   [ OmniBase root
+      at: 'test'
+      put: (OrderedCollection newPersistent
+         add: 'string object';
+         add: 1;
+         add: Date today;
+         yourself) ] evaluateAndCommitIn: db newTransaction.
+</PRE>
+<BR>
+
+<b><center>
+Accessing
+</center></b>
+<BR>
+
+<PRE>
+   |  database date |
+   database :=OmniBase openOn: 'data'.
+   [ date:= (OmniBase root at: 'test') last ] evaluateIn: database newTransaction.
+   ^date
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 18, Saving Data in Files Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Modifying
+
+</center></b>
+<BR>Modifying
+the collect at test
+<BR><BR>
+
+<PRE>
+   |  database test |
+   database :=OmniBase openOn: 'data'.
+   [ test:=  (OmniBase root at: 'test'). 
+   test add: 'Hi Mom'.
+   test markDirty] evaluateAndCommitIn: database newTransaction.
+   database close.
+</PRE>
+Don&#8217;t
+have to resave all objects in the file
+<BR><BR><BR>Object
+needs to be persistent and marked dirty
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 18, Saving Data in Files Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Customer
+ExampleAdding the Customers
+
+</center></b>
+
+<PRE>
+   |  database customers |
+   database :=OmniBase openOn: 'data'.
+   customers := (OrderedCollection new)
+      add: (Customer name: 'roger' phone: '1234567');
+      add: (Customer name: 'pete' phone: '1111111');
+      add: (Customer name: 'jose' phone: '2222222');
+      yourself.
+   [customers makePersistent.
+   customers do: [:each | each makePersistent]. 
+   OmniBase root
+      at: 'customers'
+      put: customers ] evaluateAndCommitIn: database newTransaction.
+   database close.
+</PRE>
+<BR>
+
+<b><center>
+Accessing
+and Modifying a Customer
+
+</center></b>
+<BR>
+
+<PRE>
+   |  database customers toChange  |
+   database :=OmniBase openOn: 'data'.
+   [customers :=  OmniBase root at: 'customers'. 
+   toChange := customers detect: [:each | each name = 'pete'].
+   toChange phone: '9999999'.
+   toChange markDirty]
+       evaluateAndCommitIn: database newTransaction.
+   database close.
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../webToolkit/webToolkit.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall03/cs535/notes/data/data.html&width=0&type=alt>
+	</SUB> visitors since 04-Dec-03
+	&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

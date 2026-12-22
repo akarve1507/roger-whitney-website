@@ -1,0 +1,537 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 24, Security
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2000<BR>
+		Security
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../protocol/protocol.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../other/other.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2000, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 27-Nov-00</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 24, Security </H3></CENTER>
+<UL>
+<A HREF="secure.html#Heading1">Security</A><BR>
+<UL>
+<A HREF="secure.html#Heading2">General Security Issues</A><BR>
+<A HREF="secure.html#Heading3">One-Way Hash Functions</A><BR>
+<A HREF="secure.html#Heading4">Encryption</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+NIH
+Security Web Site 
+<A HREF="http://www.alw.nih.gov/Security/security.html">http://www.alw.nih.gov/Security/security.html</A><BR><BR>SSL
+in Java 
+<A HREF="http://java.sun.com/products/jsse/">http://java.sun.com/products/jsse/</A><BR><BR>Applied
+Cryptography Second Edition, Bruce Schneier, John Wiley &amp; Sons, 1996
+<BR><BR>Red
+Team versus the Agents, Scientific American, December 2000, pp. 20, 24.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 24, Security Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Security</H1>
+Some
+common issues
+<BR><BR>
+<UL>
+<LI>   Authentication</UL>
+<dl><dl>
+<dt>
+<dt>Client
+(server) should be able to ascertain the origin of the message
+
+<dt>Intruder
+should not be able to masquerade as someone else
+</dl></dl>
+<UL>
+<LI>   Integrity</UL>
+<dl><dl>
+<dt>
+<dt>Messages
+should not be modified in transit
+</dl></dl>
+<UL>
+<LI>   Nonrepudiation</UL><BR>
+
+<dl><dl>
+<dt>Sender
+should not be able to falsely deny sending a message later
+</dl></dl>
+<UL>
+<LI>   Confidentiality</UL>
+<dl><dl>
+<dt>
+<dt>Intruders
+should not be able to learn sensitive data from a message
+</dl></dl>
+<BR>
+<UL>
+<LI>   Restricted
+Access
+</UL><BR>
+
+<dl><dl>
+<dt>Users
+should be able to perform requests that they are authorized to perform
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 24, Security Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Some
+Bad Ideas
+
+</center></b>
+<BR>
+<UL>
+<LI>   Security
+by Obscurity 
+<LI>   Security
+in the wrong place 
+<LI>   Authentication
+without checking 
+<LI>   Back
+doors
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 24, Security Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Security
+through Obscurity
+
+</center></b>
+<BR>Security
+relies on encryption/authentication methods are not obvious.
+<BR><BR>Some
+examples:
+<BR><BR>
+<UL>
+<LI>   Reverse
+the byte order of a message 
+<LI>   Swap
+bytes in some "secret" way 
+<LI>   Add
+garbage to data
+<LI>   Use
+some "secret" algorithm
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 24, Security Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Security
+in the Wrong Place
+
+</center></b>
+<BR>Always
+think about what you're trying to accomplish with a security system.
+<BR><BR>Examples:<BR><BR>
+
+<dl><dl>
+<dt>Client
+performs authentication locally
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 24, Security Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Authentication
+without Checking
+
+</center></b>
+<BR>A
+server that has an authentication and authorization should precede actions that
+require authentication.
+<BR><BR>Example:<BR><BR>
+
+<dl><dl>
+<dt>POP
+server without the different states
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 24, Security Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Back
+doors
+
+</center></b>
+<BR>Programmers
+have the tendency to add debug code to their servers to make testing easier.
+<BR><BR>This
+debug code may circumvent any security features of the server.
+<BR><BR>Example
+<BR><BR>
+<UL>
+<LI>   sendmail
+"WIZARD" 
+</UL><BR>
+
+<dl><dl>
+<dt>Wizard
+command gave full root privileges to the user
+
+<dt>The
+default distribution had this command enabled 
+
+<dt>The
+"Internet worm" used this to attack machines throughout the Internet.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Sandia
+National Labs Security Agents Software
+</UL><BR>
+
+<dl><dl>
+<dt>Agent
+software based on Lisp
+
+<dt>Agents
+could perform any Lisp string
+
+<dt>Agents
+could request other agents to perform tasks
+
+<dt>Intruders
+could masquerade as an agent
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 24, Security Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+General
+Security Issues
+</H2>
+<BR>Points
+to keep in mind when dealing with security:
+<BR><BR>
+<UL>
+<LI>   The
+security system is only as strong as its weakest link
+<LI>   A
+flawed security system is worse than no security at all
+<LI>   US
+government considers encryption algorithms munitions
+</UL><BR>
+<UL>
+<LI>   Several
+security systems together are better than only one
+<LI>   Security
+by obscurity really doesn't work
+</UL><BR>Some
+existing tools to look at:
+<BR><BR>
+<UL>
+<LI>   PGP
+(Pretty Good Privacy) 
+<LI>   RCA
+<LI>   Kerberos
+<LI>   SSL
+(Secure Socket Layer)
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 24, Security Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Network
+Authentication
+
+</center></b>
+<BR><BR>Network
+packets can travel through many routers and computers.
+<BR><BR>The
+added risks
+<BR><BR>
+<UL>
+<LI>   Network
+sniffing 
+<LI>   Traffic
+logging 
+<LI>   Etc.</UL><BR>Some
+issues:
+<BR><BR>
+<UL>
+<LI>   Passwords
+can be "sniffed" from the network 
+<LI>   Traffic
+patterns can be analyzed
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 24, Security Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Authentication
+methods: Basic
+
+</center></b>
+<BR>Username
+and password
+<BR><BR>Protocols
+we have seen that use this:
+<BR><BR>
+<UL>
+<LI>   POP
+<LI>   HTTP</UL><BR>
+
+<b><center>
+Problems
+</center></b>
+<BR>POP
+clients check for new mail periodically
+<BR><BR>Each
+check requires sending name/password 
+<BR><BR>HTTP
+requests are made every time a page is requested. 
+<BR><BR>Username
+and password get embedding in html pages
+<BR><BR>The
+more frequent the authentication information is sent over a network, the higher
+the chance that it will be sniffed.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 24, Security Slide # 11</A><!firstVideo11></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+One-Way
+Hash Functions<A NAME="Index1"></A></H2>
+<BR>Let
+M be a message (sequence of bytes)
+<BR><BR>A
+one-way hash function f() such that:
+<BR><BR>
+<UL>
+<LI>   f
+maps arrays of bytes to arrays of bytes 
+<LI>   f(M)
+is always the same length
+<LI>   Given
+an M it is easy to compute f(M)
+<LI>   Given
+f(M) it is hard to compute M 
+<LI>   Given
+M it is hard to find N such that f(M) = f(N)
+</UL><BR>
+
+<b><center>
+Common
+One-way Hash Functions
+
+</center></b>
+<BR>MD5<A NAME="Index2"></A>
+- Message Digest 5
+<BR>SHA<A NAME="Index3"></A>
+- Secure Hash Algorithm
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 24, Security Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+One-Way
+Hash and Logins
+
+</center></b>
+<BR>Let
+f() be a one-way hash function
+<BR><BR>Client
+has password and userName
+<BR><BR>Client
+with IP XXX connects to server
+<BR><BR>Client
+sends userName and f(password + XXX)
+<BR><BR>Server
+knows the client's IP address XXX from the connection
+<BR><BR>Server
+computes f(password + XXX) to validate password
+<BR><BR>Sniffer
+can only see f(password + XXX)
+<BR><BR>f(password
++ XXX) only works from the machine with IP XXX
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 24, Security Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Using
+MD5 &amp; SHA in Java
+
+</center></b>
+<BR>
+
+<PRE>
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+public class SampleCode 
+   {
+   public static void main(String args[]) 
+      throws NoSuchAlgorithmException
+      {
+      MessageDigest sha = MessageDigest.getInstance("SHA");
+      sha.update("Hi mom".getBytes());
+      byte[] shaHash = sha.digest();
+      System.out.println(new String(shaHash));
+      MessageDigest md5 = MessageDigest.getInstance("MD5");
+      md5.update("Hi mom".getBytes());
+      byte[] md5Hash = md5.digest();
+      System.out.println(new String(md5Hash));
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 24, Security Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Using
+security tokens, tickets, or cookies
+
+</center></b>
+<BR>Applications
+using stateless protocols (http) need to authenticate every request
+<BR><BR>Server
+gives a security token to a client
+<BR><BR>The
+token identifies the client to the server
+<BR><BR>The
+client only authenticates once and thereafter uses the cookie
+<BR><BR>The
+authentication may involve "expensive" encryption
+<BR><BR>Some
+requirements for security tokens:
+<BR><BR>
+<UL>
+<LI>   Cannot
+be faked 
+<LI>   Need
+to expire after some time
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 24, Security Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Practical
+security token issues
+
+</center></b>
+<BR>How
+can a server identify a client with a token?
+<BR><BR>Rely
+on a piece of information that is hard to change: IP address of the client
+<BR><BR>The
+server must correlate the token with the address when the client uses it.
+<BR><BR>How
+can this be done?
+<BR><BR>A
+random string which identifies the client 
+<BR>A
+one-way scrambled string with client information
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 24, Security Slide # 16</A><!firstVideo16></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Encryption</H2>
+<BR>After
+a client has been authenticated, the traffic on a network can still be sniffed.
+<BR><BR>A
+solution is encryption of all traffic.
+<BR><BR>This
+can be done at any layer of the protocol stack
+<BR><BR>Two
+basic types of encryption:
+<BR><BR>
+<UL>
+<LI>   Shared
+key encryption 
+</UL>
+<dl><dl>
+<dt>
+<dt>One
+key both encrypts and decrypts
+</dl></dl>
+<BR>
+<UL>
+<LI>   Public/Private
+key encryption
+</UL><BR>
+
+<dl><dl>
+<dt>One
+key encrypts, another decrypts
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 24, Security Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Public/Private
+Key Encryption<A NAME="Index4"></A>
+</center></b>
+<BR>A
+public key is something that is well known, i.e. published.
+<BR><BR>A
+client can send authentication information by encrypting the info with the
+server's public key.
+<BR><BR>The
+server will then use its own private key to decrypt the information.
+<BR><BR>Advantages:<BR><BR>
+<UL>
+<LI>   The
+information the client sends to the server cannot be decrypted by anyone except
+the server 
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 24, Security Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Digital
+Signatures<A NAME="Index5"></A>
+</center></b>
+<BR>The
+same encryption method can be used to authenticate a message:
+<BR><BR>A
+client encrypts information with its own private key.
+<BR><BR>The
+server will lookup the client's public key and decrypt the information.
+<BR><BR>Advantages:<BR><BR>The
+information can only be decrypted with the client's public key. 
+<BR><BR>If
+the public key distribution center can be trusted, the information is
+guaranteed to come from the client.
+<BR><BR><BR>A
+combination of the previous two methods allows for mutual authentication.
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2000 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../protocol/protocol.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall00/cs580/notes/secure/secure.html&width=0&type=alt>
+	</SUB> visitors since 27-Nov-00
+	&nbsp&nbsp&nbsp<A HREF="../other/other.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

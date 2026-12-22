@@ -1,0 +1,630 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 15, Observer
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming<BR>
+		Spring Semester, 2003<BR>
+		Observer
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../gui/gui.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../someHeuristics/someHeuristics.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 26-Mar-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 15, Observer </H3></CENTER>
+<UL>
+<A HREF="observer.html#Heading1">Observer Pattern</A><BR>
+<UL>
+<A HREF="observer.html#Heading2">Example</A><BR>
+<A HREF="observer.html#Heading3">ValueModels</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+
+</center></b>
+<BR>
+
+<b><center>
+References
+</center></b>
+<BR>Design
+Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, pp18-20, 293-304
+<BR><BR>Ralph
+Johnson&#8217;s Object-Oriented Programming &amp; Design lecture notes,
+Observer (Day 13) 
+<A HREF="http://st-www.cs.uiuc.edu/users/cs497/lectures.html">http://st-www.cs.uiuc.edu/users/cs497/lectures.html</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 15, Observer Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc447205967"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Observer
+Pattern
+</H1>
+<BR>Define
+a one-to-many dependency between objects
+<BR><BR>When
+one object changes state all its dependents are notified and updated
+automatically
+<BR><BR><BR>Publish-subscribe<BR>Event
+Handler
+<BR>Dependence
+mechanism
+<BR><BR><IMG HEIGHT=252 WIDTH=444 SRC="observer00.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 15, Observer Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Basic
+Steps
+
+</center></b>
+<BR>
+<UL>
+<LI>   Registration</UL><BR>
+
+<PRE>
+   subject addDependent: observer
+</PRE>
+<BR>
+<UL>
+<LI>   Notification</UL><BR>
+
+<PRE>
+   self changed.
+   self changed: #someValue
+</PRE>
+<BR>
+<UL>
+<LI>   Update</UL><BR>
+
+<PRE>
+   define update: aSymbol
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 15, Observer Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc447205968"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Example</H2>
+<BR>Classes<BR><BR>Boiler
+&#8211; maintains a pressure
+<BR>Gauge
+&#8211; displays the pressure
+<BR>SafetyValve
+&#8211; Releases pressure if too high
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 15, Observer Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Boiler
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk defineClass: #Boiler
+   superclass: #{UI.Model}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'pressure maximumPressure '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>Boiler
+class methodsFor: 'instance creation'
+<BR><BR>
+
+<PRE>
+new
+   ^super new initialize 
+</PRE>
+<BR>
+
+<b><center>
+Boiler
+Instance Methods
+
+</center></b>
+<BR>
+
+<PRE>
+addHeat
+   self changePressureBy: 15
+</PRE>
+<BR>
+
+<PRE>
+changePressureBy: aNumber
+   pressure :=pressure + aNumber.
+   self changed: #pressure.
+   pressure &gt; maximumPressure ifTrue:[self changed: #overPressure]
+</PRE>
+<BR>
+
+<PRE>
+initialize
+   pressure := 10.
+   maximumPressure := 25.
+</PRE>
+<BR>
+
+<PRE>
+pressure
+   ^pressure 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 15, Observer Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Gauge
+</center></b>
+
+<PRE>
+Smalltalk defineClass: #Gauge
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'subject '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>Gauge
+class methodsFor: 'instance creation'
+<BR><BR>
+
+<PRE>
+subject: aBoiler
+   ^super new setSubject: aBoiler 
+</PRE>
+<BR><BR>
+
+<b><center>
+Gauge
+Instance Methods
+
+</center></b>
+<BR>
+
+<PRE>
+setSubject: aBoiler
+   subject :=aBoiler.
+   subject addDependent: self
+</PRE>
+<BR>
+
+<PRE>
+update: aSymbol 
+   "Display pressure"
+</PRE>
+<BR>
+
+<PRE>
+   aSymbol = #pressure 
+      ifTrue: 
+         [Transcript
+            print: subject pressure;
+            cr;
+            flush] 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 15, Observer Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+
+<b><center>
+SafetyValue
+</center></b>
+
+<PRE>
+Smalltalk defineClass: #SafetyValue
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'boiler '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+SafetyValue
+class methodsFor: 'instance creation'
+<BR>
+
+<PRE>
+
+subject: aBoiler
+   ^super new setSubject: aBoiler 
+</PRE>
+
+<b><center>
+SafetyValue
+Instance Methods
+
+</center></b>
+
+<PRE>
+
+setSubject: aBoiler
+   boiler := aBoiler.
+   boiler addDependent: self
+</PRE>
+<BR>
+
+<PRE>
+update: aSymbol
+   aSymbol = #overPressure ifTrue:[boiler changePressureBy: -10]
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 15, Observer Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Sample
+Use
+
+</center></b>
+<BR>
+
+<PRE>
+boiler := Boiler new.
+gauge := Gauge subject: boiler.
+valve := SafetyValue subject: boiler.
+boiler
+   addHeat;
+   addHeat;
+   addHeat;
+   addHeat 
+</PRE>
+<BR>
+
+<b><center>
+Output
+In Transcript
+
+</center></b>
+25<BR>40<BR>30<BR>20<BR>35<BR>25<BR>40<BR>30<BR>20<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 15, Observer Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Observer
+Pattern
+
+</center></b>
+<BR>
+
+<b><center>
+Advantages
+</center></b>
+<BR>
+<UL>
+<LI>   Easy
+to add new observers
+</UL><BR>
+<UL>
+<LI>   Coupling
+between observer and subject is abstract
+</UL><BR>
+
+<b><center>
+Disadvantages
+</center></b>
+<BR>
+<UL>
+<LI>   Hard
+to see how objects in system interact
+</UL><BR>
+<UL>
+<LI>   Sometimes
+inefficient
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 15, Observer Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Object
+Verses Model
+
+</center></b>
+<BR>Object
+supports subject behavior
+<BR><BR>Do
+not need to make subject class (Boiler) subclass of Model
+<BR><BR>Using
+model is cleaner
+<BR><BR>Object&#8217;s
+dependants list can cause memory leaks 
+<BR><BR>Object
+uses global dictionary to store dependents
+<BR><BR>Subject
+must release its observers/dependents
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 15, Observer Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc447205969"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+ValueModels</H2>
+<BR>Encapsulates
+model(subject) behavior
+<BR><BR>A
+model with two messages to change value
+<BR>
+
+<PRE>
+
+   value
+   value:
+</PRE>
+<BR>
+
+<PRE>
+ValueModel&gt;&gt;onChangeSend: aSymbol to: anObject
+</PRE>
+<BR>
+
+<PRE>
+   &#8220;Arrange to send aSymbol to anObject when receiver changes&#8221;
+a asValue 
+</PRE>
+Creates
+a ValueHolder, subclass of ValueModel, on a
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 15, Observer Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+
+<PRE>
+Smalltalk defineClass: #Boiler
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'pressure '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>Boiler
+class methodsFor: 'instance creation'
+<BR><BR>
+
+<PRE>
+new
+   ^super new initialize 
+</PRE>
+<BR>
+
+<b><center>
+Boiler
+Instance Methods
+
+</center></b>
+<BR>
+
+<PRE>
+addHeat
+   self changePressureBy: 15
+</PRE>
+<BR>
+
+<PRE>
+changePressureBy: aNumber
+   pressure value: (pressure value + aNumber)
+</PRE>
+<BR>
+
+<PRE>
+initialize
+   pressure := 10 asValue.
+</PRE>
+<BR>
+
+<PRE>
+pressure
+   ^pressure value
+</PRE>
+<BR>
+
+<PRE>
+pressureHolder
+   ^pressure 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 15, Observer Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+<BR>
+
+<PRE>
+Smalltalk defineClass: #Gauge
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'value '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>Gauge
+class methodsFor: 'instance creation'
+<BR><BR>
+
+<PRE>
+subject: aValue
+   ^super new setSubject: aValue
+</PRE>
+<BR><BR>
+
+<b><center>
+Gauge
+Instance Methods
+
+</center></b>
+<BR>
+
+<PRE>
+display
+    Transcript
+      print: value value;
+      cr;
+      flush
+</PRE>
+<BR>
+
+<PRE>
+setSubject: aValue
+   value := aValue.
+   value  onChangeSend: #display to: self 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 15, Observer Slide # 14</A><!firstVideo14></pre></DIV>
+Smalltalk defineClass: #SafetyValue
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'boiler maximumPressure '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'CS535'
+</PRE>
+<BR>SafetyValue
+class methodsFor: 'instance creation'
+<BR><BR>
+
+<PRE>
+subject: aBoiler
+   ^super new setSubject: aBoiler 
+</PRE>
+<BR>
+
+<b><center>
+SafetyValue
+Instance Methods
+
+</center></b>
+<BR>
+
+<PRE>
+checkPressure
+   boiler pressure &gt; maximumPressure ifTrue: [self reducePressure]
+</PRE>
+<BR>
+
+<PRE>
+reducePressure
+   boiler changePressureBy: -10
+</PRE>
+<BR>
+
+<PRE>
+setSubject: aBoiler
+   boiler := aBoiler.
+   boiler pressureHolder onChangeSend: #checkPressure to: self.
+   maximumPressure := 25 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 15, Observer Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+Inheritance
+&amp; Composition
+
+</center></b>
+<BR>
+
+<b><center>
+Inheritance
+</center></b>
+<BR>
+<UL>
+<LI>   Subclass
+uses operations/data of parent
+</UL><BR>
+<UL>
+<LI>   White-box
+reuse
+</UL><BR>
+<UL>
+<LI>   Subclass
+has access to parents inner operations/data
+</UL><BR>
+<UL>
+<LI>   Boiler
+in first example uses inheritance
+</UL><BR><BR>
+
+<b><center>
+Object
+Composition
+
+</center></b>
+<BR>
+<UL>
+<LI>   Class
+uses operations of instance variable
+</UL><BR>
+<UL>
+<LI>   Black
+box reuse
+</UL><BR>
+<UL>
+<LI>   Boiler
+in second examples uses object composition
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 15, Observer Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Inheritance
+Advantages
+
+</center></b>
+<BR>Inheritance
+is defined at compile time
+<BR><BR>Simple
+to use
+<BR><BR>Subclasses
+can modify behavior of parent class
+<BR><BR><BR>
+
+<b><center>
+Object
+Composition
+
+</center></b>
+<BR>Can
+change at runtime
+<BR><BR>Enforces
+encapsulation
+<BR><BR><BR><BR><BR><BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../gui/gui.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring03/cs535/notes/observer/observer.html&width=0&type=alt>
+	</SUB> visitors since 26-Mar-03
+	&nbsp&nbsp&nbsp<A HREF="../someHeuristics/someHeuristics.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

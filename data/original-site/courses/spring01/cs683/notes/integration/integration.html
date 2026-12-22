@@ -1,0 +1,2180 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Doc 23, Integration & Some MySQL
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies: Embracing Change<BR>
+		Spring Semester, 2001<BR>
+		Integration & Some MySQL
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../quality/quality.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../plug/plug.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 08-May-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 23, Integration & Some MySQL </H3></CENTER>
+<UL>
+<A HREF="integration.html#Heading1">Integration</A><BR>
+<A HREF="integration.html#Heading2">MySQL</A><BR>
+<UL>
+<A HREF="integration.html#Heading3">Database &amp; tables</A><BR>
+<A HREF="integration.html#Heading4">MySQL Names</A><BR>
+<A HREF="integration.html#Heading5">MySQL Data Types</A><BR>
+<A HREF="integration.html#Heading6">MySQL Columns Types</A><BR>
+<UL>
+<A HREF="integration.html#Heading7">Numeric</A><BR>
+<A HREF="integration.html#Heading8">String Column Types</A><BR>
+<A HREF="integration.html#Heading9">Date &amp; Time Column Types</A><BR>
+</UL>
+<A HREF="integration.html#Heading10">Basic SQL Commands</A><BR>
+<A HREF="integration.html#Heading11">Indexing</A><BR>
+<A HREF="integration.html#Heading12">Operators</A><BR>
+</UL>
+<A HREF="integration.html#Heading13">Using MySQL In Squeak</A><BR>
+<UL>
+<A HREF="integration.html#Heading14">Using MySQL Squeak Driver</A><BR>
+<A HREF="integration.html#Heading15">Statements</A><BR>
+<A HREF="integration.html#Heading16">MySQL &amp; Smalltalk Types</A><BR>
+<UL>
+<A HREF="integration.html#Heading17">INT Types</A><BR>
+<A HREF="integration.html#Heading18">DOUBLE &amp; FLOAT</A><BR>
+<A HREF="integration.html#Heading19">CHAR, VARCHAR, *TEXT</A><BR>
+<A HREF="integration.html#Heading20">*BLOB</A><BR>
+<A HREF="integration.html#Heading21">DATE</A><BR>
+<A HREF="integration.html#Heading22">TIME</A><BR>
+<A HREF="integration.html#Heading23">DATETIME</A><BR>
+<A HREF="integration.html#Heading24">ENUM</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>MySQL,
+Paul DuBois, New Riders Publishing, 2000. 
+<BR>
+
+<dl><dl>
+<dt>This
+is a very good book. A number of examples and tables in this lecture are from
+this text.
+</dl></dl>
+<BR>On-line
+MySQL Manual at: 
+<A HREF="http://www.mysql.com/documentation/index.html">http://www.mysql.com/documentation/index.html</A><BR><BR>
+
+<b><center>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 23, Integration & Some MySQL Slide # 2</A><!firstVideo2></pre></DIV>
+</center></b>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Integration</H1>
+<BR>
+
+<b><center>
+Situation
+</center></b>
+<BR>XP
+team with N members working on a project
+<BR><BR>At
+the end of an iteration
+<BR><BR>We
+have a code base, call it Base1
+<BR><BR>We
+start a new iteration
+<BR><BR>All
+pairs check out Base1 and start to work
+<BR><BR>A
+pair finishes a task and integrates changes into code base
+<BR><BR>We
+how have a new code base, Base2
+<BR><BR>When
+the next pair finishes a task:
+<BR><BR>
+<UL>
+<LI>   They
+have changes to Base1
+</UL><BR>
+<UL>
+<LI>   They
+integrate into Base2
+</UL><BR>
+<UL>
+<LI>   They
+are not done integrating until all tests pass
+</UL><BR>
+<UL>
+<LI>   They
+have to make sure that the first pairs changes still work
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 23, Integration & Some MySQL Slide # 3</A><!firstVideo3></pre></DIV>In
+general we could have a pair that:
+<BR><BR>
+<UL>
+<LI>   Has
+changes to Base1
+</UL><BR>
+<UL>
+<LI>   Integrates
+their changes into BaseK
+</UL><BR><BR>The
+larger the K the harder the integration could be
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 23, Integration & Some MySQL Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Avoid
+Integration Hell
+
+</center></b>
+<BR>Use
+some form of source code configuration management
+<BR><BR>Integrate
+often
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 23, Integration & Some MySQL Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+MySQL<a name="_Toc498158453"></a></H1>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Database
+&amp; tables
+</H2>
+<BR>Database
+consists of a number of tables
+<BR><BR>Table
+is a collection of records
+<BR><BR>Each
+Column of data has a type
+<BR><BR>
+
+<PRE>
++----------------------+----------------------+------------+----------+
+| firstname            | lastname             | phone      | code     |
++----------------------+----------------------+------------+----------+
+| John                 | Smith                | 555-9876   | 2000     |
+| Ben                  | Oker                 | 555-1212   | 9500     |
+| Mary                 | Jones                | 555-3412   | 9900     |
++----------------------+----------------------+------------+----------+
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 23, Integration & Some MySQL Slide # 6</A><!firstVideo6></pre></DIV><a name="_Toc498158454"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+MySQL
+Names
+</H2>
+<BR>Databases,
+tables columns &amp; indexes have names
+<BR><BR>
+
+<b><center>
+Legal
+Characters
+
+</center></b>
+<BR>Alphanumeric
+characters 
+<BR>'_'<BR>'$'<BR><BR>Names
+can start with digits
+<BR><BR>
+
+<b><center>
+Name
+length
+
+</center></b>
+<BR>Up
+to 64 characters tables, databases, columns &amp; indexes
+<BR><BR>
+
+<b><center>
+Name
+qualifiers
+
+</center></b>
+<BR>A
+table is in a database
+<BR><BR>
+
+<dl><dl>
+<dt>Full
+name of a table is databaseName.tableName
+</dl></dl>
+<BR>A
+column is in a table
+<BR><BR>
+
+<dl><dl>
+<dt>Full
+name of a table is databaseName.tableName.columnName
+</dl></dl>
+<BR>Often
+the full name is not needed
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 23, Integration & Some MySQL Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Example
+of Nonqualified Names
+
+</center></b>
+<BR>#
+Set a default database
+<BR><BR>USE
+acm;
+<BR><BR>/*
+Now select some columns */
+<BR><BR>SELECT
+last_name , first_name FROM members;
+<BR><BR><BR>acm
+is a database
+<BR>members
+is a table in the acm database
+<BR>last_name
+&amp; first_name are columns in members
+<BR><BR>
+
+<b><center>
+Case
+Sensitivity
+
+</center></b>
+<BR>SQL
+keywords and function names
+<BR><BR>
+
+<dl><dl>
+<dt>Not
+case sensitive
+</dl></dl>
+<BR>Database
+&amp; table names
+<BR><BR>
+
+<dl><dl>
+<dt>Are
+implemented using directories and files
+
+<dt>Case
+sensitivity depend on OS
+</dl></dl>
+<BR><BR>Column
+and index names
+<BR>
+
+<dl><dl>
+<dt>Not
+case sensitive
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 23, Integration & Some MySQL Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc498158455"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+MySQL
+Data Types
+</H2>
+<UL>
+<LI>   Numeric
+Values
+</UL>
+<dl><dl>
+<dt>Integer
+- decimal or hex
+
+<dt>Floating-point
+- scientific &amp; 12.1234
+</dl></dl>
+<UL>
+<LI>   String
+Values
+</UL>
+<dl><dl>
+<dt>Use
+single or double quotes
+
+<dt>"this
+is a string"
+
+<dt>'So
+is this'
+</dl></dl>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="126">
+      <COL width="162">
+</COLGROUP>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>Sequence</dl></dl>
+</TD>
+<TD WIDTH=162 >
+
+<dl><dl>
+<dt>Meaning</dl></dl>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>\0</dl></dl>
+</TD>
+<TD WIDTH=162 >
+
+<dl><dl>
+<dt>NUL
+(ASCII 0)
+</dl></dl>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>\'</dl></dl>
+</TD>
+<TD WIDTH=162 >
+
+<dl><dl>
+<dt>Single
+quote
+</dl></dl>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>\"</dl></dl>
+</TD>
+<TD WIDTH=162 >
+
+<dl><dl>
+<dt>Double
+quote
+</dl></dl>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>\b</dl></dl>
+</TD>
+<TD WIDTH=162 >
+
+<dl><dl>
+<dt>Backspace</dl></dl>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>\n</dl></dl>
+</TD>
+<TD WIDTH=162 >
+
+<dl><dl>
+<dt>Newline</dl></dl>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>\r</dl></dl>
+</TD>
+<TD WIDTH=162 >
+
+<dl><dl>
+<dt>Tab</dl></dl>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+
+<dl><dl>
+<dt>\\</dl></dl>
+</TD>
+<TD WIDTH=162 >
+
+<dl><dl>
+<dt>Backslash</dl></dl>
+</TD>
+</TR>
+</TABLE>
+
+<dl><dl>
+<dt>
+<dt>Including
+a quote character in a string
+
+<dt>Double
+quote the character
+<DL>
+<DT>'Don''t
+do it'
+
+<DT>"He
+said, ""Go home"" "
+</DL>
+<dt>
+<dt>Use
+the other quote character
+<DL>
+<DT>"Don't
+do it"
+
+<DT>'He
+said, "Go home" '
+</DL>
+<dt>Escape
+the quote character with a backslash
+</dl></dl>
+<UL>
+<LI>   Date
+and Time
+<LI>   NULL</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 23, Integration & Some MySQL Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc498158456"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+MySQL
+Columns Types
+<a name="_Toc498158457"></a></H2>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Numeric</H3>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="167">
+      <COL width="369">
+</COLGROUP>
+<TR>
+<TD WIDTH=167 >
+Type<BR>
+</TD>
+<TD WIDTH=369 >
+Range<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+TINYINT<A NAME="Index1"></A>[(M)]<BR>
+</TD>
+<TD WIDTH=369 >
+Signed
+Values: -128 to 127
+<BR>Unsigned
+Values: 0 to 225
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+SMALLINT<A NAME="Index2"></A>[(M)]<BR>
+</TD>
+<TD WIDTH=369 >
+Signed
+Values: -32,768 to 32,767
+<BR>Unsigned
+Values: 0 to 65,535
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+MEDUIMINT<A NAME="Index3"></A>[(M)]<BR>
+</TD>
+<TD WIDTH=369 >
+Signed
+Values: -8,388,608 to 8,388,607
+<BR>Unsigned
+Values: 0 to 16,777,215
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+INT<A NAME="Index4"></A>[(M)]<BR>
+</TD>
+<TD WIDTH=369 >
+Signed
+Values: -2,147,683,648 to 2,147,683,647
+<BR>Unsigned
+Values: 0 to 4,294,967,259
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+BIGINT<A NAME="Index5"></A>[(M)]<BR>
+</TD>
+<TD WIDTH=369 >
+Signed
+Values: -9,223,372,036,854,775,808 to
+<BR>9,223,372,036,854,775,807<BR>Unsigned
+Values: 0 to 2
+<SUP>32</SUP>-1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+FLOAT<A NAME="Index6"></A>[(M,D)],
+FLOAT(4)
+<BR>
+</TD>
+<TD WIDTH=369 >
+MIN
+VALUES: &#177;1.175494351E-38
+<BR>MAX
+VALUES: &#177;3.402823466+38
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+DOUBLE<A NAME="Index7"></A>[(M,D)],
+FLOAT(8)
+<BR>
+</TD>
+<TD WIDTH=369 >
+MIN
+VALUES: &#177;2.22507E-308
+<BR>MAX
+VALUES: &#177;1.79769+308
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+DECIMAL(M,D)<BR>
+</TD>
+<TD WIDTH=369 >
+Depends
+on M &amp; D
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>Ints
+&amp; Floats
+<BR><BR>
+
+<dl><dl>
+<dt>M
+= number of digits to the left of the decimal displayed
+
+<dt>D
+= number of decimal places displayed
+
+<dt>M
+&amp; D do not affect how the number is stored
+</dl></dl>
+<BR>DECIMAL<BR><BR>
+
+<dl><dl>
+<dt>Stored
+as a string
+
+<dt>M
+&amp; D determine how many characters are stored
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 23, Integration & Some MySQL Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc498158458"></a><BR>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+String
+Column Types
+</H3>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="178">
+      <COL width="178">
+</COLGROUP>
+<TR>
+<TD WIDTH=178 >
+Type<BR>
+</TD>
+<TD WIDTH=178 >
+Max
+Size
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=178 >
+CHAR<A NAME="Index8"></A>(M)<BR>
+</TD>
+<TD WIDTH=178 >
+M
+(&lt;=225) bytes
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=178 >
+VARCHAR<A NAME="Index9"></A>(M)<BR>
+</TD>
+<TD WIDTH=178 >
+M
+(&lt;=225) bytes
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=178 >
+TINYBLOB<A NAME="Index10"></A>,
+TINYTEXT<A NAME="Index11"></A><BR>
+</TD>
+<TD WIDTH=178 >
+2<SUP>8</SUP>-1
+bytes
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=178 >
+BLOB<A NAME="Index12"></A>,
+TEXT
+<BR>
+</TD>
+<TD WIDTH=178 >
+2<SUP>16</SUP>-1
+bytes
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=178 >
+MEDIUMBLOB<A NAME="Index13"></A>,
+MEDIUMTEXT
+<BR>
+</TD>
+<TD WIDTH=178 >
+2<SUP>24</SUP>-1
+bytes
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=178 >
+LONGBLOB<A NAME="Index14"></A>,
+LONGTEXT
+<BR>
+</TD>
+<TD WIDTH=178 >
+2<SUP>32</SUP>-1
+bytes
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=178 >
+ENUM("value1",
+...)
+<BR>
+</TD>
+<TD WIDTH=178 >
+65535
+members
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=178 >
+SET("value1",
+...)
+<BR>
+</TD>
+<TD WIDTH=178 >
+64
+members
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>CHAR
+&amp; VARCHAR are the most common string types
+<BR><BR>CHAR
+is fixed-width
+<BR><BR>VARCHAR,
+BLOBs and TEXTs are variable width
+<BR><BR>Fixed-length
+row
+<BR>
+
+<dl><dl>
+<dt>Row
+containing just fixed length items
+
+<dt>Processed
+much faster than variable-length rows
+</dl></dl>
+<BR>MySQL
+generally converts CHARs to VARCHARS in tables with variable-length rows
+<BR><BR>BLOB
+(Binary Large OBject) &amp; Text
+<BR>
+
+<dl><dl>
+<dt>BLOBs
+use case sensitive comparisons
+
+<dt>TEXT
+uses case insensitive comparisons
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 23, Integration & Some MySQL Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc498158459"></a><BR>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Date
+&amp; Time Column Types
+</H3>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="176">
+      <COL width="360">
+</COLGROUP>
+<TR>
+<TD WIDTH=176 >
+Type<BR>
+</TD>
+<TD WIDTH=360 >
+Range<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+DATE<BR>
+</TD>
+<TD WIDTH=360 >
+"1000-01-01"
+to "9999-12-31"
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+TIME<BR>
+</TD>
+<TD WIDTH=360 >
+"-835:59:59"
+to "838:59:59"
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+DATETIME<BR>
+</TD>
+<TD WIDTH=360 >
+"1000-01-01
+00:00:00" to 
+<BR>"9999-12-31
+23:59:59"
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+TIMESTAMP[(M)]<BR>
+</TD>
+<TD WIDTH=360 >
+19700101000000
+to year 2037
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+YEAR[(M)]<BR>
+</TD>
+<TD WIDTH=360 >
+1901
+to 2155
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><BR>DATE
+is time of day
+<BR><BR>TIME
+is elapsed time
+<BR><BR>
+
+<dl><dl>
+<dt>"12:30"
+represents "00:12:30"
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 23, Integration & Some MySQL Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc498158460"></a><BR>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+Basic
+SQL Commands
+</H2>
+<BR>
+
+<PRE>
+CREATE TABLE table_name 
+(
+   col_name    col_type [ NOT NULL | PRIMARY KEY]
+   [, col_name col_type [ NOT NULL | PRIMARY KEY]]*
+)
+   
+DROP TABLE table_name
+   
+INSERT INTO table_name [(column [, column ]*)] 
+   VALUES (value [, value]*)
+   
+DELETE FROM table_name
+   WHERE column OPERATOR value
+   [ AND | OR column OPERATOR value ]*
+   
+SELECT [table.]column [, [table.]column]*
+   FROM table [=alias][, table [= alias]]*
+   [ WHERE [table.]column OPERATOR VALUE
+   [ AND | OR [table.]column OPERATOR VALUE]*]
+   [ ORDER BY [table.]column [DESC][, [table.]column [DESC]]
+</PRE>
+   <BR>
+
+<PRE>
+UPDATE table_name SET column=value [,column=value]*
+   WHERE column OPERATOR value
+   [ AND | OR column OPERATOR value]*
+</PRE>
+<BR>OPERATOR
+can be &lt;,&gt;,=,&lt;=,&gt;=,&lt;&gt;, or LIKE 
+<BR><BR>VALUE
+can be a literal value or a column name 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 23, Integration & Some MySQL Slide # 13</A><!firstVideo13></pre></DIV><a name="_Toc498158461"></a><BR>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Indexing<A NAME="Index15"></A></H2>
+<BR>Column
+indexes make queries more efficient
+<BR><BR>MySQL
+before 3.23.2 did not allow indexed columns to be:
+<BR><BR>
+<UL>
+<LI>   NULL<LI>   BLOB<LI>   TEXT</UL><BR>
+
+<b><center>
+Unique
+&amp; Primary Columns
+
+</center></b>
+<BR>Unique
+- index with out duplicate values
+<BR>Primary
+key - unique column with index name Primary
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 23, Integration & Some MySQL Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Creating
+Indexes
+
+</center></b>
+<BR>Can
+use 
+<BR>
+<UL>
+<LI>   ALTER
+TABLE
+<LI>   CREATE
+INDEX
+<LI>   CREATE
+TABLE
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 23, Integration & Some MySQL Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Examples
+- CREATE
+
+</center></b>
+Format<BR>
+
+<PRE>
+CREATE TABLE table_name
+(
+   #create columns, then declare indexes
+   INDEX index_name (column_list),
+   UNIQUE index_name (column_list),
+   PRIMARY KEY (column_list ),
+   # more stuff
+)
+   
+CREATE TABLE roger
+(
+   sam INT NOT NULL,
+   PRIMARY KEY( SAM)
+)
+   
+CREATE TABLE roger
+(
+   sam INT NOT NULL PRIMARY KEY
+)
+   
+CREATE TABLE students
+(
+   name CHAR(25),
+   address CHAR(60),
+   INDEX (name, address)
+)
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 23, Integration & Some MySQL Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Alter
+Table
+
+</center></b>
+<BR>
+
+<PRE>
+ALTER TABLE table_name ADD INDEX index_name (column_list)
+ALTER TABLE table_name ADD UNIQUE index_name (column_list)
+ALTER TABLE table_name ADD PRIMARY KEY  (column_list)
+</PRE>
+<BR><BR>
+
+<b><center>
+Create
+Index
+
+</center></b>
+
+<PRE>
+
+CREATE UNIQUE INDEX index_name ON table_name (column_list)
+CREATE INDEX index_name ON table_name (column_list)
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 23, Integration & Some MySQL Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc498158462"></a>
+</PRE>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Operators</H2>
+<BR>
+
+<b><center>
+Arithmetic
+</center></b>
+<BR>+,
+-, *, / , %
+<BR><BR>
+
+<b><center>
+Logical
+</center></b>
+<BR>AND,
+&amp;&amp;
+<BR>OR,
+||
+<BR>NOT,
+!
+<BR><BR>
+
+<b><center>
+Bit
+Operators
+
+</center></b>
+<BR>&amp;<BR>|<BR>&lt;&lt;<BR>
+
+<dl><dl>
+<dt>a
+&lt;&lt; b   left shift of a by b bits
+</dl></dl>
+<BR>&gt;&gt;
+right shift
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 23, Integration & Some MySQL Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Comparison
+Operators
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="268">
+      <COL width="268">
+</COLGROUP>
+<TR>
+<TD WIDTH=268 >
+Operator<BR>
+</TD>
+<TD WIDTH=268 >
+Example<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+=<BR>
+</TD>
+<TD WIDTH=268 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+!=,
+&lt;&gt;
+<BR>
+</TD>
+<TD WIDTH=268 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+&lt;<BR>
+</TD>
+<TD WIDTH=268 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+&lt;=<BR>
+</TD>
+<TD WIDTH=268 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+&gt;=<BR>
+</TD>
+<TD WIDTH=268 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+&gt;<BR>
+</TD>
+<TD WIDTH=268 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+IN<BR>
+</TD>
+<TD WIDTH=268 >
+a
+IN (x, y, z, ... )
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+BETWEEN<BR>
+</TD>
+<TD WIDTH=268 >
+a
+BETWEEN b AND c
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+LIKE<BR>
+</TD>
+<TD WIDTH=268 >
+a
+LIKE b
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+NOT
+LIKE
+<BR>
+</TD>
+<TD WIDTH=268 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+REGEXP,
+RLIKE
+<BR>
+</TD>
+<TD WIDTH=268 >
+a
+REGEXP b
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+NOT
+REGEXP
+<BR>
+</TD>
+<TD WIDTH=268 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+&lt;=&gt;<BR>
+</TD>
+<TD WIDTH=268 >
+a
+&lt;=&gt; b (equal even if NULL)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+IS
+NULL
+<BR>
+</TD>
+<TD WIDTH=268 >
+a
+IS NULL
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+IS
+NOT NULL
+<BR>
+</TD>
+<TD WIDTH=268 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>Binary
+strings
+<BR>
+
+<dl><dl>
+<dt>CHAR
+BINARY, VARCHAR BINARY, and BLOB types
+</dl></dl>
+<BR>Binary
+string comparisons are case sensitive
+<BR><BR>Non-binary
+string comparisons are not case sensitive
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 23, Integration & Some MySQL Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+BINARY
+operator (MySQL 3.23)
+
+</center></b>
+<BR>Convert
+a string to binary
+<BR><BR>BINARY
+"abc" = "Abc"
+<BR><BR>
+
+<b><center>
+Like
+&amp; Regexp
+
+</center></b>
+<BR>LIKE
+patterns match only if the entire string is matched
+<BR><BR>REGEXP
+patterns match if the pattern is found anywhere in the string
+<BR><BR>LIKE
+is not case sensitive unless at least one operand is a binary string
+<BR><BR>REGEXP
+starting in 3.23.4 uses LIKE's case sensitive rules
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 23, Integration & Some MySQL Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Like<A NAME="Index16"></A>
+Pattern Matching
+
+</center></b>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="122">
+      <COL width="382">
+</COLGROUP>
+<TR>
+<TD WIDTH=122 >
+Character<BR>
+</TD>
+<TD WIDTH=382 >
+Meaning<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+_<BR>
+</TD>
+<TD WIDTH=382 >
+matches
+any single character
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+%<BR>
+</TD>
+<TD WIDTH=382 >
+matches
+0 or more characters of any value
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+\<BR>
+</TD>
+<TD WIDTH=382 >
+escapes
+special characters
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>All
+other characters match themselves 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 23, Integration & Some MySQL Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Regexp<A NAME="Index17"></A>
+Pattern Matching
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="122">
+      <COL width="414">
+</COLGROUP>
+<TR>
+<TD WIDTH=122 >
+Sequence<BR>
+</TD>
+<TD WIDTH=414 >
+Meaning<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+^<BR>
+</TD>
+<TD WIDTH=414 >
+Match
+the beginning of the string
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+$<BR>
+</TD>
+<TD WIDTH=414 >
+Match
+the end of string
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+.
+ (period)
+<BR>
+</TD>
+<TD WIDTH=414 >
+Match
+any single character
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+[...]<BR>
+</TD>
+<TD WIDTH=414 >
+Match
+any character between the brackets
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+[^...]<BR>
+</TD>
+<TD WIDTH=414 >
+Match
+any character not between the brackets
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+E*<BR>
+</TD>
+<TD WIDTH=414 >
+Match
+zero or more instance of pattern E
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+E+<BR>
+</TD>
+<TD WIDTH=414 >
+Match
+one or more instance of pattern E
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+E?<BR>
+</TD>
+<TD WIDTH=414 >
+Match
+zero or one instance of pattern E
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+E1
+| E2
+<BR>
+</TD>
+<TD WIDTH=414 >
+Match
+E1 or E2
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+E{m}<BR>
+</TD>
+<TD WIDTH=414 >
+Match
+m instances of E
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+E{,n}<BR>
+</TD>
+<TD WIDTH=414 >
+Match
+zero to n instances of E
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+E{m,}<BR>
+</TD>
+<TD WIDTH=414 >
+Match
+m or more instances of E
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+E{m,n}<BR>
+</TD>
+<TD WIDTH=414 >
+Match
+m to n instances of E
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+(...)<BR>
+</TD>
+<TD WIDTH=414 >
+Group
+elements in to one element
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>All
+other characters match themselves
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="268">
+      <COL width="268">
+</COLGROUP>
+<TR>
+<TD WIDTH=268 >
+Expression<BR>
+</TD>
+<TD WIDTH=268 >
+Result<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+"abc"
+REGEXP "a.c"
+<BR>
+</TD>
+<TD WIDTH=268 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+"abc"
+REGEXP "[a-z]"
+<BR>
+</TD>
+<TD WIDTH=268 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+"abc"
+REGEXP "[^a-z]"
+<BR>
+</TD>
+<TD WIDTH=268 >
+0<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+"abc"
+REGEXP "^abc$"
+<BR>
+</TD>
+<TD WIDTH=268 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+"abcd"
+REGEXP "^abc$"
+<BR>
+</TD>
+<TD WIDTH=268 >
+0<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+"abc"
+REGEXP "(abc){2}"
+<BR>
+</TD>
+<TD WIDTH=268 >
+0<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+"abcabc"
+REGEXP "(abc){2}"
+<BR>
+</TD>
+<TD WIDTH=268 >
+1<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 23, Integration & Some MySQL Slide # 22</A><!firstVideo22></pre></DIV>
+<A NAME="Heading13"></A><H1 ALIGN=CENTER>
+Using
+MySQL In Squeak
+</H1>
+<BR>You
+need the MySQL driver and a running version of MySQL
+<BR><BR>
+
+<b><center>
+MySQL
+</center></b>
+MySQL
+can be downloaded at: 
+<A HREF="http://www.mysql.com/documentation/index.html">http://www.mysql.com/documentation/index.html</A><BR><BR>If
+you don't want to set up your own MySQL server contact me for a database
+account on fargo
+<BR><BR><BR>
+
+<b><center>
+MySQL
+Squeak Driver
+
+</center></b>
+<BR>Part
+of Comanche 4.5
+<BR><BR><A HREF="http://www.eli.sdsu.edu/SmalltalkCode/comanche/index.html">http://www.eli.sdsu.edu/SmalltalkCode/comanche/index.html</A><BR><BR>New
+versions of Comanche do not include the MySQL driver
+<BR><BR>It
+is available at: 
+<A HREF="http://fce.cc.gatech.edu/~bolot/squeak/mysql/Mysql-Driver.28Jan2335.cs.gz">http://fce.cc.gatech.edu/~bolot/squeak/mysql/Mysql-Driver.28Jan2335.cs.gz</A><BR><BR>You
+still need the SocketStream from Comanche 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 23, Integration & Some MySQL Slide # 23</A><!firstVideo23></pre></DIV>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+Using
+MySQL Squeak Driver
+</H2>
+<BR>The
+driver supports the following SQL commands:
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="99">
+      <COL width="121">
+      <COL width="112">
+</COLGROUP>
+<TR>
+<TD WIDTH=99 >
+ALTER<BR>
+</TD>
+<TD WIDTH=121 >
+CREATE<BR>
+</TD>
+<TD WIDTH=112 >
+DELETE<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=99 >
+DROP<BR>
+</TD>
+<TD WIDTH=121 >
+GRANT<BR>
+</TD>
+<TD WIDTH=112 >
+INSERT<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=99 >
+LOCK<BR>
+</TD>
+<TD WIDTH=121 >
+REPLACE<BR>
+</TD>
+<TD WIDTH=112 >
+SELECT<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=99 >
+SET<BR>
+</TD>
+<TD WIDTH=121 >
+UNLOCK<BR>
+</TD>
+<TD WIDTH=112 >
+UPDATE<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 23, Integration & Some MySQL Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Sample
+Creation of a Table
+
+</center></b>
+<BR>
+
+<PRE>
+| connection statement resultSet user |
+Socket initializeNetwork.
+user := JdmConnectionSpec new.
+user
+        database: '683Examples';
+        host: (NetNameResolver addressForName: 'fargo.sdsu.edu');
+        port: 5555;
+        user: 'cs683';
+        password: 'foobar'.
+connection := JdmConnection on:  user.
+statement := connection createStatement.
+statement executeQuery: 
+   'CREATE TABLE name 
+      (first CHAR(15), 
+       second CHAR(15)) '.
+statement executeQuery: 
+   'INSERT INTO  name 
+   VALUES 
+      (''Roger'' , ''Whitney''), 
+      (''Eli'' , ''Whitney'')'.
+resultSet := statement executeQuery: 
+   'SELECT * FROM name'.
+resultSet printString
+</PRE>
+
+<b><center>
+Result
+</center></b>
+
+'''first''
+   ''second''<BR>''Roger''   ''Whitney''<BR>''Eli''   ''Whitney''<BR>'<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 23, Integration & Some MySQL Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+Some
+Explanation
+
+</center></b>
+<BR>This
+only needs to be done once after you start an image
+<BR><BR>
+
+<PRE>
+   Socket initializeNetwork.
+</PRE>
+The
+following gets to be a pain after a while
+<BR><BR>
+
+<PRE>
+   user := JdmConnectionSpec new.
+   user
+          database: '683Examples';
+          host: (NetNameResolver addressForName: 'fargo.sdsu.edu');
+          port: 5555;
+          user: 'cs683';
+          password: '******'.
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 23, Integration & Some MySQL Slide # 26</A><!firstVideo26></pre></DIV>
+</PRE>
+
+<b><center>
+I
+tend to use a subclass
+
+</center></b>
+<BR>
+
+<PRE>
+JdmConnectionSpec subclass: #CS683ConnectionSpec
+   instanceVariableNames: ''
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Mysql-Driver'!
+initialize
+   database := '683Examples'.
+   host := NetNameResolver addressForName: 'fargo.sdsu.edu'.
+   port := 5555.
+   user := 'cs683'.
+   password := '******'
+</PRE>
+<BR>
+
+<b><center>
+Class
+Method
+
+</center></b>
+
+<PRE>
+new
+   ^super new initialize
+</PRE>
+<BR><BR>So
+we then can use: 
+<BR><BR>
+
+<PRE>
+   user := CS683ConnectionSpec new.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 23, Integration & Some MySQL Slide # 27</A><!firstVideo27></pre></DIV>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+Statements</H2>
+<BR>In
+JDBC one uses a statement just once. 
+<BR><BR>Here
+we can use a statement multiple times
+<BR><BR>
+
+<PRE>
+connection := JdmConnection on:  user.
+statement := connection createStatement.
+statement executeQuery: 
+   'CREATE TABLE name 
+      (first CHAR(15), 
+       second CHAR(15)) '.
+statement executeQuery: 
+   'INSERT INTO  name 
+   VALUES 
+      (''Roger'' , ''Whitney''), 
+      (''Eli'' , ''Whitney'')'.
+resultSet := statement executeQuery: 
+   'SELECT * FROM name'.
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 23, Integration & Some MySQL Slide # 28</A><!firstVideo28></pre></DIV>
+</PRE>
+
+<b><center>
+Return
+Types of executeQuery
+
+</center></b>
+
+<PRE>
+
+</PRE>
+A
+SELECT query returns a JdmResultSet
+<BR>
+
+<PRE>
+
+</PRE>
+All
+other queries return a JdmResult
+<BR><BR>
+
+<b><center>
+JdmResult
+</center></b>
+<BR>Contains
+type (always update) and number of rows changed
+<BR><BR>value
+returns the number of rows changed
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 23, Integration & Some MySQL Slide # 29</A><!firstVideo29></pre></DIV>
+
+<b><center>
+JdmResultSet<A NAME="Index18"></A>
+</center></b>
+<BR>
+
+<b><center>
+Important
+Methods
+
+</center></b>
+<BR>columns
+<BR>
+
+<dl><dl>
+<dt>Returns
+a collection of JdmColumn objects
+</dl></dl>
+next
+<BR>
+
+<dl><dl>
+<dt>Gets
+the next row in the result set from the database
+
+<dt>Returns
+true if the row is not empty
+</dl></dl>
+rawValueAt:
+anInteger
+<BR>
+
+<dl><dl>
+<dt>Returns
+the value of the anInteger column in the row
+
+<dt>Value
+is returned as a string 
+</dl></dl>
+<BR>rawValueNamed:
+aString
+<BR>
+
+<dl><dl>
+<dt>Returns
+the value of the column with name aString
+
+<dt>Value
+is returned as a string 
+</dl></dl>
+<BR>valueAt:
+anInteger
+<BR>
+
+<dl><dl>
+<dt>Returns
+the value of the anInteger column in the row
+
+<dt>Value
+is returned as correct Smalltalk type for this column 
+</dl></dl>
+<BR>valueNamed:
+aString
+<BR>
+
+<dl><dl>
+<dt>Returns
+the value of the column with name aString
+
+<dt>Value
+is returned as correct Smalltalk type for this column 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 23, Integration & Some MySQL Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+Using
+the ResultSet
+
+</center></b>
+<BR>
+
+<PRE>
+| connection statement resultSet user |
+Socket initializeNetwork.
+user := CS683ConnectionSpec new.
+connection := JdmConnection on:  user.
+statement := connection createStatement.
+resultSet := statement executeQuery: 'SELECT * FROM name'.
+columnNames := resultSet columns collect: [:each | each name].
+Transcript cr.
+columnNames do: 
+   [:each | 
+   Transcript
+      show: each;
+      tab].
+[resultSet next]
+   whileTrue:
+      [Transcript cr.
+      columnNames do: 
+         [:each |
+         Transcript
+            show: (resultSet valueNamed: each);
+            tab.]]
+</PRE>
+
+<b><center>
+Result
+in Transcript
+
+</center></b>
+
+<PRE>
+first   second   
+Roger   Whitney   
+Eli   Whitney
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 23, Integration & Some MySQL Slide # 31</A><!firstVideo31></pre></DIV>
+<A NAME="Heading16"></A><H2 ALIGN=CENTER>
+MySQL
+&amp; Smalltalk Types
+</H2>
+<BR>All
+data sent to a MySQL database must be converted to a string
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 23, Integration & Some MySQL Slide # 32</A><!firstVideo32></pre></DIV>
+<A NAME="Heading17"></A><H3 ALIGN=CENTER>
+INT<A NAME="Index19"></A>
+Types
+</H3>
+<BR>valueNamed:
+valueAt; return an Integer object
+<BR><BR>
+
+<PRE>
+| connection statement resultSet user anInteger |
+Socket initializeNetwork.
+user := CS683ConnectionSpec new.
+connection := JdmConnection on:  user.
+statement := connection createStatement.
+statement executeQuery: 'DROP TABLE IF EXISTS typeExamples '.
+statement executeQuery: 'CREATE TABLE typeExamples 
+   (a INT) '.
+statement executeQuery: 'INSERT INTO  typeExamples VALUES 
+   ( 12  ), 
+   (' , 10 printString , ')'.
+resultSet := statement executeQuery: 
+   'SELECT * FROM typeExamples'.
+resultSet next.
+anInteger := resultSet valueNamed: 'a'
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 23, Integration & Some MySQL Slide # 33</A><!firstVideo33></pre></DIV>
+</PRE>
+<A NAME="Heading18"></A><H3 ALIGN=CENTER>
+DOUBLE<A NAME="Index20"></A>
+&amp; FLOAT<A NAME="Index21"></A></H3>
+<BR>valueNamed:
+valueAt; 
+<BR>
+
+<dl><dl>
+<dt>return
+a JdmFloatHolder for FLOATs
+
+<dt>return
+a JdmFloatHolder for DOUBLEs
+</dl></dl>
+<BR>
+
+<PRE>
+| connection statement resultSet user aJdmFloatHolder |
+Socket initializeNetwork.
+user := CS683ConnectionSpec new.
+connection := JdmConnection on:  user.
+statement := connection createStatement.
+statement executeQuery: 'DROP TABLE IF EXISTS typeExamples '.
+statement executeQuery: 'CREATE TABLE typeExamples 
+   (a FLOAT) '.
+statement executeQuery: 'INSERT INTO  typeExamples VALUES 
+   ( 12.2  ), 
+   (' , 10.93 printString , ')'.
+resultSet := statement executeQuery: 
+   'SELECT * FROM typeExamples'.
+resultSet next.
+aJdmFloatHolder := resultSet valueNamed: 'a'.
+aFloat := aJdmFloatHolder value.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 23, Integration & Some MySQL Slide # 34</A><!firstVideo34></pre></DIV>
+<A NAME="Heading19"></A><H3 ALIGN=CENTER>
+CHAR<A NAME="Index22"></A>,
+VARCHAR, *TEXT
+</H3>
+<BR>valueNamed:
+valueAt; 
+<BR>
+
+<dl><dl>
+<dt>return
+a string for CHARs, VARCHARs, *TEXTs
+</dl></dl>
+<BR>When
+you send the string in SQL it must be in single quotes.
+<BR><BR>Note
+the two different ways to get the quotes in the SQL statement
+<BR><BR>
+
+<PRE>
+| connection statement resultSet user inputString aString |
+Socket initializeNetwork.
+user := CS683ConnectionSpec new.
+connection := JdmConnection on:  user.
+statement := connection createStatement.
+statement executeQuery: 'DROP TABLE IF EXISTS typeExamples '.
+statement executeQuery: 'CREATE TABLE typeExamples 
+   (a CHAR(10)) '.
+inputString := 'Hi dad'.
+statement executeQuery: 'INSERT INTO  typeExamples VALUES 
+   ( ''Hi mom''  ),
+   (' , inputString printString ,  ')'.
+resultSet := statement executeQuery: 'SELECT * FROM typeExamples'.
+resultSet next.
+aString := resultSet valueNamed: 'a'.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio35><A name="slide35">Doc 23, Integration & Some MySQL Slide # 35</A><!firstVideo35></pre></DIV>
+<A NAME="Heading20"></A><H3 ALIGN=CENTER>
+*BLOB<A NAME="Index23"></A></H3>
+<BR>valueNamed:
+valueAt; 
+<BR>
+
+<dl><dl>
+<dt>return
+a string for all BLOBs
+</dl></dl>
+<BR>
+
+<PRE>
+| connection statement resultSet user inputString aByteArray |
+Socket initializeNetwork.
+user := CS683ConnectionSpec new.
+connection := JdmConnection on:  user.
+statement := connection createStatement.
+statement executeQuery: 'DROP TABLE IF EXISTS typeExamples '.
+statement executeQuery: 'CREATE TABLE typeExamples 
+   (a BLOB) '.
+inputString := 'Hi dad'.
+statement executeQuery: 'INSERT INTO  typeExamples VALUES 
+   ( ''Hi mom''  ),
+   (' , inputString printString ,  ')'.
+resultSet := statement executeQuery: 
+   'SELECT * FROM typeExamples'.
+resultSet next.
+aByteArray := resultSet valueNamed: 'a'.
+aByteArray
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio36><A name="slide36">Doc 23, Integration & Some MySQL Slide # 36</A><!firstVideo36></pre></DIV>
+<A NAME="Heading21"></A><H3 ALIGN=CENTER>
+DATE<A NAME="Index24"></A></H3>
+<BR>valueNamed:
+valueAt; 
+<BR>
+
+<dl><dl>
+<dt>return
+a JdmDateHolder object
+</dl></dl>
+<BR>
+
+<PRE>
+| connection statement resultSet user  aJdmDateHolder aDate |
+Socket initializeNetwork.
+user := CS683ConnectionSpec new.
+connection := JdmConnection on:  user.
+statement := connection createStatement.
+statement executeQuery: 'DROP TABLE IF EXISTS typeExamples '.
+statement executeQuery: 'CREATE TABLE typeExamples 
+   (a DATE) '.
+statement executeQuery: 'INSERT INTO  typeExamples VALUES 
+   ( ''2001-05-05''  ),
+   (' , Date today yyyymmdd printString ,  ')'.
+resultSet := statement executeQuery: 
+   'SELECT * FROM typeExamples'.
+resultSet next; next.
+aJdmDateHolder := resultSet valueNamed: 'a'.
+aDate := aJdmDateHolder value.
+^aDate
+</PRE>
+
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio37><A name="slide37">Doc 23, Integration & Some MySQL Slide # 37</A><!firstVideo37></pre></DIV>
+<A NAME="Heading22"></A><H3 ALIGN=CENTER>
+TIME<A NAME="Index25"></A></H3>
+<BR>valueNamed:
+valueAt; 
+<BR>
+
+<dl><dl>
+<dt>return
+a JdmTimeHolder object
+</dl></dl>
+<BR><BR>
+
+<PRE>
+| connection statement resultSet user  aJdmTimeHolder aTime |
+Socket initializeNetwork.
+user := CS683ConnectionSpec new.
+connection := JdmConnection on:  user.
+statement := connection createStatement.
+statement executeQuery: 'DROP TABLE IF EXISTS typeExamples '.
+statement executeQuery: 'CREATE TABLE typeExamples 
+   (a TIME) '.
+statement executeQuery: 'INSERT INTO  typeExamples VALUES 
+   ( ''1:3:30''  ),
+   (' , Time now print24 printString ,  ')',
+   (' , Time now  printString printString ,  ')'
+resultSet := statement executeQuery: 
+   'SELECT * FROM typeExamples'.
+resultSet next.
+aJdmTimeHolder := resultSet valueNamed: 'a'.
+aTime := aJdmTimeHolder value.
+^aTime
+</PRE>
+
+<b><center>
+aTime
+</center></b>
+
+1:03:30 am
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio38><A name="slide38">Doc 23, Integration & Some MySQL Slide # 38</A><!firstVideo38></pre></DIV>
+<A NAME="Heading23"></A><H3 ALIGN=CENTER>
+DATETIME<A NAME="Index26"></A></H3>
+<BR>valueNamed:
+valueAt; 
+<BR>
+
+<dl><dl>
+<dt>return
+a JdmDateTimeHolder object
+</dl></dl>
+<BR>JdmDateTimeHolder
+has accessor methods
+<BR>
+
+<dl><dl>
+<dt>date
+<dt>time</dl></dl>
+<BR>
+
+<PRE>
+| connection statement resultSet user  aJdmDateTimeHolder  |
+Socket initializeNetwork.
+user := CS683ConnectionSpec new.
+connection := JdmConnection on:  user.
+statement := connection createStatement.
+statement executeQuery: 'DROP TABLE IF EXISTS typeExamples '.
+statement executeQuery: 'CREATE TABLE typeExamples 
+   (a DATETIME) '.
+statement executeQuery: 'INSERT INTO  typeExamples VALUES 
+   ( ''2001-5-5 1:3:30''  )'.
+resultSet := statement executeQuery: 
+   'SELECT * FROM typeExamples'.
+resultSet next.
+aJdmDateTimeHolder := resultSet valueNamed: 'a'.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio39><A name="slide39">Doc 23, Integration & Some MySQL Slide # 39</A><!firstVideo39></pre></DIV>
+<A NAME="Heading24"></A><H3 ALIGN=CENTER>
+ENUM<A NAME="Index27"></A></H3>
+<BR>valueNamed:
+valueAt; 
+<BR>
+
+<dl><dl>
+<dt>return
+a string
+</dl></dl>
+<BR>
+
+<PRE>
+| connection statement resultSet user  aString  |
+Socket initializeNetwork.
+user := CS683ConnectionSpec new.
+connection := JdmConnection on:  user.
+statement := connection createStatement.
+statement executeQuery: 'DROP TABLE IF EXISTS typeExamples '.
+statement executeQuery: 'CREATE TABLE typeExamples 
+   (a ENUM( ''cat'', ''dog'', ''mouse'')) '.
+statement executeQuery: 'INSERT INTO  typeExamples VALUES 
+   ( ''cat'' )'.
+resultSet := statement executeQuery: 
+   'SELECT * FROM typeExamples'.
+resultSet next.
+aString := resultSet valueNamed: 'a'.
+^aString.
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../quality/quality.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs683/notes/integration/integration.html&width=0&type=alt>
+	</SUB> visitors since 08-May-01
+	&nbsp&nbsp&nbsp<A HREF="../plug/plug.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

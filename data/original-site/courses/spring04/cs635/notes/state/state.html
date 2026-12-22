@@ -1,0 +1,780 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 8, State & Strategy
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2004<BR>
+		State & Strategy
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../cohesion/cohesion.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../command/command.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 17-Feb-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+<b><center>
+References
+</center></b>
+<BR>Design
+Patterns: Elements of Resuable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, Addison Wesley, 1995, pp. 139-150, 315-324
+<BR><BR>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, Addision-Wesley,
+1998, pp. 105-120, 339-354
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 8, State & Strategy Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc511715270"></a><a name="_Toc475513530"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Adapter<a name="_Toc511715271"></a><a name="_Toc475513531"></a></H1>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Motivating
+Adapter
+</H2>
+
+<b><center>
+Java
+CGI &amp; Servlets
+
+</center></b>
+<BR>Both
+Java CGI and servlets are used for server-side processing of certain HTML
+requests, like processing HTML forms
+<BR><BR>Servlets
+have greater functionality and are faster, but require special Web servers or
+servers with special extensions
+<BR><BR>To
+help write Java CGI programs there is class sdsu.net.CGI
+<BR><BR>It
+would be useful in moving code between servers to avoid having to rewrite the
+code
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 8, State & Strategy Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+One
+Problem
+
+</center></b>
+<BR>One
+issue is access to the CGI environment variables
+<BR><BR>There
+are about 20 common CGI environment variables
+<BR><BR>In
+servlets one has an HttpRequest class that has a getX() method for each CGI
+environment variable
+<BR><BR>sdsu.net.CGI
+class returns a hash table with one entry per CGI environment variable
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 8, State & Strategy Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Solution
+</center></b>
+<BR>We
+can write a wrapper around HttpRequest to make it act like a hash table 
+<BR><BR>
+
+<b><center>
+The
+Wrapper or Adapter
+
+</center></b>
+<BR>
+
+<PRE>
+class CGIAdapter extends Hashtable
+   {
+   Hashtable CGIvariables = new Hashtable( 20);
+   
+   public CGIAdapter( HttpRequest CGIEnvironment )
+      {
+      CGIvariables.put( "AUTH_TYPE" , 
+                     CGIEnvironment.getAuthType());
+                     
+      CGIvariables.put( "REMOTE_USER" , 
+                     CGIEnvironment.getRemoteUser());
+      
+      etc.
+      }
+   
+   public Object get(Object key)
+      {
+      return CGIvariables.get( key );
+      }
+      
+      etc. 
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 8, State & Strategy Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Going
+the other Direction
+
+</center></b>
+<BR>Adapting
+servlet code to normal CGI requires extracting the CGI environment variables
+out of the hash table and putting them into an object that implements the
+public interface of the HttpRequest class
+<BR><BR><BR>
+
+<PRE>
+class HTTPAdapter extends HttpRequest
+   {
+   Hashtable CGIvariables;
+   
+   public HTTPAdapter( Hashtable CGIEnvironment )
+      {
+      CGIvariables = CGIEnvironment;
+      }
+   
+   public String getAuthType()
+      {
+      return (String) CGIvariables.get( "AUTH_TYPE" );
+      }
+      
+   public String getRemoteUser()
+      {
+      return (String) CGIvariables.get( "REMOTE_USER" );
+      }
+      
+      etc. 
+   }
+</PRE>
+   <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 8, State & Strategy Slide # 6</A><!firstVideo6></pre></DIV><a name="_Toc511715272"></a><a name="_Toc475513532"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Adapter</H2>
+<BR>The
+adapter pattern converts the interface of a class into another interface.
+<BR><BR><BR>Use
+the Adapter pattern when
+<BR><BR>
+<UL>
+<LI>   You
+want to use an existing class and its interface does not match the one you need
+</UL><BR>
+<UL>
+<LI>   You
+want to create a reusable class that cooperates with unrelated or unforeseen
+classes, that is classes that don&#8217;t necessarily have compatible interfaces
+</UL><BR>
+<UL>
+<LI>   You
+need to use several existing subclasses, but it&#8217;s impractical to adapt
+their interface by subclassing everyone. An object adapter can adapt the
+interface of its parent class
+</UL><BR>Adapter
+has two forms:
+<BR>
+<UL>
+<LI>   Class
+Adapter
+<LI>   Object
+Adapter
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 8, State & Strategy Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Class
+Adapter
+
+</center></b>
+<BR><IMG HEIGHT=157 WIDTH=494 SRC="state00.gif"><BR><BR>
+
+<b><center>
+Object
+Adapter
+
+</center></b>
+<BR><IMG HEIGHT=186 WIDTH=492 SRC="state01.gif"><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 8, State & Strategy Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Class
+Adapter Example
+
+</center></b>
+<BR>
+
+<PRE>
+class OldSquarePeg {
+   public:
+      void squarePegOperation()
+         { do something }
+}
+   
+class RoundPeg {
+   public:
+      void virtual roundPegOperation = 0;
+}
+   
+class PegAdapter: private OldSquarePeg, 
+            public RoundPeg  {
+   public:
+      void virtual roundPegOperation()  {
+         add some corners;
+         squarePegOperation();
+      }
+}
+   
+void clientMethod() {
+   RoundPeg* aPeg = new PegAdapter();
+   aPeg-&gt;roundPegOperation();
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 8, State & Strategy Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Object
+Adapter Example
+
+</center></b>
+<BR>
+
+<PRE>
+class OldSquarePeg   {
+   public:
+      void squarePegOperation() { do something }
+   }
+   
+class RoundPeg   {
+   public:
+      void virtual roundPegOperation = 0;
+   }
+   
+class PegAdapter:  public RoundPeg   {
+   private:
+      OldSquarePeg* square;
+      
+   public:
+      PegAdapter()  { square = new OldSquarePeg; }
+         
+      void virtual roundPegOperation()   {
+         add some corners;
+         square-&gt;squarePegOperation();
+         }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 8, State & Strategy Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc511715273"></a><a name="_Toc475513533"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>A
+Class adapter uses inheritance so
+<BR><BR>
+<UL>
+<LI>   Only
+adapts a class and all its parents, not all its subclasses
+</UL><BR>
+<UL>
+<LI>   Lets
+Adapter override some of Adaptee&#8217;s behavior
+</UL><BR>
+<UL>
+<LI>   Does
+not introduce an additional pointer indirection
+</UL><BR>An
+object adapter uses object composition so
+<BR><BR>
+<UL>
+<LI>   Lets
+a single Adapter work with many Adaptees
+</UL><BR>
+<UL>
+<LI>   Makes
+it harder to override Adaptee behavior as the Adapter may not know with Adaptee
+it is working with
+</UL><BR>Other
+issues:
+<BR><BR>
+<UL>
+<LI>   How
+much adapting does the Adapter do?
+</UL><BR>
+<UL>
+<LI>   Pluggable
+adapters
+</UL><BR>
+<UL>
+<LI>   Using
+two-way adapters
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 8, State & Strategy Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+How
+Much Adapting does the Adapter do?
+
+</center></b>
+<BR>The
+adapter may have to work very little or a great deal to adapt the Adaptee to
+the Target
+<BR><BR>The
+Adapter may just map one operation to another
+<BR><BR>
+
+<PRE>
+class PegAdapter:  public RoundPeg   {
+   private:
+      OldSquarePeg* square;
+      
+   public:
+      PegAdapter()   { square = new OldSquarePeg;}
+         
+      void roundPegOperation()   {
+         square-&gt;squarePegOperation();
+      }
+}
+</PRE>
+<BR>The
+Adapter may have to work hard if the Target operation does not have a
+comparable operation in the Adaptee
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 8, State & Strategy Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Pluggable
+Adapters
+
+</center></b>
+<BR>In
+the CGI example we adapted a class with getX() methods to a hash table interface
+<BR><BR>It
+is likely that we may adapt a class with getX() methods to a hashtable in the
+future
+<BR><BR>It
+would be nice to write one class to do all such adapting
+<BR><BR>This
+class would be given a list of keys to getX methods and an Adaptee object
+<BR><BR>
+
+<PRE>
+HttpRequest CGIEnvironment = getHttpRequest();
+PluggableHashAdapter sample = 
+   new PluggableHashAdapter( CGIEnvironment );
+   
+sample.adapt( "AUTH_TYPE" , getAuthType );
+sample.adapt( "REMOTE_USER" , getRemoteUser );
+etc.
+   
+sample.get( &#8220;REMOTE_USER&#8221; );
+</PRE>
+<BR>Pluggable
+Adapters are used in interface components, where we know in advance that we
+will adapt the component to other interfaces
+<BR><BR>Pluggable
+Adapters are common in Smalltalk, were it is easier to map strings to method
+calls
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 8, State & Strategy Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Using
+two-way Adapter
+
+</center></b>
+<BR>In
+the SquarePeg-RoundPeg example the SquarePeg is adapted to the RoundPeg
+<BR><BR>So
+a SquarePeg can be used where a RoundPeg is needed, but not the other way
+around. 
+<BR><BR>A
+two-way adapter would also allow a RoundPeg be used in place of the SquarePeg
+<BR><BR>
+
+<PRE>
+class OldSquarePeg {
+   public:
+      void virtual squarePegOperation() { blah }
+}
+   
+class RoundPeg {
+   public:
+      void virtual roundPegOperation() { blah }
+}
+   
+class PegAdapter: public OldSquarePeg, RoundPeg {
+   public:
+      void virtual roundPegOperation() {
+         add some corners;
+         squarePegOperation();
+      }
+      void virtual squarePegOperation() {
+         add some corners;
+         roundPegOperation();
+      }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 8, State & Strategy Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc508012249"></a><a name="_Toc413231972"></a><a name="_Toc475513534"></a>
+</PRE>
+<A NAME="Heading5"></A><H1 ALIGN=CENTER>
+Strategy<a name="_Toc508012250"></a><a name="_Toc413231973"></a><a name="_Toc475513535"></a></H1>
+<A NAME="Heading6"></A><H1 ALIGN=CENTER>
+Intent</H1>
+<BR>Define
+a family of algorithms, encapsulate each one, and make them interchangeable
+<BR><BR>Strategy
+lets the algorithm vary independently from clients that use it
+<BR><BR>
+
+<b><center>
+Structure
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=260 WIDTH=491 SRC="state02.gif">
+</center></b>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 8, State & Strategy Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Examples
+</center></b>
+<BR>Java
+Layout Managers for Windows
+<BR><BR>Java
+Comparators
+<BR><BR>Smalltalk
+sort blocks
+<BR><BR>
+
+<b><center>
+Java
+Layout Managers
+
+</center></b>
+<BR><BR>
+
+<PRE>
+import java.awt.*;
+class  FlowExample  extends Frame  {
+   
+   public FlowExample( int  width, int height ) {
+      setTitle( "Flow Example" );
+      setSize( width, height );
+      setLayout( new FlowLayout( FlowLayout.LEFT) );
+      
+      for ( int label = 1; label &lt; 10; label++ )
+         add( new Button( String.valueOf( label ) ) );
+      show();
+   }
+   
+   public  static  void  main( String  args[] ) {
+      new  FlowExample( 175, 100 );
+      new  FlowExample( 175, 100 );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 8, State & Strategy Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+
+<b><center>
+Why
+Not use Inheritance?
+
+</center></b>
+<BR><IMG HEIGHT=147 WIDTH=478 SRC="state03.gif"><BR><BR><BR>But
+there are:
+<BR><BR>
+<UL>
+<LI>   20
+different Layout classes
+<LI>   At
+least 39 subclasses of Component using layouts
+</UL><BR>So
+using inheritance would require 780 classes!
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 8, State & Strategy Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Java
+Comparators
+
+</center></b>
+<BR>
+
+<PRE>
+import java.util. Comparator;
+import java.util.*;
+   
+class Student  {
+   String name;
+   
+   public Student( String newName) { name = newName;}
+   
+   public String toString() { return name; }
+   }
+   
+final class StudentNameComparator implements <a name="OLE_LINK1"></a><a name="OLE_LINK2"></a>Comparator {
+   
+   public int compare( Object leftOp, Object rightOp ) {
+      String leftName = ((Student) leftOp).name;
+      String rightName = ((Student) rightOp).name;
+      return leftName.compareTo( rightName );
+   }
+   
+   public boolean equals( Object comparator ) {
+      return comparator instanceof StudentNameComparator;
+   }
+}
+   
+public class Test  {
+   public static void main(String args[])  {
+      Student[] cs596 = { new Student( "Li" ), new Student( "Swen" ), 
+          new Student( "Chan" ) };
+      //Sort the array
+      Arrays.sort( cs596, new StudentNameComparator() );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 8, State & Strategy Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+
+<b><center>
+Smalltalk
+SortBlocks
+
+</center></b>
+<BR>
+
+<PRE>
+| list |
+list := #( 1 6 2 3 9 5 ) asSortedCollection.
+Transcript 
+   print: list;
+   cr.
+list sortBlock: [:x :y | x &gt; y].
+Transcript 
+   print: list;
+   cr;
+   flush.
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 8, State & Strategy Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+
+<b><center>
+Why
+Not use Inheritance
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=72 WIDTH=353 SRC="state04.gif">
+</center></b>
+<BR>There
+are arbitrarily many ways to sort
+<BR><BR>So
+get arbitrarily many
+<BR><BR>
+<UL>
+<LI>   Subclasses
+of SortedCollection or
+<LI>   Comparator
+classes (blocks)
+</UL><BR>But
+with comparators (blocks) one can:
+<BR><BR>
+<UL>
+<LI>   Combine
+different comparators
+<LI>   Sort
+the same list with different comparators
+</UL><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 8, State & Strategy Slide # 20</A><!firstVideo20></pre></DIV><a name="_Toc508012251"></a><a name="_Toc413231974"></a><a name="_Toc475513536"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+the Strategy pattern when
+<BR><BR>
+<UL>
+<LI>   You
+need different variants of an algorithm
+</UL><BR>
+<UL>
+<LI>   An
+algorithm uses data that clients shouldn't know about
+</UL><BR>
+<UL>
+<LI>   A
+class defines many behaviors, and these appear as multiple switch statement in
+the classes operations
+</UL><BR>
+<UL>
+<LI>   Many
+related classes differ only in their behavior
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 8, State & Strategy Slide # 21</A><!firstVideo21></pre></DIV><a name="_Toc508012252"></a><a name="_Toc413231975"></a><a name="_Toc475513537"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>
+<UL>
+<LI>   Families
+of related algorithms
+</UL><BR>
+<UL>
+<LI>   Alternative
+to subclassing of Context
+</UL><BR>
+
+<dl><dl>
+<dt>What
+is the big deal? You still subclass Strategy!
+</dl></dl>
+<BR>
+<UL>
+<LI>   Eliminates
+conditional statements
+</UL><BR>
+
+<dl><dl>
+<dt>Replace
+in Context code like:
+</dl></dl>
+<BR>
+
+<PRE>
+      switch  ( flag ) {
+         case A: doA(); break;
+         case B: doB(); break;
+         case C: doC(); break;
+      }
+</PRE>
+<BR>
+
+<dl><dl>
+<dt>
+With code like:
+</dl></dl>
+<BR>
+
+<PRE>
+      strategy.do();
+</PRE>
+<BR>
+<UL>
+<LI>   Gives
+a choice of implementations
+</UL><BR>
+<UL>
+<LI>   Clients
+must be aware of different Strategies
+</UL><BR>
+
+<PRE>
+   SortedList studentRecords = new SortedList(new ShellSort());
+</PRE>
+<BR>
+<UL>
+<LI>   Communication
+overhead between Strategy and Context
+</UL><BR>
+<UL>
+<LI>   Increase
+number of objects
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 8, State & Strategy Slide # 22</A><!firstVideo22></pre></DIV><a name="_Toc508012253"></a><a name="_Toc413231976"></a><a name="_Toc475513538"></a><BR>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Implementation</H2>
+<BR>
+<UL>
+<LI>   Defining
+the Strategy and Context interfaces
+</UL><BR>
+
+<dl><dl>
+<dt>How
+does data flow between them
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Context
+pass data to Strategy
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Strategy
+has point to Context, gets data from Context
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>In
+Java use inner classes
+</dl></dl>
+<BR>
+<UL>
+<LI>   Strategies
+as template parameters
+</UL><BR>
+
+<dl><dl>
+<dt>Can
+be used if Strategy can be selected at compile-time and does not change at
+runtime
+</dl></dl>
+<BR>
+
+<PRE>
+   SortedList&lt;ShellSort&gt; studentRecords;
+</PRE>
+<BR>
+<UL>
+<LI>   Making
+Strategy objects optional
+</UL><BR>
+
+<dl><dl>
+<dt>Give
+Context default behavior
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>If
+default used no need to create Strategy object
+</dl></dl>
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../cohesion/cohesion.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs635/notes/state/state.html&width=0&type=alt>
+	</SUB> visitors since 17-Feb-04
+	&nbsp&nbsp&nbsp<A HREF="../command/command.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

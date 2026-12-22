@@ -1,0 +1,1011 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 5, Template & Factory Method
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2004<BR>
+		Template & Factory Method
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../visitor/visitor.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../coupling/coupling.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 03-Feb-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+
+<BR>
+
+<b><center>
+References
+</center></b>
+<A HREF="http://c2.com/cgi/wiki?TemplateMethodPattern">http://c2.com/cgi/wiki?TemplateMethodPattern</A>
+WikiWiki comments on the Template Method
+<BR><BR><A HREF="http://wiki.cs.uiuc.edu/PatternStories/TemplateMethodPattern">http://wiki.cs.uiuc.edu/PatternStories/TemplateMethodPattern</A>
+Stories about the Template Method
+<BR><BR>Design
+Patterns: Elements of Resuable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, Addison Wesley, 1995, pp. 107-116, 325-330
+<BR><BR>Pattern-Oriented
+Software Architecture: A System of Patterns (POSA 1), Buschman, Meunier,
+Rohnert, Sommerlad, Stal, 1996,
+<BR><BR>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, Addision-Wesley,
+1998,pp. 63-76, 355-370
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 5, Template & Factory Method Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc507251932"></a><a name="_Toc474310906"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Template
+Method
+<a name="_Toc507251933"></a><a name="_Toc474310907"></a></H1>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Introduction</H2>
+
+<b><center>
+Polymorphism
+</center></b>
+<BR>
+
+<PRE>
+class Account {
+   public:   
+      void virtual Transaction(float amount) 
+            { balance += amount;}
+      Account(char* customerName, float InitialDeposit = 0);
+   protected:
+      char* name;
+      float balance;
+}
+</PRE>
+<BR>
+
+<PRE>
+class JuniorAccount : public Account {
+   public:   void Transaction(float amount) {//  put code here}
+}
+</PRE>
+<BR>
+
+<PRE>
+class SavingsAccount : public Account {
+   public:   void Transaction(float amount) {//  put code here}
+}
+</PRE>
+<BR>
+
+<PRE>
+Account* createNewAccount()
+{
+   // code to query customer and determine what type of
+   // account to create
+};
+</PRE>
+<BR>
+
+<PRE>
+main() {
+   Account*  customer;
+   customer = createNewAccount();
+   customer-&gt;Transaction(amount);
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 5, Template & Factory Method Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Deferred
+Methods
+
+</center></b>
+<BR><IMG HEIGHT=228 WIDTH=420 SRC="template00.gif"><BR><BR>
+
+<PRE>
+class Account {
+   public:
+      void virtual Transaction() = 0;
+}
+</PRE>
+<BR>
+
+<PRE>
+class JuniorAccount : public Account {
+   public
+      void Transaction() { put code here}
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 5, Template & Factory Method Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Template
+Methods
+
+</center></b>
+<IMG HEIGHT=203 WIDTH=484 SRC="template01.gif"><BR>
+
+<PRE>
+class Account {
+   public:   
+      void Transaction(float amount);
+      void virtual TransactionSubpartA();
+      void virtual TransactionSubpartB();
+      void virtual TransactionSubpartC();
+}
+</PRE>
+<BR>
+
+<PRE>
+void Account::Transaction(float amount)  {
+   TransactionSubpartA();      TransactionSubpartB();   
+   TransactionSubpartC();      // EvenMoreCode;
+}
+</PRE>
+<BR>
+
+<PRE>
+class JuniorAccount : public Account {
+   public:      void virtual TransactionSubpartA(); }
+</PRE>
+<BR>
+
+<PRE>
+class SavingsAccount : public Account {
+   public:      void virtual TransactionSubpartC(); }
+</PRE>
+<BR>
+
+<PRE>
+Account*  customer;
+customer = createNewAccount();
+customer-&gt;Transaction(amount);
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 5, Template & Factory Method Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc507251934"></a><BR>
+
+<b><center>
+Template
+Method- The Pattern
+<a name="_Toc507251935"></a><a name="_Toc474310908"></a>
+</center></b>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Intent</H2>
+<BR>Define
+the skeleton of an algorithm in an operation, deferring some steps to subclasses
+<BR><BR>Template
+Method lets subclasses redefine certain steps of an algorithm without changing
+the algorithm&#8217;s structure
+<BR><a name="_Toc507251936"></a><a name="_Toc474310909"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Motivation</H2>
+<BR>An
+application framework with Application and Document classes
+<BR><BR>Abstract
+Application class defines the algorithm for opening and reading a document
+<BR><BR>
+
+<PRE>
+void Application::OpenDocument (const char* name ) {
+   if (!CanNotOpenDocument (name)) {
+      return;
+   }
+</PRE>
+<BR>
+
+<PRE>
+   Document* doc = DoCreateDocument();
+</PRE>
+<BR>
+
+<PRE>
+   if (doc) {
+      _docs-&gt;AddDocument( doc);
+      AboutToOpenDocument( doc);
+      Doc-&gt;Open();
+      Doc-&gt;DoRead();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 5, Template & Factory Method Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+Smalltalk
+ExamplesPrintString
+
+</center></b>
+<BR>
+
+<PRE>
+Object&gt;&gt;printString
+   | aStream |
+   aStream := WriteStream on: (String new: 16).
+   self printOn: aStream.
+   ^aStream contents
+</PRE>
+<BR>
+
+<PRE>
+Object&gt;&gt;printOn: aStream
+   | title |
+   title := self class printString.
+   aStream nextPutAll:
+         ((title at: 1) isVowel ifTrue: ['an '] ifFalse: ['a ']).
+   aStream nextPutAll: title
+</PRE>
+<BR><BR>Object
+provides a default implementation of printOn:
+<BR><BR>Subclasses
+just override printOn:
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 5, Template & Factory Method Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Collections
+&amp; Enumeration
+
+</center></b>
+<BR>Standard
+collection iterators
+<BR>
+
+<dl><dl>
+<dt>collect:,
+detect:, do:, inject:into:, reject:, select:
+</dl></dl>
+<BR>
+
+<PRE>
+Collection&gt;&gt;collect: aBlock  
+   | newCollection |
+   newCollection := self species new.
+   self do: [:each | newCollection add: (aBlock value: each)].
+   ^newCollection
+</PRE>
+<BR>
+
+<PRE>
+Collection&gt;&gt;do: aBlock 
+   self subclassResponsibility
+</PRE>
+<BR>
+
+<PRE>
+Collection&gt;&gt;inject: thisValue into: binaryBlock 
+   | nextValue |
+   nextValue := thisValue.
+   self do: [:each | nextValue := binaryBlock value: nextValue value: each].
+   ^nextValue
+</PRE>
+<BR>
+
+<PRE>
+Collection&gt;&gt;reject: aBlock 
+   ^self select: [:element | (aBlock value: element) == false]
+</PRE>
+<BR>
+
+<PRE>
+Collection&gt;&gt;select: aBlock 
+   | newCollection |
+   newCollection := self species new.
+   self do: [:each | (aBlock value: each) ifTrue: [newCollection add: each]].
+   ^newCollection
+</PRE>
+<BR>Subclasses
+only have to implement:
+<BR>
+
+<dl><dl>
+<dt>species,
+do:, add:
+
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 5, Template & Factory Method Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc507251937"></a><a name="_Toc474310910"></a></dl></dl>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Template
+Method pattern should be used:
+<BR><BR>
+<UL>
+<LI>   To
+implement the invariant parts of an algorithm once.
+</UL><BR>
+
+<dl><dl>
+<dt>Subclasses
+implement behavior that can vary
+</dl></dl>
+<BR>
+<UL>
+<LI>   When
+common behavior among subclasses should be factored and localized in a common
+class to avoid code duplication
+</UL><BR>To
+control subclass extensions
+<BR><BR>
+
+<dl><dl>
+<dt>Template
+method defines hook operations
+
+<dt>Subclasses
+can only extend these hook operations
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 5, Template & Factory Method Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc507251938"></a><a name="_Toc474310911"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Structure</H2>
+<BR><IMG HEIGHT=244 WIDTH=446 SRC="template02.gif"><BR><BR>
+
+<b><center>
+Participants
+</center></b>
+<BR>
+<UL>
+<LI>   AbstractClass</UL>
+<dl><dl>
+<dt>
+<dt>Defines
+abstract primitive operations that concrete subclasses define to implement
+steps of an algorithm
+
+<dt>Implements
+a template method defining the skeleton of an algorithm
+</dl></dl>
+<BR>
+<UL>
+<LI>   ConcreteClass</UL>
+<dl><dl>
+<dt>
+<dt>Implements
+the primitive operations
+
+<dt>Different
+subclasses can implement algorithm details differently
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 5, Template & Factory Method Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc507251939"></a><a name="_Toc474310912"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>This
+is the most commonly used of the 23 GoF patterns
+<BR><BR>Important
+in class libraries
+<BR><BR>Inverted
+control structure
+<BR><BR>
+
+<dl><dl>
+<dt>Parent
+class calls subclass methods
+
+<dt>Java's
+paint method is a primitive operation called by a parent method
+
+<dt>Beginning
+Java programs don't understand how the following works:
+</dl></dl>
+
+<PRE>
+   import  java.awt.*;
+   class  HelloApplication  extends  Frame 
+      {
+      public  void  paint(  Graphics  display  )
+         {
+         int startX  =  30;
+         int startY  =  40;
+         display.drawString(  "Hello World", startX, startY  );
+         }
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 5, Template & Factory Method Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Consequences
+</center></b>
+<BR>Template
+methods tend to call:
+<BR>
+<UL>
+<LI>   Concrete
+operations
+<LI>   Primitive
+operations - must be overridden
+<LI>   Factory
+methods
+<LI>   Hook
+operations
+</UL>
+<dl><dl>
+<dt>
+<dt>Methods
+called in Template method and have default implementation in AbstractClass
+
+<dt>Provide
+default behavior that subclasses can extend
+
+<dt>Smalltalk's
+printOn: aStream is a hook operation
+</dl></dl>
+
+<PRE>
+
+</PRE>
+It
+is important to denote which methods
+<BR>
+<UL>
+<LI>   Must
+overridden
+<LI>   Can
+be overridden
+<LI>   Can
+not be overridden
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 5, Template & Factory Method Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc507251940"></a><a name="_Toc474310913"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Implementation</H2>
+<BR>Using
+C++ access control
+<BR><BR>
+<UL>
+<LI>   Primitive
+operations can be made protected so can only be called by subclasses
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   Template
+methods should not be overridden - make nonvirtual
+</UL><BR>Minimize
+primitive operations
+<BR><BR>Naming
+conventions
+<BR><BR>
+<UL>
+<LI>   Some
+frameworks indicate primitive methods with special prefixes
+</UL>
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   MacApp
+use the prefix "Do"
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 5, Template & Factory Method Slide # 13</A><!firstVideo13></pre></DIV><a name="_Ref507250898"></a><a name="_Toc507251941"></a><a name="_Toc474310914"></a><BR>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Implementing
+a Template Method
+<A NAME="fnB1" HREF="#fn1">[1]</A></H2>
+<BR>
+<UL>
+<LI>   Simple
+implementation
+</UL><BR>
+
+<dl><dl>
+<dt>Implement
+all of the code in one method
+
+<dt>The
+large method you get will become the template method
+</dl></dl>
+<BR>
+<UL>
+<LI>   Break
+into steps
+</UL><BR>
+
+<dl><dl>
+<dt>Use
+comments to break the method into logical steps
+
+<dt>One
+comment per step
+</dl></dl>
+<BR>
+<UL>
+<LI>   Make
+step methods
+</UL><BR>
+
+<dl><dl>
+<dt>Implement
+separate method for each of the steps
+</dl></dl>
+<BR>
+<UL>
+<LI>   Call
+the step methods
+</UL><BR>
+
+<dl><dl>
+<dt>Rewrite
+the template method to call the step methods
+</dl></dl>
+<BR>
+<UL>
+<LI>   Repeat
+above steps
+</UL><BR>
+
+<dl><dl>
+<dt>Repeat
+the above steps on each of the step methods
+
+<dt>Continue
+until:
+<DL>
+<DT>All
+steps in each method are at the same level of generality
+
+<DT>All
+constants are factored into their own methods 
+</DL>
+<dt></dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 5, Template & Factory Method Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc474310915"></a><BR>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+Constant
+Methods
+</H2>
+<BR>Template
+method is common in lazy initialization
+<A NAME="fnB2" HREF="#fn2">[2]</A><BR><BR>
+
+<PRE>
+public class Foo {
+   Bar field;
+   
+   public Bar getField() {
+      if (field == null)
+         field = new Bar( 10);
+      return field;
+   }
+}
+</PRE>
+<BR>What
+happens when subclass needs to change the default field value? 
+<BR><BR>
+
+<PRE>
+   public Bar getField() {
+      if (field == null)
+         field = defaultField();
+      return field;
+   }
+   protected Bar defaultField() {
+      return new Bar( 10);
+   }
+</PRE>
+<BR>Now
+a subclass can just override defaultField()
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 5, Template & Factory Method Slide # 15</A><!firstVideo15></pre></DIV>The
+same idea works in constructors
+<BR><BR>
+
+<PRE>
+   public Foo() {
+      field := defaultField();
+   }
+</PRE>
+<BR>Now
+a subclass can change the default value of a field by overriding the default
+value method for that field
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 5, Template & Factory Method Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc508631378"></a><a name="_Toc417397345"></a><a name="_Toc474310916"></a><BR>
+<A NAME="Heading11"></A><H1 ALIGN=CENTER>
+Factory
+Method
+</H1>
+<BR>A
+template method for creating objects
+<BR><BR>
+
+<b><center>
+Example
+- Maze Game
+
+</center></b>
+<BR>
+
+<b><center>
+Classes
+for Mazes
+
+</center></b>
+<IMG HEIGHT=282 WIDTH=510 SRC="template03.gif"><BR><BR><BR>Now
+a maze game has to make a maze
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 5, Template & Factory Method Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Maze
+Class Version 1
+
+</center></b>
+
+<PRE>
+class MazeGame
+   {
+   
+   public Maze createMaze()
+      {
+      Maze aMaze = new Maze();
+      
+      Room r1 = new Room( 1 );
+      Room r2 = new Room( 2 );
+      Door theDoor = new Door( r1, r2);
+      
+      aMaze.addRoom( r1 );
+      aMaze.addRoom( r2 );
+      
+      etc.
+      
+      return aMaze;
+      }
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 5, Template & Factory Method Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+How
+do we make other Mazes?
+
+</center></b>
+<BR>Subclass
+MazeGame, override createMaze
+<BR><BR><BR>
+
+<PRE>
+class BombedMazeGame extends MazeGame
+   {
+   
+   public Maze createMaze()
+      {
+      Maze aMaze = new Maze();
+      
+      Room r1 = new RoomWithABomb( 1 );
+      Room r2 = new RoomWithABomb( 2 );
+      Door theDoor = new Door( r1, r2);
+      
+      aMaze.addRoom( r1 );
+      aMaze.addRoom( r2 );
+      
+      etc.
+</PRE>
+<BR>Note
+the amount of cut and paste!
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 5, Template & Factory Method Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+How
+do we make other Mazes?
+
+</center></b>
+<BR>Use
+Factory Method
+<BR><BR>
+
+<PRE>
+class MazeGame
+   {
+   
+   public Maze makeMaze() { return new Maze(); }
+   public Room makeRoom(int n ) { return new Room( n ); }
+   public Wall makeWall() { return new Wall(); }
+   public Door makeDoor() { return new Door(); }
+      
+   public Maze CreateMaze()
+      {
+      Maze aMaze = makeMaze();
+      
+      Room r1 = makeRoom( 1 );
+      Room r2 = makeRoom( 2 );
+      Door theDoor = makeDoor( r1, r2);
+      
+      aMaze.addRoom( r1 );
+      aMaze.addRoom( r2 );
+      
+      etc
+      
+      return aMaze;
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 5, Template & Factory Method Slide # 20</A><!firstVideo20></pre></DIV>Now
+subclass MazeGame override make methods
+<BR><BR>CreateMaze
+method stays the same
+<BR><BR><BR>
+
+<PRE>
+class BombedMazeGame extends MazeGame
+   {
+   
+   public Room makeRoom(int n ) 
+      { 
+      return new RoomWithABomb( n ); 
+      }
+      
+   public Wall makeWall() 
+      { 
+      return new BombedWall(); 
+      }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 5, Template & Factory Method Slide # 21</A><!firstVideo21></pre></DIV><a name="_Toc508631379"></a><a name="_Toc417397346"></a><a name="_Toc474310917"></a><BR>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+when
+<BR><BR>
+<UL>
+<LI>   A
+class can't anticipate the class of objects it must create
+</UL><BR>
+<UL>
+<LI>   A
+class wants its subclasses to specify the objects it creates
+</UL><BR>
+<UL>
+<LI>   You
+want to localize the knowledge of which help classes is used in a class
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 5, Template & Factory Method Slide # 22</A><!firstVideo22></pre></DIV><a name="_Toc508631380"></a><a name="_Toc417397347"></a><a name="_Toc474310918"></a><BR>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>
+<UL>
+<LI>   Eliminates
+need to hard code specific classes in code
+</UL><BR>
+<UL>
+<LI>   Requires
+subclassing to vary types used
+</UL><BR>
+<UL>
+<LI>   Provides
+hooks for subclasses
+</UL><BR>
+<UL>
+<LI>   Connects
+Parallel class hierarchies
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 5, Template & Factory Method Slide # 23</A><!firstVideo23></pre></DIV><a name="_Toc508631381"></a><a name="_Toc417397348"></a><a name="_Toc474310919"></a><BR>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+Implementation<a name="_Toc508631382"></a><a name="_Toc417397349"></a><a name="_Toc474310920"></a></H2>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+Two
+Major Varieties
+</H3>
+
+<PRE>
+
+</PRE>
+<UL>
+<LI>   Top
+level Factory method is in an abstract class
+</UL>
+<PRE>
+
+   abstract class MazeGame
+      {
+      public Maze makeMaze();
+      public Room makeRoom(int n );
+      public Wall makeWall();
+      public Door makeDoor();
+      etc.
+      }
+      
+   class MazeGame
+      {
+      public:
+         virtual Maze* makeMaze() = 0;
+         virtual Room* makeRoom(int n ) = 0;
+         virtual Wall* makeWall() = 0;
+         virtual Door* makeDoor() = 0;
+</PRE>
+<BR>
+<UL>
+<LI>   Top
+level Factory method is in a concrete class
+</UL><BR>
+
+<dl><dl>
+<dt>See
+examples on previous slides
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 5, Template & Factory Method Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Implementation
+- Continued
+<a name="_Toc508631383"></a><a name="_Toc417397350"></a><a name="_Toc474310921"></a>
+</center></b>
+<A NAME="Heading16"></A><H3 ALIGN=CENTER>
+Parameterized
+Factory Methods
+</H3>
+<BR>Let
+the factory method return multiple products
+<BR><BR>
+
+<PRE>
+class Hershey 
+   {
+   
+   public Candy makeChocolateStuff( CandyType id )
+      {
+      if ( id == MarsBars ) return new MarsBars();
+      if ( id == M&amp;Ms ) return new M&amp;Ms();
+      if ( id == SpecialRich ) return new SpecialRich();
+      
+      return new PureChocolate();
+      }
+</PRE>
+   <BR>
+
+<PRE>
+class GenericBrand extends Hershey
+   {
+   public Candy makeChocolateStuff( CandyType id )
+      {
+      if ( id == M&amp;Ms ) return new Flupps();
+      if ( id == Milk ) return new MilkChocolate();
+      return super.makeChocolateStuff();
+      }
+   }
+   
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 5, Template & Factory Method Slide # 25</A><!firstVideo25></pre></DIV><a name="_Toc508631384"></a><a name="_Toc417397351"></a><a name="_Toc474310922"></a><BR>
+<A NAME="Heading17"></A><H3 ALIGN=CENTER>
+C++
+Templates to Avoid Subclassing
+</H3>
+<BR>
+
+<PRE>
+template &lt;class ChocolateType&gt;
+class Hershey 
+   {
+   public:
+      virtual Candy* makeChocolateStuff( );
+   }
+   
+template &lt;class ChocolateType&gt;
+Candy* Hershey&lt;ChocolateType&gt;::makeChocolateStuff( )
+   {
+   return new ChocolateType;
+   }
+   
+Hershey&lt;SpecialRich&gt; theBest;
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 5, Template & Factory Method Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+Java
+forName and Factory methods
+
+</center></b>
+<BR>With
+Java's reflection you can use a Class or a String to specify which type of
+object to create
+<BR><BR>Using
+a string replaces compile checks with runtime errors
+<BR><BR><BR>
+
+<PRE>
+class Hershey 
+   {
+   private String chocolateType;
+   
+   public Hershey( String chocolate )
+      {
+      chocolateType = chocolate;
+      }
+   
+   public Candy makeChocolateStuff( )
+      {
+      Class candyClass =  Class.forName( chocolateType );
+      return (Candy) candyClass.newInstance();
+      }
+   
+Hershey theBest = new Heshsey( "SpecialRich" );
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 5, Template & Factory Method Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+Clients
+Can Use Factory Methods
+
+</center></b>
+<BR>
+
+<PRE>
+class CandyStore
+   {
+   Hershey supplier;
+   public restock()
+      {
+      blah
+   
+      if ( chocolateStock.amount() &lt; 10 )
+         {
+         chocolateStock.add( 
+            supplier.makeChocolateStuff() );
+         }
+   
+   blah
+</PRE>
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 5, Template & Factory Method Slide # 28</A><!firstVideo28></pre></DIV><a name="_Toc507251943"></a><a name="_Toc474310923"></a><BR>
+<A NAME="Heading18"></A><H1 ALIGN=CENTER>
+Exercises</H1>
+<BR>1.
+Find the template method in the Java class hierarchy of Frame that calls the
+paint(Graphics  display) method.
+<BR><BR>3.
+Find other examples of the template method in Java or Smalltalk.
+<BR><BR>4.
+When I did problem one, my IDE did not help much. How useful was your
+IDE/tools? Does this mean imply that the use of the template method should be a
+function of tools available in a language?
+<BR><BR>5.
+Much of the presentation in this document follows very closely to the
+presentation in 
+<I>Design
+Patterns: Elements of Reusable Object-Oriented Software.
+</I>
+This seems like a waste of lecture time (and perhaps a violation of copyright
+laws). How would you suggest covering patterns in class?
+<BR><BR>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 5, Template & Factory Method Slide # 29</A><!firstVideo29></pre></DIV><A NAME="fn1" HREF="#fnB1">[1]</A>
+See Design Patterns Smalltalk Companion pp. 363-364. Also see Reusability
+Through Self-Encapsulation, Ken Auer, Pattern Languages of Programming Design,
+1995, pp. 505-516
+<BR><A NAME="fn2" HREF="#fnB2">[2]</A>
+See 
+<A HREF="http://www.eli.sdsu.edu/courses/spring01/cs683/notes/coding/coding.html#Heading19">http://www.eli.sdsu.edu/courses/spring01/cs683/notes/coding/coding.html#Heading19</A>
+or Smalltalk Best Practice Patterns, Kent Beck, Prentice Hall, 1997 pp. 85-86
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../visitor/visitor.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs635/notes/template/template.html&width=0&type=alt>
+	</SUB> visitors since 03-Feb-04
+	&nbsp&nbsp&nbsp<A HREF="../coupling/coupling.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

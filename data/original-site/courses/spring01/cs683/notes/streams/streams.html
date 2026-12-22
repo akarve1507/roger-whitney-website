@@ -1,0 +1,1437 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Doc 11, Streams & Files
+	</TITLE>
+<script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+
+</script>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies: Embracing Change<BR>
+		Spring Semester, 2001<BR>
+		Streams & Files
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../exceptions/exceptions.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../ass1/ass1.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 05-Mar-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 11, Streams & Files </H3></CENTER>
+<UL>
+<A HREF="streams.html#Heading1">Streams</A><BR>
+<UL>
+<A HREF="streams.html#Heading2">Examples</A><BR>
+<UL>
+<A HREF="streams.html#Heading3">WriteStream</A><BR>
+<A HREF="streams.html#Heading4">ReadStream Examples</A><BR>
+</UL>
+</UL>
+<A HREF="streams.html#Heading5">Files</A><BR>
+<UL>
+<A HREF="streams.html#Heading6">FileDirectory</A><BR>
+<A HREF="streams.html#Heading7">FileStream</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Squeak
+source code
+<BR><BR>Object-Oriented
+Design with Smalltalk &#8212; a Pure Object Language and its Environment, 
+Ducasse,
+University of Bern, Lecture notes 2000/2001, 
+<A HREF="http://www.iam.unibe.ch/~ducasse/WebPages/Smalltalk/ST00_01.pdf">http://www.iam.unibe.ch/~ducasse/WebPages/Smalltalk/ST00_01.pdf</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 11, Streams & Files Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Streams<A NAME="Index1"></A></H1>
+<BR>Iterate
+or traverse over
+<BR>
+<UL>
+<LI>   Sequenceable
+Collections
+<LI>   File
+contents
+</UL><BR>Maintain
+pointer to current position in collection
+<BR><BR>
+
+<b><center>
+Basic
+Streams
+
+</center></b>
+
+<PRE>
+Stream
+   PositionableStream
+      ReadStream
+      WriteStream
+         ReadWriteStream
+            FileStream
+         TextStream
+         Transcription Stream
+</PRE>
+<BR>
+
+<b><center>
+Some
+Other Streams
+
+</center></b>
+<BR>DataStream<BR>GZipReadStream<BR>GZipWriteStream<BR>HtmlTokenizer<BR>ObjectSocket<BR>ZipEncoder<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 11, Streams & Files Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Stream
+Methods
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="180">
+      <COL width="328">
+</COLGROUP>
+<TR>
+<TD WIDTH=180 >
+next
+<BR>
+</TD>
+<TD WIDTH=328 >
+Returns
+the next element
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+next:
+n
+<BR>
+</TD>
+<TD WIDTH=328 >
+Returns
+the n next elements
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+nextPut:
+anElement 
+<BR>
+</TD>
+<TD WIDTH=328 >
+Inserts
+anElement at next position
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+nextPutAll:
+aCollection 
+<BR>
+</TD>
+<TD WIDTH=328 >
+Inserts
+collection elements starting at the next position
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+contents
+<BR>
+</TD>
+<TD WIDTH=328 >
+Returns
+all the elements
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+position<BR>
+</TD>
+<TD WIDTH=328 >
+Returns
+current position
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=180 >
+atEnd<BR>
+</TD>
+<TD WIDTH=328 >
+true
+if at the end of the collection
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<b><center>
+PeekableStream
+Methods
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="176">
+      <COL width="345">
+</COLGROUP>
+<TR>
+<TD WIDTH=176 >
+skip:
+n 
+<BR>
+</TD>
+<TD WIDTH=345 >
+Increases
+the position by n
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+skipTo:
+anElement 
+<BR>
+</TD>
+<TD WIDTH=345 >
+Increases
+the position to after anElement
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+position:
+anInteger
+<BR>
+</TD>
+<TD WIDTH=345 >
+Set
+position to given index
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+reset
+<BR>
+</TD>
+<TD WIDTH=345 >
+Set
+position to 0
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+peek<BR>
+</TD>
+<TD WIDTH=345 >
+Return
+next element, position not changed
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+peekFor:
+anObject
+<BR>
+</TD>
+<TD WIDTH=345 >
+Return
+true if next element = anObject
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 11, Streams & Files Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Examples</H2>
+<A NAME="Heading3"></A><H3 ALIGN=CENTER>
+WriteStream<A NAME="Index2"></A></H3>
+<BR>The
+stream grows the underlying collection if needed
+<BR><BR>
+
+<PRE>
+| x |
+x := WriteStream on: String new.
+x
+   nextPut: $A;
+   nextPutAll: ' Cat in the Hat';
+   nextPutAll: ' Comes Back';
+   contents 
+</PRE>
+<BR>
+
+<b><center>
+Result
+</center></b>
+
+<PRE>
+'A Cat in the Hat Comes Back'
+</PRE>
+<BR><BR>Showing
+some repositioning of the stream
+<BR><BR>
+
+<PRE>
+(WriteStream on: String new)
+   nextPutAll: 'Cat in the Hat';
+   position: 4;
+   nextPutAll: 'Comes Back';
+   contents 
+</PRE>
+<BR>
+
+<b><center>
+Result
+</center></b>
+
+<PRE>
+ 'Cat Comes Back'
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 11, Streams & Files Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+WriteStream
+Examples Continued
+
+</center></b>
+<BR>You
+can start with a large collection to avoid the need to grow
+<BR><BR>But
+don't worry about it
+<BR><BR>
+
+<PRE>
+(WriteStream on: (String new:40))
+   nextPutAll: 'Cat in the Hat';
+   nextPutAll: ' Comes Back';
+   contents 
+</PRE>
+<BR>
+
+<b><center>
+Result
+</center></b>
+
+<PRE>
+ 'Cat in the Hat Comes Back'
+</PRE>
+<BR><BR><BR>Streams
+can be on any sequential collection
+<BR><BR>
+
+<PRE>
+(WriteStream on: Array new)
+   nextPut: $A;
+   nextPutAll: 'Cat-in-the-Hat';
+   nextPutAll: 'Comes-Back';
+   contents 
+</PRE>
+<BR>
+
+<b><center>
+Result
+</center></b>
+
+<PRE>
+ #($A $C $a $t $- $i $n $- $t $h $e $- $H $a $t $C $o $m $e $s $- $B $a $c $k)
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 11, Streams & Files Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+WriteStream
+Examples Continued
+
+</center></b>
+<BR>Note
+the difference between adding a string and an array containing a string
+<BR><BR>
+
+<PRE>
+(WriteStream on: Array new)
+   nextPut: $A;
+   nextPutAll: #('Cat in the Hat');
+   nextPutAll: #('Comes Back');
+   contents 
+</PRE>
+<BR>
+
+<b><center>
+Result
+</center></b>
+<BR>
+
+<PRE>
+ #($A 'Cat in the Hat' 'Comes Back')
+</PRE>
+<BR><BR>with:
+allows us to start with a collection with elements
+<BR><BR>
+
+<PRE>
+(WriteStream with: 'A Cat in the Hat')
+   nextPutAll: ' Comes Back';
+   contents 
+</PRE>
+<BR>
+
+<b><center>
+Result
+</center></b>
+<BR>
+
+<PRE>
+ 'A Cat in the Hat Comes Back'
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 11, Streams & Files Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+ReadStream<A NAME="Index3"></A>
+Examples
+</H3>
+<BR>
+
+<PRE>
+| x |
+x := ReadStream on: 'Cat-in-the-Hat-Comes-Back'.
+</PRE>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="275">
+      <COL width="234">
+</COLGROUP>
+<TR>
+<TD WIDTH=275 >
+
+<PRE>
+Transcript 
+</PRE>
+</TD>
+<TD WIDTH=234 >
+
+<PRE>
+"Result in Transcript"
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=275 >
+
+<PRE>
+   show: x next; cr;
+</PRE>
+</TD>
+<TD WIDTH=234 >
+
+<PRE>
+C
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=275 >
+
+<PRE>
+   show: x peek; cr;
+</PRE>
+</TD>
+<TD WIDTH=234 >
+
+<PRE>
+a
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=275 >
+
+<PRE>
+   show: x next; cr;
+</PRE>
+</TD>
+<TD WIDTH=234 >
+
+<PRE>
+a
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=275 >
+
+<PRE>
+   show: (x upTo: $e); cr;
+</PRE>
+</TD>
+<TD WIDTH=234 >
+
+<PRE>
+t-in-th
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=275 >
+
+<PRE>
+   show: (x upToAll: 'Comes'); 
+   cr;
+</PRE>
+</TD>
+<TD WIDTH=234 >
+
+<PRE>
+-Hat-
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=275 >
+
+<PRE>
+   show: x upToEnd; cr;
+</PRE>
+</TD>
+<TD WIDTH=234 >
+
+<PRE>
+-Back
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=275 >
+
+<PRE>
+   show: x contents
+</PRE>
+</TD>
+<TD WIDTH=234 >
+
+<PRE>
+Cat-in-the-Hat-Comes-Back
+</PRE>
+</TD>
+</TR>
+</TABLE>
+<BR>upTo:
+and upToAll: 
+<BR>
+
+<dl><dl>
+<dt>Return
+up to the indicated element (collection)
+
+<dt>Next
+return element is after indicated element (collection)
+</dl></dl>
+<BR>
+
+<PRE>
+| x |
+x := ReadStream on: 
+   #('Cat' 'in' 'the' 'Hat' 'Comes' 'Back' 'Again' 'by' 'Zeus').
+</PRE>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="288">
+      <COL width="220">
+</COLGROUP>
+<TR>
+<TD WIDTH=288 >
+
+<PRE>
+Transcript 
+</PRE>
+</TD>
+<TD WIDTH=220 >
+
+<PRE>
+"Result in Transcript"
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=288 >
+
+<PRE>
+   show: x next; cr;
+</PRE>
+</TD>
+<TD WIDTH=220 >
+
+<PRE>
+Cat
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=288 >
+
+<PRE>
+   show: x peek; cr;
+</PRE>
+</TD>
+<TD WIDTH=220 >
+
+<PRE>
+in
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=288 >
+
+<PRE>
+   show: x next; cr;
+</PRE>
+</TD>
+<TD WIDTH=220 >
+
+<PRE>
+in
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=288 >
+
+<PRE>
+   show: (x upTo: 'Comes'); cr;
+</PRE>
+</TD>
+<TD WIDTH=220 >
+
+<PRE>
+#('the' 'Hat')
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=288 >
+
+<PRE>
+   show: (x upToAll: #( 'Again' 'by')); 
+   cr;
+</PRE>
+</TD>
+<TD WIDTH=220 >
+
+<PRE>
+#('Back')
+</PRE>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=288 >
+
+<PRE>
+   show: x upToEnd
+</PRE>
+</TD>
+<TD WIDTH=220 >
+
+<PRE>
+#('Zeus')
+</PRE>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 11, Streams & Files Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Comment
+on ReadStream Example
+
+</center></b>
+<BR>The
+elements returned by the stream are elements in the underlying collection
+<BR><BR>upTo:
+requires elements of the underlying collection
+<BR><BR>upToAll:
+requires a collection of elements of the underlying collection
+<BR><BR>next
+returns an element of the underlying stream
+<BR><BR>
+
+<PRE>
+ReadStream on: 'Cat-in-the-Hat-Comes-Back'.
+</PRE>
+<BR>
+
+<dl><dl>
+<dt>The
+read stream is on a string
+
+<dt>next
+returns a character
+
+<dt>upToAll:
+requires a collection of characters 
+</dl></dl>
+<BR>
+
+<PRE>
+ReadStream on:  #('Cat' 'in' 'the' 'Hat' 'Comes' 'Back' 'Again' ).
+</PRE>
+<BR>
+
+<dl><dl>
+<dt>The
+read stream is on an array of strings
+
+<dt>next
+returns strings 
+
+<dt>upToAll:
+requires a collection of strings
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 11, Streams & Files Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading5"></A><H1 ALIGN=CENTER>
+Files</H1>
+<BR>Important
+Classes
+<BR>
+<UL>
+<LI>   FileDirectory<LI>   FileStream</UL><BR>Platform
+dependent versions do exist, but do not use directly
+<BR><BR>The
+above classes will use the proper classes for the current platform
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 11, Streams & Files Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+FileDirectory<A NAME="Index4"></A></H2>
+<BR>Represents
+a directory in the underlying platform's file system
+<BR><BR>It
+knows the fully qualified path name for itself
+<BR><BR>Can
+enumerate the files and directories within itself
+<BR><BR>For
+each file and subdirectory it stores:
+<BR><BR>
+
+<PRE>
+#(&lt;name&gt; &lt;creationTime&gt; &lt;modificationTime&gt; &lt;dirFlag&gt; &lt;fileSize&gt;)
+</PRE>
+<BR>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+<BR>instance
+creation
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="261">
+      <COL width="261">
+</COLGROUP>
+<TR>
+<TD WIDTH=261 >
+default<BR>
+</TD>
+<TD WIDTH=261 >
+forFileName:
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+on:
+<BR>
+</TD>
+<TD WIDTH=261 >
+root<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>name
+utilities
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="261">
+      <COL width="261">
+</COLGROUP>
+<TR>
+<TD WIDTH=261 >
+baseNameFor:
+<BR>
+</TD>
+<TD WIDTH=261 >
+changeSuffix
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+checkName:fixErrors:
+<BR>
+</TD>
+<TD WIDTH=261 >
+dirPathFor:
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+extensionFor:
+<BR>
+</TD>
+<TD WIDTH=261 >
+fileName:extension:
+ 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+isLegalFileName:
+<BR>
+</TD>
+<TD WIDTH=261 >
+localNameFor:
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+searchAllFilesForAString
+<BR>
+</TD>
+<TD WIDTH=261 >
+splitName:to:
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>create/delete
+file
+<BR>
+
+<dl><dl>
+<dt>deleteFilePath:</dl></dl>
+<BR>platform
+specific
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="221">
+      <COL width="300">
+</COLGROUP>
+<TR>
+<TD WIDTH=221 >
+dot<BR>
+</TD>
+<TD WIDTH=300 >
+extensionDelimiter
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=221 >
+isCaseSensitive
+<BR>
+</TD>
+<TD WIDTH=300 >
+maxFileNameLength
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=221 >
+pathNameDelimiter
+<BR>
+</TD>
+<TD WIDTH=300 >
+slash<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 11, Streams & Files Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+path
+access
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="194">
+      <COL width="153">
+      <COL width="174">
+</COLGROUP>
+<TR>
+<TD WIDTH=194 >
+fullPathFor:<BR>
+</TD>
+<TD WIDTH=153 >
+on:<BR>
+</TD>
+<TD WIDTH=174 >
+pathName<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=194 >
+pathNameDelimiter<BR>
+</TD>
+<TD WIDTH=153 >
+pathParts<BR>
+</TD>
+<TD WIDTH=174 >
+slash<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>File
+stream creation
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="140">
+      <COL width="207">
+      <COL width="174">
+</COLGROUP>
+<TR>
+<TD WIDTH=140 >
+fileNamed:<BR>
+</TD>
+<TD WIDTH=207 >
+forceNewFileNamed:<BR>
+</TD>
+<TD WIDTH=174 >
+newFileNamed:<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=140 >
+oldFileNamed:<BR>
+</TD>
+<TD WIDTH=207 >
+oldFileOrNoneNamed:<BR>
+</TD>
+<TD WIDTH=174 >
+readOnlyFileNamed:<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>enumeration<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="212">
+      <COL width="175">
+      <COL width="134">
+</COLGROUP>
+<TR>
+<TD WIDTH=212 >
+containingDirectory<BR>
+</TD>
+<TD WIDTH=175 >
+directoryNamed:<BR>
+</TD>
+<TD WIDTH=134 >
+directoryNames<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+entries<BR>
+</TD>
+<TD WIDTH=175 >
+fileAndDirectoryNames<BR>
+</TD>
+<TD WIDTH=134 >
+fileNames<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+fullNamesOfAllFilesInSubtree<BR>
+</TD>
+<TD WIDTH=175 >
+keysDo:<BR>
+</TD>
+<TD WIDTH=134 >
+localName<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+statsForDirectoryTree:<BR>
+</TD>
+<TD WIDTH=175 >
+<BR></TD>
+<TD WIDTH=134 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>testing<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="153">
+      <COL width="166">
+      <COL width="201">
+</COLGROUP>
+<TR>
+<TD WIDTH=153 >
+directoryExists:<BR>
+</TD>
+<TD WIDTH=166 >
+fileExists:<BR>
+</TD>
+<TD WIDTH=201 >
+fileOrDirectoryExists:<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+includesKey:<BR>
+</TD>
+<TD WIDTH=166 >
+isCaseSensitive<BR>
+</TD>
+<TD WIDTH=201 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>File
+operations
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="261">
+      <COL width="261">
+</COLGROUP>
+<TR>
+<TD WIDTH=261 >
+copyFile:toFile:<BR>
+</TD>
+<TD WIDTH=261 >
+copyFileNamed:toFileNamed:<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+createDirectory:<BR>
+</TD>
+<TD WIDTH=261 >
+deleteDirectory:<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+deleteFileNamed:<BR>
+</TD>
+<TD WIDTH=261 >
+deleteFileNamed:ifAbsent:<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+getMacFileTypeAndCreator:<BR>
+</TD>
+<TD WIDTH=261 >
+mimeTypesFor:<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+putFile:named:<BR>
+</TD>
+<TD WIDTH=261 >
+putFile:named:retry:<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+rename:toBe:<BR>
+</TD>
+<TD WIDTH=261 >
+setMacFileNamed:type:creator:<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>File
+name utilities
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="167">
+      <COL width="234">
+      <COL width="120">
+</COLGROUP>
+<TR>
+<TD WIDTH=167 >
+checkName:fixErrors:<BR>
+</TD>
+<TD WIDTH=234 >
+fileNamesMatching:<BR>
+</TD>
+<TD WIDTH=120 >
+fullNameFor:<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+isLegalFileName:<BR>
+</TD>
+<TD WIDTH=234 >
+nextNameFor:extension:<BR>
+</TD>
+<TD WIDTH=120 >
+realUrl<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=167 >
+<BR></TD>
+<TD WIDTH=234 >
+splitNameVersionExtensionFor:<BR>
+</TD>
+<TD WIDTH=120 >
+url<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>File
+directory
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="153">
+      <COL width="211">
+      <COL width="156">
+</COLGROUP>
+<TR>
+<TD WIDTH=153 >
+assureExistance<BR>
+</TD>
+<TD WIDTH=211 >
+assureExistanceOfPath:<BR>
+</TD>
+<TD WIDTH=156 >
+localNameFor:<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+sleep<BR>
+</TD>
+<TD WIDTH=211 >
+wakeUp<BR>
+</TD>
+<TD WIDTH=156 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>searching<BR>
+
+<dl><dl>
+<dt>filesContaining:caseSensitive:
+<dt>withAllFilesDo:andDirectoriesDo:</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 11, Streams & Files Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Sample
+Program
+
+</center></b>
+<BR>"Prompt
+user for a start directory
+<BR>Find
+all files ending in .html in all subdirectories recursively"
+<BR><BR>
+
+<PRE>
+|  path   |
+path :=  FillInTheBlank request: 'Enter a path'.
+(FileDirectory isLegalFileName: path) ifFalse:[^nil].
+startLocation := FileDirectory on: path.
+startLocation fullNamesOfAllFilesInSubtree 
+   select: [:each | each endsWith: '.html']
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 11, Streams & Files Slide # 13</A><!firstVideo13></pre></DIV>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+FileStream<A NAME="Index5"></A></H2>
+<BR>Represents
+a read &amp; write stream on a file
+<BR><BR>
+
+<b><center>
+Class
+Methods for Instance Creation
+
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="185">
+      <COL width="162">
+      <COL width="174">
+</COLGROUP>
+<TR>
+<TD WIDTH=185 >
+fileNamed:<BR>
+</TD>
+<TD WIDTH=162 >
+fullName:<BR>
+</TD>
+<TD WIDTH=174 >
+isAFileNamed:<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+new<BR>
+</TD>
+<TD WIDTH=162 >
+newFileNamed:<BR>
+</TD>
+<TD WIDTH=174 >
+oldFileNamed:<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=185 >
+oldFileOrNoneNamed:<BR>
+</TD>
+<TD WIDTH=162 >
+readOnlyFileNamed:<BR>
+</TD>
+<TD WIDTH=174 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+accessing<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="189">
+      <COL width="158">
+      <COL width="174">
+</COLGROUP>
+<TR>
+<TD WIDTH=189 >
+contentsOfEntireFile<BR>
+</TD>
+<TD WIDTH=158 >
+next<BR>
+</TD>
+<TD WIDTH=174 >
+next:<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+nextPut:<BR>
+</TD>
+<TD WIDTH=158 >
+nextPutAll:<BR>
+</TD>
+<TD WIDTH=174 >
+size<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>testing<BR>
+
+<dl><dl>
+<dt>atEnd</dl></dl>
+<BR>positioning<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="140">
+      <COL width="112">
+      <COL width="76">
+</COLGROUP>
+<TR>
+<TD WIDTH=140 >
+position<BR>
+</TD>
+<TD WIDTH=112 >
+position:<BR>
+</TD>
+<TD WIDTH=76 >
+reset<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=140 >
+setToEnd<BR>
+</TD>
+<TD WIDTH=112 >
+skip:<BR>
+</TD>
+<TD WIDTH=76 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>file
+open/close
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="130">
+      <COL width="130">
+      <COL width="130">
+      <COL width="130">
+</COLGROUP>
+<TR>
+<TD WIDTH=130 >
+close<BR>
+</TD>
+<TD WIDTH=130 >
+closed<BR>
+</TD>
+<TD WIDTH=130 >
+flush<BR>
+</TD>
+<TD WIDTH=130 >
+reopen<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>Make
+sure you close your files
+<BR><BR>file
+modes
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="174">
+      <COL width="174">
+      <COL width="174">
+</COLGROUP>
+<TR>
+<TD WIDTH=174 >
+ascii<BR>
+</TD>
+<TD WIDTH=174 >
+binary<BR>
+</TD>
+<TD WIDTH=174 >
+readOnly<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=174 >
+readWrite<BR>
+</TD>
+<TD WIDTH=174 >
+text<BR>
+</TD>
+<TD WIDTH=174 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 11, Streams & Files Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Some
+Simple File Actions
+
+</center></b>
+<BR>
+
+<PRE>
+| file |
+file := FileStream fileNamed: 'Roger'.
+file
+   nextPutAll: 'This is a string';
+   nextPut: Character cr;
+   nextPutAll: 'A Second line'.
+file contentsOfEntireFile
+</PRE>
+<BR>contentsOfEntireFile<A NAME="Index6"></A>
+closes the file
+<BR><BR>
+
+<PRE>
+| file |
+file := FileStream fileNamed: 'Roger'.
+[file atEnd] whileFalse:
+   [Transcript show: file next].
+file close
+</PRE>
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../exceptions/exceptions.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs683/notes/streams/streams.html&width=0&type=alt>
+	</SUB> visitors since 05-Mar-01
+	&nbsp&nbsp&nbsp<A HREF="../ass1/ass1.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

@@ -1,0 +1,277 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 12, Types of Servers
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server Programming<BR>
+		Fall Semester, 2002<BR>
+		Types of Servers
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../testing/testing.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../http/http.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 01-Oct-02</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 12, Types of Servers </H3></CENTER>
+<UL>
+<A HREF="serverTypes.html#Heading1">Types of Servers</A><BR>
+<UL>
+<A HREF="serverTypes.html#Heading2">Iterative verses Concurrent</A><BR>
+<A HREF="serverTypes.html#Heading3">Stateless verses Stateful Servers</A><BR>
+<A HREF="serverTypes.html#Heading4">Modes of Operation</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Internetworking
+with TCP/IP, BSD Socket Version Vol. 3, Comer, Stevens, Prentice-Hall, 1993
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 12, Types of Servers Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc431962070"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Types
+of Servers
+</H1>
+<BR>
+<UL>
+<LI>   Connectionless(UDP)
+verse Connection-Oriented (TCP)
+</UL><BR>
+<UL>
+<LI>   Iterative
+verses Concurrent
+</UL><BR>
+<UL>
+<LI>   Stateless
+verse stateful
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 12, Types of Servers Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc431962071"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Iterative
+verses Concurrent
+</H2>
+<BR>
+
+<b><center>
+Iterative
+</center></b>
+<BR>Single
+process
+<BR><BR>Handles
+requests one at a time
+<BR><BR>Good
+for low volume &amp; requests that are answered quickly
+<BR><BR>
+
+<PRE>
+
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 12, Types of Servers Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+Iterative
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+import java.net.Socket;
+import java.net.ServerSocket;
+import java.io.*;
+import java.util.Date;
+class SimpleDateServer {
+   public static void main(String[] args) throws IOException {
+      ServerSocket acceptor = new ServerSocket(4567);
+      while (true) {
+         Socket client = acceptor.accept();
+         processRequest( 
+            client.getInputStream(),
+            client.getOutputStream());
+         client.close();
+      }
+   }
+</PRE>
+<BR>
+
+<PRE>
+   static void processRequest(InputStream in,OutputStream out)
+      throws IOException {
+      
+      BufferedReader parsedInput = 
+            new BufferedReader(new InputStreamReader(in));
+      PrintWriter parsedOutput = new PrintWriter(out,true);
+      parsedOutput.println(now.toString());
+      }
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 12, Types of Servers Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Concurrent
+</center></b>
+<BR>Handle
+multiple requests concurrently
+<BR><BR>Normally
+uses thread/processes
+<BR><BR>Needed
+for high volume &amp; complex requests
+<BR><BR>Harder
+to implement than iterative
+<BR><BR>Must
+deal with currency
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 12, Types of Servers Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Concurrent
+Server Example
+
+</center></b>
+<BR>
+
+<PRE>
+| server |
+server := SocketAccessor newTCPserverAtPort: 9009.
+server listenFor: 5.
+   
+ [ | acceptedSocket |
+   "wait for a new connection"
+   acceptedSocket := server accept.
+   "fork off processing of the new stream socket"
+   [ | stream char |
+      stream := acceptedSocket readAppendStream.
+      stream lineEndTransparent.
+      [ (char := stream next) isNil ] whileFalse: [
+         stream nextPut: char; commit ].
+      stream close. 
+   ] forkAt: Processor userSchedulingPriority -1.
+] repeat. 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 12, Types of Servers Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Single
+Process/Thread Concurrent Server
+
+</center></b>
+<BR>One
+can implement a concurrent server using one thread/process
+<BR><BR>
+
+<PRE>
+while (true) {
+   check if any new connects (non-block accept)
+   if new connection accept
+   process a little on each current request
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 12, Types of Servers Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc431962072"></a>
+</PRE>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Stateless
+verses Stateful Servers
+</H2>
+<BR>State
+information
+<BR><BR>
+<UL>
+<LI>   Information
+maintained by server about ongoing interactions with clients
+</UL><BR>Stateless
+server
+<BR><BR>
+<UL>
+<LI>   Server
+that does not maintain state information
+</UL><BR>Stateful
+server
+<BR><BR>
+<UL>
+<LI>   Server
+that does maintain state information
+</UL><BR>State
+information cause problems
+<BR><BR>
+<UL>
+<LI>   Consumes
+resources
+</UL><BR>
+<UL>
+<LI>   How
+long does one maintain the state?
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 12, Types of Servers Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc431962073"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Modes
+of Operation
+</H2>
+<BR>Stateful
+servers sometimes have different modes of operation
+<BR><BR>Each
+mode has a set of legal commands 
+<BR><BR><BR>In
+Login mode only the commands password &amp; username are accepable
+<BR><BR>After
+successful login client-server connection in transaction mode
+<BR><BR>In
+transaction mode command X, Y Z are legal
+<BR><BR><BR>These
+modes are also called server states or just states
+<BR>
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../testing/testing.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall02/cs580/notes/serverTypes/serverTypes.html&width=0&type=alt>
+	</SUB> visitors since 01-Oct-02
+	&nbsp&nbsp&nbsp<A HREF="../http/http.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

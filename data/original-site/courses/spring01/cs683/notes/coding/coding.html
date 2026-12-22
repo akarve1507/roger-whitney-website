@@ -1,0 +1,944 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Doc 7, Coding Patterns
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies: Embracing Change<BR>
+		Spring Semester, 2001<BR>
+		Coding Patterns
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../classes/classes.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../testing/testing.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 15-Feb-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 7, Coding Patterns </H3></CENTER>
+<UL>
+<A HREF="coding.html#Heading1">Coding Patterns</A><BR>
+<A HREF="coding.html#Heading2">Names</A><BR>
+<UL>
+<A HREF="coding.html#Heading3">Class Names</A><BR>
+<UL>
+<A HREF="coding.html#Heading4">Simple Superclass Name</A><BR>
+<A HREF="coding.html#Heading5">Qualified Subclass Name</A><BR>
+</UL>
+<A HREF="coding.html#Heading6">Method Names</A><BR>
+<UL>
+<A HREF="coding.html#Heading7">Intention Revealing Selector</A><BR>
+<A HREF="coding.html#Heading8">Modify the Receiver</A><BR>
+<A HREF="coding.html#Heading9">Modify an Argument</A><BR>
+<A HREF="coding.html#Heading10">Return a value</A><BR>
+<A HREF="coding.html#Heading11">Accessing Methods</A><BR>
+<A HREF="coding.html#Heading12">Boolean Property Accessing</A><BR>
+<A HREF="coding.html#Heading13">Query Methods</A><BR>
+<A HREF="coding.html#Heading14">Converter Methods</A><BR>
+<A HREF="coding.html#Heading15">Composed Method</A><BR>
+</UL>
+<A HREF="coding.html#Heading16">Variable Names</A><BR>
+</UL>
+<A HREF="coding.html#Heading17">Behavior &amp; State</A><BR>
+<UL>
+<A HREF="coding.html#Heading18">Explicit Initialization</A><BR>
+<A HREF="coding.html#Heading19">Lazy Initialization</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<BR>
+
+<b><center>
+References
+</center></b>
+This
+document is taken from the following two references. All the good ideas here
+are from Beck and Johnson. Quoted text in this lecture is from Beck's book. 
+<BR><BR>My
+contribution is just to realize that their ideas are well worth stealing.
+Johnson lecture on coding style alone is worth the price of his on-line course.
+Beck's text is a must own for a Smalltalk programmer.
+<BR><BR>CS
+497 Object-Oriented Programming &amp; Design, Lecture notes, Ralph Johnson,
+Department of Computer Science, UIUC, 
+<A HREF="http://st-www.cs.uiuc.edu/users/cs497/lectures.html">http://st-www.cs.uiuc.edu/users/cs497/lectures.html</A><BR><BR>Smalltalk
+Best Practice Patterns, Kent Beck, Prentice Hall, 1997
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 7, Coding Patterns Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Coding
+Patterns
+</H1>
+
+<b><center>
+Kent
+Beck's Predictors of Good Style
+
+</center></b>
+<BR>
+<UL>
+<LI>   Once
+and Only Once<A NAME="Index1"></A></UL>
+<dl><dl>
+<dt>
+<dt>"In
+a program written with good style, 
+
+<dt>everything
+is said once and only once"
+</dl></dl>
+<UL>
+<LI>   Lots
+of Little Pieces
+</UL>
+<dl><dl>
+<dt>
+<dt>"Good
+code invariable has small methods and small objects"
+</dl></dl>
+<BR>
+<UL>
+<LI>   Replacing
+Objects
+</UL>
+<dl><dl>
+<dt>"When
+you can extend a system solely by adding new objects without modifying any
+existing objects, then you have a system that is flexible and cheap to maintain."
+</dl></dl>
+<UL>
+<LI><LI>   Moving
+Objects
+</UL>
+<dl><dl>
+<dt>
+<dt>Object
+should be easily moved to new contexts
+</dl></dl>
+<UL>
+<LI>   Rates
+of Change
+</UL>
+<dl><dl>
+<dt>
+<dt>"Don't
+put two rates of change together"
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 7, Coding Patterns Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Coding
+Standards
+
+</center></b>
+<BR>Consistency
+makes the code easier to read
+<BR><BR>A
+poor standard is better than mixing several good styles
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 7, Coding Patterns Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Names</H1>
+<BR>Names
+have big impact on the readability of code
+<BR><BR>Names
+should mean something
+<BR><BR>
+
+<dl><dl>
+<dt>at:put:,
+size, printString
+</dl></dl>
+<BR>Use
+standard naming conventions
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 7, Coding Patterns Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Class
+Names
+</H2>
+<BR>Smalltalk
+class names:
+<BR><BR>
+<UL>
+<LI>   Use
+complete words, no abbreviations
+</UL>
+<dl><dl>
+<dt>
+<dt>Names
+are read 100 to 1000 times more often than typed
+
+<dt>Abbreviations
+waste more time (reading) than they save
+</dl></dl>
+<UL>
+<LI>   First
+character of each word is capitalized
+</UL>
+<dl><dl>
+<dt>
+<dt>SmallInteger,
+ LimitedWriteStream,  LinkedMessageSet
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 7, Coding Patterns Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Simple
+Superclass Name<A NAME="Index2"></A></H3>
+<BR>Superclass
+names
+<BR><BR>
+<UL>
+<LI>   Simple
+words
+<LI>   One
+word preferred, two at maximum
+<LI>   Convey
+class purpose in the design
+</UL><BR>Number<BR>Collection<BR>Magnitude<BR>Model
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 7, Coding Patterns Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Qualified
+Subclass Name<A NAME="Index3"></A></H3>
+<BR>
+<UL>
+<LI>   Unique
+simple name that conveys class purpose
+</UL>
+<dl><dl>
+<dt>
+<dt>If
+name is in common use
+<DL>
+<DT>
+<DT>Array,
+ Number,  String
+</DL>
+<dt>If
+the purpose is more important that class hierarchy
+</dl></dl>
+<UL>
+<LI>   Prepend
+an adjective to superclass name
+</UL>
+<dl><dl>
+<dt>
+<dt>If
+the class hierarchy is important
+
+<dt>Subclass
+is conceptually a variation on the superclass
+
+<dt>OrderedCollection,
+ LargeInteger,  CompositeCommand
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 7, Coding Patterns Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Method
+Names
+</H2>
+<BR>If
+a standard name exists, use of over following these rules
+<BR><BR>Search
+the image for similar methods
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 7, Coding Patterns Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Intention
+Revealing Selector<A NAME="Index4"></A></H3>
+<BR>
+<UL>
+<LI>   Name
+methods after what the method does
+</UL><BR>
+
+<dl><dl>
+<dt>Don't
+name methods after how it works
+
+<dt>linearSearchFor:
+indicates how the method works
+
+<dt>searchFor:
+is better
+
+<dt>includes:
+is even better
+</dl></dl>
+<BR>To
+test a name
+<BR><BR>
+
+<dl><dl>
+<dt>Imagine
+a second very different implementation
+
+<dt>Will
+the name work for both implementations?
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 7, Coding Patterns Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Types
+of Methods
+
+</center></b>
+<BR>General
+Types
+<BR><BR>
+<UL>
+<LI>   Modifies
+receiver
+<LI>   Modifies
+argument
+<LI>   Returns
+a value
+</UL><BR>Specialized
+Types with special rules
+<BR><BR>
+<UL>
+<LI>   Accessing
+methods
+<LI>   Query
+methods
+<LI>   Boolean
+property setting
+<LI>   Converter
+methods
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 7, Coding Patterns Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Names
+for Methods that 
+</center></b>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Modify
+the Receiver
+</H3>
+<BR>Use
+a verb phrase for the name
+<BR><BR>
+
+<dl><dl>
+<dt>add:
+<dt>flush
+<dt>translateBy:
+<dt>rotate
+<dt>at:put:</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 7, Coding Patterns Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Names
+for Methods that 
+</center></b>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Modify
+an Argument
+</H3>
+<BR>Use
+a verb phrase ending with preposition like:
+<BR><BR>
+<UL>
+<LI>   On<LI>   To</UL><BR><BR>
+
+<dl><dl>
+<dt>displayOn:
+<dt>displayOn:at:clippingBox:rule:fillColor:
+<dt>addTo:
+<dt>printOn:
+<dt>storeOn:</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 7, Coding Patterns Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Names
+for Methods that 
+</center></b>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Return
+a value
+</H3>
+<BR>Use
+a noun phrase or adjective
+<BR><BR>Use
+description not a command
+<BR><BR>
+
+<dl><dl>
+<dt>size
+<dt>capacity
+<dt>translatedBy:</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 7, Coding Patterns Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Accessing
+State
+
+</center></b>
+<BR>How
+does a method access instance variable?
+<BR><BR>
+<UL>
+<LI>   Directly</UL><BR>
+
+<PRE>
+   deposit: aFloat
+      balance := balance + aFloat
+</PRE>
+<BR>
+<UL>
+<LI>   Indirectly</UL><BR>
+
+<PRE>
+   deposit: aFloat
+      self balance: (self balance + aFloat)
+</PRE>
+<BR>Direct
+access
+<BR>
+
+<dl><dl>
+<dt>Simpler
+<dt>Easier
+to read
+
+<dt>Better
+information hiding
+</dl></dl>
+<BR>Indirect
+access
+<BR>
+
+<dl><dl>
+<dt>Makes
+subclassing easier
+
+<dt>Permits
+lazy evaluation
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 7, Coding Patterns Slide # 15</A><!firstVideo15></pre></DIV>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Accessing
+Methods<A NAME="Index5"></A></H3>
+<BR>Methods
+setting and getting the state of an object
+<BR><BR>Use
+the name of the variable
+<BR><BR>
+
+<dl><dl>
+<dt>x
+ x:
+
+<dt>balance
+ balance:
+</dl></dl>
+<BR><BR>Java
+prepends set and get to these methods
+<BR><BR>This
+is not the Smalltalk convention
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 7, Coding Patterns Slide # 16</A><!firstVideo16></pre></DIV>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+Boolean
+Property Accessing<A NAME="Index6"></A></H3>
+<BR>Don't
+make accessing methods with just a boolean argument
+<BR><BR>For
+setter use two methods starting with "make"
+<BR><BR>
+
+<dl><dl>
+<dt>makeVisible,
+ makeInvisible
+
+<dt>makeClean,
+ makeDirty
+</dl></dl>
+<BR>Add
+a "toggle" method if needed
+<BR><BR>
+
+<dl><dl>
+<dt>toggleVisible</dl></dl>
+<BR><BR>For
+getters use methods starting with "is"
+<BR><BR>
+
+<dl><dl>
+<dt>isVisible
+<dt>isDirty
+<dt>isClean</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 7, Coding Patterns Slide # 17</A><!firstVideo17></pre></DIV>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+Query
+Methods<A NAME="Index7"></A></H3>
+<BR>Query
+methods
+<BR>
+<UL>
+<LI>   Tests
+a property of an object
+<LI>   Return
+a boolean
+</UL><BR>Prefix
+the name with a form of "be"
+<BR>
+<UL>
+<LI>   is,
+was, will
+</UL><BR>
+
+<dl><dl>
+<dt>isNil
+<dt>isActiveDirectory
+<dt>isEmpty</dl></dl>
+<BR><BR>Use
+common English testing words
+<BR><BR>
+
+<dl><dl>
+<dt>includes:</dl></dl>
+If
+the negation of a query method is common provide an inverse method
+<BR><BR>
+
+<dl><dl>
+<dt>notNil
+<dt>notEmpty</dl></dl>
+<BR>Place
+query methods in testing category (or protocol)
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 7, Coding Patterns Slide # 18</A><!firstVideo18></pre></DIV>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+Converter
+Methods<A NAME="Index8"></A></H3>
+<BR>Converter
+methods convert the receiver to another object with the same protocol
+<BR><BR>Examples<BR>
+
+<dl><dl>
+<dt>Converting
+float to an integer
+
+<dt>Converting
+a string to a bag
+</dl></dl>
+<BR><BR>Prepend
+"as" to the name of the class of the object returned
+<BR><BR>
+
+<dl><dl>
+<dt>asSet
+<dt>asString
+<dt>asFloat
+<dt>asSortedCollection</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 7, Coding Patterns Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Converter
+Constructor Method<A NAME="Index9"></A>
+</center></b>
+<BR>Converting
+an object to another with different protocol
+<BR><BR>
+
+<dl><dl>
+<dt>Converting
+a string to a date object
+</dl></dl>
+<BR><BR>Provide
+a class method that
+<BR>
+<UL>
+<LI>   Takes
+the object to be converted
+<LI>   Returns
+new object
+<LI>   Place
+in the class of the new object
+<LI>   Place
+the method in "instance creation" category
+</UL><BR>Name
+the method by prepending "from" to the class of the original object 
+<BR><BR>Example
+- in the Date class have:
+<BR><BR>
+
+<dl><dl>
+<dt>fromString:
+aString
+
+<dt>"Returns
+a date object represented by aString"
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 7, Coding Patterns Slide # 20</A><!firstVideo20></pre></DIV>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+Composed
+Method<A NAME="Index10"></A></H3>
+<BR>Methods
+should perform one identifiable task
+<BR><BR>
+<UL>
+<LI>   Method's
+operations should be at same level of abstraction
+<LI>   Method
+should be a few lines long
+</UL><BR>This
+minimizes 
+<BR><BR>
+<UL>
+<LI>   Code
+copying in subclasses
+<LI>   Number
+of methods needing changes in subclass
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 7, Coding Patterns Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+How
+to Use Composed MethodTop-Down
+
+</center></b>
+<BR>While
+writing a method
+<BR><BR>
+<UL>
+<LI>   Invoke
+several smaller methods
+<LI>   The
+smaller method need not yet exist
+</UL><BR>
+
+<b><center>
+Bottom-Up
+</center></b>
+<BR>Factor
+common code in a single method
+<BR><BR>Put
+long loop bodies into separate method
+<BR><BR>If
+lines of code need a comment, place the code in a method with Intention
+Revealing Selector
+<BR><BR>If
+you send two or more messages to an object in a method, add a method in that
+object with Intention Revealing Selector
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 7, Coding Patterns Slide # 22</A><!firstVideo22></pre></DIV>
+<A NAME="Heading16"></A><H2 ALIGN=CENTER>
+Variable
+Names
+</H2>
+<BR>Key
+pieces of information about a variable
+<BR><BR>
+<UL>
+<LI>   Its
+purpose or role it plays
+<LI>   Its
+type
+</UL><BR><BR>Roles
+or purpose 
+<BR>
+<UL>
+<LI>   Communicates
+intent
+<LI>   Harder
+to understand than type
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 7, Coding Patterns Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+Role
+Suggesting Instance Variable Name<A NAME="Index11"></A>
+</center></b>
+<BR>Name
+instance variables for the role they play
+<BR><BR>Use
+a plural name if the variable is a collection
+<BR><BR>Comment
+the type in the class comment
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 7, Coding Patterns Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Type
+Suggesting Parameter Name<A NAME="Index12"></A>
+</center></b>
+<BR>Keywords
+indicate the parameter's role
+<BR><BR>Name
+parameters after the most general expected type
+<BR><BR>
+
+<PRE>
+   at: anInteger put: anObject
+   add: aCharacter
+</PRE>
+<BR><BR>If
+multiple parameters have same type, precede the class with descriptive name
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 7, Coding Patterns Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+Temporary
+Variable Names
+
+</center></b>
+<BR>Name
+temporaries after the role they play
+<BR><BR>Methods
+are simpler when they don't use temporaries
+<BR><BR>Don't
+avoid using temporaries, try to write methods that don't need them
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 7, Coding Patterns Slide # 26</A><!firstVideo26></pre></DIV>
+<A NAME="Heading17"></A><H1 ALIGN=CENTER>
+Behavior
+&amp; State</H1>
+<A NAME="Heading18"></A><H2 ALIGN=CENTER>
+Explicit
+Initialization<A NAME="Index13"></A></H2>
+<BR>How
+to initialize an instance variable to a default value?
+<BR><BR>Implement
+an "initialize" method
+<BR>
+<UL>
+<LI>   Sets
+all the variable explicitly
+<LI>   Call
+the initialize method from the class method "new"
+</UL><BR><BR>
+
+<PRE>
+Object subclass: #Timer
+   instanceVariableNames: 'count period '
+</PRE>
+
+<b><center>
+Instance
+Methods
+
+</center></b>
+Category:
+initialize
+<BR><BR>
+
+<PRE>
+initialize
+   count := 0.
+   period := self defaultMillisecondPeriod
+</PRE>
+Category:
+private
+<BR><BR>
+
+<PRE>
+defaultMillisecondPeriod
+   ^1000
+</PRE>
+
+<b><center>
+Class
+Methods
+
+</center></b>
+<BR>Category:
+instance creation
+<BR><BR>
+
+<PRE>
+new
+   ^self basicNew initialize
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 7, Coding Patterns Slide # 27</A><!firstVideo27></pre></DIV>
+<A NAME="Heading19"></A><H2 ALIGN=CENTER>
+Lazy
+Initialization<A NAME="Index14"></A></H2>
+<BR>How
+to initialize an instance variable to a default value?
+<BR><BR>Lazy
+initialization uses 
+<BR><BR>
+<UL>
+<LI>   A
+getter method for all accesses to a variable
+<LI>   Getter
+sets the value of the variable with default value method
+</UL><BR>Explicit
+initialization favors readability
+<BR><BR>Lazy
+initialization favors
+<BR>
+<UL>
+<LI>   Flexibility</UL>
+<dl><dl>
+<dt>Subclasses
+can easily change defaults
+</dl></dl>
+<UL>
+<LI>   Performance</UL>
+<dl><dl>
+<dt>Initialization
+is done only when needed
+</dl></dl>
+<BR>In
+timer class remove initialize method and add:
+<BR><BR>
+
+<PRE>
+period
+   period isNil ifTrue: [period := self defaultMillisecondPeriod].
+   ^period
+count
+   count isNil ifTrue: [count := self defaultCount].
+   ^count
+defaultCount
+   ^0
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 7, Coding Patterns Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+Choosing
+Message<A NAME="Index15"></A>
+</center></b>
+<BR>"The
+long term health of a system is all about managing themes and variations"
+<BR><BR>Avoid
+using conditional logic (if statement)
+<BR><BR>Replace
+if statement with message sends
+<BR><BR>Replace:<BR><BR>
+
+<PRE>
+   responsibility := (entry isKindOf: Film)
+      ifTrue: [anEntry producer]
+      ifFalse: [anEntry author]
+</PRE>
+<BR>With:<BR><BR>
+
+<PRE>
+   Responsibility := anEntry responsibility
+</PRE>
+Where
+in the Film class we have
+<BR>
+
+<PRE>
+
+   responsibility
+      self producer
+</PRE>
+<BR>And
+in the Entry class we have
+<BR><BR>
+
+<PRE>
+   responsibility
+      self author
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 7, Coding Patterns Slide # 29</A><!firstVideo29></pre></DIV>
+
+<b><center>
+Method
+Comment 
+
+</center></b>
+<BR>"Communicate
+important information that is not obvious from the code in a comment at the
+beginning of the method"
+<BR><BR>Types
+of information difficult to convey in code
+<BR><BR>
+<UL>
+<LI>   Method
+dependencies
+</UL>
+<dl><dl>
+<dt>
+<dt>Sometimes
+another method must be called before this one
+</dl></dl>
+<UL>
+<LI>   To
+do list
+</UL><BR>
+<UL>
+<LI>   Reasons
+for change
+</UL>
+<dl><dl>
+<dt>
+<dt>If
+you need to change a method written by someone else comment why
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 7, Coding Patterns Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+Formatting
+Methods
+
+</center></b>
+<BR>Consistency
+of code layout improves readability
+<BR><BR>Squeak's
+system browser formats code, use it
+<BR><BR>To
+improve your code layout and understanding of the issues involved read Kent
+Beck's book: Smalltalk Best Practice Patterns
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 7, Coding Patterns Slide # 31</A><!firstVideo31></pre></DIV>
+
+<b><center>
+Exercises
+</center></b>
+<BR>1.
+Find examples of code in the Squeak image that follow the guidelines given here. 
+<BR><BR>2.
+Find examples of code in the Squeak image that violate the guidelines given here.
+<BR><BR>3.
+Contrast the readability and flexibility of the examples found in 1 &amp; 2.
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../classes/classes.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs683/notes/coding/coding.html&width=0&type=alt>
+	</SUB> visitors since 15-Feb-01
+	&nbsp&nbsp&nbsp<A HREF="../testing/testing.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

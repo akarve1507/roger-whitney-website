@@ -1,0 +1,406 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 8, Strategy
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2002<BR>
+		Strategy
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../build/build.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../state/state.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2002, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 26-Feb-02</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+<b><center>
+References
+</center></b>
+<BR><I>Design
+Patterns: Elements of Reusable Object-Oriented Software
+</I>,
+Gamma, Helm, Johnson, Vlissides, Addison-Wesley, 1995, pp. 315-314
+<BR><BR>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, 1998, pp 339-354
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 8, Strategy Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc508012249"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Strategy<a name="_Toc508012250"></a></H1>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Intent</H1>
+<BR>Define
+a family of algorithms, encapsulate each one, and make them interchangeable
+<BR><BR>Strategy
+lets the algorithm vary independently from clients that use it
+<BR><BR>
+
+<b><center>
+Structure
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=260 WIDTH=491 SRC="strat00.gif">
+</center></b>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 8, Strategy Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Examples
+</center></b>
+<BR>Java
+Layout Managers for Windows
+<BR><BR>Java
+Comparators
+<BR><BR>Smalltalk
+sort blocks
+<BR><BR>
+
+<b><center>
+Java
+Layout Managers
+
+</center></b>
+<BR><BR>
+
+<PRE>
+import java.awt.*;
+class  FlowExample  extends Frame  {
+   
+   public FlowExample( int  width, int height ) {
+      setTitle( "Flow Example" );
+      setSize( width, height );
+      setLayout( new FlowLayout( FlowLayout.LEFT) );
+      
+      for ( int label = 1; label &lt; 10; label++ )
+         add( new Button( String.valueOf( label ) ) );
+      show();
+   }
+   
+   public  static  void  main( String  args[] ) {
+      new  FlowExample( 175, 100 );
+      new  FlowExample( 175, 100 );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 8, Strategy Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+Why
+Not use Inheritance?
+
+</center></b>
+<BR><IMG HEIGHT=147 WIDTH=478 SRC="strat01.gif"><BR><BR><BR>But
+there are:
+<BR><BR>
+<UL>
+<LI>   20
+different Layout classes
+<LI>   At
+least 39 subclasses of Component using layouts
+</UL><BR>So
+using inheritance would require 780 classes!
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 8, Strategy Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Java
+Comparators
+
+</center></b>
+<BR>
+
+<PRE>
+import java.util. Comparator;
+import java.util.*;
+   
+class Student  {
+   String name;
+   
+   public Student( String newName) { name = newName;}
+   
+   public String toString() { return name; }
+   }
+   
+final class StudentNameComparator implements <a name="OLE_LINK1"></a><a name="OLE_LINK2"></a>Comparator {
+   
+   public int compare( Object leftOp, Object rightOp ) {
+      String leftName = ((Student) leftOp).name;
+      String rightName = ((Student) rightOp).name;
+      return leftName.compareTo( rightName );
+   }
+   
+   public boolean equals( Object comparator ) {
+      return comparator instanceof StudentNameComparator;
+   }
+}
+   
+public class Test  {
+   public static void main(String args[])  {
+      Student[] cs596 = { new Student( "Li" ), new Student( "Swen" ), 
+          new Student( "Chan" ) };
+      //Sort the array
+      Arrays.sort( cs596, new StudentNameComparator() );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 8, Strategy Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+Smalltalk
+SortBlocks
+
+</center></b>
+<BR>
+
+<PRE>
+| list |
+list := #( 1 6 2 3 9 5 ) asSortedCollection.
+Transcript 
+   print: list;
+   cr.
+list sortBlock: [:x :y | x &gt; y].
+Transcript 
+   print: list;
+   cr;
+   flush.
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 8, Strategy Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+
+<b><center>
+Why
+Not use Inheritance
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=72 WIDTH=353 SRC="strat02.gif">
+</center></b>
+<BR>There
+are arbitrarily many ways to sort
+<BR><BR>So
+get arbitrarily many
+<BR><BR>
+<UL>
+<LI>   Subclasses
+of SortedCollection or
+<LI>   Comparator
+classes (blocks)
+</UL><BR>But
+with comparators (blocks) one can:
+<BR><BR>
+<UL>
+<LI>   Combine
+different comparators
+<LI>   Sort
+the same list with different comparators
+</UL><BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 8, Strategy Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc508012251"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+the Strategy pattern when
+<BR><BR>
+<UL>
+<LI>   You
+need different variants of an algorithm
+</UL><BR>
+<UL>
+<LI>   An
+algorithm uses data that clients shouldn't know about
+</UL><BR>
+<UL>
+<LI>   A
+class defines many behaviors, and these appear as multiple switch statement in
+the classes operations
+</UL><BR>
+<UL>
+<LI>   Many
+related classes differ only in their behavior
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 8, Strategy Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc508012252"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Consequences</H2>
+<BR>
+<UL>
+<LI>   Families
+of related algorithms
+</UL><BR>
+<UL>
+<LI>   Alternative
+to subclassing of Context
+</UL><BR>
+
+<dl><dl>
+<dt>What
+is the big deal? You still subclass Strategy!
+</dl></dl>
+<BR>
+<UL>
+<LI>   Eliminates
+conditional statements
+</UL><BR>
+
+<dl><dl>
+<dt>Replace
+in Context code like:
+</dl></dl>
+<BR>
+
+<PRE>
+      switch  ( flag ) {
+         case A: doA(); break;
+         case B: doB(); break;
+         case C: doC(); break;
+      }
+</PRE>
+<BR>
+
+<dl><dl>
+<dt>
+With code like:
+</dl></dl>
+<BR>
+
+<PRE>
+      strategy.do();
+</PRE>
+<BR>
+<UL>
+<LI>   Gives
+a choice of implementations
+</UL><BR>
+<UL>
+<LI>   Clients
+must be aware of different Strategies
+</UL><BR>
+
+<PRE>
+   SortedList studentRecords = new SortedList(new ShellSort());
+</PRE>
+<BR>
+<UL>
+<LI>   Communication
+overhead between Strategy and Context
+</UL><BR>
+<UL>
+<LI>   Increase
+number of objects
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 8, Strategy Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc508012253"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Implementation</H2>
+<BR>
+<UL>
+<LI>   Defining
+the Strategy and Context interfaces
+</UL><BR>
+
+<dl><dl>
+<dt>How
+does data flow between them
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Context
+pass data to Strategy
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Strategy
+has point to Context, gets data from Context
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>In
+Java use inner classes
+</dl></dl>
+<BR>
+<UL>
+<LI>   Strategies
+as template parameters
+</UL><BR>
+
+<dl><dl>
+<dt>Can
+be used if Strategy can be selected at compile-time and does not change at
+runtime
+</dl></dl>
+<BR>
+
+<PRE>
+   SortedList&lt;ShellSort&gt; studentRecords;
+</PRE>
+<BR>
+<UL>
+<LI>   Making
+Strategy objects optional
+</UL><BR>
+
+<dl><dl>
+<dt>Give
+Context default behavior
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>If
+default used no need to create Strategy object
+</dl></dl>
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2002 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../build/build.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring02/cs635/notes/strat/strat.html&width=0&type=alt>
+	</SUB> visitors since 26-Feb-02
+	&nbsp&nbsp&nbsp<A HREF="../state/state.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

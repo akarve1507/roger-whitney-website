@@ -1,0 +1,703 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 17, Composite & Interpreter
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2001<BR>
+		Composite & Interpreter
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../proxy/proxy.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../decorator/decorator.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 17-Apr-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 17, Composite & Interpreter </H3></CENTER>
+<UL>
+<A HREF="composite.html#Heading1">Composite</A><BR>
+<UL>
+<A HREF="composite.html#Heading2">Example - Motivation</A><BR>
+<A HREF="composite.html#Heading3">The Composite Pattern</A><BR>
+<A HREF="composite.html#Heading4">Issue: WidgetContainer Operations</A><BR>
+<A HREF="composite.html#Heading5">Explicit Parent References</A><BR>
+<A HREF="composite.html#Heading6">More Issues</A><BR>
+<A HREF="composite.html#Heading7">Applicability</A><BR>
+</UL>
+<A HREF="composite.html#Heading8">Interpreter</A><BR>
+<A HREF="composite.html#Heading9">Structure</A><BR>
+<A HREF="composite.html#Heading10">Example - Boolean Expressions</A><BR>
+<A HREF="composite.html#Heading11">Consequences</A><BR>
+</UL>
+<HR size=1 noshade>
+<b><center>
+Reference
+</center></b>
+<BR>Design
+Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, 1995, pp. 163-174, 243-256
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 17, Composite & Interpreter Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Composite<A NAME="Index1"></A></H1>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Example
+- Motivation
+</H2>
+
+<b><center>
+GUI
+Windows and GUI elements
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=195 WIDTH=481 SRC="composite00.gif">
+</center></b>
+<BR>How
+does the window hold and deal with the different items it has to manage?
+<BR><BR><BR>Widgets
+are different that WidgetContainers
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 17, Composite & Interpreter Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Bad
+News Implementation
+
+</center></b>
+<BR>
+
+<PRE>
+class Window
+   {
+   Buttons[] myButtons;
+   Menus[] myMenus;
+   TextAreas[] myTextAreas;
+   WidgetContainer[] myContainers;
+   
+   public void update()
+      {
+      if ( myButtons != null )
+         for ( int k = 0; k &lt; myButtons.length(); k++ )
+            myButtons[k].refresh();
+      if ( myMenus != null )
+         for ( int k = 0; k &lt; myMenus.length(); k++ )
+            myMenus[k].display();
+      if ( myTextAreas != null )
+         for ( int k = 0; k &lt; myButtons.length(); k++ )
+            myTextAreas[k].refresh();
+      if ( myContainers != null )
+         for ( int k = 0; k &lt; myContainers.length(); k++ )
+            myContainers[k].updateElements();
+      etc.
+      }
+   public void fooOperation()
+      {
+      if ( blah ) etc.
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 17, Composite & Interpreter Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+A
+Better Idea - Program to an interface
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=143 WIDTH=455 SRC="composite01.gif">
+</center></b>
+<BR>
+
+<PRE>
+class Window
+   {
+   GUIWidgets[] myWidgets;
+   WidgetContainer[] myContainers;
+   
+   public void update()
+      {
+      if ( myWidgets != null )
+         for ( int k = 0; k &lt; myWidgets.length(); k++ )
+            myWidgets[k].update();
+      if ( myContainers != null )
+         for ( int k = 0; k &lt; myContainers.length(); k++ )
+            myContainers[k].updateElements();
+      etc.
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 17, Composite & Interpreter Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+The
+Composite Pattern
+</H2>
+<BR>
+
+<b><center>
+<IMG HEIGHT=179 WIDTH=443 SRC="composite02.gif">
+</center></b>
+<BR>Component
+implements default behavior for widgets when possible
+<BR><BR>Button,
+Menu, etc overrides Component methods when needed
+<BR><BR>WidgetContainer
+will have to overrides all widgetOperations
+<BR><BR>
+
+<PRE>
+class WidgetContainer
+   {
+   Component[] myComponents;
+   
+   public void update()
+      {
+      if ( myComponents != null )
+         for ( int k = 0; k &lt; myComponents.length(); k++ )
+            myComponents[k].update();
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 17, Composite & Interpreter Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Issue:
+WidgetContainer Operations
+</H2>
+<BR>WidgetContainer
+operations tend to relate to adding, deleting and managing widgets
+<BR><BR>Should
+the WidgetContainer operations be declared in Component?
+<BR><BR>
+
+<b><center>
+Pro
+- Transparency
+
+</center></b>
+<BR>Declaring
+them in the Component gives all subclasses the same interface
+<BR><BR>All
+subclasses can be treated alike. (?)
+<BR><BR><BR>
+
+<b><center>
+Con
+- Safety
+
+</center></b>
+<BR>Declaring
+them in WidgetContainer is safer
+<BR><BR>Adding
+or removing widgets to non-WidgetContainers is an error
+<BR><BR>What
+should be the proper response to adding a TextArea to a button? Throw an
+exception?
+<BR><BR>One
+out is to check the type of the object before using a WidgetContainer operation
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 17, Composite & Interpreter Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Explicit
+Parent References
+</H2>
+<BR>Aid
+in traversing the structure
+<BR><BR>
+
+<PRE>
+class WidgetContainer
+   {
+   Component[] myComponents;
+   
+   public void update()
+      {
+      if ( myComponents != null )
+         for ( int k = 0; k &lt; myComponents.length(); k++ )
+            myComponents[k].update();
+      }
+   public add( Component aComponent )
+      {
+      myComponents.append( aComponent );
+      aComponent.setParent( this );
+      }
+   }
+   
+class Button extends Component
+   {
+   private Component parent;
+   public void setParent( Component myParent)
+      {
+      parent = myParent;
+      }
+   
+   etc.
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 17, Composite & Interpreter Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+More
+Issues
+</H2>
+<BR>Should
+Component implement a list of Components?
+<BR><BR>
+
+<dl><dl>
+<dt>The
+button etc. will have a useless data member
+</dl></dl>
+<BR>Child
+ordering is important in some cases
+<BR><BR>Who
+should delete components?
+<BR><BR>
+
+<dl><dl>
+<dt>If
+there is no garbage collection Container is best bet
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 17, Composite & Interpreter Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Applicability</H2>
+<BR>Use
+Composite pattern when you want
+<BR><BR>
+<UL>
+<LI>   To
+represent part-whole hierarchies of objects
+</UL><BR>
+<UL>
+<LI>   Clients
+to be able to ignore the difference between compositions of objects and
+individual objects
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 17, Composite & Interpreter Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Java
+Use of Composite - AWT Widgets
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=446 WIDTH=451 SRC="composite03.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 17, Composite & Interpreter Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Specialized
+Java Containers
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=289 WIDTH=447 SRC="composite04.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 17, Composite & Interpreter Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading8"></A><H1 ALIGN=CENTER>
+Interpreter<A NAME="Index2"></A></H1>
+<BR>Given
+a language, define a representation for its grammar along with an interpreter
+that uses the representation to interpret sentences in the language
+<BR><BR>
+<A NAME="Heading9"></A><H1 ALIGN=CENTER>
+Structure</H1>
+<BR><IMG HEIGHT=282 WIDTH=442 SRC="composite05.gif"><BR><BR>Given
+a language defined by a simple grammar with rules like:
+<BR><BR>R
+::= R1 R2 ... Rn
+<BR><BR>you
+create a class for each rule
+<BR><BR>The
+classes can be used to construct a tree that represents elements of the language 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 17, Composite & Interpreter Slide # 13</A><!firstVideo13></pre></DIV>
+<A NAME="Heading10"></A><H1 ALIGN=CENTER>
+Example
+- Boolean Expressions
+</H1>
+<BR>
+
+<PRE>
+BooleanExpression ::= 
+               Variable       | 
+               Constant       |
+               Or                |
+               And             |
+               Not             |
+               BooleanExpression 
+</PRE>
+<BR>
+
+<PRE>
+And    ::= BooleanExpression &#8216;and&#8217; BooleanExpression
+Or       ::= BooleanExpression &#8216;or&#8217; BooleanExpression
+Not       ::= &#8216;not&#8217; BooleanExpression
+</PRE>
+<BR>
+
+<PRE>
+Constant ::= &#8216;true&#8217; | &#8216;false&#8217;
+Variable ::= String
+</PRE>
+<BR>
+
+<PRE>
+public interface BooleanExpression{
+   public boolean evaluate( Context values );
+   public BooleanExpression replace( String varName,
+                            BooleanExpression replacement );
+   public Object clone();
+   public String toString();
+}
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 17, Composite & Interpreter Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+And
+</center></b>
+<BR>And
+   ::=
+BooleanExpression &#8216;&amp;&amp;&#8217; BooleanExpression
+<BR><BR>
+
+<PRE>
+public class And implements BooleanExpression {
+   private BooleanExpression leftOperand;
+   private BooleanExpression rightOperand;
+   
+   public And( BooleanExpression leftOperand, 
+               BooleanExpression rightOperand) {
+      this.leftOperand = leftOperand;
+      this.rightOperand = rightOperand;
+   }
+   
+   public boolean evaluate( Context values ) {
+      return leftOperand.evaluate( values ) &amp;&amp; 
+             rightOperand.evaluate( values ); 
+   }
+   
+   public BooleanExpression replace( String varName,
+          BooleanExpression replacement ) {
+      return new And( leftOperand.replace( varName, replacement),
+               rightOperand.replace( varName, replacement) );
+   }
+   
+   public Object clone() {
+      return new And( (BooleanExpression) leftOperand.clone( ),
+               (BooleanExpression)rightOperand.clone( ) );
+   }
+   
+   public String toString(){
+      return "(" + leftOperand.toString() + " and " +
+             rightOperand.toString() + ")";
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 17, Composite & Interpreter Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Or
+</center></b>
+<BR>Or
+      ::=
+BooleanExpression &#8216;or&#8217; BooleanExpression
+<BR><BR>
+
+<PRE>
+public class Or implements BooleanExpression {
+   private BooleanExpression leftOperand;
+   private BooleanExpression rightOperand;
+   
+   public Or( BooleanExpression leftOperand, 
+               BooleanExpression rightOperand) {
+      this.leftOperand = leftOperand;
+      this.rightOperand = rightOperand;
+   }
+   
+   public boolean evaluate( Context values ) {
+      return leftOperand.evaluate( values ) ||  
+            rightOperand.evaluate( values ); 
+   }
+   
+   public BooleanExpression replace( String varName,
+          BooleanExpression replacement ) {
+      return new Or( leftOperand.replace( varName, replacement),
+               rightOperand.replace( varName, replacement) );
+   }
+   
+   public Object clone() {
+      return new Or( (BooleanExpression) leftOperand.clone( ),
+               (BooleanExpression)rightOperand.clone( ) );
+   }
+   
+   public String toString() {
+      return "(" + leftOperand.toString() + " or " +
+             rightOperand.toString() + ")";
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 17, Composite & Interpreter Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Not
+</center></b>
+<BR>Not
+      ::=
+&#8216;not&#8217; BooleanExpression
+<BR><BR>
+
+<PRE>
+public class Not implements BooleanExpression {
+   private BooleanExpression operand;
+   
+   public Not( BooleanExpression operand) {
+      this.operand = operand;
+   }
+   public boolean evaluate( Context values ) {
+      return  ! operand.evaluate( values ); 
+   }
+   public BooleanExpression replace( String varName,
+       BooleanExpression replacement ) {
+      return new Not( operand.replace( varName, replacement) );
+   }
+   public Object clone() {
+      return new Not( (BooleanExpression) operand.clone( ) );
+   }
+   
+   public String toString() {
+      return "( not " +  operand.toString() + ")";
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 17, Composite & Interpreter Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Constant
+</center></b>
+Constant
+::= &#8216;true&#8217; | &#8216;false&#8217;
+<BR><BR>
+
+<PRE>
+public class Constant implements BooleanExpression {
+   private boolean value;
+   private static Constant True = new Constant( true );
+   private static Constant False = new Constant( false );
+   
+   public static Constant getTrue() {
+      return True;
+   }
+   public static Constant getFalse(){
+      return False;
+   }
+   private Constant( boolean value) {
+      this.value = value;
+   }
+   public boolean evaluate( Context values ) {
+      return  value; 
+   }
+   public BooleanExpression replace( String varName,
+          BooleanExpression replacement ) {
+      return this;
+   }
+   
+   public Object clone() {
+      return this;
+      }
+   
+   public String toString() {
+      return String.valueOf( value );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 17, Composite & Interpreter Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+
+<b><center>
+Variable
+</center></b>
+Variable
+::= String
+<BR><BR>
+
+<PRE>
+public class Variable implements BooleanExpression {
+   private static Hashtable flyWeights = new Hashtable();
+   private String name;
+   public static Variable get( String name ) {
+      if ( ! flyWeights.contains( name ))
+         flyWeights.put( name , new Variable( name ));
+         
+      return (Variable) flyWeights.get( name );
+   }
+   
+   private Variable( String name ) {
+      this.name = name;
+   }
+   
+   public boolean evaluate( Context values ) {
+      return values.getValue( name ); 
+   }
+   
+   public BooleanExpression replace( String varName,
+          BooleanExpression replacement ) {
+      if ( varName.equals( name ) )
+         return (BooleanExpression) replacement.clone();
+      else
+         return this;
+   }
+   
+   public Object clone() {
+      return this;
+   }
+   
+   public String toString() { return name; }
+} 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 17, Composite & Interpreter Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+Context
+</center></b>
+<BR>
+
+<PRE>
+public class Context {
+   Hashtable values = new Hashtable();
+   
+   public boolean getValue( String variableName ) {
+      Boolean wrappedValue = (Boolean) values.get( variableName );
+      return wrappedValue.booleanValue();
+   }
+   public void setValue( String variableName, boolean value ) {
+      values.put( variableName, new Boolean( value ) );
+   }
+}
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 17, Composite & Interpreter Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Sample
+Use
+
+</center></b>
+<BR>
+
+<PRE>
+public class Test {
+   public static void main( String args[] ) throws Exception  {
+      BooleanExpression left = 
+         new Or(  Constant.getTrue(), Variable.get( "x" ) );
+      BooleanExpression right = 
+         new And(  Variable.get( "w" ), Variable.get( "x" ) );
+      BooleanExpression all = new And(  left, right );
+      System.out.println( all );
+      Context values = new Context();
+      values.setValue( "x", true );
+      values.setValue( "w", false );
+      System.out.println( all.evaluate( values ) );
+      System.out.println( all.replace( "x", right ) );
+      }
+   }
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+((true
+or x) and (w and x))
+<BR>false<BR>((true
+or (w and x)) and (w and (w and x)))
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 17, Composite & Interpreter Slide # 21</A><!firstVideo21></pre></DIV>
+<A NAME="Heading11"></A><H1 ALIGN=CENTER>
+Consequences</H1>
+<BR>It's
+easy to change and extend the grammar
+<BR><BR>Implementing
+the grammar is easy
+<BR><BR>Complex
+grammars are hard to maintain
+<BR><BR>Adding
+new ways to interpret expressions
+<BR><BR>
+
+<dl><dl>
+<dt>The
+visitor pattern is useful here
+</dl></dl>
+<BR><BR>
+
+<b><center>
+Implementation
+</center></b>
+<BR>The
+pattern does not talk about parsing!
+<BR><BR>Flyweight<BR><BR>
+<UL>
+<LI>   If
+terminal symbols are repeated many times using the Flyweight pattern can reduce
+space usage
+</UL><BR>
+<UL>
+<LI>   The
+above example has each terminal class manage the flyweights for its objects,
+since Java does limited support for protecting constructors
+</UL><BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../proxy/proxy.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs635/notes/composite/composite.html&width=0&type=alt>
+	</SUB> visitors since 17-Apr-01
+	&nbsp&nbsp&nbsp<A HREF="../decorator/decorator.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

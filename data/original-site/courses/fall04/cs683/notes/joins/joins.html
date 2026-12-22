@@ -1,0 +1,2182 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 	Original document create with Word X on MacOS X
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.14 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS683: Doc 31, Joins & Many-to-One </title> 
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Emerging Technology
+			<br />
+			Fall Semester, 2004
+			<br />
+			Joins & Many-to-One 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<A HREF="../hql/hql.html">Previous</A>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<A HREF="../collections/collections.html">Next</A>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2004, All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated 30-Nov-04</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+ 
+<p class="extraText">
+<b>CS
+683 Emerging Technologies
+</b><b>Fall
+Semester, 2004
+</b><a name="OLE_LINK2"></a><a name="OLE_LINK5"></a><b>Doc
+31 Joins &amp; Many-to-One
+</b><a name="a_Toc494453298"></a></p>
+
+<h4>
+Contents
+</h4>
+
+<p>
+</p>
+
+<p class="toc1"><a href="#a_Toc500309886">References</a></p>
+<p class="toc1"><a href="#a_Toc500309887">Joins</a></p>
+
+<p class="toc2"><a href="#a_Toc500309888">Inner Join (or just Join)</a></p>
+<p class="toc2"><a href="#a_Toc500309889">Outer Join</a></p>
+
+<p class="toc1"><a href="#a_Toc500309890">Many-to-One Bidirectional</a></p>
+
+<p class="toc2"><a href="#a_Toc500309891">Classes</a></p>
+<p class="toc2"><a href="#a_Toc500309892">Tables</a></p>
+<p class="toc2"><a href="#a_Toc500309893">Mapings</a></p>
+<p class="toc2"><a href="#a_Toc500309894">Methods</a></p>
+<p class="toc2"><a href="#a_Toc500309895">Write, Update &amp; Delete Cascading</a></p>
+<p class="toc2"><a href="#a_Toc500309896">Some Useful Session Methods</a></p>
+
+<p class="toc1"><a href="#a_Toc500309897">Logging &#8211; log4j</a></p>
+
+<p>
+</p>
+
+<p class="extraText">
+Copyright<b>
+</b>&#169;,
+All rights reserved. 2004 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San
+Diego, CA 92182-7700 USA. OpenContent (
+<a href="http://www.opencontent.org/opl.shtml">http://www.opencontent.org/opl.shtml</a>)
+license defines the copyright on this document
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide2">Doc 31, Joins & Many-to-One Slide # 2</a></td></tr></table></div><a name="a_Toc500309886"></a>
+<a name="Heading1"></a><h1>
+References
+</h1>
+
+<p>
+
+</p><p>Hibernate
+Reference 2.1.6
+</p>
+
+<p class="text1">
+Online
+html version 
+<a href="http://www.hibernate.org/hib_docs/reference/en/html/">http://www.hibernate.org/hib_docs/reference/en/html/</a></p>
+
+<p>
+</p>
+
+<p class="text1">
+Other
+versions (including Chinese) at: 
+<a href="http://www.hibernate.org/5.html">http://www.hibernate.org/5.html</a></p>
+
+<p>
+
+</p><p>Hibernate
+in Action, Bauer &amp; King
+
+</p><p>Log4j
+Documentation, 
+<a href="http://logging.apache.org/log4j/docs/">http://logging.apache.org/log4j/docs/</a></p>
+
+<h4>
+<div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide3">Doc 31, Joins & Many-to-One Slide # 3</a></td></tr></table></div><a name="a_Toc500309887"></a>
+</h4>
+<a name="Heading2"></a><h1>
+Joins
+</h1>
+
+<p>
+</p>
+
+<h4>
+People
+</h4>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="54">
+      <col width="198">
+      <col width="269">
+</colgroup>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+id
+</p>
+</td>
+<td width=198 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+first_name
+</p>
+</td>
+<td width=269 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+last_name</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+1</p>
+</td>
+<td width=198 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Roger</p>
+</td>
+<td width=269 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Whitney</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+2</p>
+</td>
+<td width=198 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Leland</p>
+</td>
+<td width=269 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Beck</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+3</p>
+</td>
+<td width=198 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Carl</p>
+</td>
+<td width=269 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Eckberg</p>
+</td>
+</tr>
+</table></div>
+
+<p>
+</p>
+
+<h4>
+Email_Addresses
+</h4>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="54">
+      <col width="166">
+      <col width="171">
+      <col width="129">
+</colgroup>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+id
+</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+user_name</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+host
+</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+person_id</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+1</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+beck</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+cs.sdsu.edu</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+2</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+2</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+whitney
+</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+cs.sdsu.edu</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+1</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+3</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+whitney
+</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+rohan.sdsu.edu</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+1</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+4</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+foo
+</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+rohan.sdsu.edu</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+<br></td>
+</tr>
+</table></div>
+
+<p>
+
+</p><p>The
+tables have a column in common as email_addresses.person_id refers to
+people.id. So we can create a new table by joining the two tables together on
+that column
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide4">Doc 31, Joins & Many-to-One Slide # 4</a></td></tr></table></div><a name="a_Toc500309888"></a>
+<a name="Heading3"></a><h2>
+Inner
+Join (or just Join)
+
+</h2>
+
+<p>
+
+</p><p>Only
+uses entries linked in two tables
+</p>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="129">
+      <col width="128">
+      <col width="116">
+      <col width="147">
+</colgroup>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+first_name</p>
+</td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+last_name</p>
+</td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+user_name</p>
+</td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+host</p>
+</td>
+</tr>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Leland</p>
+</td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Beck</p>
+</td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+beck
+</p>
+</td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+cs.sdsu.edu</p>
+</td>
+</tr>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Roger</p>
+</td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Whitney</p>
+</td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+whitney
+</p>
+</td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+cs.sdsu.edu</p>
+</td>
+</tr>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Roger</p>
+</td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Whitney</p>
+</td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+whitney
+</p>
+</td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+rohan.sdsu.edu</p>
+</td>
+</tr>
+</table></div>
+
+<p>
+</p>
+
+<pre class="code">
+select 
+   first_name, last_name, user_name, host  
+from 
+   people, email_addresses 
+where 
+   people.id = email_addresses.person_id;
+</pre>
+
+<p>
+
+</p><p>or
+equivalently
+</p>
+
+<pre class="code">
+select 
+   first_name, last_name, user_name, host  
+from 
+   people inner join email_addresses 
+on 
+   (people.id = email_addresses.person_id);
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide5">Doc 31, Joins & Many-to-One Slide # 5</a></td></tr></table></div><a name="a_Toc500309889"></a>
+<a name="Heading4"></a><h2>
+Outer
+Join
+
+</h2>
+
+<p>
+
+</p><p>Uses
+all entries from a table
+</p>
+
+<h4>
+Left
+Outer Join
+
+</h4>
+
+<p>
+
+</p><p>Use
+all entries from the left table
+</p>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="129">
+      <col width="128">
+      <col width="116">
+      <col width="147">
+</colgroup>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+first_name</p>
+</td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+last_name</p>
+</td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+user_name</p>
+</td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+host</p>
+</td>
+</tr>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Leland</p>
+</td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Beck</p>
+</td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+beck
+</p>
+</td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+cs.sdsu.edu</p>
+</td>
+</tr>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Roger</p>
+</td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Whitney</p>
+</td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+whitney
+</p>
+</td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+cs.sdsu.edu</p>
+</td>
+</tr>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Roger</p>
+</td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Whitney</p>
+</td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+whitney
+</p>
+</td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+rohan.sdsu.edu</p>
+</td>
+</tr>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Carl</p>
+</td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Eckberg</p>
+</td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+<br></td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+<br></td>
+</tr>
+</table></div>
+
+<p>
+</p>
+
+<pre class="code">
+select 
+   first_name, last_name, user_name, host  
+from 
+   people left outer join email_addresses 
+on 
+   (people.id = email_addresses.person_id);
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide6">Doc 31, Joins & Many-to-One Slide # 6</a></td></tr></table></div>
+
+<h4>
+Right
+Outer Join
+
+</h4>
+
+<p>
+</p>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="129">
+      <col width="128">
+      <col width="116">
+      <col width="147">
+</colgroup>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+first_name</p>
+</td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+last_name</p>
+</td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+user_name</p>
+</td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+host</p>
+</td>
+</tr>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Leland</p>
+</td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Beck</p>
+</td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+beck
+</p>
+</td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+cs.sdsu.edu</p>
+</td>
+</tr>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Roger</p>
+</td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Whitney</p>
+</td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+whitney
+</p>
+</td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+cs.sdsu.edu</p>
+</td>
+</tr>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Roger</p>
+</td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Whitney</p>
+</td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+whitney
+</p>
+</td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+rohan.sdsu.edu</p>
+</td>
+</tr>
+<tr>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+<br></td>
+<td width=128 colspan=1 rowspan=1 valign=TOP>
+<br></td>
+<td width=116 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+foo
+</p>
+</td>
+<td width=147 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+rohan.sdsu.edu</p>
+</td>
+</tr>
+</table></div>
+
+<p>
+
+</p><p>Use
+all entries from the right table
+</p>
+
+<pre class="code">
+select 
+   first_name, last_name, user_name, host  
+from 
+   people right outer join email_addresses 
+on 
+   (people.id = email_addresses.person_id);
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide7">Doc 31, Joins & Many-to-One Slide # 7</a></td></tr></table></div>
+
+<h4>
+A
+right outer join B &amp; B left outer join A
+
+</h4>
+
+<p>
+
+</p><p>The
+following two statements are equivalent
+</p>
+
+<p class="toc1"></p>
+
+<pre class="code">
+select 
+   first_name, last_name, user_name, host  
+from 
+   people right outer join email_addresses 
+on 
+   (people.id = email_addresses.person_id);
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+select 
+   first_name, last_name, user_name, host  
+from 
+   email_addresses left outer join people
+on 
+   (people.id = email_addresses.person_id);
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide8">Doc 31, Joins & Many-to-One Slide # 8</a></td></tr></table></div><a name="a_Toc500309890"></a>
+<a name="Heading5"></a><h1>
+Many-to-One Bidirectional
+</h1>
+
+<p>
+<a name="a_Toc500309891"></a></p>
+<a name="Heading6"></a><h2>
+Classes
+</h2>
+
+<p>
+</p>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="261">
+      <col width="261">
+</colgroup>
+<tr>
+<td width=261 colspan=1 rowspan=1 valign=TOP>
+
+<pre class="code">
+public class Person {
+   String firstName;
+   String lastName;
+   Set addresses;
+   long id;
+</pre>
+</td>
+<td width=261 colspan=1 rowspan=1 valign=TOP>
+
+<pre class="code">
+public class EmailAddress {
+   String userName;
+   String host;
+   Person owner;
+   long id;
+</pre>
+</td>
+</tr>
+</table></div>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide9">Doc 31, Joins & Many-to-One Slide # 9</a></td></tr></table></div><a name="a_Toc500309892"></a>
+<a name="Heading7"></a><h2>
+Tables
+</h2>
+
+<h4>
+People
+</h4>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="54">
+      <col width="198">
+      <col width="269">
+</colgroup>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+id
+</p>
+</td>
+<td width=198 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+first_name
+</p>
+</td>
+<td width=269 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+last_name</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+1</p>
+</td>
+<td width=198 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Roger</p>
+</td>
+<td width=269 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Whitney</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+2</p>
+</td>
+<td width=198 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Leland</p>
+</td>
+<td width=269 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Beck</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+3</p>
+</td>
+<td width=198 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Carl</p>
+</td>
+<td width=269 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Eckberg</p>
+</td>
+</tr>
+</table></div>
+
+<p>
+</p>
+
+<h4>
+Email_Addresses
+</h4>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="54">
+      <col width="166">
+      <col width="171">
+      <col width="129">
+</colgroup>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+id
+</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+user_name</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+host
+</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+person_id</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+1</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+beck</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+cs.sdsu.edu</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+2</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+2</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+whitney
+</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+cs.sdsu.edu</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+1</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+3</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+whitney
+</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+rohan.sdsu.edu</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+1</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+4</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+foo
+</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+rohan.sdsu.edu</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+<br></td>
+</tr>
+</table></div>
+
+<p>
+</p>
+
+<pre class="code">
+CREATE TABLE PEOPLE (
+   ID serial NOT NULL ,
+   FIRST_NAME varchar(50) NULL ,
+   LAST_NAME varchar(50) NULL , 
+   CONSTRAINT PEOPLE_PK PRIMARY KEY  (id),
+   CONSTRAINT PEOPLE_UNIQ UNIQUE  (id))
+   
+CREATE TABLE EMAIL_ADDRESSES (
+   USER_NAME varchar(50) NULL ,
+   HOST varchar(50) NULL ,
+   ID serial NOT NULL ,
+   PERSON_ID int4 NULL , 
+   CONSTRAINT EMAIL_ADDRESSES_PK PRIMARY KEY  (id),
+   CONSTRAINT EMAIL_ADDRESSES_UNIQ UNIQUE  (id))
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide10">Doc 31, Joins & Many-to-One Slide # 10</a></td></tr></table></div><a name="a_Toc500309893"></a>
+<a name="Heading8"></a><h2>
+Mapings
+</h2>
+
+<h4>
+EmailAddress.hbm.xml
+</h4>
+
+<pre class="code">
+&lt;?xml version="1.0"?&gt;
+&lt;!DOCTYPE hibernate-mapping PUBLIC
+   "-//Hibernate/Hibernate Mapping DTD//EN"
+   "http://hibernate.sourceforge.net/hibernate-mapping-2.0.dtd" &gt;
+   
+&lt;hibernate-mapping package="cs683"&gt;
+   &lt;class
+      name="EmailAddress"
+      table="EMAIL_ADDRESSES" &gt;
+         &lt;id
+         name="id"
+         type="long"
+         column="id"&gt;
+         &lt;generator class="increment"/&gt;
+      &lt;/id&gt;
+      &lt;property
+         name="userName"
+         column="user_name"
+         type="string"
+         not-null="false"
+         length="50"/&gt;
+      &lt;property
+         name="host"
+         column="host"
+         type="string"
+         not-null="false"
+         length="50" /&gt;
+   &lt;many-to-one name="owner" column="person_id" class="Person" not-null="true"&gt;
+   &lt;/many-to-one&gt;
+   &lt;/class&gt;
+&lt;/hibernate-mapping&gt;
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide11">Doc 31, Joins & Many-to-One Slide # 11</a></td></tr></table></div>
+
+<h4>
+Person.hbm.xml
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+&lt;?xml version="1.0"?&gt;
+&lt;!DOCTYPE hibernate-mapping PUBLIC
+   "-//Hibernate/Hibernate Mapping DTD//EN"
+   "http://hibernate.sourceforge.net/hibernate-mapping-2.0.dtd" &gt;
+   
+&lt;hibernate-mapping package="cs683"&gt;
+   &lt;class
+      name="Person"
+      table="people"
+   &gt;
+      &lt;id
+         name="id"
+         type="long"
+         column="id"
+      &gt;
+         &lt;generator class="increment"/&gt;
+      &lt;/id&gt;
+   
+      &lt;set name="addresses" 
+               inverse="false" 
+               cascade="all"
+               table="EMAIL_ADDRESSES"&gt;
+         &lt;key  column="person-id"/&gt;
+   
+         &lt;one-to-many class="cs683.EmailAddress" /&gt;   
+         
+      &lt;/set&gt;
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide12">Doc 31, Joins & Many-to-One Slide # 12</a></td></tr></table></div>
+
+<h4>
+Person.hbm.xml
+Continued
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+      &lt;property
+         name="lastName"
+         column="last_name"
+         type="string"
+         not-null="false"
+         length="50"
+      /&gt;
+      &lt;property
+         name="firstName"
+         column="first_name"
+         type="string"
+         not-null="false"
+         length="50"
+      /&gt;
+   
+   &lt;/class&gt;
+&lt;/hibernate-mapping&gt;
+</pre>
+
+<p>
+
+</p><p>No
+changes from Document 30
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide13">Doc 31, Joins & Many-to-One Slide # 13</a></td></tr></table></div><a name="a_Toc500309894"></a>
+<a name="Heading9"></a><h2>
+Methods
+</h2>
+
+<h4>
+Write
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+   static void sampleWrite() throws MappingException, HibernateException,
+         Exception
+      {
+      Session session = getHibernateSession();
+      Transaction save = null;
+      try
+         {
+         save = session.beginTransaction();
+         Person newPerson = new Person("Susan", "Many");
+   
+         EmailAddress bar = new EmailAddress("foo", "bar.aol.com");
+         EmailAddress cat = new EmailAddress("catwoman", "gmail.com");
+         newPerson.addAddress(cat);
+         newPerson.addAddress(bar);
+         session.save(bar);
+         session.save(cat);
+         session.save(newPerson);
+         save.commit();
+         }
+      catch (Exception problem)
+         {
+         if (save != null)
+            save.rollback();
+         throw problem;
+         }
+      finally
+         {
+         session.close();
+         }
+      }
+</pre>
+
+<p>
+Set
+all the links before saving
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide14">Doc 31, Joins & Many-to-One Slide # 14</a></td></tr></table></div>
+
+<h4>
+Read
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+   static void sampleRead() throws MappingException, HibernateException,
+         Exception
+      {
+      String query = "select p from Person p join p.addresses address where 
+                  address.host like '%gmail%'"
+      Session session = getHibernateSession();
+      Query getGmailUser = 
+      session.createQuery(query);
+      List result = getGmailUser.list();
+      System.out.println("Number of People: " + result.size());
+   
+      Object first =result.get(0);
+      System.out.println( first);
+      session.close();
+      }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide15">Doc 31, Joins & Many-to-One Slide # 15</a></td></tr></table></div>
+
+<h4>
+Select
+</h4>
+
+<p>
+
+</p><p>Select
+indicates which type of object to return
+</p>
+
+<pre class="code">
+select 
+   address 
+from 
+   Person p join p.addresses address 
+where 
+   address host like &#8216;%gmail%&#8217;
+   
+select 
+   p 
+from 
+   Person p join p.addresses address 
+where 
+   address host like &#8216;%gmail%&#8217;
+</pre>
+
+<p>
+</p>
+
+<h4>
+Select
+without a Join
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+select p from Person p where p.lastName = 'Beck&#8217;
+</pre>
+
+<p>
+
+</p><p> <div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide16">Doc 31, Joins & Many-to-One Slide # 16</a></td></tr></table></div>
+
+<h4>
+Joins
+</h4>
+
+<p>
+
+</p><p>Hibernate
+supports 
+</p>
+
+<ul class="bullet1"><li>
+
+Inner
+join
+</li>
+<li>
+Left
+outer join
+</li>
+<li>
+Right
+outer join
+</li></ul>
+
+<p>
+</p>
+
+<h4>
+Inner
+join
+
+</h4>
+
+<p>
+
+</p><p>Join
+defaults to inner
+
+</p><p>The
+following are equivalent
+</p>
+
+<pre class="code">
+select 
+   p 
+from 
+   Person p join p.addresses address
+   
+select 
+   p 
+from 
+   Person p inner join p.addresses address
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide17">Doc 31, Joins & Many-to-One Slide # 17</a></td></tr></table></div>
+
+<h4>
+Outer
+Joins
+
+</h4>
+
+<p>
+
+</p><p>The
+left join will get Eckberg
+</p>
+
+<pre class="code">
+select 
+   p 
+from 
+   Person p left join p.addresses address 
+where 
+   address host like &#8216;%gmail%&#8217; or p.lastName like &#8216;E%&#8217;
+</pre>
+
+<p>
+
+</p><p>The
+right join will not get Eckberg
+</p>
+
+<pre class="code">
+select 
+   p 
+from 
+   Person p right join p.addresses address 
+where 
+   address host like &#8216;%gmail%&#8217; or p.lastName like &#8216;E%&#8217;
+</pre>
+
+<p>
+</p>
+
+<h4>
+People
+</h4>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="54">
+      <col width="198">
+      <col width="269">
+</colgroup>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+id
+</p>
+</td>
+<td width=198 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+first_name
+</p>
+</td>
+<td width=269 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+last_name</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+1</p>
+</td>
+<td width=198 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Roger</p>
+</td>
+<td width=269 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Whitney</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+2</p>
+</td>
+<td width=198 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Leland</p>
+</td>
+<td width=269 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Beck</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+3</p>
+</td>
+<td width=198 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Carl</p>
+</td>
+<td width=269 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+Eckberg</p>
+</td>
+</tr>
+</table></div>
+
+<p>
+</p>
+
+<h4>
+Email_Addresses
+</h4>
+<div align=LEFT><table BORDER>
+<colgroup>
+      <col width="54">
+      <col width="166">
+      <col width="171">
+      <col width="129">
+</colgroup>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+id
+</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+user_name</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+host
+</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+person_id</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+1</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+beck</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+cs.sdsu.edu</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+2</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+2</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+whitney
+</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+cs.sdsu.edu</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+1</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+3</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+whitney
+</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+rohan.sdsu.edu</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+1</p>
+</td>
+</tr>
+<tr>
+<td width=54 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+4</p>
+</td>
+<td width=166 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+foo
+</p>
+</td>
+<td width=171 colspan=1 rowspan=1 valign=TOP>
+
+<p>
+rohan.sdsu.edu</p>
+</td>
+<td width=129 colspan=1 rowspan=1 valign=TOP>
+<br></td>
+</tr>
+</table></div>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide18">Doc 31, Joins & Many-to-One Slide # 18</a></td></tr></table></div>
+
+<h4>
+Selecting
+Multiple Objects
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+select p, address from Person p join p.addresses address
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+Session session = getHibernateSession();
+Query getGmailUser = session
+      .createQuery("select p, address from Person p join p.addresses address");
+   
+List result = getGmailUser.list();
+System.out.println("Number of People: " + result.size());
+   
+for (int k = 0; k &lt; result.size(); k++)
+   {
+   Object[] resultArray = (Object[]) result.get(k);
+   Person personResult = (Person) resultArray[0];
+   EmailAddress addressResult = (EmailAddress) resultArray[1];
+   System.out.println("" + personResult + " " + addressResult);
+   }
+   
+session.close();
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide19">Doc 31, Joins & Many-to-One Slide # 19</a></td></tr></table></div>
+
+<h4>
+Update
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+   static void sampleUpdate() throws MappingException, HibernateException,
+         Exception
+      {
+      Session session = getHibernateSession();
+      Transaction update = session.beginTransaction();
+      Query getGmailUser = session.createQuery( 
+         "select p from Person p join p.addresses address where 
+         address.host='gmail.com'") ;
+   
+      List result = getGmailUser.list();
+      Person gmailUser = (Person) result.get(0);
+   
+      gmailUser.setFirstName("Roger");
+      Iterator listEmails =  gmailUser.getAddresses().iterator();
+      while (listEmails.hasNext())
+         {
+         EmailAddress anAddress =(EmailAddress) listEmails.next();
+         if (anAddress.getHost().equals("gmail.com"))
+            anAddress.setHost("gmail.google.com");
+         }
+      update.commit();
+      session.close();
+      }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide20">Doc 31, Joins & Many-to-One Slide # 20</a></td></tr></table></div>
+
+<h4>
+Delete
+</h4>
+
+<pre class="code">
+   static void sampleDelete() throws MappingException, HibernateException,
+         Exception
+      {
+      Session session = getHibernateSession();
+      Transaction deleter = null;
+      try
+         {
+         deleter = session.beginTransaction();
+         Query getGmailUser = session.createQuery(
+            "select p from Person p join p.addresses address where 
+               address.host like '%gmail%'");
+         Person result = (Person) getGmailUser.uniqueResult();
+         session.delete(result);
+         deleter.commit();
+         }
+      catch (Exception problem)
+         {
+         if (deleter != null) deleter.rollback();
+         throw problem;
+         }
+      finally
+         {
+         session.close();
+         }
+      }
+</pre>
+
+<p>
+
+</p><p>Does
+this delete the email addresses?
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide21">Doc 31, Joins & Many-to-One Slide # 21</a></td></tr></table></div><a name="a_Toc500309895"></a>
+<a name="Heading10"></a><h2>
+Write,
+Update &amp; Delete Cascading
+
+</h2>
+
+<p>
+</p>
+
+<pre class="code">
+&lt;set 
+      name="addresses" 
+      inverse="false" 
+      cascade="all" 
+      table="EMAIL_ADDRESSES"&gt;
+   &lt;key  column="person_id"/&gt;
+   &lt;one-to-many class="cs683.EmailAddress" /&gt;
+&lt;/set&gt;
+</pre>
+
+<p>
+</p>
+
+<h4>
+Values
+for Cascade
+
+</h4>
+
+<p>
+
+</p><p>all
+&#8211; cascade write, update &amp; delete
+
+</p><p>none
+&#8211; no cascading
+
+</p><p>save-update
+&#8211; cascade only update &amp; save
+
+</p><p>delete
+&#8211; cascade only deletes
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide22">Doc 31, Joins & Many-to-One Slide # 22</a></td></tr></table></div><a name="a_Toc500309896"></a>
+<a name="Heading11"></a><h2>
+Some
+Useful Session Methods
+
+</h2>
+
+<p>
+
+</p><p>Hibernate
+API 
+<a href="http://www.hibernate.org/hib_docs/api/">http://www.hibernate.org/hib_docs/api/</a>
+</p><p>Session
+API 
+<a href="http://www.hibernate.org/hib_docs/api/net/sf/hibernate/Session.html">http://www.hibernate.org/hib_docs/api/net/sf/hibernate/Session.html</a>
+</p><p>int
+delete(String query) throws HibernateException
+</p>
+
+<p class="text1">
+Delete
+all objects returned by the query
+</p>
+
+<p>
+
+</p><p>public
+Iterator iterate(String&#160;query) throws HibernateException
+</p>
+
+<p class="text1">
+Execute
+a query and return the results in an iterator.
+</p>
+
+<p>
+
+</p><p>public
+void saveOrUpdate(Object&#160;object) 
+
+</p><p>
+throws HibernateException
+</p>
+
+<p class="text1">
+Either
+save()
+or 
+update()
+the given instance, depending upon the value of  its identifier property
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide23">Doc 31, Joins & Many-to-One Slide # 23</a></td></tr></table></div><a name="a_Toc500309897"></a>
+<a name="Heading12"></a><h1>
+Logging &#8211; log4j
+</h1>
+
+<p>
+
+</p><p>Main
+Web site 
+<a href="http://logging.apache.org/log4j/docs/">http://logging.apache.org/log4j/docs/</a>
+</p><p>Defines
+5 levels of logging (from weak to strong)
+</p>
+
+<ul class="bullet1"><li>
+
+Debug</li>
+<li>
+Info</li>
+<li>
+Warn</li>
+<li>
+Error</li>
+<li>
+Fatal</li></ul>
+
+<p>
+
+</p><p>Logging
+methods
+</p>
+
+<ul class="bullet1"><li>
+
+void
+debug(Object message)
+</li>
+<li>
+void
+debug(Object message, Throwable t)
+</li>
+<li>
+void
+info(Object message)
+</li>
+<li>
+void
+info(Object message, Throwable t)
+</li>
+<li>
+void
+warn(Object message)
+</li>
+<li>
+void
+warn(Object message, Throwable t)
+</li>
+<li>
+void
+error(Object message)
+</li>
+<li>
+void
+error(Object message, Throwable t)
+</li>
+<li>
+void
+fatal(Object message)
+</li>
+<li>
+void
+fatal(Object message, Throwable t)
+</li></ul>
+
+<p>
+
+</p><p>Can
+set 
+</p>
+
+<ul class="bullet1"><li>
+
+Which
+level of log messages are recorded
+</li>
+<li>
+Where
+log message is recoded
+</li>
+<li>
+Normally
+done in configuration file
+</li></ul>
+
+<p>
+
+</p><p>DEBUG
+&lt; INFO &lt; WARN &lt; ERROR &lt; FATAL
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide24">Doc 31, Joins & Many-to-One Slide # 24</a></td></tr></table></div>
+
+<h4>
+Example
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+import org.apache.log4j.Logger;
+   
+public class Foo
+   {
+   static Logger log = Logger.getLogger(Foo.class);
+   
+   public static void main(String[] args) throws Exception
+      {
+      log.info("Starting Foo.main" + Foo.class);
+      new Foo().sampleMethod();
+      log.info("End Foo.main");
+      }
+   
+   public void sampleMethod() throws Exception
+      {
+      int x =0;
+      int y = 1;
+      try
+         {
+         int z = y/x;
+         }
+      catch (Exception e)
+         {
+         log.fatal("In Sample",e);
+         throw e;
+         }
+      }
+   }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide25">Doc 31, Joins & Many-to-One Slide # 25</a></td></tr></table></div>
+
+<h4>
+Configuration
+File - log4j.properties
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+log4j.appender.stdout=org.apache.log4j.ConsoleAppender
+log4j.appender.stdout.Target=System.out
+log4j.appender.stdout.layout=org.apache.log4j.PatternLayout
+log4j.appender.stdout.layout.ConversionPattern=%d{ABSOLUTE} %5p %c{1}:%L - %m%n
+   
+log4j.rootLogger=off, stdout
+log4j.logger.cs683=error
+</pre>
+
+<p>
+
+</p><p>log4j.properties
+file placed in a directory in the classpath
+
+</p><p>Can
+read file manually 
+
+</p><p>Set
+log levels per package
+
+</p><p>Loggers
+inherit values from parent logger
+
+</p><p>RootLogger
+is ancestor of all loggers
+
+</p><p>Order
+of logging levels
+
+</p><p>ALL
+&lt; DEBUG &lt; INFO &lt; WARN &lt; ERROR &lt; FATAL &lt; OFF
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide26">Doc 31, Joins & Many-to-One Slide # 26</a></td></tr></table></div>
+
+<h4>
+Hibernate
+log4j.properties
+
+</h4>
+
+<pre class="code">
+### direct log messages to stdout ###
+log4j.appender.stdout=org.apache.log4j.ConsoleAppender
+log4j.appender.stdout.Target=System.out
+log4j.appender.stdout.layout=org.apache.log4j.PatternLayout
+log4j.appender.stdout.layout.ConversionPattern=%d{ABSOLUTE} %5p %c{1}:%L - %m%n
+   
+### direct messages to file hibernate.log ###
+#log4j.appender.file=org.apache.log4j.FileAppender
+#log4j.appender.file.File=hibernate.log
+#log4j.appender.file.layout=org.apache.log4j.PatternLayout
+#log4j.appender.file.layout.ConversionPattern=%d{ABSOLUTE} %5p %c{1}:%L - %m%n
+   
+### set log levels - for more verbose logging change 'info' to 'debug' ###
+   
+log4j.rootLogger=off, stdout
+   
+log4j.logger.net.sf.hibernate=off
+   
+### log just the SQL
+log4j.logger.net.sf.hibernate.SQL=debug
+   
+### log JDBC bind parameters ###
+log4j.logger.net.sf.hibernate.type=off
+   
+### log schema export/update ###
+log4j.logger.net.sf.hibernate.tool.hbm2ddl=debug
+   
+### log cache activity ###
+#log4j.logger.net.sf.hibernate.cache=debug
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide27">Doc 31, Joins & Many-to-One Slide # 27</a></td></tr></table></div>
+
+<h4>
+Handling
+Errors
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+static void sampleDelete() throws MappingException, HibernateException,
+      Exception
+   {
+   log.debug("Enter delete");
+   Session session = getHibernateSession();
+   Transaction deleter = null;
+   try
+      {
+      deleter = session.beginTransaction();
+      session.delete("select p from Person p join p.addresses address 
+            where address.host like '%gmail%'");
+      deleter.commit();
+      }
+   catch (Exception problem)
+      {
+      if (deleter != null)
+         deleter.rollback();
+      log.error("Delete problem", problem);
+      throw problem;
+      }
+   finally
+      {
+      session.close();
+      }
+   log.debug("Exit delete");
+   }
+</pre>
+
+<p class="toc1"></p>
+
+<p>
+</p>
+
+ 
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2004 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<A HREF="../hql/hql.html">Previous</A>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2Ffall04%2Fcs683%2Fnotes%2Fjoins%2Fjoins.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since 30-Nov-04 &nbsp;&nbsp;&nbsp;
+<A HREF="../collections/collections.html">Next</A>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

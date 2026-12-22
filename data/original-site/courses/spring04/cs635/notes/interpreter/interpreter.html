@@ -1,0 +1,778 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS635: Doc 15, Interpreter, Mediator & Type Object
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 635 Advanced Object-Oriented Design & Programming<BR>
+		Spring Semester, 2004<BR>
+		Interpreter, Mediator & Type Object
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../facade/facade.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../mvc/mvc.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 01-Apr-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+
+<BR>
+
+<b><center>
+Reference
+</center></b>
+<BR>Design
+Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, 1995, pp. 243-256, 273-282
+<BR><BR>The
+Design Patterns Smalltalk Companion, Alpert, Brown, Woolf, 1998, pp. 261-272,
+287-296
+<BR><BR>Type
+Object, Ralph Johnson &amp; Bobby Woolf in Pattern Languages of Program Design
+3, Edited by Martin, Riehle, Buschmann, 1998, pp. 47-65
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 15, Interpreter, Mediator & Type Object Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc512136132"></a><a name="_Toc479322906"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Interpreter</H1>
+<BR>Given
+a language, define a representation for its grammar along with an interpreter
+that uses the representation to interpret sentences in the language
+<BR><a name="_Toc512136133"></a><a name="_Toc479322907"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Structure</H2>
+<BR><IMG HEIGHT=282 WIDTH=442 SRC="interpreter00.gif"><BR><BR>Given
+a language defined by a simple grammar with rules like:
+<BR><BR>R
+::= R1 R2 ... Rn
+<BR><BR>you
+create a class for each rule
+<BR><BR>The
+classes can be used to construct a tree that represents elements of the language 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 15, Interpreter, Mediator & Type Object Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc512136134"></a><a name="_Toc479322908"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Example
+- Boolean Expressions
+</H2>
+<BR>
+
+<PRE>
+BooleanExpression ::= 
+               Variable       | 
+               Constant       |
+               Or                |
+               And             |
+               Not             |
+               BooleanExpression 
+</PRE>
+   <BR>
+
+<PRE>
+And    ::= BooleanExpression &#8216;and&#8217; BooleanExpression
+Or       ::= BooleanExpression &#8216;or&#8217; BooleanExpression
+Not       ::= &#8216;not&#8217; BooleanExpression
+</PRE>
+   <BR>
+
+<PRE>
+Constant ::= &#8216;true&#8217; | &#8216;false&#8217;
+Variable ::= String
+</PRE>
+   <BR>
+
+<PRE>
+public interface BooleanExpression{
+   public boolean evaluate( Context values );
+   public BooleanExpression replace( String varName,
+                            BooleanExpression replacement );
+   public Object clone();
+   public String toString();
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 15, Interpreter, Mediator & Type Object Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Sample
+Use
+
+</center></b>
+<BR>
+
+<PRE>
+public class Test {
+   public static void main( String args[] ) throws Exception  {
+      BooleanExpression left = 
+         new Or(  Constant.getTrue(), Variable.get( "x" ) );
+      BooleanExpression right = 
+         new And(  Variable.get( "w" ), Variable.get( "x" ) );
+   
+      BooleanExpression all = new And(  left, right );
+   
+      System.out.println( all );
+      Context values = new Context();
+      values.setValue( "x", true );
+      values.setValue( "w", false );
+   
+      System.out.println( all.evaluate( values ) );
+      System.out.println( all.replace( "x", right ) );
+      }
+   }
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+((true
+or x) and (w and x))
+<BR>false<BR>((true
+or (w and x)) and (w and (w and x)))
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 15, Interpreter, Mediator & Type Object Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+And
+</center></b>
+<BR>And
+   ::=
+BooleanExpression &#8216;&amp;&amp;&#8217; BooleanExpression
+<BR><BR>
+
+<PRE>
+public class And implements BooleanExpression {
+   private BooleanExpression leftOperand;
+   private BooleanExpression rightOperand;
+   
+   public And( BooleanExpression leftOperand, 
+               BooleanExpression rightOperand) {
+      this.leftOperand = leftOperand;
+      this.rightOperand = rightOperand;
+   }
+   
+   public boolean evaluate( Context values ) {
+      return leftOperand.evaluate( values ) &amp;&amp; 
+             rightOperand.evaluate( values ); 
+   }
+   
+   public BooleanExpression replace( String varName,
+          BooleanExpression replacement ) {
+      return new And( leftOperand.replace( varName, replacement),
+               rightOperand.replace( varName, replacement) );
+   }
+   
+   public Object clone() {
+      return new And( (BooleanExpression) leftOperand.clone( ),
+               (BooleanExpression)rightOperand.clone( ) );
+   }
+   
+   public String toString(){
+      return "(" + leftOperand.toString() + " and " +
+             rightOperand.toString() + ")";
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 15, Interpreter, Mediator & Type Object Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Or
+</center></b>
+<BR>Or
+      ::=
+BooleanExpression &#8216;or&#8217; BooleanExpression
+<BR><BR>
+
+<PRE>
+public class Or implements BooleanExpression {
+   private BooleanExpression leftOperand;
+   private BooleanExpression rightOperand;
+   
+   public Or( BooleanExpression leftOperand, 
+               BooleanExpression rightOperand) {
+      this.leftOperand = leftOperand;
+      this.rightOperand = rightOperand;
+   }
+   
+   public boolean evaluate( Context values ) {
+      return leftOperand.evaluate( values ) ||  
+            rightOperand.evaluate( values ); 
+   }
+   
+   public BooleanExpression replace( String varName,
+          BooleanExpression replacement ) {
+      return new Or( leftOperand.replace( varName, replacement),
+               rightOperand.replace( varName, replacement) );
+   }
+   
+   public Object clone() {
+      return new Or( (BooleanExpression) leftOperand.clone( ),
+               (BooleanExpression)rightOperand.clone( ) );
+   }
+   
+   public String toString() {
+      return "(" + leftOperand.toString() + " or " +
+             rightOperand.toString() + ")";
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 15, Interpreter, Mediator & Type Object Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Not
+</center></b>
+<BR>Not
+      ::=
+&#8216;not&#8217; BooleanExpression
+<BR><BR>
+
+<PRE>
+public class Not implements BooleanExpression {
+   private BooleanExpression operand;
+   
+   public Not( BooleanExpression operand) {
+      this.operand = operand;
+   }
+   
+   public boolean evaluate( Context values ) {
+      return  ! operand.evaluate( values ); 
+   }
+   
+   public BooleanExpression replace( String varName,
+       BooleanExpression replacement ) {
+      return new Not( operand.replace( varName, replacement) );
+   }
+   
+   public Object clone() {
+      return new Not( (BooleanExpression) operand.clone( ) );
+   }
+   
+   public String toString() {
+      return "( not " +  operand.toString() + ")";
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 15, Interpreter, Mediator & Type Object Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Constant
+</center></b>
+Constant
+::= &#8216;true&#8217; | &#8216;false&#8217;
+<BR><BR>
+
+<PRE>
+public class Constant implements BooleanExpression {
+   private boolean value;
+   private static Constant True = new Constant( true );
+   private static Constant False = new Constant( false );
+   
+   public static Constant getTrue() {
+      return True;
+   }
+   
+   public static Constant getFalse(){
+      return False;
+   }
+   
+   private Constant( boolean value) {
+      this.value = value;
+   }
+   
+   public boolean evaluate( Context values ) {
+      return  value; 
+   }
+   
+   public BooleanExpression replace( String varName,
+          BooleanExpression replacement ) {
+      return this;
+   }
+   
+   public Object clone() {
+      return this;
+      }
+   
+   public String toString() {
+      return String.valueOf( value );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 15, Interpreter, Mediator & Type Object Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+Variable
+</center></b>
+Variable
+::= String
+<BR><BR>
+
+<PRE>
+public class Variable implements BooleanExpression {
+   private static Hashtable flyWeights = new Hashtable();
+   
+   private String name;
+   
+   public static Variable get( String name ) {
+      if ( ! flyWeights.contains( name ))
+         flyWeights.put( name , new Variable( name ));
+         
+      return (Variable) flyWeights.get( name );
+   }
+   
+   private Variable( String name ) {
+      this.name = name;
+   }
+   
+   public boolean evaluate( Context values ) {
+      return values.getValue( name ); 
+   }
+   
+   public BooleanExpression replace( String varName,
+          BooleanExpression replacement ) {
+      if ( varName.equals( name ) )
+         return (BooleanExpression) replacement.clone();
+      else
+         return this;
+   }
+   
+   public Object clone() {
+      return this;
+   }
+   
+   public String toString() { return name; }
+} 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 15, Interpreter, Mediator & Type Object Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Context
+</center></b>
+<BR>
+
+<PRE>
+public class Context {
+   Hashtable values = new Hashtable();
+   
+   public boolean getValue( String variableName ) {
+      Boolean wrappedValue = (Boolean) values.get( variableName );
+      return wrappedValue.booleanValue();
+   }
+   
+   public void setValue( String variableName, boolean value ) {
+      values.put( variableName, new Boolean( value ) );
+   }
+}
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 15, Interpreter, Mediator & Type Object Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc512136135"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+
+<a name="_Toc479322909"></a>Consequences</H2>
+<BR>It's
+easy to change and extend the grammar
+<BR><BR>Implementing
+the grammar is easy
+<BR><BR>Complex
+grammars are hard to maintain
+<BR><BR>Adding
+new ways to interpret expressions
+<BR><BR>
+
+<dl><dl>
+<dt>The
+visitor pattern is useful here
+</dl></dl>
+<BR><BR>
+
+<b><center>
+Implementation
+</center></b>
+<BR>The
+pattern does not talk about parsing!
+<BR><BR>Flyweight<BR><BR>
+<UL>
+<LI>   If
+terminal symbols are repeated many times using the Flyweight pattern can reduce
+space usage
+</UL><BR>
+<UL>
+<LI>   The
+above example has each terminal class manage the flyweights for its objects,
+since Java does limited support for protecting constructors
+</UL><BR><a name="_Toc418852678"></a><a name="_Toc479322910"></a><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 15, Interpreter, Mediator & Type Object Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading5"></A><H1 ALIGN=CENTER>
+Mediator</H1>
+<BR>A
+mediator is responsible for controlling and coordinating the interactions of a
+group of objects (not data structures)
+<BR><a name="_Toc418852679"></a><a name="_Toc479322911"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Structure</H2>
+
+<b><center>
+Classes
+</center></b>
+<BR><IMG HEIGHT=131 WIDTH=467 SRC="interpreter01.gif"><BR><BR>
+
+<b><center>
+Objects
+</center></b>
+<BR><IMG HEIGHT=159 WIDTH=485 SRC="interpreter02.gif"><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 15, Interpreter, Mediator & Type Object Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Participants
+</center></b>
+<BR>Mediator<BR><BR>
+
+<dl><dl>
+<dt>Defines
+an interface for communicating with Colleague objects
+</dl></dl>
+<BR>ConcreteMediator<BR><BR>
+
+<dl><dl>
+<dt>Implements
+cooperative behavior by coordinating Colleague objects
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Knows
+and maintains its colleagues
+</dl></dl>
+<BR>Colleague
+classes
+<BR><BR>
+
+<dl><dl>
+<dt>Each
+Colleague class knows its Mediator object
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Each
+colleague communicates with its mediator whenever it would have otherwise
+communicated with another colleague
+</dl></dl>
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 15, Interpreter, Mediator & Type Object Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc418852680"></a><a name="_Toc479322912"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Motivating
+Example
+</H2>
+
+<b><center>
+Dialog
+Boxes
+
+</center></b>
+<BR>
+
+<b><center>
+Objects
+</center></b>
+<BR><IMG HEIGHT=147 WIDTH=451 SRC="interpreter03.gif"><BR><BR>
+
+<b><center>
+Interaction
+</center></b>
+<BR><IMG HEIGHT=279 WIDTH=412 SRC="interpreter04.gif"><BR><BR>How
+does this differ from a God Class?
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 15, Interpreter, Mediator & Type Object Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+When
+to use the Mediator Pattern
+
+</center></b>
+<BR>When
+a set of objects communicate in a well-defined but complex ways
+<BR><BR>When
+reusing an object is difficult because it refers to and communicates with many
+other objects
+<BR><BR>When
+a behavior that's distributed between several classes should be customizable
+without a lot of subclassing
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 15, Interpreter, Mediator & Type Object Slide # 16</A><!firstVideo16></pre></DIV><a name="_Toc418852681"></a><a name="_Toc479322913"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Issues</H2>
+
+<b><center>
+How
+do Colleagues and Mediators Communicate?
+
+</center></b>
+<BR>1)
+Explicit methods in Mediator
+<BR><BR>
+
+<PRE>
+class DialogDirector
+   {
+   private Button ok;
+   private Button cancel;
+   private ListBox courses;
+   
+   public void ListBoxItemSelected() { blah}
+   
+   public void ListBoxScrolled() { blah }   
+   etc.
+   }
+</PRE>
+<BR>2)
+Generic change method
+<BR><BR>
+
+<PRE>
+class DialogDirector {
+   private Button ok;
+   private Button cancel;
+   private ListBox courses;
+   
+   public void widgetChanged( Object changedWidget) { 
+      if ( changedWidget == ok )         blah
+      else if (  changedWidget == cancel )   more blah
+      else if (  changedWidget == courses )   even more blah
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 15, Interpreter, Mediator & Type Object Slide # 17</A><!firstVideo17></pre></DIV>3)
+Generic change method overloaded
+<BR><BR>
+
+<PRE>
+class DialogDirector
+   {
+   private Button ok;
+   private Button cancel;
+   private ListBox courses;
+   
+   public void widgetChanged( Button changedWidget)
+      { 
+      if ( changedWidget == ok )
+         blah
+      else if (  changedWidget == cancel )
+         more blah
+      }
+   
+   public void widgetChanged( ListBox changedWidget)
+      { 
+      now find out how it changed and 
+      respond properly
+      }
+   }
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 15, Interpreter, Mediator & Type Object Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Differences
+from Facade
+
+</center></b>
+<BR>Facade
+does not add any functionality, Mediator does
+<BR><BR>Subsystem
+components are not aware of Facade
+<BR><BR>Mediator's
+colleagues are aware of Mediator and interact with it
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 15, Interpreter, Mediator & Type Object Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc418852682"></a><a name="_Toc479322914"></a><BR>
+<A NAME="Heading9"></A><H1 ALIGN=CENTER>
+Type
+Object
+</H1>
+<BR>
+
+<b><center>
+Intent
+</center></b>
+<BR>Decouples
+instances from their classes so those classes can be implemented as instances
+of a class
+<BR><BR>
+<UL>
+<LI>   Allows
+new classes to be created dynamically at runtime
+</UL><BR>
+<UL>
+<LI>   Lets
+a system provide its own type-checking rules
+</UL><BR>
+
+<b><center>
+Also
+Known As
+
+</center></b>
+<BR>
+<UL>
+<LI>   Power
+Type
+<LI>   Item
+Descriptor
+<LI>   Metaobject<LI>   Data
+Normalization
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 15, Interpreter, Mediator & Type Object Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+Motivation
+</center></b>
+<BR>
+
+<b><center>
+Video
+Rental Store Inventory 
+
+</center></b>
+<BR>Need
+to keep track of all the movies in the inventory
+<BR><BR>What
+<BR>
+<UL>
+<LI>   About
+individual movies
+<LI>   Multiple
+copies of a movie
+</UL><BR>
+
+<b><center>
+Subclassing
+does not Work
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=97 WIDTH=282 SRC="interpreter05.gif">
+</center></b>
+<BR>What
+happens when new movies come out?
+<BR><BR>
+
+<b><center>
+Instances
+of Videotape do not Work
+
+</center></b>
+<BR>Using
+one instance of Videotape class per movie
+<BR><BR>
+<UL>
+<LI>   Need
+to track multiple copies of a movie
+</UL><BR>Using
+one instance of Videotape for each copy of a movie
+<BR><BR>
+<UL>
+<LI>   Each
+copy contains a lot of duplicate information 
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 15, Interpreter, Mediator & Type Object Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Type
+Object Solution
+
+</center></b>
+<BR>
+
+<b><center>
+Class
+Structure
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=83 WIDTH=323 SRC="interpreter06.gif">
+</center></b>
+<BR><BR>
+
+<b><center>
+Object
+Structure
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=188 WIDTH=435 SRC="interpreter07.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 15, Interpreter, Mediator & Type Object Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Type
+Object Structure
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=84 WIDTH=325 SRC="interpreter08.gif">
+</center></b>
+<BR>TypeClass
+(Movie)
+<BR><BR>
+<UL>
+<LI>   Is
+the class of TypeObject
+<LI>   Has
+a separate instance for each type of Object
+</UL><BR>TypeObject
+(SpiderMan, Monsoon Wedding)
+<BR><BR>
+<UL>
+<LI>   Is
+instance of TypeClass
+<LI>   Represents
+a type of Object
+<LI>   Implements
+some of the behavior for TypeClass
+</UL><BR><IMG HEIGHT=188 WIDTH=435 SRC="interpreter09.gif"><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../facade/facade.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs635/notes/interpreter/interpreter.html&width=0&type=alt>
+	</SUB> visitors since 01-Apr-04
+	&nbsp&nbsp&nbsp<A HREF="../mvc/mvc.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

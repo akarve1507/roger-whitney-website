@@ -1,0 +1,665 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/2000/REC-xhtml1-20000126/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+
+<!-- 
+ 	Original document create with Word X on MacOS X
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.14 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<head><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<title> CS683: Doc 29, One-to-One Mapping </title> 
+	<link rel="Stylesheet" href="../notes.css" type="text/css" media="screen" />
+	<link rel="Stylesheet" href="../printNotes.css" type="text/css" media="print" />
+</head>
+<body bgcolor="#FFFFFF">
+<table border="0" width="100%">
+	<tr>
+		<td width="30">
+			<a href="http://www.sdsu.edu/"><img border="0" src="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" alt="SDSU" /></a> 
+		</td>
+		<th>
+			Emerging Technology
+			<br />
+			Fall Semester, 2004
+			<br />
+			One-to-One Mapping 
+		</th>
+		<td width="30">
+		</td>
+	</tr>
+	<tr>
+		<td>
+		</td>
+		<td>
+			<center>
+<A HREF="../hibernateInstall/hibernateInstall.html">Previous</A>
+				&nbsp;&nbsp;&nbsp; <a href="../index.html">Lecture Notes Index</a> &nbsp;&nbsp;&nbsp;
+<A HREF="../hql/hql.html">Next</A>
+				&nbsp;&nbsp;&nbsp;&nbsp;
+				<br />
+				&copy; 2004, All Rights Reserved, SDSU &amp; Roger Whitney
+				<br />
+				San Diego State University<i> -- This page last updated 18-Nov-04</i> 
+			</center>
+		</td>
+		<td>
+		</td>
+	</tr>
+</table>
+<hr />
+ 
+<p class="extraText">
+<b>CS
+683 Emerging Technologies
+</b><b>Fall
+Semester, 2004
+</b><a name="OLE_LINK2"></a><a name="OLE_LINK5"></a><b>Doc
+29 One-to-One Mapping
+</b><a name="a_Toc494453298"></a></p>
+
+<h4>
+Contents
+</h4>
+
+<p>
+</p>
+
+<p class="toc1"><a href="#a_Toc499286742">Using the Class database Account</a></p>
+<p class="toc1"><a href="#a_Toc499286743">One-to-one Mapping Example</a></p>
+
+<p class="toc3"><a href="#a_Toc499286744">Database</a></p>
+<p class="toc3"><a href="#a_Toc499286745">People Class</a></p>
+<p class="toc3"><a href="#a_Toc499286746">Address Class</a></p>
+<p class="toc3"><a href="#a_Toc499286747">People.hbm.xml</a></p>
+<p class="toc3"><a href="#a_Toc499286748">Main.java</a></p>
+<p class="toc3"><a href="#a_Toc499286749">hibernate.properties</a></p>
+
+<p class="toc2"><a href="#a_Toc499286750">Glorp Version</a></p>
+
+<p class="toc1"></p>
+
+<p>
+</p>
+
+<p class="extraText">
+Copyright<b>
+</b>&#169;,
+All rights reserved. 2004 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San
+Diego, CA 92182-7700 USA. OpenContent (
+<a href="http://www.opencontent.org/opl.shtml">http://www.opencontent.org/opl.shtml</a>)
+license defines the copyright on this document
+</p>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide2">Doc 29, One-to-One Mapping Slide # 2</a></td></tr></table></div><a name="a_Toc499286742"></a>
+<a name="Heading1"></a><h1>
+Using the Class database Account
+</h1>
+
+<h4>
+From
+Glorp
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+login := Login new database: PostgreSQLPlatform new;
+   username: 'yourUserName';
+   password: 'yourPassword';
+   connectString: 'bismarck.sdsu.edu_yourUserName'.
+</pre>
+
+<p>
+</p>
+
+<h4>
+Hibernate
+</h4>
+
+<pre class="code">
+## PostgreSQL
+   
+hibernate.dialect net.sf.hibernate.dialect.PostgreSQLDialect
+hibernate.connection.driver_class org.postgresql.Driver
+hibernate.connection.url jdbc:postgresql://bismarck.sdsu.edu/yourUserName
+hibernate.connection.username yourUserName
+hibernate.connection.password yourPassword
+</pre>
+
+<p>
+</p>
+
+<h4>
+jdbc
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+   public static Connection getJdbcConnection() throws Exception {
+      String dbUrl = " jdbc:postgresql://bismarck.sdsu.edu/yourUserName ";
+      String user = " yourUserName";
+      String password = " yourPassword ";
+      Class.forName("org.postgresql.Driver");
+      return DriverManager.getConnection( dbUrl, user, password);
+   }
+</pre>
+
+<p>
+
+</p><p>For
+Hibernate &amp; JDBC the postgeSQL jdbc driver must be in your classpath
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide3">Doc 29, One-to-One Mapping Slide # 3</a></td></tr></table></div><a name="a_Toc499286743"></a>
+<a name="Heading2"></a><h1>
+One-to-one Mapping Example
+</h1>
+
+<h4>
+Hibernate
+</h4>
+
+<p>
+
+</p><p>Each
+Person has one Address
+<a name="a_Toc499286744"></a></p>
+<a name="Heading3"></a><h3>
+Database</h3>
+
+<p>
+SQL
+used to create tables
+</p>
+
+<pre class="code">
+CREATE TABLE PEOPLE (
+   ID serial NOT NULL ,
+   FIRST_NAME varchar(50) NULL ,
+   LAST_NAME varchar(50) NULL ,
+   ADDRESS_ID int4 NULL , 
+   CONSTRAINT PEOPLE_PK PRIMARY KEY  (id),
+   CONSTRAINT PEOPLE_UNIQ UNIQUE  (id))
+   
+CREATE TABLE ADDRESSES (
+   STREET varchar(50) NULL ,
+   CITY varchar(50) NULL ,
+   ID serial NOT NULL , 
+   CONSTRAINT ADDRESSES_PK PRIMARY KEY  (id),
+   CONSTRAINT ADDRESSES_UNIQ UNIQUE  (id))
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide4">Doc 29, One-to-One Mapping Slide # 4</a></td></tr></table></div><a name="a_Toc499286745"></a>
+<a name="Heading4"></a><h3>
+People
+Class
+</h3>
+
+<p>
+</p>
+
+<pre class="code">
+package cs683;
+   
+public class People {
+   String firstName;
+   String lastName;
+   Address address;
+   long id;
+   
+   public People () {   }
+   
+   public People(String first, String last) {
+      firstName = first;
+      lastName = last;
+   }
+   
+   public String getLastName() {   return lastName; }
+   
+   public String getFirstName() {   return firstName; }
+   
+   public void setFirstName( String name) {firstName = name; }
+   
+   public void setLastName( String name) { lastName = name; }
+   
+   public long getId() {   return id; }
+   
+   public void setId(long l) {id = l; }
+   public String toString() {
+      return firstName + " " + lastName + id;
+   }
+   public Address getAddress() {   return address; }
+   public void setAddress(Address address) { this.address = address; }
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide5">Doc 29, One-to-One Mapping Slide # 5</a></td></tr></table></div><a name="a_Toc499286746"></a>
+<a name="Heading5"></a><h3>
+Address
+Class
+</h3>
+
+<p>
+</p>
+
+<pre class="code">
+package cs683;
+   
+public class Address {
+   String street;
+   String city;
+   long id;
+   
+   public String getCity() {
+      return city;
+   }
+   
+   public void setCity(String city) {
+      this.city = city;
+   }
+   public long getId() {
+      return id;
+   }
+   public void setId(long id) {
+      this.id = id;
+   }
+   public String getStreet() {
+      return street;
+   }
+   public void setStreet(String street) {
+      this.street = street;
+   }
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide6">Doc 29, One-to-One Mapping Slide # 6</a></td></tr></table></div><a name="a_Toc499286747"></a>
+<a name="Heading6"></a><h3>
+People.hbm.xml</h3>
+
+<pre class="code">
+&lt;?xml version="1.0"?&gt;
+&lt;!DOCTYPE hibernate-mapping PUBLIC
+   "-//Hibernate/Hibernate Mapping DTD//EN"
+   "http://hibernate.sourceforge.net/hibernate-mapping-2.0.dtd" &gt;
+   
+&lt;hibernate-mapping package="cs683"&gt;
+   &lt;class
+      name="People"
+      table="people" &gt;
+      &lt;id
+         name="id"
+         type="long"
+         column="id" &gt;
+         &lt;generator class="increment"/&gt;
+      &lt;/id&gt;
+   
+      &lt;many-to-one name="address" class="cs683.Address" column="address_id" 
+         unique="true" cascade="all"  /&gt;
+   
+      &lt;property
+         name="lastName"
+         column="last_name"
+         type="string"
+         not-null="false"
+         length="50" /&gt;
+      &lt;property
+         name="firstName"
+         column="first_name"
+         type="string"
+         not-null="false"
+         length="50" /&gt;
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide7">Doc 29, One-to-One Mapping Slide # 7</a></td></tr></table></div>
+
+<h4>
+People.hbm.xml
+Continued
+
+</h4>
+
+<pre class="code">
+
+   &lt;/class&gt;
+   &lt;class
+      name="Address"
+      table="addresses"
+   &gt;
+      &lt;id
+         name="id"
+         type="long"
+         column="id"
+      &gt;
+         &lt;generator class="increment"/&gt;
+      &lt;/id&gt;
+   
+      &lt;property
+         name="street"
+         column="street"
+         type="string"
+         not-null="false"
+         length="50"
+      /&gt;
+      &lt;property
+         name="city"
+         column="city"
+         type="string"
+         not-null="false"
+         length="50"
+      /&gt;
+      
+   &lt;/class&gt;
+&lt;/hibernate-mapping&gt;
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide8">Doc 29, One-to-One Mapping Slide # 8</a></td></tr></table></div><a name="a_Toc499286748"></a>
+<a name="Heading7"></a><h3>
+Main.java</h3>
+
+<pre class="code">
+package cs683;
+   
+import java.util.List;
+   
+import net.sf.hibernate.HibernateException;
+import net.sf.hibernate.MappingException;
+import net.sf.hibernate.Query;
+import net.sf.hibernate.Session;
+import net.sf.hibernate.SessionFactory;
+import net.sf.hibernate.Transaction;
+import net.sf.hibernate.cfg.Configuration;
+   
+public class Main {
+   public static void main(String[] args) throws Exception {
+      System.out.println("Start");
+      sampleRead();
+   }
+   
+   static void sampleRead() throws 
+         MappingException, HibernateException, Exception {
+      Session session = getHibernateSession();   
+      Query getFrost =  session.createQuery("from People p where p.lastName = :var1 " );
+      getFrost.setString("var1", "Whitney");
+      List result = getFrost.list();
+      System.out.println("Number of Objects: " + result.size());
+      System.out.println(result.get(0));
+      session.close();
+   }
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide9">Doc 29, One-to-One Mapping Slide # 9</a></td></tr></table></div>
+
+<h4>
+Main
+Continued
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+   static Session getHibernateSession() throws 
+         MappingException, HibernateException, Exception {
+      Configuration config = new Configuration();
+      config.addClass(cs683.People.class);
+      SessionFactory sessions = config.buildSessionFactory();
+      Session session = sessions.openSession();
+      return session;
+   }
+   
+}
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide10">Doc 29, One-to-One Mapping Slide # 10</a></td></tr></table></div><a name="a_Toc499286749"></a>
+<a name="Heading8"></a><h3>
+hibernate.properties</h3>
+
+<pre class="code">
+# PostgreSQL
+   
+hibernate.dialect net.sf.hibernate.dialect.PostgreSQLDialect
+hibernate.connection.driver_class org.postgresql.Driver
+hibernate.connection.url jdbc:postgresql://bismarck.sdsu.edu/cs683whitney
+hibernate.connection.username cs683whitney
+hibernate.connection.password secret
+hibernate.query.substitutions yes
+   
+hibernate.connection.pool_size 2
+   
+hibernate.dialect=net.sf.hibernate.dialect.PostgreSQLDialect
+hibernate.c3p0.max_size 2
+hibernate.c3p0.min_size 2
+hibernate.c3p0.timeout 5000
+hibernate.c3p0.max_statements 100
+hibernate.c3p0.idle_test_period 3000
+hibernate.c3p0.acquire_increment 2
+hibernate.c3p0.validate false
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide11">Doc 29, One-to-One Mapping Slide # 11</a></td></tr></table></div><a name="a_Toc499286750"></a>
+<a name="Heading9"></a><h2>
+Glorp
+Version
+
+</h2>
+
+<p>
+</p>
+
+<pre class="code">
+Smalltalk defineClass: #Person
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'firstName lastName id address '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'GlorpExperiments'
+</pre>
+
+<p>
+</p>
+
+<pre class="code">
+Smalltalk defineClass: #Address
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'street city id '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'GlorpExperiments'
+</pre>
+
+<p>
+
+</p><p>These
+classes have the standard accessor methods
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide12">Doc 29, One-to-One Mapping Slide # 12</a></td></tr></table></div>
+
+<h4>
+Descriptor
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+Smalltalk defineClass: #GlorpTutorialDescriptor
+   superclass: #{Glorp.DescriptorSystem}
+   indexedType: #none
+   private: false
+   instanceVariableNames: ''
+   classInstanceVariableNames: ''
+   imports: '
+         Glorp.*
+         '
+   category: 'GlorpExperiments' 
+   
+GlorpTutorialDescriptor &gt;&gt;allTableNames
+   ^#( 'PEOPLE' 'ADDRESSES' ) 
+   
+GlorpTutorialDescriptor &gt;&gt;constructAllClasses
+   ^(super constructAllClasses)
+      add: Person;
+      add: Address;
+      yourself 
+   
+GlorpTutorialDescriptor &gt;&gt;tableForADDRESSES: aTable 
+   aTable createFieldNamed: 'street' type: (platform varChar: 50).
+   (aTable createFieldNamed: 'city' type: (platform varChar: 50)).
+   (aTable createFieldNamed: 'id' type: platform sequence) bePrimaryKey 
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide13">Doc 29, One-to-One Mapping Slide # 13</a></td></tr></table></div>
+
+<pre class="code">
+GlorpTutorialDescriptor &gt;&gt;tableForPEOPLE: aTable 
+   | addressId |
+   (aTable createFieldNamed: 'id' type: platform sequence) bePrimaryKey.
+   (aTable createFieldNamed: 'first_name' type: (platform varChar: 50)).
+   (aTable createFieldNamed: 'last_name' type: (platform varChar: 50)).
+   addressId := aTable createFieldNamed: 'address_id' type: platform int4.
+   aTable addForeignKeyFrom: addressId to: ((self tableNamed: 'ADDRESSES') fieldNamed: 'id').   
+   
+GlorpTutorialDescriptor &gt;&gt;descriptorForAddress: aDescriptor 
+   | table |
+   table := self tableNamed: 'ADDRESSES'.
+   aDescriptor table: table.
+   (aDescriptor newMapping: DirectMapping) from: #street
+      to: (table fieldNamed: 'street').
+   (aDescriptor newMapping: DirectMapping) from: #city
+      to: (table fieldNamed: 'city').
+   (aDescriptor newMapping: DirectMapping) 
+      from: #id
+      to: (table fieldNamed: 'id'). 
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide14">Doc 29, One-to-One Mapping Slide # 14</a></td></tr></table></div>
+
+<pre class="code">
+GlorpTutorialDescriptor &gt;&gt;descriptorForPerson: aDescriptor 
+   | personTable |
+   personTable := self tableNamed: 'PEOPLE'.
+   aDescriptor table: personTable.
+   (aDescriptor newMapping: DirectMapping) 
+      from: #firstName
+      to: (personTable fieldNamed: 'first_name').
+   (aDescriptor newMapping: DirectMapping) 
+      from: #lastName
+      to: (personTable fieldNamed: 'last_name').
+   (aDescriptor newMapping: DirectMapping) 
+      from: #id
+      to: (personTable fieldNamed: 'id').
+   (aDescriptor newMapping: OneToOneMapping)
+         attributeName: #address. 
+   
+GlorpTutorialDescriptor &gt;&gt;classModelForAddress: aClassModel
+   aClassModel newAttributeNamed: #id.
+   aClassModel newAttributeNamed: #street.
+   aClassModel newAttributeNamed: #city. 
+   
+GlorpTutorialDescriptor &gt;&gt;classModelForPerson: aClassModel
+   aClassModel newAttributeNamed: #id.
+   aClassModel newAttributeNamed: #firstName.
+   aClassModel newAttributeNamed: #lastName.
+   aClassModel newAttributeNamed: #address type: Address. 
+</pre>
+
+<p>
+
+</p><div class="pageHeader"><table width="100%"><tr><td align="left">CS 683 Fall 04</td><td align="right"><a name="slide15">Doc 29, One-to-One Mapping Slide # 15</a></td></tr></table></div>
+
+<h4>
+Sample
+Login without Table Creation
+
+</h4>
+
+<p>
+</p>
+
+<pre class="code">
+login := Login new database: PostgreSQLPlatform new;
+   username: 'cs683whitney';
+   password: 'secret';
+   connectString: 'bismarck.sdsu.edu_cs683whitney'.
+   
+accessor := DatabaseAccessor forLogin: login.
+accessor login.
+   
+session := GlorpSession new.
+session system: (GlorpTutorialDescriptor forPlatform: login database).
+session accessor: accessor.
+   
+session beginUnitOfWork.
+person := Person first: 'Sam' last: 'Whitney'.
+address := Address new.
+address
+   street: 'Maple';
+   city: 'SD'.
+person address: address.
+session register: person.
+session commitUnitOfWork
+</pre>
+
+<p>
+</p>
+
+ 
+<div class="copyright">
+	<p>
+		Copyright &copy;, All rights reserved. 
+	</p>
+	<p>
+		2004 SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA. 
+	</p>
+	<p>
+		<a href="http://www.opencontent.org/opl.shtml">OpenContent license</a> defines the copyright on this document. 
+	</p>
+</div>
+<div class="counter">
+<A HREF="../hibernateInstall/hibernateInstall.html">Previous</A>
+	&nbsp;&nbsp;&nbsp; <sub> <img src="http://www.sdsu.edu/cgi-bin/nph-counter?url=http:%2F%2Fwww.eli.sdsu.edu%2Fcourses%2Ffall04%2Fcs683%2Fnotes%2Foneone%2Foneone.html&amp;width=0&amp;type=alt" alt="" /> </sub> visitors since 18-Nov-04 &nbsp;&nbsp;&nbsp;
+<A HREF="../hql/hql.html">Next</A>
+	&nbsp;&nbsp;&nbsp; 
+</div>
+</body>
+</html>

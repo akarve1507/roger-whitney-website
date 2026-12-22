@@ -1,0 +1,530 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Doc 5, AspectJ Syntax 3
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies<BR>
+		Spring Semester, 2003<BR>
+		AspectJ Syntax 3
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../aspectJSyntax2/aspectJSyntax2.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../aspectS/aspectS.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2003, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 03-Feb-03</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 5, AspectJ Syntax 3 </H3></CENTER>
+<UL>
+<A HREF="aspectjSyntax3.html#Heading1">Non-Singleton Aspects</A><BR>
+<UL>
+<A HREF="aspectjSyntax3.html#Heading2">percflow</A><BR>
+<A HREF="aspectjSyntax3.html#Heading3">perthis</A><BR>
+</UL>
+<A HREF="aspectjSyntax3.html#Heading4">Privileged Aspects</A><BR>
+<A HREF="aspectjSyntax3.html#Heading5">Information about Join Points</A><BR>
+<A HREF="aspectjSyntax3.html#Heading6">Order &amp; Conflicts Among Aspects</A><BR>
+</UL>
+<HR size=1 noshade>
+
+<BR>
+
+<b><center>
+Reference
+</center></b>
+<BR>The
+AspectJ Programming Guide
+<BR><BR>
+
+<b><center>
+Reading
+</center></b>
+<BR>The
+AspectJ Programming Guide
+<BR><BR>Section
+1 Getting Started with AspectJ
+<BR>Section
+2 The AspectJ Language
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 5, AspectJ Syntax 3 Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc442790971"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Non-Singleton
+Aspects
+</H1>
+<BR>aspect
+perthis(Pointcut) {  blah }
+<BR>
+
+<dl><dl>
+<dt>An
+instance of the aspect is created for every object that is the executing object
+of any join points of the Pointcut
+</dl></dl>
+aspect
+pertarget(Pointcut) {  blah }
+<BR>
+
+<dl><dl>
+<dt>An
+instance of the aspect is created for every object that is the target object of
+any join points of the Pointcut
+
+<dt>ajc
+would not compile examples with pertarget
+</dl></dl>
+aspect
+percflow(Pointcut) {  blah }
+<BR>
+
+<dl><dl>
+<dt>An
+instance of the aspect is created for flow of control of the join points of the
+Pointcut
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Created
+when flow in entered
+</dl></dl>
+aspect
+percflowbelow(Pointcut) {  blah }
+<BR>
+
+<dl><dl>
+<dt>An
+instance of the aspect is created for flow of control of the join points of the
+Pointcut
+</dl></dl>
+<BR>
+
+<dl><dl>
+<dt>Created
+when flow in entered
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 5, AspectJ Syntax 3 Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Non-Singleton
+Hello Class for Examples
+
+</center></b>
+<BR>
+
+<PRE>
+public class Hello {
+    void b() {
+      System.out.println("In b");
+   }
+} 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 5, AspectJ Syntax 3 Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc442790972"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+percflow</H2>
+<BR>
+
+<PRE>
+public  aspect HelloAspect percflow(methodCall() ) {
+   
+   private int callCount = 0;
+   private static int totalCount = 0;
+   
+   public int getCount() {
+      return callCount;
+   }
+   
+   public int getTotalCount() {
+      return totalCount;
+   }
+   
+   public static void main(String[] arguments ) {
+      Hello example = new Hello();
+      example.b();
+      HelloAspect aspect = HelloAspect.aspectOf();
+      System.out.println( "Object Count is " + aspect.getCount()
+         + " Total count " + aspect.getTotalCount() );
+   }
+   
+   pointcut methodCall() : call(* *(..) );
+   
+   before(): methodCall() {
+      callCount++;
+      totalCount++;
+   }
+</PRE>
+
+<b><center>
+Output
+of java HelloAspect
+
+</center></b>
+In
+b
+<BR>Object
+Count is 1 Total count 6
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 5, AspectJ Syntax 3 Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc442790973"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+perthis</H2>
+
+<PRE>
+public  aspect HelloAspect perthis(methodCall() ) {
+   private int callCount = 0;
+   private static int totalCount = 0;
+   public int getCount() {
+      return callCount;
+   }
+   public int getTotalCount() {
+      return totalCount;
+   }
+   public static void main(String[] arguments ) {
+      Hello example = new Hello();
+      example.b();
+      example.b();
+      (new Hello()).b();
+      HelloAspect aspect = HelloAspect.aspectOf(example);
+      System.out.println( "Object Count is " + aspect.getCount()
+         + " Total count " + aspect.getTotalCount() );
+   }
+   pointcut methodCall() : call(* *(..) );
+   before(): methodCall() {
+      callCount++;
+      totalCount++;
+   }
+} 
+</PRE>
+
+<b><center>
+java
+HelloAspect
+
+</center></b>
+
+<PRE>
+In b
+In b
+In b
+Object Count is 2 Total count 3
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 5, AspectJ Syntax 3 Slide # 6</A><!firstVideo6></pre></DIV><a name="_Toc442790974"></a><BR>
+<A NAME="Heading4"></A><H1 ALIGN=CENTER>
+Privileged
+Aspects
+</H1>
+<BR>Privileged
+aspects have access to all members of other classes &amp; aspects
+<BR><BR>
+
+<PRE>
+public class Hello {
+    private void b() {
+      System.out.println("In b");
+   }
+} 
+</PRE>
+<BR>
+
+<PRE>
+public privileged  aspect HelloAspect {
+   public static void main(String[] arguments ) {
+      Hello example = new Hello();
+      example.b();
+   }
+} 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 5, AspectJ Syntax 3 Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+How
+this Works
+
+</center></b>
+<BR>Code
+generated by ajc for Hello.java
+<BR><BR>
+
+<PRE>
+/*   Generated by AspectJ version 1.0.6 */
+   
+public class Hello {
+  private void b() {
+    System.out.println("In b");
+  } 
+   
+  public Hello() {
+    super();
+  }
+    
+  public final void b$ajc$backdoor() {
+    this.b();
+  } 
+} 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 5, AspectJ Syntax 3 Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc442790975"></a><BR>
+<A NAME="Heading5"></A><H1 ALIGN=CENTER>
+Information
+about Join Points
+</H1>
+<BR>thisJoinPoint
+and thisJoinPointStaticPart
+<BR>
+
+<dl><dl>
+<dt>Provide
+information about the join point selected by a pointcut
+</dl></dl>
+<BR>Download
+the AspectJ documentation and view the JavaDoc for the org.aspectj.lang classes
+<BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+public class Hello {
+    int b(int foo, String bar) {
+      System.out.println("In b");
+      return foo + 1;
+   }
+} 
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 5, AspectJ Syntax 3 Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Aspect
+</center></b>
+
+<PRE>
+import org.aspectj.lang.*;
+import org.aspectj.lang.reflect.CodeSignature;
+public privileged  aspect HelloAspect {
+   public static void main(String[] arguments ) {
+      Hello example = new Hello();
+      int answer = example.b(5, "cat");
+   }
+   Object around() : call(* b(..) ) {
+      System.out.println("Intercepted message: " +
+         thisJoinPointStaticPart.getSignature().getName());
+      System.out.println("In class: " +
+         thisJoinPointStaticPart.getSignature().getDeclaringType().getName());
+      printParameters(thisJoinPoint);
+      Object result = proceed();
+      System.out.println( "Result " + result);
+      return result;
+   }
+   private void printParameters(JoinPoint jp) {
+      System.out.println("Arguments: " );
+      Object[] args = jp.getArgs();
+      String[] names = ((CodeSignature)jp.getSignature()).getParameterNames();
+      Class[] types = ((CodeSignature)jp.getSignature()).getParameterTypes();
+      for (int i = 0; i &lt; args.length; i++) {
+         System.out.println(" " + i + ". " + names[i] +
+            " : " + types[i].getName() +
+            " = " + args[i]);
+      }
+   }
+ }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 5, AspectJ Syntax 3 Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+
+<b><center>
+Result
+of running java HelloAspect
+
+</center></b>
+<BR>Intercepted
+message: b
+<BR>In
+class: Hello
+<BR>Arguments:
+<BR>
+0. foo : int = 5
+<BR>
+1. bar : java.lang.String = cat
+<BR>In
+b
+<BR>Result
+6
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 5, AspectJ Syntax 3 Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc442790976"></a><BR>
+<A NAME="Heading6"></A><H1 ALIGN=CENTER>
+Order
+&amp; Conflicts Among Aspects
+</H1>
+<BR>Multiple
+pieces of advice may apply to the same join point
+<BR><BR>Advice
+precedence determines the order to apply the advice
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 5, AspectJ Syntax 3 Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Determining
+precedence
+
+</center></b>
+<BR>
+
+<b><center>
+Advice
+in Different Aspects
+
+</center></b>
+<BR>
+<UL>
+<LI>   If
+aspect A dominates aspect B, then advice in A has precedence over advice in B.
+</UL><BR>
+
+<PRE>
+   aspect B { blah
+   }
+   aspect A dominates B { blah
+   }
+</PRE>
+<BR>
+<UL>
+<LI>   If
+aspect A is a subaspect of aspect B, then advice in A has precedence over
+advice in B.
+</UL>
+<PRE>
+
+   abstract aspect B {
+   }
+   public aspect A extends B {
+   }
+</PRE>
+<BR>
+<UL>
+<LI>   Unless
+otherwise specified with the dominates keyword, advice in a subaspect dominates
+advice in a superaspect.
+</UL><BR>
+<UL>
+<LI>   Otherwise,
+if two pieces of advice are defined in two different aspects, it is undefined
+which one has precedence.
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 5, AspectJ Syntax 3 Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Determining
+precedence
+
+</center></b>
+<BR>
+
+<b><center>
+Advice
+in the same Aspect
+
+</center></b>
+<BR><BR>
+<UL>
+<LI>   If
+either are after advice, then the one that appears later in the aspect has
+precedence over the one that appears earlier.
+</UL><BR>
+<UL>
+<LI>   Otherwise,
+then the one that appears earlier in the aspect has precedence over the one
+that appears later.
+</UL><BR>
+
+<b><center>
+Circularities
+</center></b>
+<BR>
+
+<PRE>
+aspect A {
+   before(): execution(void main(String[] args)) {}
+   after(): execution(void main(String[] args)) {}
+   before(): execution(void main(String[] args)) {}
+}
+</PRE>
+<BR>Circularities
+in using the rules are compile errors
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 5, AspectJ Syntax 3 Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Effects
+of precedence
+
+</center></b>
+<BR>At
+a particular join point, advice is ordered by precedence
+<BR><BR>around
+advice
+<BR>
+
+<dl><dl>
+<dt>
+If calls proceed then advice with next precedence is run
+
+<dt>Otherwise
+advice with lower precedence at this join point is not run
+</dl></dl>
+<BR>before
+advice
+<BR>
+
+<dl><dl>
+<dt>If
+throws an exception advice with lower precedence is not run
+</dl></dl>
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2003 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../aspectJSyntax2/aspectJSyntax2.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring03/cs683/notes/aspectjSyntax3/aspectjSyntax3.html&width=0&type=alt>
+	</SUB> visitors since 03-Feb-03
+	&nbsp&nbsp&nbsp<A HREF="../aspectS/aspectS.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

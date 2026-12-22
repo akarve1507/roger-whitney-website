@@ -1,0 +1,936 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS683: Doc 8, Testing & Debugging
+	</TITLE>
+<script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+
+</script>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 683 Emerging Technologies: Embracing Change<BR>
+		Spring Semester, 2001<BR>
+		Testing & Debugging
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../coding/coding.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../crash/crash.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2001, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 20-Feb-01</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 8, Testing & Debugging </H3></CENTER>
+<UL>
+<A HREF="testing.html#Heading1">Testing</A><BR>
+<UL>
+<A HREF="testing.html#Heading2">Johnson's Law</A><BR>
+<A HREF="testing.html#Heading3">Why Unit Testing</A><BR>
+<A HREF="testing.html#Heading4">Testing First</A><BR>
+<A HREF="testing.html#Heading5">SUnit</A><BR>
+<A HREF="testing.html#Heading6">How to Use the Debugger</A><BR>
+<A HREF="testing.html#Heading7">Some Debugger Magic</A><BR>
+<UL>
+<A HREF="testing.html#Heading8">Changing Values of Variables</A><BR>
+<A HREF="testing.html#Heading9">Changing a Complex Object</A><BR>
+<A HREF="testing.html#Heading10">Changing Code in the Debugger</A><BR>
+<A HREF="testing.html#Heading11">Debugging Code with self halt</A><BR>
+</UL>
+<A HREF="testing.html#Heading12">TestCase methods of interest</A><BR>
+</UL>
+<A HREF="testing.html#Heading13">XP on Unit Tests</A><BR>
+<UL>
+<A HREF="testing.html#Heading14">Test Everything Example - By Jeffries</A><BR>
+<A HREF="testing.html#Heading15">Standard Questions &amp; Answer by Jeffries</A><BR>
+<UL>
+<A HREF="testing.html#Heading16">What about GUIs?</A><BR>
+<A HREF="testing.html#Heading17">What about real time or multithreading errors?</A><BR>
+<A HREF="testing.html#Heading18">What if your tests run really slowly?</A><BR>
+<A HREF="testing.html#Heading19">What do you do if you have a body of code, but no tests?</A><BR>
+<A HREF="testing.html#Heading20">How do you test when you have an attached database?</A><BR>
+<A HREF="testing.html#Heading21">How do you know if you have tested everything that could possibly break?</A><BR>
+<A HREF="testing.html#Heading22">What about errors that in collaborations between classes</A><BR>
+<A HREF="testing.html#Heading23">What if you can't figure out how to test a class?</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Refactoring:
+Improving the Design of Existing Code, Fowler, Addison-Wesley, 1999 Chapter 4,
+pp. 89-102
+<BR><BR>Extreme
+Programming Installed, Jeffries, Anderson, Hendrickson, 2001, Chapter 13-14,
+pp. 93-120. 
+<BR><BR>Simple
+Smalltalk Testing: With Patterns, Kent Beck 
+<A HREF="http://www.xProgramming.com/testfram.htm">http://www.xProgramming.com/testfram.htm</A><BR><BR>Unit
+Testing Framework for Various Languages 
+<A HREF="http://www.xprogramming.com/software.htm">http://www.xprogramming.com/software.htm</A><BR><BR>
+
+<b><center>
+Reading
+</center></b>
+<BR>Refactoring,
+Chapter 4
+<BR><BR>Extreme
+Programming Installed, Chapters 13-14
+<BR><BR>
+<B>Copyright
+</B>&#169;,
+All rights reserved.
+<BR>2001
+SDSU &amp; Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+<BR>OpenContent
+(
+<A HREF="http://www.opencontent.org/opl.shtml">http://www.opencontent.org/opl.shtml</A>)
+license defines the copyright on this document.
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 8, Testing & Debugging Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc492269233"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Testing</H1>
+<a name="_Toc492269234"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Johnson's
+Law<A NAME="Index1"></A></H2>
+<BR>If
+it is not tested it does not work
+<BR><BR><BR><BR>
+
+<b><center>
+Types
+of tests
+
+</center></b>
+<BR>
+<UL>
+<LI>   Unit
+Tests<A NAME="Index2"></A></UL><BR>
+
+<dl><dl>
+<dt>Tests
+individual code segments
+</dl></dl>
+<BR>
+<UL>
+<LI>   Functional
+Tests<A NAME="Index3"></A></UL><BR>
+
+<dl><dl>
+<dt>Test
+functionality of an application
+</dl></dl>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 8, Testing & Debugging Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc492269235"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Why
+Unit Testing
+</H2>
+<BR>If
+it is not tested it does not work
+<BR><BR><BR>The
+more time between coding and testing
+<BR><BR>
+<UL>
+<LI>   More
+effort is needed to write tests
+<LI>   More
+effort is needed to find bugs
+<LI>   Fewer
+bugs are found
+<LI>   Time
+is wasted working with buggy code
+<LI>   Development
+time increases
+<LI>   Quality
+decreases
+</UL><BR><BR>Without
+unit tests
+<BR><BR>
+<UL>
+<LI>   Code
+integration is a nightmare
+<LI>   Changing
+code is a nightmare
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 8, Testing & Debugging Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Testing
+First
+</H2>
+<BR>First
+write the tests
+<BR><BR>Then
+write the code to be tested
+<BR><BR><BR>Writing
+tests first:
+<BR><BR>
+<UL>
+<LI>   Removes
+temptation to skip tests
+</UL><BR>
+<UL>
+<LI>   Makes
+you define of the interface &amp; functionality of the code before 
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 8, Testing & Debugging Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Why
+Automated Tests
+
+</center></b>
+<BR>Why
+bother with automated test since one can easily test code in a workspace?
+<BR><BR>Automated
+tests
+<BR><BR>
+<UL>
+<LI>   Allow
+you to run many tests at once
+<LI>   Allow
+others to run the tests
+<LI>   Allows
+you to keep the tests for later
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 8, Testing & Debugging Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+SUnit<A NAME="Index4"></A></H2>
+<BR>Testing
+framework for unit tests in Smalltalk
+<BR><BR>Local
+version of SUnit
+<BR><A HREF="http://www.eli.sdsu.edu/SmalltalkCode/sunit/">http://www.eli.sdsu.edu/SmalltalkCode/sunit/</A><BR><BR><BR>The
+parts 
+<BR>
+
+<dl><dl>
+<dt>SUnitSQ271-SUnit.st
+
+<dt>SUnitSQ271-SUnitTests.st
+
+<dt>SUnitSQ271-SUnitPreload.st
+ 
+
+<dt>SUnitSQ271-SUnitUI.st
+<dt>TestRunner27Fixes.1.cs
+<dt>SunitMenus.1.cs</dl></dl>
+<BR>Ports
+to other languages can be found at: 
+<BR>
+
+<dl><dl>
+<dt><A HREF="http://www.xProgramming.com/software.htm">http://www.xProgramming.com/software.htm</A></dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 8, Testing & Debugging Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+How
+to Use SUnit
+
+</center></b>
+<BR>0.
+Install SUnit
+<BR>
+
+<dl><dl>
+<dt>File
+in this order:
+
+<dt>SUnitSQ271-SUnitPreload.st
+ 
+
+<dt>SUnitSQ271-SUnit.st
+
+<dt>SUnitSQ271-SUnitTests.st
+
+<dt>SUnitSQ271-SUnitUI.st
+<dt>TestRunner27Fixes.1.cs
+<dt>SunitMenus.1.cs</dl></dl>
+1.
+Make test class a subclass of TestCase
+<BR><BR>
+
+<PRE>
+   TestCase subclass: #BankAccountTest
+      instanceVariableNames: ''
+      classVariableNames: ''
+      poolDictionaries: ''
+      category: 'Whitney-Examples'
+</PRE>
+<BR><BR>2.
+Make test methods
+<BR>
+
+<dl><dl>
+<dt>
+<dt>The
+framework will run methods that start the name 'test' 
+</dl></dl>
+<PRE>
+   testWithdrawl
+      | account |
+
+      account := BankAccount name: 'sam'.
+      account
+         deposit: 100;
+         withdrawl: 50.
+      self assert: (account balance = 50).
+      account withdrawl: 50.
+      self assert: (account balance = 0).
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 8, Testing & Debugging Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+How
+to Use SUnit
+
+</center></b>
+3.
+Start TestRunner
+<BR><BR>
+
+<PRE>
+   TestRunner new openAsMorph
+</PRE>
+<BR>Or
+<BR><BR>
+
+<PRE>
+   TestRunner new open
+</PRE>
+Or
+click on the SUnit item in the open menu
+<BR>
+
+<PRE>
+
+</PRE>
+
+<b><center>
+<IMG HEIGHT=186 WIDTH=307 SRC="testing00.gif">
+</center></b>
+
+<PRE>
+
+</PRE>
+4.
+Select test class and click on "Run"
+<BR>
+
+<dl><dl>
+<dt>If
+all your tests run correctly you will get green for go. If one or more of your
+tests fail then you will get a list of tests that fail and some red
+
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 8, Testing & Debugging Slide # 9</A><!firstVideo9></pre></DIV></dl></dl>
+
+<b><center>
+How
+to Use SUnit
+
+</center></b>
+<BR><DIV ALIGN=CENTER><IMG HEIGHT=185 WIDTH=303 SRC="testing01.gif"><BR></DIV><BR>Tests
+can not pass for two types of reasons:
+<BR><BR>
+<UL>
+<LI>   Failure</UL>
+<dl><dl>
+<dt>A
+test fails
+</dl></dl>
+<BR>
+<UL>
+<LI>   Errors</UL>
+<dl><dl>
+<dt>An
+exception occurred while running your test
+</dl></dl>
+<BR>Due
+to some Squeak problem to investigate a failure:
+<BR><BR>
+<UL>
+<LI>   Click
+on the test listed in the failure pane
+<LI>   Click
+proceed on the first debug window
+<LI>   Click
+debug on the second window
+</UL><BR>To
+investigate an error:
+<BR><BR>
+<UL>
+<LI>   Click
+on the test listed in the failure pane
+</UL><BR>
+You
+will forget the difference between dealing with errors and failures. When you
+do you will have problems. Just remember the Main Maxim
+<A NAME="fnB1" HREF="#fn1">[1]</A>
+and come back here.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 8, Testing & Debugging Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+How
+to Use the Debugger<A NAME="Index5"></A></H2>
+<BR>
+When
+you click on the failed test you will get a window like the one below. If the
+test failed then click on "Proceed" and you will get similar window. Then click
+on debug. If the test failed due to an exception, just click on Debug.
+<BR>
+<BR>
+
+<b><center>
+<IMG HEIGHT=163 WIDTH=368 SRC="testing02.gif">
+</center></b>
+<BR>
+You
+will get the Debugger as shown below.
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=260 WIDTH=325 SRC="testing03.gif">
+</center></b>
+The
+top pane shows the method calls on the stack. If you click on one of them you
+will see the source code of the method in the text pane in the middle. The
+lower-left pane lists the instance variables in the receiver of the method. The
+third pane from the left on the bottom shows the local variables in the method.
+When you select any of the variables their value is displayed the pane to the
+right. 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 8, Testing & Debugging Slide # 11</A><!firstVideo11></pre></DIV>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Some
+Debugger Magic<A NAME="Index6"></A></H2>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Changing
+Values of Variables
+</H3>
+<BR>
+You
+can change the value of variables in the debugger and then continue execution
+of the program. To change the value of a variable, first select the variable
+and then select its current value as seen below.
+<BR>
+<BR><IMG HEIGHT=59 WIDTH=173 SRC="testing04.gif"><BR><BR>
+Type
+in the new value. Below I use the value 5. To set account to an
+OrderedCollection use the expression "OrderedCollection new" or "account :=
+OrderedCollection new"
+<BR>
+<BR><IMG HEIGHT=50 WIDTH=117 SRC="testing05.gif"><BR><BR>
+Accept
+the change. This can be done with a key command (alt-s) or the pane menu. Using
+the pane menu is shown below.
+<BR>
+<IMG HEIGHT=50 WIDTH=131 SRC="testing06.gif"><BR><BR><IMG HEIGHT=189 WIDTH=142 SRC="testing07.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 8, Testing & Debugging Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Changing
+a Complex Object
+</H3>
+<BR>
+You
+can also change the value of an instance variable of a variable. To do this
+select the variable in the lower pane of debugger. Then get the menu of the
+pane containing the variable. This is shown below.
+<BR>
+<BR><IMG HEIGHT=51 WIDTH=138 SRC="testing08.gif"><BR><BR>
+In
+the menu select the "inspect" item. Note that the key command alt-i selects
+this without using the menus. 
+<BR>
+
+<IMG HEIGHT=206 WIDTH=205 SRC="testing09.gif"><BR><BR>
+You
+get an inspector window on the object. One can now play the same games to
+change values of the instance variables of this object.
+<BR><BR>
+<IMG HEIGHT=156 WIDTH=190 SRC="testing10.gif"><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 8, Testing & Debugging Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Some
+Debugger Magic
+</center></b>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Changing
+Code in the Debugger
+</H3>
+<BR>
+Perhaps
+the most useful thing about the debugger is that one can modify code and then
+continue running the program. One can change code in the System Browser while
+the debugger is open, then resume the program. One can also just change the
+code in the text pane in the debugger. Just edit the code and accept the
+changes. To resume the program, get the menu for the top pane.
+<BR>
+<BR><IMG HEIGHT=65 WIDTH=231 SRC="testing11.gif"><BR><BR>
+Then
+select the "proceed" item. As you can see there some other useful operations,
+most of which have key command equivalents.
+<BR>
+<IMG HEIGHT=251 WIDTH=145 SRC="testing12.gif"><BR><BR>
+By
+the way one can also save and quit with the debugger open. When you restart the
+image you can continue your debugging session. Can the debuggers in the IDEs
+for your other languages do all this? These features have been standard in
+Smalltalk since sometime in the 1970s. Perhaps it really is time to go back to
+the future.
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 8, Testing & Debugging Slide # 14</A><!firstVideo14></pre></DIV>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Debugging
+Code with self halt<A NAME="Index7"></A><A NAME="Index8"></A></H3>
+<BR>
+Assume
+we have the following Counter class with errors. When one uses the class, it
+does not work properly. 
+<BR>
+<BR>
+
+<PRE>
+Object subclass: #Counter
+   instanceVariableNames: 'count '
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+</PRE>
+<BR>
+
+<PRE>
+count
+   ^count
+</PRE>
+<BR>
+
+<PRE>
+decrease
+   count ifNil: [count = 0].
+   count := count - 1 
+</PRE>
+<BR>
+
+<PRE>
+increase
+   count ifNil: [count = 0].
+   count := count + 1 
+</PRE>
+<BR>
+To
+debug the class, insert the line "self halt." in one of the methods that does
+not seem to work. For example:
+<BR>
+<BR>
+
+<PRE>
+decrease
+   self halt.
+   count ifNil: [count = 0].
+   count := count - 1 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 8, Testing & Debugging Slide # 15</A><!firstVideo15></pre></DIV>Now
+the following will open a debugger:
+<BR><BR>
+
+<PRE>
+Counter new decrease
+</PRE>
+In
+the debugger you can step through the code to see what is going wrong. When you
+find out just change the code in the debugger. There is no need to waste time
+typing code to send values to the Transcript. Just use the debugger. 
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 8, Testing & Debugging Slide # 16</A><!firstVideo16></pre></DIV>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+TestCase<A NAME="Index9"></A>
+methods of interest
+</H2>
+<BR>Methods
+to assert conditions:
+<BR><BR>
+
+<PRE>
+   assert: aBooleanExpression
+   deny: aBooleanExpression
+   should: [aBooleanExpression]
+   should: [aBooleanExpression] raise: AnExceptionClass
+   shouldnt: [aBooleanExpression]
+   shouldnt: [aBooleanExpression] raise: AnExceptionClass
+   signalFailure: aString
+setUp
+</PRE>
+
+<dl><dl>
+<dt>Called
+before running each test method in the class.
+</dl></dl>
+
+<PRE>
+tearDown
+</PRE>
+
+<dl><dl>
+<dt>Called
+after running each test method in the class.
+</dl></dl>
+
+<PRE>
+
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 8, Testing & Debugging Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+<A NAME="Heading13"></A><H1 ALIGN=CENTER>
+XP
+on Unit Tests
+</H1>
+<BR>Programmers
+<BR>
+<UL>
+<LI>   Write
+unit tests
+<LI>   Write
+the test first, then write the code that the tests test
+</UL><BR><BR>
+
+<b><center>
+Test
+everything that could break<A NAME="Index10"></A>
+</center></b>
+<BR>What
+can't break?
+<BR><BR>
+
+<dl><dl>
+<dt>Accessor
+methods
+
+<dt>Simple
+methods
+</dl></dl>
+
+<PRE>
+      printAccount
+         accounts do: [:each | each print]
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 8, Testing & Debugging Slide # 18</A><!firstVideo18></pre></DIV>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+Test
+Everything Example - By Jeffries
+</H2>
+<BR>Task
+- Build a class 
+<B>Account</B>
+that 
+<BR><BR>
+<UL>
+<LI>   Holds
+collections of transactions
+<LI>   Can
+return the balance of the transactions
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 8, Testing & Debugging Slide # 19</A><!firstVideo19></pre></DIV>Assume
+we have the class Transaction that is already tested
+<BR><BR>
+
+<PRE>
+Object subclass: #Transaction
+   instanceVariableNames: 'amount '
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+Transaction methodsFor:
+   setAmount: anAmount
+      amount :=  anAmount
+   value
+      ^amount! !
+Transaction class methodsFor:
+   deposit: anAmount
+      ^super new setAmount: anAmount
+   withdrawl: anAmount
+      ^super new setAmount: anAmount negated
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 8, Testing & Debugging Slide # 20</A><!firstVideo20></pre></DIV>
+</PRE>
+
+<b><center>
+The
+Tests
+
+</center></b>
+Write
+the tests first!
+<BR><BR>
+
+<PRE>
+TestCase subclass: #AccountTest
+   instanceVariableNames: ''
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Whitney-Examples'
+testEmpty
+   self assert: Account new balance = 0
+</PRE>
+Stop
+here and now go write the code to make the above test to work. We will wait
+until you get back. The process works much better if you write one test, then
+make the test work. Writing lots of tests before writing any real code make the
+process seem painful. Most people do not like to do painful things, so put them
+off to latter. If you put off writing tests, then there will be too many tests
+to write when you get to it. You will then make sure that you never get to
+writing the tests. OK now you can write the second test. Then make it work.
+<BR><BR>
+
+<PRE>
+testThree
+   | account |
+   account := Account new.
+   account 
+      add: (Transaction deposit: 100);
+      add: (Transaction withdrawl: 20);
+      add: (Transaction withdrawl: 15).
+   self assert: account balance = 65
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 8, Testing & Debugging Slide # 21</A><!firstVideo21></pre></DIV>
+</PRE>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+Standard
+Questions &amp; Answer by Jeffries
+</H2>
+<BR>
+<UL>
+<LI>   What
+about GUIs?
+<LI>   What
+about real time or multithreading errors
+<LI>   Is
+it OK to test a class by just testing the classes that use the class?
+<LI>   What
+if your tests run really slowly
+<LI>   What
+do you do if you have a body of code, but no tests
+<LI>   How
+do you test when you have an attached database
+<LI>   How
+do you know if you have tested everything that could possibly break?
+<LI>   What
+about errors that only show up in collaborations between classes
+<LI>   What
+if you can't figure out how to test a class
+<LI>   My
+stuff can not be tested because ...
+</UL><BR>
+<A NAME="Heading16"></A><H3 ALIGN=CENTER>
+What
+about GUIs?
+</H3>
+<BR>Do
+no processing in your GUI code
+<BR><BR>GUI
+code handles just GUI events
+<BR><BR>Model
+code contains all the processing
+<BR><BR>Test
+the model code
+<BR><BR>Use
+non-automated tests on GUI code (rew)
+<BR><BR>Web
+applications are very GUI intensive
+<BR>
+
+<dl><dl>
+<dt>Try
+HttpUnit
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 8, Testing & Debugging Slide # 22</A><!firstVideo22></pre></DIV>
+<A NAME="Heading17"></A><H3 ALIGN=CENTER>
+What
+about real time or multithreading errors?
+</H3>
+<BR>Keep
+the designs very simple in these situations
+<BR><BR>Use
+many eyeballs
+<BR><BR>Reflective
+tests can be used to determine if you are doing what you think you are (always
+using a semaphore...)
+<BR>
+<BR><BR>
+
+<b><center>
+Testing
+a class by testing the classes that use the class
+
+</center></b>
+<BR>Ron
+Jeffries: 
+<BR><BR>
+
+<dl><dl>
+<dt>Used
+to say there was no need to test class A
+
+<dt>Now
+says things go better if every class has its own tests
+<DL>
+<DT>Easier
+to refactor the class
+
+<DT>Makes
+it easier to locate bugs
+</DL>
+<dt></dl></dl>
+<BR>
+<A NAME="Heading18"></A><H3 ALIGN=CENTER>
+What
+if your tests run really slowly?
+</H3>
+<BR>You
+need to keep the tests fast
+<BR><BR>Profile
+them to find out the problem and correct it
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 8, Testing & Debugging Slide # 23</A><!firstVideo23></pre></DIV>
+<A NAME="Heading19"></A><H3 ALIGN=CENTER>
+What
+do you do if you have a body of code, but no tests?
+</H3>
+<BR>Quit?<BR><BR>Write
+tests on the part that you need to work on
+<BR><BR>The
+alternative to writing the tests is shipping buggy software
+<BR><BR><BR>
+<A NAME="Heading20"></A><H3 ALIGN=CENTER>
+How
+do you test when you have an attached database?
+</H3>
+<BR>If
+the problem is performance, fake most of the calls to the database
+<BR><BR><BR>
+<A NAME="Heading21"></A><H3 ALIGN=CENTER>
+How
+do you know if you have tested everything that could possibly break?
+</H3>
+<BR>Knowing
+is a matter of conscience and experience
+<BR><BR>If
+you start getting a lot of errors in functional testing or in the field, you
+need more and/or better unit tests
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 8, Testing & Debugging Slide # 24</A><!firstVideo24></pre></DIV>
+<A NAME="Heading22"></A><H3 ALIGN=CENTER>
+What
+about errors that in collaborations between classes
+</H3>
+<BR>If
+you have a lot of these you probably have a process problem
+<BR><BR>Find
+it and fix it
+<BR><BR><BR>
+<A NAME="Heading23"></A><H3 ALIGN=CENTER>
+What
+if you can't figure out how to test a class?
+</H3>
+<BR>What
+is hard about it?
+<BR><BR>Get
+the team to talk about it
+<BR><BR><BR>
+
+<b><center>
+My
+stuff can not be tested because...
+
+</center></b>
+<BR>Jeffries
+does not believe you
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 8, Testing & Debugging Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+Exercises
+</center></b>
+<BR>1.
+Add the following class to your browser. Call the decrease method and fix the
+code in the debugger.
+<BR><BR>
+
+<PRE>
+Object subclass: #Counter
+   instanceVariableNames: 'count '
+   classVariableNames: ''
+   poolDictionaries: ''
+   category: 'Your category here'
+</PRE>
+<BR>
+
+<PRE>
+count
+   ^count
+</PRE>
+<BR>
+
+<PRE>
+decrease
+   self halt.
+   count ifNil: [count = 0].
+   count := count - 1 
+</PRE>
+<BR>
+
+<PRE>
+increase
+   count ifNil: [count = 0].
+   count := count + 1 
+</PRE>
+<BR>2.
+Install SUnit in your image. The computers in the campus computer labs have
+SUnit already installed. 
+<BR><BR>3.
+Write SUnit tests for your BankAccount class from assignment 1
+<BR>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 8, Testing & Debugging Slide # 26</A><!firstVideo26></pre></DIV><A NAME="fn1" HREF="#fnB1">[1]</A>
+The Main Maxim: What you don't know may not hurt you , but what you don't
+remember always does, Gerald Weinberg, The Secrets of Consulting, 1985, pp. 92
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2001 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../coding/coding.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring01/cs683/notes/testing/testing.html&width=0&type=alt>
+	</SUB> visitors since 20-Feb-01
+	&nbsp&nbsp&nbsp<A HREF="../crash/crash.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

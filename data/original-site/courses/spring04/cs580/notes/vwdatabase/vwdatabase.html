@@ -1,0 +1,1359 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 10, VW Database Connection
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server<BR>
+		Spring Semester, 2004<BR>
+		VW Database Connection
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../jdbc/jdbc.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../dataArch/dataArch.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 12-Feb-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+<b><center>
+
+</center></b>
+<BR>
+
+<b><center>
+References
+</center></b>
+<BR>VisualWorks
+Database Application Developer&#8217;s Guide, Chapter 7 EXDI Database Interface
+<BR><BR>JdmMySqlEx71
+package source code
+<BR>PostgreSQLEXDI
+source code
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 10, VW Database Connection Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc475090480"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+MySql
+VW Database Interface
+</H1>
+<BR>Package
+on Cincom Public Repository
+<BR><BR>Three
+different ports to VW 7.x of the original VW 3.0 MySql Drivers
+<BR><BR>
+<UL>
+<LI>   JdmMySqlEx71
+&amp; JdmMySqlEx71-Testing
+<LI>   JDSKMySQLDriver
+&amp; JDSkMySQL-Tests
+<LI>   JdmMysqlDriver</UL><BR>I
+tested the first two, both worked
+<BR><BR>I
+used the first driver because 
+<BR>
+<UL>
+<LI>   The
+unit tests loaded correctly
+<LI>   It
+had some documentation
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 10, VW Database Connection Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc475090481"></a><BR>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Example
+Connection
+</H2>
+<BR>
+
+<PRE>
+testSpecification := JdmConnectionSpec new initialize.
+testSpecification
+   host: 'localhost';
+   port: 3306;
+   user: 'root';
+   password: '';
+   database: 'test'.
+testDb := JdmConnection on: testSpecification.
+tableCreation := 'CREATE TABLE faculty 
+                        ( name char(10), office varchar(10))&#8217;.
+[createTableResult := testDb createStatement 
+                                 executeQuery: tableCreation.]
+   on: Error
+   do: [:exception |  exception messageText inspect]
+"On success the following is true"
+createTableResult type = #update and: [createTableResult value = 0]
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 10, VW Database Connection Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+createStatement
+Shortcut
+
+</center></b>
+<BR>testDb
+createStatement creates an JdmStatement object
+<BR><BR>JdmStatement
+has one public method - executeQuery:
+<BR><BR><BR>So
+JdmConnection has a shortcut method: doSql:
+<BR><BR>
+
+<PRE>
+testSpecification := JdmConnectionSpec new initialize.
+testSpecification
+   host: 'localhost';
+   port: 3306;
+   user: 'root';
+   password: '';
+   database: 'test'.
+testDb := JdmConnection on: testSpecification.
+tableCreation := 'CREATE TABLE faculty 
+                        ( name char(10), office varchar(10))&#8217;.
+[createTableResult := testDb doSql: tableCreation.]
+   on: Error
+   do: [:exception |  exception messageText inspect]
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 10, VW Database Connection Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc475090482"></a>
+</PRE>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Inserting
+Data
+</H2>
+<BR>
+
+<PRE>
+[insertResult :=
+      testDb doSql: 'INSERT INTO faculty ( name, office) VALUES ( "Whitney" , "GMCS-561" )'.]
+   on: Error
+   do: [:exception | exception messageText inspect] 
+</PRE>
+<BR>
+
+<PRE>
+&#8220;On success the following is true&#8221;
+insertResult type = #update and: [insertResult value = 1]
+</PRE>
+<BR>insertResult
+value is the number of rows affected
+<BR><BR>insertResult
+is a JdmResult object
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 10, VW Database Connection Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Select
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+[selectResult := testDb doSql: 'SELECT * FROM faculty ']
+   on: Error
+   do: [:exception | exception messageText inspect] 
+&#8220;On success the following is true&#8221;
+selectResult hasResultSet.
+resultSet :=selectResult value.     &#8220;Get the result set&#8221;
+resultSet next.
+[resultSet hasNext] 
+   whileTrue: 
+      [
+      Transcript 
+         show: (resultSet valueNamed: 'name') printString; tab; 
+         show:(resultSet valueNamed: 'office') printString;cr.
+      resultSet next. ]
+</PRE>
+resultSet
+is a JdmResultSet object
+<BR><BR>Note
+hasNext really means current row not empty
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 10, VW Database Connection Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Useful
+Methods of JdmResultSet
+
+</center></b>
+<BR>
+
+<PRE>
+valueNamed: aString 
+   Return the value from the current row in column 
+   with name aString
+</PRE>
+<BR>
+
+<PRE>
+valueAt: anInteger
+   Return the value from the current row in column 
+   With the given index
+   
+</PRE>
+<BR>
+
+<PRE>
+rawValueNamed: aString
+rawValueAt: anInteger
+   Same as above, but don&#8217;t covert to data into Smalltalk types
+</PRE>
+<BR>
+
+<PRE>
+next
+   go to the next row
+</PRE>
+<BR>
+
+<PRE>
+flush
+   End the Result sets connection to the database
+</PRE>
+<BR>
+
+<PRE>
+hasNext
+   True if the current row is not empty
+</PRE>
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 10, VW Database Connection Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc475090483"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Update
+Example
+</H2>
+<BR><BR>
+
+<PRE>
+[updateResult :=
+      testDb doSql: 'UPDATE faculty SET office = "P243" WHERE name="Whitney" '.]
+   on: Error
+   do: [:exception | exception messageText inspect] 
+</PRE>
+<BR><BR>
+
+<PRE>
+updateResult value &#8220;returns the number of rows modified&#8221;
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 10, VW Database Connection Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Transactions
+</center></b>
+<BR>If
+supported by the MySql database
+<BR><BR>
+
+<PRE>
+testDb startTransaction.
+testDb doSql: 
+   'UPDATE faculty SET office = "P" WHERE name="Whitney" '.
+testDb rollback.  "or commit"
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 10, VW Database Connection Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Concurrency
+</center></b>
+<BR>MySql
+driver can handle one query on a connection at a time
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 10, VW Database Connection Slide # 11</A><!firstVideo11></pre></DIV>
+
+<PRE>
+
+</PRE>
+
+<b><center>
+Converting
+between Types
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="153">
+      <COL width="189">
+</COLGROUP>
+<TR>
+<TD WIDTH=153 >
+Smalltalk
+Type
+<BR>
+</TD>
+<TD WIDTH=189 >
+MySql
+type
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Integer<BR>
+</TD>
+<TD WIDTH=189 >
+TinyInt<BR>SmallInt<BR>MeduimInt<BR>Int<BR>BigInt<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Float<BR>
+</TD>
+<TD WIDTH=189 >
+Float<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Double<BR>
+</TD>
+<TD WIDTH=189 >
+Double<BR>Decimal<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Date<BR>
+</TD>
+<TD WIDTH=189 >
+Date<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Time<BR>
+</TD>
+<TD WIDTH=189 >
+Time<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+JdmDateTime<BR>
+</TD>
+<TD WIDTH=189 >
+DateTime<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Timestamp<BR>
+</TD>
+<TD WIDTH=189 >
+Timestamp<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Integer<BR>
+</TD>
+<TD WIDTH=189 >
+TinyBlob<BR>MediumBlob<BR>Blob<BR>LargeBlob<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+String<BR>
+</TD>
+<TD WIDTH=189 >
+VarChar<BR>Char<BR>Text<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+String<BR>
+</TD>
+<TD WIDTH=189 >
+Enum<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Set<BR>
+</TD>
+<TD WIDTH=189 >
+Set<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<PRE>
+
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 10, VW Database Connection Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc475090484"></a>
+</PRE>
+<A NAME="Heading5"></A><H1 ALIGN=CENTER>
+VW
+Postgre Interface
+</H1>
+<BR>Load
+the PostgreSQLEXDI parcel
+<BR><BR>See
+the Database section of the Parcel manager
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 10, VW Database Connection Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Converting
+between Types
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="153">
+      <COL width="189">
+</COLGROUP>
+<TR>
+<TD WIDTH=153 >
+Smalltalk
+Type
+<BR>
+</TD>
+<TD WIDTH=189 >
+PostgreSQL
+type
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+ByteString
+<BR>
+</TD>
+<TD WIDTH=189 >
+text,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+ByteString
+<BR>
+</TD>
+<TD WIDTH=189 >
+varchar(4),<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+ByteString
+<BR>
+</TD>
+<TD WIDTH=189 >
+char(4),<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+SmallInteger
+<BR>
+</TD>
+<TD WIDTH=189 >
+integer,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+SmallInteger
+<BR>
+</TD>
+<TD WIDTH=189 >
+int2,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+SmallInteger
+<BR>
+</TD>
+<TD WIDTH=189 >
+int8,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+SmallInteger
+<BR>
+</TD>
+<TD WIDTH=189 >
+oid,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+FixedPoint
+<BR>
+</TD>
+<TD WIDTH=189 >
+numeric(6,2),<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Double
+<BR>
+</TD>
+<TD WIDTH=189 >
+float,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Double
+<BR>
+</TD>
+<TD WIDTH=189 >
+float4,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Date
+<BR>
+</TD>
+<TD WIDTH=189 >
+date,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Time
+<BR>
+</TD>
+<TD WIDTH=189 >
+time,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+String
+<BR>
+</TD>
+<TD WIDTH=189 >
+timestamp,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+SmallInteger
+<BR>
+</TD>
+<TD WIDTH=189 >
+interval,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+True
+<BR>
+</TD>
+<TD WIDTH=189 >
+bool,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Point
+<BR>
+</TD>
+<TD WIDTH=189 >
+point,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+LineSegment
+<BR>
+</TD>
+<TD WIDTH=189 >
+lseg,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Polyline
+<BR>
+</TD>
+<TD WIDTH=189 >
+path,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Rectangle
+<BR>
+</TD>
+<TD WIDTH=189 >
+box,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Circle
+<BR>
+</TD>
+<TD WIDTH=189 >
+circle,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+Polyline
+<BR>
+</TD>
+<TD WIDTH=189 >
+polygon,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+ByteString
+<BR>
+</TD>
+<TD WIDTH=189 >
+inet,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+ByteString
+<BR>
+</TD>
+<TD WIDTH=189 >
+cidr,<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=153 >
+ByteString<BR>
+</TD>
+<TD WIDTH=189 >
+macaddr<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 10, VW Database Connection Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc475090485"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Sample
+Connection
+</H2>
+<BR>
+
+<PRE>
+&#8220;Prints all rows of table pg_tables&#8221;
+   | connection session answer columns |
+   connection := PostgreSQLEXDIConnection new.
+   connection
+      username: 'whitney';
+      password: 'notsoEasy';
+      environment: 'rugby.sdsu.edu_test';
+      connect.
+   (session := connection getSession)
+      prepare: 'SELECT * FROM pg_tables';
+      execute.
+   answer := session answer.
+   columns := answer columnDescriptions.
+   Transcript clear.
+   columns do: [:each | Transcript show: each name]
+      separatedBy: [Transcript tab].
+   Transcript cr.
+   [answer atEnd] whileFalse: 
+         [| row |
+         row := answer next.
+         row do: [:each | Transcript print: each] separatedBy: [Transcript tab].
+         Transcript cr].
+   connection disconnect.
+   Transcript flush
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 10, VW Database Connection Slide # 15</A><!firstVideo15></pre></DIV><a name="_Toc475090486"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Connection</H2>
+<BR>Environment
+string format:  host:port_databaseName
+<BR><BR>Host
+<BR>
+<UL>
+<LI>   DNS
+name or 
+<LI>   IP
+address
+<LI>   Required</UL><BR>port
+is optional
+<BR><BR>
+<UL>
+<LI>   Defaults
+to PostgreSQL port standard port 5432
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 10, VW Database Connection Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Isolating
+Database Vender Information
+
+</center></b>
+<BR>ExternalDatabaseConnection
+isolates the selection of 
+<BR>
+<UL>
+<LI>   Driver<LI>   Database
+location
+</UL><BR>Setting
+the Concrete driver
+<BR>
+
+<PRE>
+
+ExternalDatabaseConnection defaultConnection: 
+   #PostgreSQLEXDIConnection.
+</PRE>
+<BR>Set
+the database
+<BR><BR>
+
+<PRE>
+ExternalDatabaseConnection defaultEnvironment: 'rugby.sdsu.edu_test'.
+</PRE>
+<BR>
+
+<b><center>
+Using
+the defaults
+
+</center></b>
+After
+setting the defaults 
+<BR><BR>ExternalDatabaseConnection
+new returns the default Driver class
+<BR><BR>Driver
+class uses the default  environment
+<BR><BR>
+
+<PRE>
+connection := ExternalDatabaseConnection new.
+connection
+   username: 'whitney';
+   password: 'idontthnkso';
+   connect.
+"some work done here"
+connection disconnect
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 10, VW Database Connection Slide # 17</A><!firstVideo17></pre></DIV><a name="_Toc475090487"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Exceptions
+from Database
+</H2>
+<BR>Errors
+in the SQL results in exceptions in Smalltalk 
+<BR><BR>
+
+<PRE>
+   [(session := connection getSession)
+      prepare: 'put your sql here';
+      execute] 
+         on: connection class externalDatabaseErrorSignal
+         do: [:exception | Put your error hanlder code here].
+</PRE>
+There
+are several subexceptions that are possible 
+<BR><BR>See
+the documentation for details
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 10, VW Database Connection Slide # 18</A><!firstVideo18></pre></DIV><a name="_Toc475090488"></a><BR>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Simple
+Example
+</H2>
+<BR>
+
+<b><center>
+CreationThe
+Table
+
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="169">
+      <COL width="169">
+      <COL width="169">
+</COLGROUP>
+<TR>
+<TD WIDTH=169 >
+title
+<BR>
+</TD>
+<TD WIDTH=169 >
+starttime
+<BR>
+</TD>
+<TD WIDTH=169 >
+abstract<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=169 >
+<BR></TD>
+<TD WIDTH=169 >
+<BR></TD>
+<TD WIDTH=169 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>Example
+assumes set defaults in ExternalDatabaseConnection
+<BR><BR>
+
+<PRE>
+connection := ExternalDatabaseConnection new.
+connection
+   username: 'whitney';
+   password: 'idontthnkso';
+   connect.
+session := connection getSession.
+createSQL :=
+   'CREATE TABLE events(title text, starttime timestamp, abstract text)'.
+[session
+   prepare: createSQL
+   execute] 
+      on: connection class externalDatabaseErrorSignal
+      do: [:exception | Dialog warn: exception parameter first dbmsErrorString].
+   connection disconnect.
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 10, VW Database Connection Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+
+<b><center>
+Insertion
+</center></b>
+<BR>
+
+<PRE>
+acm := 'INSERT INTO events(title, starttime, abstract) VALUES (''BREW'',  ''11-21-2002 18:30:00'', ''Qualcomm ...'') '.
+   
+session := connection getSession.
+[session
+   prepare: acm;
+   execute] 
+      on: connection class externalDatabaseErrorSignal
+      do: [:exception | Dialog warn: exception parameter first dbmsErrorString].
+   connection disconnect.
+   
+</PRE>
+Connection
+is obtained as previous slide
+<BR><BR>The
+values are in two single quotes
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 10, VW Database Connection Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+The
+Count of Rows Affected
+
+</center></b>
+<BR>PostgreSQL
+does not implement the rowCount method
+<BR><BR>PostgreSQLAdditions
+package on course STORE adds the method
+<BR><BR>Returns
+the number of rows add/modifed
+<BR><BR>
+
+<PRE>
+acm := 'INSERT INTO events(title, starttime, abstract) VALUES (''BREW'',  ''11-21-2002 18:30:00'', ''Qualcomm ...'') '.
+   
+session := connection getSession.
+[session
+   prepare: acm;
+   execute] 
+      on: connection class externalDatabaseErrorSignal
+      do: [:exception | Dialog warn: exception parameter first dbmsErrorString].
+   connection disconnect.
+^session rowCount
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 10, VW Database Connection Slide # 21</A><!firstVideo21></pre></DIV><a name="_Toc475090489"></a><BR>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+Variables
+in Queries
+</H2>
+<BR>There
+are three ways to indicate variables
+<BR><BR>
+<UL>
+<LI>   ?<LI>   :index<LI>   :methodName</UL><BR>
+
+<b><center>
+?
+as Variable
+
+</center></b>
+<BR>
+
+<PRE>
+acm := 'INSERT INTO events(title, starttime, abstract)  VALUES (?, ?, ?)'.
+   
+[session := connection getSession.
+session prepare: acm.
+session
+   bindInput: #('BREW' '11-21-2002 18:30:00'  'Qualcomm ...');
+   execute] 
+      on: connection class externalDatabaseErrorSignal
+      do: [:exception | Dialog warn: exception parameter first dbmsErrorString].
+connection disconnect.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 10, VW Database Connection Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+:index
+as Variable
+
+</center></b>
+<BR>:n
+represents the n&#8217;th location in the input
+<BR><BR>
+
+<PRE>
+acm := 'INSERT INTO events(title, starttime, abstract)  VALUES (:1, :2, :3)'.
+   
+[session := connection getSession.
+session prepare: acm.
+session
+   bindInput: #('BREW' '11-21-2002 18:30:00'  'Qualcomm ...');
+   execute] 
+      on: connection class externalDatabaseErrorSignal
+      do: [:exception | Dialog warn: exception parameter first dbmsErrorString].
+connection disconnect.
+</PRE>
+<BR>
+
+<PRE>
+acm := 'INSERT INTO events(title, starttime, abstract)  VALUES (:1, :3, :2)'.
+   
+[session := connection getSession.
+session prepare: acm.
+session
+   bindInput: #('BREW'   'Qualcomm ...' '11-21-2002 18:30:00');
+   execute] 
+      on: connection class externalDatabaseErrorSignal
+      do: [:exception | Dialog warn: exception parameter first dbmsErrorString].
+connection disconnect.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 10, VW Database Connection Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+Objects
+and Variables in QueuesClass used in Examples
+
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk defineClass: #Event
+   superclass: #{Core.Object}
+   instanceVariableNames: 'title startTime abstract '
+   category: 'DatabseExamples'
+   
+Event class methodsFor: 'instance creation'
+   
+title: aString time: aTimeStamp
+   ^self new
+      title: aString;
+      time: aTimeStamp 
+   
+Event methodsFor: 'accessing'
+   
+abstract
+   ^abstract
+   
+abstract: aString
+   abstract := aString
+   
+time
+   ^startTime
+   
+time: aString
+   startTime := aString
+   
+title
+   ^title
+   
+title: aString
+   title := aString
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 10, VW Database Connection Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Using
+an Object for input
+
+</center></b>
+<BR>:n
+indicates which instance variable in the object to select
+<BR><BR>
+
+<PRE>
+acm := 'INSERT INTO events(title, starttime, abstract)  VALUES (:1, :2, :3)'.
+data := Event title: 'brew' time: '11-21-2002 17:30:00'.
+data abstract: 'test'.
+   
+[session := connection getSession.
+session prepare: acm.
+session
+   bindInput: data;
+   execute] 
+      on: connection class externalDatabaseErrorSignal
+      do: [:exception | Dialog warn: exception parameter first dbmsErrorString].
+connection disconnect.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 10, VW Database Connection Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+Name
+Input Binding 
+
+</center></b>
+<BR>Positional
+binding can be error prone
+<BR><BR>Can
+indicate a method to get values for variables
+<BR><BR>Class
+just needs getter methods
+<BR><BR>
+
+<PRE>
+acm := 'INSERT INTO events(title, time, abstract)  
+         VALUES (:title, :time, :abstract)'.
+data := Event title: 'brew' time: '11-21-2002 17:30:00'.
+data abstract: 'test'.
+   
+[session := connection getSession.
+session prepare: acm.
+session
+   bindInput: data;
+   execute] 
+      on: connection class externalDatabaseErrorSignal
+      do: [:exception | Dialog warn: exception parameter first dbmsErrorString].
+connection disconnect.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 10, VW Database Connection Slide # 26</A><!firstVideo26></pre></DIV><a name="_Toc475090490"></a><BR>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Select
+Queries
+</H2>
+<BR>
+
+<PRE>
+recent := 'SELECT * FROM events WHERE starttime &gt; ''11-21-2002 12:30:00'''.
+[session := connection getSession.
+session
+   prepare: recent;
+   execute] 
+      on: connection class externalDatabaseErrorSignal
+      do: [:exception | Dialog warn: exception parameter first dbmsErrorString].
+answer :=session answer.
+allRows := answer upToEnd.
+connection disconnect.
+^allRows
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 10, VW Database Connection Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+session
+answer
+
+</center></b>
+<BR>Returns<BR><BR>
+<UL>
+<LI>   #noAnswerStream</UL>
+<dl><dl>
+<dt>
+<dt>If
+query is INSERT, UPDATE, CREATE etc that does not return result set
+</dl></dl>
+<UL>
+<LI>   #ExternalDatabaseAnswerStream</UL>
+<dl><dl>
+<dt>
+<dt>If
+query is SELECT
+</dl></dl>
+<UL>
+<LI>   #noMoreAnswers</UL>
+<dl><dl>
+<dt>
+<dt>Some
+databases permit returning multiple result sets
+
+<dt>If
+query returns multiple result sets 
+
+<dt>keep
+sending answer until you get this returned
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 10, VW Database Connection Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+ExternalDatabaseAnswerStream
+</center></b>
+<BR>Some
+useful methods
+<BR><BR>next<BR>
+
+<dl><dl>
+<dt>Returns
+the next row
+
+<dt>By
+default a row is an array of columns
+</dl></dl>
+upToEnd<BR>
+
+<dl><dl>
+<dt>Returns
+an array of all the rows from current to end
+</dl></dl>
+<BR>atEnd<BR>
+
+<dl><dl>
+<dt>Returns
+true if we are at the end of the result set
+</dl></dl>
+<BR>
+
+<PRE>
+   [session := connection getSession.
+   session
+      prepare: recent;
+      execute] 
+         on: connection class externalDatabaseErrorSignal
+         do: [:exception | put handler here].
+   answer :=session answer.
+   rowArray := answer next.
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 10, VW Database Connection Slide # 29</A><!firstVideo29></pre></DIV>
+
+<b><center>
+Getting
+Objects Back
+
+</center></b>
+<BR>
+
+<PRE>
+   recent := 'SELECT * FROM events WHERE starttime &gt; ''11-21-2002 12:30:00'''.
+   [session := connection getSession.
+   session
+      prepare: recent;
+      bindOutput: Event new;
+      execute] 
+         on: connection class externalDatabaseErrorSignal
+         do: [:exception | Dialog warn: exception parameter first dbmsErrorString].
+   answer :=session answer.
+   anEventObject := answer next.
+   connection disconnect.
+   ^anEventObject
+</PRE>
+Columns
+are mapped to instance variables
+<BR><BR>First
+column is mapped to first instance variable in definition
+<BR><BR>If
+instance variable containing an instance of Object are skipped
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 10, VW Database Connection Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+Using
+Column Names as Setters
+
+</center></b>
+<BR>
+
+<PRE>
+   [session := connection getSession.
+   session
+      prepare: recent;
+      bindOutputNamed: Event new;
+      execute] 
+         on: connection class externalDatabaseErrorSignal
+         do: [:exception | Dialog warn: exception parameter first dbmsErrorString].
+   answer :=session answer.
+   anEventObject := answer next.
+   connection disconnect.
+   ^anEventObject
+</PRE>
+<BR>When
+using bindOutputNamed: Event new;
+<BR><BR>The
+columns names of the table are used to form names of setter methods to set
+values in the object
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 10, VW Database Connection Slide # 31</A><!firstVideo31></pre></DIV><a name="_Toc475090491"></a><BR>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Adding
+SQL to Objects
+</H2>
+<BR>Object
+should know how to 
+<BR>
+<UL>
+<LI>   Save
+self to database
+<LI>   Update
+self to databse
+<LI>   Retrieve
+from database
+</UL><BR>Modified
+Events Table
+<BR><BR>
+
+<PRE>
+CREATE TABLE events(title text, starttime timestamp, abstract text, id serial)
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 10, VW Database Connection Slide # 32</A><!firstVideo32></pre></DIV>
+</PRE>
+
+<b><center>
+New
+Events Class
+
+</center></b>
+<BR>
+
+<PRE>
+Smalltalk defineClass: #Event
+   superclass: #{Core.Object}
+   indexedType: #none
+   private: false
+   instanceVariableNames: 'title startTime abstract id '
+   classInstanceVariableNames: ''
+   imports: ''
+   category: 'DatabseExamples'
+</PRE>
+<BR>
+
+<PRE>
+Event class methodsFor: 'instance creation'
+</PRE>
+<BR>
+
+<PRE>
+title: aString time: aTimeStamp
+   ^self new
+      title: aString;
+      startTime: aTimeStamp 
+</PRE>
+<BR>
+
+<PRE>
+Event class methodsFor: 'database connection'
+</PRE>
+<BR>
+
+<PRE>
+connection
+   ^DatabaseProxy connection &#8220;DatabaseProxy not shown&#8221;
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 10, VW Database Connection Slide # 33</A><!firstVideo33></pre></DIV>Event
+class methodsFor: 'sql'
+<BR><BR>
+
+<PRE>
+save: anEvent
+   | connection saveSQL session |
+   connection := self connection.
+   saveSQL := 'INSERT INTO events(title, starttime, abstract)  VALUES (?, ?, ?)'.
+   
+   [session := connection getSession.
+   session prepare: saveSQL.
+   session
+      bindInput: anEvent;
+      execute] 
+         on: connection class externalDatabaseErrorSignal
+         do: [:exception | Dialog warn: exception parameter first dbmsErrorString].
+   connection disconnect.
+   ^session rowCount 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 10, VW Database Connection Slide # 34</A><!firstVideo34></pre></DIV>Event
+methodsFor: 'accessing'
+<BR><BR>
+
+<PRE>
+abstract
+   ^abstract
+</PRE>
+<BR>
+
+<PRE>
+abstract: aString
+   abstract := aString
+</PRE>
+<BR>
+
+<PRE>
+save
+   self class save: self
+</PRE>
+<BR>
+
+<PRE>
+startTime: aTimestamp
+   startTime := aTimestamp
+</PRE>
+<BR>
+
+<PRE>
+time
+   ^startTime
+</PRE>
+<BR>
+
+<PRE>
+title
+   ^title
+</PRE>
+<BR>
+
+<PRE>
+title: aString
+   title := aString 
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../jdbc/jdbc.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs580/notes/vwdatabase/vwdatabase.html&width=0&type=alt>
+	</SUB> visitors since 12-Feb-04
+	&nbsp&nbsp&nbsp<A HREF="../dataArch/dataArch.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

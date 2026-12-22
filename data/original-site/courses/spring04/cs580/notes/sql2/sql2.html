@@ -1,0 +1,1857 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 8, SQL & Normalization
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server<BR>
+		Spring Semester, 2004<BR>
+		SQL & Normalization
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../sql1/sql1.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../jdbc/jdbc.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 05-Feb-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+
+<BR>
+
+<b><center>
+References
+</center></b>
+<BR>Oracle
+Design, Ensor &amp; Stevenson, O'Reilly &amp; Associates, Inc., 1997
+<BR><BR>MySQL
+On-line Manual  
+<A HREF="http://www.mysql.com/doc/en/Reference.html">http://www.mysql.com/doc/en/Reference.html</A><BR><BR>PostgreSQL
+Commands 
+<A HREF="http://www.postgresql.org/idocs/index.php?sql-commands.html">http://www.postgresql.org/idocs/index.php?sql-commands.html</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 8, SQL & Normalization Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc474483427"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Some
+Data Modeling
+</H1>
+
+<b><center>
+Terms
+</center></b>
+Entity<BR>
+
+<dl><dl>
+<dt>A
+distinct class of things about which something is known
+</dl></dl>
+<BR>Entity
+Occurrence
+<BR>
+
+<dl><dl>
+<dt>Particular
+instance of an entity class
+
+<dt>In
+a database entity occurrences are records in a table
+</dl></dl>
+<BR>Attribute<BR>
+
+<dl><dl>
+<dt>An
+abstraction belonging to or characteristic of an entity
+</dl></dl>
+Primary
+Key (unique identifier)
+<BR>
+
+<dl><dl>
+<dt>An
+attribute (or set of attributes) that uniquely define an entity
+</dl></dl>
+Relationship<BR>
+
+<dl><dl>
+<dt>An
+abstraction belonging to or characteristic of two entities or parts together
+</dl></dl>
+<BR>Relational
+databases do not support pointers to entities
+<BR><BR>Foreign
+Key
+<BR>
+
+<dl><dl>
+<dt>A
+unique identifier in a record representing another record
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 8, SQL & Normalization Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Entity
+Relationship Diagram (ERD)
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=147 WIDTH=132 SRC="sql200.gif">
+</center></b>
+<BR>Entity
+(car) with:
+<BR>
+
+<dl><dl>
+<dt>Attributes
+(Color, make, model, serial number)
+
+<dt>Primary
+key (serial number)
+</dl></dl>
+<BR>
+
+<b><center>
+<IMG HEIGHT=112 WIDTH=309 SRC="sql201.gif">
+</center></b>
+<BR>Relationship
+between Car and Person entities
+<BR>
+
+<dl><dl>
+<dt>Car
+must have one and only one owner
+
+<dt>Person
+may own zero, one or more cars
+
+<dt>Person
+can own many cars
+</dl></dl>
+
+<b><center>
+<IMG HEIGHT=120 WIDTH=240 SRC="sql202.gif"><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 8, SQL & Normalization Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc474483428"></a>
+</center></b>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+An
+Example
+<a name="_Toc474483429"></a></H1>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Primary
+Key
+</H2>
+<BR>A
+primary key is one that uniquely identifies a row in a table
+<BR><BR><BR>
+
+<b><center>
+A
+Silly Table
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="131">
+      <COL width="126">
+</COLGROUP>
+<TR>
+<TD WIDTH=131 >
+name<BR>
+</TD>
+<TD WIDTH=126 >
+faculty_id<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=131 >
+Whitney<BR>
+</TD>
+<TD WIDTH=126 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=131 >
+Beck<BR>
+</TD>
+<TD WIDTH=126 >
+2<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=131 >
+Anantha<BR>
+</TD>
+<TD WIDTH=126 >
+3<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>PostgreSQL
+Version
+<BR>
+
+<PRE>
+CREATE TABLE faculty (
+   name  CHAR(20) NOT NULL,
+   faculty_id  SERIAL   PRIMARY KEY
+);
+</PRE>
+MySQL
+Version
+<BR>
+
+<PRE>
+CREATE TABLE faculty (
+   name  CHAR(20) NOT NULL,
+   faculty_id  INTEGER AUTO_INCREMENT   PRIMARY KEY
+);
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 8, SQL & Normalization Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc474483430"></a>
+</PRE>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Indices</H2>
+
+<PRE>
+
+</PRE>
+Indices
+make accessing faster
+<BR><BR>Primary
+keys automatically have an index
+<BR><BR>The
+CREATE INDEX command creates indices
+<BR><BR>
+
+<PRE>
+CREATE INDEX faculty_name_key on faculty (name);
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 8, SQL & Normalization Slide # 6</A><!firstVideo6></pre></DIV><a name="_Toc474483431"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Adding
+Values
+</H2>
+<BR>
+
+<PRE>
+
+INSERT INTO  faculty ( name) VALUES    ('Whitney');
+INSERT INTO  faculty ( name) VALUES    ('Beck');
+INSERT INTO  faculty ( name) VALUES    ('Anantha');
+INSERT INTO faculty ( name) VALUES ('Vinge');
+select * from faculty;
+</PRE>
+<BR>
+<A NAME="Heading6"></A><H6 ALIGN=LEFT>
+Result</H6>
+
+<PRE>
+         name         | faculty_id 
+----------------------+-------------
+ Whitney              |           1
+ Beck                 |           2
+ Anantha              |           3
+ Vinge                |           4
+(4 rows)
+</PRE>
+<BR><BR>Note
+PostgreSQL allows one to drop the list of column names:
+<BR><BR>
+
+<PRE>
+INSERT INTO faculty  VALUES ('Vinge');
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 8, SQL & Normalization Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+A
+Second Table
+
+</center></b>
+PostgreSQL<BR>
+
+<PRE>
+CREATE TABLE office_hours (
+    start_time    TIME NOT NULL,
+    end_time    TIME NOT NULL,
+    day    CHAR(3) NOT  NULL,
+    faculty_id INTEGER REFERENCES faculty,
+    office_hour_id    SERIAL    PRIMARY KEY
+);
+</PRE>
+MySQL<BR>
+
+<PRE>
+CREATE TABLE office_hours (
+    start_time    TIME NOT NULL,
+    end_time    TIME NOT NULL,
+    day    CHAR(3) NOT  NULL,
+    faculty_id INTEGER REFERENCES faculty,
+    office_hour_id INTEGER AUTO_INCREMENT PRIMARY KEY
+);
+</PRE>
+<BR>REFERENCES
+faculty insures that only valid references are made
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="95">
+      <COL width="90">
+      <COL width="63">
+      <COL width="103">
+      <COL width="148">
+</COLGROUP>
+<TR>
+<TD WIDTH=95 >
+start_time<BR>
+</TD>
+<TD WIDTH=90 >
+end_time<BR>
+</TD>
+<TD WIDTH=63 >
+day<BR>
+</TD>
+<TD WIDTH=103 >
+faculty_id<BR>
+</TD>
+<TD WIDTH=148 >
+office_hour_id<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+10:00<BR>
+</TD>
+<TD WIDTH=90 >
+11:00<BR>
+</TD>
+<TD WIDTH=63 >
+Wed<BR>
+</TD>
+<TD WIDTH=103 >
+1<BR>
+</TD>
+<TD WIDTH=148 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+8:00<BR>
+</TD>
+<TD WIDTH=90 >
+12:00<BR>
+</TD>
+<TD WIDTH=63 >
+Mon<BR>
+</TD>
+<TD WIDTH=103 >
+2<BR>
+</TD>
+<TD WIDTH=148 >
+2<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+17:00<BR>
+</TD>
+<TD WIDTH=90 >
+18:30<BR>
+</TD>
+<TD WIDTH=63 >
+Tue<BR>
+</TD>
+<TD WIDTH=103 >
+1<BR>
+</TD>
+<TD WIDTH=148 >
+3<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+9:00<BR>
+</TD>
+<TD WIDTH=90 >
+10:30<BR>
+</TD>
+<TD WIDTH=63 >
+Tue<BR>
+</TD>
+<TD WIDTH=103 >
+3<BR>
+</TD>
+<TD WIDTH=148 >
+4<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+9:00<BR>
+</TD>
+<TD WIDTH=90 >
+10:30<BR>
+</TD>
+<TD WIDTH=63 >
+Thu<BR>
+</TD>
+<TD WIDTH=103 >
+3<BR>
+</TD>
+<TD WIDTH=148 >
+5<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+15:00<BR>
+</TD>
+<TD WIDTH=90 >
+16:00<BR>
+</TD>
+<TD WIDTH=63 >
+Fri<BR>
+</TD>
+<TD WIDTH=103 >
+1<BR>
+</TD>
+<TD WIDTH=148 >
+6<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 8, SQL & Normalization Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc474483432"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Office_Hours
+adding
+</H2>
+
+<b><center>
+Simple
+Insert
+
+</center></b>
+
+<PRE>
+INSERT  
+    INTO office_hours ( start_time, end_time, day, faculty_id )
+    VALUES ( '10:00:00',  '11:00:00' ,  'Wed',  1 );
+</PRE>
+<BR>The
+problem is that we need to know the id for the faculty
+<BR><BR>
+
+<b><center>
+Using
+Select
+
+</center></b>
+<BR>
+
+<PRE>
+INSERT INTO 
+   office_hours  (start_time, end_time, day, faculty_id ) 
+SELECT 
+   '8:00:00' AS start_time, 
+   '12:00:00' AS end_time, 
+   'Mon' AS day, 
+   faculty_id AS faculty_id 
+FROM 
+   faculty 
+WHERE 
+   name = 'Beck';
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 8, SQL & Normalization Slide # 9</A><!firstVideo9></pre></DIV><a name="_Toc474483433"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Getting
+Office Hours
+</H2>
+<BR>
+
+<PRE>
+SELECT 
+    name, start_time, end_time, day 
+FROM 
+    office_hours, faculty
+WHERE
+    faculty.faculty_id = office_hours.faculty_id;
+</PRE>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="134">
+      <COL width="134">
+      <COL width="134">
+      <COL width="134">
+</COLGROUP>
+<TR>
+<TD WIDTH=134 >
+name<BR>
+</TD>
+<TD WIDTH=134 >
+start_time<BR>
+</TD>
+<TD WIDTH=134 >
+end_time<BR>
+</TD>
+<TD WIDTH=134 >
+day<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Whitney<BR>
+</TD>
+<TD WIDTH=134 >
+10:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+11:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+Wed<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Beck<BR>
+</TD>
+<TD WIDTH=134 >
+08:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+12:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+Mon<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Whitney<BR>
+</TD>
+<TD WIDTH=134 >
+17:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+18:30:00<BR>
+</TD>
+<TD WIDTH=134 >
+Tue<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Whitney<BR>
+</TD>
+<TD WIDTH=134 >
+15:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+16:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+Fri<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Anantha<BR>
+</TD>
+<TD WIDTH=134 >
+09:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+10:30:00<BR>
+</TD>
+<TD WIDTH=134 >
+Tue<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Anantha<BR>
+</TD>
+<TD WIDTH=134 >
+09:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+10:30:00<BR>
+</TD>
+<TD WIDTH=134 >
+Thu<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 8, SQL & Normalization Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Some
+Formatting
+
+</center></b>
+PostgreSQL
+only
+<BR><BR>
+
+<PRE>
+SELECT 
+    name AS Instructor,
+    TEXT(start_time) || ' to ' || TEXT(end_time) AS Time, 
+    day AS Day 
+FROM 
+    office_hours, faculty
+WHERE
+    faculty.faculty_id = office_hours.faculty_id
+ORDER BY
+    Name;
+</PRE>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="104">
+      <COL width="301">
+      <COL width="130">
+</COLGROUP>
+<TR>
+<TD WIDTH=104 >
+Instructor<BR>
+</TD>
+<TD WIDTH=301 >
+Time<BR>
+</TD>
+<TD WIDTH=130 >
+Day<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+Anantha<BR>
+</TD>
+<TD WIDTH=301 >
+09:00:00
+to 10:30:00
+<BR>
+</TD>
+<TD WIDTH=130 >
+Tue<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+Anantha<BR>
+</TD>
+<TD WIDTH=301 >
+09:00:00
+to 10:30:00
+<BR>
+</TD>
+<TD WIDTH=130 >
+Thu<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+Beck<BR>
+</TD>
+<TD WIDTH=301 >
+08:00:00
+to 12:00:00
+<BR>
+</TD>
+<TD WIDTH=130 >
+Mon<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+Whitney<BR>
+</TD>
+<TD WIDTH=301 >
+10:00:00
+to 11:00:00
+<BR>
+</TD>
+<TD WIDTH=130 >
+Wed<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+Whitney<BR>
+</TD>
+<TD WIDTH=301 >
+17:00:00
+to 18:30:00
+<BR>
+</TD>
+<TD WIDTH=130 >
+Tue<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=104 >
+Whitney<BR>
+</TD>
+<TD WIDTH=301 >
+15:00:00
+to 16:00:00
+<BR>
+</TD>
+<TD WIDTH=130 >
+Fri<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 8, SQL & Normalization Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Some
+Selection
+
+</center></b>
+<BR>
+
+<PRE>
+SELECT 
+    name, start_time, end_time, day 
+FROM 
+    office_hours, faculty
+WHERE
+    faculty.faculty_id = office_hours.faculty_id
+ AND
+    start_time &gt; '09:00:00'
+ AND
+    end_time &lt; '16:30:00'
+ORDER BY
+    Name;
+</PRE>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="134">
+      <COL width="134">
+      <COL width="134">
+      <COL width="134">
+</COLGROUP>
+<TR>
+<TD WIDTH=134 >
+name<BR>
+</TD>
+<TD WIDTH=134 >
+start_time<BR>
+</TD>
+<TD WIDTH=134 >
+end_time<BR>
+</TD>
+<TD WIDTH=134 >
+day<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Whitney<BR>
+</TD>
+<TD WIDTH=134 >
+10:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+11:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+Wed<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Whitney<BR>
+</TD>
+<TD WIDTH=134 >
+15:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+16:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+Fri<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 8, SQL & Normalization Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc474483434"></a><BR>
+<A NAME="Heading9"></A><H1 ALIGN=CENTER>
+Normalization</H1>
+<BR>Defined
+by Dr. E. F. Codd in 1970
+<BR><BR>Normal
+forms 
+<BR>
+
+<dl><dl>
+<dt>Reduce
+redundant data and inconsistencies
+</dl></dl>
+<a name="_Toc474483435"></a><BR>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+First
+Normal Form (1NF)
+</H2>
+<BR>An
+entity is in the first normal form when all its attributes are single valued
+<BR><BR>
+
+<b><center>
+Example
+- Office Hours
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="134">
+      <COL width="134">
+      <COL width="134">
+      <COL width="134">
+</COLGROUP>
+<TR>
+<TD WIDTH=134 >
+Name<BR>
+</TD>
+<TD WIDTH=134 >
+OfficeHour1<BR>
+</TD>
+<TD WIDTH=134 >
+OfficeHour2<BR>
+</TD>
+<TD WIDTH=134 >
+OfficeHour3<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Whitney<BR>
+</TD>
+<TD WIDTH=134 >
+10:00-11:00
+W
+<BR>
+</TD>
+<TD WIDTH=134 >
+17:00-18:30
+Tu
+<BR>
+</TD>
+<TD WIDTH=134 >
+15:00-16:00
+Fri
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Beck<BR>
+</TD>
+<TD WIDTH=134 >
+8:00-12:00
+M
+<BR>
+</TD>
+<TD WIDTH=134 >
+<BR></TD>
+<TD WIDTH=134 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Anantha<BR>
+</TD>
+<TD WIDTH=134 >
+9:00-10:30
+Tu
+<BR>
+</TD>
+<TD WIDTH=134 >
+9:00-10:30
+Thu
+<BR>
+</TD>
+<TD WIDTH=134 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>What
+if someone has more than 3 office hours?
+<BR>Wasted
+space for those that have fewer office hours
+<BR><BR>Not
+is 1NF since office hours are repeated
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 8, SQL & Normalization Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+In
+1NF Form
+
+</center></b>
+<BR>
+
+<b><center>
+Faculty
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="131">
+      <COL width="126">
+</COLGROUP>
+<TR>
+<TD WIDTH=131 >
+name<BR>
+</TD>
+<TD WIDTH=126 >
+faculty_id<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=131 >
+Whitney<BR>
+</TD>
+<TD WIDTH=126 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=131 >
+Beck<BR>
+</TD>
+<TD WIDTH=126 >
+2<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=131 >
+Anantha<BR>
+</TD>
+<TD WIDTH=126 >
+3<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<b><center>
+Office
+Hours
+
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="95">
+      <COL width="90">
+      <COL width="63">
+      <COL width="103">
+      <COL width="148">
+</COLGROUP>
+<TR>
+<TD WIDTH=95 >
+start_time<BR>
+</TD>
+<TD WIDTH=90 >
+end_time<BR>
+</TD>
+<TD WIDTH=63 >
+day<BR>
+</TD>
+<TD WIDTH=103 >
+faculty_id<BR>
+</TD>
+<TD WIDTH=148 >
+office_hour_id<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+10:00<BR>
+</TD>
+<TD WIDTH=90 >
+11:00<BR>
+</TD>
+<TD WIDTH=63 >
+Wed<BR>
+</TD>
+<TD WIDTH=103 >
+1<BR>
+</TD>
+<TD WIDTH=148 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+8:00<BR>
+</TD>
+<TD WIDTH=90 >
+12:00<BR>
+</TD>
+<TD WIDTH=63 >
+Mon<BR>
+</TD>
+<TD WIDTH=103 >
+2<BR>
+</TD>
+<TD WIDTH=148 >
+2<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+17:00<BR>
+</TD>
+<TD WIDTH=90 >
+18:30<BR>
+</TD>
+<TD WIDTH=63 >
+Tue<BR>
+</TD>
+<TD WIDTH=103 >
+1<BR>
+</TD>
+<TD WIDTH=148 >
+3<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+9:00<BR>
+</TD>
+<TD WIDTH=90 >
+10:30<BR>
+</TD>
+<TD WIDTH=63 >
+Tue<BR>
+</TD>
+<TD WIDTH=103 >
+3<BR>
+</TD>
+<TD WIDTH=148 >
+4<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+9:00<BR>
+</TD>
+<TD WIDTH=90 >
+10:30<BR>
+</TD>
+<TD WIDTH=63 >
+Thu<BR>
+</TD>
+<TD WIDTH=103 >
+3<BR>
+</TD>
+<TD WIDTH=148 >
+5<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+15:00<BR>
+</TD>
+<TD WIDTH=90 >
+16:00<BR>
+</TD>
+<TD WIDTH=63 >
+Fri<BR>
+</TD>
+<TD WIDTH=103 >
+1<BR>
+</TD>
+<TD WIDTH=148 >
+6<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 8, SQL & Normalization Slide # 14</A><!firstVideo14></pre></DIV><a name="_Toc474483436"></a><BR>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Second
+Normal Form (2NF)
+</H2>
+<BR>An
+entity is in the second normal form if:
+<BR><BR>
+<UL>
+<LI>   It
+is in 1NF and
+<LI>   All
+non-key attributes must be fully dependent on the entire primary key
+</UL><BR>
+
+<b><center>
+Example
+1- CDs
+
+</center></b>
+<BR>Put
+your collection of CD in a database
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="134">
+      <COL width="134">
+      <COL width="134">
+      <COL width="134">
+</COLGROUP>
+<TR>
+<TD WIDTH=134 >
+cd_title<BR>
+</TD>
+<TD WIDTH=134 >
+artist<BR>
+</TD>
+<TD WIDTH=134 >
+music_type<BR>
+</TD>
+<TD WIDTH=134 >
+cd_id<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Songs
+from the Trilogy
+<BR>
+</TD>
+<TD WIDTH=134 >
+Glass<BR>
+</TD>
+<TD WIDTH=134 >
+Modern
+Classical
+<BR>
+</TD>
+<TD WIDTH=134 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+I
+Stoten
+<BR>
+</TD>
+<TD WIDTH=134 >
+Falu
+Spelmanslag
+<BR>
+</TD>
+<TD WIDTH=134 >
+Swedish
+<BR>
+</TD>
+<TD WIDTH=134 >
+2<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Photographer<BR>
+</TD>
+<TD WIDTH=134 >
+Glass<BR>
+</TD>
+<TD WIDTH=134 >
+Modern
+Classical
+<BR>
+</TD>
+<TD WIDTH=134 >
+3<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+etc.<BR>
+</TD>
+<TD WIDTH=134 >
+<BR></TD>
+<TD WIDTH=134 >
+<BR></TD>
+<TD WIDTH=134 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>Table
+is not in 2NF since different CDs
+<BR><BR>
+<UL>
+<LI>   Can
+have the same artists
+<LI>   Can
+have same music type
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 8, SQL & Normalization Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Example
+2- Course Schedule
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="81">
+      <COL width="121">
+      <COL width="76">
+      <COL width="112">
+      <COL width="143">
+</COLGROUP>
+<TR>
+<TD WIDTH=81 >
+Name<BR>
+</TD>
+<TD WIDTH=121 >
+Time<BR>
+</TD>
+<TD WIDTH=76 >
+Days<BR>
+</TD>
+<TD WIDTH=112 >
+Term<BR>
+</TD>
+<TD WIDTH=143 >
+Schedule
+Number
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=81 >
+CS635<BR>
+</TD>
+<TD WIDTH=121 >
+1700-1815<BR>
+</TD>
+<TD WIDTH=76 >
+MW<BR>
+</TD>
+<TD WIDTH=112 >
+Spring01<BR>
+</TD>
+<TD WIDTH=143 >
+09461<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=81 >
+CS651<BR>
+</TD>
+<TD WIDTH=121 >
+1700-1815<BR>
+</TD>
+<TD WIDTH=76 >
+MW<BR>
+</TD>
+<TD WIDTH=112 >
+Spring01<BR>
+</TD>
+<TD WIDTH=143 >
+09472<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=81 >
+CS672<BR>
+</TD>
+<TD WIDTH=121 >
+1700-1815<BR>
+</TD>
+<TD WIDTH=76 >
+MW<BR>
+</TD>
+<TD WIDTH=112 >
+Spring01<BR>
+</TD>
+<TD WIDTH=143 >
+09483<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=81 >
+CS683<BR>
+</TD>
+<TD WIDTH=121 >
+1830-1945<BR>
+</TD>
+<TD WIDTH=76 >
+MW<BR>
+</TD>
+<TD WIDTH=112 >
+Spring01<BR>
+</TD>
+<TD WIDTH=143 >
+09494<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=81 >
+CS696<BR>
+</TD>
+<TD WIDTH=121 >
+1530-1645<BR>
+</TD>
+<TD WIDTH=76 >
+MW<BR>
+</TD>
+<TD WIDTH=112 >
+Spring01<BR>
+</TD>
+<TD WIDTH=143 >
+09505<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=81 >
+CS696<BR>
+</TD>
+<TD WIDTH=121 >
+1830-1945<BR>
+</TD>
+<TD WIDTH=76 >
+MW<BR>
+</TD>
+<TD WIDTH=112 >
+Spring01<BR>
+</TD>
+<TD WIDTH=143 >
+09516<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=81 >
+CS696<BR>
+</TD>
+<TD WIDTH=121 >
+1530-1645<BR>
+</TD>
+<TD WIDTH=76 >
+TTh<BR>
+</TD>
+<TD WIDTH=112 >
+Spring01<BR>
+</TD>
+<TD WIDTH=143 >
+09520<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>At
+SDSU the schedule number uniquely identifies a course in a semester
+<BR><BR>So
+the term and schedule number uniquely identifies a course at SDSU
+<BR><BR>We
+can use term and schedule as the primary key
+<BR><BR>The
+table is in 1NF but not 2NF
+<BR><BR>Name,
+Time and Days are not fully dependent on the primary key
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 8, SQL & Normalization Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Schedule
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="90">
+      <COL width="85">
+      <COL width="90">
+      <COL width="270">
+</COLGROUP>
+<TR>
+<TD WIDTH=90 >
+course_id<BR>
+</TD>
+<TD WIDTH=85 >
+time_id<BR>
+</TD>
+<TD WIDTH=90 >
+term_id<BR>
+</TD>
+<TD WIDTH=270 >
+schedule_number<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=90 >
+1<BR>
+</TD>
+<TD WIDTH=85 >
+1<BR>
+</TD>
+<TD WIDTH=90 >
+2<BR>
+</TD>
+<TD WIDTH=270 >
+09461<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=90 >
+2<BR>
+</TD>
+<TD WIDTH=85 >
+1<BR>
+</TD>
+<TD WIDTH=90 >
+2<BR>
+</TD>
+<TD WIDTH=270 >
+09472<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=90 >
+3<BR>
+</TD>
+<TD WIDTH=85 >
+1<BR>
+</TD>
+<TD WIDTH=90 >
+2<BR>
+</TD>
+<TD WIDTH=270 >
+09483<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=90 >
+4<BR>
+</TD>
+<TD WIDTH=85 >
+2<BR>
+</TD>
+<TD WIDTH=90 >
+2<BR>
+</TD>
+<TD WIDTH=270 >
+09494<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<b><center>
+Courses
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="90">
+      <COL width="266">
+      <COL width="102">
+</COLGROUP>
+<TR>
+<TD WIDTH=90 >
+course
+<BR>
+</TD>
+<TD WIDTH=266 >
+title
+<BR>
+</TD>
+<TD WIDTH=102 >
+name_id<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=90 >
+CS635<BR>
+</TD>
+<TD WIDTH=266 >
+Adv
+Obj Orient Dsgn Prog
+<BR>
+</TD>
+<TD WIDTH=102 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=90 >
+CS651<BR>
+</TD>
+<TD WIDTH=266 >
+Adv
+Multimedia Systems
+<BR>
+</TD>
+<TD WIDTH=102 >
+2<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=90 >
+CS672<BR>
+</TD>
+<TD WIDTH=266 >
+Micro
+Computer Software
+<BR>
+</TD>
+<TD WIDTH=102 >
+3<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=90 >
+CS683<BR>
+</TD>
+<TD WIDTH=266 >
+Emerging
+Technologies
+<BR>
+</TD>
+<TD WIDTH=102 >
+4<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=90 >
+CS696<BR>
+</TD>
+<TD WIDTH=266 >
+Intell
+Systems &amp; Control
+<BR>
+</TD>
+<TD WIDTH=102 >
+5<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=90 >
+CS696<BR>
+</TD>
+<TD WIDTH=266 >
+Writing
+Device Drivers
+<BR>
+</TD>
+<TD WIDTH=102 >
+6<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=90 >
+CS696<BR>
+</TD>
+<TD WIDTH=266 >
+Sem:
+Computer Security
+<BR>
+</TD>
+<TD WIDTH=102 >
+7<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<b><center>
+Time
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="134">
+      <COL width="134">
+      <COL width="134">
+      <COL width="134">
+</COLGROUP>
+<TR>
+<TD WIDTH=134 >
+start_time<BR>
+</TD>
+<TD WIDTH=134 >
+end_time<BR>
+</TD>
+<TD WIDTH=134 >
+days
+<BR>
+</TD>
+<TD WIDTH=134 >
+time_id<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+17:00:00<BR>
+</TD>
+<TD WIDTH=134 >
+18:15:00<BR>
+</TD>
+<TD WIDTH=134 >
+MW<BR>
+</TD>
+<TD WIDTH=134 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+18:30:00<BR>
+</TD>
+<TD WIDTH=134 >
+19:45:00<BR>
+</TD>
+<TD WIDTH=134 >
+MW<BR>
+</TD>
+<TD WIDTH=134 >
+2<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+15:30:00<BR>
+</TD>
+<TD WIDTH=134 >
+16:45:00<BR>
+</TD>
+<TD WIDTH=134 >
+MW<BR>
+</TD>
+<TD WIDTH=134 >
+3<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+15:30:00<BR>
+</TD>
+<TD WIDTH=134 >
+16:45:00<BR>
+</TD>
+<TD WIDTH=134 >
+TTh<BR>
+</TD>
+<TD WIDTH=134 >
+4<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=134 >
+Etc.<BR>
+</TD>
+<TD WIDTH=134 >
+<BR></TD>
+<TD WIDTH=134 >
+<BR></TD>
+<TD WIDTH=134 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>
+
+<b><center>
+Term
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="178">
+      <COL width="178">
+      <COL width="178">
+</COLGROUP>
+<TR>
+<TD WIDTH=178 >
+semester
+<BR>
+</TD>
+<TD WIDTH=178 >
+year
+<BR>
+</TD>
+<TD WIDTH=178 >
+term_id<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=178 >
+Fall<BR>
+</TD>
+<TD WIDTH=178 >
+2000<BR>
+</TD>
+<TD WIDTH=178 >
+1<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=178 >
+Spring<BR>
+</TD>
+<TD WIDTH=178 >
+2001<BR>
+</TD>
+<TD WIDTH=178 >
+2<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 8, SQL & Normalization Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+Comments
+about Previous Slide
+
+</center></b>
+<BR>The
+schedule table is now in 2NF
+<BR><BR>What
+about the other tables?
+<BR><BR>If
+not how would you fix them?
+<BR><BR>Can
+you find a better way to decompose the original table?
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 8, SQL & Normalization Slide # 18</A><!firstVideo18></pre></DIV><a name="_Toc474483437"></a><BR>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Third
+Normal Form (3NF)
+</H2>
+<BR>An
+entity is in third normal form if
+<BR><BR>
+<UL>
+<LI>   It
+is in 2NF and
+<LI>   All
+non-key attributes must only be dependent on the primary key
+</UL><BR>
+
+<b><center>
+Customer
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="63">
+      <COL width="85">
+      <COL width="63">
+      <COL width="90">
+      <COL width="117">
+      <COL width="45">
+      <COL width="36">
+</COLGROUP>
+<TR>
+<TD WIDTH=63 >
+Name<BR>
+</TD>
+<TD WIDTH=85 >
+Address<BR>
+</TD>
+<TD WIDTH=63 >
+City<BR>
+</TD>
+<TD WIDTH=90 >
+State
+Name
+<BR>
+</TD>
+<TD WIDTH=117 >
+State
+abbreviation
+<BR>
+</TD>
+<TD WIDTH=45 >
+zip<BR>
+</TD>
+<TD WIDTH=36 >
+id<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=63 >
+<BR></TD>
+<TD WIDTH=85 >
+<BR></TD>
+<TD WIDTH=63 >
+<BR></TD>
+<TD WIDTH=90 >
+<BR></TD>
+<TD WIDTH=117 >
+<BR></TD>
+<TD WIDTH=45 >
+<BR></TD>
+<TD WIDTH=36 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>State
+abbreviation depends on State Name
+<BR><BR>Table
+is not in 3NF
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 8, SQL & Normalization Slide # 19</A><!firstVideo19></pre></DIV><a name="_Toc474483438"></a><BR>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+Other
+Normal Forms
+</H2>
+<BR>
+<UL>
+<LI>   Boyce-Codd
+normal form (BCNF)
+<LI>   Fourth
+normal form (4NF)
+<LI>   Fifth
+normal form (5NF)
+</UL><BR>These
+are beyond the scope of this course
+<BR><BR>See
+your local database course/textbook
+<BR><BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../sql1/sql1.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs580/notes/sql2/sql2.html&width=0&type=alt>
+	</SUB> visitors since 05-Feb-04
+	&nbsp&nbsp&nbsp<A HREF="../jdbc/jdbc.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

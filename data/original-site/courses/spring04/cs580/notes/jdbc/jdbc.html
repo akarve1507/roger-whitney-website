@@ -1,0 +1,1274 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word X on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS580: Doc 9, JDBC
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 580 Client-Server<BR>
+		Spring Semester, 2004<BR>
+		JDBC
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../sql2/sql2.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../vwdatabase/vwdatabase.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 2004, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 10-Feb-04</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+ 
+
+<BR>
+
+<b><center>
+References
+</center></b>
+<BR><A HREF="http://java.sun.com/j2se/1.4/docs/guide/jdbc/index.html">http://java.sun.com/j2se/1.4/docs/guide/jdbc/index.html</A>
+ Sun's on-line JDBC Tutorial &amp; Documentation
+<BR><BR><BR>Client/Server
+Programming with Java and CORBA, Orfali and Harkey, John Wiley and Sons, Inc.
+1997
+<BR><BR>Connector-J,
+MySql JDBC Driver Documentation, 
+<A HREF="http://www.mysql.com/documentation/connector-j/index.html">http://www.mysql.com/documentation/connector-j/index.html</A><BR><BR><BR>PostgreSQL
+JDBC Documentation, 
+<A HREF="http://www.ca.postgresql.org/users-lounge/docs/7.2/postgres/jdbc.html">http://www.ca.postgresql.org/users-lounge/docs/7.2/postgres/jdbc.html</A>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 9, JDBC Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc474911190"></a><BR>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+SQL
+and Java
+</H1>
+
+<b><center>
+Some
+Jargon
+
+</center></b>
+<BR>SQL
+Access Group (SAG) - multivendor "Standards" group
+<BR><BR>SQL
+Call Level Interface (CLI) 
+<BR>
+
+<dl><dl>
+<dt>SAG
+standard for remote connects to a database
+</dl></dl>
+<BR>CLI
+uses drivers to the database
+<BR><BR>Program
+uses a driver manager to talk to the driver
+<BR><BR>The
+driver is database specific
+<BR><BR><BR>In
+1996 X/Open CLI was adapted by ISO to become ISO 9075-3 Call level Interface
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 9, JDBC Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Microsoft's
+Open Database Connectivity (ODBC) 
+
+</center></b>
+
+<dl><dl>
+<dt></dl></dl>
+Extension
+of the SAG CLI
+<BR><BR>ODBC
+2.0 (32 bit) has three conformance levels
+<BR><BR>
+<UL>
+<LI>   Core</UL>
+<dl><dl>
+<dt>23
+API calls for basic SQL stuff
+</dl></dl>
+<BR>
+<UL>
+<LI>   Level
+1 
+</UL>
+<dl><dl>
+<dt>19
+API calls for large objects (BLOBs) and driver-specific
+</dl></dl>
+<BR>
+<UL>
+<LI>   Level
+2
+</UL>
+<dl><dl>
+<dt>19
+API calls for scrolling (cursors)
+</dl></dl>
+<BR>ODBC
+3.0
+<BR><BR>
+<UL>
+<LI>   Unicode<LI>   Aligns
+ODBC closer to ISO SQL-92 CLI 
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 9, JDBC Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc474911191"></a><BR>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+JDBC
+</H1>
+
+<b><center>
+Java
+Database Connectivity
+
+</center></b>
+<BR>Sun
+states
+<BR>
+
+<dl><dl>
+<dt>JDBC
+is a trademark and 
+
+<dt>Not
+an abbreviation for Java Database Connectivity
+</dl></dl>
+<BR>JDBC
+is a portable SQL CLI written in Java.
+<BR><BR>Versions
+of JDBC
+<BR>
+<UL>
+<LI>   JDBC
+1.x
+<LI>   JDBC
+2.x
+<LI>   JDBC
+3.0 (In JDK 1.4)
+<LI>   JDBC
+4.0
+</UL><BR>
+
+<b><center>
+JDBC
+1.x
+
+</center></b>
+<BR>Basic
+SQL functionality
+<BR><BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 9, JDBC Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+JDBC
+2.1 Core
+
+</center></b>
+<BR>Standard
+part of JDK 1.2
+<BR><BR>JDBC
+drivers must implement JDBC 2.x before you can use it
+<BR><BR>MySQL
+driver for JDBC 2.x is in pre-beta release
+<BR><BR>Additional
+Features
+<BR>
+<UL>
+<LI>   Scrollable
+result sets
+<LI>   Updateable
+result sets
+</UL>
+<dl><dl>
+<dt>Can
+change the result of a query locally &amp; in database
+</dl></dl>
+<UL>
+<LI>   Batch
+updates
+<LI>   BLOB,
+CLOB support
+</UL><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 9, JDBC Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+JDBC
+2.0 Package 
+
+</center></b>
+<BR>Now
+java.sql
+<BR><BR>Once
+was optional Java package javax.sql
+<BR><BR><BR>
+<UL>
+<LI>   Java
+Naming and Directory Interface (JNDI) support
+<LI>   Connection
+pooling
+<LI>   Distributed
+transactions
+<LI>   JavaBean
+RowSets
+</UL>
+<dl><dl>
+<dt>Access
+any tabular data (files, spreadsheets)
+
+<dt>Make
+old drivers scrollable &amp; updateable
+
+<dt>Wraps
+JDBC driver for use in GUI
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 9, JDBC Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+JDBC
+3.0
+
+</center></b>
+<BR>java.sql
+&amp; javax.sql in JDK 1.4
+<BR><BR>Most
+advanced features are in javax.sql
+<BR><BR>
+<UL>
+<LI>   Set,
+release, or rollback a transaction to designated savepoints
+<LI>   Reuse
+of prepared statements by connection pools
+<LI>   Connection
+pool configuration
+<LI>   Retrieval
+of parameter metadata
+<LI>   Retrieval
+of auto-generated keys
+<LI>   Ability
+to have multiple open ResultSet objects
+<LI>   Passing
+parameters to CallableStatement objects by name
+<LI>   Holdable
+cursor support
+<LI>   BOOLEAN
+data type
+<LI>   Making
+internal updates to the data in Blob and Clob objects
+<LI>   Retrieving
+and updating the object referenced by a Ref object
+<LI>   Updating
+of columns containing BLOB, CLOB, ARRAY and REF types
+<LI>   DATALINK/URL
+data type
+<LI>   Transform
+groups and type mapping
+<LI>   DatabaseMetadata
+APIs
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 9, JDBC Slide # 8</A><!firstVideo8></pre></DIV><a name="_Toc474911192"></a><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+JDBC
+Architecture
+</H2>
+<BR>
+
+<b><center>
+<IMG HEIGHT=242 WIDTH=432 SRC="jdbc00.gif">
+</center></b>
+<BR>JDBC
+driver provides connections to database via drivers
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 9, JDBC Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+JDBC
+Drivers, JDBC Versions &amp; Java API
+
+</center></b>
+<BR>java.sql.*
+is mainly interfaces for JDBC Drivers
+<BR><BR>The
+driver for the database determines the actual functionality
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 9, JDBC Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+Sample
+JDBC Use
+
+</center></b>
+<BR>
+
+<PRE>
+import java.sql.*;
+public class SampleConnection 
+   {
+    public static void main (String args[]) throws Exception
+      {
+      String dbUrl = "jdbc:mysql://rugby.sdsu.edu:8777/test";
+      String user = "whitney";
+      String password = "mylittleSecret";
+      System.out.println("Load Driver!");
+      Class.forName("com.mysql.jdbc.Driver");
+      Connection rugby;
+      rugby = DriverManager.getConnection( dbUrl, user, password);
+      Statement getTables = rugby.createStatement();
+      ResultSet tableList = 
+         getTables.executeQuery("SELECT * FROM name");
+      while (tableList.next() )
+         System.out.println("Last Name: " + tableList.getString(1) + '\t' + 
+                       "First Name: " + tableList.getString( "first_name"));
+      rugby.close();
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 9, JDBC Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+
+<b><center>
+DownLoading
+the MySQl JDBC Driver
+
+</center></b>
+<BR><A HREF="http://www.mysql.com/downloads/api-jdbc-stable.html">http://www.mysql.com/downloads/api-jdbc-stable.html</A><BR><BR>Contains
+the jar file mysql-connector-java-3.0.10-stable-bin.jar
+<BR><BR>Needs
+to be in your classpath
+<BR><BR>Implements
+JDBC 3.0, but some of the advance features are not functional
+<BR><BR>See
+the documentation at:
+<BR><BR><A HREF="http://www.mysql.com/documentation/connector-j/index.html">http://www.mysql.com/documentation/connector-j/index.html</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 9, JDBC Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc474911193"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Using
+JDBC
+</H2>
+<BR>Step
+1. Load the driver(s)
+<BR><BR>Step
+2. Connect to the database
+<BR><BR>Step
+3. Issue queries and receive results
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 9, JDBC Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Loading
+a Driver
+
+</center></b>
+<BR>
+
+<b><center>
+The
+most commonly used way
+
+</center></b>
+<BR>A
+well-written JDBC driver is loaded using Class.forName
+<BR><BR>To
+load the Oracle driver
+<BR><BR>
+
+<PRE>
+import java.sql.*; 
+class JdbcTest
+{ 
+   public static void main (String args [])  throws
+                        ClassNotFoundException
+   { 
+      Class.forName ("oracle.jdbc.OracleDriver");
+   }
+}
+</PRE>
+<BR>This
+requires that oracle package be in your path
+<BR><BR>A
+properly written driver will register itself with the DriverManager class
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 9, JDBC Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Loading
+a Driver
+
+</center></b>
+<BR>
+
+<b><center>
+The
+Recommended Way
+
+</center></b>
+<BR>Use
+the command line to specify the driver
+<BR><BR>
+
+<PRE>
+java &#8211;Djdbc.drivers=org.postgresql.Driver yourProgramName
+</PRE>
+<BR><BR>Makes
+it easier to change database vendors with out recompiling the code
+<BR><BR>Long
+command lines need script to run
+<BR><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 9, JDBC Slide # 15</A><!firstVideo15></pre></DIV><a name="_Toc474911194"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+JDBC
+Drivers
+</H2>
+<BR>Java
+supports four types of JDBC drivers
+<BR><BR><BR>
+<OL>
+<LI>   JDBC-ODBC
+bridge plus ODBC driver
+</OL>
+<dl><dl>
+<dt>Java
+code access ODBC native binary drivers
+
+<dt>ODBC
+driver accesses databases
+
+<dt>ODBC
+drivers must be installed on each client
+</dl></dl>
+<BR>
+<OL>
+<LI>   Native-API
+partly-Java driver
+</OL>
+<dl><dl>
+<dt>Java
+code accesses database specific native binary drivers
+</dl></dl>
+<BR>
+<OL>
+<LI>   JDBC-Net
+pure Java driver 
+</OL>
+<dl><dl>
+<dt>Java
+code accesses database via DBMS-independent net protocol
+</dl></dl>
+<BR>
+<OL>
+<LI>   Native-protocol
+pure Java driver
+</OL>
+<dl><dl>
+<dt>Java
+code accesses database via DBMS-specific net protocol
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 9, JDBC Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+JDBC
+URL Structure
+
+</center></b>
+<BR>jdbc:&lt;subprotocol&gt;:&lt;subname&gt;<BR><BR>&lt;subprotocol&gt;
+<BR>
+
+<dl><dl>
+<dt>Name
+of the driver or database connectivity mechanism
+</dl></dl>
+<BR>&lt;subname&gt;
+<BR>
+
+<dl><dl>
+<dt>Depends
+on the &lt;subprotocol&gt;, can vary with vender
+
+<dt>If
+connection goes over Internet subname is to contain net URL
+
+<dt>jdbc:mysql://fargo.sdsu.edu:5555/WHITNEYR</dl></dl>
+<BR><BR>
+
+<b><center>
+ODBC
+Subprotocol
+
+</center></b>
+<BR>
+
+<PRE>
+jdbc:odbc:&lt;data-source-name&gt;[;&lt;attribute-name&gt;=&lt;attribute-value&gt;]*
+</PRE>
+<BR><BR>Examples<BR><BR>
+
+<PRE>
+jdbc:odbc:qeor7
+jdbc:odbc:wombat
+jdbc:odbc:wombat;CacheSize=20;ExtensionCase=LOWER
+jdbc:odbc:qeora;UID=kgh;PWD=fooey
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 9, JDBC Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+
+<b><center>
+PostgreSQL
+Subprotocol
+
+</center></b>
+<BR><BR>
+
+<PRE>
+jdbc:postgresql:database
+jdbc:postgresql://host/database
+jdbc:postgresql://host:port/database
+</PRE>
+<BR>
+
+<b><center>
+MySQL
+Subprotocol
+
+</center></b>
+<BR><BR>
+
+<PRE>
+jdbc:mysql://[host][,failoverhost...][:port]/[database]
+[?propertyName1][=propertyValue1][&amp;propertyName2][=propertyValue2]...
+</PRE>
+<BR>hostname
+defaults to 127.0.0.1
+<BR>port
+defaults to 3306
+<BR><BR>Legal
+values for properties can be found at:
+<BR><A HREF="http://www.mysql.com/documentation/connector-j/index.html#id2800782">http://www.mysql.com/documentation/connector-j/index.html#id2800782</A><BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 9, JDBC Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+DriverManager.getConnection
+- Using JDBC URL
+
+</center></b>
+<BR>Three
+forms:
+<BR><BR>
+
+<PRE>
+getConnection(URL, Properties) 
+getConnection(URL, userName, Password) 
+getConnection(URLWithUsernamePassword) 
+</PRE>
+<BR>Form
+1
+<BR>
+
+<PRE>
+   static String ARS_URL = "jdbc:oracle:@PutDatabaseNameHere";
+   DriverManager.getConnection(ARS_URL, "whitney","secret");
+</PRE>
+Form
+2
+<BR>
+
+<PRE>
+   DriverManager.getConnection(
+      "jdbc:oracle:whitney/secret@PutDatabaseNameHere");
+</PRE>
+Form
+3
+<BR>
+
+<PRE>
+   java.util.Properties info = new java.util.Properties();
+   info.addProperty ("user", "whitney");
+   info.addProperty ("password","secret");
+   DriverManager getConnection (ARS_URL ,info );
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 9, JDBC Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+java.sql.DriverManager
+</center></b>
+<BR>Driver
+related methods
+<BR>
+<UL>
+<LI>   deregisterDriver(Driver)
+<LI>   getDriver(String)
+<LI>   getDrivers()
+<LI>   registerDriver(Driver)
+</UL><BR>Connecting
+to a database
+<BR>
+<UL>
+<LI>   getConnection(String,
+Properties) 
+<LI>   getConnection(String,
+String, String) 
+<LI>   getConnection(String)
+</UL><BR>
+<UL>
+<LI>   getLoginTimeout()
+<LI>   setLoginTimeout(int)</UL><BR>Logging/tracing/Debugging<BR>
+<UL>
+<LI>   getLogStream()
+<LI>   setLogStream(PrintStream)
+<LI>   println(String)
+</UL>
+<PRE>
+   Print a message to the current JDBC log stream 
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 9, JDBC Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+DataSource
+</center></b>
+<BR>The
+current recommended way to get a connection is using a DataSource
+<BR><BR>In
+theory DataSource supports connection pooling
+<BR><BR>DataSources
+are optional in JDBC 2.0
+<BR><BR>MySql
+DataSource is a wrapper for DriverManager
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 9, JDBC Slide # 21</A><!firstVideo21></pre></DIV><a name="_Toc474911195"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Queries</H2>
+<BR>
+
+<PRE>
+      Connection toFargo = 
+         DriverManager.getConnection(database, user, password);
+      
+      Statement namesTable = toFargo.createStatement();
+      ResultSet namesFound = 
+         namesTable.executeQuery("SELECT * FROM name");
+</PRE>
+<BR>executeUpdate<BR>
+
+<dl><dl>
+<dt>Use
+for INSERT, UPDATE, DELETE or SQL that return nothing
+</dl></dl>
+executeQuery<BR>
+
+<dl><dl>
+<dt>Use
+for SQL (SELECT) that return a result set
+</dl></dl>
+<BR>execute<BR>
+
+<dl><dl>
+<dt>Use
+for SQL that return multiple result sets
+
+<dt>Uncommon</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 9, JDBC Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+ExecuteUpdate
+Example
+   
+</center></b>
+<BR>
+
+<PRE>
+   public static void main (String args[])  throws Exception
+      {
+      String dbUrl = "jdbc:mysql://rugby.sdsu.edu:8777/test";
+      String user = "whitney";
+      String password = "SCECmysql";
+      System.out.println("Load Driver!");
+      Class.forName("com.mysql.jdbc.Driver");
+      Connection rugby;
+      rugby = DriverManager.getConnection( dbUrl, user, password);
+      Statement getTables = rugby.createStatement();
+      int rowsModified = 
+         getTables.executeUpdate("UPDATE name 
+            SET first_name = 'foo' WHERE last_name='Whitney'");
+      System.out.println( "Number of rows modified: " + rowsModified);
+      
+      rugby.close();
+    }
+</PRE>
+<BR>
+
+<dl><dl>
+<dt>
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 9, JDBC Slide # 23</A><!firstVideo23></pre></DIV></dl></dl>
+
+<b><center>
+ResultSet
+- Result of a Query
+
+</center></b>
+<BR>JDBC
+returns a ResultSet as a result of a query
+<BR><BR>A
+ResultSet contains all the rows and columns that satisfy the SQL statement
+<BR><BR>A
+cursor is maintained to the current row of the data
+<BR><BR>The
+cursor is valid until the ResultSet object or its Statement object is closed
+<BR><BR>next()
+method advances the cursor to the next row
+<BR><BR>You
+can access columns of the current row by index or name
+<BR><BR>ResultSet
+has getXXX methods that:
+<BR><BR>   have
+either a column name or column index as argument
+<BR><BR>   return
+the data in that column converted to type XXX
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 9, JDBC Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+getObject
+</center></b>
+<BR>A
+replacement for the getXXX methods
+<BR><BR>Rather
+than
+<BR><BR>
+
+<PRE>
+      ResultSet tableList = 
+         getTables.executeQuery("SELECT * FROM name");
+      String firstName = tableList.getString( 1);
+</PRE>
+<BR>Can
+use
+<BR><BR>
+
+<PRE>
+      ResultSet tableList = 
+         getTables.executeQuery("SELECT * FROM name");
+      String firstName = (String) tableList.getObject( 1);
+</PRE>
+<BR>getObject(
+int k) returns the object in the k&#8217;th column of the current row
+<BR><BR>getObject(
+String columnName) returns the object in the named column
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 9, JDBC Slide # 25</A><!firstVideo25></pre></DIV><a name="_Toc474911196"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+SQL
+Data Types and Java
+</H2>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="212">
+      <COL width="220">
+</COLGROUP>
+<TR>
+<TD WIDTH=212 >
+<H6 ALIGN=LEFT>
+SQL
+type
+</H6>
+</TD>
+<TD WIDTH=220 >
+<H6 ALIGN=LEFT>
+Java
+type
+</H6>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+CHAR<BR>
+</TD>
+<TD WIDTH=220 >
+String<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+VARCHAR<BR>
+</TD>
+<TD WIDTH=220 >
+String
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+LONGVARCHAR<BR>
+</TD>
+<TD WIDTH=220 >
+String<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+NUMERIC<BR>
+</TD>
+<TD WIDTH=220 >
+java.math.BigDecimal<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+DECIMAL<BR>
+</TD>
+<TD WIDTH=220 >
+java.math.BigDecimal<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+BIT<BR>
+</TD>
+<TD WIDTH=220 >
+boolean<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+TINYINT<BR>
+</TD>
+<TD WIDTH=220 >
+byte<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+SMALLINT<BR>
+</TD>
+<TD WIDTH=220 >
+short<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+INTEGER<BR>
+</TD>
+<TD WIDTH=220 >
+int<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+BIGINT<BR>
+</TD>
+<TD WIDTH=220 >
+long<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+REAL<BR>
+</TD>
+<TD WIDTH=220 >
+float<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+FLOAT<BR>
+</TD>
+<TD WIDTH=220 >
+double<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+DOUBLE<BR>
+</TD>
+<TD WIDTH=220 >
+double<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+BINARY<BR>
+</TD>
+<TD WIDTH=220 >
+byte[]<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+VARBINARY<BR>
+</TD>
+<TD WIDTH=220 >
+byte[]<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+LONGVARBINARY<BR>
+</TD>
+<TD WIDTH=220 >
+byte[]<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+DATE<BR>
+</TD>
+<TD WIDTH=220 >
+java.sql.Date<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+TIME<BR>
+</TD>
+<TD WIDTH=220 >
+java.sql.Time<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+TIMESTAMP<BR>
+</TD>
+<TD WIDTH=220 >
+java.sql.Timestamp<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 9, JDBC Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+Some
+Result Set Issues
+
+</center></b>
+<BR>What
+happens when we call next() too many times?
+<BR><BR>What
+happens if we try to access data before we call next?
+<BR><BR>In
+both cases an java.sql.SQLException is thrown
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 9, JDBC Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+
+Mixing ResultSets
+
+</center></b>
+<BR>Can't
+have two active result sets on same statement
+<BR><BR>
+
+<PRE>
+Statement namesTable = toFargo.createStatement();
+      Connection rugby;
+      rugby = DriverManager.getConnection( dbUrl, user, password);
+      Statement getTables = rugby.createStatement();
+      ResultSet count = 
+         getTables.executeQuery("SELECT COUNT(*) FROM name");
+      ResultSet tableList = 
+         getTables.executeQuery("SELECT * FROM name");
+      
+      while (tableList.next() )
+         System.out.println("Last Name: " + tableList.getObject(1) + '\t' + 
+                       "First Name: " + tableList.getObject( "first_name"));
+      // Raises java.sql.SQLException
+      count.getObject(1);
+      rugby.close();
+</PRE>
+
+<b><center>
+
+</center></b>
+<BR>this
+can happen two threads have access to the same statement
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 9, JDBC Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+Two
+Statements on one Connection work
+
+</center></b>
+<BR>
+
+<PRE>
+      Connection rugby;
+      rugby = DriverManager.getConnection( dbUrl, user, password);
+      Statement getTables = rugby.createStatement();
+      Statement tableSize = rugby.createStatement();
+      ResultSet count = 
+         getTables.executeQuery("SELECT COUNT(*) FROM name");
+      ResultSet tableList = 
+         tableSize.executeQuery("SELECT * FROM name");
+      
+      while (tableList.next() )
+         System.out.println("Last Name: " + tableList.getObject(1) + '\t' + 
+                       "First Name: " + tableList.getObject( "first_name"));
+      count.next();
+      System.out.println("Count: " + count.getObject(1) );
+      count.close();
+      tableList.close();
+      rugby.close();
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 9, JDBC Slide # 29</A><!firstVideo29></pre></DIV><a name="_Toc474911197"></a>
+</PRE>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Threads
+&amp; Connections
+</H2>
+<BR>Some
+JDBC drivers are not thread safe
+<BR><BR>
+
+<dl><dl>
+<dt>If
+two threads access the same connection results may get mixed up
+</dl></dl>
+<BR>PostgreSQL
+&amp; MySql drivers are thread safe
+<BR><BR>When
+two threads make a request on the same connection
+<BR><BR>
+<UL>
+<LI>   The
+second thread blocks until the first thread get it its results
+</UL><BR><BR>Can
+use more than one connection but
+<BR><BR>
+<UL>
+<LI>   Each
+connection requires a process on the database
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 9, JDBC Slide # 30</A><!firstVideo30></pre></DIV><a name="_Toc474911198"></a><BR>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Transactions</H2>
+<BR>A
+transaction consists of one or more statements that have been executed and
+completed
+<BR><BR>A
+transaction ends when a commit or rollback is sent
+<BR><BR>Connections
+are opened in auto commit mode: 
+<BR><BR>
+
+<dl><dl>
+<dt>when
+a statement is completed, it is committed
+</dl></dl>
+<BR><BR>
+
+<b><center>
+Transactions
+and Concurrency
+
+</center></b>
+<BR>What
+happens to data that is changed in a transaction, but not yet committed?
+<BR><BR>Can
+other programs access the old or new values?
+<BR><BR>Use
+setTransactionIsolation(int) in Connection class to set access levels
+<BR><BR>Access
+levels are given as static fields of Connection class
+<BR><BR>
+TRANSACTION_NONE 
+<BR>
+TRANSACTION_READ_COMMITTED 
+<BR>
+TRANSACTION_READ_UNCOMMITTED 
+<BR>
+TRANSACTION_REPEATABLE_READ 
+<BR>
+TRANSACTION_SERIALIZABLE 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 9, JDBC Slide # 31</A><!firstVideo31></pre></DIV>
+
+<b><center>
+Transaction
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+import java.sql.*; 
+public static void main (String args[])  throws Exception
+      {
+      String dbUrl = "jdbc:mysql://rugby.sdsu.edu:8777/test";
+      String user = "whitney";
+      String password = "SCECmysql";
+      System.out.println("Load Driver!");
+      Class.forName("com.mysql.jdbc.Driver");
+      
+      Connection rugby;
+      rugby = DriverManager.getConnection( dbUrl, user, password);
+      rugby.setAutoCommit(false);
+      Statement update  = rugby.createStatement();
+      update.executeUpdate("INSERT INTO name 
+            (first_name, last_name) VALUES ( 'Donald', 'Duck') ");
+      update.executeUpdate("INSERT INTO name 
+            (first_name, last_name) VALUES ( 'Micky', 'Mouse') ");
+      rugby.rollback();
+      update.close();
+      Statement getTables  = rugby.createStatement();
+      ResultSet tableList = 
+         getTables.executeQuery("SELECT * FROM name");
+      while (tableList.next() )
+         System.out.println("Last Name: " + tableList.getObject(1) + '\t' + 
+                       "First Name: " + tableList.getObject( "first_name"));
+      rugby.close();
+    }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 9, JDBC Slide # 32</A><!firstVideo32></pre></DIV>
+</PRE>
+
+<b><center>
+MySql
+&amp; Transactions
+
+</center></b>
+<BR>Note
+that MySql does not support transactions unless it is a recent version and is
+configured to do so. 
+<BR><BR><BR>There
+is a test to see if the database supports transactions
+<BR><BR>However,
+it did return the incorrect answer when I tested the code
+<BR><BR><BR>
+
+<PRE>
+      Connection rugby;
+      rugby = DriverManager.getConnection( dbUrl, user, password);
+      rugby.setAutoCommit(false);
+      boolean hasTransactions = 
+         ((com.mysql.jdbc.Connection)rugby).supportsTransactions();
+      System.out.println( "Supports transctions? " + hasTransactions);
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 9, JDBC Slide # 33</A><!firstVideo33></pre></DIV><a name="_Toc474911199"></a><BR>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+PreparedStatement</H2>
+<BR>PreparedStatement
+objects contain SQL statements that have been sent to the database to be
+prepared for execution
+<BR><BR>The
+SQL statements contains variables (IN parameters) which are given values before
+statement is executed
+<BR><BR>Only
+makes sense to use if database and driver keeps statements open after they have
+been committed
+<BR><BR>IN
+parameters are indicated by a ?
+<BR><BR>Values
+are set by position
+<BR><BR>
+
+<PRE>
+String flightOut =    "SELECT * FROM AirlineSchedule 
+            WHERE from = ?";
+</PRE>
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 9, JDBC Slide # 34</A><!firstVideo34></pre></DIV>
+
+<b><center>
+PreparedStatement
+Example
+
+</center></b>
+<BR>
+
+<PRE>
+import java.sql.*; 
+import java.io.*; 
+      Connection rugby;
+      rugby = DriverManager.getConnection( dbUrl, user, password);
+      
+      String findPerson = 
+         "SELECT * FROM name WHERE last_name = ?";
+      PreparedStatement  find  = rugby.prepareStatement( findPerson );
+      find.setObject( 1, "whitney" );
+      ResultSet person =  find.executeQuery();
+      while (person.next() )
+         System.out.println("Last Name: " + person.getObject(1) + '\t' + 
+                       "First Name: " + person.getObject( "first_name"));
+      find.clearParameters();
+      find.setObject( 1, "olson" );
+      person = find.executeQuery();
+      while (person.next() )
+         System.out.println("Last Name: " + person.getObject(1) + '\t' + 
+                       "First Name: " + person.getObject( "first_name"));
+      rugby.close();
+</PRE>
+<BR>Works
+in MySql
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio35><A name="slide35">Doc 9, JDBC Slide # 35</A><!firstVideo35></pre></DIV><a name="_Toc474911200"></a><BR>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Batch
+Updates
+</H2>
+<BR>Allows
+one to send a batch of updates in one request
+<BR><BR>
+
+<PRE>
+   Connection rugby;
+   rugby = DriverManager.getConnection( dbUrl, user, password);
+      
+   Statement  batch  = rugby.createStatement();
+   batch.addBatch("INSERT INTO name (first_name, last_name) 
+            VALUES ('Lion', 'King')");
+   batch.addBatch("INSERT INTO name (first_name, last_name) 
+            VALUES ('Little', 'Nemo')");
+   int[] updates = batch.executeBatch();
+   for( int k = 0; k &lt; updates.length;k++)
+      System.out.println( "Update " + k + " rows affected " + updates[k]);
+   rugby.close();
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio36><A name="slide36">Doc 9, JDBC Slide # 36</A><!firstVideo36></pre></DIV><a name="_Toc474911201"></a><BR>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+CallableStatement</H2>
+<BR>Some
+databases have stored procedures (a procedure of SQL statements)
+<BR><BR>CallableStatement
+allows a Java program to invoke a stored procedure in a database
+<BR><BR><BR><BR>
+
+<b><center>
+DatabaseMetaData
+</center></b>
+<BR>The
+class DatabaseMetaData allows you to obtain information about the database
+<BR><BR>The
+113 methods in DatabaseMetaData give you more information than you thought
+possible
+<BR>
+
+<b><center>
+
+</center></b>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>2004 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../sql2/sql2.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring04/cs580/notes/jdbc/jdbc.html&width=0&type=alt>
+	</SUB> visitors since 10-Feb-04
+	&nbsp&nbsp&nbsp<A HREF="../vwdatabase/vwdatabase.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>
