@@ -1,0 +1,384 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS635: Doc 13, Motivating the Product Trader
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 635: Advanced Object-Oriented Design & Programming</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Motivating the Product Trader</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 13, Motivating the Product Trader </h3></center>
+
+  
+ 
+  
+ 
+ 
+
+<BR>
+
+<TABLE BORDER WIDTH=301>
+<TR VALIGN=top><TD>Reference </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Towards a Simplified Product
+Trader </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...When would we Use
+ProductTrader? </TD><TD> slide #   14</TD></TR>
+</TABLE>
+<A NAME="XXYXX"></A><P>
+<CENTER><B><H1>Reference</H1>
+</B></CENTER><BR>
+Product Trader, by Baumer &amp Riehle in Pattern Languages of Program
+Design 3, Eds Martin, Riehle, Buschman, 1998, pp 29-46.<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 13, Motivating the Product Trader Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H1>Towards a Simplified Product Trader</H1>
+</B></CENTER><CENTER><IMG SRC="widgetClasses.gif" WIDTH=295 HEIGHT=215 ALIGN=baseline><BR>
+</CENTER><PRE>     
+</PRE><PRE>class ApplicationClass     {
+     AbstractWidget a;
+     
+     public appMethod1()     {
+          AbstractWidget d = new Widget();
+          d.widgetMethod1();
+          AbstractWidget e = new Widget();
+          blah;
+     }
+</PRE><BR>
+The "new Widget()" hard coded in the program can
+cause problems<BR>
+<BR>
+Factory Method, Prototype, and Abstract Factory help
+remove this problem<BR>
+<BR>
+What if we want to create both a Widget and a WidgetB
+in the Application Class and want to avoid hard coding 
+"new Widget()" and "new WidgetB()" in our code?<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 13, Motivating the Product Trader Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>But First Things First!<BR>
+</B></CENTER><BR>
+What does it mean to say:<P>
+<DL>
+<DD>What if we want to create both a Widget and a
+WidgetB in the Application Class and want to avoid
+hard coding  "new Widget()" and "new WidgetB()"
+in our code?</DL>
+<BR>
+Where is the variation going to be?<P>
+<CENTER><IMG SRC="widgetClasses.gif" WIDTH=295 HEIGHT=215 ALIGN=baseline><BR>
+</CENTER><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 13, Motivating the Product Trader Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Solution 1. Two Factory Methods<BR>
+</B></CENTER><BR>
+<PRE>class ApplicationClass     {
+     AbstractWidget a;
+     AbstractWidget b;
+     
+     // If C+ make this a virtual function and use pointers
+     // to ApplicationClass object
+     <B>protected AbstractWidget createWidget() {
+          return new Widget();
+     }
+
+     protected AbstractWidget createWidgetB() {
+          return new WidgetB();
+     }</B>
+          
+     public appMethod1()     {
+          AbstractWidget d = createWidget();
+          d.widgetMethod1();
+          blah;
+          AbstractWidget e = createWidgetB();
+          blah;
+     }
+     etc.
+}</PRE><P>
+What have we gained?<BR>
+What does it cost us?<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 13, Motivating the Product Trader Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Solution 2.  Use Java's forName<BR>
+</B></CENTER><BR>
+Java allows us to create an object from a string of the
+object's class<P>
+<PRE>class Example
+     {
+     public String toString()
+          {
+          return "This is a simple class";
+          }
+     }
+
+class Test
+     {
+     public  static  void  main( String  args[] ) 
+          throws Exception
+          {
+          Class which = Class.forName( "Example" );
+          Object whichOne = which.newInstance();
+          System.out.println( whichOne.toString() );
+          }
+     }
+</PRE><BR>
+<CENTER><B>Output</B><BR>
+</CENTER>This is a simple class<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 13, Motivating the Product Trader Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Solution 2.  Use Java's forName part A<BR>
+</B></CENTER><BR>
+<PRE>class ApplicationClass     {
+     AbstractWidget a;
+     AbstractWidget b;
+     
+     protected AbstractWidget createWidget(String type) {
+          return Class.forName( type ).newInstance();
+     }
+
+               
+     public appMethod1()     {
+          AbstractWidget d = createWidget( "Widget");
+          d.widgetMethod1();
+          blah;
+          AbstractWidget e = createWidgetB( "widgetB");
+          blah;
+     }
+     etc.
+}
+</PRE><BR>
+What have we gained?<BR>
+What does it cost us?<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 13, Motivating the Product Trader Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Solution 2.  Use Java's forName part B<BR>
+</CENTER></B><BR>
+<PRE>class ApplicationClass     {
+     String  widgetType;
+     String  anotherWidgetType;
+     
+     public ApplicationClass( String typeA, String typeB ) {
+          widgetType = typeA;
+          anotherWidgetType = typeB;
+     }
+
+     protected AbstractWidget createWidget(String type) {
+          return Class.forName( type ).newInstance();
+     }
+
+               
+     public appMethod1()     {
+          AbstractWidget d = createWidget(  widgetType );
+          d.widgetMethod1();
+          blah;
+          AbstractWidget e = 
+               createWidgetB( anotherWidgetType );
+          blah;
+     }
+     etc.
+}
+</PRE><BR>
+What have we gained?<BR>
+What does it cost us?<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 13, Motivating the Product Trader Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Solution 3. Factory Method with parameters<BR>
+</B></CENTER><BR>
+<PRE>class ApplicationClass     {
+     String  widgetType;
+     String  anotherWidgetType;
+     
+     public ApplicationClass( String typeA, String typeB ) {
+          widgetType = typeA;
+          anotherWidgetType = typeB;
+     }
+
+     protected AbstractWidget createWidget(String type) {
+          if ( type.equals( "A" ) )
+               return new Widget();
+
+          else if ( type.equals( "B" ) )
+               return Class.forName( type ).newInstance();
+     }
+
+               
+     public appMethod1()     {
+          AbstractWidget d = createWidget(  widgetType );
+          d.widgetMethod1();
+          blah;
+          AbstractWidget e = 
+               createWidgetB( anotherWidgetType );
+          blah;
+     }
+     etc.
+}
+</PRE><BR>
+What have we gained?<BR>
+What does it cost us?<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 13, Motivating the Product Trader Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Specification, Creators and Maps<BR>
+</B></CENTER><BR>
+The string parameter of createWidget() on the previous
+slide is a <B>specification</B><P>
+How to use the specification to create the desired object
+without using if statements or case statements?<P>
+<CENTER><B>Two Ways to avoid if Statements<BR>
+</B></CENTER><BR>
+A. Use a hash table ( which is just a map )<P>
+B. Polymorphism<P>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 13, Motivating the Product Trader Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Hash Table<BR>
+</B></CENTER><BR>
+Use each possible specification as a key in the hash table<BR>
+<BR>
+For the value stored at a key, place code that will create
+the desired widget, this code is called a creator<BR>
+<BR>
+The following example assumes Widgets have a clone
+method, that is they are prototypes!<P>
+<PRE>class ProductTrader     {
+     Hashtable creators;
+
+     public ProductTrader() {
+          creators = new HashTable();
+          mapSpecToCreators();
+     }
+
+     protected void mapSpecToCreators()  {
+          creators.put( "A", new WidgetX() );
+          creators.put( "B", new WidgetY() );
+          creators.put( "C", new WidgetX() )
+     }
+
+     public AbstractWidget create( String aSpec ) {
+          AbstractWidget copy =
+               (AbstractWidget) creators.get( aSpec );
+          return copy.clone();
+     }
+} </PRE><BR>
+<BR>
+We could extend the public interface to ProductTrader to
+allow run time setting of map from Specifications to
+Creators<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 13, Motivating the Product Trader Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Now for using the ProductTrader<BR>
+</B></CENTER><BR>
+<PRE>class ApplicationClass     {
+     ProductTrader  myTrader;
+     
+     public ApplicationClass( ProductTrader aTrader) {
+          myTrader = aTrader;
+     }
+               
+     public appMethod1()     {
+          AbstractWidget d = trader.create(  "B" );
+          d.widgetMethod1();
+          blah;
+          AbstractWidget e =  trader.create(  "A" );;
+          blah;
+     }
+     etc.
+}</PRE><BR>
+<BR>
+What have we gained?<BR>
+What does it cost us?<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 13, Motivating the Product Trader Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Polymorphism<BR>
+</B></CENTER><BR>
+For each possible specification create a class<P>
+<CENTER><IMG SRC="specification.gif" ALT="Specification Classes" WIDTH=200 HEIGHT=125 ALIGN=baseline><BR>
+</CENTER><P>
+<PRE>class ProductTrader     {
+     AbstractWidget create( A aSpec ) {
+          return new WidgetX();
+     }
+     
+     AbstractWidget create( B aSpec ) {
+          return new WidgetY();
+     }
+
+     AbstractWidget create( C aSpec ) {
+          return new WidgetX();
+     }
+} 
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 13, Motivating the Product Trader Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B></PRE>Now for using the ProductTrader<BR>
+</CENTER></B><BR>
+<PRE>class ApplicationClass     {
+     ProductTrader  myTrader;
+     
+     public ApplicationClass( ProductTrader aTrader) {
+          myTrader = aTrader;
+     }
+               
+     public appMethod1()     {
+          AbstractWidget d = trader.create(  new B() );
+          d.widgetMethod1();
+          blah;
+          AbstractWidget e =  trader.create( new A() );
+          blah;
+     }
+     etc.
+}</PRE><BR>
+<BR>
+What have we gained?<BR>
+What does it cost us?<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 13, Motivating the Product Trader Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>When would we Use ProductTrader?</H2>
+</B></CENTER><CENTER><B>Example 1 - Window Widget Layout<BR>
+</B></CENTER><BR>
+Goal<BR>
+<DL>
+<DD>Create on-line surveys via html forms using a text
+description of the questions<P>
+<DD>A description of the type of input for each question
+should generate proper type of input field and the
+proper type of check for valid data<P>
+<DD>Also need to generate code to store answers in a data
+base and code to generate and display summary of
+the survey</DL>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 13, Motivating the Product Trader Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Possible Text Description of  a Survey<BR>
+</B></CENTER><BR>
+&ltQUESTION On a scale of 1 - 10 how important is
+AZTEC Basketball to you? &gt<BR>
+&ltANSWER TYPE=integer START=1 END=10&gt<P>
+&ltQUESTION Describe your feelings toward the recent
+blue screen of death attack.&gt<BR>
+&ltANSWER TYPE=text &gt<P>
+<BR>
+To generate the html form for the survey we need to map
+strings like  "integer", "float", "text" to the proper html
+tags<P>
+The tags we generate might differ for different browsers
+(XML has some useful features which are not supported
+by all browsers) <P>
+To process the answers we need to map the same strings
+to the proper range checks<P>
+The use of if or case statements would make it hard to add
+more types of answers later on
+
+ 
+ 
+
+
+<hr size=1 noshade><center><sub><img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS635/notes/trader/trader.html&width=0&type=alt></sub> visitors since 05-Mar-98
+</center>
+

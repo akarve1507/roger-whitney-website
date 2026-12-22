@@ -1,0 +1,189 @@
+<! Variables
+	title
+	description
+	applet
+	appletTag
+	source
+	directory
+	date
+>
+<HTML>
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<TITLE>CS 596: Communicating Applets</TITLE>
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30><A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+	<TH>
+		CS 596 Java Programming<BR>
+		Fall Semester, 1998<BR>
+		Communicating Applets
+	</TH>
+	<TD WIDTH="30"></TD>
+</TR>
+<TR>
+	<TD WIDTH="30"></TD>
+	<TD>
+		<CENTER><A HREF="../index.html">To Applet Index</a><BR>
+		San Diego State University -- This page last updated 16-Dec-98
+		</CENTER>
+	</TD>
+	<TD WIDTH="30"></TD>
+</TR>
+</TABLE>
+<HR size=1 noshade>
+<CENTER><B>Description</B></CENTER><BR>
+This applet shows how two applets on
+the same page can communicate with each other. Show two methods of 
+finding other applets on the page. Finding an applet via getApplet( "applet name")
+worked in the appletviewer, but not with IE 3.01a on a 
+PowerMac<P>
+<CENTER><B>Applet</B></CENTER><BR>
+<DIV ALIGN="center">
+	<APPLET 
+		ARCHIVE="AppletClasses.jar" 
+		CODE="ReceiverApplet.class" 
+		WIDTH=100 HEIGHT=100 
+		NAME="pete">
+	</APPLET>
+	<APPLET 
+		ARCHIVE="AppletClasses.jar" 
+		CODE="ReceiverApplet.class" 
+		WIDTH=100 HEIGHT=100 
+		NAME="sam">
+	</APPLET>
+	<APPLET 
+		ARCHIVE="AppletClasses.jar" 
+		CODE="SenderApplet.class" 
+		WIDTH=100 HEIGHT=100>
+		Your browser does not support Java applets, so
+		you can not see this applet operate.
+	</APPLET> 
+</DIV><P>
+<CENTER><B>Applet Tag</B></CENTER><BR>
+<PRE>
+&lt;DIV ALIGN="center"&gt;
+   &lt;APPLET 
+      ARCHIVE="AppletClasses.jar" 
+      CODE="ReceiverApplet.class" 
+      WIDTH=100 HEIGHT=100 
+      NAME="pete"&gt;
+   &lt;/APPLET&gt;
+   &lt;APPLET 
+      ARCHIVE="AppletClasses.jar" 
+      CODE="ReceiverApplet.class" 
+      WIDTH=100 HEIGHT=100 
+      NAME="sam"&gt;
+   &lt;/APPLET&gt;
+   &lt;APPLET 
+      ARCHIVE="AppletClasses.jar" 
+      CODE="SenderApplet.class" 
+      WIDTH=100 HEIGHT=100&gt;
+      Your browser does not support Java applets, so
+      you can not see this applet operate.
+   &lt;/APPLET&gt; 
+&lt;/DIV&gt;
+</PRE><P>
+<CENTER><B>Applet Source Code</B></CENTER><BR>
+<CENTER><B>ReceiverApplet.java</B></CENTER><BR> 
+<PRE>
+import java.applet.*;
+import java.awt.Graphics;
+import java.awt.Dimension;
+
+public class ReceiverApplet extends Applet 
+  {
+  String message = "Not set";
+  
+  public void paint( Graphics display ) 
+    {
+    display.drawString( message, 20, 20 );
+
+    // -1 to account for width of line
+    Dimension size = getSize();
+    display.drawRect( 0, 0, size.width-1, size.height-1);
+    }
+
+  public void setMessage( String newMessage ) 
+    {
+    message = newMessage;
+    repaint();
+    }
+  }
+
+</PRE><P>
+<CENTER><B>SenderApplet.java</B></CENTER><BR> 
+<PRE>
+import java.applet.*;
+import java.util.Enumeration;
+import java.awt.Graphics;
+import java.awt.event.*;
+import java.awt.Button;
+
+public class SenderApplet extends Applet 
+  {
+  public void init( ) 
+    {
+    Button sam = new Button( "Sam" );
+    add( sam );
+    sam.addActionListener( new SamListener() );
+    
+    Button doIt = new Button( "Do it" );
+    add( doIt );
+    doIt.addActionListener( new DoItListener() );
+    }
+
+  class SamListener implements ActionListener 
+    {
+    public void actionPerformed( ActionEvent event )  
+      {
+      // Communication using applet name set in HTML tag
+      AppletContext myContext = getAppletContext();
+      ReceiverApplet partner;
+      partner = (ReceiverApplet) myContext.getApplet( "sam" );
+      
+      if ( partner == null )
+        getAppletContext().showStatus( "Can't find Sam" );
+      else
+        partner.setMessage( "Hi mom" );
+      }
+    }//Class  DoItListener        
+
+  class DoItListener implements ActionListener 
+    {
+    public void actionPerformed( ActionEvent event )  
+      {
+      // Show how to find applet in list of all applets in page
+      Enumeration applets = getAppletContext().getApplets();
+      
+      while ( applets.hasMoreElements() ) 
+        {
+        Object applet = applets.nextElement();
+        if ( applet instanceof ReceiverApplet ) 
+          ((ReceiverApplet) applet).setMessage( "Did it");
+        }
+      }
+    }//Class  DoItListener        
+
+  }
+
+</PRE><P>
+<P>
+
+<HR size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall98/cs596/notes/appletExamples/communication/index.html&width=0&type=alt>
+</sub>Visitors since 16-Dec-98
+</center>
+</BODY>
+</HTML>

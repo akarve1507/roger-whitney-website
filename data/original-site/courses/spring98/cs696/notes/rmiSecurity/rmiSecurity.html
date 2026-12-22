@@ -1,0 +1,922 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 12, RMI Security
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+RMI Security</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 12, RMI Security </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="rmiSecurity.html#RTFToC1">References</a>
+<li><a href="rmiSecurity.html#RTFToC2"> Security</a>
+<li><a href="rmiSecurity.html#RTFToC3"> RMI and Security</a><ol>
+<li><a href="rmiSecurity.html#RTFToC4"> Creating a Custom Socket</a>
+<li><a href="rmiSecurity.html#RTFToC5"> Creating a Custom RMISocketFactory</a>
+<li><a href="rmiSecurity.html#RTFToC6"> Using the RMISocketFactory</a></ol>
+<li><a href="rmiSecurity.html#RTFToC7"> RMI &amp; JDK1.2</a><ol>
+<li><a href="rmiSecurity.html#RTFToC8">Specifying Socket Type per Object</a><ol>
+<li><a href="rmiSecurity.html#RTFToC9"> Server Using Specifying Own Socket</a>
+<li><a href="rmiSecurity.html#RTFToC10"> Client</a></ol></ol></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+<A href="http://www.eli.sdsu.edu/courses/spring97/cs596/index.html">CS596
+Client Server Lecture notes</A>, Security, Spring 1997, <A href
+="http://www.eli.sdsu.edu/courses/spring97/cs596/notes/security/security.html">htp://www.eli.sdsu.edu/courses/spring97/cs596/notes/security/security.html</A><br>
+<br>
+<A
+href=http://www.sdsu.edu/doc/jdk1.2/docs/guide/rmi/sockettype.doc.html">Creatinga
+Custom Socket Type</A>,
+http://www.sdsu.edu/doc/jdk1.2/docs/guide/rmi/sockettype.doc.html<br>
+<br>
+<A
+href="http://www.sdsu.edu/doc/jdk1.2/docs/guide/rmi/rmisocketfactory.doc.html">Ceating
+a Custom RMISocketFactory</A>,
+http://www.sdsu.edu/doc/jdk1.2/docs/guide/rmi/rmisocketfactory.doc.html<br>
+<br>
+The following notes contain information taken nearly verbatim from the above
+sources. However, there are some small, but important changes made at times.<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 12, RMI Security Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+Security
+</a></h2></center>
+
+<b><center>
+What to secure
+</center></b>
+<br>
+Before we can talk about security related to computers and networks, we need to
+know what we are trying to secure:<br>
+
+
+<dl><dl>
+<dt>Restricted data 
+<dt>Computer access (resources) 
+<dt>Algorithms 
+<dt>Etc.
+<dt><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 12, RMI Security Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></dl></dl>
+
+<b><center>
+ Types of security
+</center></b>
+<br>
+Some different types:<br>
+
+
+<b><center>
+Physical security: 
+</center></b>
+<br>
+Prevent access to physical devices (network, computers, etc.) with:<br>
+
+
+<dl><dl>
+<dt>locks and keys 
+<dt>security guard 
+<dt>guard dogs 
+<dt>alarm system 
+<dt>etc.</dl></dl>
+
+
+<b><center>
+Software security: 
+</center></b>
+<br>
+Authentication <br>
+Encryption <br>
+Audit trail <br>
+Etc.<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 12, RMI Security Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Types of attacks
+</center></b>
+<br>
+Some common methods of "attacks":<br>
+
+
+<dl><dl>
+<dt>Impersonation 
+<dt>Sniffing 
+<dt>Replay 
+<dt>Denial of service
+<dt><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 12, RMI Security Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></dl></dl>
+
+<b><center>
+ Authentication
+</center></b>
+<br>
+Authentication is performed to ensure that a user or program has specific
+access to a resource or data.<br>
+<br>
+Examples:<br>
+
+
+<dl><dl>
+<dt>Unix login procedure 
+<dt>SDSU modem pool login 
+<dt>ATM card and PIN 
+<dt>Finger printing 
+<dt>"Smart" card 
+<dt>etc.</dl></dl>
+<br>
+The authentication process normally relies on some sort of shared (between
+resource provider and resource seeker) secret or irreproducible<br>
+attribute:<br>
+
+
+<dl><dl>
+<dt>Password 
+<dt>Retinal image 
+<dt>Finger print 
+<dt>Algorithm and key in "Smart" card 
+<dt>Physical location (IP address)</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 12, RMI Security Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Network Authentication
+</center></b>
+<br>
+How is authentication over a network different?<br>
+<br>
+Network packets can travel through many "unknown" (read untrusted) routers and
+computers.<br>
+<br>
+What are the added risks?<br>
+
+
+<dl><dl>
+<dt>Network sniffing 
+<dt>Traffic logging 
+<dt>Etc.</dl></dl>
+<br>
+Some issues:<br>
+
+
+<dl><dl>
+<dt>Passwords, data can be "sniffed" from the network 
+<dt>Traffic patterns can be analyzed</dl></dl>
+<br>
+<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 12, RMI Security Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC3">
+RMI and Security
+</a></h2></center>
+<br>
+Java provides security manager to provide controls over what client or server
+can do a machine<br>
+<br>
+Your application needs to insure proper security manager in installed in
+application<br>
+<br>
+java.securtiy package is useful in encryption, etc.<br>
+<br>
+Other types of security are your application's problem<br>
+<br>
+RMI addresses encrypting of data over the wire<br>
+
+
+<b><center>
+RMI Wire encryption Process
+</center></b>
+<br>
+1. Create a custom socket type that does encryption<br>
+<br>
+2. Create and install a socket factory in you RMI application<br>
+<br>
+We will use xor encryption<br>
+
+
+<dl><dl>
+<dt>exclusive or all bytes in a stream by a mask byte
+<dt>
+<dt>the byte stream is hard to read by untrained users
+<dt>
+<dt>exclusive or all bytes a second time by the same mask byte to get original
+byte stream</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 12, RMI Security Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC4">
+Creating a Custom Socket
+</a></h3></center>
+<br>
+1. Subclass FilterOutputStream and FilterInputStream to create streams to be
+used in the socket<br>
+<br>
+2. Subclass java.net.Socket<br>
+<br>
+3. Subclass java.net.ServerSocket<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 12, RMI Security Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ XorInputStream
+</center></b>
+
+
+<pre>
+public class XorInputStream extends FilterInputStream
+   {
+   byte codeMask = 0;
+   
+      public XorInputStream(InputStream in, byte mask) 
+      {
+      super(in);
+      codeMask = mask;
+      }
+
+   public int read() throws IOException 
+      {
+      int input = in.read();
+      if ( input &lt; 0 )
+         return input;
+      else
+         return (byte) input ^ codeMask;
+      }
+
+   public int read(byte inputBuffer[], int offset, int length) 
+      throws IOException 
+      {
+      byte[] codedInput = new byte[length];
+      int bytesRead = in.read( codedInput );
+      
+      for (int k = 0; k &lt; bytesRead;k++)
+         inputBuffer[offset + k ] = (byte) 
+                              (codedInput[k] ^ codeMask);
+      return bytesRead;
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 12, RMI Security Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ XorOutputStream
+</center></b>
+
+
+<pre>
+public class XorOutputStream extends FilterOutputStream
+   {
+   byte codeMask = 0;
+   
+   public XorOutputStream(OutputStream out, byte mask) 
+      {
+      super(out);
+      codeMask = mask;
+      }
+
+   public void write(int output) throws IOException 
+      {
+      if ( output &lt; 0 ) //not a byte, 
+         {
+         out.write(output);
+         }
+      else
+         out.write( ((byte) output) ^ codeMask );
+      }
+
+   public void write(byte output[], int offset, int length) 
+      throws IOException 
+      {
+      byte[] coded = new byte[length];
+      for (int i = 0 ; i &lt; length ; i++) 
+         {
+         coded[i] = (byte) ( output[offset + i] ^ (byte) codeMask );
+         }
+      out.write( coded);
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 12, RMI Security Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ XorSocket
+</center></b>
+
+
+<pre>
+public class XorSocket extends java.net.Socket 
+   {
+
+   /* Streams used by socket */
+   private InputStream in;
+   private OutputStream out;
+
+   private byte xorMask = 0;
+
+   public XorSocket( byte mask) // This is needed!!
+      throws IOException 
+      {
+      super();
+      xorMask = mask;
+      }
+
+   public XorSocket(String host, int port, byte mask) 
+      throws IOException 
+      {
+      super(host, port);
+      xorMask = mask;
+      }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 12, RMI Security Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ XorSocket - Continued
+</center></b>
+
+<pre>
+
+
+   public InputStream getInputStream() 
+      throws IOException 
+      {
+      if (in == null) 
+         {
+         BufferedInputStream buffered = 
+            new BufferedInputStream( super.getInputStream() );
+         in = new XorInputStream( buffered , xorMask);
+         }
+      return in;
+      }
+
+   public OutputStream getOutputStream() 
+      throws IOException 
+      {
+      if (out == null) 
+         {
+         BufferedOutputStream buffered = 
+            new BufferedOutputStream( super.getOutputStream() );
+         out = new XorOutputStream(buffered, xorMask);
+         }
+      return out;
+      }
+
+   public synchronized void close() throws IOException 
+      {
+      OutputStream out = getOutputStream();
+      out.flush();
+      super.close();
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 12, RMI Security Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ XorServerSocket 
+</center></b>
+
+
+<pre>
+public class XorServerSocket extends ServerSocket 
+   {
+
+   private byte xorMask = 0;
+   
+   public XorServerSocket(int port, byte mask) 
+      throws IOException 
+      {
+      super(port);
+      xorMask = mask;
+      }
+
+   public XorServerSocket(int port, int backlog, byte mask) 
+      throws IOException 
+      {
+      super(port, backlog);
+      xorMask = mask;
+      }
+
+   public XorServerSocket(int port, 
+                           int backlog,  
+                           InetAddress bindAddress, 
+                           byte mask) 
+      throws IOException 
+      {
+      super(port, backlog, bindAddress);
+      xorMask = mask;
+      }
+
+   public Socket accept() throws IOException 
+      {
+      Socket socket = new XorSocket( xorMask );
+      implAccept(socket);
+      return socket;
+      }
+   }
+</pre>
+<br>
+Note ServerSocket uses the Strategy and Prototype patterns<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 12, RMI Security Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC5">
+Creating a Custom RMISocketFactory
+</a></h3></center>
+
+
+<pre>
+public class XorRMISocketFactory extends RMISocketFactory 
+   {
+
+   private byte xorMask = 0;
+   
+   public XorRMISocketFactory( byte mask )
+      {
+      xorMask = mask;
+      }
+      
+   public Socket createSocket(String host, int port)
+      throws IOException
+      {
+      XorSocket socket = 
+         new XorSocket(host, port, xorMask);
+      return socket;
+      }
+
+   public ServerSocket createServerSocket(int port)
+       throws IOException
+      {
+      XorServerSocket server = 
+          new XorServerSocket(port, xorMask);
+      return server;
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 12, RMI Security Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC6">
+Using the RMISocketFactory
+</a></h3></center>
+
+
+<b><center>
+Interface
+</center></b>
+
+<pre>
+public interface Hello extends java.rmi.Remote 
+   {
+   String sayHello() throws java.rmi.RemoteException;
+   }
+
+</pre>
+
+<b><center>
+Client
+</center></b>
+
+<pre>
+public class HelloClient 
+   {
+   public static void main(String args[]) 
+      {
+      try 
+         {
+         String server = getHelloHostAddress( args);
+
+         Hello remote = (Hello) Naming.lookup( server );
+         RMISocketFactory.setSocketFactory(
+               new XorRMISocketFactory( (byte) 0x1A ) );
+         String message = remote.sayHello();
+         System.out.println( message );
+         } 
+      catch ( Exception error) 
+         {
+         error.printStackTrace();
+         }
+      }
+   private static String getHelloHostAddress( String args[] ) throws IOException
+      {
+      ProgramProperties flags = new ProgramProperties( args );
+      String host = flags.getString( "host" );
+      String port = flags.getString( "port", "1099" );
+      return "rmi://" + host + ":" + port + "/HelloServer";
+      }
+   }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 12, RMI Security Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Server
+</center></b>
+
+<pre>
+
+public class HelloServer 
+      extends UnicastRemoteObject
+      implements Hello
+   {
+   public HelloServer() throws RemoteException {}
+
+   public String sayHello() throws RemoteException 
+      { return  "Hello World from someWhere" ;}
+
+   public static void main(String args[])
+      {
+      // Create and install a security manager
+      System.setSecurityManager(new RMISecurityManager());
+
+      try 
+         {
+         String serverAddress = getHelloHostAddress( args );
+
+         HelloServer serverObject = new HelloServer();
+         
+         Naming.rebind( serverAddress, serverObject);
+         RMISocketFactory.setSocketFactory(
+            new XorRMISocketFactory( (byte) 0x1A ) );
+      
+         System.out.println("HelloServer bound in registry");
+         } 
+      catch (Exception e) 
+         {
+         System.out.println("HelloServer err: " + e);
+         }
+      }
+   }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide17">Doc 12, RMI Security Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Warning
+</center></b>
+<br>
+The RMI Registry uses normal sockets<br>
+<br>
+You must perform all interaction with the Registry before you set the socket
+factory<br>
+<br>
+You can only set the factory once!<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide18">Doc 12, RMI Security Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC7">
+RMI &amp; JDK1.2
+</a></h2></center>
+
+<center><h3>
+<a name="RTFToC8">Specifying
+Socket Type per Object
+</a></h3></center>
+<br>
+The following example does not work in jdk1.1.x<br>
+You must use jdk1.2b2 or later to run this example<br>
+
+
+<pre>
+package whitney.rmi.examples.basic;
+
+import java.io.*;
+import java.net.*;
+import java.rmi.*;
+import java.rmi.server.*;
+import sdsu.net.*;
+
+public class MultiRMISocketFactory extends RMISocketFactory 
+   {
+   
+    /* Get the default RMISocketFactory */
+    private RMISocketFactory defaultFactory 
+          = RMISocketFactory.getDefaultSocketFactory();
+
+   /* 
+    * Override createSocket to call the default 
+    * RMISocketFactory's createSocket method. This
+    * way, you'll get a TCP connection if you don't
+    * specify another SocketType
+    */
+   public Socket createSocket(String host, int port) 
+       throws IOException 
+      {
+       return defaultFactory.createSocket(host, port);
+      }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide19">Doc 12, RMI Security Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ //MultiRMISocketFactory Continued
+</center></b>
+
+
+<pre>
+   /* 
+    * Override createServerSocket to call the default
+    * RMISocketFactory's createServerSocket method.
+    */
+   public ServerSocket createServerSocket(int port) 
+   throws IOException 
+      {
+      return defaultFactory.createServerSocket(port);
+      }
+
+   /*
+    * Override createSocket to create the type of socket 
+    * specified by the SocketType parameter.
+    */
+   public Socket createSocket(String host, int port, 
+                              SocketType type)
+   throws IOException
+      {
+      Socket socket;
+      String protocol = type.getProtocol();
+      if(protocol.equals("xor"))
+         { 
+         byte[] xorMask = type.getRefData();
+         socket = new XorSocket(host, port, xorMask[0]);
+         }
+      else 
+         throw new IOException("protocol " + protocol + 
+         " not supported");
+
+      return socket;
+      }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide20">Doc 12, RMI Security Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ //MultiRMISocketFactory Continued
+</center></b>
+
+<pre>
+
+   /*
+    * Override createServerSocket to create the type of socket
+    * specified by the SocketType parameter.
+    */
+   public ServerSocket createServerSocket(int port, 
+                                 SocketType type)
+   throws IOException
+      {
+      ServerSocket server;
+      String protocol = type.getProtocol();
+      if(protocol.equals("xor"))
+         { 
+         Byte xorMask = (Byte) type.getServerData();
+         server = new XorServerSocket(port,  
+                              xorMask.byteValue());
+         }
+      else 
+            throw new IOException("protocol " + protocol + 
+            " not supported");
+
+      return server;
+      }
+}
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide21">Doc 12, RMI Security Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ SocketType - New in JDK 1.2
+</center></b>
+
+
+<b><center>
+Constructor
+</center></b>
+SocketType(String protocol, <br>
+         byte[] clientData, Object serverData) <br>
+<br>
+
+
+<b><center>
+Methods
+</center></b>
+equals(Object) 
+
+<dl><dl>
+<dt>Compares two Objects for equality. </dl></dl>
+getProtocol() 
+
+<dl><dl>
+<dt>Return the protocol string for this descriptor. </dl></dl>
+getRefData() 
+
+<dl><dl>
+<dt>Return the optional client data for this descriptor. </dl></dl>
+getServerData() 
+
+<dl><dl>
+<dt>Return the server-specific data for this descriptor. </dl></dl>
+hashCode() 
+
+<dl><dl>
+<dt>Returns a hash code value for the object. </dl></dl>
+read(DataInput) 
+
+<dl><dl>
+<dt>Read a descriptor from input stream. </dl></dl>
+toString() 
+
+<dl><dl>
+<dt>Returns a string representation of the object. </dl></dl>
+write(DataOutput) 
+
+<dl><dl>
+<dt>Write descriptor to output stream. 
+<dt><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide22">Doc 12, RMI Security Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></dl></dl>
+
+<center><h4>
+<a name="RTFToC9">
+Server Using Specifying Own Socket
+</a></h3></center>
+
+
+<pre>
+package whitney.rmi.examples.basic;
+
+import java.rmi.*;
+import java.rmi.server.UnicastRemoteObject;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.rmi.server.*;
+import sdsu.util.ProgramProperties;
+import sdsu.rmi.server.*;
+
+public class HelloServer 
+      extends UnicastRemoteObject
+      implements Hello
+   {
+
+   public HelloServer() throws RemoteException 
+      {
+      super(0, getSocketType() ); 
+      }
+
+   private static SocketType getSocketType()
+      {
+      String protocol = "xor";
+      byte[] forClientSide = { (byte)0xAA };
+      Byte forServerSide = new Byte( (byte)0xAA );
+
+      return new SocketType( protocol, 
+                              forClientSide, 
+                              forServerSide);
+      }
+
+   public String sayHello() throws RemoteException 
+      {
+      return  "Hello World from " + getUnixHostName();
+      }
+
+   protected static String getUnixHostName()
+      {
+      try
+         {
+         Process hostName = Runtime.getRuntime().exec( "hostname" );
+         BufferedReader answer = new BufferedReader( 
+               new InputStreamReader( hostName.getInputStream()) );
+         hostName.waitFor();
+         return answer.readLine().trim();
+         }
+      catch (Exception noName)
+         {
+         return "Nameless";
+         }
+      }
+
+   private static String getHelloHostAddress( String args[] ) throws IOException
+      {
+      ProgramProperties flags = new ProgramProperties( args );
+      String port = flags.getString( "port", "1099" );
+
+      String host = flags.getString( "host", getUnixHostName());
+      
+      return  "rmi://" + ":" + port + "/HelloServer";
+      }
+      
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide23">Doc 12, RMI Security Slide # 23</A><A href="slide23.ram"><!slide23 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ //Server Continued
+</center></b>
+
+<pre>
+
+   public static void main(String args[])
+      {
+      // Create and install a security manager
+      System.setSecurityManager(new RMISecurityManager());
+
+      try 
+         {
+         String serverAddress = getHelloHostAddress( args );
+         RMISocketFactory.setSocketFactory(
+            new MultiRMISocketFactory( ) );
+
+         HelloServer serverObject = new HelloServer();
+         
+         Naming.rebind( serverAddress, serverObject);
+      
+         System.out.println("HelloServer bound in registry");
+         } 
+      catch (Exception e) 
+         {
+         System.out.println("HelloServer err: ");
+         e.printStackTrace();
+         }
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide24">Doc 12, RMI Security Slide # 24</A><A href="slide24.ram"><!slide24 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC10">
+Client
+</a></h3></center>
+
+
+<pre>
+package whitney.rmi.examples.basic;
+
+import java.rmi.*;
+import java.net.MalformedURLException;
+import java.io.IOException;
+import java.rmi.server.*;
+import sdsu.util.ProgramProperties;
+import sdsu.rmi.server.*;
+
+public class HelloClient 
+   {
+   public static void main(String args[]) 
+      {
+      try 
+         {
+         // Set before contacting Registry!!
+         RMISocketFactory.setSocketFactory(
+               new MultiRMISocketFactory( )
+               );
+
+         String server = getHelloHostAddress( args);
+
+         Hello remote = (Hello) Naming.lookup( server );
+         String message = remote.sayHello();
+         System.out.println( message );
+         } 
+      catch ( Exception error) 
+         {
+         error.printStackTrace();
+         }
+      }
+
+   private static String getHelloHostAddress( String args[] ) throws IOException
+      {
+      ProgramProperties flags = new ProgramProperties( args );
+      String host = flags.getString( "host" );
+      String port = flags.getString( "port", "1099" );
+      
+      return "rmi://" + host + ":" + port + "/HelloServer";
+      }
+   }
+</pre>
+<br>
+<br>
+  
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/rmiSecurity/rmiSecurity.html&width=0&type=alt>
+</sub> visitors since 19-Feb-98
+</center>
+

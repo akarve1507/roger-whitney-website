@@ -1,0 +1,921 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS635: Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 635: Advanced Object-Oriented Design & Programming</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Creational Patterns -Factory Method, Prototype, Abstract Factory</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory </h3></center>
+<BR>
+
+<TABLE BORDER WIDTH=334>
+<TR VALIGN=top><TD>Reference </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Factory Method </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>......Maze Class Version 1 </TD><TD> slide #    3</TD></TR>
+<TR VALIGN=top><TD>...Implementation </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>......Parameterized Factory Methods </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>......C++ Templates to Avoid Subclassing </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>......Java forName and Factory methods </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>......Clients Can Use Factory Methods </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Prototype </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>...Intent </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>...Applicability </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>...Implementation/Sample Code </TD><TD> slide #   13</TD></TR>
+<TR VALIGN=top><TD>...Cloning Issues </TD><TD> slide #   14</TD></TR>
+<TR VALIGN=top><TD>......How to in C++ - Copy Constructors </TD><TD> slide #   14</TD></TR>
+<TR VALIGN=top><TD>......How to in Java - Object clone() </TD><TD> slide #   15</TD></TR>
+<TR VALIGN=top><TD>......Shallow Copy Verse Deep Copy </TD><TD> slide #   16</TD></TR>
+<TR VALIGN=top><TD>...Example of Prototype </TD><TD> slide #   18</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #   27</TD></TR>
+<TR VALIGN=top><TD>...Implementation Issues </TD><TD> slide #   27</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Abstract Factory </TD><TD> slide #   28</TD></TR>
+<TR VALIGN=top><TD>...How Do Factories create Widgets </TD><TD> slide #   32</TD></TR>
+<TR VALIGN=top><TD>......Method 2) Their Factory Method </TD><TD> slide #   33</TD></TR>
+<TR VALIGN=top><TD>......Method 3) Prototype </TD><TD> slide #   35</TD></TR>
+<TR VALIGN=top><TD>...Applicability </TD><TD> slide #   36</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #   36</TD></TR>
+</TABLE>
+<A NAME="XXYXX"></A><BR>
+<CENTER><B><H1>Reference</H1>
+</B></CENTER>Design Patterns: Elements of Reusable Object-Oriented
+Software, Gamma, Helm, Johnson, Vlissides, Addison-Wesley,
+1995,  chapter 3<B><BR>
+</B><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H1>Factory Method</H1>
+</B></CENTER><H2><CENTER>Example - Maze Game</H2>
+</CENTER><BR>
+<CENTER><B>Classes for Mazes</B><BR>
+<IMG SRC="mazeClasses.gif" WIDTH=521 HEIGHT=288 ALIGN=baseline><BR>
+</CENTER><P>
+Now a maze game has to make a maze, so we might have
+something like:<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Maze Class Version 1</H3>
+</CENTER><PRE>class MazeGame
+     {
+     
+     public Maze createMaze()
+          {
+          Maze aMaze = new Maze();
+          
+          Room r1 = new Room( 1 );
+          Room r2 = new Room( 2 );
+          Door theDoor = new Door( r1, r2);
+          
+          aMaze.addRoom( r1 );
+          aMaze.addRoom( r2 );
+          
+          r1.setSide( North, new Wall() );
+          r1.setSide( East, theDoor );
+          r1.setSide( South, new Wall() );
+          r1.setSide( West, new Wall() );
+
+          r2.setSide( North, new Wall() );
+          r2.setSide( East, new Wall() );
+          r2.setSide( South, new Wall() );
+          r2.setSide( West, theDoor );
+          
+          return aMaze;
+          }
+     }</PRE><P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How do we make Other Mazes?<BR>
+Idea 1 - Subclass MazeGame, override createMaze</B><BR>
+</CENTER><BR>
+<CENTER><IMG SRC="mazeGame.gif" WIDTH=216 HEIGHT=136 ALIGN=baseline><BR>
+</CENTER><BR>
+<PRE>class BombedMazeGame extends MazeGame
+     {
+     
+     public Maze createMaze()
+          {
+          Maze aMaze = new Maze();
+          
+          Room r1 = new RoomWithABomb( 1 );
+          Room r2 = new RoomWithABomb( 2 );
+          Door theDoor = new Door( r1, r2);
+          
+          aMaze.addRoom( r1 );
+          aMaze.addRoom( r2 );
+          
+          r1.setSide( North, new BombedWall() );
+          r1.setSide( East, theDoor );
+          r1.setSide( South, new BombedWall() );
+          r1.setSide( West, new BombedWall() );
+</PRE><BR>
+          etc.<P>
+Note the amount of cut and paste!<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How do we make Other Mazes?<BR>
+Idea 2 - Factory Method<BR>
+</CENTER></B><PRE>class MazeGame
+     {
+     
+     public Maze <B>makeMaze</B>() { return new Maze(); }
+     public Room <B>makeRoom</B>(int n ) { return new Room( n ); }
+     public Wall <B>makeWall</B>() { return new Wall(); }
+     public Door <B>makeDoor</B>() { return new Door(); }
+     
+     public Maze CreateMaze()
+          {
+          Maze aMaze = <B>makeMaze</B>();
+          
+          Room r1 = <B>makeRoom</B>( 1 );
+          Room r2 = <B>makeRoom</B>( 2 );
+          Door theDoor = <B>makeDoor</B>( r1, r2);
+          
+          aMaze.addRoom( r1 );
+          aMaze.addRoom( r2 );
+          
+          r1.setSide( North, <B>makeWall</B>() );
+          r1.setSide( East, theDoor );
+          r1.setSide( South, <B>makeWall</B>() );
+          r1.setSide( West, <B>makeWall</B>() );
+
+          r2.setSide( North, <B>makeWall</B>() );
+          r2.setSide( East, <B>makeWall</B>() );
+          r2.setSide( South, <B>makeWall</B>() );
+          r2.setSide( West, theDoor );
+          
+          return aMaze;
+          }
+     }
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Now subclass MazeGame override make methods<P>
+CreateMaze method stays the same<P>
+<BR>
+<PRE>class BombedMazeGame extends MazeGame
+     {
+     
+     public Room makeRoom(int n ) 
+          { 
+          return new RoomWithABomb( n ); 
+          }
+
+     public Wall makeWall() 
+          { 
+          return new BombedWall(); 
+          }
+</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Implementation</H2>
+</CENTER><BR>
+Top level Factory method is in an abstract class<P>
+<PRE>abstract class MazeGame
+     {
+     
+     public Maze <B>makeMaze</B>();
+     public Room <B>makeRoom</B>(int n );
+     public Wall <B>makeWall</B>();
+     public Door <B>makeDoor</B>();
+</PRE><P>
+<PRE>class MazeGame
+     {
+     
+     public:
+          virtual Maze* <B>makeMaze</B>() = 0;
+          virtual Room* <B>makeRoom</B>(int n ) = 0;
+          virtual Wall* <B>makeWall</B>() = 0;
+          virtual Door* <B>makeDoor</B>() = 0;
+</PRE><BR>
+Top level Factory method is in a concrete class<P>
+"Create objects in a separate operation so that subclasses can
+override the way they're created"<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Parameterized Factory Methods</H3>
+</CENTER><BR>
+<PRE>class Hershey 
+     {
+     
+     public Candy makeChocolateStuff( CandyType id )
+          {
+          if ( id == MarsBars ) return new MarsBars();
+          if ( id == M&ampMs ) return new M&ampMs();
+          if ( id == SpecialRich ) return new SpecialRich();
+          
+          return new PureChocolate();
+          }
+</PRE><P>
+<H3><CENTER>C++ Templates to Avoid Subclassing</H3>
+</CENTER><BR>
+<PRE>template &ltclass ChocolateType&gt
+class Hershey 
+     {
+     public:
+          virtual Candy* makeChocolateStuff( );
+     }
+
+template &ltclass ChocolateType&gt
+Candy* Hershey&ltChocolateType&gt::makeChocolateStuff( )
+     {
+     return new ChocolateType;
+     }
+
+</PRE><PRE>Hershey&ltSpecialRich&gt theBest;</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Java forName and Factory methods</H3>
+</CENTER><BR>
+<PRE>class Hershey 
+     {
+     
+     private String chocolateType;
+
+     public Hershey( String chocolate )
+          {
+          chocolateType = chocolate;
+          }
+
+     public Candy makeChocolateStuff( )
+          {
+          Class candyClass =  Class.forName( chocolateType );
+          return (Candy) candyClass.newInstance();          
+          }
+</PRE><P>
+<PRE>Hershey theBest = new Heshsey( "SpecialRich" );
+
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Clients Can Use Factory Methods</H3>
+</CENTER><BR>
+<PRE>class CandyStore
+     {
+     Hershey supplier;
+     public restock()
+          {
+          blah
+
+          if ( chocolateStock.amount() &lt 10 )
+               {
+               chocolateStock.add( 
+                    supplier.makeChocolateStuff() );
+               }
+
+     blah
+
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How do we make Other Mazes?<BR>
+Idea 3 - Factory Method in Client or is that Prototype?</B><BR>
+</CENTER><PRE>
+class Room extends MapSite
+     {
+     public Room makeRoom()  { return new Room(); }
+     etc,
+     }
+
+class RoomWithBomb extends Room
+     {
+     public Room makeRoom()  { return new RoomWithBomb(); }
+     etc,
+     }
+
+etc. 
+
+class MazeGame
+     {
+     public Room <B>roomMaker</B>; 
+     etc.
+     
+     public MazeGame( Room rfactory  )
+          {
+          <B>roomMaker</B> = rfactory;
+          }
+
+     public Maze CreateMaze()
+          {
+          Maze aMaze = new Maze();
+          
+          Room r1 = roomMaker.makeRoom( 1 );
+          etc.
+</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H1>Prototype</H1>
+</B></CENTER><CENTER><B><H2>Intent</H2>
+</B></CENTER><BR>
+Specify the kinds of objects to create using a prototypical
+instance, and create new objects by copying this prototype<BR>
+<CENTER><BR>
+<BR>
+<B><H2>Applicability</H2>
+</B></CENTER><BR>
+Use the Prototype pattern when a system should be
+independent of how its products are created, composed, and
+represented; <I>and</I><P>
+<UL>
+<LI> when the classes to instantiate are specified at run-time; <I>or</I><P>
+<LI> to avoid building a class hierarchy of factories that parallels
+the class hierarchy of products; <I>or</I><P>
+<LI> when instances of a class can have one of only a few
+different combinations of state. It may be easier to have the
+proper number of prototypes and clone them rather than
+instantiating the class manually each time<BR>
+</UL>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Implementation/Sample Code</H2>
+</CENTER>Simple Example<P>
+<PRE>class Prototype
+     {
+     public Prototype clone() 
+          {
+          code to make a copy of current Prototype object
+          return clone;
+          }
+
+          // add what ever else you want the class to do
+     }
+
+
+class Protoplasm extends  Prototype
+     {
+     public Prototype clone() 
+          {
+          code to make a copy of current Protoplasm object
+          return clone;
+          }
+
+     // add more other stuff
+     }
+
+ClientCodeMethod( Prototype example )
+     {
+     Prototype myCopy = example.clone();
+
+     // do some work using myCopy
+     }</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Cloning Issues</H2>
+<H3>How to in C++ - Copy Constructors</H3>
+</CENTER><BR>
+<PRE>class Door 
+     {
+     public:
+          Door();
+          Door( const Door&amp);
+
+          virtual Door* clone() const;
+
+          virtual void Initialize( Room*, Room* );
+          // stuff not shown
+     private:
+          Room* room1;
+          Room* room2;
+     }
+
+Door::Door ( const Door&amp other ) //Copy constructor
+     {
+     room1 = other.room1;
+     room2 = other.room2;
+     }
+
+Door* Door::clone()  const 
+     {
+     return new Door( *this );
+     }
+</PRE><B><BR>
+</B><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>How to in Java - Object clone()</H3>
+</CENTER><BR>
+protected Object clone() throws CloneNotSupportedException<P>
+Creates a clone of the object. A new instance is allocated and a
+bitwise clone of the current object is place in the new object. <P>
+<B>Returns</B>: <BR>
+<DL>
+<DD>a clone of this Object. </DL>
+<BR>
+<B>Throws</B>: OutOfMemoryError <BR>
+<DL>
+<DD>If there is not enough memory. </DL>
+<BR>
+<B>Throws</B>: CloneNotSupportedException <BR>
+<DL>
+<DD>Object explicitly does not want to be cloned, or it does not
+support the Cloneable interface. </DL>
+<BR>
+<PRE>class Door implements Cloneable 
+     {
+     public void Initialize( Room a, Room b) 
+          { room1 = a; room2 = b; }
+
+     public Object clone() throws
+                          CloneNotSupportedException
+          {
+          return super.clone();
+          }
+
+     Room room1;
+     Room room2;
+     }</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Shallow Copy Verse Deep Copy</H3>
+<BR>
+Original Objects<BR>
+<BR>
+<IMG SRC="door.gif" ALT="door pic" WIDTH=333 HEIGHT=99 ALIGN=baseline><BR>
+<BR>
+<BR>
+Shallow Copy<BR>
+<BR>
+<IMG SRC="shallowCopy.gif" ALT="shallowCopy" WIDTH=333 HEIGHT=216 ALIGN=baseline><BR>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide17">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<B>Shallow Copy Verse Deep Copy</B><BR>
+<BR>
+Original Objects<BR>
+<BR>
+<IMG SRC="door.gif" ALT="door pic" WIDTH=333 HEIGHT=99 ALIGN=baseline><BR>
+<BR>
+<BR>
+Deep Copy<BR>
+<BR>
+<IMG SRC="deepCopy.gif" ALT="deep copy" WIDTH=334 HEIGHT=229 ALIGN=baseline><BR>
+</CENTER><B><BR>
+<CENTER><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide18">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2></B>Example of Prototype</H2>
+<BR>
+<IMG SRC="hardCodedServer.gif" WIDTH=386 HEIGHT=149 ALIGN=baseline><BR>
+</CENTER><P>
+JavaServer handles the network connection.<P>
+Algorithm:<P>
+<DL>
+<DD>Wait for client to connect<BR>
+<DD>Open connection<BR>
+<DD>Create IO streams to client<BR>
+<DD>Create Server Engine to handle request<BR>
+<DD>Let engine handle the request</DL>
+<BR>
+Variations:<P>
+<DL>
+<DD>JavaServer will want to <B>multiple copies</B> of server engine to
+handle more than one client at a time<P>
+<DD>Would like to write JavaServer just once and use it for all
+possible different server engines</DL>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide19">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>JavaSever With Factory Method<BR>
+For a DateServer</B><BR>
+</CENTER><BR>
+<PRE>class JavaServer
+     {
+     ServerSocket acceptor;
+     
+     public JavaServer( int portNumber ) 
+          {
+          acceptor = new ServerSocket( portNumber );
+          }
+
+     public void run()
+          {
+          while (true)
+               {
+               Socket client = acceptor.accept();
+               InputStream cin = client.getInputStream();
+               OutputStream cout = client.getOutputStream();
+               processClientRequest( cin, cout );
+               }
+          }
+
+     private void processClientRequest( InputStream cin,
+                                         OutputStream cout )
+          {
+          <B>DateServer</B>  handler = new <B>DateServer</B>( cin, cout);
+          handler.processClientRequest();
+          }
+     }
+</PRE><B><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide20">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER>JavaServer with Template Method<BR>
+</CENTER><BR>
+</B><PRE>class AirlineReservationJavaServer extends JavaServer
+     {     
+     public AirlineReservationServer( int portNumber ) 
+          {
+          super( portNumber );
+          }
+
+
+     private void processClientRequest( InputStream cin,
+                                         OutputStream cout )
+
+          <B>AirlineReservation</B>  handler;
+          handler = new <B>AirlineReservation</B>( cin, cout );
+          handler.processClientRequest();
+          }
+     }
+<B></PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide21">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER>Design Principle 1<BR>
+</CENTER><BR>
+</B>Program to an interface,
+not an implementation<BR>
+<B><BR>
+</B>Use abstract classes (and/or interfaces in Java) to define
+common interfaces for a set of classes<P>
+Declare variables to be instances of the abstract class not
+instances of particular classes<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide22">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>The Interface</B><BR>
+</CENTER><BR>
+<PRE>interface ServerEngine
+     {
+     public void processClientRequest(InputStream in, 
+                                        OutputStream out);
+     }
+</PRE><B><BR>
+</B><BR>
+<CENTER><IMG SRC="serverExample.gif" WIDTH=386 HEIGHT=169 ALIGN=baseline><BR>
+</CENTER><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide23">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 23</A><A href="slide23.ram"><!slide23 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>JavaServer with Factory Method</B><BR>
+<BR>
+</CENTER><PRE>abstract class JavaServer
+     {
+     ServerSocket acceptor;
+     
+     public JavaServer( int portNumber ) 
+          {
+          acceptor = new ServerSocket( portNumber );
+          }
+
+     public void run()
+          {
+          while (true)
+               {
+               Socket client = acceptor.accept();
+               InputStream cin = client.getInputStream();
+               OutputStream cout = client.getOutputStream();
+               ServerEngine requestHandler =
+                    makeServerEngine();
+
+               requestHandler.processClientRequest( cin, cout );
+               }
+          }
+
+     abstract protected ServerEngine makeServerEngine();
+     }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide24">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 24</A><A href="slide24.ram"><!slide24 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</PRE><PRE>
+
+class AirlineReservationJavaServer extends JavaServer
+     {     
+     public AirlineReservationServer( int portNumber ) 
+          {
+          super( portNumber );
+          }
+
+     protected ServerEngine makeServerEngine()
+          {
+          return new AirlineReservation( );
+          }
+     }
+
+class AirlineReservation implements ServerEngine
+     {
+     public void processClientRequest(InputStream in, 
+                                        OutputStream out)
+          {
+          blah
+          }
+     etc.
+     }
+</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide25">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 25</A><A href="slide25.ram"><!slide25 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>JavaSever With Interface and Prototype<BR>
+For Any Server <BR>
+</B></CENTER><BR>
+<PRE>interface ServerEngine
+     {
+     public ServerEngine clone( InputStream in, 
+                                        OutputStream out );
+
+     public void processClientRequest();
+     }
+
+</PRE><PRE>class JavaServer
+     {
+     ServerSocket acceptor;
+     ServerEngine serverPrototype;
+     
+     public JavaServer( int portNumber, ServerEngine aCopy) 
+          {
+          acceptor = new ServerSocket( portNumber );
+          serverPrototype = aCopy;
+          }
+
+     public void run() {
+          while (true)
+               {
+               Socket client = acceptor.accept();
+               InputStream cin = client.getInputStream();
+               OutputStream cout = client.getOutputStream();
+               ServerEngine requestHandler =
+                    serverPrototype.clone( cin, cout);
+
+               requestHandler.processClientRequest( cin, cout );
+               }
+          }
+     }<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide26">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 26</A><A href="slide26.ram"><!slide26 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER></PRE><B>Driver Program</B><BR>
+</CENTER><BR>
+<PRE>class DriverProgram
+     {
+     public  static  void  main( String  args[] )
+          {
+          ServerEngine aPrototype = new DateServer();
+          JavaServer  networkListener;
+          networkListener = new JavaServer( 6666,  aPrototype );
+          networkListener.run();
+          }
+     }
+</PRE><B><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide27">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 27</A><A href="slide27.ram"><!slide27 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER></B>Consequences</H2>
+</CENTER><BR>
+<UL>
+<LI> Adding and removing products at run-time<P>
+<LI> Specifying new objects by varying values<P>
+<LI> Specifying new objects by varying structure<P>
+<LI> Reducing subclassing (from factory method)<P>
+<LI> Configuring an application with classes dynamically<B><BR>
+</B></UL>
+<BR>
+<H2><CENTER>Implementation Issues</H2>
+</CENTER><BR>
+<UL>
+<LI> Using a prototype manager<P>
+<LI> Implementing the Clone operation<P>
+<LI> Initializing clones</UL>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide28">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 28</A><A href="slide28.ram"><!slide28 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H1>Abstract Factory</H1>
+</B></CENTER><CENTER><B>Example - Write a Cross Platform Window Toolkit<BR>
+</B></CENTER><BR>
+Write a toolkit to allow applications with GUI interfaces to run
+on multiple platforms (Mac, PC, OS/2, Unix motif ) using the
+look and feel of each platform<P>
+We will look at widgets: Windows, Menu's and Buttons<P>
+Create an interface( or abstract class) for each widget and an
+concrete class for each platform:<P>
+<CENTER><IMG SRC="window.gif" WIDTH=401 HEIGHT=234 ALIGN=baseline><BR>
+<IMG SRC="menu.gif" WIDTH=402 HEIGHT=156 ALIGN=baseline>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide29">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 29</A><A href="slide29.ram"><!slide29 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</CENTER>This allows the application to write to the widget interface<P>
+<PRE>public void installDisneyMenu()
+     {
+     Menu disney = create a menu somehow
+     disney.addItem( "Disney World" );
+     disney.addItem( "Donald Duck" );
+     disney.addItem( "Mickey Mouse" );
+     disney.addGrayBar( );
+     disney.addItem( "Minnie Mouse" );
+     disney.addItem( "Pluto" );
+     etc.
+     }</PRE><P>
+How to create the widget?<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide30">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 30</A><A href="slide30.ram"><!slide30 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Use Abstract Factory</B><BR>
+</CENTER><BR>
+<PRE>abstract class WidgetFactory
+     {
+     public Window createWindow();
+     public Menu createMenu();
+     public Button createButton();
+     }
+     
+class MacWidgetFactory extends WidgetFactory
+     {
+     public Window createWindow() 
+          { code to create a mac window }
+          
+     public Menu createMenu() 
+          { code to create a mac Menu }
+          
+     public Button createButton() 
+          { code to create a mac button }
+     }     
+
+class Win95WidgetFactory extends WidgetFactory
+     {
+     public Window createWindow() 
+          { code to create a Win95 window }
+          
+     public Menu createMenu() 
+          { code to create a Win95 Menu }
+          
+     public Button createButton() 
+          { code to create a Win95 button }
+     }
+</PRE>Etc.<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide31">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 31</A><A href="slide31.ram"><!slide31 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Now to get code that works for all platforms we get:<BR>
+<BR>
+<PRE>public void installDisneyMenu(WidgetFactory myFactory)
+     {
+     Menu disney = myFactory.createMenu();
+     disney.addItem( "Disney World" );
+     disney.addItem( "Donald Duck" );
+     disney.addItem( "Mickey Mouse" );
+     disney.addGrayBar( );
+     disney.addItem( "Minnie Mouse" );
+     disney.addItem( "Pluto" );
+     etc.
+     }
+</PRE><BR>
+We just need to make sure that the application for each
+platform creates the proper factory<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide32">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 32</A><A href="slide32.ram"><!slide32 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>How Do Factories create Widgets?</H2>
+<H3>Method 1) My Factory Method</H3>
+</CENTER><BR>
+<PRE>abstract class WidgetFactory
+     {
+     public Window createWindow();
+     public Menu createMenu();
+     public Button createButton();
+     }
+     
+class MacWidgetFactory extends WidgetFactory
+     {
+     public Window createWindow() 
+          { return new MacWidow() }
+          
+     public Menu createMenu() 
+          { return new MacMenu() }
+          
+     public Button createButton() 
+          { return new MacButton()  }
+     }     
+</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide33">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 33</A><A href="slide33.ram"><!slide33 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How Do Factories create Widgets?<BR>
+<H3></B>Method 2) Their Factory Method</H3>
+</CENTER><BR>
+<PRE>abstract class WidgetFactory
+     {
+     private Window windowFactory;
+     private Menu menuFactory;
+     private Button buttonFactory;
+
+     public Window createWindow()
+          { return windowFactory.createWindow() }
+
+     public Menu createMenu();
+          { return menuFactory.createWindow() }
+
+     public Button createButton()
+          { return buttonFactory.createWindow() }
+
+     }
+     
+class MacWidgetFactory extends WidgetFactory
+     {
+     public MacWidgetFactory()
+          {
+          windowFactory = new MacWindow();
+          menuFactory = new MacMenu();
+          buttonFactory = new MacButton();
+          }
+     }     
+</PRE><BR>
+<PRE>class MacWindow extends Window
+     {
+     public Window createWindow() { blah }
+     etc.
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide34">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 34</A><A href="slide34.ram"><!slide34 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How Do Factories create Widgets?<BR>
+Method 2) Their Factory Method<BR>
+When does this make Sense?<BR>
+</CENTER></B><BR>
+There might be more than one way to create a widget<BR>
+<BR>
+<PRE>abstract class WidgetFactory
+     {
+     private Window windowFactory;
+     private Menu menuFactory;
+     private Button buttonFactory;
+
+     public Window createWindow()
+          { return windowFactory.createWindow() }
+
+     public Window createWindow( Rectangle size)
+          { return windowFactory.createWindow( size ) }
+
+     public Window createWindow( Rectangle size, String title)
+          { return windowFactory.createWindow( size, title) }
+
+     public Window createFancyWindow()
+          { return windowFactory.createFancyWindow() }
+
+     public Window createPlainWindow()
+          { return windowFactory.createPlainWindow() }
+
+</PRE>Using factory method allows abstract class to do all the
+different ways to create a window. <P>
+Subclasses just provide the objects windowFactory,
+menuFactory, buttonFactory, etc.<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide35">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 35</A><A href="slide35.ram"><!slide35 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How Do Factories create Widgets?<BR>
+<H3></B>Method 3) Prototype</H3>
+</CENTER><BR>
+<PRE>class WidgetFactory
+     {
+     private Window windowPrototype;
+     private Menu menuPrototype;
+     private Button buttonPrototype;
+
+     public WidgetFactory( Window windowPrototype,
+                              Menu menuPrototype,
+                              Button buttonPrototype)
+          {
+          this.windowPrototype = windowPrototype;
+          this.menuPrototype = menuPrototype;
+          this.buttonPrototype = buttonPrototype;
+          }
+
+     public Window createWindow()
+          { return windowFactory.createWindow() }
+
+     public Window createWindow( Rectangle size)
+          { return windowFactory.createWindow( size ) }
+
+     public Window createWindow( Rectangle size, String title)
+          { return windowFactory.createWindow( size, title) }
+
+     public Window createFancyWindow()
+          { return windowFactory.createFancyWindow() }
+</PRE><BR>
+     etc.<P>
+There is no need for subclasses of WidgetFactory.<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide36">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 36</A><A href="slide36.ram"><!slide36 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Applicability</H2>
+</CENTER><BR>
+<UL>
+<LI> A system should be independent of how its products are
+created, composed and represented<P>
+<LI> A system should be configured with one of multiple families
+of products<P>
+<LI> A family of related product objects is designed to be used
+together, and you need to enforce this constraint<P>
+<LI> You want to provide a class library of products, and you want
+to reveal just their interfaces, not their implementation</UL>
+<BR>
+<H2><CENTER>Consequences</H2>
+</CENTER><BR>
+<UL>
+<LI> It isolates concrete classes<P>
+<LI> It makes exchanging product families easy<P>
+<LI> It promotes consistency among products<P>
+<LI> Supporting new kinds of products is difficult</UL>
+<P>
+<CENTER><B>Implementation</B><BR>
+</CENTER><BR>
+<UL>
+<LI> Factories as singletons<P>
+<LI> Defining extensible factories</UL>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide37">Doc 12, Creational Patterns -Factory Method, Prototype, Abstract Factory Slide # 37</A><A href="slide37.ram"><!slide37 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Problem: Cheating Application Code</B><BR>
+</CENTER><BR>
+<PRE>public void installDisneyMenu(WidgetFactory myFactory)
+     {
+     // We ship next week, I can't get the stupid generic Menu to 
+     // do the fancy Mac menu stuff
+     // Windows version won't ship for 6 months
+     // Will fix this later
+
+     MacMenu disney = (MacMenu) myFactory.createMenu();
+     disney.addItem( "Disney World" );
+     disney.addItem( "Donald Duck" );
+     disney.addItem( "Mickey Mouse" );
+     disney.addMacGrayBar( );
+     disney.addItem( "Minnie Mouse" );
+     disney.addItem( "Pluto" );
+     etc.
+     }
+</PRE>
+
+ 
+ 
+
+
+<hr size=1 noshade><center><sub><img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS635/notes/creational/creational.html&width=0&type=alt></sub> visitors since 03-Mar-98
+</center>
+

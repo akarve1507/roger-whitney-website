@@ -1,0 +1,980 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 596 OODP: Board Assignment
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596 OODP<br>
+<center>
+Board Assignment
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated November 14, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Board Assignment Lecture</h3></center>
+<ol>
+<li><a href="BC.html#RTFToC1">Solutions and Issues on Board Class</a>
+<li><a href="BC.html#RTFToC2">Solution 1 to Assignment</a><ol>
+<li><a href="BC.html#RTFToC3">Simple Board Class</a></ol>
+<li><a href="BC.html#RTFToC4">Solution 2 to Assignment</a><ol>
+<li><a href="BC.html#RTFToC5">Issues</a><ol>
+<li><a href="BC.html#RTFToC6">Storing and Accessing</a><ol>
+<li><a href="BC.html#RTFToC7">How to call SquareThing Constructors?</a></ol>
+<li><a href="BC.html#RTFToC8">What is a square thing?</a><ol>
+<li><a href="BC.html#RTFToC9">Inheritance vs. Composition</a></ol></ol>
+<li><a href="BC.html#RTFToC10">ComplexBoard Class</a></ol>
+<li><a href="BC.html#RTFToC11">Which Solution is Better?</a><ol>
+<li><a href="BC.html#RTFToC12">SimpleBoard Responsibilities</a></ol></ol>
+<hr><center><h2>
+<a name="RTFToC1">Solutions
+and Issues on Board Class
+</a></h2></center>
+
+
+<b><center>
+The Traps
+</center></b>
+<br>
+Don't imbed numbers in your program<br>
+
+
+<dl><dl>
+<dt>Make each square 10 by 10</dl></dl>
+<br>
+<br>
+Programs do need some documentation<br>
+
+
+<dl><dl>
+<dt>What is a label?</dl></dl>
+<br>
+<br>
+Avoid repeating code - look for common abstraction<br>
+
+
+<dl><dl>
+<dt>Two functions required same knowledge
+<dt>
+<dt>map pixel location to square on board</dl></dl>
+
+
+<hr><center><h2>
+<a name="RTFToC2">Solution
+1 to Assignment
+</a></h2></center>
+<br>
+Board class does all the work <br>
+
+
+<hr><center><h3>
+<a name="RTFToC3">Simple
+Board Class
+</a></h3></center>
+
+
+<pre>
+#ifndef	_SimpleBoard_HH
+#define	_SimpleBoard_HH
+
+enum Color { Dark = 0, Light = 1 };
+const int Even = 0;
+
+#include "Point.h"
+
+class SimpleBoard {
+	public:
+		SimpleBoard (int SquaresPerSide = 8, 
+					int PixelsPerSquare = 10, 
+					Color FirstSquareColor = Light);
+
+		Color ColorAt (const LPoint PixelLocation ) const;
+		LPoint LabelAt (const LPoint PixelLocation ) const;
+		
+	private:
+		int BoardSize;			// squares per row and column
+		int SquareSize;			// Pixels per side of square
+
+		Color	EvenSquareColor;	// Row Index + Column index 
+		Color 	OddSquareColor;	// gives parity of square
+		
+		LPoint SquareIndexAt (const LPoint PixelLocation ) const;
+
+};
+#endif
+#include "SimpleBoard.h"
+#include &lt;assert.h&gt;
+
+SimpleBoard :: SimpleBoard (int SquaresPerSide, 
+						int PixelsPerSquare , 
+						Color FirstSquareColor) {
+
+	assert ( (SquaresPerSide % 2) == Even );
+	 
+	BoardSize = SquaresPerSide;
+	SquareSize = PixelsPerSquare;
+	EvenSquareColor = FirstSquareColor;
+	
+	if (FirstSquareColor == Dark)
+		OddSquareColor = Light;
+	else
+		OddSquareColor = Dark;
+}
+
+LPoint SimpleBoard :: SquareIndexAt (const LPoint PixelLocation ) const{
+
+	assert( (PixelLocation.x() &gt;= 0) &amp;&amp; (PixelLocation.y() &gt;= 0) );
+	assert( (PixelLocation.x() &lt;=  BoardSize * SquareSize ) &amp;&amp; 
+			(PixelLocation.y() &lt;=  BoardSize * SquareSize ) );
+			
+	return PixelLocation / SquareSize;
+}
+	
+
+Color SimpleBoard :: ColorAt (const LPoint PixelLocation ) const {
+
+	LPoint SquareIndex = SquareIndexAt( PixelLocation );
+	
+	int IndexSum = SquareIndex.x() + SquareIndex.y();
+	int SquareParity = IndexSum % 2;
+	
+	if ( SquareParity == Even )
+		return EvenSquareColor;
+	else
+		return OddSquareColor;
+}
+
+LPoint SimpleBoard :: LabelAt (const LPoint PixelLocation ) const {
+	return SquareIndexAt( PixelLocation );
+}
+class LPoint {
+
+	public:
+		LPoint( int x = 0, int y = 0 );
+		~LPoint() { cout &lt;&lt; "destroy point\n";};
+
+		friend ostream&amp; operator &lt;&lt; ( ostream&amp; output, 
+										LPoint print );
+		void  print ( ostream&amp; output ) const;
+
+		int operator &gt;= ( const LPoint&amp;  a ) const;
+		int operator &lt;= ( const LPoint&amp;  a ) const;
+
+		float distance ( const LPoint&amp; a ) const;
+		LPoint operator + ( const LPoint&amp; a ) const;
+		LPoint operator - ( const LPoint&amp; a ) const;
+		LPoint operator / ( int scalar ) const;
+
+		int x() const;
+		int y() const;
+		float radiusVector() const;
+
+	private:
+		int xCoordinate;
+		int yCoordinate;
+};
+
+LPoint  LPoint ::  operator / ( int scalar ) const {
+	return LPoint ( xCoordinate / scalar, yCoordinate / scalar);
+}
+
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC4">Solution
+2 to Assignment
+</a></h2></center>
+<br>
+Board class contains n*n square things, which do some work<br>
+<br>
+
+
+<hr><center><h3>
+<a name="RTFToC5">Issues</a></h3></center>
+<br>
+How to store and access the n*n square things?<br>
+<br>
+What is a square thing?<br>
+<br>
+
+
+<hr><center><h4>
+<a name="RTFToC6">Storing
+and Accessing
+</a></h3></center>
+
+
+<b><center>
+Simple Array, Direct Access
+</center></b>
+
+
+<pre>
+class Board {
+	public:
+		Board( int Size ) 
+			{ Squares = new SquareThing[Size* Size];
+			  BoardSize = Size;};
+
+	private:
+		SquareThing* Squares;
+		int BoardSize;
+};
+
+
+
+</pre>
+
+<center>
+Access square in row R and column C by:
+</center>
+
+<pre>
+
+
+	(Squares[ R * BoardSize + C ]).color()
+
+</pre>
+
+<hr><b><center>
+Simple Array, Indirect Access
+</center></b>
+
+
+<pre>
+class Board {
+	public:
+		Board( int Size ) 
+			{ Squares = new SquareThing[Size* Size];
+			   BoardSize = Size;};
+
+	private:
+		SquareThing* Squares;
+		int BoardSize;
+
+		SquareThing&amp; squareAt( int Row, int Column ) {
+			return Squares[  Row * BoardSize + Column  ];
+			};
+
+		SquareThing&amp; operator [] ( int Row ) {
+			return Squares + (Row * BoardSize);
+			};
+};
+
+</pre>
+
+<center>
+Access square in row R and column C by either:
+</center>
+
+<pre>
+
+	squareAt( R, C).color()
+
+
+</pre>
+
+<center>
+or
+</center>
+
+
+<pre>
+	(this-&gt;[ R ][ C ]).color();
+
+</pre>
+
+<hr><b><center>
+Use Matrix
+</center></b>
+
+
+<pre>
+template &lt;class Type&gt;
+class Matrix 
+{	public :		
+		Matrix(int NumOfRows, int NumOfColumns);
+		~Matrix();
+		Type* operator[](int whichRow);
+		
+		int NumberOfRows()	{ return ColumnSize; } const;
+		int NumberOfColumns() { return RowSize; } const;
+		
+	private:
+		Type* elements;
+		int RowSize;
+		int ColumnSize;
+};
+
+template &lt;class Type&gt;
+Matrix&lt;Type&gt; :: Matrix(int NumOfRows, int NumOfColumns) {
+
+	elements = new Type[ NumOfRows * NumOfColumns];
+	RowSize = NumOfColumns;
+	ColumnSize = NumOfRows;
+};
+
+template &lt;class Type&gt;
+Type* Matrix&lt;Type&gt; :: operator[](int whichRow) {
+	return elements + ( whichRow * RowSize);
+};
+
+template &lt;class Type&gt;
+Matrix&lt;Type&gt;  :: ~Matrix() { 
+	delete [] elements;
+};
+
+class Board {
+	public:
+		Board( int Size ) 
+
+	private:
+		Matrix&lt;SquareThing&gt; Squares;
+};
+
+Board :: Board( int Size ) : Squares( Size, Size ) {};
+
+
+
+</pre>
+
+<center>
+Access square in row R and column C by:
+</center>
+
+<pre>
+
+
+	Squares[ R ] [ C ]. color();
+</pre>
+
+<hr><center><h4>
+<a name="RTFToC7">How
+to call SquareThing Constructors?
+</a></h4></center>
+
+<b><center>
+Answer - You cant
+</center></b>
+<br>
+
+
+<pre>
+class Board {
+	public:
+		Board( int Size ) 
+
+	private:
+		Matrix&lt; SquareThing &gt; Squares;
+};
+
+</pre>
+
+<b><center>
+Set values of data members
+</center></b>
+
+
+<pre>
+Board :: Board( int Size ) : Squares( Size, Size ) {
+
+	for (int R = 0; R &lt; Squares.NumberOfRows(); R++ )
+		for (int C = 0; C &lt; Squares.NumberOfColumns(); C++ )
+
+			Squares[ R ][ C ].setDataMember( value );
+};
+</pre>
+
+
+<b><center>
+Copy Objects
+</center></b>
+
+
+<pre>
+Board :: Board( int Size ) : Squares( Size, Size ) {
+
+	for (int R = 0; R &lt; Squares.NumberOfRows(); R++ )
+		for (int C = 0; C &lt; Squares.NumberOfColumns(); C++ )
+
+			Squares[ R ][ C ] = SquareThing( values );
+};
+
+</pre>
+
+<b><center>
+Use Pointers
+</center></b>
+
+<pre>
+
+class Board {
+	public:
+		Board( int Size ) 
+
+	private:
+		Matrix&lt; SquareThing* &gt; Squares;
+};
+
+</pre>
+
+
+<pre>
+Board :: Board( int Size ) : Squares( Size, Size ) {
+
+	for (int R = 0; R &lt; Squares.NumberOfRows(); R++ )
+		for (int C = 0; C &lt; Squares.NumberOfColumns(); C++ )
+
+			Squares[ R ][ C ] = new SquareThing( values );
+};
+</pre>
+
+
+<hr><center><h4>
+<a name="RTFToC8">What
+is a square thing?
+</a></h3></center>
+<br>
+Square thing is square  with color and may have a checker on it<br>
+
+
+<pre>
+class LRectangle {
+	public:
+		LRectangle ( const LPoint&amp; UpperLeftCorner, 
+				const LPoint&amp; LowerLeftCorner ,
+				Color interior);
+		
+		void print ( ostream&amp; output ) const;
+		void draw() const;
+		
+		LPoint getUpperLeftCorner() const;
+		LPoint getUpperRightCorner() const;
+		LPoint getLowerLeftCorner() const;
+		LPoint getLowerRightCorner() const;
+		LPoint* getCorners() const;
+		
+		int contains( const LPoint&amp; a ) const;
+		int intersects( const LRectangle a ) const;
+
+		void setColor( Color NewColor);
+		void setUpperLeftCorner( LPoint NewCorner );
+		
+	protected:
+		LPoint	UpperLeft;
+		int	width;
+		int	height;
+		Color	interiorColor;
+
+		int containsCornerOf( const LRectangle a ) const;
+};
+</pre>
+
+
+<hr><center><h4>
+<a name="RTFToC9">Inheritance
+vs. Composition
+</a></h4></center>
+
+
+<b><center>
+Inheritance
+</center></b>
+
+
+<pre>
+class BoardSquare : public LRectangle {
+public:
+	BoardSquare( int Row, int Column,
+				const LPoint&amp; UpperLeftCorner, 
+				const LPoint&amp; LowerLeftCorner ,
+				Color interior)
+					: LRectangle(UpperLeftCorner, 
+						LowerLeftCorner ,
+						interior) {
+
+		code to construct BoardSquare
+	};
+
+	void draw() const;
+
+private:
+	Checker* piece;
+
+};
+</pre>
+
+
+<pre>
+int BoardSquare :: draw( ) const {
+	
+	LRectangle :: draw();
+	if ( piece != 0 )
+		piece-&gt;draw();
+}
+</pre>
+
+
+<hr><b><center>
+Composition
+</center></b>
+
+
+<pre>
+class BoardSquare  {
+public:
+	BoardSquare( int Row, int Column,
+				const LPoint&amp; UpperLeftCorner, 
+				const LPoint&amp; LowerLeftCorner ,
+				Color interior)
+					: mySquare(UpperLeftCorner, 
+						LowerLeftCorner ,
+						interior) {
+
+		code to construct BoardSquare
+	};
+
+	int contains( const LPoint&amp; a ) const;
+	void draw() const;
+
+private:
+	Checker* piece;
+	LRectangle mySquare;
+};
+</pre>
+<br>
+
+
+<pre>
+int BoardSquare :: contains( const LPoint&amp; a ) const {
+	return mySquare.contains( a );
+};
+
+int BoardSquare :: draw( ) const {
+	
+	mySquare.draw();
+	if ( piece != 0 )
+		piece-&gt;draw();
+}
+</pre>
+
+<hr><b><center>
+Inheritance vs. Composition
+</center></b>
+
+
+<b><center>
+Inheritance
+</center></b>
+<br>
+Less work - get operations for free<br>
+<br>
+May inherit unneeded operations<br>
+
+
+<dl><dl>
+<dt>void setColor( Color NewColor); 
+<dt>
+<dt>BoardSquare has no control over who sets color</dl></dl>
+<br>
+Need to understand base and derive class<br>
+<br>
+
+
+<b><center>
+Composition
+</center></b>
+<br>
+More work - must implement all require operations<br>
+
+
+<dl><dl>
+<dt>int BoardSquare :: contains( const LPoint&amp; a ) const {<dl>
+<dt>return mySquare.contains( a );</dl>
+<dt>};</dl></dl>
+<br>
+<br>
+Don't inherit unneeded operations<br>
+<br>
+Base class has more code, but is easier to understand<br>
+<br>
+More flexibility in changing implementation<br>
+
+
+<dl><dl>
+<dt>What about board games with round squares?</dl></dl>
+
+
+<hr><b><center>
+Round Squares with Composition
+</center></b>
+
+
+<pre>
+class BoardSquare  {			// so the name is not very good
+public:
+	BoardSquare( int Row, int Column,
+				const LPoint&amp; UpperLeftCorner, 
+				const LPoint&amp; LowerLeftCorner ,
+				Color interior)   {
+		code to construct BoardSquare
+	};
+
+	int contains( const LPoint&amp; a ) const;
+	void draw() const;
+
+private:
+	Checker* piece;
+	Shape* myShape;
+};
+</pre>
+<br>
+
+
+<pre>
+class Shape {
+	// stuff not shown
+};
+
+class Rectangle : public Shape{
+	// stuff not shown
+};
+
+class Circle : public Shape{
+	// stuff not shown
+};
+
+</pre>
+
+<hr><b><center>
+Round Squares with Inheritance
+</center></b>
+
+
+<pre>
+class BoardThing  {
+public:
+	BoardSquare( int Row, int Column,
+				const LPoint&amp; UpperLeftCorner, 
+				const LPoint&amp; LowerLeftCorner ,
+				Color interior)   {
+		code to construct BoardSquare
+	};
+
+private:
+	Checker* piece;
+};
+</pre>
+
+
+<pre>
+class Shape {
+	// stuff not shown
+};
+
+class Rectangle : public Shape{
+	// stuff not shown
+};
+
+class Circle : public Shape{
+	// stuff not shown
+};
+
+class BoardSquare : public BoardThing, public Rectangle {}
+
+class BoardCircle : public BoardThing, public Circle {}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC10">ComplexBoard
+Class
+</a></h3></center>
+
+<pre>
+
+#ifndef	_ComplexBoard_HH
+#define	_ComplexBoard_HH
+
+#include "Point.h"
+#include "BoardSquare.h"
+#include "Matrix.h"
+#include "BoardTypes.h"
+
+class ComplexBoard {
+	public:
+
+		ComplexBoard (LPoint UpperLeftCorner,
+					int SquaresPerSide = 8, 
+					int PixelsPerSide = 80, 
+					Color FirstSquareColor = Light);
+		
+		LPoint SquareIndexAt (const LPoint PixelLocation ) ;
+		Color ColorOf (const LPoint RowColumn );
+	
+	private:
+		Matrix&lt; BoardSquare* &gt;	TheBoard;
+		
+		LPoint	Offset;		// in pixels, is actual coordinate of 
+							//	upperleft corner
+};
+
+#endif
+#include "ComplexBoard.h"
+#include &lt;assert.h&gt;
+
+ComplexBoard :: ComplexBoard (LPoint UpperLeftCorner,
+							int SquaresPerSide, 
+							int PixelsPerSide , 
+							Color FirstSquareColor) : 
+			TheBoard( SquaresPerSide, SquaresPerSide){
+
+	assert ( (SquaresPerSide % 2) == Even );
+	
+	Offset = UpperLeftCorner;
+	
+	int PixelsPerSquare = PixelsPerSide / SquaresPerSide;
+	
+	for ( int Row = 0; Row &lt; SquaresPerSide; Row++ )
+		for ( int Column = 0; Column &lt; SquaresPerSide; Column++ )
+			TheBoard[ Row ][ Column ] = 
+				new BoardSquare( Row, Column, 
+								PixelsPerSquare, 
+								FirstSquareColor);
+}
+
+LPoint ComplexBoard :: SquareIndexAt (const LPoint PixelLocation ) {
+	LPoint LocalPixelLocation = PixelLocation - Offset;
+	
+	for ( int Row = 0; Row &lt; TheBoard.NumberOfRows(); Row++ )
+		for ( int C = 0; C &lt; TheBoard.NumberOfColumns(); C++ )
+			if ( TheBoard[ Row ][ C ] -&gt; 
+							contains( LocalPixelLocation ) )
+				return LPoint( Column, Row );
+				
+	assert( 1 == 0);
+	return LPoint(0 , 0 );
+}
+Color ComplexBoard :: ColorOf (const LPoint PixelLocation )  {
+
+	LPoint SquareIndex = SquareIndexAt( PixelLocation );
+	return TheBoard[ SquareIndex.y()][ SquareIndex.x() ] -&gt; color();
+}
+
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC11">Which
+Solution is Better?
+</a></h2></center>
+<br>
+
+
+<center>
+<IMG SRC="BC1.GIF">
+</center>
+<br>
+
+
+<hr><center><h3>
+<a name="RTFToC12">SimpleBoard
+Responsibilities
+</a></h3></center>
+<br>
+Translate between the physical (screen) and logical representation of the
+board<br>
+
+
+<dl><dl>
+<dt>What about pieces - they need this service
+<dt></dl></dl>
+<br>
+Draw the board<br>
+<br>
+
+
+<pre>
+const int Even = 0;
+enum Color { Dark = 0, Light = 1 };
+
+#include "Point.h"
+
+class SimpleBoard {
+	public:
+
+		SimpleBoard (LPoint UpperLeftCorner,
+					int SquaresPerSide = 8, 
+					int PixelsPerSide = 80, 
+					Color FirstSquareColor = Light);
+
+		LPoint SquareIndexAt (const LPoint PixelLocation ) const;
+		LPoint CenterOfSquare (const LPoint RowColumn ) const;
+		int SizeOfSquare() { return SquareSize; } const;
+		void draw() const;
+		
+	private:
+		int BoardSize;			// squares per row and column
+		int SquareSize;			// Pixels per side of square
+		
+		Color	EvenSquareColor;	
+		Color 	OddSquareColor;
+
+		LPoint	Offset;		
+		
+		void drawSquare( const LPoint RowColumn ) const;
+		Color ColorOf (const LPoint RowColumn ) const;
+		LPoint SquareOriginOf (const LPoint RowColumn ) const;
+};
+
+#include "SimpleBoard.h"
+#include &lt;assert.h&gt;
+
+SimpleBoard :: SimpleBoard (LPoint UpperLeftCorner,
+							int SquaresPerSide, 
+							int PixelsPerSide , 
+							Color FirstSquareColor) {
+
+	assert ( (SquaresPerSide % 2) == Even );
+	 
+	BoardSize = SquaresPerSide;
+	SquareSize = PixelsPerSide / SquaresPerSide;
+	EvenSquareColor = FirstSquareColor;
+	Offset = UpperLeftCorner;
+	
+	if (FirstSquareColor == Dark)
+		OddSquareColor = Light;
+	else
+		OddSquareColor = Dark;
+}
+
+LPoint SimpleBoard :: SquareIndexAt (const LPoint PixelLocation ) const{
+
+	LPoint LocalPixelLocation = PixelLocation - Offset;
+	
+	assert( (LocalPixelLocation.x() &gt;= 0) &amp;&amp; 
+			(LocalPixelLocation.y() &gt;= 0) );
+	assert( (LocalPixelLocation.x() &lt;=  BoardSize * SquareSize ) 
+		&amp;&amp; (LocalPixelLocation.y() &lt;=  BoardSize * SquareSize ) 		);
+			
+	return LocalPixelLocation / SquareSize;
+}
+
+
+Color SimpleBoard :: ColorOf (const LPoint RowColumn ) const {
+
+	LPoint SquareIndex = RowColumn;
+	
+	int IndexSum = SquareIndex.x() + SquareIndex.y();
+	int SquareParity = IndexSum % 2;
+	
+	if ( SquareParity == Even )
+		return EvenSquareColor;
+	else
+		return OddSquareColor;
+}
+
+LPoint SimpleBoard :: 
+SquareOriginOf (const LPoint RowColumn ) const {
+	int LocalX = RowColumn.x() * SquareSize;
+	int LocalY = RowColumn.y() * SquareSize;
+
+	LPoint SquareOriginLocalCoordinates( LocalX, LocalY );
+	return SquareOriginLocalCoordinates + Offset;
+}
+
+LPoint SimpleBoard :: 
+CenterOfSquare (const LPoint RowColumn ) const {
+
+	return SquareOriginOf( RowColumn ) +
+			 LPoint( SquareSize/2 , SquareSize/2);
+}
+
+void  SimpleBoard :: drawSquare( const LPoint RowColumn ) const {
+
+	LPoint SquareOriginGlobal = SquareOriginOf( RowColumn );
+
+	fl_rectf( SquareOriginGlobal.x(), SquareOriginGlobal.y(), 
+			SquareSize , SquareSize, ColorOf(RowColumn)  );
+}
+
+void SimpleBoard :: draw() const{
+	
+	for (int Row = 0; Row &lt; BoardSize; Row++)
+		for (int Column = 0; Column &lt; BoardSize; Column++)
+				drawSquare( LPoint(  Column, Row ));
+}
+</pre>
+
+<hr><b><center>
+How Do Pieces Know When SimpleBoard Changes Size?
+</center></b>
+
+
+<b><center>
+They Don't
+</center></b>
+
+
+<pre>
+class CheckerPiece {
+	public:
+		void draw();
+
+		static Board* MyBoard;
+
+	private:
+
+		int RowLocation;
+		int ColumnLocation;
+		Color MyColor;
+}
+
+
+void CheckerPiece :: draw() {
+	
+	int Center = MyBoard-&gt;CenterOfSquare( 
+					LPoint (RowLocation, ColumnLocation) );
+
+	int Radius = MyBoard-&gt;SizeOfSquare() - 8;
+
+	fl_circ( Center.x(), Center.y(), Radius , MyColor );
+}
+
+
+</pre>
+
+<b><center>
+What Happens when there are 2 games?
+</center></b>
+<br>
+This can be fixed.<br>
+
+
+<hr><b><center>
+How Do Peices Know When ComplexBoard Changes Size?
+</center></b>
+<br>
+
+
+<pre>
+void ComplexBoard :: ChangeSize (int NewSize ) {
+	
+	for ( int R = 0; R &lt; TheBoard.NumberOfRows(); Row++ )
+		for ( int C = 0; C &lt; TheBoard.NumberOfColumns(); C++ )
+			if ( TheBoard[ R ][ C ] -&gt; 
+					ChangeSize ( NewSize ) )
+}
+</pre>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://cs.sdsu.edu:8080/cs/coursesFall95/cs596_1/notes/BC/BC.html&width=5>
+</center>
+</body></html>

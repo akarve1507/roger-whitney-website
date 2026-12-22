@@ -1,0 +1,1752 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><TITLE>
+CS 662: SR Parallel
+</TITLE><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+
+</script></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 662: Theory of Parallel Algorithms<br>
+<center>
+SR Parallel
+</center>
+</H2>
+<CENTER>
+<A HREF="../../index.html">[To Course Home Page]</a><br>
+San Diego State University<I> -- This page last updated February 1, 1996</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" ALT="----------"><P>
+<center><h3>Contents of SR Parallel Lecture</h3></center>
+<ol>
+<li><a href="SRPar.html#RTFToC1">Concurrent Execution</a><ol>
+<li><a href="SRPar.html#RTFToC2">Concurrent Invocation</a>
+<li><a href="SRPar.html#RTFToC3">Semaphores</a>
+<li><a href="SRPar.html#RTFToC4">Asychronous Message Passing</a><ol>
+<li><a href="SRPar.html#RTFToC5">Semphores and Message Passing</a>
+<li><a href="SRPar.html#RTFToC6">Deadlock?</a></ol>
+<li><a href="SRPar.html#RTFToC7">Real Parallelism</a><ol>
+<li><a href="SRPar.html#RTFToC8">Asynchronous Messages and VM</a></ol>
+<li><a href="SRPar.html#RTFToC9">Remote Procedure Calls</a><ol>
+<li><a href="SRPar.html#RTFToC10">Reply</a></ol>
+<li><a href="SRPar.html#RTFToC11">Rendezvous</a>
+<li><a href="SRPar.html#RTFToC12">Message Passing Reviewed</a><ol>
+<li><a href="SRPar.html#RTFToC13">Synchronization Expressions</a></ol></ol>
+</ol>
+<hr><center><h2>
+<a name="RTFToC1">Concurrent
+Execution
+</a></h1></center>
+
+<pre>
+
+
+resource foo()
+	write("Start A")
+
+	process A
+		fa k := 1 to 5 -&gt; write("In A");
+		af
+	end A
+
+	write("Start B")
+
+	process B
+		fa k := 1 to 5 -&gt; write("In B");
+		af
+	end B
+
+	write("All done")
+end foo
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+<p>
+Start A<br>
+Start B<br>
+All done<br>
+In B<br>
+In B<br>
+In B<br>
+In B<br>
+In B<br>
+In A<br>
+In A<br>
+In A<br>
+In A<br>
+In A
+
+<hr><b><center>
+Process Example 2
+</center></b>
+
+<pre>
+
+resource foo()
+	var X: int := 0
+	write("Before A")
+
+	process A
+		write("Start A")
+		fa k := 1 to 5 -&gt; X := X - 1  af
+		write("End A")
+	end A
+
+	write("Between A and B")
+
+	process B
+		write("Start B")
+		fa k := 1 to 5 -&gt; X := X + 2  af
+		write("End B")
+	end B
+
+	write("After B")
+	final
+		write("X is: ", X)
+	end
+	write("After final")
+end foo
+</pre>
+
+
+<center>
+Output
+</center>
+Before
+A<br>
+Between A and B<br>
+After B<br>
+After final<br>
+Start A<br>
+Start B<br>
+End B<br>
+End A<br>
+X is:  5
+
+<hr><b><center>
+Using Common Procedures
+</center></b>
+
+<pre>
+
+resource foo()
+	var X: int := 0
+
+	procedure CallMe(What: string[20])
+		write(What)
+	end
+
+	write("Before A")
+
+	process A
+		CallMe("Start A")
+		fa k := 1 to 5 -&gt; X := X - 1 af
+		CallMe("End A")
+	end A
+
+	write("Between A and B")
+
+	process B
+		CallMe("Start B")
+		fa k := 1 to 5 -&gt; X := X + 2 af
+		CallMe("End B")
+	end B
+
+end foo
+</pre>
+
+<hr><b><center>
+Unabbreviated Form of Process
+</center></b>
+
+
+<pre>
+resource foo()
+	op TestProc(How: string[20]) {send}
+
+	write("Before A")
+
+	send TestProc("A")
+
+	write("Between A and B")
+
+	send TestProc("B")
+
+	write("After B")
+
+	proc TestProc(How)
+		fa k := 1 to 5 -&gt; write(How) af
+	end TestProc
+
+end foo
+
+</pre>
+
+<center>
+Output
+</center>
+<p>
+Before A<br>
+Between A and B<br>
+After B<br>
+B<br>
+B<br>
+B<br>
+B<br>
+B<br>
+A<br>
+A<br>
+A<br>
+A<br>
+A
+
+<hr><b><center>
+Procedure vs Process
+</center></b>
+
+<pre>
+
+
+resource foo()
+
+	op TestProc(How: string[20]) {send, call}
+
+	write("Before A")
+
+	TestProc("A")		#procedure 
+
+	write("Between A and B")
+
+	send TestProc("B") #process
+
+	write("After B")
+
+	proc TestProc(How)
+		fa k := 1 to 5 -&gt; write(How) af
+	end TestProc
+end foo
+</pre>
+<p>
+
+
+<center>
+Output
+</center>
+Before
+A<br>
+A<br>
+A<br>
+A<br>
+A<br>
+A<br>
+Between A and B<br>
+After B<br>
+B<br>
+B<br>
+B<br>
+B<br>
+B
+
+<hr><b><center>
+Just to Show the Processes
+</center></b>
+
+<pre>
+
+resource foo()
+
+	process TestProc(K := 1 to 3, J := 2 to 4)
+		var Crap: real
+
+		fa x := 1 to 90,
+		   y := 1 to 90 -&gt; Crap := sin(x+y)
+		af
+
+		write("K: ", K, "J: ",J)
+
+	end TestProc
+
+end foo
+</pre>
+
+
+<center>
+Output
+</center>
+<p>
+K:  1 J:  2<br>
+K:  1 J:  4<br>
+K:  2 J:  3<br>
+K:  3 J:  2<br>
+K:  3 J:  4<br>
+K:  2 J:  2<br>
+K:  3 J:  3<br>
+K:  2 J:  4<br>
+K:  1 J:  3
+
+<hr><center><h3>
+<a name="RTFToC2">Concurrent
+Invocation
+</a></h2></center>
+
+
+<pre>
+co command
+// command
+// command -&gt; block
+oc
+</pre>
+<p>
+command is a call invocation, send invocation, or a simple assignment that
+calls a user-defined function<p>
+
+
+<pre>
+resource Cotest()
+	procedure me(X: string[10])
+		write(X)
+	end
+	co me("A")  // me("B")  oc
+		
+	write("At the end")
+end
+
+</pre>
+
+<center>
+Output
+</center>
+<p>
+A<br>
+B<br>
+At the end<br>
+
+
+<pre>
+
+resource Cotest()
+	var X: int := 0
+	procedure Y(me: int) returns r: int
+		r := me
+	end
+
+	co X := Y(4)  //  X := Y(5)  oc
+		
+	write(X)  #prints 4
+end
+
+</pre>
+
+<hr><b><center>
+Concurrent Invocation
+</center></b>
+
+<pre>
+
+resource Cotest()
+	procedure me(X: int) returns r: int
+	       r := X
+	end
+
+	var X: int := 0
+	co (K :=  1 to 5) X := me(K) oc
+	  
+	write(X)		#prints 1
+end
+	
+
+resource Cotest()
+	procedure me(X: int) returns r: int
+	       r := X
+	end
+
+	var X: int := 0, count: int := 0
+
+	co (K :=  1 to 5) X := me(K) -&gt;
+		count++
+		write("Count: ", count, "K: ", K)
+	oc
+	  
+	write(X)
+end
+
+</pre>
+
+<center>
+Output
+</center>
+Count:
+ 1 K:  5<br>
+Count:  2 K:  4<br>
+Count:  3 K:  3<br>
+Count:  4 K:  2<br>
+Count:  5 K:  1<br>
+1
+
+<hr><b><center>
+Concurrent Invocation Example
+</center></b>
+
+<pre>
+
+resource partial_sums()
+	var distance: int := 1
+	var N: int; getarg(1,N)
+
+	var sum[N], old[N]: int
+
+	procedure save(K: int)
+		old[K] := sum[K]
+	end
+
+	procedure update(K: int)
+		if K &gt; distance -&gt; 
+			sum[K] +:= old[K - distance]
+		fi
+	end
+
+	fa K := 1 to N -&gt; sum[K] := i af
+
+	do distance &lt; N -&gt;
+		co (K := 1 to N) save(K) oc
+		co (K := 1 to N) update(K) oc
+		distance +:= distance #double distance
+	od
+
+	fa K := 1 to N -&gt; write(K, sum[K]) af
+end
+
+</pre>
+
+<b><center>
+Execution
+</center></b>
+saturn 36-&gt; sr sums.sr<br>
+saturn 37-&gt; a.out 5<br>
+1 1<br>
+2 3<br>
+3 6<br>
+4 10<br>
+5 15
+
+<hr><center><h3>
+<a name="RTFToC3">Semaphores</a></h2></center>
+<p>
+sem S <br>
+V(S) increases S by one<br>
+P(S) waits until S is positive, decreases S by 1<br>
+ 
+
+<pre>
+resource Sem()
+	const N := 4
+	var X := 0
+
+	sem SafeX := 1
+
+	process p(K := 1 to N)
+		fa L := 1 to 2 -&gt;
+			P(SafeX)
+			write("Safe Area", K)
+			X := X + 1
+			V(SafeX)
+		af
+	end
+end
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+<p>
+Safe Area 1<br>
+Safe Area 1<br>
+Safe Area 2<br>
+Safe Area 2<br>
+Safe Area 3<br>
+Safe Area 3<br>
+Safe Area 4<br>
+Safe Area 4
+
+<hr><b><center>
+Arrays of Semaphores
+</center></b>
+
+
+<pre>
+resource Sem()
+	const N := 4
+
+	sem Safe[N] := (1, [N-1] 0)
+
+	process p(K := 1 to N)
+
+		fa L := 1 to 2 -&gt;
+
+			P(Safe[K])
+
+			write("Safe Area", K)
+
+			var NextSafe: int := (K mod N) + 1
+
+			V(Safe[NextSafe])
+		af
+	end
+end
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+<p>
+Safe Area 1<br>
+Safe Area 2<br>
+Safe Area 3<br>
+Safe Area 4<br>
+Safe Area 1<br>
+Safe Area 2<br>
+Safe Area 3<br>
+Safe Area 4
+
+<hr><b><center>
+Problems In Semaphore Land
+</center></b>
+
+
+<pre>
+resource SemaLand()
+	var X := 0
+
+	sem SafeX := 1
+
+	process A
+		do true -&gt;
+			P(SafeX)
+			X := X + 1
+			V(SafeX)
+		od
+	end
+
+	process B
+		do true -&gt;
+			P(SafeX)
+			X := X - 1
+			V(SafeX)
+		od
+	end
+
+	process C
+		do true -&gt;
+			P(SafeX)
+			write(X)
+			V(SafeX)
+		od
+	end
+
+end
+</pre>
+
+<hr><b><center>
+Monitors
+</center></b>
+
+
+<pre>
+global MonitorX
+	op increase(amount: int)
+	op decrease(amount: int)
+	op print()
+
+body MonitorX
+	sem SafeX := 1
+	var X: int := 0
+
+	proc increase(amount)
+		P(SafeX)
+		X +:= amount
+		V(SafeX)
+	end
+
+	proc decrease(amount)
+		P(SafeX)
+		X -:= amount
+		V(SafeX)
+	end
+end
+
+
+resource SemFree()
+	import MonitorX
+
+	process A
+		fa K := 1 to 3 -&gt; increase(2)  af
+	end
+
+	process B
+		fa K := 1 to 3 -&gt; decrease(1) af
+	end
+
+end
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC4">Asychronous
+Message Passing
+</a></h2></center>
+
+
+<pre>
+resource Message()
+	op MyMessage(X: int)
+	send MyMessage(0)
+
+	process one
+		fa K := 1 to 3 -&gt; send MyMessage(K) 
+			write("Sent: ",K)
+		af
+	end
+
+	process two
+		var Answer: int
+
+		fa J := 1 to 2 -&gt;receive MyMessage(Answer)
+			write("Two received ", Answer)
+			nap(0)
+		af
+	end
+		
+	process three
+		var Answer: int
+
+		fa J := 1 to 2 -&gt;receive MyMessage(Answer)
+			write("Three received ", Answer)
+		af
+	end
+end
+
+</pre>
+Two
+received  0<br>
+Sent:  1<br>
+Sent:  2<br>
+Sent:  3<br>
+Three received  1<br>
+Two received  2<br>
+Three received  3
+
+<hr><center><h4>
+<a name="RTFToC5">Semphores
+and Message Passing
+</a></h3></center>
+<p>
+<p>
+
+
+<pre>
+resource Sem()
+	const N := 4
+	var X := 0
+	var Size := 1
+
+	sem SafeX := Size
+
+
+
+
+
+	process p(K:=1 to N)
+
+		fa L := 1 to 2 ->
+			P(SafeX)
+			write("Safe", K)
+			X := X + 1
+			V(SafeX)
+		af
+	end
+end
+
+resource Sem()
+	const N := 4
+	var X := 0
+	var Size := 1
+
+	op SafeX() {send}
+	fa K:= 1 to Size
+		send SafeX()
+	af 
+
+
+	process p(K:=1 to N)
+
+		fa L := 1 to 2 ->
+			receive SafeX()
+			write("Safe", K)
+			X := X + 1
+			send SafeX()
+		af
+	end
+end
+
+</pre>
+
+<pre>
+
+</pre>
+<b></b>
+
+<hr><b><center>
+Too Many Messages
+</center></b>
+
+
+<pre>
+resource Message()
+	op MyMessage(X: int)
+
+	process one
+		fa K := 1 to 5 -&gt; send MyMessage(K) 
+			write("Sent: ",K)
+		af
+	end
+
+	process two
+		var Answer: int
+
+		fa J := 1 to 2 -&gt; receive MyMessage(Answer)
+			write("Two received ", Answer)
+		af
+	end
+end
+</pre>
+<p>
+Sent:  1<br>
+Sent:  2<br>
+Sent:  3<br>
+Sent:  4<br>
+Sent:  5<br>
+Two received  1<br>
+Two received  2
+
+<hr><b><center>
+Too Few Ears
+</center></b>
+
+
+<pre>
+resource Message()
+	op MyMessage(X: int)
+
+	process one
+
+		fa K := 1 to 2 -&gt; 
+			send MyMessage(K) 
+			write("Sent: ",K)
+		af
+
+	end
+
+
+	process two
+		var Answer: int
+
+		fa J := 1 to 5 -&gt; 
+			receive MyMessage(Answer)
+			write("Two received ", Answer)
+		af
+
+	end
+end
+</pre>
+<p>
+
+
+<b><center>
+Output
+</center></b>
+Sent:  1<br>
+Sent:  2<br>
+Two received  1<br>
+Two received  2<br>
+RTS warning: blocked process:Message.two : file message.sr, line 16
+
+<hr><b><center>
+What is Wrong With This?
+</center></b>
+
+<pre>
+
+
+resource foo
+	op bar(X: int) 
+
+body foo(Me: char)
+	var Answer: int
+
+	receive bar(Answer)
+
+	write(Me, " received ", Answer)
+
+end foo
+</pre>
+<b></b><p>
+<b></b>
+
+<pre>
+resource main()
+	import foo
+
+	var X: cap foo
+
+	X := create foo('A')
+
+	send X.bar(1) 
+end
+</pre>
+<p>
+
+
+<hr><b><center>
+Messages to Resources
+</center></b>
+
+
+<pre>
+
+resource foo
+	op bar(X: int) 
+
+body foo(Me: char)
+
+	process one
+		var Answer: int
+
+		receive bar(Answer)
+
+		write(Me, " received ", Answer)
+
+	end one
+
+end foo
+</pre>
+<b></b>
+
+<pre>
+resource main()
+	import foo
+
+	var X: cap foo
+
+	X := create foo('A')
+
+	send X.bar(1) 
+end
+</pre>
+
+
+<hr><center><h4>
+<a name="RTFToC6">Deadlock?</a></h3></center>
+
+
+<pre>
+resource Message()
+	op MyMessage(X: int) 
+	var Answer: int
+
+	write("Start")  
+
+	receive MyMessage(Answer)
+
+	write("After receive") 
+ 
+	send MyMessage(3)
+
+	write("Send")   
+
+	final
+		write("The End")
+	end
+				      
+end
+</pre>
+<b></b>
+
+<b><center>
+Output
+</center></b>
+<p>
+Start<br>
+The End<br>
+RTS warning: blocked process:Message.body : file message.sr, line 6<br>
+<b></b><br>
+<b></b>
+
+<hr><b><center>
+More Deadlock?
+</center></b>
+
+<pre>
+
+resource Message()
+	op MyMessage(X: int) 
+
+	process one
+		var J: int
+
+		write("Start one")
+		receive MyMessage(J)
+		write("End one")	
+	end
+
+	process two
+		var Answer: int
+
+		write("Start Two")
+		receive MyMessage(Answer)
+		write("End two")
+	end
+
+	final
+		write("The End")
+	end
+				      
+end
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+Start one<br>
+Start Two<br>
+The End<br>
+RTS warning: blocked process:Message.two : file message.sr, line 15<br>
+RTS warning: blocked process: Message.one : file message.sr, line 8<p>
+
+
+<hr><center><h3>
+<a name="RTFToC7">Real
+Parallelism
+</a></h2></center>
+
+
+<pre>
+resource hello
+	op WhoAreYou()
+
+body hello()
+
+	external gethostname(res s: string[*];	
+	                     nameLength: int)
+
+	proc WhoAreYou()
+		var HostName: string[32]
+
+		gethostname(HostName, maxlength(HostName))
+
+		write("Hello from ", HostName)
+	end
+end
+
+resource main()
+	import hello
+	
+	var NewSpace: cap vm
+
+	NewSpace := create vm()
+
+	#NewSpace := create vm() on "saturn"
+
+	var X: cap hello
+
+	X := create hello() on NewSpace
+
+	X.WhoAreYou()
+end
+</pre>
+
+
+<hr><b><center>
+Using Multiple Workstations
+</center></b>
+
+<pre>
+
+resource hello
+	op WhoAreYou()
+
+body hello()
+	external gethostname(res: s: string[*];	
+	                     nameLength: int)
+
+	proc WhoAreYou()
+		var HostName: string[32]
+		gethostname(HostName, maxlength(HostName))
+		write("Hello from ", HostName)
+	end
+end
+
+resource main
+	import hello
+	
+	var A, B, C: cap vm
+
+	locate(1,"ucssun1","~whitney/sr/a.out")
+	locate(2,"atlas","~whitney/sr/a.out")
+
+	A := create vm() on 1
+	B := create vm() on 2
+
+	var X, Y, Z: cap hello
+	X := create hello() on A
+	Y := create hello() on B
+	Z := create hello() on A
+
+	X.WhoAreYou()
+	Y.WhoAreYou()
+	Z.WhoAreYou()
+end
+
+</pre>
+Hello
+from  ucssun1<br>
+Hello from  atlas<br>
+Hello from  ucssun1
+
+<hr><b><center>
+Processes on Different Virtual Machines
+</center></b>
+
+<pre>
+
+resource foo
+	op TestProc(How: string[20]) {send}
+
+body foo()
+	proc TestProc(How)
+		fa k := 1 to 5 -&gt; write(How) af
+	end TestProc
+	final 
+		write("You killed me!")
+	end
+end foo
+</pre>
+<b></b>
+
+<pre>
+resource main()
+	import foo
+	var A, B: cap vm
+	A := create vm() 
+	B := create vm()
+	
+	var X, Y: cap foo
+	X := create foo() on A
+	Y := create foo() on B
+
+	send X.TestProc("One")
+	write("Sent One")
+	send X.TestProc("Two")
+	write("Sent Two")
+	send Y.TestProc("Three")
+	write("Sent Three")
+
+	final
+		write("All done")
+		destroy A
+	end
+end    
+
+<center>Output</center>
+Sent One
+Sent Two
+Sent Three
+One
+Three
+One
+One
+Three
+Three
+One
+Three
+One
+Three
+Two
+Two
+Two
+Two
+Two
+All done
+You killed me!
+</pre>
+
+<hr><center><h4>
+<a name="RTFToC8">Asynchronous
+Messages and VM
+</a></h3></center>
+
+<pre>
+
+resource foo
+	op bar(X: int) 
+
+body foo(Me: char)
+	process GetIt(P := 1 to 2)
+		var Answer: int
+		fa k := 1 to 2 -&gt; 
+			receive bar(Answer)
+			write(P, Me, " received ", Answer)
+		af
+	end
+</pre>
+end<p>
+<b></b>
+
+<pre>
+resource main()
+	import foo
+	var Name[2]: char := ('A', 'B')
+	var A[2]: cap vm
+	var X[2]: cap foo
+
+	fa K := 1 to 2 -&gt;
+		A[K] := create vm()
+		X[K] := create foo(Name[K]) on A[K]
+	af
+
+	process fork(J := 1 to 2)
+		fa K := 1 to 4 -&gt; send X[J].bar(K) af
+	end fork
+end
+
+</pre>
+1
+A  received  1<br>
+1 B  received  1<br>
+2 B  received  2<br>
+2 A  received  2<br>
+1 A  received  3<br>
+1 B  received  3<br>
+2 B  received  4<br>
+2 A  received  4
+
+<hr><b><center>
+Timing Saturn's Processors
+</center></b>
+
+<b><center>
+Sequential Code
+</center></b>
+<p>
+
+
+<pre>
+resource main()
+
+
+	procedure worker(Amount: int)
+		var Crap: real
+
+		fa x := 1 to Amount,
+		   y := 1 to Amount -&gt; Crap := sin(x+y)
+		af
+
+	end worker
+
+	var Amount: int; getarg(1,Amount)
+	var Start: int := age()
+
+	fa K := 1 to 4 -&gt; worker(Amount) af
+
+	final
+		var End: int := age()
+		write(End - Start)
+	end
+end
+</pre>
+
+<hr><b><center>
+Timing Saturn's Processors
+</center></b>
+
+<b><center>
+Processes
+</center></b>
+
+<pre>
+
+
+resource main()
+
+	var Amount: int; getarg(1,Amount)
+	var Start: int := age()
+
+	process worker(K := 1 to 4)
+		var Crap: real
+
+		fa x := 1 to Amount,
+		   y := 1 to Amount -&gt; Crap := sin(x+y)
+		af
+
+	end worker
+
+	final
+		var End: int := age()
+		write(End - Start)
+	end
+end
+</pre>
+
+
+<hr><b><center>
+Timing Saturn's Processors
+</center></b>
+
+<b><center>
+Virtual Machines
+</center></b>
+
+
+<pre>
+resource foo
+	op worker(Amount: int) {send}
+
+body foo()
+	proc worker(Amount)
+		var Crap: real
+
+		fa x := 1 to Amount,
+		   y := 1 to Amount -&gt; Crap := sin(x+y)
+		af
+	end worker
+end foo
+</pre>
+
+
+<pre>
+resource main()
+	import foo
+	var A[4]: cap vm
+	var X[4]: cap foo
+
+	var Amount: int; getarg(1,Amount)
+	var Start: int := age()
+
+	fa K := 1 to 4 -&gt; 
+		A[K] := create vm() 
+		X[K] := create foo() on A[K]
+		send X[K].worker(Amount)
+	af
+
+	final
+		var End: int := age()
+		write(End - Start)
+	end
+end
+</pre>
+
+<hr><b><center>
+Timing Saturn's Processors
+</center></b>
+
+<b><center>
+Results
+</center></b>
+<p>
+
+
+<pre>
+Amount                    Sequential  Process                 VM                      
+100                              316  335                     995                     
+150                              701  719                     926                     
+200                             1237  1255                    1018                    
+250                             1958  1975                    1250                    
+300                             2865  2787                    1372                    
+350                             3848  3809                    1752                    
+400                             5126  4976                    1959                    
+800                                                           9779                    
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC9">Remote
+Procedure Calls
+</a></h2></center>
+<p>
+A remote procedure requires creation of a new process, just to handle the
+procedure<br>
+<br>
+If at all possible all procedure calls are treated as a normal procedure call,
+otherwise they are handled as a remote procedure call<br>
+
+
+<pre>
+resource CallMe
+	op RealSoon(data: int)
+body CallMe()
+	proc RealSoon(data)
+		write(data)
+	end
+end
+
+resource main()
+	import CallMe
+
+	var Here: cap CallMe
+	Here := create CallMe()
+	Here.RealSoon(5)		#procedure call
+
+	var RemoteIsland: cap vm
+	var There: cap CallMe
+
+	RemoteIsland:= create vm()
+	There := create() CallMe on RemoteIsland
+	
+	There.RealSoon(5)		#remote procedure call
+
+end
+</pre>
+
+
+<hr><b><center>
+Return to Sender
+</center></b>
+
+
+<pre>
+resource main()
+	op WhatIsThis(var A: int)   {call, send}
+
+	proc WhatIsThis(A) 
+		A := A + 1
+		return
+	end WhatIsThis
+
+	var X: int := 0
+	var Y: int := 0
+
+	call WhatIsThis(X)
+	send WhatIsThis(Y)
+
+	write("X ", X, "Y ", Y)
+end
+</pre>
+
+
+<hr><center><h4>
+<a name="RTFToC10">Reply</a></h3></center>
+<p>
+
+
+<pre>
+resource main()
+	op TryMe(var A: int) returns B: int
+
+	proc TryMe(A) returns B
+		A := 1
+		B := 1
+
+		reply
+
+		nap(50)
+		A := 20; B := 20
+		write("Still Here")
+	end
+
+
+	var X: int := 0
+	var Y: int := 0
+
+	Y := TryMe(X)
+	write(X, Y)				#prints 1 1
+end
+</pre>
+
+
+<hr><b><center>
+Why Reply?
+</center></b>
+
+
+<pre>
+resource converstion()
+	op server(N: int) returns 
+							c: cap (s: string[5])
+
+	process client
+		var Size: int := 8
+		var t[Size]:string[5] := ([Size] "Hi")
+
+		var c: cap (s: string[5])
+		c := server(Size)
+		fa K := 1 to Size -&gt; send c(t[K]) af
+	end
+
+	proc server(N) returns c
+		op line(s: string[5])
+		c := line
+		reply
+		fa K := 1 to N -&gt;
+			var s: string[5]
+			receive line(s)
+			write(s)
+		af
+	end
+end
+</pre>
+
+
+
+<hr><center><h3>
+<a name="RTFToC11">Rendezvous</a></h2></center>
+
+<b><center>
+Input Statement
+</center></b>
+
+
+<pre>
+resource main()
+	op f(x: int), g(u: int) returns v: int
+
+	process p1
+		var y: int := 5
+		call f(y)
+		write("p1")
+	end
+
+	process p2
+		var w: int 
+		w := g(10)
+		write("p2 ", w)
+	end
+
+	process Q
+		var z: int
+
+		in f(x) -&gt; z := x; write("f")
+		[] g(u) returns v -&gt; 
+					z := u
+					v := 8
+					write("g")
+		ni
+		write("Q", z)
+	end
+end
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+f<br>
+Q 5<br>
+p1
+
+<pre>
+
+</pre>
+
+<hr><b><center>
+In and Send
+</center></b>
+
+
+<pre>
+
+resource main()
+	op f(x: int), g(u: int)
+
+	process p1
+		send f(5)
+		write("p1")
+	end
+
+	process p2
+		send g(10)
+		write("p2 ")
+	end
+
+	process Q
+		var z: int
+
+		in f(x) -&gt; z := x; write("f")
+		[] g(u) -&gt; z := u; write("g")
+		ni
+	
+		write("Q", z)
+	end
+end
+</pre>
+<p>
+
+
+<b><center>
+Output
+</center></b>
+p1<br>
+p2<br>
+f<br>
+Q 5
+
+<hr><b><center>
+Peeking at the Message Queue
+</center></b>
+
+
+<pre>
+resource main()
+	op foo(x: int), bar(y: int)
+
+	process one
+		nap(500)
+		send foo(5)
+	end
+
+	process two
+		var it: int
+		in foo(p) -&gt; it := p
+		[] bar(p) -&gt; it := p
+		[] else -&gt; write("no message")
+		ni
+	end
+
+end
+
+</pre>
+<p>
+
+
+<b><center>
+Output
+</center></b>
+<p>
+no message<p>
+
+
+<hr><b><center>
+Receive Expanded
+</center></b>
+
+
+<pre>
+resource Message()
+	op it(X: int)
+
+	process one
+		send it(3) 
+	end
+
+	process two
+		var X: int
+
+		receive it(X)
+
+
+		write(X)
+	end
+		
+end
+
+resource Message()
+	op it(X: int)
+
+	process one
+		send it(3) 
+	end
+
+	process two
+		var X: int
+
+		in it(P) -> X :=P
+		ni
+
+		write(X)
+	end
+		
+end
+</pre>
+
+
+<hr><center><h3>
+<a name="RTFToC12">Message
+Passing Reviewed
+</a></h2></center>
+
+
+<b><center>
+Asychronous Message Passing
+</center></b>
+
+
+<pre>
+op it(X: real)
+op what(X: int)
+</pre>
+
+
+<pre>
+process one
+
+	send it(2.5)
+
+end
+
+process two
+	var Y: real
+	in it(w) -> Y := w
+	ni
+end
+
+process three
+
+	send what(2)
+
+end
+
+process four
+	var Y: int
+	receive what(Y)
+end
+
+</pre>
+
+
+<b><center>
+Sychronous Message Passing
+</center></b>
+
+
+<pre>
+op it(X: real)
+op what(X: int)
+</pre>
+
+
+<pre>
+process one
+
+	call it(2.5)
+
+end
+
+process two
+	var Y: real
+	in it(w) -> Y := w
+	ni
+end
+
+process three
+
+	call what(2)
+
+end
+
+process four
+	var Y: int
+	receive what(Y)
+end
+
+</pre>
+
+<hr><center><h4>
+<a name="RTFToC13">Synchronization
+Expressions
+</a></h3></center>
+<p>
+
+
+<pre>
+resource main()
+	op a(z: int)
+	op b(a: int, b: int)
+	var C: int
+
+	process one
+		var X: int
+		read(X); 
+		send a(X);  send b(3,X)
+	end one
+
+	process two
+		in a(x) st C &gt; 0 -&gt; write("2, C&gt;0")
+		ni
+	end two
+
+	process three
+		in a(x) st x &lt; 0 -&gt; write("3, X&lt;0")
+		ni
+	end
+
+	process four
+		in a(x) st x = 12 -&gt; write("4, 12")
+		[] b(y,z) st y = sin(x) -&gt;write("b")
+		ni
+	end
+
+	process five
+		var x: int
+		if ?a &gt; 0 -&gt; receive a(x)
+		fi
+	end
+end
+</pre>
+
+
+<hr><b><center>
+Scheduling Expressions
+</center></b>
+
+
+<pre>
+resource main()
+	op a(x: int)
+
+	fa K := 4 downto 1 -&gt; send a(K) af
+
+	do ?a &gt; 0 -&gt; 
+		in a(x) by x -&gt; write(x) ni
+	od
+end
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+1<br>
+2<br>
+3<br>
+4<br>
+
+
+<pre>
+resource main()
+	op a(x: int)
+
+	fa K := 1 to 4 -&gt; send a(K) af
+
+	fa K := 1 to 4 -&gt;
+		in a(x) st  x mod 2 = 0 by -x -&gt;
+								 write(K, x) 
+		[] else -&gt; write(K, "No go")
+		ni
+	af
+end
+</pre>
+<p>
+1 4<br>
+2 2<br>
+3 No go<br>
+4 No go
+
+</body></html>

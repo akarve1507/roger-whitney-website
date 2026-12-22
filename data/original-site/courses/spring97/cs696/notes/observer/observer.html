@@ -1,0 +1,603 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS696: Doc 18 Observer
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 696: Advanced OO<br>
+<center>
+Spring Semester, 1997<br>
+Doc 18 Observer
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Apr 24, 1997</I>
+</CENTER>
+<hr size=2 noshade><P>
+<center><h3>Contents of Doc 18 Observer </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>Observer </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Java Example </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>......The Classes </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>......Class Descriptions </TD><TD> slide #    3</TD></TR>
+<TR VALIGN=top><TD>......class Counter </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>......class IncreaseDetector </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>......abstract class CounterButton </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>......class IncreaseButton </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>......class DecreaseButton </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>......class CounterView </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>......class CounterTextView </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>......class  ButtonController </TD><TD> slide #   11</TD></TR>
+<TR VALIGN=top><TD>......class RectangleView </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>......Sample Program </TD><TD> slide #   14</TD></TR>
+<TR VALIGN=top><TD>......Runtime Object Interaction </TD><TD> slide #   15</TD></TR>
+<TR VALIGN=top><TD>...Implementation Issues </TD><TD> slide #   16</TD></TR>
+<TR VALIGN=top><TD>......Mapping subjects(Observables)
+to observers </TD><TD> slide #   16</TD></TR>
+<TR VALIGN=top><TD>......Observing more than one subject </TD><TD> slide #   16</TD></TR>
+<TR VALIGN=top><TD>......Who Triggers the update? </TD><TD> slide #   17</TD></TR>
+<TR VALIGN=top><TD>......Make sure Subject is self
+consistent before Notification </TD><TD> slide #   18</TD></TR>
+<TR VALIGN=top><TD>......Adding information about the
+change </TD><TD> slide #   20</TD></TR>
+</TABLE>
+<BR>
+<A NAME="XXYXX"></A><BR>
+<hr><DIV ALIGN=right><pre><A name="slide1">Doc 18 Observer Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Observer</H1>
+</CENTER><BR>
+Defines a one-to-many dependency between objects so that
+when one object changes state, all its dependents are notified
+and updated automatically<P>
+Use the Observer pattern:<P>
+<UL>
+<LI> When an abstraction has two aspects, one dependent on
+the other.<P>
+<LI> When a change to one object requires changing others, and
+you don't how many objects need to be changed<P>
+<LI> When an object should be able to notify other objects
+without making assumptions about who these objects are.<BR>
+</UL>
+<H2><CENTER>Java Example</H2>
+</CENTER><BR>
+Java API implements a framework for this pattern<P>
+Java's observer interface is the Observer abstract class in the
+pattern<P>
+Java's Observable class is the Subject abstract class in the
+pattern<P>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 18 Observer Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>An Observer/Observable Example<BR>
+<H3></B>The Classes</H3>
+</CENTER><BR>
+<CENTER><IMG SRC="increaseDetector.gif" WIDTH=228 HEIGHT=100 ALIGN=baseline><BR>
+<BR>
+<BR>
+<IMG SRC="counterView.gif" WIDTH=430 HEIGHT=116 ALIGN=baseline><BR>
+<BR>
+<BR>
+<IMG SRC="counterButton.gif" WIDTH=298 HEIGHT=75 ALIGN=baseline><BR>
+</CENTER><BR>
+<IMG SRC="legend.gif" WIDTH=90 HEIGHT=26 ALIGN=baseline> indicates interface<BR>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 18 Observer Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Class Descriptions</H3>
+</CENTER><BR>
+<CENTER> <IMG SRC="increaseDetector.gif" WIDTH=228 HEIGHT=100 ALIGN=baseline><BR>
+<BR>
+<B>Counter</B><BR>
+</CENTER>A Counter can increase or decrease by one. Each time a
+counter changes value, it notifies its observers of the type of
+change. <P>
+<CENTER><B>IncreaseDectector</B><BR>
+</CENTER>IncreaseDetector is an observer that observes counters. <BR>
+IncreaseDetector counts the number of times one of its
+observables increases.  It notifies its observers when it changes<P>
+<CENTER><IMG SRC="counterButton.gif" WIDTH=298 HEIGHT=75 ALIGN=baseline><BR>
+<BR>
+<B>CounterButton</B><BR>
+</CENTER>Abstract class for changing a counter each time the button is 
+pressed<P>
+<CENTER><B>IncreaseButton</B><BR>
+</CENTER>A button that increases a counter each time the button is
+pressed<BR>
+<CENTER><B>DecreaseButton</B><BR>
+</CENTER>A button that decreases a counter each time the button is
+pressed<hr><DIV ALIGN=right><pre><A name="slide4">Doc 18 Observer Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>Class Descriptions<BR>
+</B></CENTER><BR>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><IMG SRC="counterView.gif" WIDTH=430 HEIGHT=116 ALIGN=baseline><BR>
+</CENTER><BR>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>CounterView<BR>
+</B></CENTER></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE>A parent window view that observes a counter. Does
+nothing with counter. Used as parent for other views.<BR>
+<BR>
+<BR>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>CounterTextView<BR>
+</B></CENTER></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE>A window for displaying the value of a counter in ASCII.<P>
+<BR>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>ButtonController<BR>
+</B></CENTER></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE>A window for changing the value of a counter using
+IncreaseButton and DecreaseButton. <P>
+<BR>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>RectangleView<BR>
+</B></CENTER></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE>Draws a colored rectangle that depends on two counters.
+One counter is the width of the rectangle, the other counter
+is the height of the rectangle. The color of rectangle varies
+with its shape. <BR>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 18 Observer Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B><H3></B>class Counter<B></H3>
+</CENTER></B><CENTER></CENTER></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><PRE>/**
+ * A counter can increase or decrease by one. Each time a counter 
+ * changes value, it notifies its observers of the type of change. 
+ */
+
+class Counter extends Observable 
+     {
+     public static final String INCREASE = "increase";
+     public static final String DECREASE = "decrease";
+
+     private int count = 0;
+     private String label;
+     
+     public Counter( String label )     {     this.label = label; }
+          
+     public String label()               {  return label; }
+     public int value()                     {  return count; }
+     public String toString()           {  return String.valueOf( count );}
+          
+     public void increase() 
+          { 
+          count++; 
+          setChanged();
+          notifyObservers( INCREASE ); 
+          }
+               
+     public void decrease() 
+          { 
+          count--;
+          setChanged();
+          notifyObservers( DECREASE ); 
+          }     
+     }</PRE><hr><DIV ALIGN=right><pre><A name="slide6">Doc 18 Observer Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>class IncreaseDetecto</B>r<B></H3>
+</B></CENTER><BR>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><PRE>/**
+ * IncreaseDetector is an observer that observes counters. 
+ * IncreaseDetector counts the number of times one of its observables 
+ * increases.
+ */
+
+class IncreaseDetector extends Counter implements Observer
+     {
+     public IncreaseDetector( String label )
+          {
+          super( label );
+          }
+          
+     public void update( Observable whatChanged, Object message)
+          {
+          if ( message.equals( Counter.INCREASE) )
+               increase();
+          }
+     }
+</PRE><P>
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 18 Observer Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>abstract class CounterButton</H3>
+</B></CENTER><BR>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><PRE>/**
+ * An abstract class for changing a counter each time the button is 
+ * pressed
+ */
+
+abstract class CounterButton extends Button
+     {
+     protected Counter count;
+     
+     public CounterButton( String buttonName, Counter count )
+          {
+          super( buttonName );
+          this.count = count;
+          }
+          
+     public boolean action( Event processNow, Object argument )
+          {
+          changeCounter();
+          return true;
+          }
+     
+     abstract protected void changeCounter();
+     }</PRE><P>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 18 Observer Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>class IncreaseButton</H3>
+</CENTER></B></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><PRE>/**
+ * A button that increases a counter each time the button is pressed
+ */
+
+class IncreaseButton extends CounterButton
+     {
+     public IncreaseButton( Counter count )
+          { 
+          super( "Increase", count ); 
+          }
+
+     protected void changeCounter()
+          { 
+          count.increase(); 
+          }     
+     }</PRE><P>
+<H3></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>class DecreaseButton</H3>
+</CENTER></B></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><PRE>/**
+ * A button that decreases a counter each time the button is pressed
+ */
+
+class DecreaseButton extends CounterButton
+     {
+     public DecreaseButton( Counter count )
+          {
+          super( "Decrease", count );
+          }
+          
+     protected void changeCounter()
+          { 
+          count.decrease();
+          }
+     }</PRE><hr><DIV ALIGN=right><pre><A name="slide9">Doc 18 Observer Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B><H3></B>class CounterView<B></H3>
+</CENTER></B></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><PRE>/**
+ * A parent window view that observes a counter
+ */
+
+class CounterView extends Frame implements Observer
+     {
+     public CounterView( String label, int x, int y, int width, int
+height )
+          {
+          setTitle( label );
+          reshape(x, y,  width, height );
+          setLayout( new FlowLayout() );
+          }
+     
+     /**
+      * Redraw the window when an observed counter changes
+      */     
+
+     public void update(Observable counter, Object argument)
+          {
+          repaint();
+          }
+     }</PRE><BR>
+     <BR>
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 18 Observer Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>class CounterTextView</H3>
+</B></CENTER></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><BR>
+<PRE>/**
+ * A window for displaying the value of a counter in ascii
+ */
+
+class CounterTextView extends CounterView 
+     {
+     Counter model;
+     
+     public CounterTextView( Counter model, String label, 
+                                        int x, int y, int width, int height )
+          {
+          super( label, x, y, width, height );
+          this.model = model;
+          model.addObserver( this );
+          
+          show();
+          }
+          
+     public  void  paint(  Graphics  display  )  
+          {
+          int y = bounds().height - 20;
+          int x = 20;
+          display.drawString(  "The value of " + model.label() +
+                                    " is " + model , x, y  );
+          }
+</PRE><BR>
+     }<P>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide11">Doc 18 Observer Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>class  ButtonController</B><B></H3>
+</CENTER></B></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><PRE>/**
+ * A window for changing the value of a counter
+ */
+
+class  ButtonController extends CounterView 
+     {     
+     public ButtonController( Counter model, int x, int y, 
+                                        int width, int height )
+          {
+          super(  model.label(), x, y, width, height );
+          model.addObserver( this );
+          
+          // show the value of the counter
+          new CounterTextView( model, "Value of " + model.label(),
+                                         x + width + 5,y, 150, 50);
+
+          // buttons to change counter
+          add( new IncreaseButton( model ));
+          add( new DecreaseButton( model ));
+          show();
+          }
+     }</PRE><P>
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 18 Observer Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>class RectangleView</H3>
+</CENTER></B></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><PRE>/**
+ * Draws a colored rectangle that depends on two counters. One 
+ * counter is the width of the rectangle, the other counter is the
+ * height of the rectangle. The color of rectangle varies with its shape 
+ */
+
+class RectangleView  extends CounterView
+     {
+     Counter width;
+     Counter height;
+     
+     public RectangleView( Counter rectWidth,  Counter rectHeight, 
+                                        int x, int y )
+          {
+          super( "Rectangle", x, y, 150, 150 );
+          height =  rectHeight;
+          width = rectWidth;
+          rectWidth.addObserver( this );
+          rectHeight.addObserver( this );
+          show();
+          }</PRE><P>
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 18 Observer Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>class RectangleView Continued<BR>
+</B></CENTER><BR>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><PRE>     public  void  paint(  Graphics  display  )  
+          {
+          int x = 10;
+          int y = 10;
+          
+          // Magnify value by 5 to get a bigger visual effect
+          int height =  5 * this.height.value();
+          int width = 5 * this.width.value();
+          
+          // Determine color. Colors chosen for fun.
+          // The factor of 3 is just to magnify effect of change
+          if (( width &gt= 0 ) &amp&amp ( height &gt= 0 ))
+               display.setColor( new Color( 3*width, 3*height, 
+                                                  width + height) );
+          else if (( width &lt 0 ) &amp&amp ( height &gt= 0 ))
+               display.setColor( Color.pink );
+          else if (( width &gt= 0 ) &amp&amp ( height &lt 0 ))
+               display.setColor( Color.orange );
+          else if (( width &lt 0 ) &amp&amp ( height &lt 0 ))
+               display.setColor( Color.red );
+          
+          display.fillRect(x, y, Math.abs(width), Math.abs( height ) );
+          }
+     }</PRE><P>
+<BR>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide14">Doc 18 Observer Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><CENTER><B>Sample Program</H3>
+</B></CENTER><BR>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><PRE>class TestButton
+     {
+     public  static  void  main( String  args[] ){
+          Counter x = new Counter( "x" );
+          Counter y = new Counter( "y" );
+
+          IncreaseDetector plus = new IncreaseDetector( "Pluses" );
+          x.addObserver( plus ); 
+          y.addObserver( plus ); 
+
+          new ButtonControler( x,  30, 30, 150, 50 );
+          new ButtonControler( y,  30, 100, 150, 50 );
+
+          new CounterTextView( plus, "# of increases", 30, 170, 150, 50);
+          new RectangleView( x, y, 340, 30 );
+          }
+     }
+<IMG SRC="windows.gif" WIDTH=468 HEIGHT=216 ALIGN=baseline>
+<CENTER></PRE><hr><DIV ALIGN=right><pre><A name="slide15">Doc 18 Observer Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3>Runtime Object Interaction</H3>
+<BR>
+<IMG SRC="runtimeObjects.gif" WIDTH=443 HEIGHT=321 ALIGN=baseline><BR>
+<BR>
+<PRE><IMG SRC="windows.gif" WIDTH=468 HEIGHT=216 ALIGN=baseline>
+</CENTER></PRE><hr><DIV ALIGN=right><pre><A name="slide16">Doc 18 Observer Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Implementation Issues</H2>
+</CENTER><BR>
+<H3><CENTER>Mapping subjects(Observables) to observers</H3>
+</CENTER><BR>
+Use list in subject<BR>
+Use hash table <BR>
+<BR>
+<H3><CENTER><DL>
+<DD>Observing more than one subject</H3>
+</CENTER></DL>
+If an observer has more than one subject how does it
+know which one changed?<P>
+Pass information in the update method<P>
+<CENTER><B>Dangling references to Deleted Subjects</B><BR>
+</CENTER><P>
+<CENTER><B><hr><DIV ALIGN=right><pre><A name="slide17">Doc 18 Observer Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3></B>Who Triggers the update?</H3>
+</CENTER><BR>
+<UL>
+<LI> Have methods that change the state trigger update<BR>
+<BR>
+<PRE></UL><DL>
+<DD></PRE><PRE>class Counter extends Observable 
+<DL>
+<DD>{// some code removed
+<DD>public void increase() 
+<DL>
+<DD>{ 
+<DD>count++; 
+<DD>setChanged();
+<DD>notifyObservers( INCREASE ); 
+<DD>}
+</DL><DD>}
+</PRE></DL>
+</DL>
+If there are several of changes at once, you may not want
+each change to trigger an update<P>
+It might be inefficient or cause too many screen updates<P>
+<UL>
+<LI> Have clients call Notify at the right time<BR>
+</UL>
+<PRE>class Counter extends Observable 
+<DL>
+<DL>
+<DD>{// some code removed
+<DD>public void increase()  { count++; }
+<DD>}
+</PRE></DL>
+</DL>
+<PRE>{
+Counter pageHits = new Counter();
+pageHits.increase();
+pageHits.increase();
+pageHits.increase();
+</PRE><PRE>pageHits.notifyObservers();
+}
+</PRE><hr><DIV ALIGN=right><pre><A name="slide18">Doc 18 Observer Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Make sure Subject is self-consistent before
+Notification<B></H3>
+</CENTER></B><BR>
+Here is an example of the problem<P>
+<PRE>class ComplexObservable extends Observable
+     {
+     Widget frontPart = new Widget();
+     Gadget internalPart = new Gadget();
+     
+     public void trickyChange()
+          {
+          frontPart.widgetChange();
+          internalpart.anotherChange();
+          setChanged();
+          notifyObservers( ); 
+          }
+     }
+     
+class MyBetterClass extends ComplexObservable
+     {
+     Gear backEnd = new Gear();
+          
+     public void trickyChange()
+          {
+          super.trickyChange();
+          backEnd.yetAnotherChange();
+          setChanged();
+          notifyObservers( ); 
+          }
+     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide19">Doc 18 Observer Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>A solution to the problem</B><BR>
+</CENTER><BR>
+<PRE>class ComplexObservable extends Observable
+     {
+     Widget frontPart = new Widget();
+     Gadget internalPart = new Gadget();
+     
+     /**
+      * Trigger update to observers
+      */
+     public void trickyChange()
+          {
+          doThisChangeWithFactoryMethod();
+          setChanged();
+          notifyObservers( ); 
+          }
+
+     private void doThisChangeWithFactoryMethod()
+          {
+          frontPart.widgetChange();
+          internalpart.anotherChange();
+          }
+     }
+     
+class MyBetterClass extends ComplexObservable
+     {
+     Gear backEnd = new Gear();
+          
+     private void doThisChangeWithFactoryMethod()
+          {
+          backEnd.yetAnotherChange();
+          }
+     }
+</PRE><hr><DIV ALIGN=right><pre><A name="slide20">Doc 18 Observer Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Adding information about the change<B></H3>
+</CENTER></B><BR>
+<B>push model</B> - add parameters in the update method<P>
+<PRE>class IncreaseDetector extends Counter implements Observer
+     { // stuff not shown
+          
+     public void update( Observable whatChanged, Object
+message)
+          {
+          if ( message.equals( INCREASE) )
+               increase();
+          }
+     }
+</PRE><BR>
+<PRE>class Counter extends Observable 
+     {          // some code removed
+     public void increase() 
+          { 
+          count++; 
+          setChanged();
+          notifyObservers( INCREASE ); 
+          }
+     }</PRE><BR>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide21">Doc 18 Observer Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<B>pull model </B>- observer asks Subject what happened<P>
+<PRE>class IncreaseDetector extends Counter implements Observer
+     { // stuff not shown
+          
+     public void update( Observable whatChanged )
+          {
+          if ( whatChanged.didYouIncrease() )
+               increase();
+          }
+     }
+
+<DL>
+<DD>class Counter extends Observable 
+<DL>
+<DD>{// some code removed
+<DD>public void increase() 
+<DL>
+<DD>{ 
+<DD>count++; 
+<DD>setChanged();
+<DD>notifyObservers( ); 
+<DD>}
+</DL><DD>}</DL>
+</DL>
+
+
+</BODY>
+</HTML>
+<br>
+<hr size=2 noshade>
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs696/notes/observer/observer.html&width=0&type=alt>
+</center>
+

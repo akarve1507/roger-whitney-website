@@ -1,0 +1,872 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 11, Remote Object Activation
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Remote Object Activation
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../serial/serial.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../rmiStock/rmiStock.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 02-Mar-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 11, Remote Object Activation </H3></CENTER>
+<UL>
+<A HREF="activation.html#Heading1">References</A><BR>
+<A HREF="activation.html#Heading2">Remote Object Activation</A><BR>
+<UL>
+<A HREF="activation.html#Heading3">Information Needed to Activate an Object</A><BR>
+<A HREF="activation.html#Heading4">Object Initialization Data</A><BR>
+<A HREF="activation.html#Heading5">MarshalledObject </A><BR>
+<A HREF="activation.html#Heading6">Activator</A><BR>
+<A HREF="activation.html#Heading7">Activation Group</A><BR>
+<A HREF="activation.html#Heading8">ActivationGroupDesc</A><BR>
+<A HREF="activation.html#Heading9">Example &#8211; No Initialization Data</A><BR>
+<UL>
+<A HREF="activation.html#Heading10">Implementation</A><BR>
+<A HREF="activation.html#Heading11">Setup Class</A><BR>
+<A HREF="activation.html#Heading12">Setup Class Explained</A><BR>
+</UL>
+<A HREF="activation.html#Heading13">Example With Initialization Data</A><BR>
+<UL>
+<A HREF="activation.html#Heading14">Counter Implementation</A><BR>
+<A HREF="activation.html#Heading15">The Counter Setup</A><BR>
+<A HREF="activation.html#Heading16">What is New in the Setup</A><BR>
+</UL>
+<A HREF="activation.html#Heading17">Lazy Activation vs. Activation on Startup</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR>Activation Tutorials
+<dl><dl>
+<dt>Local
+HTML Copy: 
+<A HREF="http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/activation.html">http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/activation.html</A>
+<dt>Sun
+HTML Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/rmi/activation.html">http://java.sun.com/products/jdk/1.2/docs/guide/rmi/activation.html</A>
+</dl></dl>
+Java
+Remote Method Invocation Specification, chapter 7
+<BR>
+<dl><dl>
+<dt>Local
+HTML Copy: 
+<A HREF="http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A>
+<dt>Sun
+HTML Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A>
+
+<dt>Hard
+copy is on reserve at Love Library
+</dl></dl>
+JDK
+1.2 API Documentation
+<BR>
+
+<dl><dl>
+<dt>Local
+Copy: 
+<A HREF="http://www-rohan.sdsu.edu/java/jdk1.2/docs/api/overview-summary.html">http://www-rohan.sdsu.edu/java/jdk1.2/docs/api/overview-summary.html</A>
+
+<dt>Sun
+Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/api/overview-summary.html">http://java.sun.com/products/jdk/1.2/docs/api/overview-summary.html</A>
+</dl></dl>
+<BR>RMI
+Source Code
+<BR>
+
+<dl><dl>
+<dt>On
+rohan at /opt/jdk1.2/src
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 11, Remote Object Activation Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Remote
+Object Activation
+</H1>
+<BR>Activation
+allows objects to begin execution on an as-needed basis
+<BR><BR><B>Active
+object<A NAME="Index1"></A></B>
+<BR>
+
+<dl><dl>
+<dt>Remote
+object implementation that is instantiated and exported in a JVM
+</dl></dl>
+<BR><B>Passive
+object<A NAME="Index2"></A></B><BR>
+
+<dl><dl>
+<dt>An
+object that is not yet instantiated or exported in a JVM, but which can be
+brought into an active state
+</dl></dl>
+<BR><B>Activation<A NAME="Index3"></A></B><BR>
+
+<dl><dl>
+<dt>Transforming
+a passive object into an active object
+</dl></dl>
+<BR><B>Lazy
+activation<A NAME="Index4"></A></B><BR>
+
+<dl><dl>
+<dt>Delay
+activation until the first client request for the object
+
+<dt>Uses
+faulting remote references
+</dl></dl>
+<BR><B>Faulting
+remote reference<A NAME="Index5"></A>
+(or fault block)
+</B><BR>
+
+<dl><dl>
+<dt>Causes
+the activation of a remote object the first time a method on the object is called
+</dl></dl>
+
+<dl><dl>
+<dt>The
+faulting remote reference contains a persistent activation handle (reference)
+for the remote object and a transient remote reference to the remote object.
+The transient remote reference can be null. On the first reference to the
+remote object, if the transient remote reference is null, the persistent
+activation handle is used to contact (directly or indirectly) the activator for
+the remote object. If need be the activator activates the object and returns
+the proper remote reference to the remote object.
+</dl></dl>
+<BR><B>Activator<A NAME="Index6"></A></B>
+<BR>
+
+<dl><dl>
+<dt>Manages
+the activation of objects
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 11, Remote Object Activation Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Information
+Needed to Activate an Object
+</H2>
+<BR>Object
+initialization data
+<BR>
+
+<dl><dl>
+<dt>Not
+all objects can be created with a no-argument constructor
+</dl></dl>
+<BR>Objects
+class name
+<BR><BR>Location
+of the object&#8217;s class code (In URL format)
+<BR><BR>Reference
+to the JVM in which to activate the object
+<BR>
+
+<dl><dl>
+<dt>Since
+the JVM that housed the object may no longer be running it will have to be
+started. This means that any command line flags needed to start the JVM are
+needed. Any system properties that need special values must be handled. The
+policy file for the JVM must also be set.
+</dl></dl>
+<BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Object
+Initialization Data
+</H2>
+<BR>
+java.rmi.MarshalledObject
+is used to provide data to an object for initialization. MarshalledObject is a
+wrapper function that is used to serialize/deserialize initialization data. All
+initialization data must be serializable. MarshalledObject can hold only one
+object. If you need more than one piece of initialization data, put them in a
+container, then use MarshalledObject.
+<BR>
+<BR><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+MarshalledObject<A NAME="Index7"></A>
+</H2>
+<BR>MarshalledObject(Object
+initializationData)
+<BR>
+
+<dl><dl>
+<dt>Create
+MarshalledObject which contains the initializationData object
+</dl></dl>
+<BR>
+
+<b><center>
+Methods
+</center></b>
+equals(Object
+obj)
+<BR>hashCode()<BR>get()<BR>
+
+<dl><dl>
+<dt>get
+returns the one object stored in the MarshalledObject 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 11, Remote Object Activation Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Activator</H2>
+<BR>The
+entity that supervises activation by being:
+<BR><BR>
+
+<dl><dl>
+<dt>A
+database of information needed to activate objects
+
+<dt>A
+manager of JVMs on the same machine, that contains active objects
+</dl></dl>
+<BR>Normally
+there is one activator per host machine.
+<BR><BR>rmid<A NAME="Index8"></A>
+is the activator provided with JDK 1.2
+<BR><BR>You
+start rmid with the command:
+<BR><BR>
+
+<PRE>
+rmid [-port port] [-log dir]
+</PRE>
+If
+&#8211;port is not given, it uses 1098
+<BR><BR>-log
+directory is the location rmid stores its database. If this is not given, it
+uses the directory "log" in the directory in which rmid was started
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 11, Remote Object Activation Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Activation
+Group<A NAME="Index9"></A></H2>
+<BR>The
+activation group is the entity in a JVM which:
+<BR>
+
+<dl><dl>
+<dt>Receives
+the requests to activate an object in the JVM and 
+
+<dt>Returns
+the activated object reference back to the activator
+</dl></dl>
+<BR>The
+activator is normally the one to interact with the activation group in a JVM
+<BR><BR>Each
+activation group has an 
+<BR>
+<UL>
+<LI>   ActivationGroupDesc
+and
+<LI>   ActivationGroupID
+</UL><BR><BR>The
+ActivationGroupID<A NAME="Index10"></A>
+<BR>
+<UL>
+<LI>   Identifies
+the group uniquely within the activation system, and 
+<LI>   Contains
+a reference to the group's activation system so that the group can contact its
+activation system when necessary.
+</UL><BR>
+The
+activator may need to start a JVM for the activation group. In order to do this
+the activator needs to know what special information is needed by the JVM on
+start up. This can include special values of System properties and command line
+arguments to the JVM ( setting memory space, etc). The ActivationGroupDesc is
+used to provide this information. 
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 11, Remote Object Activation Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+ActivationGroupDesc<A NAME="Index11"></A></H2>
+
+<b><center>
+Constructors
+</center></b>
+
+<PRE>
+ActivationGroupDesc(Properties overrides, 
+      ActivationGroupDesc.CommandEnvironment cmd)
+</PRE>
+Overrides<BR>
+
+<dl><dl>
+<dt>The
+properties to set when the group is recreated
+
+<dt>These
+properties will be used to override the standard value of System properties
+when starting the JVM for the activation group
+</dl></dl>
+<BR>ActivationGroupDesc.CommandEnvironment<BR>
+
+<dl><dl>
+<dt>Contains
+command line arguments used to start the JVM for the activation group
+</dl></dl>
+
+<PRE>
+
+ActivationGroupDesc(String className, 
+      String location, 
+      MarshalledObject data,
+      Properties overrides, 
+      ActivationGroupDesc.CommandEnvironment cmd) 
+</PRE>
+Specifies
+an alternate ActivationGroup implementation (className, location, data) and
+execution environment to be used for the group. The className, location, and
+data are used to create the ActivationGroup. The className is the name of the
+subclass of ActivationGroup to be used. Location is the location of this class.
+Data is the initialization data that the class may need. This form of the
+constructor is for advanced uses.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 11, Remote Object Activation Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Example
+&#8211; No Initialization Data
+</H2>
+
+<b><center>
+Remote
+Interface
+
+</center></b>
+
+<PRE>
+package whitney.rmi.examples.activation;
+public interface Hello extends java.rmi.Remote  {
+   String sayHello() throws java.rmi.RemoteException;
+}
+</PRE>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Implementation</H3>
+The
+second argument in super( id, 0 ) is the port number to export the remote
+object on. Using 0 results in a random port being used. 
+<BR>
+
+<PRE>
+package whitney.rmi.examples.activation;
+import java.net.InetAddress;
+import java.rmi.*;
+import java.rmi.activation.*;
+public class HelloServer extends Activatable implements Hello {
+   public HelloServer(ActivationID id, MarshalledObject data) 
+      throws RemoteException  {
+      super( id, 0 );
+      System.out.println( "HelloServer object created");
+   }
+   public String sayHello()  {
+      return  "Hello World from " + getHostName();
+   }
+   protected static String getHostName()  {
+      try  {
+         return InetAddress.getLocalHost().getHostName();
+      } catch (java.net.UnknownHostException who)  {
+         return "Unknown";
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 11, Remote Object Activation Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Setup
+Class
+</H3>
+
+<PRE>
+package whitney.rmi.examples.activation;
+import java.rmi.*;
+import java.rmi.activation.*;
+import java.util.Properties;
+public class RegisterHelloServer {
+   public static void main(String[] args) throws Exception  {
+      System.setSecurityManager(new RMISecurityManager());
+      Properties policyFileLocation = new Properties(); 
+      policyFileLocation.put("java.security.policy", 
+                                 "/export/home/whitney/.java.policy");
+      ActivationGroupDesc.CommandEnvironment ace = null; 
+      ActivationGroupDesc exampleGroup = 
+         new ActivationGroupDesc(policyFileLocation, ace);
+ 
+       ActivationSystem localActivationSystem = ActivationGroup.getSystem();
+      ActivationGroupID agi = 
+         localActivationSystem.registerGroup(exampleGroup);
+      ActivationGroup.createGroup(agi, exampleGroup, 0);
+      String classLocation = "file:/export/home/whitney/java/classes/";
+      String serverClass = 
+         "whitney.rmi.examples.activation.HelloServer";
+      MarshalledObject data = null;
+      ActivationDesc desc = 
+         new ActivationDesc(serverClass, classLocation, data);
+      
+      Hello mri = (Hello)Activatable.register(desc);
+      System.out.println("Got the stub for the HelloServer");
+         
+      Naming.rebind("HelloServer", mri);
+      System.out.println("Exported HelloServer");
+      System.exit(0);
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 11, Remote Object Activation Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+Setup
+Class Explained
+</H3>
+<BR>Security
+manager is needed
+<BR>
+
+<PRE>
+      System.setSecurityManager(new RMISecurityManager());
+</PRE>
+We
+need to create the ActivationGroup. 
+<BR>
+<UL>
+<LI>   The
+first step is to create the ActivationGroupDesc 
+</UL><BR>
+
+<dl><dl>
+<dt>Set
+the policy file that will be used in the JVM that creates and runs the server
+object
+</dl></dl>
+<BR>
+
+<PRE>
+      Properties policyFileLocation = new Properties(); 
+      policyFileLocation.put("java.security.policy", 
+                                 "/export/home/whitney/.java.policy");
+</PRE>
+
+<dl><dl>
+<dt>No
+special command line arguments are used in starting up the JVM for this
+activation group
+</dl></dl>
+
+<PRE>
+      ActivationGroupDesc.CommandEnvironment ace = null; 
+      ActivationGroupDesc exampleGroup = 
+         new ActivationGroupDesc(policyFileLocation, ace);
+</PRE>
+<UL>
+<LI>   The
+second step is to create the ActivationGroupID
+</UL>
+<dl><dl>
+<dt>
+<dt>Register
+the group with the Activation System to get the system wide unique ID
+</dl></dl>
+
+<PRE>
+       ActivationSystem localActivationSystem = ActivationGroup.getSystem();
+      ActivationGroupID agi = 
+         localActivationSystem.registerGroup(exampleGroup);
+</PRE>
+
+<dl><dl>
+<dt>
+<dt>Now
+create the group in the local JVM
+</dl></dl>
+
+<dl><dl>
+<dt>The
+third parameter is the group's incarnation number. Set it to zero on group's
+initial creation.
+</dl></dl>
+
+<PRE>
+      ActivationGroup.createGroup(agi, exampleGroup, 0);
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 11, Remote Object Activation Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+Now
+we need to create the ActivationDesc for the activatable object
+<BR><BR>
+
+<PRE>
+      String classLocation = "file:/export/home/whitney/java/classes/";
+      String serverClass = 
+         "whitney.rmi.examples.activation.HelloServer";
+</PRE>
+
+<dl><dl>
+<dt>Since
+the server object needs no initialization data we set data to null
+</dl></dl>
+<BR>
+
+<PRE>
+      MarshalledObject data = null;
+      ActivationDesc objectDescriptor = 
+         new ActivationDesc(serverClass, classLocation, data);
+</PRE>
+<BR>Now
+we register the descriptor to get a remote reference to the passive object
+<BR><BR>
+
+<PRE>
+      Hello helloStub = (Hello)Activatable.register(objectDescriptor );
+      System.out.println("Got the stub for the HelloServer");
+</PRE>
+<BR>Register
+the stub with the rmiregistry
+<BR><BR>
+
+<PRE>
+      Naming.rebind("HelloServer", helloStub );
+      System.out.println("Exported HelloServer");
+</PRE>
+We
+are done, so can exit
+<BR>
+
+<PRE>
+      System.exit(0);
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 11, Remote Object Activation Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+
+<b><center>
+A
+sample Client
+
+</center></b>
+<BR>
+
+<PRE>
+package whitney.rmi.examples.activation;
+import java.rmi.registry.Registry;
+import java.rmi.RemoteException;
+import whitney.rmi.tools.ServerTester;
+public class HelloClient extends ServerTester 
+   {
+   public void test() throws RemoteException, InterruptedException
+      {
+      Hello myServer = (Hello) serverObject;
+      System.out.println( myServer.sayHello() );
+      }
+   }
+</PRE>
+ServerTester
+is on Doc 9 slide 2 at: 
+<A HREF="http://www.eli.sdsu.edu/courses/spring99/cs696/notes/roaming/roaming.html#Heading4">http://www.eli.sdsu.edu/courses/spring99/cs696/notes/roaming/roaming.html#Heading4</A>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 11, Remote Object Activation Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Running
+The Example
+
+</center></b>
+<BR>Compile
+client, server, etc.
+<BR><BR>Generate
+stubs and skeletons using rmic on server class
+<BR><BR>Start
+the rmiregistry
+<BR><BR>Start
+the activation daemon rmid
+<BR><BR>Run
+the setup program
+<BR><BR>Run
+the client
+<BR><BR>Note
+you can stop the rmid using: 
+<BR><BR>
+
+<PRE>
+   rmid &#8211;stop
+</PRE>
+When
+you resume rmid, you can still connect to the server object.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 11, Remote Object Activation Slide # 13</A><!firstVideo13></pre></DIV>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+Example
+With Initialization Data
+</H2>
+<BR>
+In
+this example a counter object will save is state in a file. When the object is
+restarted, it will read the file for the last value of the count.
+<BR>
+
+<b><center>
+Counter
+Interface
+
+</center></b>
+
+<PRE>
+package whitney.rmi.examples.activation;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+public interface Counter extends Remote
+   {
+   public abstract void reset() throws RemoteException;
+   public abstract int increase() throws RemoteException;
+   public abstract int decrease() throws RemoteException;
+   public abstract int count()  throws RemoteException;
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 11, Remote Object Activation Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+Counter
+Implementation
+</H3>
+
+<PRE>
+package whitney.rmi.examples.activation;
+import sdsu.io.SimpleFile;
+import java.rmi.activation.*;
+import java.rmi.*;
+import java.io.IOException;
+public class PersistentCounter<A NAME="Index12"></A> extends Activatable implements Counter {
+   private SimpleFile previousStateFile;
+   private int count = 0;
+   public PersistentCounter( ActivationID id, MarshalledObject data) 
+      throws RemoteException, ClassNotFoundException, IOException {
+      super(id, 0);
+      previousStateFile = (SimpleFile)data.get();
+      if (previousStateFile.exists()) 
+         this.restoreState();
+   }
+   
+   private void restoreState() throws IOException {
+      String previousState = previousStateFile.getContents();
+      count = Integer.parseInt( previousState );
+   }
+      
+   private void saveState() throws RemoteException {
+      try  {
+         previousStateFile.setContents( String.valueOf( count ));
+      } catch (IOException writeProblem ) {
+         throw new RemoteException( "Problem saving count" );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 11, Remote Object Activation Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+PersistentCounter
+Continued
+
+</center></b>
+
+<PRE>
+   public void reset() throws RemoteException {
+      count = 0;
+      saveState();
+   }
+   public int increase() throws RemoteException {
+      ++count;
+      saveState();
+      return count;
+   }
+   public int decrease() throws RemoteException {
+      --count;
+      saveState();
+      return count;
+   }
+   public int count() {
+      return count;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 11, Remote Object Activation Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+The
+Counter Setup
+</H3>
+
+<PRE>
+package whitney.rmi.examples.activation;
+import java.rmi.*;
+import java.rmi.activation.*;
+import java.util.Properties;
+import sdsu.io.SimpleFile;
+public class RegisterPersistentCounter {
+   public static void main(String[] args) throws Exception  {
+      System.setSecurityManager(new RMISecurityManager());
+      Properties policyFileLocation = new Properties(); 
+      policyFileLocation.put("java.security.policy", "/export/home/whitney/.java.policy");
+      ActivationGroupDesc.CommandEnvironment ace = null; 
+      ActivationGroupDesc exampleGroup = 
+         new ActivationGroupDesc(policyFileLocation, ace);
+ 
+      ActivationGroupID agi = 
+         ActivationGroup.getSystem().registerGroup(exampleGroup);
+      ActivationGroup.createGroup(agi, exampleGroup, 0);
+      String classLocation = "file:/export/home/whitney/java/classes/";
+      String serverClass = 
+         "whitney.rmi.examples.activation.PersistentCounter";
+      String countFileName = 
+         "/export/home/whitney/java/whitney/rmi/examples/activation/CountFile";
+      SimpleFile countDataFile = new SimpleFile( countFileName );
+      MarshalledObject data = new MarshalledObject( countDataFile );
+      ActivationDesc desc = new ActivationDesc(serverClass, classLocation, data);
+      
+      Counter mri = (Counter)Activatable.register(desc);
+      System.out.println("Got the stub for the PersistentCounter");
+         
+      Naming.rebind("Counter", mri);
+      System.out.println("Exported Counter");
+      System.exit(0);
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 11, Remote Object Activation Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+<A NAME="Heading16"></A><H3 ALIGN=CENTER>
+What
+is New in the Setup
+</H3>
+<BR>The
+counter needs to know the location of data file containing its previous state.
+When a passive object is activated it will use this information to reset its
+state.
+<BR><BR>
+
+<PRE>
+      String classLocation = "file:/export/home/whitney/java/classes/";
+      String serverClass = 
+         "whitney.rmi.examples.activation.PersistentCounter";
+</PRE>
+Create
+the file object to the data file
+<BR><BR>
+
+<PRE>
+      String countFileName = 
+         "/export/home/whitney/java/whitney/rmi/examples/activation/CountFile";
+      SimpleFile countDataFile = new SimpleFile( countFileName );
+</PRE>
+Wrap
+the file object, so it can be delivered to the counter
+<BR><BR>
+
+<PRE>
+      MarshalledObject data = new MarshalledObject( countDataFile );
+      ActivationDesc desc = 
+         new ActivationDesc(serverClass, classLocation, data);
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 11, Remote Object Activation Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+<A NAME="Heading17"></A><H2 ALIGN=CENTER>
+Lazy
+Activation vs. Activation on Startup
+</H2>
+<BR>The
+default behavior is to activate passive object when first requested. One can
+set it so that when the rmid is restarted a passive object is activated.
+ActivationDesc has a constructor that contains a restart flag. 
+<BR><BR><BR>
+
+<PRE>
+public ActivationDesc(String className, String location,
+      MarshalledObject data,  boolean restart)
+   throws ActivationException
+</PRE>
+<BR>
+Constructs
+an object descriptor for an object whose class name is className, that can be
+loaded from the code location and whose initialization information is data. If
+this form of the constructor is used, the groupID defaults to the current id
+for ActivationGroup for this VM. All objects with the same ActivationGroupID
+are activated in the same VM.
+<BR><BR>This
+constructor will throw ActivationException if there is no current activation
+group for this VM. To create an ActivationGroup use the
+ActivationGroup.createGroup method.
+<BR>
+<BR>Parameters:<BR>
+
+<dl><dl>
+<dt>className
+- the object's fully package qualified class name
+
+<dt>location
+- the object's code location (from where the class is loaded)
+
+<dt>data
+- the object's initialization (activation) data contained in marshalled form.
+
+<dt>restart
+- if true, the object is restarted when the activator is restarted; if false,
+the object is activated on demand.
+</dl></dl>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../serial/serial.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/activation/activation.html&width=0&type=alt>
+	</SUB> visitors since 02-Mar-99
+	&nbsp&nbsp&nbsp<A HREF="../rmiStock/rmiStock.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

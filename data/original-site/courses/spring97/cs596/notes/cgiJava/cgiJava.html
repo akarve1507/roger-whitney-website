@@ -1,0 +1,335 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS596: Doc 19, CGI and Java
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 19, CGI and Java
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Apr  3, 1997</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Doc 19, CGI and Java </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=395>
+<TR VALIGN=top><TD>CGI and Java </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Problems with all CGI Programs </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Problems Using Java in CGI Programs </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Solutions to Java and CGI problems </TD><TD> slide #    3</TD></TR>
+<TR VALIGN=top><TD>......Strawman SimpleWrapper </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>...Problems with SimpleWrapper </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>......Solution 1 - Other Libraries </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>......Solution 2 - One Wrapper fits all </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>......Solution 3 System.properties </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>...The Final Wrapper </TD><TD> slide #   11</TD></TR>
+<TR VALIGN=top><TD>...A C Equivalent of Wrapper </TD><TD> slide #   12</TD></TR>
+</TABLE>
+<BR>
+<A NAME="XXYXX"></A><hr><DIV ALIGN=right><pre><A name="slide1">Doc 19, CGI and Java Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER><B>CGI and Java</B></H1>
+<H2>Problems with all CGI Programs<B></H2>
+</CENTER></B><BR>
+1. Since CGI programs are run by the web server, all files,
+programs and directories involved in the CGI program must
+be accessable by the web server!!!!!!!!!!!!!!!!!!!!!!!<P>
+<DL>
+<DD>All directories must be readable and executable by
+everyone (chmod o+rx) or (chmod a+rx)<P>
+<DD>All executables must be readable and executable by
+everyone (chmod o+rx) or (chmod a+rx)<P>
+<DD>All files must be readable by everyone (chmod o+r)</DL>
+<BR>
+2. Data automatically available when a CGI program is run is
+not automatically available when you run the program without
+the broswer<P>
+<DL>
+<DD>Environment variables, other input</DL>
+<BR>
+3. When the CGI program is run by the Web server there is at
+least one program between you and the CGI program<P>
+<CENTER><IMG SRC="cgiError.gif" WIDTH=433 HEIGHT=144 ALIGN=baseline><BR>
+</CENTER><hr><DIV ALIGN=right><pre><A name="slide2">Doc 19, CGI and Java Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Problems Using Java in CGI Programs<B></H2>
+</CENTER></B><BR>
+1.  Java can not read environment variables <P>
+<DL>
+<DD>CGI requires access to environment variables</DL>
+<P>
+2.  Java programs are started with a two word command:<P>
+<DL>
+<DL>
+<DD>java   className<P>
+</DL><DD>All methods of calling CGI programs (in Unix) only allow a
+one word command to start the program</DL>
+<BR>
+3. Java uses the CLASSPATH environment variable to find
+classes<P>
+<DL>
+<DD>CGI programs are run by the web server, not you<P>
+<DD>Your environment is not used when your CGI program is
+run</DL>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 19, CGI and Java Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Solutions to Java and CGI problems</H2>
+<B>Use a wrapper program</B><BR>
+</CENTER><BR>
+Use the following java program as an example:<P>
+<PRE>class HiMom
+     {
+     public  static  void  main( String  args[] ) throws Exception
+          {
+          System.out.print("Content-type: text/plain\n\n");
+          System.out.println("Hi Mom");
+          }
+     }
+</PRE><BR>
+Assume java program is in file HiMom.java in directory:<P>
+<DL>
+<DD>/net/www/www-eli/cgi-bin/cgiExamples</DL>
+<BR>
+where /cgi-bin is the cgi bin directory for the web server:<P>
+<DL>
+<DD>www.eli.sdsu.edu</DL>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 19, CGI and Java Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Strawman SimpleWrapper</H3>
+</CENTER><BR>
+Put the following shell program in the file simpleWrapper in
+the directory:<P>
+<DL>
+<DD>/net/www/www-eli/cgi-bin/cgiExamples</DL>
+<BR>
+The Shell program:<P>
+<PRE><DL>
+<DD>#!/bin/sh
+
+<DD>JAVA="/opt/java/bin"
+<DD>$JAVA  HiMom 
+</PRE></DL>
+Make HiMom.class and simpleWrapper world accessable:<P>
+<PRE><DL>
+<DD>chmod a+rx simpleWrapper
+<DD>chmod a+r HiMom.class
+</PRE></DL>
+<CENTER><B><hr><DIV ALIGN=right><pre><A name="slide5">Doc 19, CGI and Java Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Testing SimpleWrapper</B><BR>
+</CENTER><BR>
+Command line test:<P>
+<PRE><DL>
+<DD>/net/www/www-eli -&gt <B>simpleWrapper</B>
+<DD>Content-type: text/plain
+
+<DD>Hi Mom
+<DD>/net/www/www-eli -&gt
+</PRE></DL>
+Browserless http Test:<P>
+<PRE><DL>
+<DD>/net/www/www-eli -&gt telnet www.eli.sdsu.edu 80
+<DD>Trying 130.191.226.80...
+<DD>Connected to www.eli.sdsu.edu.
+<DD>Escape character is '^]'.
+<DD>GET /cgi-bin/cgiExamples/simpleWrapper HTTP/1.0
+
+<DD>HTTP/1.0 200 OK
+<DD>Server: Netscape-Commerce/1.12
+<DD>Date: Sunday, 30-Mar-97 17:38:36 GMT
+<DD>Content-type: text/plain
+
+<DD>Hi Mom
+<DD>Connection closed by foreign host.
+<DD>/net/www/www-eli -&gt
+</PRE></DL>
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 19, CGI and Java Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Testing SimpleWrapper</B><BR>
+</CENTER><BR>
+Browser Test Access the URL:<P>
+<A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/simpleWrapper"><PRE><DL>
+<DD>http://www.eli.sdsu.edu/cgi-bin/cgiExamples/simpleWrapper</PRE></A></DL>
+<BR>
+Result:<P>
+<PRE><DL>
+<DD>Hi Mom</PRE><hr><DIV ALIGN=right><pre><A name="slide7">Doc 19, CGI and Java Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Problems with SimpleWrapper</H2>
+</CENTER></DL>
+1. No environment varaibles<P>
+2. Can't use SDSU java library or other libraries not part of standard
+Java distribution<P>
+3. Each CGI program requires it's own modified SimpleWrapper
+program<P>
+<BR>
+<BR>
+<H3><CENTER>Solution 1 - Other Libraries</H3>
+</CENTER><P>
+The Shell program:<P>
+<PRE><DL>
+<DD></PRE><PRE>#!/bin/sh
+
+<DD>JAVA="/opt/java/bin"
+<DD>CLASSPATH=".:/opt/java/classes:/usr/local/lib/java"
+
+<DD>$JAVA -classpath $CLASSPATH  HiMom </PRE></DL>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 19, CGI and Java Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Solution 2 - One Wrapper fits all</H3>
+</CENTER><BR>
+Use basename and dirname<P>
+betterWrapper:<P>
+<PRE><DL>
+<DD></PRE><PRE>#!/bin/sh
+
+<DD>JAVA="/opt/java/bin"
+<DD>BASENAME="/usr/bin/basename"</DL>
+DIRNAME="/usr/bin/dirname"
+<DL>
+<DD>CGISUFFIX=".cgi"
+
+<DD>CLASSPATH=".:/opt/java/classes:/usr/local/lib/java"
+
+<DD>CLASS=`$BASENAME $0 $CGISUFFIX`
+<DD>DIR=`$DIRNAME $0`
+
+<DD>cd $DIR
+<DD>$JAVA -classpath $CLASSPATH  $CLASS </PRE></DL>
+<BR>
+<CENTER><B><hr><DIV ALIGN=right><pre><A name="slide9">Doc 19, CGI and Java Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Using betterWrapper<BR>
+</CENTER></B><BR>
+Put betterWrapper into file:<P>
+<PRE><DL>
+<DD>/net/www/www-eli/bin/betterWrapper</PRE></DL>
+<BR>
+Make it world accessable and executable<P>
+Goto cgi bin directory( in my case)<P>
+<PRE><DL>
+<DD>/net/www/www-eli/cgi-bin/cgiExamples</DL>
+
+</PRE>Link CGI program to betterWrapper<P>
+<PRE><DL>
+<DD>ln -s ../../bin/betterWrapper HiMom</PRE></DL>
+<BR>
+Recall that HiMom.class in is this directory<P>
+Now access the URL:<P>
+<PRE><DL>
+<DD><A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/HiMom">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/HiMom</A></DL>
+
+</PRE><hr><DIV ALIGN=right><pre><A name="slide10">Doc 19, CGI and Java Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Solution 3 System.properties</H3>
+</CENTER><BR>
+In Java command line arguments of the form:<P>
+<PRE><DL>
+<DD>-Dname=value</PRE></DL>
+<BR>
+Are added to the System property object <P>
+Properties is a subclass of Hashtable<P>
+Given the class Test below, the command line:<P>
+<PRE><DL>
+<DD>java Test -Dname=Roger  -Dclass=cs596
+</PRE></DL>
+will produce the output:<P>
+<PRE><DL>
+<DD>Roger
+<DD>cs595</PRE></DL>
+<P>
+<PRE>class Test
+     {
+     public  static  void  main( String  args[] ) throws Exception
+          {
+          String theName = System.getProperty( "name");
+          Properties systemStuff = System.getProperties();
+          
+          System.out.print( theName );
+          System.out.println( systemStuff.get( "class" ) );
+          }
+     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide11">Doc 19, CGI and Java Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>The Final Wrapper</H2>
+</CENTER><PRE>#!/bin/sh
+# Java-Wrapper Version 1.1
+# Copyright (C) 1996 by Marc Balmer, CH-4055 Basel, marc@msys.ch.
+# This wrapper executes java binaries as CGI programs
+# Modified by Roger Whitney, added suffix, DIR, Classpath, sorted and added some env variables
+
+BASENAME="/usr/bin/basename"
+DIRNAME="/usr/bin/dirname"
+JAVA="/opt/java/bin"
+CLASSPATH=".:/opt/java/classes:/usr/local/lib/java"
+CGISUFFIX=".cgi"
+
+CLASS=`$BASENAME $0 $CGISUFFIX`
+DIR=`$DIRNAME $0`
+
+cd $DIR
+
+if [ -f $CLASS.class ] ; then
+     $JAVA  -classpath $CLASSPATH \
+     -DAUTH_TYPE=$AUTH_TYPE \
+     -DCONTENT_LENGTH=$CONTENT_LENGTH \
+     -DCONTENT_TYPE=$CONTENT_TYPE \
+     -DDOCUMENT_ROOT=$DOCUMENT_ROOT \
+     -DGATEWAY_INTERFACE=$GATEWAY_INTERFACE \
+     -DHTTP_ACCEPT="$HTTP_ACCEPT" \
+     -DHTTP_CONNECTION=$HTTP_CONNECTION \
+     -DHTTP_HOST=$HTTP_HOST \
+     -DHTTP_USER_AGENT="$HTTP_USER_AGENT" \
+     -DPATH_INFO=$PATH_INFO \
+     -DPATH_TRANSLATED=$PATH_TRANSLATED \
+     -DQUERY_STRING=$QUERY_STRING \
+     -DREMOTE_ADDR=$REMOTE_ADDR \
+     -DREMOTE_HOST=$REMOTE_HOST \
+     -DREMOTE_IDENT=$REMOTE_IDENT \
+     -DREMOTE_USER=$REMOTE_USER \
+     -DREQUEST_METHOD=$REQUEST_METHOD \
+     -DSCRIPT_NAME=$SCRIPT_NAME \
+     -DSERVER_NAME=$SERVER_NAME \
+     -DSERVER_PORT=$SERVER_PORT \
+     -DSERVER_PROTOCOL=$SERVER_PROTOCOL \
+     -DSERVER_SOFTWARE=$SERVER_SOFTWARE \
+     $CLASS
+else
+     echo Content-type: text/html
+     echo
+     echo \&lthead\&gt\&lttitle\&gtJava-Wrapper Error\&lt/title\&gt\&lt/head\&gt
+     echo \&ltbody\&gt
+     echo \&lth1\&gtJava-Wrapper error\&lt/h1\&gt
+     echo The requested java class file \&ltb\&gt$CLASS.class\&lt/b\&gt
+     echo was not found on this server.
+     echo \&lt/body\&gt
+fi</PRE><hr><DIV ALIGN=right><pre><A name="slide12">Doc 19, CGI and Java Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>A C Equivalent of Wrapper<B></H2>
+</CENTER></B><BR>
+A C program written by Andrew that does a bit more than
+wrapper can be found at:<P>
+<A HREF="http://www.eli.sdsu.edu/java-SDSU/examples/net/jcgi.c">http://www.eli.sdsu.edu/java-SDSU/examples/net/jcgi.c</A><P>
+jcgi.c is slightly more general. It will send all environment
+variables that starts with "HTTP_"<P>
+This difference is will not affect assignment 5.
+
+</BODY>
+</HTML>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/cgiJava/cgiJava.html&width=5>
+</center>
+

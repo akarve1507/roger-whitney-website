@@ -1,0 +1,355 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 -->
+<TITLE>
+CS 596: Threads and Servers
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596 Client-Server Programming<br>
+<center>
+Threads and Servers
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated March 7, 1996</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>
+<a name="RTFToC1">Very
+Simple Server in Java
+</a></h3></center>
+<br>
+This server is copied from the Sun Network tutorial and modified to match the
+sum server<br>
+
+
+<pre>
+import java.net.*;
+import java.io.*;
+import sdsu.io.ASCIIInputStream;
+
+class SumServer 
+   {
+   static int  portNumber  =  4444;
+
+   public static void main(String args[]) 
+      {
+      ServerSocket serverSocket = null;
+
+      try 
+         {
+         serverSocket = new ServerSocket(  portNumber  );
+         } 
+      catch (IOException e) 
+         {
+         System.out.println("Could not listen on port: " + 
+            portNumber  + ", " + e);
+         System.exit(1);
+         }
+
+      Socket clientSocket = null;
+      try 
+         {
+         clientSocket = serverSocket.accept();
+         } 
+      catch (IOException e) 
+         {
+         System.out.println("Accept failed: " + 
+            portNumber  + ", " + e);
+         System.exit(1);
+         }
+
+      try 
+         {
+         InputStream  inputSocketStream;
+         inputSocketStream  = clientSocket.getInputStream();
+
+         BufferedInputStream  bufferedInputSocketStream;
+         bufferedInputSocketStream  = new BufferedInputStream(
+                                 inputSocketStream  );
+
+         ASCIIInputStream  cin;
+         cin  = new ASCIIInputStream( bufferedInputSocketStream );
+
+         OutputStream  outputSocketStream;
+         outputSocketStream  = clientSocket.getOutputStream();
+
+         BufferedOutputStream  bufferedOutputSocketStream;
+         bufferedOutputSocketStream  = new BufferedOutputStream(
+                              outputSocketStream, 1024  );
+
+         PrintStream  cout;
+         cout = new PrintStream( bufferedOutputSocketStream, false);
+
+         cout.print("Enter a number: ");
+         cout.flush();
+         int one = cin.readInt();
+
+         cout.print("Enter another number: ");
+         cout.flush();
+         int two = cin.readInt();
+
+         cout.println("The sum is " + (one + two));
+         cout.flush();
+
+         cin.close();
+         cout.close();
+         }
+      catch (IOException e)    {  e.printStackTrace(); }
+   }
+}
+</pre>
+
+<hr><b><center>
+Improved Server
+</center></b>
+<br>
+Uses methods to show logic<br>
+Handles multiple requests ( not at the same time )<br>
+<br>
+
+
+<pre>
+import java.net.*;
+import java.io.*;
+import sdsu.io.ASCIIInputStream;
+
+class SumServer 
+   {
+   static int  portNumber  =  4444;
+
+   public static void main(String args[]) 
+      {
+      ServerSocket serverSocket;
+      serverSocket = serverSocketOn( portNumber );
+
+      Socket clientSocket = null;
+      InputStream  fromClient;
+      OutputStream  toClient;
+
+      while ( true )
+         {
+         clientSocket  =  acceptClientRequestOn( serverSocket );
+
+         fromClient =  inputStreamFromClient( clientSocket  );
+
+         toClient  =  outputStreamToClient( clientSocket  );
+
+         processClientRequest( fromClient, toClient  );
+         }
+      }
+
+</pre>
+
+<hr><b><center>
+// Here are the methods used
+</center></b>
+
+
+<pre>
+   protected  static  ServerSocket  serverSocketOn( int portNumber )
+      {
+         ServerSocket serverSocket = null;
+
+      try 
+         {
+         serverSocket = new ServerSocket( portNumber );
+         } 
+      catch (IOException e) 
+         {
+         System.out.println("Could not listen on port: "  + ", " + e);
+         System.exit(1);
+         }
+      return serverSocket;
+      }
+
+   protected static Socket acceptClientRequestOn( ServerSocket server)
+      {
+      Socket clientSocket = null;
+      try 
+         {
+         clientSocket = server.accept();
+         } 
+      catch (IOException e) 
+         {
+         System.out.println("Accept failed: "  + ", " + e);
+         System.exit(1);
+         }
+      return clientSocket;
+      }
+
+</pre>
+
+<hr><b><center>
+// Here are the methods used Continued
+</center></b>
+
+<pre>
+
+   protected static InputStream inputStreamFromClient( Socket client )
+      {
+      InputStream  inputSocketStream;
+      BufferedInputStream  bufferedInputSocketStream = null;
+
+      try 
+         {
+         inputSocketStream  = client.getInputStream();
+
+         bufferedInputSocketStream  = new BufferedInputStream(
+                                 inputSocketStream  );
+
+         }
+      catch  ( IOException e)
+         {
+         // What to do here?
+         }
+         return  bufferedInputSocketStream;
+      }
+
+</pre>
+
+<hr><b><center>
+// Here are the methods used Continued
+</center></b>
+
+<pre>
+
+
+   protected static OutputStream outputStreamToClient( Socket client )
+      {
+      OutputStream  outputSocketStream;
+      BufferedOutputStream  bufferedOutputSocketStream = null;
+
+      try
+         {
+         outputSocketStream  = client.getOutputStream();
+
+         bufferedOutputSocketStream  = new BufferedOutputStream(
+                           outputSocketStream, 1024  );
+         }
+      catch  ( IOException e)
+         {
+         // What to do here?
+         }
+      return  bufferedOutputSocketStream;
+      }
+
+</pre>
+
+<hr><b><center>
+// Here are the methods used Continued
+</center></b>
+
+<pre>
+
+   protected static void processClientRequest( InputStream in, 
+                                    OutputStream out )
+      {
+      try
+         {
+         ASCIIInputStream  cin  =  new ASCIIInputStream( in );
+         PrintStream  cout          =  new PrintStream( out );
+
+         cout.print("Enter a number: ");
+         cout.flush();
+         int one = cin.readInt();
+
+         cout.print("Enter another number: ");
+         cout.flush();
+         int two = cin.readInt();
+
+         cout.println("The sum is " + (one + two));
+         cout.flush();
+
+         cin.close();
+         cout.close();
+         }
+
+      catch (IOException e) 
+         {
+         e.printStackTrace();
+         }
+      }
+   }
+</pre>
+
+<hr><b><center>
+Using Threads in a Concurrent Server
+</center></b>
+
+<pre>
+
+class SumHandler implements Runnable
+   {
+   protected ASCIIInputStream  cin;
+   protected PrintStream  cout;
+
+   public  SumHandler( InputStream in, OutputStream out )
+      {
+      cin     =  new ASCIIInputStream( in );
+      cout   =  new PrintStream( out, false);
+      }
+
+   public void run ()
+      {
+      try
+         {
+
+         cout.print("Enter a number: ");
+         cout.flush();
+         int one = cin.readInt();
+
+         cout.print("Enter another number: ");
+         cout.flush();
+         int two = cin.readInt();
+
+         cout.println("The sum is " + (one + two));
+         cout.flush();
+
+         cin.close();
+         cout.close();
+         }
+      catch (IOException e) 
+         {  // What to do here? }
+      }
+   }
+
+</pre>
+
+<b><center>
+Changes to SumServer
+</center></b>
+<br>
+The processClientRequest method needs to change<br>
+All other aspects of previous SumServer stay the same.
+
+<pre>
+
+</pre>
+New
+version of processClientRequest
+
+<pre>
+
+   protected static void processClientRequest( InputStream in, 
+                                    OutputStream out )
+      {
+      SumHandler  adder  =  new  SumHandler( in, out);
+      Thread  serverThread  =  new  Thread( adder, "Add" );
+      serverThread.start();
+      }
+
+</pre>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://cs.sdsu.edu:8080/~whitney/courses/spring96/cs596/notes/java/threadserver.html&width=5>
+</center>
+
+</body></html>

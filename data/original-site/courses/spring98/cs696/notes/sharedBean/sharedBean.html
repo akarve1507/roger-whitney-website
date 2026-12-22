@@ -1,0 +1,193 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 37, Shared BeanBox Problem
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Shared BeanBox Problem</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 15-May-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 37, Shared BeanBox Problem </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="sharedBean.html#RTFToC1"> Shared BeanBox Problem</a></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<b><center>
+References
+</center></b>
+<br>
+Private communication with Stewart Stremler<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 37, Shared BeanBox Problem Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC1">
+Shared BeanBox Problem
+</a></h2></center>
+<br>
+There is a problem using the beanbox on rohan<br>
+<br>
+The beanbox creates temporary files when it is running<br>
+<br>
+It uses the directory /opt/BDK/beanbox/tmp to write its temporary files<br>
+<br>
+On rohan the directory /opt/BDK/beanbox/tmp is a symbolic link to /var/tmp<br>
+<br>
+The contents in /var/tmp are removed periodically<br>
+<br>
+Also you have a separate quota for files in /var/tmp, so files you put there
+don't count against your normal file quota<br>
+<br>
+In general having /opt/BDK/beanbox/tmp linked to /var/tmp is a good thing<br>
+<br>
+However, there is one problem<br>
+<br>
+Under some conditions the beanbox will create a subdirectory of
+/opt/BDK/beanbox/tmp (which makes it a subdirectory of /var/tmp)<br>
+<br>
+When it does this, the subdirectory is owned by the person who was running the
+beanbox, which means when someone else runs the beanbox, it can not write in
+that subdirectory! So the beanbox will not work!!<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 37, Shared BeanBox Problem Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ A Solution from Stremler
+</center></b>
+<br>
+A solution is to create a directory in your own account to run the beanbox<br>
+<br>
+However, the beanbox is to big for you to copy in your student accounts<br>
+<br>
+So the idea is to create the a directory for the beanbox in your account, but
+create symbolic links to all the beanbox files<br>
+<br>
+But we still need to link the beanbox temp directory to /var/tmp<br>
+<br>
+To avoid the one student creating the beanbox temp files that other students
+beanbox can not use, we link the beanbox temp directory to /var/tmp/userName
+where userName is your user name. <br>
+<br>
+This gives everyone a different temp location for their beanbox<br>
+<br>
+Now this might seem a bit complex, so below there is a program which will do
+this for you<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 37, Shared BeanBox Problem Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Stremler's Program
+</center></b>
+
+
+<pre>
+#!/bin/csh -f
+#
+
+mkdir BDK
+cd BDK
+
+mkdir beanbox
+cd beanbox
+foreach i (/opt/BDK/beanbox/*)
+   set j = `basename $i`
+   echo "linking $j to $i"
+   ln -s $i $j
+end
+rm tmp
+# note that this temp directory will need to be maintained
+mkdir /var/tmp/${USER}-tmp
+ln -s /var/tmp/${USER}-tmp tmp
+cd ..
+
+mkdir jars
+cd jars
+foreach i (/opt/BDK/jars/*)
+   set j = `basename $i`
+   echo "linking $j to $i"
+   ln -s $i $j
+end
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 37, Shared BeanBox Problem Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Using Stremler's Program
+</center></b>
+<br>
+Now you can put the program into a file, make the file executable and then
+execute it in your home directory<br>
+<br>
+Or on rohan you can just run the program ~whitney/bin/makeBeanBox <br>
+<br>
+You will have a directory BDK/beanbox in your home directory from which you run
+the beanbox without the original problem<br>
+<br>
+Since all the files are just links, this will not take much space<br>
+
+
+<b><center>
+Another Problem
+</center></b>
+<br>
+Given the above setup, your beanbox will use the directory
+/var/tmp/userName-tmp<br>
+<br>
+However, after a few days this directory will be removed<br>
+<br>
+When this happens the beanbox will not work<br>
+<br>
+So you need to recreate the directory with the proper links to it <br>
+<br>
+One could just rerun Stremler program <br>
+<br>
+Or one could put the following lines in your .login or .cshrc file to create
+the directory automatically every time you login <br>
+
+
+<pre>
+if ! -e /var/tmp/${USER}-tmp then
+   mkdir /var/tmp/${USER}-tmp
+   ln -s /var/tmp/${USER}-tmp BDK/beanbox/tmp
+endif
+</pre>
+<br>
+As Stewart points out the line ln in the above is not really
+needed, since the orginal link should still exist. So the following
+will work:<BR>
+  
+<pre>
+if ! -e /var/tmp/${USER}-tmp then
+   mkdir /var/tmp/${USER}-tmp
+endif
+</pre>
+
+<br>
+<CENTER>
+<FONT size="SMALL">Copyright &copy; 1998 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+<br> All rights reserved. </FONT>
+</CENTER>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/sharedBean/sharedBean.html&width=0&type=alt>
+</sub> visitors since 15-May-98
+</center>
+

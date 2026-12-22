@@ -1,0 +1,210 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS635: Doc 6, Logging: A Use of Singleton
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 635: Advanced Object-Oriented Design & Programming</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Logging: A Use of Singleton</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 6, Logging: A Use of Singleton </h3></center>
+
+  
+ 
+  
+ 
+ 
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>References </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Logging System </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Registering a Logger </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD> Java and the Singleton </TD><TD> slide #    7</TD></TR>
+</TABLE>
+<BR>
+<A NAME="XXYXX"></A><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide1">Doc 6, Logging: A Use of Singleton Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>References</H1>
+</CENTER><BR>
+Patterns for Logging Diagnostic Messages, by Neil
+Harrison in <I>Pattern Languages of Program Design 3</I>, Eds
+Martin, Riehle, Buschman, 1998, pp 277-289.<P>
+Unloading Java Classes That Contain Static Fields,
+McDowell &amp Baldwin, ACM SIGPLAN, v 33 n1,
+January 1998, pp 56-60<P>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 6, Logging: A Use of Singleton Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H1>Logging System</H1>
+</B></CENTER><BR>
+The logging pattern by Harrison uses three patterns<P>
+The first, Diagnostic logger uses the singleton<P>
+<CENTER><B>sdsu.logging.Logger<BR>
+</B></CENTER><BR>
+Defines types of logging messages<P>
+<DL>
+<DD>log<BR>
+<DD>debug<BR>
+<DD>warning<BR>
+<DD>error</DL>
+<BR>
+You can define your own type of logging message<P>
+Logging of each type can be turn off, without having to
+remove the logging statements from code<P>
+<CENTER><B>Different Loggers<BR>
+</B></CENTER><BR>
+ScreenLogger<BR>
+<DL>
+<DD>Send log data to screen</DL>
+<BR>
+FileLogger<BR>
+<DL>
+<DD>Send log data to a file</DL>
+<BR>
+NullLogger<BR>
+<DL>
+<DD>Ignores log data</DL>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 6, Logging: A Use of Singleton Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<P>
+<CENTER><B>Classes<BR>
+</B></CENTER><BR>
+<IMG SRC="logger.gif" ALT="logging classes" WIDTH=503 HEIGHT=479 ALIGN=baseline><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 6, Logging: A Use of Singleton Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Registering a Logger</H2>
+</B></CENTER><BR>
+<CENTER><B>In Logger Class<BR>
+</B></CENTER><BR>
+<PRE>private static boolean hasBeenSet = false;
+
+private static LoggerImplementation activeLogger =
+           new ScreenLogger();
+
+public static void register( LoggerImplementation aLogger)
+     {
+     if ( ! hasBeenSet )
+          {
+          activeLogger = aLogger;
+               
+          preventClassGarbageCollection();
+          }
+     }
+
+<CENTER><B></PRE>In File Logger<BR>
+</B></CENTER><BR>
+Constructor has package access level<BR>
+<BR>
+<PRE>public static FileLogger register( String fileName ) 
+     throws LoggerCreationException
+     {
+     FileLogger instance = 
+          new FileLogger( fileName, true ); 
+
+     Logger.register( instance );
+     return instance;
+     }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 6, Logging: A Use of Singleton Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B></PRE>Using Logger Classes<BR>
+</B></CENTER><BR>
+<PRE>import sdsu.logging.*;
+
+public class Tester
+     {
+     public static void main( String[] args) throws 
+          LoggerCreationException
+          {
+          FileLogger myLog = 
+               FileLogger.register( "LogFile");
+
+          myLog.debugOff();
+          myLog.warningOff();
+          
+          // Some where else in the program
+          
+          Logger.debug( "I am lost, This does not work");
+          
+          Logger.log( "Routine log stuff" );
+          }
+     }
+</PRE><BR>
+Since applications will not normally make  consecutive
+multiple log entries static Logger methods  are used to
+access the singleton rather than using a getInstance
+method<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 6, Logging: A Use of Singleton Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Selective Logger <BR>
+Turning Message Types off/on<BR>
+</B></CENTER><BR>
+To turn off logging of a message type one does the
+following when one registers the logger:<P>
+<PRE>FileLogger activeLogger = FileLogger.register( "LogFile");
+activeLogger.debugOff();
+activeLogger.warningOff();
+
+</PRE>In the rest of the application one still uses static Logger 
+methods to perform logging<P>
+The following will have no effect given the  above code:<P>
+<PRE>Logger.warning( "This is just a test");
+
+<CENTER><B></PRE>Question<BR>
+</B></CENTER><BR>
+Is there a better way to turn logging off for a message
+type?<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 6, Logging: A Use of Singleton Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H1> Java and the Singleton</H1>
+</B></CENTER><BR>
+There is a major problem using the Singleton in java<P>
+Classes in java can be garbage collected!<P>
+A class can be garbage collected when there are no
+objects of the class and there are no variable references
+to the class of the class<P>
+If the Logger  class is garbage collected then the value of
+the Singleton will be lost<P>
+The next time you reference the Singleton you will get
+the default value for the Singleton<BR>
+<P>
+<CENTER><B>Solution<BR>
+</B></CENTER>Insure that there will be a reference to the class or an
+instance of the class<P>
+Place  an instance of the class in a global reference<BR>
+<BR>
+<PRE>private static void preventClassGarbageCollection()
+     {
+     Properties systemTable = System.getProperties();
+     systemTable.put( "_$sdsu.logging.Logger.instance",
+                                    new Logger());
+     }
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS635/notes/logger/logger.html&width=0&type=alt>
+</sub> visitors since 17-Feb-98
+</center>
+

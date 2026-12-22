@@ -1,0 +1,450 @@
+<HTML>
+  <HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+    <TITLE>CS596: Doc 25, Logging and Configuration Files</TITLE>
+  </HEAD>
+  <BODY LINK="#0000ff" VLINK="#800080">
+      <H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+	CS 596: Client-Server Programming<br>
+	<center>
+	  Spring Semester, 1997<br>
+	  Doc 25, Logging and Configuration Files
+	</center>
+      </H2>
+      <CENTER>
+	<A HREF="../index.html">To Lecture Notes Index</a><br>
+	San Diego State University<I> -- This page last updated Apr  14, 1997</I>
+      </CENTER>
+      <IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+	<center><h3>Contents of Doc 25, Logging and Configuration Files </h3></center>
+
+      <table border>
+	<tr><td>Logging</td><td>slide # 1</td><tr>
+	<tr><td>...What should be logged?</td><td>slide # 2</td><tr>
+	<tr><td>...How should clients and servers log?</td><td>slide # 3</td><tr>
+	<tr><td>......Appending to a log file</td><td>slide # 4</td><tr>
+	<tr><td>......Simple appending problems</td><td>slide # 5</td><tr>
+	<tr><td>...Use a system logging facility</td><td>slide # 6</td><tr>
+	<tr><td>......Syslog priorities</td><td>slide # 7</td><tr>
+	<tr><td>......Syslog sample log entries</td><td>slide # 8</td><tr>
+	<tr><td>...Types of logs</td><td>slide # 9</td><tr>
+	<tr><td>......Log file analysis</td><td>slide # 10</td><tr>
+	<tr><td>...Java log file I/O</td><td>slide # 11</td><tr>
+	<tr><td>Runtime configuration files</td><td>slide # 12</td><tr>
+	<tr><td>...Location of program parameters</td><td>slide # 13</td><tr>
+	<tr><td>...Configuration file formats</td><td>slide # 14</td><tr>
+	<tr><td>...Two basic types of config files</td><td>slide # 15</td><tr>
+	<tr><td>...Problems with some configuration files</td><td>slide # 16</td><tr>
+      </table>
+
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #1</p>
+      <H1>Logging</H1>
+
+      <B>
+      </B><P>Why logging?</P>
+
+
+      <UL>
+	<LI>Performance tuning</LI>
+	<LI>Upgrade justification</LI>
+	<LI>Problem tracking</LI>
+	<LI>Access counting</LI></UL>
+
+
+
+
+
+      <P>Who does logging?</P>
+
+
+      <UL>
+	<LI>Client</LI>
+	<LI>Server</LI></UL>
+
+      <B>
+
+      </B>
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #2</p>
+      <H2>What should be logged?</H2>
+      <B>
+      </B><P>Normally a log entry contains several pieces of information:</P>
+
+
+      <UL>
+	<LI>Date and time </LI>
+	<LI>Service that caused the entry </LI>
+	<LI>Client address that caused the entry </LI>
+	<LI>Host on which the server runs </LI>
+	<LI>Event</LI></UL>
+
+      <B>
+      </B>
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #3</p>
+      <H2>How should clients and servers log? </H2>
+      <B>
+      </B><P>Basic choices:</P>
+
+
+      <UL>
+	<LI>Appending to a log file </LI>
+	<LI>System logging facility</LI></UL>
+
+
+      <B>
+
+
+      </B>
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #4</p>
+      <H3>Appending to a log file </H3>
+      <B>
+
+      </B><P>Creating a log entry: (Simple version)</P>
+
+      <OL>
+
+	<LI>Server opens log file for append </LI>
+	<LI>Server writes log entry </LI>
+	<LI>Server closes log file</LI></OL>
+
+      <B>
+
+
+      </B>
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #5</p>
+      <H3>Simple appending problems </H3>
+      <B>
+
+      </B><P>This simplistic approach can cause problems with the following:</P>
+
+
+      <UL>
+	<LI>Concurrency: Two server processes or threads writing to the same logfile </LI>
+	<LI>Performance: Every log entry requires lots of overhead (opening and closing the logfile)</LI></UL>
+
+
+
+
+      <P>Some solutions:</P>
+
+
+      <UL>
+	<LI>Rely on the OS to perform atomic appends to the log file. (One unbuffered write per log entry) </LI>
+	<LI>Do all logging in the parent process or a dedicated logging thread (Keep the log file open) </LI>
+	<LI>Synchronize the writing to the log file.</LI></UL>
+
+      <B>
+      </B>
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #6</p>
+      <H2>Use a system logging facility </H2>
+      <P>Unix provides a flexible client-server based logging facility:</P>
+      <B>
+      <P>syslog</P>
+
+    </B><P>Unfortunately, syslog cannot be directly accessed from within a java program.</P>
+      <P>Also, the system administrator has to configure syslog, although any user can log to it.</P>
+
+      <P>Advantages of a system logging facility like syslog:</P>
+
+      <UL>
+	<LI>Different logging levels and facilities </LI>
+	<LI>It allows the syslog administrator to determine how much is logged and where. The logger does not</LI>
+	<LI>have to be modified. </LI>
+	<LI>Client-server based: The logs can be written on a different machine from where the logger runs. </LI>
+	<LI>It solves any concurency problems. </LI>
+	<LI>It solves most performance problems. </LI>
+	<LI>It creates log entries in a fairly consistent fashion for all loggers.</LI></UL>
+
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #7</p>
+      <H3>Syslog priorities </H3>
+      <P>Priorities are encoded as <I>facility</I> and <I>level</I>.</P>
+      <P>Levels:</P>
+      <pre>
+              LOG_EMERG       Panic conditions
+              LOG_ALERT       Urgent things
+              LOG_CRIT        Critical stuff
+              LOG_ERR         Errors
+              LOG_WARNING     Warnings
+              LOG_NOTICE      Non-errors
+              LOG_INFO        Information
+              LOG_DEBUG       Debugging
+      </pre>
+      <P>Facilities:</P>
+      <pre>
+              LOG_KERN        Kernel messages
+              LOG_USER        Random user processes
+              LOG_MAIL        The mail system
+              LOG_DAEMON      System daemons
+              LOG_AUTH        Login, su, getty
+              LOG_LPR         Printing system
+              LOG_NEWS        USENET news
+              LOG_UUCP        Never used
+              LOG_CRON        Cron system
+              LOG_LOCAL0-7    Reserved for local use
+      </pre>
+
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #8</p>
+      <H3>Syslog sample log entries </H3>
+      <B>
+      </B><P>Log entry generated by sendmail through syslog:</P>
+
+      <code>Apr 13 07:55:53 ender sendmail[20367]: HAA20367: from=&lt;xforms@ra.york.cuny.edu&gt;, size=1528, class=-60, pri=0, nrcpts=1, msgid=&lt;9604131433.AA16720@szechuan.UCSD.EDU&gt;, proto=ESMTP, relay=sdsu.edu [130.191.229.14]</code>
+
+      <P>Log entry generated by the printing system through syslog:</P>
+
+      <code>Apr 16 03:05:40 spaceballs.sdsu.edu  printer: paper out</code>
+
+      <P>The format used depends on what the logs are going to be used for.</P>
+
+      <P>Note the use of <B>name-value</B> pairs in the sendmail log entry.</P>
+      <B>
+
+
+      </B>
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #9</p>
+      <H2>Types of logs </H2>
+      <B>
+      </B><P>Two basic log file types:</P>
+
+
+      <UL>
+	<LI>Plain text </LI>
+	<LI>Binary (record based, either fixed or variable length)</LI></UL>
+
+
+      <P>Plain text is preferable, but there are cases where record based logs are desirable:</P>
+
+
+      <UL>
+	<LI>Reducing size of log entries </LI>
+	<LI>Generating log entries at a rapid rate </LI>
+	<LI>Reduce overhead </LI>
+	<LI>Easy to read/parse by a log analyzing program.</LI></UL>
+
+
+      <P>Disadvantages of binary log files:</P>
+
+
+      <UL>
+	<LI>Need a tool or program to actually look at the log file </LI>
+	<LI>Errors in the log file itself may make the complete log file useless.</LI></UL>
+
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #10</p>
+      <H3>Log file analysis </H3>
+      <B>
+      </B><P>Raw log files are normally not very useful.</P>
+
+      <P>Log analysis tools can show information that cannot easily been seen by looking at the raw logs.</P>
+
+      <P>Example: SDSUanalyze</P>
+      <pre>
+      Report of usage for the last 5 days in intervals of 60 minutes
+      Time  Logins    Relative logins
+      00:00 (123) *********
+      01:00 (121) *********
+      02:00 (121) *********
+      03:00 (122) *********
+      04:00 (122) *********
+      05:00 (143) ***********
+      06:00 (180) **************
+      07:00 (252) *******************
+      08:00 (491) **************************************
+      09:00 (678) *****************************************************
+      10:00 (678) *****************************************************
+      11:00 (731) *********************************************************
+      12:00 (767) ************************************************************
+      13:00 (754) **********************************************************
+      14:00 (655) ***************************************************
+      15:00 (592) **********************************************
+      16:00 (391) ******************************
+      17:00 (244) *******************
+      18:00 (220) *****************
+      19:00 (178) *************
+      20:00 (176) *************
+      21:00 (176) *************
+      22:00 (168) *************
+      23:00 (126) *********
+      8178 succesful logins, 31 unsuccesful logins
+      </pre>
+
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #11</p>
+      <H2>Java log file I/O </H2>
+      <B>
+
+      </B><P>Java doesn't have an explicit "append" file IO system.</P>
+
+      <P>Use the RandomAccessFile class.</P>
+      <P>For example:</P>
+
+      <pre>
+      import java.io.RandomAccessFile;
+      class AppendSomething
+      {
+        public static void main(String args[])
+        {
+          RandomAccessFile   file;
+          try
+          {
+            file = new RandomAccessFile("foo",
+                                        "rw");
+            file.seek(file.length());
+            file.write("Appended " + args[0] +
+                                     "\n");
+          }
+          catch (Exception e)
+          {
+            System.err.println(e);
+          }
+        }
+      }
+    </pre>
+
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #12</p>
+      <H1>Runtime configuration files </H1>
+      <B>
+
+      </B><P>What is a configuration file?</P>
+
+
+      <UL>
+	<LI>A file which sets runtime attributes for a program.</LI></UL>
+
+
+      <P>Who needs a configuration file?</P>
+
+
+      <UL>
+	<LI>Client </LI>
+	<LI>Server</LI></UL>
+
+
+      <P>Kinds of information found in configuration files:</P>
+
+
+      <UL>
+	<LI>Location of data and log files </LI>
+	<LI>Port numbers to use </LI>
+	<LI>Hostname to advertise </LI>
+	<LI>Security parameters </LI>
+	<LI>etc.</LI></UL>
+
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #13</p>
+      <H2>Location of program parameters </H2>
+      <B>
+
+      </B><P>Assignment of configuration parameters can be specied in different ways:</P>
+
+
+      <UL>
+	<LI>Command line arguments </LI>
+	<LI>Interactive prompts </LI>
+	<LI>Parameters compiled into program </LI>
+	<LI>Runtime configuration file</LI></UL>
+
+
+
+      <P>Issues to decide what to use:</P>
+
+
+      <UL>
+	<LI>Permanence of the attributes </LI>
+	<LI>Automatic startup at boot time (server) </LI>
+	<LI>Ease of use</LI></UL>
+
+      <B>
+
+
+      </B>
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #14</p>
+      <H2>Configuration file formats </H2>
+      <P>Runtime configuration files need to be interpreted by a program.</P>
+      <P>Issues with the format:</P>
+
+
+      <UL>
+	<LI>Does the file need to be human readable? (ASCII text vs. binary) </LI>
+	<LI>Will a program generate the file? </LI>
+	<LI>Will a program modify the file?</LI></UL>
+
+
+      <P>Best of both worlds: A configuration file which is human readable but also easy to read/modify by a program.</P>
+
+      <P>Many of the same rules that we have seen for protocol design apply to configuration files:</P>
+
+
+      <UL>
+	<LI>The definition should be complete </LI>
+	<LI>It should be extendable </LI>
+	<LI>If possible, use <B>name-value</B> pairs </LI>
+	<LI>ASCII text is easy to deal with (debugging, etc). </LI>
+	<LI>Allow for comments.</LI></UL>
+
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #15</p>
+      <H2>Two basic types of config files </H2>
+      <P>There seem to be two main ideas with configuration files:</P>
+
+      <UL>
+	<LI>Commands and parameters </LI>
+	<LI>Name-value pairs (possibly sectioned off)</LI></UL>
+
+
+      <P>Some examples of "Good" configuration file formats</P>
+
+      <P>Microsoft .INI files:</P><DIR>
+	<DIR>
+	  <pre>
+	    [GROUP Identifier]
+		name1=value1
+		name2=value2
+		etc.
+	      </pre></DIR>
+      </DIR>
+
+      <P>X11 defaults files:</P><DIR>
+	<DIR>
+	  <pre>
+	    class.application.name: value1
+	    *.name: value2
+	      </pre></DIR>
+      </DIR>
+
+      <P>Fvwm configuration file:</P><DIR>
+	<DIR>
+	  <pre>
+	    AddToMenu "Utilities" "Utilities" Title
+		+  "Recapture" Recapture
+		+  "Paging" TogglePage 
+		+  "Refresh" Refresh 
+		+  "Windows" WindowList
+	  </pre>
+	</DIR>
+    </DIR>
+
+      <hr><p align=right>Doc 25, Logging and Configuration Files, Slide #16</p>
+      <H2>Problems with some configuration files </H2>
+      <B>
+
+      </B><P>Configuration programs need to be complete.</P>
+      <P>They should be able to do ALL possible things that the configuration file allows.</P>
+
+      <P>Some examples where this is not true:</P>
+
+
+      <UL>
+	<LI>Solaris admintool </LI>
+	<LI>Some Macintosh applications. (Need to use resedit to change some things)</LI>
+	<LI>Windows 95/Windows NT programs that use the registry for special features</LI></UL>
+
+      <B>
+
+      <P>                                              </P>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center><img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/log/log.html&width=5></center>
+
+    </B></BODY>
+</HTML>

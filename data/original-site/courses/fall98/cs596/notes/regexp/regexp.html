@@ -1,0 +1,1406 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS596: Doc 23, Java Regular Expressions
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 596 Java Programming<BR>
+		Fall Semester, 1998<BR>
+		Java Regular Expressions
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../index.html">To Lecture Notes Index</a><BR>
+		&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 13-Nov-98</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 23, Java Regular Expressions </H3></CENTER>
+
+
+
+
+
+
+
+
+
+<UL>
+<A HREF="regexp.html#Heading1">Reference:</A><BR>
+<UL>
+<A HREF="regexp.html#Heading2">Regular Expressions</A><BR>
+<A HREF="regexp.html#Heading3">Special Characters</A><BR>
+<UL>
+<A HREF="regexp.html#Heading4">Positional Operators</A><BR>
+<A HREF="regexp.html#Heading5">One-Character Operators</A><BR>
+<A HREF="regexp.html#Heading6">Character Class Operator</A><BR>
+<A HREF="regexp.html#Heading7">Branching (Alternation) Operator</A><BR>
+<A HREF="regexp.html#Heading8">Subexpressions and Backreferences</A><BR>
+<A HREF="regexp.html#Heading9"> Repeating Operators</A><BR>
+</UL>
+</UL>
+</UL>
+
+
+<HR size=1 noshade>
+
+
+
+
+<A NAME="Heading1"></A><H2 ALIGN=CENTER>
+Reference:</H2>
+<DIV ALIGN=LEFT><A HREF="http://www.cacas.org/~wes/java/syntax.html">http://www.cacas.org/~wes/java/syntax.html</A><BR></DIV><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 23, Java Regular Expressions Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Regular
+Expressions
+</H2>
+<BR>
+<DIV ALIGN=LEFT>A
+regular expression is a string where some characters have special meanings. A
+regular expression is used to search and replace text. This set of notes gives
+some examples of using the gnu.regexp Java classes that are part of the SDSU
+Java class library. The gnu.regexp library can also be downloaded at 
+<A HREF="http://www.cacas.org/~wes/java/">http://www.cacas.org/~wes/java/</A>.
+An on-line reference manual for regular expressions is at: 
+<A HREF="http://www.cs.utah.edu/csinfo/texinfo/regex/regex_toc.html">http://www.cs.utah.edu/csinfo/texinfo/regex/regex_toc.html</A>.
+<I>Mastering
+Regular Expressions
+</I>,
+Friedl, O'Reilly &amp; Associates is a text on how to use regular expressions.
+This set of notes is not meant to be a tutorial on regular expressions.
+<BR></DIV><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 23, Java Regular Expressions Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Using
+GNU.REGEXP package
+
+</center></b>
+In
+this example, we show how to use a regular expression to replace "at" by "ow".
+The substitute() method replaces the first instance of the pattern in the text.
+The substituteAll() method replaces all instances of the pattern in the text.
+ <BR>
+<BR>
+
+<PRE>
+import gnu.regexp.REException;
+import gnu.regexp.RE;
+public class RegularExpression 
+   {
+   public static void main( String args[] ) throws REException 
+      {
+      String text = "cat sat that hat";
+      String pattern = "at";
+      String replacement = "ow";
+      
+      RE magic = new RE( pattern );
+      
+      String result = magic.substitute( text, replacement );
+      System.out.println( result );
+      
+      String all = magic.substituteAll( text, replacement );
+      System.out.println( all );
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+cow sat that hat
+cow sow thow how
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 23, Java Regular Expressions Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+Getting
+all Matches
+
+</center></b>
+
+<PRE>
+public class AccessingMatches  {
+   public static void main( String args[] )  throws REException{
+      String text = "cat sat that hat";
+      String pattern = "at";
+      String replacement = "ow";
+      
+      RE magic = new RE( pattern );
+      // Show how to access the all matches
+      REMatch[] allMatches = magic.getAllMatches( text);
+      
+      REMatch lastMatch = allMatches[ allMatches.length - 1 ];
+      // Perform just the last match
+      int patternIndex = lastMatch.getStartIndex();
+      String last = text.substring( 0, patternIndex) + 
+         magic.substitute(text, replacement, patternIndex );
+      System.out.println( last );
+      
+      Enumeration matches = magic.getMatchEnumeration( text);
+      while ( matches.hasMoreElements() ){
+         REMatch aMatch = (REMatch) matches.nextElement();
+         System.out.println( "A match at location: " + 
+               aMatch.getStartIndex());
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+cat sat that how
+A match at location: 1
+A match at location: 5
+A match at location: 10
+A match at location: 14
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 23, Java Regular Expressions Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+Parameters
+of RE methods
+
+</center></b>
+The
+previous examples of RE methods (substitute, substituteAll,
+getMatchEnumeration) use Strings as an argument for the text. The methods of RE
+can take Strings, char[], Stringbuffers and Inputstreams for the text.
+ <BR>
+<BR>
+
+<b><center>
+Regular
+Expression Dialects
+
+</center></b>
+<BR>
+The
+gnu.regexp package supports a number of different dialects of regular
+expressions. The dialects differ in what special characters they use. The
+following code segment shows how to create a RE object that will use different
+dialect. The default dialect is Perl 5. See the class RESyntax for a list of
+supported dialects and an explanation of the second argument.
+ <BR>
+<BR>
+new
+RE( pattern, 0, RESyntax.RE_SYNTAX_EMACS );
+ <BR>
+
+<PRE>
+
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 23, Java Regular Expressions Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Special
+Characters
+</H2>
+<DIV ALIGN=LEFT>The
+rest of the slides contain tables that show the special characters used in
+gnu.regexp. The tables and text are copied directly from 
+<A HREF="http://www.cacas.org/~wes/java/syntax.html">http://www.cacas.org/~wes/java/syntax.html</A><BR></DIV>
+<BR>
+To
+illustrate how some of the special characters operate, I added some examples.
+The examples were all produced using the following method. Note that the double
+quote character is added to the strings in the println method to show were the
+strings start and end.
+ <BR>
+<BR>
+
+<PRE>
+   public static void replaceAll(String text, 
+                                 String pattern, 
+                                 String replacement) throws REException
+      {
+      RE magic = new RE( pattern );
+      String result = magic.substituteAll( text, replacement );
+      System.out.println( "Text\t\"" + text + "\"" );
+      System.out.println( "Pattern\t\"" + pattern + "\"");
+      System.out.println( "Replacement\t\"" + replacement + "\"");
+      System.out.println( "Result\t\"" + result + "\"");
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 23, Java Regular Expressions Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Positional
+Operators
+</H3>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="36">
+      <COL width="342">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=36 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+^ <BR>
+</TD>
+<TD WIDTH=342 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+at the beginning of a line
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=36 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+$ <BR>
+</TD>
+<TD WIDTH=342 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+at the end of a line
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=36 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+\A <BR>
+</TD>
+<TD WIDTH=342 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+the start of the entire string
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=36 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+\Z <BR>
+</TD>
+<TD WIDTH=342 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+the end of the entire string
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+
+<b><center>
+Examples
+</center></b>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="126">
+      <COL width="121">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=121 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+cat cat"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=121 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat$" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=121 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=121 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+cat dog"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="126">
+      <COL width="121">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=121 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+cat cat"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=121 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"^cat" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=121 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=121 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog
+cat cat"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 23, Java Regular Expressions Slide # 8</A><!firstVideo8></pre></DIV><A NAME="Heading5"></A><H3 ALIGN=CENTER>
+One-Character
+Operators
+</H3>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="45">
+      <COL width="476">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=45 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+. <BR>
+</TD>
+<TD WIDTH=476 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+any single character
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=45 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+\d <BR>
+</TD>
+<TD WIDTH=476 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+any decimal digit
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=45 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+\D <BR>
+</TD>
+<TD WIDTH=476 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+any non-digit
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=45 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+\n <BR>
+</TD>
+<TD WIDTH=476 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+a newline character
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=45 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+\r <BR>
+</TD>
+<TD WIDTH=476 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+a return character
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=45 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+\s <BR>
+</TD>
+<TD WIDTH=476 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+any whitespace character
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=45 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+\S <BR>
+</TD>
+<TD WIDTH=476 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+any non-whitespace character
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=45 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+\t <BR>
+</TD>
+<TD WIDTH=476 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+a horizontal tab character
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=45 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+\w <BR>
+</TD>
+<TD WIDTH=476 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+any word (alphanumeric) character
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=45 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+\W <BR>
+</TD>
+<TD WIDTH=476 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+any non-word (alphanumeric) character
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=45 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+\x <BR>
+</TD>
+<TD WIDTH=476 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+the character x, if x is not one of the above listed escape sequences.
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+
+<b><center>
+Examples
+</center></b>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="122">
+      <COL width="126">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+cat cat"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"\scat" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"
+dog"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+dog dog"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="122">
+      <COL width="126">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+bat sat"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"\s.at" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"
+dog"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=126 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+dog dog"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 23, Java Regular Expressions Slide # 9</A><!firstVideo9></pre></DIV><A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Character
+Class Operator
+</H3>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="63">
+      <COL width="458">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=63 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[abc] <BR>
+</TD>
+<TD WIDTH=458 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+any character in the set a, b or c
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=63 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[^abc] <BR>
+</TD>
+<TD WIDTH=458 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+any character not in the set a, b or c
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=63 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[a-z] <BR>
+</TD>
+<TD WIDTH=458 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+any character in the range a to z, inclusive A leading or trailing dash will be
+interpreted literally.
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+
+<b><center>
+Examples
+</center></b>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="122">
+      <COL width="130">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=130 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+bat mat"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=130 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"[cm]at" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=130 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=130 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog
+bat dog"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="122">
+      <COL width="130">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=130 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+bat mat"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=130 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"[^bc]at" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=130 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=130 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+bat dog"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+Within
+a character class expression, the following sequences have special meaning if
+the syntax bit RE_CHAR_CLASSES is on:
+ <BR>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="90">
+      <COL width="431">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=90 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[:alnum:] <BR>
+</TD>
+<TD WIDTH=431 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Any
+alphanumeric character
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=90 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[:alpha:] <BR>
+</TD>
+<TD WIDTH=431 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Any
+alphabetical character
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=90 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[:blank:] <BR>
+</TD>
+<TD WIDTH=431 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+A
+space or horizontal tab
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=90 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[:cntrl:] <BR>
+</TD>
+<TD WIDTH=431 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+A
+control character
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=90 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[:digit:] <BR>
+</TD>
+<TD WIDTH=431 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+A
+decimal digit
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=90 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[:graph:] <BR>
+</TD>
+<TD WIDTH=431 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+A
+non-space, non-control character
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=90 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[:lower:] <BR>
+</TD>
+<TD WIDTH=431 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+A
+lowercase letter
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=90 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[:print:] <BR>
+</TD>
+<TD WIDTH=431 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Same
+as graph, but also space and tab
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=90 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[:punct:] <BR>
+</TD>
+<TD WIDTH=431 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+A
+punctuation character
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=90 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[:space:] <BR>
+</TD>
+<TD WIDTH=431 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Any
+whitespace character, including newline and return
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=90 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[:upper:] <BR>
+</TD>
+<TD WIDTH=431 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+An
+uppercase letter
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=90 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+[:xdigit:] <BR>
+</TD>
+<TD WIDTH=431 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+A
+valid hexadecimal digit
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 23, Java Regular Expressions Slide # 10</A><!firstVideo10></pre></DIV><A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Branching
+(Alternation) Operator
+</H3>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="45">
+      <COL width="476">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=45 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+a|b <BR>
+</TD>
+<TD WIDTH=476 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+whatever the expression a would match, or whatever the expression b would match.
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+
+<b><center>
+Example
+</center></b>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="261">
+      <COL width="261">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+chet here het"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"c(a|he)t" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog
+dog here het"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 23, Java Regular Expressions Slide # 11</A><!firstVideo11></pre></DIV><A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Subexpressions
+and Backreferences
+</H3>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="63">
+      <COL width="458">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=63 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+(abc) <BR>
+</TD>
+<TD WIDTH=458 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+whatever the expression abc would match, and saves it as a subexpression. Also
+used for grouping.
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=63 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+(?:...) <BR>
+</TD>
+<TD WIDTH=458 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+pure
+grouping operator, does not save contents
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=63 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+(?#...) <BR>
+</TD>
+<TD WIDTH=458 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+embedded
+comment, ignored by engine
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=63 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+\n
+ <BR>
+</TD>
+<TD WIDTH=458 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+where
+0 &lt; n &lt; 10, matches the same thing the nth subexpression matched.
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+
+<b><center>
+Examples
+</center></b>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="122">
+      <COL width="139">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=139 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+chet her"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=139 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"c(a|he)t" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=139 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"d$1g" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=139 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dag
+dheg her"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="122">
+      <COL width="252">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=252 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+cata cathe chethe cheta"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=252 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"c(a|he)t\1" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=252 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"d$1g" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=252 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"cat
+dag cathe dheg cheta"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="122">
+      <COL width="166">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=166 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"catty
+cote code"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=166 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"c(.)t(.)" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=166 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"d$2g$1" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=166 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dtgay
+dego code"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 23, Java Regular Expressions Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+
+Repeating Operators
+</H3>
+These
+symbols operate on the previous atomic expression. 
+ <BR>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="54">
+      <COL width="467">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=54 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+? <BR>
+</TD>
+<TD WIDTH=467 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+the preceding expression or the null string
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=54 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+* <BR>
+</TD>
+<TD WIDTH=467 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+the null string or any number of repetitions of the preceding expression
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=54 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
++ <BR>
+</TD>
+<TD WIDTH=467 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+one or more repetitions of the preceding expression
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=54 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+{m} <BR>
+</TD>
+<TD WIDTH=467 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+exactly m repetitions of the one-character expression
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=54 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+{m,n} <BR>
+</TD>
+<TD WIDTH=467 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+between m and n repetitions of the preceding expression, inclusive
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=54 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+{m,} <BR>
+</TD>
+<TD WIDTH=467 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+matches
+m or more repetitions of the preceding expression
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+
+<b><center>
+Examples
+</center></b>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="122">
+      <COL width="220">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=220 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"ct
+cat caat caaat caaaat"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=220 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"ca+t" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=220 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=220 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"ct
+dog dog dog dog"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="122">
+      <COL width="220">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=220 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"ct
+cat caat caaat caaaat"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=220 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"ca*t" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=220 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=220 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog
+dog dog dog dog"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="122">
+      <COL width="220">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=220 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"ct
+cat caat caaat caaaat"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=220 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"ca{2,3}t" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=220 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=220 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"ct
+cat dog dog caaaat"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="122">
+      <COL width="238">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Text <BR>
+</TD>
+<TD WIDTH=238 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"ct
+cat caat caaat caaaat"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Pattern <BR>
+</TD>
+<TD WIDTH=238 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"ca?t" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Replacement <BR>
+</TD>
+<TD WIDTH=238 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog" <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=122 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Result <BR>
+</TD>
+<TD WIDTH=238 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+"dog
+dog caat caaat caaaat"
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR>
+
+
+
+
+
+
+<BR>
+<CENTER>
+	<FONT size="SMALL">Copyright &copy; 1998 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> All rights reserved. </FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER>
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall98/cs596/notes/regexp/regexp.html&width=0&type=alt>
+	</SUB> visitors since 13-Nov-98
+</CENTER>
+

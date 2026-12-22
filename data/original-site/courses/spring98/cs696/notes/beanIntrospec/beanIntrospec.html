@@ -1,0 +1,746 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 33, Bean Introspection & Customization
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Bean Introspection & Customization</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 05-May-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 33, Bean Introspection & Customization </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="beanIntrospec.html#RTFToC1">References</a>
+<li><a href="beanIntrospec.html#RTFToC2"> Introspection</a><ol>
+<li><a href="beanIntrospec.html#RTFToC3">Design Patterns</a><ol>
+<li><a href="beanIntrospec.html#RTFToC4">Properties</a>
+<li><a href="beanIntrospec.html#RTFToC5">Events</a>
+<li><a href="beanIntrospec.html#RTFToC6"> Capital Letters in Name Patterns</a></ol>
+<li><a href="beanIntrospec.html#RTFToC7">Analyzing A Bean</a>
+<li><a href="beanIntrospec.html#RTFToC8">BeanInfo Interface</a><ol>
+<li><a href="beanIntrospec.html#RTFToC9"> getIcon</a>
+<li><a href="beanIntrospec.html#RTFToC10"> java.beans.FeatureDescriptor</a>
+<li><a href="beanIntrospec.html#RTFToC11"> getBeanDescriptor</a>
+<li><a href="beanIntrospec.html#RTFToC12"> PropertyDescriptor</a>
+<li><a href="beanIntrospec.html#RTFToC13"> getPropertyDescriptors</a></ol>
+<li><a href="beanIntrospec.html#RTFToC14"> Property Editors</a></ol></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+<i>Java in a Nutshell: A Desktop Quick Reference</i>, 2nd Ed. David Flanagan,
+O'Reilly, 1997, Chapter 10 Java Beans pp. 178-200<br>
+<br>
+<i>JavaBeans<sup>(TM)</sup> API Specification</i> Version 1.01, July 24, 1997,
+Graham Hamilton, editor, Sun Microsystems, chapter 8-9, pp. 54-96<br>
+<br>
+<i>Developing Java Beans</i>, Englander, O'Reilly, 1997, chapters 9-10, pp.
+191-252<br>
+<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 33, Bean Introspection & Customization Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+Introspection
+</a></h2></center>
+
+<center><h3>
+<a name="RTFToC3">Design
+Patterns
+</a></h3></center>
+<br>
+<b>Introspection</b> is the process of a builder tool determining important
+information about the bean<br>
+<br>
+JavaBeans use a standard naming convention to allow implicit introspection of a
+bean<br>
+
+
+<center><h4>
+<a name="RTFToC4">Properties</a></h3></center>
+<br>
+Simple Properties<br>
+
+
+<pre>
+   public &lt; PropertyType&gt; get&lt; PropertyName&gt;();
+   public void set&lt; PropertyName&gt;(&lt; PropertyType&gt; a);
+
+   public Wombat getFoo();
+   public void setFoo(Wombat w);
+
+</pre>
+Boolean
+Properties<br>
+<br>
+Boolean properties also have the following pattern:<br>
+
+
+<pre>
+   public boolean is&lt; PropertyName&gt;();
+
+   public boolean getFoo();
+   public void setFoo(boolean w);
+   public boolean isFoo()
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 33, Bean Introspection & Customization Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV><br>
+ Indexed Properties<br>
+
+
+<pre>
+   public &lt; PropertyElement&gt; get&lt; PropertyName&gt;(int index);
+   public void set&lt; PropertyName&gt;(int index, &lt; PropertyElement&gt; b);
+   public &lt; PropertyElement&gt;[] get&lt; PropertyName&gt;();
+   public void set&lt; PropertyName&gt;( &lt; PropertyElement&gt;[] b);
+
+   public Bah[] getFoo();
+   public void setFoo(Bah a[]);
+   public Bah getFoo(int a);
+   public void setFoo(int a, Bah b);
+
+</pre>
+Bound
+Properties<br>
+<br>
+Same as regular properties, but needs add/remove listener methods
+
+<center><h4>
+<a name="RTFToC5">Events</a></h3></center>
+<br>
+Multicast Events<br>
+
+
+<pre>
+   public void add&lt; EventListenerType&gt;(&lt; EventListenerType&gt; a)
+   public void remove&lt; EventListenerType&gt;(&lt; EventListenerType&gt; a)
+
+   public void addFredListener(FredListener t);
+   public void removeFredListener(FredListener t);
+
+</pre>
+Unicast
+Events<br>
+<br>
+Throwing a java.util.TooManyListenersException indicates a unicast event<br>
+
+
+<pre>
+   public void addJackListener(JackListener t)
+      throws java.util.TooManyListenersException;
+   public void removeJackListener(JackListener t);
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 33, Bean Introspection & Customization Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC6">
+Capital Letters in Name Patterns
+</a></h3></center>
+<br>
+<br>
+Using the naming patterns to extract a property or event name from the middle
+of an existing Java name<br>
+
+
+<dl><dl>
+<dt>normally the first character is converted to lower case
+<dt>
+<dt>if the first two characters of the name are both upper case then do not
+change the first letter</dl></dl>
+<br>
+"FooBah" becomes "fooBah"<br>
+"Z" becomes "z"<br>
+"URL" becomes "URL"<br>
+
+
+<center><h3>
+<a name="RTFToC7">Analyzing
+A Bean
+</a></h3></center>
+<br>
+The class java.beans.Introspector analyses a bean using the naming conventions
+(design patterns) given above<br>
+<br>
+If a bean has a BeanInfo class then the Introspector uses the information in
+the BeanInfo to override the naming conventions<br>
+<br>
+If a class X is a bean, then its BeanInfo class must be called XBeanInfo<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 33, Bean Introspection & Customization Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Reasons for using a BeanInfo class
+</center></b>
+<br>
+BeanInfo can provide more information about the bean than the naming
+conventions<br>
+<br>
+If you avoid using the naming conventions in your bean then:<br>
+
+
+<dl><dl>
+<dt>The builder tools can use the BeanInfo class
+<dt>
+<dt>Applications using your bean do not need the BeanInfo class
+<dt>
+<dt>Users can not extract the bean from the application and use it in a builder
+tool
+<dt>
+<dt>This allows you sell beans to developers without giving it way to users of
+their applications</dl></dl>
+
+
+<center><h3>
+<a name="RTFToC8">BeanInfo
+Interface
+</a></h3></center>
+<br>
+A bean's BeanInfo class must implement the java.beans.BeanInfo interface<br>
+<br>
+If one of the BeanInfo methods return null, then the design pattern
+introspection will be use<br>
+<br>
+The class java.beans.SimpleBeanInfo implements the BeanInfo interface, with all
+the methods returning null<br>
+<br>
+Subclass SimpleBeanInfo and just implement the methods you wish to support<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 33, Bean Introspection & Customization Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ java.beans.BeanInfo Methods
+</center></b>
+getIcon(int) 
+
+<dl><dl>
+<dt>Returns an image to be used to represent the bean in toolboxes, toolbars,
+etc. </dl></dl>
+<br>
+getBeanDescriptor() 
+
+<dl><dl>
+<dt>Returns overall information about the bean, such as its displayName, 
+<dt></dl></dl>
+getMethodDescriptors() 
+
+<dl><dl>
+<dt>Returns a list of methods supported by the bean with a description of each
+method
+<dt></dl></dl>
+getPropertyDescriptors() 
+
+<dl><dl>
+<dt>Returns a list of properties supported by the bean with a description of
+each property</dl></dl>
+<br>
+getEventSetDescriptors() 
+
+<dl><dl>
+<dt>Returns a list of events fired by the bean with a description of each
+event</dl></dl>
+<br>
+getAdditionalBeanInfo() 
+
+<dl><dl>
+<dt>This method allows a BeanInfo object to return an arbitrary collection of
+other BeanInfo objects that provide additional information on the current bean
+<dt></dl></dl>
+getDefaultEventIndex() 
+
+<dl><dl>
+<dt>A bean may have a "default" event that is the event that will mostly
+commonly be used by human's when using the bean
+<dt></dl></dl>
+getDefaultPropertyIndex() 
+
+<dl><dl>
+<dt>A bean may have a "default" property that is the property that will mostly
+commonly be initially chosen for update by human's who are customizing the
+bean</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 33, Bean Introspection & Customization Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC9">
+getIcon
+</a></h3></center>
+
+
+<pre>
+package beanExamples;
+import java.beans.*;
+
+public class SDSUReporterBeanInfo extends SimpleBeanInfo
+   {
+   public java.awt.Image getIcon( int kind )
+      {
+      if ((kind == ICON_MONO_16x16 ) || 
+         (kind == ICON_COLOR_16x16  ))
+         return loadImage( "sample.gif");
+      else
+         return null;
+      }
+   }
+</pre>
+<br>
+There are four types of icon supported:
+
+<pre>
+ICON_MONO_16x16
+ICON_COLOR_16x16
+ICON_MONO_32x32
+ICON_COLOR_32x32
+</pre>
+<br>
+These constants are defined in java.beans.BeanInfo<br>
+<br>
+The sizes refer to the pixel size of the images<br>
+<br>
+<b>loadImage</b> is defined in java.beans.SimpleBeanInfo<br>
+<br>
+public Image loadImage(String resourceName)<br>
+
+
+<dl><dl>
+<dt>resourceName - A pathname relative to the directory holding the class file
+of the current class. For example, "wombat.gif". </dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 33, Bean Introspection & Customization Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC10">
+java.beans.FeatureDescriptor
+</a></h3></center>
+<br>
+Most of the methods in java.beans.BeanInfo return descriptors<br>
+<br>
+java.beans.FeatureDescriptor is the parent class for all bean descriptors<br>
+<br>
+setDisplayName(String) <br>
+getDisplayName() 
+
+<dl><dl>
+<dt>The name displayed in builder tool for this item</dl></dl>
+<br>
+setName(String) <br>
+getName() 
+
+<dl><dl>
+<dt>The programmatic name of the property/method/event </dl></dl>
+<br>
+setShortDescription(String) <br>
+getShortDescription() 
+
+<dl><dl>
+<dt>You can associate a short descriptive string with a feature</dl></dl>
+<br>
+attributeNames() <br>
+setValue(String, Object) <br>
+getValue(String) 
+
+<dl><dl>
+<dt>Supports name/value pairs with this feature
+<dt></dl></dl>
+setExpert(boolean) <br>
+isExpert() 
+
+<dl><dl>
+<dt>Distinguishes between features for expert users from those for normal users
+<dt></dl></dl>
+setHidden(boolean) <br>
+isHidden() 
+
+<dl><dl>
+<dt>Identifies features that are intended only for tool use, and which should
+not be exposed to humans</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 33, Bean Introspection & Customization Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC11">
+getBeanDescriptor
+</a></h3></center>
+
+<pre>
+package beanExamples;
+import java.beans.*;
+
+public class SDSUReporterBeanInfo extends SimpleBeanInfo
+   {
+   public java.awt.Image getIcon( int kind )
+      {
+      if ((kind == ICON_MONO_16x16 ) || 
+         (kind == ICON_COLOR_16x16  ))
+         return loadImage( "sample.gif");
+      else
+         return null;
+      }
+   
+   public BeanDescriptor getBeanDescriptor()
+      {
+      BeanDescriptor myInfo = 
+         new BeanDescriptor( SDSUReporter.class );
+      myInfo.setDisplayName( "Hot Stuff");
+      return myInfo;
+      }
+   }
+
+</pre>
+BeanDescriptor
+constructor takes the class of the class we are describing<br>
+<br>
+It can also take the class of a customizer<br>
+<IMG SRC="beanIntrospec1.gif"><br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 33, Bean Introspection & Customization Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC12">
+PropertyDescriptor
+</a></h3></center>
+
+<b><center>
+Constructors
+</center></b>
+
+
+<pre>
+public PropertyDescriptor(String propertyName, 
+      Class beanClass) throws IntrospectionException
+</pre>
+
+
+<pre>
+public PropertyDescriptor(String propertyName, 
+      Class beanClass, String getterName, 
+      String setterName) throws IntrospectionException
+</pre>
+
+
+<pre>
+public PropertyDescriptor(String propertyName, Method getter, 
+      Method setter) throws IntrospectionException
+</pre>
+<br>
+propertyName
+
+<dl><dl>
+<dt>The programmatic name of the property 
+<dt></dl></dl>
+getter
+
+<dl><dl>
+<dt>The method used for reading the property value. Set null if the property is
+write-only</dl></dl>
+<br>
+setter
+
+<dl><dl>
+<dt>The method used for writing the property value. Set null if the property is
+read-only</dl></dl>
+<br>
+beanClass
+
+<dl><dl>
+<dt>The Class object for the target bean</dl></dl>
+
+
+<b><center>
+Methods
+</center></b>
+
+<TABLE BORDER>
+   <TR>
+      <TD>getPropertyType() </TD><TD>setConstrained(boolean) </TD>
+   </TR>
+   <TR>
+      <TD>getReadMethod() </TD><TD>isConstrained()</TD>
+   </TR>
+   <TR>
+      <TD>getWriteMethod()</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD></TD>
+   </TR>
+   <TR>
+      <TD>setBound(boolean) </TD><TD>setPropertyEditorClass(Class) </TD>
+   </TR>
+   <TR>
+      <TD>isBound()</TD><TD>getPropertyEditorClass() </TABLE>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 33, Bean Introspection & Customization Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC13">
+getPropertyDescriptors
+</a></h3></center>
+
+<pre>
+package beanExamples;
+import java.beans.*;
+
+public class SDSUReporterBeanInfo extends SimpleBeanInfo {
+   public java.awt.Image getIcon( int kind ) {
+      if ((kind == ICON_MONO_16x16 ) || 
+         (kind == ICON_COLOR_16x16  ))
+         return loadImage( "sample.gif");
+      else
+         return null;
+   }
+   
+   public BeanDescriptor getBeanDescriptor() {
+      BeanDescriptor myInfo = 
+         new BeanDescriptor( SDSUReporter.class );
+      myInfo.setDisplayName( "Hot Stuff");
+      return myInfo;
+   }
+      
+   public PropertyDescriptor[] getPropertyDescriptors() {
+      try {
+         PropertyDescriptor nameProperty = 
+            new PropertyDescriptor( "name", SDSUReporter.class );
+         nameProperty.setDisplayName( "Reporter's Name");
+         nameProperty.setShortDescription(
+            "This is the name of your reporter");       
+         
+         PropertyDescriptor[] allProperties = { nameProperty };
+         return allProperties;
+      }
+      catch ( IntrospectionException error ) {
+         return super.getPropertyDescriptors(); // use default if there is an error
+      }
+   }
+}
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 33, Bean Introspection & Customization Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC14">
+Property Editors
+</a></h3></center>
+<br>
+You can customize the way the builder tool allows the user to change the values
+of a property<br>
+<br>
+Implement an Editor class that either implements the java.beans.PropertyEditor
+interface or extends the java.beans.PropertyEditorSupport class<br>
+<br>
+You have 3 ways to display a value and two ways to edit a value<br>
+
+
+<b><center>
+Displaying the value of a Property
+</center></b>
+<br>
+As a String<br>
+
+
+<dl><dl>
+<dt>Use the getAsText() method to convert a property to a string and display
+it</dl></dl>
+<br>
+As an enumerated value<br>
+
+
+<dl><dl>
+<dt>Use the getTags() method to display a dropdown menu of the allowed
+values</dl></dl>
+<br>
+In a graphical display<br>
+
+
+<dl><dl>
+<dt>Use the paintValue() method to display the value using a graphical format
+<dt>
+<dt>You need to use isPaintable to specify that a graphical format is
+supported</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 33, Bean Introspection & Customization Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Editing Techniques
+</center></b>
+<br>
+String Editing<br>
+
+
+<dl><dl>
+<dt>User types value into a simple text field</dl></dl>
+<br>
+Custom Editing<br>
+
+
+<dl><dl>
+<dt>Using the methods getCustomEditor() and supportsCustomEditor() you can have
+the BeanBox use a custom editing window that you supply</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 33, Bean Introspection & Customization Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ java.beans.PropertyEditor InterfaceMethods
+</center></b>
+<br>
+addPropertyChangeListener(PropertyChangeListener) <br>
+removePropertyChangeListener(PropertyChangeListener) <br>
+<br>
+getAsText() <br>
+setAsText(String) 
+
+<dl><dl>
+<dt>Set the property value by parsing a given String. </dl></dl>
+<br>
+supportsCustomEditor() <br>
+getCustomEditor() 
+
+<dl><dl>
+<dt>A PropertyEditor may choose to make available a full custom Component that
+edits its property value. </dl></dl>
+<br>
+getJavaInitializationString() 
+
+<dl><dl>
+<dt>This method is intended for use when generating Java code to set the value
+of the property. </dl></dl>
+getTags() 
+
+<dl><dl>
+<dt>If the property value must be one of a set of known tagged values, then
+this method should return an array of the tags. </dl></dl>
+<br>
+getValue() <br>
+setValue(Object) 
+
+<dl><dl>
+<dt>Set (or change) the object that is to be edited. </dl></dl>
+<br>
+isPaintable() <br>
+paintValue(Graphics, Rectangle) 
+
+<dl><dl>
+<dt>Paint a representation of the value into a given area of screen real
+estate. </dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 33, Bean Introspection & Customization Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Example
+</center></b>
+<br>
+
+
+<pre>
+package beanExamples;
+import java.beans.*;
+
+public class School
+   {
+   public static final int SDSU = 1;
+   public static final int USD = 2;
+   public static final int UCSD = 3;
+   
+   private int aSchool;
+   
+   public School( int id ){aSchool = id;}
+   
+   public int getType(){   return aSchool;}
+
+   public String getName()
+      {
+      switch ( aSchool )
+         {
+         case 1:
+            return "SDSU";
+         case 2:
+            return "USD";
+         case 3:
+            return "UCSD";
+         default:
+            return "Not Known";
+         }
+         
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 33, Bean Introspection & Customization Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV><br>
+ 
+
+<pre>
+package beanExamples;
+import java.beans.*;
+
+public class SchoolEditor extends PropertyEditorSupport {
+   
+   public String[] getTags() {
+      return new String[] { "SDSU", "USD", "UCSD" };
+   }
+   
+   public void setAsText( String input ) {
+      if ( input.equals( "SDSU" ) )
+         setValue( new School( School.SDSU ));
+      else if ( input.equals( "USD" ) )
+         setValue( new School( School.USD ));
+      else if  ( input.equals( "UCSD" ) )
+         setValue( new School( School.UCSD ));
+      else 
+         throw new IllegalArgumentException( input );
+   }
+   
+   public String getJavaInitializationString() {
+      School value =  (School) getValue();
+      int type = value.getType();
+      
+      switch ( type ) {
+         default:
+         case 1: return "new School( School.SDSU )";
+         case  2: return "new School( School.USD )";
+         case 3: return "new School( School.UCSD )";
+      }
+   }
+}
+</pre>
+<br>
+<br>
+  
+
+<br>
+<CENTER>
+<FONT size="SMALL">Copyright &copy; 1998 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+<br> All rights reserved. </FONT>
+</CENTER>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/beanIntrospec/beanIntrospec.html&width=0&type=alt>
+</sub> visitors since 05-May-98
+</center>
+

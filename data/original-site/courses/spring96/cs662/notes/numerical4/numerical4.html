@@ -1,0 +1,365 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->
+<TITLE>
+CS 662: Numerical Method part 4 FFT
+</TITLE>
+		<script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+
+</script>
+</HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 662 Theory of Parallel Algorithms<br>
+<center>
+Numerical Method part 4 FFT
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated May 7, 1996</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+
+<hr><center><h3>
+<a name="RTFToC1">FFT
+- Fast Fourier Transform
+</a></h3></center>
+
+<b><center>
+Who is Fourier?How did he get so Fast?Who cares?
+</center></b>
+
+
+<hr><center><h4>
+<a name="RTFToC2">Bases
+and functions
+</a></h3></center>
+<br>
+Bases for 3-dimension points:  (x, y, z)<br>
+<br>
+Bases for functions:<br>
+
+
+<dl><dl>
+<dt>Polynomials</dl></dl>
+<dl>
+<dt>
+<IMG SRC="numerical41.GIF">
+<dt>
+<dt>
+<IMG SRC="numerical42.GIF">
+<dt></dl>
+
+<dl><dl>
+<dt>Fourier bases
+<dt><dl>
+<dt>
+<IMG SRC="numerical43.GIF">
+k = 0, 1, ...
+<dt>
+<dt>
+<IMG SRC="numerical44.GIF">
+k = 0, 1, ...
+<dt>
+<dt>Then the Fourier transform of f(x) is:
+<dt>
+<IMG SRC="numerical45.GIF">
+</dl>
+<dt></dl></dl>
+<br>
+Example 
+
+<dl><dl>
+<dt>f(x) = | x | for 
+<IMG SRC="numerical46.GIF">
+<dt>
+<dt>The Fourier transform of f(x) is:
+<dt>
+<dt>
+<IMG SRC="numerical47.GIF">
+<dt></dl></dl>
+
+
+<hr><b><center>
+Complex numbers, X-Y plane and all that
+</center></b>
+<br>
+Let 
+<IMG SRC="numerical48.GIF">
+represent the unit vector in the y-axis<br>
+<br>
+Represent points in the plane as x + 
+<IMG SRC="numerical49.GIF">y<br>
+<br>
+So (1/2, 1) is 1/2 + 
+<IMG SRC="numerical410.GIF"><br>
+<br>
+Thus (a + 
+<IMG SRC="numerical411.GIF">b)(c
++ 
+<IMG SRC="numerical412.GIF">d)
+= ac+
+<IMG SRC="numerical413.GIF">bd
++
+<IMG SRC="numerical414.GIF">(b+d)<br>
+<br>
+but 
+<IMG SRC="numerical415.GIF">,
+so<br>
+<br>
+(a + 
+<IMG SRC="numerical416.GIF">b)(c
++ 
+<IMG SRC="numerical417.GIF">d)
+= ac-bd +
+<IMG SRC="numerical418.GIF">(bc+ad)<br>
+
+
+<center>
+<IMG SRC="numerical419.GIF">
+</center>
+
+
+<b><center>
+Roots of Unity
+</center></b>
+<br>
+Define 
+<IMG SRC="numerical420.GIF">
+as:
+
+<dl><dl>
+<dt>
+<IMG SRC="numerical421.GIF"></dl></dl>
+<br>
+where  
+<IMG SRC="numerical422.GIF"><br>
+<br>
+then 
+
+<dl><dl>
+<dt><i>
+<IMG SRC="numerical423.GIF"></i>
+<dt></dl></dl>
+<br>
+The <i>n</i>'th roots of unity are:<br>
+
+
+<dl><dl>
+<dt>
+<IMG SRC="numerical424.GIF"></dl></dl>
+
+
+<b><center>
+Example
+</center></b>
+<br>
+Let n = 4 then 
+<IMG SRC="numerical425.GIF"><br>
+
+
+<center>
+<IMG SRC="numerical426.GIF">
+</center>
+
+
+<b><center>
+Example
+</center></b>
+<br>
+Let n = 8 then 
+<IMG SRC="numerical427.GIF"><br>
+
+
+<center>
+<IMG SRC="numerical428.GIF">
+</center>
+
+
+<hr><b><center>
+Discrete vs. Continuous (DFT vs FT)
+</center></b>
+<br>
+Let 
+<IMG SRC="numerical429.GIF"><br>
+<br>
+Define 
+<IMG SRC="numerical430.GIF">
+for j,k = 0, 1, ..., n-1<br>
+<br>
+If n = 4 then 
+<IMG SRC="numerical431.GIF"><br>
+<br>
+Let x be an n-dimensional vector, the discrete Fourier transform (DFT) of x is
+the vector:<br>
+
+
+<dl><dl>
+<dt>
+<IMG SRC="numerical432.GIF"></dl></dl>
+<br>
+<br>
+Then
+
+<dl><dl>
+<dt> 
+<IMG SRC="numerical433.GIF"></dl></dl>
+<br>
+Note 
+<IMG SRC="numerical434.GIF">
+defines 
+<IMG SRC="numerical435.GIF">
+We have 
+<IMG SRC="numerical436.GIF">
+
+<hr><b><center>
+Now the Fast Part
+</center></b>
+<br>
+Assume n is a power of 2 and compute 
+<IMG SRC="numerical437.GIF"><br>
+<br>
+Since 
+<IMG SRC="numerical438.GIF">
+we have<br>
+
+
+<dl><dl>
+<dt>
+<IMG SRC="numerical439.GIF"></dl></dl>
+<br>
+But this is the 2p'th component of the DFT of the vector: 
+
+<dl><dl>
+<dt>
+<IMG SRC="numerical440.GIF"></dl></dl>
+<br>
+Similarly we get:<br>
+
+
+<dl><dl>
+<dt>
+<IMG SRC="numerical441.GIF"></dl></dl>
+<br>
+But this is the 2p+1'th component of the DFT of the vector:<br>
+
+
+<dl><dl>
+<dt>
+<IMG SRC="numerical442.GIF"></dl></dl>
+<br>
+This means to compute the DFT of an n vector we can compute the DFT of two n/2
+vectors.<br>
+
+
+<center>
+<IMG SRC="numerical443.GIF">
+</center>
+
+<hr><b><center>
+Computing DFT
+</center></b>
+
+
+<center>
+<IMG SRC="numerical444.GIF">
+</center>
+<br>
+Theorem
+
+<dl><dl>
+<dt>The above processes will compute the DFT of an n-dimensional vector in
+O(log(n)) time using total of O(nlog(n)) operations</dl></dl>
+
+
+<dl><dl>
+<dt>The inverse DFT of an n-dimensional vector can be computed in O(log(n))
+time using total of O(nlog(n)) operations</dl></dl>
+
+<hr><b><center>
+Example Use of FFT
+</center></b>
+
+<b><center>
+Polynomial Multiplication
+</center></b>
+<br>
+Let 
+<IMG SRC="numerical445.GIF">
+ and  
+<IMG SRC="numerical446.GIF"><br>
+<br>
+Let 
+<IMG SRC="numerical447.GIF">
+<br>
+<br>
+where 
+<IMG SRC="numerical448.GIF"><br>
+<br>
+So can compute 
+<IMG SRC="numerical449.GIF">
+in parallel using log(n+m) time and performing O(mn) operations using scan and
+n*n processors<br>
+
+
+<b><center>
+Using FFT
+</center></b>
+<br>
+Let 
+<IMG SRC="numerical450.GIF">
+and 
+<IMG SRC="numerical451.GIF"><br>
+<br>
+Compute 
+<IMG SRC="numerical452.GIF">
+and 
+<IMG SRC="numerical453.GIF">
+where<br>
+
+
+<dl><dl>
+<dt>
+<IMG SRC="numerical454.GIF">
+<dt>
+<IMG SRC="numerical455.GIF">
+<dt>
+<IMG SRC="numerical456.GIF">
+<dt>
+<IMG SRC="numerical457.GIF"></dl></dl>
+<br>
+Compute 
+<IMG SRC="numerical458.GIF"><br>
+<br>
+Compute 
+<IMG SRC="numerical459.GIF">
+where<br>
+
+
+<dl><dl>
+<dt>
+<IMG SRC="numerical460.GIF">
+<dt>
+<IMG SRC="numerical461.GIF"></dl></dl>
+<br>
+Then 
+<IMG SRC="numerical462.GIF">
+for k = 0, 1, ..., n+m-1<br>
+<br>
+So 
+<IMG SRC="numerical463.GIF">
+can be computed in O( log(n+m) ) time and O( (n+m)log(n+m) ) operations using
+O(n) processors<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://cs.sdsu.edu:8080/~whitney/courses/spring96/cs662/notes/numerical4/numerical4.html&width=5>
+</center>
+
+</body></html>

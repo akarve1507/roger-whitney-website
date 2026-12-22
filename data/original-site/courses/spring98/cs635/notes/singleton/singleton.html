@@ -1,0 +1,415 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS635: Doc 5, Singleton
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 635: Advanced Object-Oriented Design & Programming</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Singleton</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 5, Singleton </h3></center>
+
+  
+ 
+  
+ 
+ 
+
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>...References </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Singleton </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>......Intent </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>......Motivation </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>......Applicability </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>......Implementation </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>......Singleton and Inheritance </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>.........C++ Solution 1  </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>.........C++ Solution 2 - Registry </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>.........Java Solution </TD><TD> slide #   11</TD></TR>
+<TR VALIGN=top><TD>......Structure </TD><TD> slide #   16</TD></TR>
+<TR VALIGN=top><TD>......Participants </TD><TD> slide #   16</TD></TR>
+<TR VALIGN=top><TD>......Collaborations </TD><TD> slide #   16</TD></TR>
+</TABLE>
+<P>
+<A NAME="XXYXX"></A><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide1">Doc 5, Singleton Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>References</H2>
+</CENTER><BR>
+<I>Design Patterns: Elements of Resuable Object-Oriented
+Software</I>, Gamma, Helm, Johnson, Vlissides, Addison
+Wesley, 1995<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 5, Singleton Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Singleton<B></H2>
+<H3></B>Intent<B></H3>
+</CENTER></B><BR>
+Insure a class only has one instance, and provide a global
+point of access to it<BR>
+<B><P>
+<H3><CENTER></B>Motivation<B></H3>
+</CENTER></B><BR>
+There are times when a class can only have one instance<BR>
+<B><P>
+<H3><CENTER></B>Applicability<B></H3>
+</CENTER></B><BR>
+Use the Singleton pattern when<P>
+<UL>
+<LI> there must be only one instance of a class, and it must
+be accessible to clients from a well-known access point<P>
+<LI> when the sole instance should be extensible by
+subclassing, and clients should be able to use an
+extended instance without modifying their code</UL>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 5, Singleton Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Situations for Using a Singleton<BR>
+</B></CENTER><BR>
+Java Security manager<BR>
+<DL>
+<DD>All parts of a program must access the same security
+manager<P>
+<DD>Once set a security manager cannot be changed in a
+program</DL>
+<P>
+Logging the activity of a server<BR>
+<DL>
+<DD>All parts of the server should use the same instance of the
+logging system<P>
+<DD>The server should not be able to change the instance of
+the logging system was it has been set<BR>
+</DL>
+ <hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 5, Singleton Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER>Implementation<BR>
+Java<BR>
+</CENTER><BR>
+<PRE>// Only one object of this class can be created
+class Singleton
+     {
+     private static Singleton _instance = null;
+
+     private Singleton()     { fill in the blank }
+
+     public static Singleton getInstance()
+          {
+          if (  _instance == null )
+                _instance = new Singleton();
+          return _instance;
+          }
+     public void otherOperations() { blank; }
+     }
+<B></PRE><BR>
+</B><PRE>class Program
+     {
+     public void aMethod()
+          {
+          X = Singleton.getInstance();
+          }
+     }
+     </PRE><B>     <BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 5, Singleton Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER></B>Implementation<B></H3>
+C++<BR>
+</CENTER><BR>
+</B><PRE>// Only one object of this class can be created
+class Singleton
+     {
+     private:
+          static Singleton* _instance;
+          void otherOperations();
+
+     protected:
+          Singleton();
+
+     public:
+          static Singleton* getInstance();
+     }
+<B></PRE><BR>
+</B><PRE> Implementation
+
+</PRE><PRE>Singleton*  Singleton::_instance = 0;
+
+Singleton* Singleton::getInstance()
+     {
+     if (  _instance == 0 )
+           _instance = new Singleton;
+     return _instance;
+     }</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 5, Singleton Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Singleton and Inheritance</H3>
+<IMG SRC="Singleton.inheritence.gif" WIDTH=177 HEIGHT=139 ALIGN=baseline><BR>
+</CENTER><B><BR>
+<CENTER>Situation 0<BR>
+</CENTER></B><BR>
+Singleton has subclasses <P>
+Each subclass needs to be a singleton<P>
+A program can have one copy of each class<BR>
+<BR>
+<B>Solution</B><P>
+<DL>
+<DD>Just make each subclass a singleton<B><BR>
+</B></DL>
+<BR>
+<CENTER><B><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 5, Singleton Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Situation 1</B><BR>
+</CENTER><BR>
+Singleton has subclasses <BR>
+<BR>
+A program can have one copy of an object created of from
+Singleton or its subclasses<BR>
+<B><P>
+<CENTER>The Easy Part<BR>
+</CENTER></B><BR>
+How to get Singleton to return subclass objects <P>
+<BR>
+<BR>
+<PRE>Singleton* Singleton::getInstance()
+     {
+     if (  _instance == 0 )
+           _instance = new SingletonSubclass;
+     return _instance;
+     }
+
+</PRE><B><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 5, Singleton Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</B><CENTER><B>The Hard Part<BR>
+</CENTER></B><BR>
+How insure that Singleton has the correct subclass object<P>
+<H4><CENTER>C++ Solution 1 </H4>
+<BR>
+</CENTER>Singleton's getInstance does the selection based on some
+global information such as environment, command line
+option, or a configuration file<P>
+<PRE>Singleton* Singleton::getInstance()
+     {
+     if (  _instance == 0 )
+          {
+          const char* singletonStyle = getenv( "singletonStyle" );
+
+          if ( strcmp( singletonStyle, "A" ) == 0 )
+                _instance = new A;
+
+          else if ( strcmp( singletonStyle, "B" ) == 0 )
+                _instance = new B;
+
+          else
+                _instance = new Singleton;
+          }
+
+     return _instance;
+     }
+</PRE><BR>
+Problem: Parent class needs to be modified each time a new
+subclass is implemented<B><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 5, Singleton Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER>The Hard Part</B><BR>
+<H4>C++ Solution 2 - Registry<B></H4>
+</CENTER></B><BR>
+<PRE>class Singleton
+     {
+     private:
+          static Singleton* _instance;
+
+          static ListOfSingletonNamePairs _registry;
+          static Singleton* getSingletonFromName( char* name);
+
+     protected:
+          Singleton();
+          
+     public:
+          static Singleton* getInstance();
+          static void Register( char* name, Singleton* registerer);
+          void otherOperations();
+     }
+</PRE><B><BR>
+</B><PRE>Singleton* Singleton::getInstance()
+     {
+     if (  _instance == 0 )
+          {
+          const char* singletonName = getenv( "singletonStyle" );
+           _instance = getSingletonFromName(singletonName);
+     return _instance;
+     }
+</PRE><B><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 5, Singleton Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER>The Hard Part</B><BR>
+<B>C++ Solution 2 - Registry Continued<BR>
+</CENTER><BR>
+</B>How does subclass register with Singleton?<P>
+Have the subclass constructor register!<P>
+<PRE>A::A()
+     {
+     Singleton.Register( "A", this );
+     }</PRE><B><BR>
+</B><BR>
+How is the subclass constructor called?<P>
+<BR>
+Create a static instance of subclass in file that contains the
+subclass implementation<P>
+<B><BR>
+</B><PRE>static A theSingleton;</PRE><BR>
+<BR>
+<B><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 5, Singleton Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER>Singleton and Inheritance<BR>
+<H4>The Hard Part - </B>Java Solution<B></H4>
+<BR>
+</CENTER></B>Java does not have getenv, but can use command line
+arguments and configuration files<P>
+Java can not create a static instance of subclass in file that
+contains the subclass implementation<P>
+Protection level problem with constructor<P>
+<DL>
+<DD>Classes in the same package can access protected
+constructors<P>
+<DD>If subclass makes constructor private than even parent
+can not access child's constructor</DL>
+<P>
+<CENTER><B>Solution 1</B><BR>
+</CENTER><BR>
+Use Class.forName(), static block, and registry<P>
+Keeping Singleton classes in different package from clients
+allows constructors to be protected<P>
+Will give solution assuming constructors must be private<BR>
+Solution when constructors can be protected is simpler<P>
+<B><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 5, Singleton Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER>Class.forName<BR>
+</CENTER></B><P>
+<BR>
+<PRE>class Example
+     {
+     public String toString()
+          {
+          return "This is a simple class";
+          }
+     }
+
+class Test
+     {
+     public  static  void  main( String  args[] ) throws Exception
+          {
+          Class which = Class.forName( "Example" );
+          Object whichOne = which.newInstance();
+          System.out.println( whichOne.toString() );
+          }
+     }
+</PRE><BR>
+<CENTER><B>Output</B><BR>
+</CENTER>This is a simple class<P>
+<B><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 5, Singleton Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER>Java Solution part 1A<BR>
+</CENTER></B><PRE>abstract class Singleton
+     {
+     private static Singleton _instance = null;
+     
+     public static void setInstance( Singleton registerer)
+          {
+          if ( _instance != null )
+               _ instance =registerer ;
+          }
+
+     public static void setInstance( String className )
+          {
+          Class aSingleton = Class.forName( className );
+
+          if ( isSubclassOfSingleton( aSingleton ) )
+               {
+               Class[] noArgs = new Class[0];
+               Method register = 
+                         aSingleton.getMethod( "register", noArgs );
+
+               register.invoke( null, noArgs);
+               }
+          }
+
+     public static Singleton getInstance()
+          {
+          if (  _instance == null )
+                    _instance = getDefaultSingleton(); 
+                         
+          return _instance;
+          }
+     }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 5, Singleton Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER></PRE><B>Java Solution part 1B</B><PRE>
+</CENTER>
+class Child extends Singleton
+     {
+     public static void register()
+          {
+          Singleton.setInstance(  new Child() );
+          }
+          
+     private Child()
+          { 
+          what ever you need to do;
+          }
+     }
+<B></PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 5, Singleton Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER>Java Solution part 2<BR>
+</CENTER></B><BR>
+What replaces  C/C++ getenv?<P>
+Answer - Properties<P>
+Persistent properties class. This class is basically a hashtable
+that can be saved/loaded from a stream. If a property is not<BR>
+found, a property list containing defaults is searched. This
+allows arbitrary nesting. <BR>
+<B><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 5, Singleton Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER></B>Structure<B></H3>
+</CENTER></B><BR>
+<CENTER><IMG SRC="singleton.gif" WIDTH=390 HEIGHT=156 ALIGN=baseline><BR>
+<B><BR>
+<H3></B>Participants<B></H3>
+</CENTER></B><BR>
+Singleton<P>
+<DL>
+<DD>Defines an getInstance operation that lets clients access
+its unique instance<P>
+<DD>May be responsible for creating its own unique instance<BR>
+<B></DL>
+<H3><CENTER></B>Collaborations<B></H3>
+</CENTER><BR>
+</B>Clients access a Singleton instance solely through Singleton's
+getInstance operation<BR>
+<B><BR>
+<CENTER>Consequences<BR>
+</CENTER><BR>
+</B><UL>
+<LI> Controlled access to sole instance<BR>
+<LI> Reduced name space<BR>
+<LI> Permits subclassing<BR>
+<LI> Permits a variable number of instances<BR>
+<LI> More flexible than class operations<B></UL>
+
+
+ 
+ 
+
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS635/notes/singleton/singleton.html&width=0&type=alt>
+</sub> visitors since 12-Feb-98
+</center>
+

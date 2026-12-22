@@ -1,0 +1,380 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS696: Doc 15, Functors, Command, Template Mehod
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 696: Advanced OO<br>
+<center>
+Spring Semester, 1997<br>
+Doc 15, Functors, Command, Template Mehod
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Apr 15, 1997</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Doc 15, Functors, Command, Template Mehod </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>Functor </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Command </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Template Method </TD><TD> slide #   10</TD></TR>
+</TABLE>
+<P>
+<CENTER><B>References</B><BR>
+</CENTER><BR>
+<I>Design Patterns: Elements of Resuable Object-Oriented Software</I>, Gamma, Helm,
+Johnson, Vlissides, Addison-Wesley, 1995<P>
+<I>Advanced C++: Programing Styles and Idioms</I>, James Coplien,  Addison
+Wesley, 1992<hr><DIV ALIGN=right><pre><A name="slide1">Doc 15, Functors, Command, Template Mehod Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Functor<B></H1>
+Functions as Objects</B><BR>
+</CENTER><BR>
+Functors are functions that behave like objects<P>
+They serve the role of a function, but can be created, passed as
+parameters, and manipulated like objects<P>
+A functor is a class with a single member function<P>
+<BR>
+<CENTER><B>Example - Sorting</B><BR>
+</CENTER><BR>
+<PRE>class SortedList
+     {
+     private Object[] listElements;
+     
+     private void sortTheList()
+          {
+          // use fancy sort method like quicksort
+          blah
+          blah
+          
+          if ( listElement[k] &gt listElement[k+j] )
+               {
+               swap or something
+               }
+          }
+     }</PRE><BR>
+     <BR>
+     <hr><DIV ALIGN=right><pre><A name="slide2">Doc 15, Functors, Command, Template Mehod Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How do we compare Elements?</B><BR>
+</CENTER><BR>
+We don't know the type?<P>
+We may wish to sort the same objects in different ways<BR>
+<DL>
+<DD>by name <BR>
+<DD>by id<BR>
+<DD>by address<BR>
+     </DL>
+In C++ we could use function pointers, but not in Java<P>
+<BR>
+<CENTER><B>Functor Solution</B><BR>
+</CENTER><BR>
+<PRE>abstract class Compare
+     {
+     private static final int LESS_THAN = -1;
+     private static final int GREATER_THAN = 1;
+     private static final int EQUAL_TO = 0;
+     
+     public boolean greaterThan( Object a, Object b )
+          {
+          int result = compareTo( a, b );
+          if ( result == GREATER_THAN ) return true;
+          else return false;
+
+     public boolean lessThan( Object a, Object b )
+          {
+          int result = compareTo( a, b );
+          if ( result == LESS_THAN ) return true;
+          else return false;
+          }
+</PRE><hr><DIV ALIGN=right><pre><A name="slide3">Doc 15, Functors, Command, Template Mehod Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+     <PRE>public boolean equals( Object a, Object b )
+          {
+          int result = compareTo(a,  b );
+          if ( result == EQUAL_TO ) return true;
+          else return false;
+          }
+
+     abstract public int compareTo( Object a, Object b );
+     }
+     
+class CompareInt extends Compare
+     {
+     public int compareTo( Object a, Object b )
+          {
+          if ( (int) a &lt (int) b )
+               return LESS_THAN;
+          else if  ( (int) a &gt (int) b )
+               return GREATER_THAN;
+          else
+               return EQUAL_TO;
+          }
+     }
+</PRE><BR>
+<PRE>class CompareString extends Compare
+     { blah }
+</PRE><BR>
+<PRE>class CompareStudentRecordByID extends Compare
+</PRE><PRE>     { blah }
+</PRE><BR>
+<PRE>class CompareStudentRecordByAddress extends Compare
+</PRE><PRE>     { blah }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 15, Functors, Command, Template Mehod Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<PRE>class SortedList
+     {
+     private Object[] listElements;
+     private Compare comparer;
+     
+     public SortedList( Compare function )
+          {
+          comparer = function;
+          }
+          
+     private void sortTheList()
+          {
+          // use fancy sort method like quicksort
+          blah
+          blah
+          
+          if ( comparer.lessThan(listElement[k], listElement[k+j] ) )
+               {
+               swap or something
+               }
+          }
+     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 15, Functors, Command, Template Mehod Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How Does a Functor Compare to Function Pointers?</B><BR>
+</CENTER><BR>
+Using inheritance we can factor common code to a base class<P>
+Same run-time flexibility as function pointer<P>
+Lends it self to poor abstractions<P>
+Other?<hr><DIV ALIGN=right><pre><A name="slide6">Doc 15, Functors, Command, Template Mehod Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Command</H1>
+</CENTER><BR>
+Maintains a binding between a receiver and a function<P>
+Give much more power than functor<P>
+<CENTER><B>Example - Menu Callbacks</B><BR>
+</CENTER><BR>
+<PRE>abstract class Command
+     {
+     abstract public void execute();
+     }
+     
+class OpenCommand extends Command
+     {
+     private Application opener;
+     
+     public OpenCommand( Application theOpener )
+          {
+          opener = theOpener;
+          }
+     
+     public void execute()
+          {
+          String documentName = AskUserSomeHow();
+          
+          if ( name != null )
+               {
+               Document toOpen = new Document( documentName );
+               opener.add( toOpen );
+               opener.open();
+               }
+          }
+     }
+</PRE><hr><DIV ALIGN=right><pre><A name="slide7">Doc 15, Functors, Command, Template Mehod Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Using Command</B><BR>
+</CENTER><BR>
+<PRE>class Menu
+     {
+     private Hashtable menuActions = new Hashtable();
+     
+     public void addMenuItem( String displayString, 
+                              Command itemAction )
+          {
+          menuActions.put( displayString, itemAction );
+          }
+
+     public void handleEvent( String itemSelected )
+          {
+          Command runMe;
+          runMe = (Command) menuActions.get( itemSelected );
+          runMe.execute();
+          }
+
+     // lots of stuff missing
+     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 15, Functors, Command, Template Mehod Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>MacroCommand</B><BR>
+</CENTER><BR>
+<PRE>class MacroCommand extends Command
+     {
+     private Vector commands = new Vector();
+     
+     public void add( Command toAdd )
+          {
+          commands.addElement( toAdd );
+          }
+
+     public void remove( Command toRemove )
+          {
+          commands.removeElement( toAdd );
+          }
+     
+     public void execute()
+          {
+          Enumeration commandList = commands.elements();
+          
+          while ( commandList.hasMoreElements() )
+               {
+               Command nextCommand;
+               nextCommand = (Command) commandList.nextElement();
+               nextCommand.execute();
+               }
+          }
+     }
+
+</PRE><hr><DIV ALIGN=right><pre><A name="slide9">Doc 15, Functors, Command, Template Mehod Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>When to Use the Command Pattern</B><BR>
+</CENTER><BR>
+When you need an action as a parameter<P>
+When you need to specify, queue, and execute requests at different
+times<P>
+When you need to support undo<P>
+When you need to support logging changes<P>
+When you structure a system around high-level operations built on
+primitive operations<P>
+A Transactions encapsulates a set of changes to data<P>
+Systems that use transaction often can use the command pattern<BR>
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 15, Functors, Command, Template Mehod Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Template Method<B></H1>
+Polymorphism</B><BR>
+</CENTER><BR>
+<PRE>class Account {
+     public:     
+          void virtual Transaction(float amount) 
+                    { balance += amount;}
+          Account(char* customerName, float InitialDeposit = 0);
+     protected:
+          char* name;
+          float balance;
+}
+
+class JuniorAccount : public Account {
+     public:     void Transaction(float amount) {//  put code here}
+}
+
+class SavingsAccount : public Account {
+     public:     void Transaction(float amount) {//  put code here}
+}
+
+Account* createNewAccount()
+{
+     // code to query customer and determine what type of
+     // account to create
+};
+
+main()
+{
+     Account*  customer;
+     customer = createNewAccount();
+     customer-&gtTransaction(amount);</PRE><BR>
+}<hr><DIV ALIGN=right><pre><A name="slide11">Doc 15, Functors, Command, Template Mehod Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Deferred Methods<BR>
+</B><BR>
+<IMG SRC="defered.gif" WIDTH=420 HEIGHT=228 ALIGN=baseline><BR>
+<BR>
+</CENTER><BR>
+<PRE>class Account {
+     public:
+          void virtual Transaction() = 0;
+}
+
+class JuniorAccount : public Account {
+     public
+          void Transaction() { put code here}
+}
+</PRE><hr><DIV ALIGN=right><pre><A name="slide12">Doc 15, Functors, Command, Template Mehod Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Template Methods<BR>
+</B><IMG SRC="template.gif" WIDTH=484 HEIGHT=202 ALIGN=baseline><BR>
+</CENTER><PRE>class Account {
+     public:     
+          void Transaction(float amount);
+          void virtual TransactionSubpartA();
+          void virtual TransactionSubpartB();
+          void virtual TransactionSubpartC();
+}
+
+void Account::Transaction(float amount)  {
+     TransactionSubpartA();          TransactionSubpartB();     
+     TransactionSubpartC();          // EvenMoreCode;
+}
+
+class JuniorAccount : public Account {
+     public:          void virtual TransactionSubpartA(); }
+
+class SavingsAccount : public Account {
+     public:          void virtual TransactionSubpartC(); }
+
+Account*  customer;
+customer = createNewAccount();
+customer-&gtTransaction(amount);</PRE><B><hr><DIV ALIGN=right><pre><A name="slide13">Doc 15, Functors, Command, Template Mehod Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER>Polymorphism<BR>
+The Good<BR>
+<BR>
+</B><IMG SRC="good.gif" WIDTH=460 HEIGHT=275 ALIGN=baseline><B><BR>
+</CENTER><BR>
+</B>Making modifications to program require:<P>
+<DL>
+<DD>Adding new subclasses<P>
+<DD>Changing code that creates objects<BR>
+<BR>
+</DL>
+<BR>
+<PRE>Account*  customer;
+customer = createNewAccount();
+customer-&gtTransaction(amount);
+</PRE><hr><DIV ALIGN=right><pre><A name="slide14">Doc 15, Functors, Command, Template Mehod Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Polymorphism<BR>
+The Bad<BR>
+<BR>
+</B><IMG SRC="bad.gif" WIDTH=460 HEIGHT=328 ALIGN=baseline><B><BR>
+</CENTER></B><BR>
+<CENTER><B><BR>
+</CENTER></B>The root base class needs to "know" about operations in all
+subclasses<P>
+<BR>
+Account*  customer;<BR>
+customer = createNewAccount();<BR>
+<B>customer-&gtFoo();                    // compile error<BR>
+</B>
+
+</BODY>
+</HTML>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs696/notes/functor/functor.html&width=5>
+</center>
+

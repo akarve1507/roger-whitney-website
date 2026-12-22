@@ -1,0 +1,1237 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 596 OODP: Constructors
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596 OODP<br>
+<center>
+Classes: Constructors
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated Oct. 18, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Classes: Constructors
+ Lecture</h3></center>
+<ol>
+<li><a href="Class3.html#RTFToC1">Inline Function Members</a><ol>
+<li><a href="Class3.html#RTFToC2">Classes and Files: Style Considerations</a></ol>
+<li><a href="Class3.html#RTFToC3">Where Do I Put The Classes?</a><ol>
+<li><a href="Class3.html#RTFToC4">Class inside of a Class</a>
+<li><a href="Class3.html#RTFToC5">Class inside of Function</a></ol>
+<li><a href="Class3.html#RTFToC6">Initializing Class Data Members</a><ol>
+<li><a href="Class3.html#RTFToC7">Conversion by Constructor</a>
+<li><a href="Class3.html#RTFToC8">Constructors and Destructors</a>
+<li><a href="Class3.html#RTFToC9">Stack with Constructors and Destructors</a>
+<li><a href="Class3.html#RTFToC10">Constants, Reference and Classes</a>
+<li><a href="Class3.html#RTFToC11">Constructors - initialization </a>
+<li><a href="Class3.html#RTFToC12">Static vs. Dynamic Constants</a></ol>
+<li><a href="Class3.html#RTFToC13">Static Class Members</a></ol>
+
+<hr><center><h2>
+<a name="RTFToC1">Inline
+Function Members
+</a></h2></center>
+
+<b><center>
+Method 1
+</center></b>
+
+<pre>
+
+class BankAccount 
+{
+	public:
+		setBalance(float amount)	{balance = amount;} // inline
+		float getBalance()		{return balance;}	// inline
+		
+	private:
+		float balance;
+};
+
+
+
+#include &lt;iostream.h&gt;	
+
+main()
+{
+	BankAccount me;
+	
+	me.setBalance(2.0);			// me.balance = 2.0
+
+	cout &lt;&lt; me.getBalance() &lt;&lt; "\n";
+	
+}
+
+
+
+</pre>
+
+<hr><b><center>
+Inline Function Members
+</center></b>
+
+<b><center>
+Method 2
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class BankAccount 
+{
+	public:
+		void setBalance(float amount);	// OK without inline
+		inline float getBalance();
+		
+	private:
+		float balance;
+};
+	
+inline void BankAccount::setBalance(float amount)
+{
+	balance = amount;
+}
+
+inline float BankAccount::getBalance()
+{
+	return balance;
+}
+
+main()
+{
+	BankAccount me;
+	
+	me.setBalance(2.0);
+	cout &lt;&lt; me.getBalance() &lt;&lt; "\n";
+	
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC2">Classes
+and Files: Style Considerations
+</a></h3></center>
+
+<pre>
+
+Each class requires at least two files:
+
+</pre>
+
+<dl><dl>
+<dt>file for class definition
+<dt>
+<dt>file(s) for implementation of class function members
+<dt></dl></dl>
+
+<pre>
+Header file for class definition
+
+</pre>
+
+<dl><dl>
+<dt>//  File:
+<dd>bankAccount.hh
+<dt>//  Created:
+<dd>Sunday, Nov. 1, 1992, 3:05 PM
+<dt>//  Author:
+<dd>Roger Whitney
+<dt>
+<dt>//  Copyright (c) 
+<dd>1992 by SDSU
+<dt>
+<dt>#ifndef
+<dd>_bankAccount_HH
+<dt>#define
+<dd>_bankAccount_HH
+<dt>
+<dt>#ident
+<dd>"This line is used by SCCS for version control"
+<dt>
+<dt>//  Defines the interface to the BankAccount class</dl></dl>
+
+<pre>
+ 
+</pre>
+
+<dl><dl>
+<dt>class BankAccount 
+<dt>{
+<dt>
+<dd>public:
+<dt>
+<dd>	void setBalance(float amount);
+<dt>
+<dd>	float getBalance();
+<dt>
+<dd>	
+<dt>
+<dd>private:
+<dt>
+<dd>	float balance;
+<dt>};
+<dt>
+<dt>#endif
+<dd>// _bankAccount_HH</dl></dl>
+
+<hr><b><center>
+Classes and Files: Style Considerations
+</center></b>
+
+<b><center>
+Continued
+</center></b>
+
+<pre>
+
+
+File for class Implementation
+
+</pre>
+
+<dl><dl>
+<dt>//  File:
+<dd>bankAccount.cc
+<dt>//  Created:
+<dd>Sunday, Nov. 1, 1992, 3:11 PM
+<dt>//  Author:
+<dd>Roger Whitney
+<dt>
+<dt>//  Copyright (c) 
+<dd>1992 by SDSU
+<dt>
+<dt>#ident
+<dd>"This line is used by SCCS for version control"
+<dt>
+<dt>#include
+<dd>"backAccount.hh"
+<dt>
+<dt>
+<dt>//  Implementation of BankAccount</dl></dl>
+
+<pre>
+ 
+
+</pre>
+
+<dl><dl>
+<dt>void BankAccount::setBalance(float amount)
+<dt>{
+<dt>
+<dd>balance = amount;
+<dt>}
+<dt>
+<dt>float BankAccount::getBalance()
+<dt>{
+<dt>
+<dd>return balance;
+<dt>}
+<dt></dl></dl>
+
+<hr><b><center>
+Classes and Files: Style Considerations
+</center></b>
+
+<b><center>
+Continued
+</center></b>
+
+<pre>
+
+
+File for main program
+
+</pre>
+
+<dl><dl>
+<dt>//  Standard Comment line deleted to save space
+<dt>
+<dt>#include
+<dd>"bankAccount.hh"
+<dt>#include
+<dd>&lt;iostream.h&gt;
+<dt>
+<dt>//  Sample program using bankAccount class</dl></dl>
+
+<pre>
+
+</pre>
+
+<dl><dl>
+<dt>main()
+<dt>{
+<dt>        BankAccount me;
+<dt>        
+<dt>        me.setBalance(2.0);
+<dt>        cout &lt;&lt; me.getBalance() &lt;&lt; endl;
+<dt>        
+<dt>}
+<dt></dl></dl>
+
+<pre>
+
+Sample makefile
+
+</pre>
+
+<dl><dl>
+<dt>test: bankAccount.o  main.c
+<dt>        CC bankAccount.o main.cc -o test
+<dt>
+<dt>bankAccount.o: bankAccount.hh bankAccount.cc
+<dt>        CC bankAccount.cc -c
+<dt>
+<dt>clean:
+<dt>
+<dd>rm *.o</dl></dl>
+
+<pre>
+
+</pre>
+
+<hr><b><center>
+Inline Functions and Files: Style Consideration
+</center></b>
+
+<pre>
+
+Do not use #define to obtain more efficient code, use inline functions
+
+Access functions can be made inline
+
+Use separate file to define inline functions
+
+
+</pre>
+
+<center>
+<b>BankAccount.hh</b>
+</center>
+
+<pre>
+class BankAccount 
+{
+	public:
+		void setBalance(float amount);	
+		float getBalance();
+		
+	private:
+		float balance;
+};
+
+
+</pre>
+
+<b><center>
+BankAccount.cc //Inline version
+</center></b>
+
+<pre>
+inline void BankAccount::setBalance(float amount)
+{	balance = amount;	}
+
+inline float BankAccount::getBalance()
+{	return balance;	}
+
+</pre>
+
+<b><center>
+BankAccount.cc // Normal Version
+</center></b>
+
+<pre>
+void BankAccount::setBalance(float amount)
+{	balance = amount;	}
+
+float BankAccount::getBalance()
+{	return balance;	}
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC3">Where
+Do I Put The Classes?
+</a></h2></center>
+
+<pre>
+
+* Global
+
+	As we have seen classes can be listed at the global level
+	Most common
+
+
+* Class
+
+	A class can be nested inside another class
+	Useful
+
+
+* Local
+
+	A class can be nested inside a function
+	Rare
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC4">Class
+inside of a Class
+</a></h3></center>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class Outside
+{
+	public:
+		class Inside
+		{
+			public:
+				int chocolate;
+				void taste(int it) {chocolate = it;}
+		};
+
+		int hard;
+		void melt(int slow) {
+				GoodStuff.taste(slow);
+				hard = slow;}
+
+	private:
+		Inside GoodStuff;
+}
+
+main()
+{
+	Outside coating;
+
+	Inside try;		// Legal - version 2, illegal - version 3
+
+	Outside::Inside me;	// Legal - version 3, illegal - version 2
+	
+	coating.melt(5);
+
+	cout &lt;&lt; coating.hard &lt;&lt; "\n";
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC5">Class
+inside of Function
+</a></h3></center>
+
+<pre>
+
+
+
+myFunction(int size)
+{
+	class WhyInHere
+	{
+		public:
+			int noIdea;
+	};
+
+	WhyInHere beatsMe;
+
+	beatsMe.noIdea = size;  	// Does not do much, does it? 
+}
+
+main()
+{
+	myFunction(5);
+}
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC6">Initializing
+Class Data Members
+</a></h2></center>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class BankAccount 
+{
+	public :		
+		float balance;
+
+		BankAccount(float amount = 0.0);
+};
+
+BankAccount::BankAccount(float amount)
+{
+	cout &lt;&lt; "Constuctor: " &lt;&lt; amount &lt;&lt; endl;
+	balance = amount;
+}
+
+main()
+{
+	BankAccount A;
+	BankAccount B(1.0);
+	BankAccount C = 2.0;
+	BankAccount D = BankAccount(3.0);
+	BankAccount* E = new BankAccount(4.0);
+	A = 5.0;
+	B = BankAccount(6.0);
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Constuctor: 0
+Constuctor: 1
+Constuctor: 2
+Constuctor: 3
+Constuctor: 4
+Constuctor: 5
+Constuctor: 6
+</pre>
+
+<hr><b><center>
+Multiple Parameters
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class BankAccount 
+{
+	public :		
+		float balance;
+
+		BankAccount(float amount, int NotUsed);
+};
+
+BankAccount::BankAccount(float amount,  int NotUsed)
+{
+	cout &lt;&lt; "Constuctor: " &lt;&lt; amount &lt;&lt; endl;
+	balance = amount;
+}
+
+void main()
+{
+	BankAccount A(1.0, 1);
+	BankAccount B = BankAccount(2.0, 2);
+	BankAccount C = (3.0, 3);		// Compile Error
+
+	A = BankAccount(4.0, 4);
+	B = (4.0, 4);					// Compile Error
+
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC7">Conversion
+by Constructor
+</a></h3></center>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount 
+{
+	public :		
+		float balance;
+
+		BankAccount(float amount, int NotUsed = 0);
+};
+
+BankAccount::BankAccount(float amount, int NotUsed)
+{
+	cout &lt;&lt; "Constuctor: " &lt;&lt; amount &lt;&lt; endl;
+	balance = amount;
+}
+
+main()
+{
+	BankAccount A(1.0, 2);
+	A = 5.0;				// Conversion
+}
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+Constuctor: 1<br>
+Constuctor: 5<br>
+
+
+<hr><b><center>
+Problem
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount {
+	public :		
+		float balance;
+		BankAccount(float amount );
+};
+
+BankAccount::BankAccount(float amount){
+	balance = amount;
+}
+
+class ThisWorksAccount {
+	public :		
+		float balance;
+};
+
+main()
+{
+	BankAccount A;	// Compile error
+	ThisWorksAccount A;
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Error:   cannot find constructor for class matching BankAccount::BankAccount()
+</pre>
+
+
+<pre>
+
+</pre>
+
+<b><center>
+Default Constructor
+</center></b>
+<br>
+The compiler generates default constructor with no arguements if there is no
+other constructor in the class
+
+<hr><center><h3>
+<a name="RTFToC8">Constructors
+and Destructors
+</a></h3></center>
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount 
+{
+	public :		
+		float balance;
+		BankAccount(float amount = 0.0);
+		~BankAccount();
+};
+
+BankAccount::BankAccount(float amount){
+	cout &lt;&lt; "Constuctor: " &lt;&lt; amount &lt;&lt; endl;
+	balance = amount;
+}
+
+BankAccount::~BankAccount()
+{	cout &lt;&lt; "Close out an account: "&lt;&lt; balance &lt;&lt; endl;}
+
+void main()
+{
+	BankAccount A;
+	BankAccount B(1.0);
+	BankAccount C = 2.0;
+	BankAccount D = BankAccount(3.0);
+	BankAccount* E = new BankAccount(4.0);
+
+	A = 5.0;
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Constuctor: 0	Close out an account: 3
+Constuctor: 1	Close out an account: 2
+Constuctor: 2	Close out an account: 1
+Constuctor: 3	Close out an account: 5
+Constuctor: 4	
+Constuctor: 5
+Close out an account: 5
+</pre>
+
+<hr><b><center>
+Constructors and Destructors
+</center></b>
+
+<pre>
+#include &lt;iostream.h&gt;
+class BankAccount 
+{	public :		
+		float balance;
+		BankAccount(float amount = 0.0);
+		~BankAccount();};
+
+BankAccount::BankAccount(float amount)
+{	balance = amount; 
+	cout &lt;&lt; "Start up an account: " &lt;&lt; balance &lt;&lt; endl;}
+
+BankAccount::~BankAccount()
+{	cout &lt;&lt; "Close out an account: "&lt;&lt; balance &lt;&lt; endl;}
+
+void functionCallWithLocalAccount()
+{	BankAccount	you(10);
+	cout &lt;&lt; "Inside Function Call\n";}
+	
+void main()
+{	BankAccount me(5);
+	
+	cout &lt;&lt; "Before function call\n";
+	functionCallWithLocalAccount();
+	cout &lt;&lt; "After function call\n";}
+
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Start up an account: 5
+Before function call
+Start up an account: 10
+Inside Function Call
+Close out an account: 10
+After function call
+Close out an account: 5
+</pre>
+
+<hr><b><center>
+Example Two
+</center></b>
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount 
+{	public :		
+		float balance;
+		BankAccount(float amount = 0.0);
+		~BankAccount();
+};
+
+BankAccount::BankAccount(float amount)
+{	balance = amount;
+	 cout &lt;&lt; "Start up an account: " &lt;&lt; balance &lt;&lt; endl;
+}
+
+BankAccount::~BankAccount()
+{	cout &lt;&lt; "Close out an account: "&lt;&lt; balance &lt;&lt; endl;
+}
+
+void main()
+{	
+	BankAccount me[5];
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Start up an account: 0
+Start up an account: 0
+Start up an account: 0
+Start up an account: 0
+Start up an account: 0
+Close out an account: 0
+Close out an account: 0
+Close out an account: 0
+Close out an account: 0
+Close out an account: 0
+</pre>
+
+<hr><b><center>
+Explain This?
+</center></b>
+
+<pre>
+#include &lt;iostream.h&gt;
+class BankAccount 
+{	public :		
+		float balance;
+		BankAccount(float amount = 0.0);
+		~BankAccount();};
+
+BankAccount::BankAccount(float amount)
+{	balance = amount; 
+	cout &lt;&lt; "Start up an account" &lt;&lt; balance &lt;&lt; endl;}
+
+BankAccount::~BankAccount()
+{	cout &lt;&lt; "Close out an account"&lt;&lt; balance &lt;&lt; endl;}
+
+BankAccount nestedFunction()
+{	BankAccount	you(10);
+	cout &lt;&lt; "Inside nested Function\n";
+	return you;}
+	
+void main()
+{	BankAccount me(5);
+	
+	cout &lt;&lt; "Before function call\n";
+	me = nestedFunction();
+	cout &lt;&lt; "After function call\n";}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+
+Start up an account5
+Before function call
+Start up an account10
+Inside nested Function
+After function call
+Close out an account10
+Close out an account10
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC9">Stack
+with Constructors and Destructors
+</a></h3></center>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+#include &lt;assert.h&gt;
+
+class Stack 
+{
+	friend ostream&amp;  operator&lt;&lt;(ostream&amp; , Stack&amp;);
+
+	public:
+	Stack(int StartSize = 10);	
+	~Stack();
+	int isEmpty() 	const;	
+	int isFull()	const;		
+	void push(int item);		
+	float pop();				
+	
+private:
+	float* stack;
+	int nextFreeLocation;
+	int size;
+	void grow();
+};
+
+
+Stack::Stack(int StartSize)
+{
+	size = StartSize;
+	stack = new float[StartSize];
+	nextFreeLocation = 0;
+}
+
+Stack::~Stack()  
+{
+	delete stack;     
+}
+</pre>
+
+<hr><b><center>
+Stack with Constructors and Destructors
+</center></b>
+
+<pre>
+
+void Stack::grow()
+{
+	float* oldStack = stack;
+	int oldSize = size;
+	size += size/2 + 1;
+	stack = new float[ size ];
+	assert(stack  != 0 );		// Why not set_new_handler?
+
+	// copy elements of old array into new
+	
+	for ( int ix = 0; ix &lt; oldSize; ++ix )
+		stack[ ix ] = oldStack[ ix ];
+
+	delete oldStack;
+}
+
+int Stack::isEmpty()	const
+{
+	if (nextFreeLocation == 0) return 1;
+	else return 0;
+}
+
+int Stack::isFull()	const
+{
+	return 0;		
+}
+
+void Stack::push(int item) 
+{  	
+	if (nextFreeLocation == size) grow();
+	stack[nextFreeLocation++] = item;	
+}
+
+</pre>
+
+<hr><b><center>
+Stack with Constructors and Destructors
+</center></b>
+
+<pre>
+
+float Stack::pop()
+{  	
+	return stack[--nextFreeLocation];	
+}
+
+ostream&amp; operator&lt;&lt;(ostream&amp; output, Stack&amp; aStack) {
+	output  &lt;&lt; "Stack(" ;
+	
+	output  &lt;&lt; aStack.stack[aStack.nextFreeLocation - 1];
+	for (int K = aStack.nextFreeLocation - 2; K&gt;= 0; K--)
+		output  &lt;&lt; "," &lt;&lt; aStack.stack[K];
+
+	output &lt;&lt; ")";
+	return output;
+}
+
+
+
+void main()
+{
+	Stack books(11);
+
+	for (int k = 0; k &lt; 200; k++)
+		books.push(k);
+
+	cout &lt;&lt; books &lt;&lt; endl;
+};
+</pre>
+
+<hr><b><center>
+Modular Design Rules<br><br>
+<IMG SRC="Class31.GIF">
+      
+<IMG SRC="Class32.GIF">
+</center></b>
+
+<pre>
+
+
+Don't let a few objects run the entire show
+
+Give each object some intelligence
+
+
+
+Supports:
+
+</pre>
+
+<dl><dl>
+<dt>Decomposability
+<dt>Composability
+<dt>Continuity
+<dt>Understandability</dl></dl>
+
+<pre>
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC10">Constants,
+Reference and Classes
+</a></h3></center>
+
+<pre>
+
+
+
+class BadNews 
+{
+	public:
+		int 		Sam = 5;
+
+		int&amp;	AReference = Sam;	// Compile Error
+
+		const int AConstant = 10;		// Compile Error
+
+		int x;
+
+};
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC11">Constructors
+- initialization 
+</a></h3></center>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class ConstDataMember {
+	public:
+		int&amp;	AReference;
+		const int AConstant;
+		int x;
+
+		ConstDataMember(int why, int not = 13);
+		friend  ostream&amp;  operator&lt;&lt;(ostream&amp;, 
+					const ConstDataMember &amp;it);
+};
+
+ConstDataMember::ConstDataMember(int why, int not) : 
+
+	AConstant(why) , AReference(not)	// initialization phase
+
+	{x = why + not;}; 			// assignment phase
+
+
+ostream&amp;  operator&lt;&lt;(ostream&amp; output,
+				 const ConstDataMember &amp;it) {
+	output 	&lt;&lt; it.AReference 	&lt;&lt; '\t'
+		&lt;&lt; it.AConstant 	&lt;&lt; '\t'
+		&lt;&lt; it.x 		&lt;&lt; '\t';
+	return output;
+};
+
+void main() {
+	ConstDataMember  Fine(7, 11);
+	ConstDataMember  Well(10);
+	cout &lt;&lt; Fine &lt;&lt; Well;
+};
+
+</pre>
+
+
+<hr><b><center>
+Constructor - Destructor Order
+</center></b>
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount  {
+	public :		
+		float balance;
+		BankAccount(float amount = 0.0);
+		~BankAccount();
+};
+
+BankAccount::BankAccount(float amount){
+	cout &lt;&lt; "Constuctor: " &lt;&lt; amount &lt;&lt; endl;
+	balance = amount;
+};
+
+BankAccount :: ~BankAccount()
+{	cout &lt;&lt; "Close out an account: "&lt;&lt; balance &lt;&lt; endl; }
+
+class Bank {
+	public:
+		BankAccount A;
+		BankAccount B;
+		BankAccount C;
+		Bank();
+		~Bank() { cout &lt;&lt; "End Bank" &lt;&lt; endl;};
+};
+
+Bank :: Bank() : B(5) { cout &lt;&lt; "Start Bank" &lt;&lt; endl; C = 10;};
+
+void main() {
+	Bank X;
+};
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Constuctor: 0	Close out an account: 10
+Constuctor: 5	End Bank
+Constuctor: 0	Close out an account: 10
+Start Bank	Close out an account: 5
+Constuctor: 10	Close out an account: 0
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC12">Static
+vs. Dynamic Constants
+</a></h3></center>
+
+<pre>
+
+
+
+main()
+{
+	const int	Size = 100;			// Static Constant
+
+	int		OK[Size];			// Compiles fine
+}
+
+
+
+
+class NoGo 
+{
+	public:
+		const int 	ASize;			// Dynamic Constant
+
+		int 		NoWay[Size];		// Compile Error
+
+		NoGo (int whyNot = 100);
+};
+
+
+NoGo ::NoGo (int whyNot ) : 
+	ASize(why) 					// initialization phase
+{}; 
+
+ 
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC13">Static
+Class Members
+</a></h2></center>
+
+<hr><b><center>
+One Copy per Class
+</center></b>
+
+<pre>
+
+class StudentRecord
+{
+	public :
+		char *firstName;
+		static char university[10];
+		static char* getUniversity();
+};
+
+char* StudentRecord::getUniversity() {
+	return university;
+}
+
+char StudentRecord::university[10] = "SDSU";   
+
+#include &lt;iostream.h&gt;
+
+void main()
+{
+	StudentRecord me;
+	StudentRecord you;
+
+	me.firstName = "Roger";
+	
+	you.firstName = "Pete";
+
+	cout &lt;&lt; me.firstName &lt;&lt; "\n"			// Prints Roger
+		&lt;&lt; me.university &lt;&lt; "\n"		// Prints SDSU
+		&lt;&lt; StudentRecord::university &lt;&lt; "\n"	// Prints SDSU
+		&lt;&lt; me.getUniversity() &lt;&lt; "\n"		// Prints SDSU
+		&lt;&lt; StudentRecord::getUniversity();	// Prints SDSU
+}
+</pre>
+
+<hr><b><center>
+Static Class MembersThey can change value
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class ChangeStaticMember {
+	public:
+		int getStatic() { return StaticNotConst; }
+
+		void setStatic(int x) { StaticNotConst = x; }
+
+	private:
+		static int StaticNotConst;
+
+};
+
+int ChangeStaticMember :: StaticNotConst = 5;
+
+void main() 
+{
+	ChangeStaticMember me;
+	ChangeStaticMember you;
+
+	me.setStatic(10);
+
+	cout &lt;&lt; me.getStatic() &lt;&lt; endl;		// prints 10
+
+	me.setStatic(20);
+
+	cout &lt;&lt; you.getStatic() &lt;&lt; endl;		// prints 20
+}
+</pre>
+
+<b><center>
+Static Members can't Access Nonstatic
+</center></b>
+
+
+<pre>
+class StudentRecord
+{
+	public :
+		char *firstName;
+		static char university[10];
+		static char* getName();
+};
+
+char* StudentRecord::getName() {
+	return firstName;				// Compile Error
+}
+
+char StudentRecord::university[10] = "SDSU";   
+
+#include &lt;iostream.h&gt;
+
+void main()
+{
+	StudentRecord me;
+}
+
+</pre>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://cs.sdsu.edu:8080/cs/coursesFall95/cs596_1/notes/class3/Class3.html&width=5>
+</center>
+
+</body></html>

@@ -1,0 +1,339 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS596: Doc 31, RMI
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 31, RMI
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated May  8, 1997</I>
+</CENTER>
+<hr size=2 noshade><P>
+<center><h3>Contents of Doc 31, RMI </h3></center>
+
+  
+<H1>RMI</H1>
+<P>&nbsp;</P>
+<P>This lecture is based mostly on the online documentation available about RMI at <A HREF="http://www.javasoft.com/">http://www.javasoft.com/</A></P>
+<P>Some examples and texts were copied verbatim</P>
+<P>&nbsp;</P>
+<H2>Background</H2>
+<P>&nbsp;</P>
+<P>Client-server interaction levels from application perspective</P>
+<P>&nbsp;Lowest: Berkeley sockets&nbsp;</P>
+
+<UL>
+<LI>low-level Berkeley socket operations</LI></UL>
+
+<P>&nbsp;</P>
+<P>Middle: Java networking library&nbsp;</P>
+
+<UL>
+<LI>Java hides networking details </LI>
+<LI>Java allows further abstraction of protocol</LI></UL>
+
+<P>&nbsp;</P>
+<P>High: RPC, RMI, CORBA, etc.</P>
+
+<UL>
+<LI>Communication protocol is abstracted away from application </LI>
+<LI>Client-Server at language structure level</LI></UL>
+
+<P>&nbsp;</P>
+<H3>RPC</H3>
+<P>&nbsp;</P>
+<P>Remote Procedure Call</P>
+<P>A client can transparently call a function or procedure on the server as if it is a local call.</P>
+<P>Issues:</P>
+
+<UL>
+<LI>Cross platform </LI>
+<LI>Standard method of sending data: XDR (eXternal Data Representation) </LI>
+<LI>Low level protocol independent (TCP vs. UDP)</LI></UL>
+
+<P>&nbsp;</P>
+<P>NFS (Network File System) is built using RPC</P>
+<P>RCP does not translate well into OOPS</P>
+<H3>RMI</H3>
+<P>&nbsp;</P>
+<P>Remote Method Invocation (RMI) is the action of invoking a method of a remote interface on a remote object.</P>
+<P>Goals:</P>
+
+<UL>
+<LI>Seamless remote invocation on objects in different virtual machines </LI>
+<LI>Callbacks from server to applets </LI>
+<LI>Make writing reliable distributed applications as simple as possible </LI>
+<LI>Preserve the safety provided by the Java runtime environment </LI>
+<LI>Extensible</LI></UL>
+
+<P>&nbsp;</P>
+<P>RMI is limited to Java, but Java is cross-platform...</P>
+<P>&nbsp;</P>
+<H3>CORBA</H3>
+<P>&nbsp;</P>
+<P>&nbsp;</P>
+<P>Common Object Request Broker Architecture&nbsp;</P>
+<P>To be covered in a future lecture</P>
+<P>&nbsp;</P>
+<H2>RMI -- The Big Picture</H2>
+<P>&nbsp;</P>
+<P>Three layers:</P>
+<OL>
+
+<LI>stub/skeleton layer -- client-side stubs and server-side skeletons</LI>
+<LI>remote reference layer -- remote reference behavior</LI>
+<LI>transport layer -- connection set up and managements and remote object tracking</LI></OL>
+
+<P>&nbsp;</P>
+<P>Each layer communicates through well defined interfaces</P>
+<P>A layer can be replaced without affecting the other layers</P>
+<P>Currently only TCP, but transport layer could be replaced with a UDP version</P>
+<P>To transport objects between different machines or address spaces, object serialization is used.</P>
+<B><I><P>&nbsp;</P>
+</B></I><H3>System Description</H3>
+<P><IMG SRC="Image2.gif" WIDTH=573 HEIGHT=400></P>
+<P>A remote method invocation from a client to a remote server object travels down through the layers to the client-side transport, then up through the server-side transport to the server.</P>
+<H3>Stubs</H3>
+<P>&nbsp;&nbsp;</P>
+<P>A stub implements all the interfaces that are supported by the remote object implementation.</P>
+<P>&nbsp;</P>
+<P>Responsibilities:</P>
+
+<UL>
+<LI>Initiating a call to the remote object </LI>
+<LI>Serializing arguments </LI>
+<LI>Informing the remote reference layer that the call should be invoked </LI>
+<LI>Deserializing the return value or exception </LI>
+<LI>Informing the remote reference layer that the call is complete</LI></UL>
+
+<P>&nbsp;</P>
+<H3>Skeleton</H3>
+<P>Server-side entity that contains a method which dispatches calls to the actual remote object implementation.</P>
+<P>&nbsp;</P>
+<P>Responsibilities:</P>
+
+<UL>
+<LI>Deserializing arguments from </LI>
+<LI>Making the up-call to the actual remote object implementation </LI>
+<LI>Serializing the return value of the call or an exception</LI></UL>
+
+<P>&nbsp;</P>
+<H2>Practical Use of RMI</H2>
+<P>&nbsp;</P>
+<P>The java.rmi package contains all classes, interfaces and sub-packages used by RMI</P>
+<P>In general, all calls in the java.rmi hierarchy throw RemoteException exceptions. These need to be caught and dealt with appropriately.</P>
+<P>In the example that follows, we will build an RMI client-server application that displays "Hello, World!" in an applet window.</P>
+<P>We will assume the use of Solaris, but the example works just as well under other operating systems.</P>
+<P>We will assume a directory called '$HOME/java/hello' that we will put all the source files into.</P>
+<H3>Defining a Remote Object</H3>
+<P>All remote interfaces extend, directly or indirectly, java.rmi.Remote</P>
+<P>The java.rmi.Remote interface does not contain any methods or variables.</P>
+<P>&nbsp;</P>
+<PRE>package hello;
+
+import java.rmi.*;
+
+public interface Hello extends Remote
+{
+    String sayHello() throws RemoteException;
+}</PRE>
+<P>&nbsp;</P>
+<H3>Implementation Class</H3>
+<P>&nbsp;</P>
+<P>Remote objects implement one or more remote interfaces.</P>
+<P>Requirements:</P>
+<OL>
+
+<LI>Specify the remote interface(s) being implemented</LI>
+<LI>Define the constructor for the remote object</LI>
+<LI>Provide implementations for the methods that can be invoked remotely</LI>
+<LI>Create and install a security manager</LI>
+<LI>Create one or more instances of a remote object</LI>
+<LI>Register at least one of the remote objects with the RMI remote object registry</LI></OL>
+
+<P>&nbsp;</P>
+<P>In our example, the implementation will be the server, so it will contain main().</P>
+<H3>Implementation Code</H3>
+<PRE>
+package hello;
+import java.rmi.*;
+import java.rmi.server.UnicastRemoteObject;
+
+public class HelloImpl extends UnicastRemoteObject implements Hello
+{
+  private String name;
+
+  public HelloImpl(String s) throws RemoteException
+  {
+    super();
+    name = s;
+  }
+
+  public String sayHello() throws RemoteException
+  {
+    return "Hello, World!";
+  }
+
+  public static void main(String[] args)
+  {
+    System.setSecurityManager(new RMISecurityManager());
+    try
+    {
+      HelloImpl  obj = new HelloImpl("HelloServer");
+      Naming.rebind("//rohan:5154/HelloServer", obj);
+      System.out.println("HelloServer bound in registry");
+    }
+    catch (Exception e)
+    {
+      System.out.println("HelloImpl error: " + e);
+      e.printStackTrace();
+    }
+  }
+}</PRE>
+<H3>Registering a Remote Object</H3>
+<P>&nbsp;</P>
+<P>Note the Naming.rebind() method call.</P>
+<P>This will tell the RMI Registry the name of the object that is to provide the remote service.</P>
+<P>The first argument is a URL that is very similar to an HTTP URL:</P>
+<P>[&lt;protocol&gt;:]// &lt;host&gt; [:&lt;port&gt;]/&lt;object name&gt;</P>
+<P>The protocol is 'rmi' and can be safely omitted.</P>
+<P>Normally there is only one naming service per host and the registry will use a "well known" port.</P>
+<P>For timesharing systems like rohan, use your UID as a port number. (Use the '/usr/bin/id' command to find your UID)</P>
+<H3>Applet that Uses the Remote Service</H3>
+<P>&nbsp;</P>
+<P>This applet calls the remote Hello object's sayHello() method to get the String to display:</P>
+<P>&nbsp;</P>
+<PRE>package hello;
+
+import java.awt.*;
+import java.rmi.*;
+
+public class HelloApplet extends java.applet.Applet
+{
+  String message = "";
+
+  public void init()
+  {
+    try
+    {
+      Hello obj = (Hello)Naming.lookup("//" +
+                    getCodeBase().getHost() +
+                    ":5154/HelloServer");
+      message = obj.sayHello();
+    }
+    catch (Exception e)
+    {
+      System.out.println("Exception: " + e);
+      e.printStackTrace();
+    }
+  }
+
+  public void paint(Graphics g)
+  {
+     g.drawString(message, 25, 50);
+  }
+}</PRE>
+<H3>HTML to call the applet</H3>
+<P>&nbsp;</P>
+<P>Simple HTML file to display the applet:</P>
+<P>&nbsp;</P>
+<PRE>&lt;html&gt;
+&lt;head&gt;&lt;title&gt;Hello, World!&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1 align=center&gt;Hello, World!&lt;/h1&gt;
+The message from the HelloServer is:
+&lt;p&gt;
+&lt;applet codebase=".."
+    code="hello.HelloApplet"
+    width=500 height=120&gt;
+&lt;/applet&gt;
+&lt;/body&gt;
+&lt;/html&gt;</PRE>
+<P>&nbsp;</P>
+<P>This will require an HTTP server.</P>
+<P>We will assume that you have a public_html directory which can be accessed by the webserver.</P>
+<P>The class files will reside in the subdirectory public_html/codebase/hello</P>
+<P>&nbsp;</P>
+<H3>Compiling the files</H3>
+<P>&nbsp;</P>
+<P>There are four files in the 'hello' directory, now:</P>
+
+<UL>
+<LI>Hello.java </LI>
+<LI>HelloImpl.java </LI>
+<LI>HelloApplet.java </LI>
+<LI>index.html</LI></UL>
+
+<P>&nbsp;</P>
+<P>The CLASSPATH environment variable needs to include both $HOME/public_html/codebase and $HOME/java/hello</P>
+<P>Compile the Java source files from the source directory:</P>
+<PRE>java -d $HOME/public_html/codebase Hello.java HelloImpl.java HelloApplet.java</PRE>
+<P>This will put the class files into $HOME/public_html/codebase/hello</P>
+<H3>Generating Stubs and Skeletons</H3>
+<P>&nbsp;</P>
+<P>The rmic compiler will create the stubs and skeletons from the class file of the implementation.</P>
+<PRE>rmic -d $HOME/public_html/codebase hello.HelloImpl</PRE>
+<P>The '-d' option specifies where the generated files will be placed.</P>
+<P>After this command, the following files will be in $HOME/public_html/codebase/hello:</P>
+
+<UL>
+<LI>HelloImpl_Stub.class </LI>
+<LI>HelloImpl_Skel.class</LI></UL>
+
+<P>&nbsp;</P>
+<P>&nbsp;</P>
+<P>&nbsp;</P>
+<H3>Starting the Object Registry, Server and Applet</H3>
+<P>&nbsp;</P>
+<P>The registry is started using the rmiregistry command:</P>
+<PRE>rmiregistry 5154 &amp;</PRE>
+<P>Note that a port number should be specified (remember your UID?)</P>
+<P>&nbsp;</P>
+<P>The server is started as follows:</P>
+<PRE>java -Djava.rmi.server.codebase=http://host/~username/codebase/ hello.HelloImpl &amp;</PRE>
+<P>&nbsp;</P>
+<P>The applet is started as follows:</P>
+<PRE>appletviewer <A HREF="http://host/~username/codebase/hello/index.html">http://host/~username/codebase/hello/index.html</A></PRE>
+<P>&nbsp;</P>
+<H3>Building the Registry into the Server</H3>
+<P>&nbsp;</P>
+<P>It is possible to make all this work without starting a separate rmiregistry process.</P>
+<P>Change main() in HelloImpl.java as follows:</P>
+<P>&nbsp;</P>
+<PRE>public static void main(String[] args)
+  {
+    System.setSecurityManager(new RMISecurityManager());
+    try
+    {
+      java.rmi.registry.LocateRegistry.createRegistry(5154);
+      HelloImpl  obj = new HelloImpl("HelloServer");
+      Naming.rebind("//rohan:5154/HelloServer", obj);
+      System.out.println("HelloServer bound in registry");
+    }
+    catch (Exception e)
+    {
+      System.out.println("HelloImpl error: " + e);
+      e.printStackTrace();
+    }
+  }</PRE>
+<P>&nbsp;</P>
+<P>This will start a registry daemon thread for the server.</P>
+<P>&nbsp;</P><br>
+<hr size=2 noshade>
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/rmi/rmi.html&width=0&type=alt>
+</center>
+

@@ -1,0 +1,214 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS696: Doc 19, Memento & Mediator
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 696: Advanced OOP<br>
+<center>
+Spring Semester, 1997<br>
+Doc 19, Memento & Mediator
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Apr 29, 1997</I>
+</CENTER>
+<hr size=2 noshade><P>
+<center><h3>Contents of Doc 19, Memento & Mediator </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>Memento </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Motivation </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Consequences/ Implementation </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Mediator </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>...When to use the Mediator Pattern </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>...Issues </TD><TD> slide #    6</TD></TR>
+</TABLE>
+<P>
+<hr noshade><DIV ALIGN=right><pre><A name="slide1">Doc 19, Memento & Mediator Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Memento</H1>
+</CENTER><BR>
+Store an object's internal state, so the object can be restored to
+this state later<P>
+<H2><CENTER>Motivation</H2>
+</CENTER><BR>
+Allow undo, rollbacks, etc.<P>
+<CENTER><B>An Example</B><BR>
+</CENTER><BR>
+<PRE>class Memento
+     {
+     private Hashtable savedState = new Hashtable();
+     
+     Memento() {}; //Give some protection
+     
+     void setState( String stateName, Object stateValue )
+          { savedState.put( stateName, stateValue );} 
+
+     Object getState( String stateName)
+          {
+          return savedState.get( stateName);
+          } 
+          
+     Object getState( String stateName, Object defaultValue )
+          {
+          if ( savedState.containsKey( stateName ) )
+               return savedState.get( stateName);
+          else
+               return defaultValue;
+          } 
+     }
+</PRE><hr noshade><DIV ALIGN=right><pre><A name="slide2">Doc 19, Memento & Mediator Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>A Class Whose state is Saved</B><BR>
+</CENTER><BR>
+<PRE>class ComplexObject
+     {
+     private String name;
+     private int someData;
+     private Vector objectAsState = new Vector();
+     
+     public Memento createMemento()
+          {
+          Memento currentState = new Memento();
+          currentState.setState( "name", name );
+          currentState.setState( "someData", new Integer(someData) );
+          currentState.setState( "objectAsState", objectAsState.clone() );
+          return currentState;
+          }
+     
+     public void restoreState( Memento oldState)
+          {
+          name = (String) oldState.getState( "name", name );
+          objectAsState = (Vector) oldState.getState( "objectAsState" );
+          Integer data = (Integer) oldState.getState( "someData");
+          someData = data.intValue();
+          }
+
+     // Show a way to do incremental saves
+     public Memento setName( String aName )
+          {
+          Memento deltaState = saveAState( "name", name);
+          name = aName;
+          return deltaState;
+          }
+</PRE>     <BR>
+     <hr noshade><DIV ALIGN=right><pre><A name="slide3">Doc 19, Memento & Mediator Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<PRE>public void setSomeData( int value )
+          {
+          someData = value;
+          }
+
+private Memento saveAState( String stateName, Object stateValue )
+          {
+          Memento currentState = new Memento();
+          currentState.setState( stateName, stateValue );
+          return currentState;
+          }     
+     }
+</PRE><P>
+<hr noshade><DIV ALIGN=right><pre><A name="slide4">Doc 19, Memento & Mediator Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Consequences/ Implementation</H2>
+</CENTER><BR>
+<CENTER><B>Preserve encapsulation boundaries</B><BR>
+</CENTER><BR>
+Give Memento two interfaces: wide and narrow<P>
+Let originator have access to all set/get/state of Memento<P>
+Others let hold Memento's and destroy<P>
+C++ has good support for Memento<P>
+<CENTER><B>Using Mementos might be expensive<BR>
+</CENTER></B><BR>
+<hr noshade><DIV ALIGN=right><pre><A name="slide5">Doc 19, Memento & Mediator Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Mediator</H1>
+</CENTER><BR>
+A mediator is responsible for controlling and coordinating the
+interactions of a group of objects (<B>not data structures</B>)<P>
+<CENTER><IMG SRC="mediator.gif" WIDTH=410 HEIGHT=277 ALIGN=baseline><BR>
+</CENTER><BR>
+How does this differ from a God Class?<P>
+<H2><CENTER>When to use the Mediator Pattern</H2>
+</CENTER><BR>
+When a set of objects communicate in a well-defined but
+complex ways<P>
+When reusing an object is difficult because it refers to and
+communicates with many other objects<P>
+When a behavior that's distributed between several classes
+should be customizable without a lot of subclassing<BR>
+<hr noshade><DIV ALIGN=right><pre><A name="slide6">Doc 19, Memento & Mediator Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Issues</H2>
+<B>How do Colleagues and Mediators Communicate?</B><BR>
+</CENTER><BR>
+1) Explicit methods in Mediator<P>
+<PRE>class DialogDirector
+     {
+     private Button ok;
+     private Button cancel;
+     private ListBox courses;
+     
+     public void ListBoxItemSelected()
+          { blah}
+     
+     public void ListBoxScrolled()
+          { blah }     
+     etc.
+     }
+</PRE><BR>
+2) Generic change method<P>
+<PRE>class DialogDirector
+     {
+     private Button ok;
+     private Button cancel;
+     private ListBox courses;
+     
+     public void widgetChanged( Object changedWidget)
+          { 
+          if ( changedWidget == ok )               blah
+          else if (  changedWidget == cancel )     more blah
+          else if (  changedWidget == courses )     even more blah
+          }
+     }<hr noshade><DIV ALIGN=right><pre><A name="slide7">Doc 19, Memento & Mediator Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</PRE>3) Generic change method overloaded<P>
+<PRE>class DialogDirector
+     {
+     private Button ok;
+     private Button cancel;
+     private ListBox courses;
+     
+     public void widgetChanged( Button changedWidget)
+          { 
+          if ( changedWidget == ok )
+               blah
+          else if (  changedWidget == cancel )
+               more blah
+          }
+
+     public void widgetChanged( ListBox changedWidget)
+          { 
+          now find out how it changed and 
+          respond properly          
+          }
+     }
+
+</BODY>
+</HTML>
+<br>
+<hr size=2 noshade>
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs696/notes/MandM/MandM.html&width=0&type=alt>
+</center>
+

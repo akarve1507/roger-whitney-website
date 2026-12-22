@@ -1,0 +1,310 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<HTML>
+
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+
+<TITLE>Concurrent Servers</TITLE>
+
+<META NAME="AUTHOR" CONTENT="Andrew Scherpbier">
+
+<META NAME="DOCCOMM" CONTENT="r        ">
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+<META NAME="GENERATOR" CONTENT="Inte >
+<META NAME="CREATIM" CONTENT="1995:3:8:23:30:">
+
+<META NAME="VERSION" CONTENT="1">
+
+</HEAD>
+
+<BODY>
+
+<H2>
+<IMG src="http://www.sdsu.edu/graphics/sdsu_logo_6.gif" alt=SDSU >
+CS 596: Client Server Programming<BR>
+<CENTER>  Concurrent Servers</H2>
+
+<P>
+<a href=../index.html>[To Lecture Notes Index]</a><br>
+San Diego State University -- <I>This page last updated March
+8, 1995</CENTER>  
+<IMG src="http://www.sdsu.edu/graphics/divider_red.gif" width=100% height=6 >
+</I>
+<OL>
+<LI><A HREF="#l1" >Concurrent Servers</A>
+<LI><A HREF="#l2" >Concurrent Servers (continued)</A>
+<LI><A HREF="#l3" >Forking (multi-process) servers</A>
+<LI><A HREF="#l4" >Single Process Concurrency</A>
+<LI><A HREF="#l5" >What if we have a choice?</A>
+<LI><A HREF="#l6" >General structure</A>
+<LI><A HREF="#l7" >THE TASK</A>
+<LI><A HREF="#l8" >RealtimeOS using interrupts</A>
+<LI><A HREF="#l9" >Unix Signals</A>
+<LI><A HREF="#l10" >The "Correct" way...</A>
+<LI><A HREF="#l11" >Select()</A>
+<LI><A HREF="#l12" >select() (continued)</A>
+<LI><A HREF="#l13" >select() (continued)</A>
+<LI><A HREF="#l14" >Other issues</A>
+</OL>
+<HR>
+
+<H2>Concurrent Servers</H2>
+
+<P>
+What is the ultimate goal of a concurrent server?
+<P>
+Answer: Provide concurrent service to multiple clients.
+<P>
+How is this done?
+<P>
+Two basic solutions:
+<UL>
+<LI>Rely on a multitasking OS
+<LI>Simulate multitasking in a server
+</UL>
+<HR>
+
+<H2><A NAME="l2">Concurrent Servers (continued)</A></H2>
+
+<P>
+When does one choose one over the other?
+<P>
+Issues:
+<UL>
+<LI>Server platform may dictate what type is used
+<LI>Ease of implementation
+</UL>
+
+<P>
+DOS is not multi-tasking. Only one choice.<HR>
+
+<H2><A NAME="l3">Forking (multi-process) servers</A></H2>
+
+<P>
+(This is implied with the use of inetd)
+<P>
+Advantages:
+<UL>
+<LI>Easy to implement
+<LI>Relies on multi-tasking OS to get concurrency
+<LI>No Special code is needed to take advantage of multi-processor
+systems. (Both saturn and rohan have 4 CPUs)
+</UL>
+
+<P>
+Disadvantages:
+<UL>
+<LI>Process creation overhead
+<LI>Potential overloading of computer
+<LI>Not easy to cache anything
+<LI>Not easy to share a single database
+</UL>
+<HR>
+
+<H2><A NAME="l4">Single Process Concurrency</A></H2>
+
+<P>
+Advantages:
+<UL>
+<LI>Does not require a multi-tasking OS
+<LI>On a multi-tasking OS, will never increase the system load
+by more than 1
+<LI>Allows for easy caching
+<LI>Makes it easy to serialize database accesses.
+</UL>
+
+<P>
+Disadvantages:
+<UL>
+<LI>Potentially will block service when busy
+<LI>Cannot use things like chroot() on a per-connection basis
+<LI>Cannot easily change the UID for a connection
+<LI>Complex to implement
+</UL>
+<HR>
+
+<H2><A NAME="l5">What if we have a choice?</A></H2>
+
+<P>
+Why pick one over the other if we have a choice?
+<P>
+Some of the advantages and/or disadvantages can influence the
+decision.
+<P>
+Another reason: Analysis of many client-server applications will
+show
+<UL>
+<LI>Clients are mostly Human drive: bursty usage.
+<LI>Servers spend most of the time waiting for I/O to complete.
+</UL>
+
+<P>
+A single process server can use this to its advantage. <HR>
+
+<H2><A NAME="l6">General structure</A></H2>
+
+<P>
+Inside the server is has:
+<UL>
+<LI>A passive socket on a known port #
+<LI>A list of sockets which are already connected to clients
+</UL>
+<HR>
+
+<H2><A NAME="l7">THE TASK</A></H2>
+
+<P>
+The server has to simultaneously wait for incoming connections
+AND deal with connected clients.
+<P>
+Several solutions:
+<H3><A NAME="l8">Realtime OS using interrupts</A></H3>
+
+<P>
+Problems with this:
+<UL>
+<LI>The TCP kernel needs to be basically intergrated into the
+server.
+<LI>Incredibly hard to implement
+</UL>
+<HR>
+
+<H3><A NAME="l9">Unix Signals</A></H3>
+
+<P>
+Interupts can be simulated under Unix using signals
+<P>
+The <TT>fcntl()</TT> call is used to change a socket to trigger
+SIGIO signals when I/O events happen.
+<P>
+Problems with this:
+<UL>
+<LI>Unix is NOT a realtime OS
+<LI>Signals are not always reliable enough
+<LI>There is only one signal for potentially distinct I/O events
+<LI>Once a SIGIO has been caught, how do you determine what it
+was for? (read, write, error, etc.)
+</UL>
+<HR>
+
+<H3><A NAME="l10">The &quot;Correct&quot; way...</A></H3>
+
+<P>
+Berkeley sockets introduced the <TT>select()</TT> system call.
+<P>
+<TT>select()</TT> will block until &quot;something&quot; happens
+<P>
+The &quot;something&quot; can be one of 5 things:
+<OL>
+<LI>a file descriptor has data available for reading
+<LI>a file descriptor has room available for writing
+<LI>a file descriptor has encountered some exception
+<LI>the process timer timed out
+<LI>a signal has occurred and has been dealt with.
+</OL>
+<HR>
+
+<H2><A NAME="l11">Select()</A></H2>
+
+<P>
+The usefulness of this call comes from the fact that it does so
+many things in parallel.
+<P>
+syntax:
+<PRE>
+int select(int			width,
+           fd_set		*readfds,
+           fd_set		*writefds,
+           fd_set		*exceptfds,
+           struct timeval	*timeout);
+</PRE>
+
+<P>
+related functions:
+<UL>
+<LI>FD_SET(fd, &amp;fdset)
+<LI>FD_CLR(fd, &amp;fdset)
+<LI>FD_ISSET(fd, &amp;fdset)
+<LI>FD_ZERO(&amp;fdset)
+</UL>
+<HR>
+
+<H2><A NAME="l12">select (continued)</A></H2>
+
+<P>
+basic control flow when using select:
+<PRE>
+setup;
+for ever
+{	
+clear readfds and writefds;	
+for each client	
+{		
+set bits in readfds and writefds;	
+}	
+set readfds bit for passive socket;	
+result = select(...);	
+for each client	
+{		
+if bits set in readfds or writefds			
+deal with it;	
+}	
+if bit for passive socket is set in readfds,		
+accept new connection;
+}
+</PRE>
+<HR>
+
+<H2><A NAME="l13">select (continued)</A></H2>
+
+<P>
+select() return values
+<DL>
+<DT>0:
+<DD>timeout
+<DT>&gt;0:
+<DD>number of bits set
+<DT>-1:
+<DD>error or interrupted (check errno against EINTR)
+</DL>
+<HR>
+
+<H2><A NAME="l14">Other issues</A></H2>
+
+<P>
+Important issues:
+<UL>
+<LI>sockets need to be set to non-blocking using fcntl:
+</UL>
+
+<P>
+fcntl(socket, F_SETFL, FNDELAY);
+<UL>
+<LI>Every write on a socket will result in a TCP packet
+<LI>Reads may not give complete lines/records
+<LI>Multiple calls to write() are NOT allowed when using non-blocking
+I/O
+<LI>I/O driven processing implies using a state machine for each
+client connection. (Time to go take the Finite Automata Theory
+course!)
+</UL>
+
+<P>
+
+</BODY>
+
+</HTML>

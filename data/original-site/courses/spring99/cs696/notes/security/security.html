@@ -1,0 +1,2087 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 7, Java Security Model
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Java Security Model
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../rmiIntro/rmiIntro.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../rmiConfig/rmiConfig.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 08-Feb-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 7, Java Security Model </H3></CENTER>
+<UL>
+<A HREF="security.html#Heading1">References</A><BR>
+<A HREF="security.html#Heading2">Java Security Model</A><BR>
+<UL>
+<A HREF="security.html#Heading3">SecurityManager</A><BR>
+<UL>
+<A HREF="security.html#Heading4">JDK 1.2 Security Manager</A><BR>
+</UL>
+<A HREF="security.html#Heading5">Permissions</A><BR>
+<UL>
+<A HREF="security.html#Heading6">Default Permissions</A><BR>
+<A HREF="security.html#Heading7">SocketPermission</A><BR>
+<A HREF="security.html#Heading8">FilePermission</A><BR>
+<A HREF="security.html#Heading9">Property Expansion in Policy Files</A><BR>
+</UL>
+<A HREF="security.html#Heading10">CodeBase</A><BR>
+<UL>
+<A HREF="security.html#Heading11">Determining Permissions</A><BR>
+<A HREF="security.html#Heading12">Domain Example</A><BR>
+<A HREF="security.html#Heading13">Privileged Blocks</A><BR>
+</UL>
+<A HREF="security.html#Heading14">Encryption</A><BR>
+<UL>
+<A HREF="security.html#Heading15">Encryption &amp; Signing Java jar files</A><BR>
+<A HREF="security.html#Heading16">Using keytool</A><BR>
+<A HREF="security.html#Heading17">Creating a jar File</A><BR>
+</UL>
+<A HREF="security.html#Heading18">signedBy</A><BR>
+<A HREF="security.html#Heading19">Policy File</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR>API
+for Privileged Blocks, 22 September, 1998, 
+<BR>
+
+<dl><dl>
+<dt>Sun
+Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/security/doprivileged.html">http://java.sun.com/products/jdk/1.2/docs/guide/security/doprivileged.html</A>
+</dl></dl>
+<BR>Default
+Policy Implementation and Policy File Syntax<A NAME="Index1"></A>
+(JDK 1.2), 30 October 1998
+<BR>
+
+<dl><dl>
+<dt>Local
+Copy: 
+<A HREF="http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/security/PolicyFiles.html">http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/security/PolicyFiles.html</A>
+
+<dt>Sun
+Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/security/PolicyFiles.html">http://java.sun.com/products/jdk/1.2/docs/guide/security/PolicyFiles.html</A>
+</dl></dl>
+<BR>jar-The
+Java Archive Tool, On-line JDK 1.2 Tool documentation, 
+<BR>
+
+<dl><dl>
+<dt>Sun
+Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/tooldocs/solaris/jar.html">http://java.sun.com/products/jdk/1.2/docs/tooldocs/solaris/jar.html</A>
+</dl></dl>
+<BR>jarsigner
+- JAR Signing and Verification Tool, On-line JDK 1.2 Tool documentation, 
+<BR>
+
+<dl><dl>
+<dt>Sun
+Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/tooldocs/solaris/jarsigner.html">http://java.sun.com/products/jdk/1.2/docs/tooldocs/solaris/jarsigner.html</A>
+</dl></dl>
+<BR>Java
+Security Architecture (JDK1.2) by Li Gong, Version 1.0,  2 October, 1998, 
+<BR>
+
+<dl><dl>
+<dt>Sun
+Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/security/spec/security-spec.doc.html">http://java.sun.com/products/jdk/1.2/docs/guide/security/spec/security-spec.doc.html</A>
+</dl></dl>
+<BR>keytool
+- Key and Certificate Management Tool, On-line JDK 1.2 Tool documentation, 
+<BR>
+
+<dl><dl>
+<dt>Sun
+Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/tooldocs/solaris/keytool.html">http://java.sun.com/products/jdk/1.2/docs/tooldocs/solaris/keytool.html</A>
+</dl></dl>
+<BR>Permissions
+in JDK1.2, 30 October, 1998
+<BR>
+
+<dl><dl>
+<dt>Local
+Copy: 
+<A HREF="http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/security/permissions.html">http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/security/permissions.html</A>
+
+<dt>Sun
+Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/security/permissions.html">http://java.sun.com/products/jdk/1.2/docs/guide/security/permissions.html</A>
+</dl></dl>
+<BR>Security
+Managers and JDK 1.2, 19 October, 1998
+<BR>
+
+<dl><dl>
+<dt>Sun
+Site:
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/security/smPortGuide.html">http://java.sun.com/products/jdk/1.2/docs/guide/security/smPortGuide.html</A>
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 7, Java Security Model Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Java
+Security Model
+</H1>
+
+<b><center>
+JDK
+1.0 Security Model
+
+</center></b>
+<BR>
+
+<b><center>
+The
+Sandbox<A NAME="Index2"></A>
+Model
+
+</center></b>
+<BR>Language
+features promoting safe code
+<BR>
+
+<dl><dl>
+<dt>Type-checking
+<dt>Automatic
+memory management
+
+<dt>Range
+checking
+</dl></dl>
+<BR>Bytecode
+verification
+<BR>
+
+<dl><dl>
+<dt>Java
+bytecode contains enough information to allow the runtime environment to verify
+that the bytecode was generated from a legal Java program and has not be modified
+</dl></dl>
+<BR>Local
+name space for applets
+<BR>
+
+<dl><dl>
+<dt>Insures
+that untrusted applets do not interfere with other programs
+</dl></dl>
+<BR>SecurityManager<BR>
+
+<dl><dl>
+<dt>Restricts
+untrusted code to the bare minimum access to system resourses, the sandbox
+
+<dt>Untrusted
+code means all applets
+
+<dt>Trusted
+code means all applications
+</dl></dl>
+
+<b><center>
+JDK
+1.1 Security Model
+
+</center></b>
+<BR>Allows
+trusted applets complete access to system resources
+<BR><BR>Trusted
+applet
+<BR>
+
+<dl><dl>
+<dt>Applet
+jar file must be digitally signed
+
+<dt>Signature
+key of applet is trusted by system running applet
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 7, Java Security Model Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+JDK
+1.2 Security Model
+
+</center></b>
+<BR>Greatly
+expanded over JDK 1.1
+<BR><BR>Security
+checks extended to include all Java programs
+<BR><BR>Fine-grained
+access control
+<BR>
+
+<dl><dl>
+<dt>Different
+parts of the same program can be given different levels of access
+
+<dt>Can
+specify which part of a resource a program can access
+
+<dt>For
+example can specify which 
+<DL>
+<DT>Files
+a program/applet can read
+
+<DT>Which
+ports a program/applet can access
+
+<DT>Which
+remote machines a program/applet can connect to
+</DL></dl></dl>
+<BR>Easily
+configurable security policy
+<BR>
+
+<dl><dl>
+<dt>
+<dt>Text
+based configuration file establishes the policy for a java program
+
+<dt>Policy
+tool provides GUI interface to policy file
+
+<dt>User
+can force application to use a security manager
+</dl></dl>
+<BR>Easily
+extensible access control structure
+<BR>
+
+<dl><dl>
+<dt>In
+JKD 1.1 one had to subclass the security manager to modify the access control
+structure. In JDK 1.2 there is no need to create security manager classes.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 7, Java Security Model Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+SecurityManager<A NAME="Index3"></A></H2>
+
+<b><center>
+JDK
+1.1
+
+</center></b>
+Abstract
+class
+<BR><BR>Defines
+checkXXX() methods to determine if program can perform action XXX
+<BR><BR>
+
+<dl><dl>
+<dt>If
+can not perform XXX, exception is thrown
+
+<dt>If
+can perfrom XXX, does nothing
+</dl></dl>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="212">
+      <COL width="309">
+</COLGROUP>
+<TR>
+<TD WIDTH=212 ><B>Method</B>
+<BR></TD>
+<TD WIDTH=309 >
+<B>Determines
+if code can:
+</B><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkAccept(String,
+int)
+<BR>
+</TD>
+<TD WIDTH=309 >
+accept
+a connection from given a host/port
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkAccess(Thread)
+<BR>
+</TD>
+<TD WIDTH=309 >
+modify
+the given thread 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkAccess(ThreadGroup)
+<BR>
+</TD>
+<TD WIDTH=309 >
+modify
+the given thread group
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkAwtEventQueueAccess()
+<BR>
+</TD>
+<TD WIDTH=309 >
+access
+to the AWT event queue
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkConnect(String,
+int)
+<BR>
+</TD>
+<TD WIDTH=309 >
+open
+a connection to a given host/port
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkCreateClassLoader()
+<BR>
+</TD>
+<TD WIDTH=309 >
+create
+a new class loader
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkDelete(String)
+<BR>
+</TD>
+<TD WIDTH=309 >
+delete
+the specified file
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkExec(String)<BR>
+</TD>
+<TD WIDTH=309 >
+create
+a subprocss
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkExit(int)
+<BR>
+</TD>
+<TD WIDTH=309 >
+call
+System.exit()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkLink(String)<BR>
+</TD>
+<TD WIDTH=309 >
+dynamic
+link the library code
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkListen(int)<BR>
+</TD>
+<TD WIDTH=309 >
+wait
+for a connection from a given host/port
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkMemberAccess(Class,
+int)
+<BR>
+</TD>
+<TD WIDTH=309 >
+access
+members of class
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkMulticast(InetAddress)<BR>
+</TD>
+<TD WIDTH=309 >
+use
+IP multicast
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkPackageAccess(String)<BR>
+</TD>
+<TD WIDTH=309 >
+thread
+allowed to access the package
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkPackageDefinition(String)<BR>
+</TD>
+<TD WIDTH=309 >
+define
+classes in the package
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkPrintJobAccess()<BR>
+</TD>
+<TD WIDTH=309 >
+initiate
+a print job request
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkPropertiesAccess()<BR>
+</TD>
+<TD WIDTH=309 >
+access
+or modify the system properties
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+
+checkPropertyAccess(String)
+<BR>
+</TD>
+<TD WIDTH=309 >
+access
+the system property with given key
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkRead(FileDescriptor)<BR>
+</TD>
+<TD WIDTH=309 >
+read
+the given file
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkSecurityAccess(String)<BR>
+</TD>
+<TD WIDTH=309 >
+access
+to certain operations for a security API action
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkSetFactory()<BR>
+</TD>
+<TD WIDTH=309 >
+set
+a socket factory
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkSystemClipboardAccess()<BR>
+</TD>
+<TD WIDTH=309 >
+access
+the system clipboard
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkTopLevelWindow(Object)<BR>
+</TD>
+<TD WIDTH=309 >
+bring
+up the top-level window
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=212 >
+checkWrite(FileDescriptor)<BR>
+</TD>
+<TD WIDTH=309 >
+Write
+to a given file
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 7, Java Security Model Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+JDK
+1.2 Security Manager<A NAME="Index4"></A></H3>
+<BR>Concrete
+class
+<BR><BR>Uses
+permissions from policy file to determine if program can perform action XXX. 
+<BR><BR>Uses
+checkPermission() rather than checkXXX methods. 
+<BR><BR>Keeps
+all JDK 1.1 checkXXX methods for backward compatability
+<BR><BR>You
+can force a program to use the security manager using the
+-Djava.security.manager flag
+<BR><BR>
+
+<PRE>
+   java -Djava.security.manager aJavaProgram
+</PRE>
+<BR>If
+no security manager is installed, the program has all normal access to system
+resources.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 7, Java Security Model Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+How
+the manager Works
+
+</center></b>
+
+<PRE>
+
+</PRE>
+In
+JDK code that accesses important resources, the current SecurityManager is
+check to see if the program can access the resource
+<BR>
+<BR>In
+java.io.File class:
+<BR><BR>
+
+<PRE>
+   public boolean canRead() {
+      SecurityManager security = System.getSecurityManager();
+      if (security != null) {
+         security.checkRead(path);
+      }
+      return canRead0();
+   }
+</PRE>
+<BR>In
+constructor for Socket:
+<BR><BR>
+
+<PRE>
+   SecurityManager security = System.getSecurityManager();
+   if (security != null) {
+      security.checkConnect(address.getHostAddress(), port);
+   }
+</PRE>
+<BR>
+Recall
+that if checkRead or checkConnect determines that the program does not have
+access permission it throws an exception
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 7, Java Security Model Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Permissions<A NAME="Index5"></A></H2>
+<BR>Permissions
+are set in a java.policy file
+<BR><BR>The
+general format of granting a permission in a java.policy file is:
+<BR><BR>
+
+<PRE>
+grant<A NAME="Index6"></A> [signedBy "signer_names"] [, codeBase "URL" ]{
+   permission permission_class_name "target_name", "action" 
+      [, signedBy "signer_names"];
+   ....
+   permission permission_class_name "target_name" , "action" 
+      [, signedBy "signer_names"];
+};
+</PRE>
+Note
+signedBy and codeBase will be covered later
+<BR><BR>
+
+<b><center>
+Existing
+Permission Types
+
+</center></b>
+<BR>AllPermission<BR>AWTPermission<BR>FilePermission<BR>NetPermission<BR>PropertyPermission<BR>ReflectPermission<BR>RuntimePermission<BR>SecurityPermission<BR>SerializablePermission<BR>SocketPermission<BR><BR>
+See
+<A HREF="http://java.sun.com/products/jdk1.2/docs/guide/security/permissions.html">http://java.sun.com/products/jdk1.2/docs/guide/security/permissions.html</A>
+for complete details on these permissions
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 7, Java Security Model Slide # 8</A><!firstVideo8></pre></DIV>
+Each
+permission has a target<A NAME="Index7"></A>
+name
+<BR><BR>Targets
+can refine the permission
+<BR><BR>AWTPermission
+targets:
+<BR>
+
+<dl><dl>
+<dt>accessEventQueue
+<dt>listenToAllAWTEvents
+<dt>readDisplayPixels
+<dt>showWindowWithoutWarningBanner</dl></dl>
+Some
+permissions also have an action<A NAME="Index8"></A><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 7, Java Security Model Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Default
+Permissions<A NAME="Index9"></A></H3>
+Here
+is the contents of the standard system wide java.policy file (minus comments).
+<BR><BR>
+
+<PRE>
+grant codeBase "file:${java.home}/lib/ext/-" {
+   permission java.security.AllPermission;
+};
+grant { 
+   permission java.lang.RuntimePermission "stopThread";
+   permission java.net.SocketPermission "localhost:1024-", "listen";
+   permission java.util.PropertyPermission "java.version", "read";
+   permission java.util.PropertyPermission "java.vendor", "read";
+   permission java.util.PropertyPermission "java.vendor.url", "read";
+   permission java.util.PropertyPermission "java.class.version", "read";
+   permission java.util.PropertyPermission "os.name", "read";
+   permission java.util.PropertyPermission "os.version", "read";
+   permission java.util.PropertyPermission "os.arch", "read";
+   permission java.util.PropertyPermission "file.separator", "read";
+   permission java.util.PropertyPermission "path.separator", "read";
+   permission java.util.PropertyPermission "line.separator", "read";
+   permission java.util.PropertyPermission "java.specification.version", "read";
+   permission java.util.PropertyPermission "java.specification.vendor", "read";
+   permission java.util.PropertyPermission "java.specification.name", "read";
+   permission java.util.PropertyPermission "java.vm.specification.version", "read";
+   permission java.util.PropertyPermission "java.vm.specification.vendor", "read";
+   permission java.util.PropertyPermission "java.vm.specification.name", "read";
+   permission java.util.PropertyPermission "java.vm.version", "read";
+   permission java.util.PropertyPermission "java.vm.vendor", "read";
+   permission java.util.PropertyPermission "java.vm.name", "read";
+};
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 7, Java Security Model Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+SocketPermission<A NAME="Index10"></A></H3>
+
+<PRE>
+
+</PRE>
+General
+Format:
+<BR>
+
+<PRE>
+   grant {
+      permission java.net.SocketPermission "host", "actions";
+   };
+</PRE>
+<BR>where:<BR><BR>
+
+<PRE>
+   host = (hostname | IPaddress ) [:portrange]
+   portrange = portnumber | -portnumber | 
+                  portnumber-portnumber | portnumber-
+   actions = action | action,actions
+   action = accept | connect | listen | resolve
+</PRE>
+
+<b><center>
+Host
+</center></b>
+host
+can be:
+<BR>
+
+<dl><dl>
+<dt>a
+DNS name
+
+<dt>&#8220;localhost&#8221;
+for the local machine
+
+<dt>a
+DNS name with wildcard character "*"
+</dl></dl>
+<BR>Wildcard
+examples:
+<BR><BR>
+<TABLE >
+<COLGROUP>
+      <COL width="122">
+      <COL width="324">
+</COLGROUP>
+<TR>
+<TD WIDTH=122 >
+<B>Pattern</B><BR>
+</TD>
+<TD WIDTH=324 >
+<B>Meaning</B><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+*<BR>*.edu<BR>*.sdsu.edu<BR>
+</TD>
+<TD WIDTH=324 >
+All
+machines
+<BR>All
+machines in edu domain
+<BR>All
+machines in the sdsu.edu domain
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+The
+wildcard must occur at the beginning of the host name
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 7, Java Security Model Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+Port
+Range
+
+</center></b>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="95">
+      <COL width="202">
+</COLGROUP>
+<TR>
+<TD WIDTH=95 >
+<B>Pattern</B><BR>
+</TD>
+<TD WIDTH=202 >
+<B>Meaning</B><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+-N<BR>N-<BR>N-M<BR>N<BR>
+</TD>
+<TD WIDTH=202 >
+ports
+N and below
+<BR>ports
+N and above
+<BR>ports
+N through M
+<BR>the
+port N
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<b><center>
+
+Action
+
+</center></b>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="95">
+      <COL width="315">
+</COLGROUP>
+<TR>
+<TD WIDTH=95 >
+<B>Action</B></TD>
+<TD WIDTH=315 >
+<B>Meaning</B><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+accept<BR>connect<BR>listen<BR>resolve<BR>
+</TD>
+<TD WIDTH=315 >
+accept
+connections on listed port(s)
+<BR>connect
+to listed port(s)
+<BR>listen
+on listed port(s)
+<BR>resolve
+host names
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><B>listen</B>
+is meaningful only on the local host
+<BR><BR><B>resolve</B>
+is implied when any other action is present
+<BR><BR>
+
+<b><center>
+Examples
+</center></b>
+
+<PRE>
+grant {
+permission java.net.SocketPermission "localhost", 
+   "connect,accept,listen";
+permission java.net.SocketPermission "rohan.sdsu.edu:1024-", 
+   "connect,accept,resolve";
+permission java.net.SocketPermission "rohan.sdsu.edu:-1024", 
+   "connect";
+};
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 7, Java Security Model Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+FilePermission<A NAME="Index11"></A></H3>
+<BR>General
+Format:
+<BR>
+
+<PRE>
+   grant {
+      permission java.io.FilePermission "pathname", "actions";
+   };
+</PRE>
+<BR>Pathname
+can specify either a file or a directory
+<BR><BR><BR>
+
+<dl><dl>
+<dt>File.separatorChar
+<dt>System.getProperty(
+"file.separator");
+</dl></dl>
+<BR>
+The
+character &#8220;/&#8221; in the table below should be replaced with the
+platform specific file separator. You can use ${/} to indicate the current
+platform&#8217;s file separator character.
+<BR><BR>
+<TABLE >
+<COLGROUP>
+      <COL width="126">
+      <COL width="395">
+</COLGROUP>
+<TR>
+<TD WIDTH=522 COLSPAN=2 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER>Pathnames
+with special characters
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+<B>Pathname</B><BR>
+</TD>
+<TD WIDTH=395 >
+<B>Meaning</B><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+path/<BR>
+</TD>
+<TD WIDTH=395 >
+A
+directory and all files in that directory
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+path/-<BR>
+</TD>
+<TD WIDTH=395 >
+A
+directory and all files and subdirectories (recursively)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+&lt;&lt;ALL
+FILES&gt;&gt;
+<BR>
+</TD>
+<TD WIDTH=395 >
+All
+files
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+*<BR>
+</TD>
+<TD WIDTH=395 >
+Current
+directory &amp; all its files
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+-<BR>
+</TD>
+<TD WIDTH=395 >
+Current
+directory &amp; all its files, subdirectories recursively
+<BR>
+</TD>
+</TR>
+</TABLE></DIV>
+
+<b><center>
+Actions
+</center></b>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="126">
+      <COL width="395">
+</COLGROUP>
+<TR>
+<TD WIDTH=126 >
+<B>Action</B><BR>
+</TD>
+<TD WIDTH=395 >
+<B>Meaning</B><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+read<BR>write<BR>execute<BR>delete<BR>
+</TD>
+<TD WIDTH=395 >
+Permission
+to read
+<BR>Permission
+to write
+<BR>Permission
+to execute
+<BR>Permission
+to delete
+<BR>
+</TD>
+</TR>
+</TABLE>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 7, Java Security Model Slide # 13</A><!firstVideo13></pre></DIV>
+<b><center>
+Pathnames
+&amp; Windows<A NAME="Index12"></A>
+</center></b>
+<BR>
+On
+a Windows platform the pathname in the file.io.Filepermission must use two
+backslashes for each actual single backslash in the path. For example:
+<BR>
+<BR>
+
+<PRE>
+   grant {
+      permission java.io.FilePermission "C:\\users\\sam\\*", 
+         "read,write,execute";
+   };
+</PRE>
+The
+JVM uses the java.io.StreamTokenizer to parse the policy file. The
+StreamTokenizer uses a single backslash to indicate an escape string, as in
+&#8220;\n&#8221;. The StreamTokenizer uses the double backslash to indicate a
+single backslash.
+<BR><BR>This
+problem can be avoided by using ${/} to indicate the current platform&#8217;s
+file separator character. So the above example can be rewritten as 
+<BR>
+<BR><BR>
+
+<PRE>
+   grant {
+      permission java.io.FilePermission "C:${/}users${/}sam${/}*", 
+         "read,write,execute";
+   };
+</PRE>
+<BR>
+Except
+for the fact that most other platform do not have C drives, this can be moved
+to other platforms.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 7, Java Security Model Slide # 14</A><!firstVideo14></pre></DIV>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Property
+Expansion<A NAME="Index13"></A>
+in Policy Files
+</H3>
+<BR>A
+string in a policy file of the format ${some.property} will be expanded to the
+value of the system property
+<BR><BR>
+
+<PRE>
+permission java.io.FilePermission "${user.home}/bin/", "execute";
+</PRE>
+<BR>If
+this is in my java.policy on rohan it will expand to:
+<BR><BR>
+
+<PRE>
+permission java.io.FilePermission "/home/ma/whitney/bin/", 
+   "execute";
+</PRE>
+<BR><BR>The
+string ${/} expands to the platform specific file separator
+<BR><BR>On
+a windows machine the permission:
+<BR><BR>
+
+<PRE>
+permission java.io.FilePermission "${user.home}${/}bin${/}", "execute";
+</PRE>
+<BR>would
+expand to something like:
+<BR><BR>
+
+<PRE>
+permission java.io.FilePermission "C:\users\whitney\bin\", "execute";
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 7, Java Security Model Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+Bad
+Properties
+
+</center></b>
+If
+you use a property that can not be expanded that entry is ignored. 
+<BR><BR>If
+the property "bar" is not defined then the following grant entry will be ignored
+<BR><BR>
+
+<PRE>
+grant codeBase ${bar} {
+   permission java.io.FilePermission "/usr/*", "read";
+   permission java.io.FilePermission "/whitney/-", "read, write";
+}
+</PRE>
+In
+the following grant block only the first permission will be ignored
+<BR><BR>
+
+<PRE>
+grant {
+   permission java.io.FilePermission "${bar}/*", "read";
+   permission java.io.FilePermission "/whitney/-", "read, write";
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 7, Java Security Model Slide # 16</A><!firstVideo16></pre></DIV>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+CodeBase<A NAME="Index14"></A></H2>
+<BR>A
+grant entry can specify the location of the code the permissions are to apply
+<BR><BR>
+
+<PRE>
+grant codeBase "URL" {
+   permission permission_class_name "target_name", "action";
+};
+</PRE>
+<BR>
+The
+codeBase is a URL which specifies a code location. The URL is either
+"http://etc" or "file:/etc". Actually any URL can be used, but there needs to
+be a way to access the code via the URL. Currently only http and local file
+accesses are support. Always use the forward slash (/) in the URL even on
+Windows machines. If no codeBase is given in a grant block, that block applies
+to all classes.
+<BR>
+<BR>The
+exact meaning of a codeBase depends on the characters on the end. 
+<BR><BR>
+<TABLE >
+<COLGROUP>
+      <COL width="86">
+      <COL width="435">
+</COLGROUP>
+<TR>
+<TD WIDTH=86 >
+Ending<BR>
+</TD>
+<TD WIDTH=435 >
+Matches<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=86 >
+/<BR>
+</TD>
+<TD WIDTH=435 >
+All
+class files, not jar files, in specified directory
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=86 >
+/*<BR>
+</TD>
+<TD WIDTH=435 >
+All
+files, class &amp; jar, in specified directory
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=86 >
+/-<BR>
+</TD>
+<TD WIDTH=435 >
+All
+files, class &amp; jar, in specified directory and recursively in all
+subdirectories
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<PRE>
+grant codeBase "file:${user.home}/classes/-" {
+   permission file.io.FilePermission "&lt;&lt;ALL FILES&gt;&gt;", 
+      "read, write, execute, delete"; 
+};
+</PRE>
+When
+you use property expansion in the codeBase URL on a Windows machine, and file
+separator character in the expanded property is changed to a &#8220;/&#8221;.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 7, Java Security Model Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+CodeBase,
+Packages &amp; Jars
+
+</center></b>
+<BR>The
+following was determined by tests using JDK 1.2 (reference release) on rohan.
+<BR><BR>When
+using the codeBase to point to local files, the codeBase URL should point to
+one of:
+<BR><BR>
+
+<dl><dl>
+<dt>Directory<DL>
+<DT>file:/home/ma/whitney/
+<DT>file:/home/ma/whitney/*
+<DT>file:/home/ma/whitney/-</DL>
+<dt>Jar
+file
+<DL>
+<DT>file:/home/ma/whitney/test.jar</DL>
+<dt></dl></dl>
+<BR>The
+codeBase URL can not point directly to a .class file
+<BR><BR>The
+following will does not work
+<BR><BR>
+
+<dl><dl>
+<dt>file:/home/ma/whitney/Sample.class</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 7, Java Security Model Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Packages
+</center></b>
+<BR>
+If
+you have a package that is not in a jar file, the codeBase must point to the
+directory containing the root directory of the package and must end in "/-"
+<BR>
+<BR>Example<BR>Assume:<BR>
+
+<dl><dl>
+<dt>we
+have a class foo.Bar. 
+
+<dt>Bar.class
+is located in /home/ma/whitney/test/foo
+</dl></dl>
+<BR>Then
+the following grant clause will apply to the class foo.Bar
+<BR><BR>
+
+<PRE>
+grant codeBase "file:/home/ma/whitney/test/-" {
+   permission java.io.FilePermission "&lt;&lt;ALL FILES&gt;&gt;", 
+      "read, write";
+}
+</PRE>
+<BR>
+This
+means using just the codeBase and no jar file, one gives the classes in the
+same package file structure the same permissions.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 7, Java Security Model Slide # 19</A><!firstVideo19></pre></DIV>
+<DIV ALIGN=CENTER><B>CodeBase
+&amp; Domains
+</B><BR></DIV><BR>Using
+codeBase we can give different classes different permissions and different
+levels of the same permission. 
+<BR><BR>A
+Protection Domain (or just Domain<A NAME="Index15"></A>)
+includes all classes whose instances are granted the same set of permissions.
+<BR><BR>The
+policy file below creates two domains
+<BR><BR>
+
+<PRE>
+grant {
+   permission java.util.PropertyPermission "user.dir", "read";
+   permission file.io.FilePermission "&lt;&lt;ALL FILES&gt;&gt;", "read"; 
+};
+grant codeBase "file: /home/ma/whitney/goodRoot/-" {
+   permission java.io.FilePermission "&lt;&lt;ALL FILES&gt;&gt;","read,write"; 
+};
+</PRE>
+<BR>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Determining
+Permissions
+</H3>
+When
+an object (or class) from one domain calls code from another domain, the
+question is whose permissions are used? 
+<BR>
+<BR>When
+code performs some activity that requires a permission of type X, the
+intersection of all permissions of type X of all domains that currently have
+code on the execution stack is used.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 7, Java Security Model Slide # 20</A><!firstVideo20></pre></DIV>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+Domain
+Example
+</H3>
+Let
+the following java.policy file be used:
+<BR><BR>
+
+<PRE>
+grant {
+   permission java.util.PropertyPermission "user.dir", "read";
+   permission file.io.FilePermission "&lt;&lt;ALL FILES&gt;&gt;", "read"; 
+};
+grant codeBase "file: /home/ma/whitney/goodRoot/-" {
+   permission java.io.FilePermission "&lt;&lt;ALL FILES&gt;&gt;","read,write"; 
+};
+</PRE>
+<BR>Let
+the following class be located in directory /home/ma/whitney/goodRoot/good/.
+Then the class Naive can write files.
+<BR><BR>
+
+<PRE>
+package good;
+import sdsu.io.SimpleFile;
+import java.io.IOException;
+public class Naive<A NAME="Index16"></A> {
+   public static void main(String[] args ) throws IOException {
+      System.setSecurityManager(new SecurityManager());
+      write( "test", "Hi Mom" );
+   }
+   public static void write( String fileName, String contents ) 
+      throws IOException {
+      SimpleFile aFile = new SimpleFile( fileName );
+      aFile.setContents( contents );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 7, Java Security Model Slide # 21</A><!firstVideo21></pre></DIV>
+</PRE>
+
+<b><center>
+Example
+Continued
+
+</center></b>
+
+<PRE>
+
+</PRE>
+Let
+the following class be in the directory /home/ma/whitney/test
+<BR><BR>A
+security exception will be thrown when Naive.write() tries to write to the file.
+<BR><BR>
+Even
+though Naive has the permission to write files, the intersection of
+java.io.FilePermission&#8217;s of each domain on the stack is used to determine
+if Naive can actual write to a file. Since Sneaky&#8217;s method main() is on
+the stack, its permission is intersected with Naive's permission to determine
+if the write is allowed. Since Sneaky does not have permission to write, Naive
+is not allowed to write under these conditions.
+<BR>
+<BR>
+
+<PRE>
+import good.Naive; 
+import java.io.IOException;
+public class Sneaky<A NAME="Index17"></A>
+   {
+   public static void main(String[] args ) throws IOException
+      {
+      System.setSecurityManager(new SecurityManager());
+      Naive.write( "test", "I broke the rules!" );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 7, Java Security Model Slide # 22</A><!firstVideo22></pre></DIV>
+</PRE>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+Privileged
+Blocks<A NAME="Index18"></A></H3>
+<BR>When
+a privileged code is executed, the domains below the code in the execution
+stack are not used in determining the permissions of the code or any code
+called by the privileged block
+<BR><BR>Code
+is privileged if and only if it is:
+<BR><BR>
+
+<dl><dl>
+<dt>In
+the run() method of any implementation of the interface
+<DL>
+<DT>java.security.PrivilegedAction<A NAME="Index19"></A>
+or 
+
+<DT>java.security.PrivilegedExceptionAction<A NAME="Index20"></A></DL></dl></dl>
+<BR>
+
+<dl><dl>
+<dt>And
+the run() method is executed by the doPrivileged() method of
+java.security.AccessController<A NAME="Index21"></A>
+class.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 7, Java Security Model Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+Privileged
+Block
+
+</center></b>
+<BR>If
+we use the following implementation for Naive, then Sneaky can use Naive to
+write a file.
+<BR>
+<BR>
+
+<PRE>
+package good;
+import sdsu.io.SimpleFile;
+import java.io.IOException;
+import java.security.AccessController;
+import java.security.PrivilegedAction;
+public class Naive
+   {
+   public static void main(String[] args ) throws IOException  
+      {
+      System.setSecurityManager(new SecurityManager());
+      write( "test", "Hi Mom" );
+      }
+   public static void write( String fileName, String contents)  
+      {
+      AccessController.doPrivileged( 
+         new AlwaysWrite( fileName, contents ));
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 7, Java Security Model Slide # 24</A><!firstVideo24></pre></DIV>
+</PRE>
+
+<b><center>
+Privileged
+Block Continued
+
+</center></b>
+<BR>
+
+<PRE>
+class AlwaysWrite implements PrivilegedAction<A NAME="Index22"></A>
+   {
+   String fileName;
+   String contents;
+   public AlwaysWrite( String fileName, String contents)
+      {
+      this.fileName = fileName;
+      this.contents = contents;
+      }
+      
+   public Object run() 
+      {   
+      try
+         { 
+         SimpleFile aFile = new SimpleFile( fileName);
+         aFile.setContents( contents );
+         } 
+      catch (IOException error ) 
+         { System.err.println( "IOException in write"); }
+      return null;
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 7, Java Security Model Slide # 25</A><!firstVideo25></pre></DIV>
+</PRE>
+
+<b><center>
+Privilaged
+Block Exceptions
+
+</center></b>
+To
+pass the IOException thrown in the run method to the caller implement the
+PrivilegedExceptionAction interface, as is done below
+<BR>
+
+<PRE>
+package good;
+import sdsu.io.SimpleFile;
+import java.io.IOException;
+import java.security.AccessController;
+import java.security.PrivilegedExceptionAction;
+import java.security.PrivilegedActionException;
+public class Naive 
+   {
+   public static void write( String fileName, 
+                                 String contents)  throws IOException
+      {
+      try
+         {
+         AccessController.doPrivileged( 
+            new AlwaysWrite( fileName, contents ));
+         }
+      catch( PrivilegedActionException IO)
+         {
+         throw (IOException) IO.getException();
+         }
+      } 
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 7, Java Security Model Slide # 26</A><!firstVideo26></pre></DIV>
+<PRE>class AlwaysWrite implements PrivilegedExceptionAction<A NAME="Index23"></A>
+   {
+   String fileName;
+   String contents;
+   public AlwaysWrite( String fileName, String contents)
+      {
+      this.fileName = fileName;
+      this.contents = contents;
+      }
+      
+   public Object run() throws IOException
+      {   
+      SimpleFile aFile = new SimpleFile( fileName);
+      aFile.setContents( contents );
+      return null;
+      }
+   }</PRE>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 7, Java Security Model Slide # 27</A><!firstVideo27></pre></DIV>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+Encryption<A NAME="Index24"></A></H2>
+
+<b><center>
+Public/Private
+Key Encryption:
+
+</center></b>
+<BR>Two
+keys are used encrypt/decrypt messages.
+<BR><BR>The
+public key<A NAME="Index25"></A>
+is something that is well known, i.e. published.
+<BR><BR>The
+private key<A NAME="Index26"></A>
+is kept secret and secure
+<BR><BR>
+A
+message encrypted with the private key can only be decrypted with the
+corresponding public key. The public key can only decrypt messages encrypted
+with the corresponding private key. A message encrypted with the public key can
+only be decrypted with the corresponding private key. The private key can only
+decrypt messages encrypted with the corresponding public key.
+<BR>
+<BR>DSA<A NAME="Index27"></A>
+and RSA<A NAME="Index28"></A>
+are different algorithms used to encrypt/decrypt messages with public/private
+keys
+<BR><BR>
+
+<b><center>
+Public/Private
+Key Encryption Signatures
+
+</center></b>
+<BR>An
+entity encrypts information with its own private key.
+<BR><BR>The
+resulting encrypted message can come only from the holder of the private key
+<BR><BR>Anyone
+with access to the public key can verify that the message was created by the
+holder of the private key
+<BR><BR>This
+is a digital signature<A NAME="Index29"></A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 7, Java Security Model Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+Public/Private
+Key Secure Messages
+
+</center></b>
+<BR>An
+entity encrypts a message with your public key
+<BR><BR>Then
+only those that have access to your private key can decrypt the message
+<BR><BR>
+
+<b><center>
+One-Way
+Encryption
+
+</center></b>
+<BR>SHA1<A NAME="Index30"></A>
+and MD5<A NAME="Index31"></A>
+are common one-way encryption algorithms
+<BR><BR>One-way
+encryption algorithms are not reversible
+<BR><BR>
+Given
+the output of a one-way encryption algorithm you can not compute the input that
+gave the output. A goal of one-way encryption algorithms is to be one-to-one.
+That is a given output can only be achieved by one input.
+<BR><BR>One-way
+encryption can be used to sort a password file. Store the one-way encrypted
+passwords in the file. If someone reads the password file they can not decrypt
+your encrypted password. When you enter your password, it can be encrypted and
+the result checked with the entry in the password file.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 7, Java Security Model Slide # 29</A><!firstVideo29></pre></DIV>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+Encryption
+&amp; Signing Java jar files
+</H3>
+<BR>Java
+jar files can be digitally signed
+<BR><BR>You
+can grant permissions to code based on who signed the code
+<BR><BR>To
+sign a jar file you need public/private keys and a certificate<A NAME="Index32"></A>
+validating the public key
+<BR><BR>
+
+<b><center>
+Obtaining
+a Certificate &amp; keys
+
+</center></b>
+<BR>Some
+options:
+<BR><BR>
+
+<dl><dl>
+<dt>Contact
+a certificate authority<A NAME="Index33"></A><DL>
+<DT>Verisign,
+Thawte, Entrust are examples
+</DL>
+<dt>
+<dt>Run
+your own certificate authority
+<DL>
+<DT>Netscape
+&amp; Microsoft will sell you certificate severs
+</DL>
+<dt>
+<dt>Use
+JDK 1.2 keytool to generate self-signed certificate
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 7, Java Security Model Slide # 30</A><!firstVideo30></pre></DIV>
+<A NAME="Heading16"></A><H3 ALIGN=CENTER>
+Using
+keytool<A NAME="Index34"></A></H3>
+<BR>See
+the 
+<A HREF="http://java.sun.com/products/jdk1.2/docs/tooldocs/solaris/keytool.html">http://java.sun.com/products/jdk1.2/docs/tooldocs/solaris/keytool.html</A>
+for background material and details on running the keytool
+<BR><BR>The
+command:
+<BR><BR>
+
+<PRE>
+   keytool -genkey -alias eli
+</PRE>
+<BR>Will
+produce public/private keys with certificate.
+<BR><BR>The
+public/private keys are given the alias<A NAME="Index35"></A>
+"eli"
+<BR><BR>These
+will be placed in the file .keystore in your home directory
+<BR><BR>
+The
+following is a sample interaction with keytool 
+<BR><BR>rohan
+16-&gt; keytool -genkey -alias eli
+<BR>Enter
+keystore password:  *****
+<BR>What
+is your first and last name?
+<BR>
+ [Unknown]:  Roger Whitney
+<BR>What
+is the name of your organizational unit?
+<BR>
+ [Unknown]:  Department of Mathematical and Computer Sciences in the College of
+Sciences
+<BR>What
+is the name of your organization?
+<BR>
+ [Unknown]:  San Diego State University
+<BR>What
+is the name of your City or Locality?
+<BR>
+ [Unknown]:  San Diego
+<BR>What
+is the name of your State or Province?
+<BR>
+ [Unknown]:  California
+<BR>What
+is the two-letter country code for this unit?
+<BR>
+ [Unknown]:  US
+<BR>Is
+&lt;CN=Roger Whitney, OU=Department of Mathematical and Computer Sciences in
+the College of Sciences, O=San Diego State University, L=San Diego,
+ST=California, C=US&gt; correct?
+<BR>
+ [no]:  yes
+<BR><BR>Enter
+key password for &lt;eli&gt;
+<BR>
+       (RETURN if same as keystore password):  *******
+<BR>
+<BR>The
+command:
+<BR><BR>
+
+<PRE>
+   keytool -list &#8211;v
+</PRE>
+will
+display information all the keys/certificates in your .keystore file
+<BR><BR>
+Here
+is the result of the command on the newly created .keystore file
+<BR><BR>rohan
+20-&gt; keytool -list -v
+<BR>Enter
+keystore password:  *****
+<BR><BR>Keystore
+type: jks
+<BR>Keystore
+provider: SUN
+<BR><BR>Your
+keystore contains 1 entry:
+<BR><BR>Alias
+name: eli
+<BR>Creation
+date: Mon Feb 08 10:11:41 PST 1999
+<BR>Entry
+type: keyEntry
+<BR>Certificate
+chain length: 1
+<BR>Certificate[1]:<BR>Owner:
+CN=Roger Whitney, OU=Department of Mathematical and Computer Sciences in the
+College of Sciences, O=San Diego State University, L=San Diego, ST=California,
+C=US
+<BR>Issuer:
+CN=Roger Whitney, OU=Department of Mathematical and Computer Sciences in the
+College of Sciences, O=San Diego State University, L=San Diego, ST=California,
+C=US
+<BR>Serial
+number: 36bf28d6
+<BR>Valid
+from: Mon Feb 08 10:11:34 PST 1999 until: Sun May 09 11:11:34 PDT 1999
+<BR>Certificate
+fingerprints:
+<BR>
+        MD5:  D0:77:7C:64:ED:26:C5:3E:0A:D4:03:D6:4C:EA:46:47
+<BR>
+        SHA1: F4:79:48:65:F3:CC:43:80:42:43:1A:ED:E0:CD:67:CB:3B:C1:F8:4F
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 7, Java Security Model Slide # 31</A><!firstVideo31></pre></DIV>
+<A NAME="Heading17"></A><H3 ALIGN=CENTER>
+Creating
+a jar<A NAME="Index36"></A>
+File
+</H3>
+<BR>Use
+the jar command, part of JDK1.2, to create a jar file
+<BR><BR>See
+the 
+<A HREF="http://java.sun.com/products/jdk1.2/docs/tooldocs/solaris/jar.html">http://java.sun.com/products/jdk1.2/docs/tooldocs/solaris/jar.html</A>
+for more details 
+<BR><BR>The
+command:
+<BR><BR>
+
+<PRE>
+   jar -cf fileName.jar * 
+</PRE>
+<BR>will
+place all files in the current directory and recursively all subdirectories
+with their files into the jar file "fileName.jar"
+<BR><BR>
+When
+you start creating jar files, you should keep your .java files and the .class
+files in separate directory structures. This makes it easy to create a jar file
+without including the source.
+<BR>
+<BR>Going
+back to the good.Naive class example. I changed directory to the parent
+directory of good. I then create a jar file containing the binaries for the
+package good.
+<BR>
+<BR>rohan
+36-&gt; jar -cf good.jar *
+<BR>rohan
+37-&gt; ll
+<BR>total
+4
+<BR>drwx------
+  2 whitney       512 Feb  8 10:18 good/
+<BR>-rw-------
+  1 whitney      2213 Feb  8 10:22 good.jar
+<BR>
+<BR><BR>
+
+<b><center>
+Signing
+a Jar file
+
+</center></b>
+<BR>Use
+jarsigner<A NAME="Index37"></A>
+to sign a jar file
+<BR><BR>See
+the 
+<A HREF="http://java.sun.com/products/jdk1.2/docs/tooldocs/solaris/jarsigner.html">http://java.sun.com/products/jdk1.2/docs/tooldocs/solaris/jarsigner.html</A>
+for more information
+<BR><BR>The
+command:
+<BR>
+
+<PRE>
+   
+   jarsigner -signedjar signedFile.jar existing.jar aliasName
+</PRE>
+<BR>will
+create sign the jar file &#8220;existing.jar&#8221; with the alias "aliasName"
+and name the resulting jar file "signedFile.jar"
+<BR><BR>The
+alias "aliasName" must be known in your .keystore file
+<BR><BR>
+The
+following shows the signing of the jar file good.jar and the contents of the
+new jar file.
+<BR>
+<BR>rohan
+38-&gt; jarsigner -signedjar signedGood.jar good.jar eli
+<BR>Enter
+Passphrase for keystore: *****
+<BR>Enter
+key password for eli: *******
+<BR>rohan
+39-&gt; ls
+<BR>good/
+          good.jar        signedGood.jar
+<BR>rohan
+40-&gt; ll
+<BR>total
+8
+<BR>drwx------
+  2 whitney       512 Feb  8 10:18 good/
+<BR>-rw-------
+  1 whitney      2213 Feb  8 10:22 good.jar
+<BR>-rw-------
+  1 whitney      3620 Feb  8 10:23 signedGood.jar
+<BR>rohan
+41-&gt; jar -tf good.jar 
+<BR>META-INF/<BR>META-INF/MANIFEST.MF<BR>good/<BR>good/Naive.class<BR>good/Naive$1.class<BR>good/AlwaysWrite.class<BR>rohan
+42-&gt; jar -tf signedGood.jar 
+<BR>META-INF/MANIFEST.MF<BR>META-INF/ELI.SF<BR>META-INF/ELI.DSA<BR>META-INF/<BR>good/<BR>good/Naive.class<BR>good/Naive$1.class<BR>good/AlwaysWrite.class<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 7, Java Security Model Slide # 32</A><!firstVideo32></pre></DIV>
+<A NAME="Heading18"></A><H2 ALIGN=CENTER>
+signedBy<A NAME="Index38"></A></H2>
+<BR>
+You
+can grant permissions to signed code. Your java.policy file must contain the
+location of your keystore file. The keystore entry is in URL format. It can be
+either an absolute URL or a relative URL, which will be relative to your
+java.policy file. The following java.policy file grants permission to read
+&amp; write files to any classes signed by "eli".
+<BR>
+<BR>
+
+<PRE>
+keystore ".keystore";
+grant {
+   permission java.util.PropertyPermission "user.dir", "read";
+};
+grant  signedBy "eli" {
+   permission java.io.FilePermission "&lt;&lt;ALL FILES&gt;&gt;", 
+      "read,write"; 
+};
+</PRE>
+<BR>You
+can use signedBy with codeBase in any order
+<BR><BR>
+
+<PRE>
+keystore ".keystore";
+grant {
+   permission java.util.PropertyPermission "user.dir", "read";
+};
+grant codeBase "file:${user.home}/goodRoot/signedGood.jar",
+    signedBy "eli" {
+   permission java.io.FilePermission "&lt;&lt;ALL FILES&gt;&gt;", 
+      "read,write"; 
+};
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 7, Java Security Model Slide # 33</A><!firstVideo33></pre></DIV>
+</PRE>
+
+<b><center>
+Why
+The Second Signer Field
+
+</center></b>
+<BR>
+
+<PRE>
+keystore ".keystore";
+grant {
+   permission java.util.PropertyPermission "user.dir", "read";
+};
+grant codeBase "file:${user.home}/goodRoot/signedGood.jar",
+    signedBy "eli" {
+   permission java.io.FilePermission "&lt;&lt;ALL FILES&gt;&gt;", 
+      "read,write", signedBy "eli"; 
+};
+</PRE>
+<BR>
+From
+the Java Security Architecture, section 3.3.1 Policy File Format:
+<BR><BR>"The
+reason for including the second signer field is to prevent spoofing when a
+permission class does not reside with the Java runtime installation. For
+example, a copy of the com.abc.TVPermission class can be downloaded as part of
+a remote JAR archive, and the user policy might include an entry that refers to
+it. Because the archive is not long-lived, the second time the
+com.abc.TVPermission class is downloaded, posssibly from a different web site,
+it is crucial that the second copy is authentic, as the presence of the
+permission entry in the user policy might reflect the user's confidence or
+belief in the first copy of the class bytecode."
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 7, Java Security Model Slide # 34</A><!firstVideo34></pre></DIV>
+<A NAME="Heading19"></A><H2 ALIGN=CENTER>
+Policy
+File<A NAME="Index39"></A></H2>
+<BR>Policy
+files can set a number of permissions beside SocketPermission. 
+<BR><BR>See
+<A HREF="http://java.sun.com/products/jdk1.2/docs/guide/security/permissions.html">http://java.sun.com/products/jdk1.2/docs/guide/security/permissions.html</A>
+for more details.
+<BR><BR>System
+wide Policy File
+<BR>
+
+<dl><dl>
+<dt>Located
+in {JavaHome}/jre/lib/security/ java.policy
+
+<dt>Loaded
+before user policy file
+</dl></dl>
+<BR>User
+Policy File
+<BR>
+
+<dl><dl>
+<dt>Default
+location is {UserHomeDirectory}/.java.policy
+</dl></dl>
+<BR>
+The
+location loading order and number of policy files loaded can be change by
+editing the file {JavaHome}/jre/lib/security/ java.security. 
+<BR><BR>
+
+<b><center>
+Loading
+another Policy File
+
+</center></b>
+The
+command
+<BR>
+<BR>
+
+<PRE>
+java &#8211;Djava.security.policy<A NAME="Index40"></A>=policyFileURL  anApp
+</PRE>
+<BR>will
+load in addition to the system wide policy file and the default user policy
+file (if it exits) the file indicated by the url. The url can be just a path to
+a file or an http url. (I don&#8217;t know if other forms of URLs will work.)
+<BR>
+<BR>
+
+<PRE>
+java &#8211;Djava.security.policy==policyFileURL  anApp
+</PRE>
+loads
+only the specified policy file. No other policy files are loaded. Using this
+flag we can set a different policy file per server object.
+<BR>
+<BR>
+
+<PRE>
+appletviewer &#8211;J-Djava.security.policy=policyFileURL  applet
+</PRE>
+loads
+the policy file in the appletviewer.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio35><A name="slide35">Doc 7, Java Security Model Slide # 35</A><!firstVideo35></pre></DIV>
+
+<b><center>
+Policy
+File Gotcha&#8217;s<BR>Policy File Flag not Used<A NAME="Index41"></A>
+</center></b>
+<BR>The
+-Djava.security.policy flag will be ignored if the "policy.allowSystemProperty"
+in the file {JavaHome}/jre/lib/security/java.security is set to false.
+<BR><BR>The
+default value is set to true
+<BR><BR><BR>
+
+<b><center>
+Policy
+Files not Checked<A NAME="Index42"></A>
+</center></b>
+<BR>If
+a security manager is not installed in an application, the policy files will
+not be checked.
+<BR><BR>The
+java flag:
+<BR><BR>
+
+<PRE>
+-Djava.security.manager<A NAME="Index43"></A>
+</PRE>
+<BR>insures
+that the default security manager will be installed.
+<BR><BR>Often
+you use this flag when specifying a policy file option:
+<BR><BR>java
+-Djava.security.manager &#8211;Djava.security.policy=~whitney/rmi/policFile myApp
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../rmiIntro/rmiIntro.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/security/security.html&width=0&type=alt>
+	</SUB> visitors since 08-Feb-99
+	&nbsp&nbsp&nbsp<A HREF="../rmiConfig/rmiConfig.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

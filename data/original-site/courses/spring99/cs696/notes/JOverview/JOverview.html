@@ -1,0 +1,936 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 36, Jini Overview
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Jini Overview
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../acl/acl.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 21-Jul-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 36, Jini Overview </H3></CENTER>
+<UL>
+<A HREF="JOverview.html#Heading1">Jini References</A><BR>
+<A HREF="JOverview.html#Heading2">What is Jini?</A><BR>
+<A HREF="JOverview.html#Heading3">Jini Services</A><BR>
+<A HREF="JOverview.html#Heading4">Jini Lookup Service</A><BR>
+<UL>
+<A HREF="JOverview.html#Heading5">Finding a Jini Lookup Service</A><BR>
+<A HREF="JOverview.html#Heading6">Multicast Discovery</A><BR>
+<A HREF="JOverview.html#Heading7">Lookup Service Basics</A><BR>
+<A HREF="JOverview.html#Heading8">The Service Proxy Code</A><BR>
+<A HREF="JOverview.html#Heading9">Service Proxy Code and Interfaces</A><BR>
+<A HREF="JOverview.html#Heading10">Service Proxy Code</A><BR>
+</UL>
+<A HREF="JOverview.html#Heading11">Leases</A><BR>
+<A HREF="JOverview.html#Heading12">Hello World Example</A><BR>
+<A HREF="JOverview.html#Heading13">Future of Jini</A><BR>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Jini
+References
+</H1>
+
+<b><center>
+Books
+</center></b>
+<BR><I>Core
+JINI
+</I>,
+Edwards and Joy, Prentice Hall, June 28 1999
+<BR><BR><I>JavaSpaces
+Principles, Patterns and Practice
+</I>,
+Freeman, Hupfer, Arnold, Addison-Wesley, June 1999
+<BR><BR><I>The
+Jini Specification
+</I>,
+Arnold, Wollrath, O'Sullivan, Scheifler, Waldo, Addison-Wesley, June 1999
+<BR><BR>
+
+<b><center>
+On-line
+</center></b>
+<BR>Sun&#8217;s
+Jini Web Site: 
+<BR>
+
+<dl><dl>
+<dt><A HREF="http://www.sun.com/jini/">http://www.sun.com/jini/</A></dl></dl>
+<BR>Jini
+Community Web Site: 
+<BR>
+
+<dl><dl>
+<dt><A HREF="http://www.jini.org/">http://www.jini.org/</A></dl></dl>
+<BR>Jini
+Corner: 
+<BR>
+
+<dl><dl>
+<dt><A HREF="http://www.artima.com/jini/index.html">http://www.artima.com/jini/index.html</A></dl></dl>
+<BR>Jini
+API, SDSU Copy: 
+<BR>
+
+<dl><dl>
+<dt><A HREF="http://www-rohan.sdsu.edu/doc/jini/">http://www-rohan.sdsu.edu/doc/jini/</A></dl></dl>
+<BR>A
+Jini Tutorial: 
+<BR>
+
+<dl><dl>
+<dt><A HREF="http://pandonia.canberra.edu.au/java/jini/tutorial/Jini.xml">http://pandonia.canberra.edu.au/java/jini/tutorial/Jini.xml</A></dl></dl>
+<BR>SDSU
+Jini Course: 
+<BR>
+
+<dl><dl>
+<dt><A HREF="http://www.eli.sdsu.edu/courses/spring99/cs696/index.html">http://www.eli.sdsu.edu/courses/spring99/cs696/index.html</A></dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 36, Jini Overview Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+What
+is Jini?
+</H1>
+<BR>Released
+by Sun in January 1999
+<BR><BR>Jini
+&#8211; a general infrastructure for distributed computing between devices on a
+network
+<BR><BR>"Jini
+technology provides simple mechanisms which enable devices to plug together to
+form an impromptu community - a community put together without any planning,
+installation, or human intervention."
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 36, Jini Overview Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Jini
+Scenarios
+
+</center></b>
+<BR>Digital
+camera and pictures
+<BR><BR>
+
+<dl><dl>
+<dt>Camera
+finds network printer to print pictures
+
+<dt>Camera
+finds network disk drive to save pictures
+
+<dt>Camera
+turns on lights in the room before taking a picture
+</dl></dl>
+<BR><BR><BR>Palm
+Pilot
+<BR><BR>
+
+<dl><dl>
+<dt>Student
+uses Palm pilot to select classes and downloads class schedule into Palm pilot
+calendar
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 36, Jini Overview Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading3"></A><H1 ALIGN=CENTER>
+Jini
+Services<A NAME="Index1"></A></H1>
+<BR>Service<BR>
+
+<dl><dl>
+<dt>An
+entity that can be used by a person, program or another service
+</dl></dl>
+Examples
+of a Service
+<BR>
+
+<dl><dl>
+<dt>Storage
+<dt>A
+computation 
+
+<dt>Software
+filter
+
+<dt>Hardware
+device
+
+<dt>A
+user
+
+<dt></dl></dl>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 36, Jini Overview Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Standard
+Jini Services
+
+</center></b>
+<BR>Lookup
+Service
+<BR>Transaction
+Manager
+<BR>JavaSpaces
+Service
+<BR><BR>
+
+<b><center>
+Jini
+Distribution
+
+</center></b>
+<BR>Contains:<BR>
+
+<dl><dl>
+<dt>Standard
+services 
+
+<dt>API
+for developing Jini clients and servers
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 36, Jini Overview Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading4"></A><H1 ALIGN=CENTER>
+Jini
+Lookup Service<A NAME="Index2"></A></H1>
+<BR>A
+Server register a service with lookup service
+<BR><BR>A
+Client finds services via the lookup service
+<BR><BR><BR>
+
+<b><center>
+Registering
+a Service
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=110 WIDTH=209 SRC="JOverview01.gif">
+</center></b>
+<BR><BR>
+
+<b><center>
+Finding
+a Service
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=103 WIDTH=306 SRC="JOverview02.gif">
+</center></b>
+<BR><BR>
+
+<b><center>
+Interacting
+with a Service
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=24 WIDTH=306 SRC="JOverview03.gif">
+</center></b>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 36, Jini Overview Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Finding
+a Jini Lookup Service<A NAME="Index3"></A></H2>
+
+<b><center>
+(Discovery
+and Join<A NAME="Index4"></A>)
+</center></b>
+<BR>There
+are two ways one can find a Jini lookup service
+<BR><BR>
+<UL>
+<LI>   Unicast
+Discovery<A NAME="Index5"></A></UL>
+<dl><dl>
+<dt>
+<dt>Each
+Jini lookup service is bound to a TCP port on a host
+
+<dt>Open
+a connection the correct host and port number for a Jini lookup service 
+</dl></dl>
+<BR><BR>
+<UL>
+<LI>   Multicast
+Discovery<A NAME="Index6"></A></UL>
+<dl><dl>
+<dt>
+<dt>Jini
+lookup services support IP multicast (224.0.1.85)
+
+<dt>Each
+lookup service has a list of group names
+
+<dt>Clients
+and servers can do a multicast broadcast for Jini lookup services with:
+<DL>
+<DT>One
+or more specific group names, or
+
+<DT>The
+default group name
+</DL>
+<dt></dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 36, Jini Overview Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Multicast
+Discovery
+</H2>
+
+<b><center>
+The
+Good
+
+</center></b>
+<BR>Allows
+a Jini-aware device to connect to a network without knowledge of the network.
+<BR><BR>
+That
+is there is no need to configure the device to know about the services on the
+network. Anyone can plug in the device, and it will find the Jini lookup
+service and know about the available services.
+<BR>
+<BR><BR>
+
+<b><center>
+The
+Bad
+
+</center></b>
+<BR>Most
+network administers turn off IP multicast when possible.
+<BR>
+This
+means most networks must be modified to support Jini.
+<BR><BR>
+<BR>
+
+<b><center>
+The
+Ugly
+
+</center></b>
+<BR>Sun&#8217;s
+Jini PR implies that a Jini system needs no setup.
+<BR><BR>A
+Jini system needs at least one lookup service running and multicast to be
+supported.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 36, Jini Overview Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Lookup
+Service Basics
+</H2>
+<BR>Server
+registers with lookup service:
+<BR><BR>
+
+<dl><dl>
+<dt>Unique
+ID
+
+<dt>Service
+attributes
+
+<dt>Service
+proxy code
+</dl></dl>
+<BR><BR>Client
+can:
+<BR><BR>
+
+<dl><dl>
+<dt>Request
+a service with a given ID
+
+<dt>Request
+a service that matches one or more attributes
+
+<dt>Request
+a single service or all services that match
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 36, Jini Overview Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+The
+Service Proxy Code
+</H2>
+<BR>Proxy
+is Java code that is downloaded to the client
+<BR><BR>Client
+uses proxy code to interact with the service
+<BR>
+
+<dl><dl>
+<dt>In
+the camera-printer example, the print driver would be part of the proxy code
+downloaded to the camera. This means that a user would not have to load the
+proper print driver on the camera before using a printer.
+</dl></dl>
+<BR>
+
+<b><center>
+<IMG HEIGHT=134 WIDTH=421 SRC="JOverview04.gif">
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=143 WIDTH=315 SRC="JOverview05.gif">
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=156 WIDTH=336 SRC="JOverview06.gif"><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 36, Jini Overview Slide # 11</A><!firstVideo11></pre></DIV>The
+Service Proxy Code
+
+</center></b>
+<BR>Proxy
+can be either:
+<BR>
+
+<dl><dl>
+<dt>RMI
+stub
+<DL>
+<DT>Uses
+Java&#8217;s RMI protocol to call server methods
+</DL>
+<dt>Java
+Serialized object
+<DL>
+<DT>Can
+use any protocol to communicate with server
+</DL></dl></dl>
+
+<dl><dl>
+<dt>This
+allows a Jini client to interact with devices that are not Jini aware. A third
+entity could register for the service and provide the proxy code. The code
+would have to use the devices native protocol to communicate with the device.
+</dl></dl>
+
+<dl><dl>
+<dt>
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 36, Jini Overview Slide # 12</A><!firstVideo12></pre></DIV></dl></dl>
+
+<b><center>
+RMI<A NAME="Index7"></A>
+&#8211; Remote Method Invocation
+
+</center></b>
+<BR>Java&#8217;s
+object version of RPC
+<BR><BR>
+
+<b><center>
+<IMG HEIGHT=158 WIDTH=407 SRC="JOverview07.gif">
+</center></b>
+<BR><BR>
+
+<b><center>
+Sample
+Client Code
+
+</center></b>
+<BR>
+
+<PRE>
+import java.rmi.*;
+import java.net.MalformedURLException;
+public class HelloClient  {
+   public static void main(String args[])  {
+      Hello remote =
+             (Hello) Naming.lookup( "rmi://eli.sdsu.edu/HelloServer");
+      String message = remote.sayHello();
+      System.out.println( message );
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 36, Jini Overview Slide # 13</A><!firstVideo13></pre></DIV>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Service
+Proxy Code and Interfaces
+</H2>
+<BR>The
+Jini client needs to know what methods to call to perform a given task &#8211;
+the service interface.
+<BR><BR>Before
+writing a Jini client, the service interface must exist
+<BR><BR><BR><BR><BR>
+
+<b><center>
+Service
+Proxy Code and Security
+
+</center></b>
+<BR>Java
+2 (jdk1.2) security model provides fine grain control over:
+<BR><BR>
+
+<dl><dl>
+<dt>What
+code can be downloaded to client?
+
+<dt>What
+system resources the proxy code can access
+</dl></dl>
+<BR><BR>
+Jini
+requires Java 2 for the security model
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 36, Jini Overview Slide # 14</A><!firstVideo14></pre></DIV>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+Service
+Proxy Code
+</H2>
+
+<b><center>
+The
+Good
+
+</center></b>
+<BR>Do
+not have to manually configure Jini clients with device drivers for each Jini
+service
+<BR><BR>RMI
+generates the proxy code automatically
+<BR><BR><BR>
+
+<b><center>
+The
+Bad
+
+</center></b>
+<BR>RMI
+can be slow
+<BR><BR>RMI
+can has connection problems on the Internet
+<BR><BR>Requires
+http server for distributing class definitions
+<BR><BR>Downloading
+class definitions requires programmers to be careful
+<BR><BR><BR>
+
+<b><center>
+The
+Ugly
+
+</center></b>
+<BR>For
+consumer products, standard interfaces for the proxy code do not yet exist
+<BR><BR>
+Jini.org
+is has a number of working groups to establish these standard interfaces. If
+these interfaces are not supported by manufactures of the devices, Jini will
+not see wide spread use. 
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 36, Jini Overview Slide # 15</A><!firstVideo15></pre></DIV>
+<A NAME="Heading11"></A><H1 ALIGN=CENTER>
+Leases<A NAME="Index8"></A></H1>
+<BR>Jini
+uses leases to keep information about services current
+<BR><BR><BR>Access
+to a service is leased for a given duration
+<BR><BR>If
+a client wants the service longer, it must request a lease renew before the end
+of the lease
+<BR><BR>At
+the end of a lease, a client&#8217;s access to the service is terminated
+<BR><BR><BR>
+
+<b><center>
+Lookup
+Service and Leases
+
+</center></b>
+<BR>Entries
+in the lookup service are leased
+<BR><BR>A
+device must renew the lease to remain listed in the lookup service
+<BR><BR>Lookup
+service leases are for a few minutes
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 36, Jini Overview Slide # 16</A><!firstVideo16></pre></DIV>
+<A NAME="Heading12"></A><H1 ALIGN=CENTER>
+Hello
+World Example
+</H1>
+<BR>This
+example:
+<BR>
+
+<dl><dl>
+<dt>Uses
+a null lease
+
+<dt>Uses
+unicast discovery &amp; join
+
+<dt>Is
+derived from an example in Noel Enete<A NAME="Index9"></A>&#8217;s
+Nuggets for Jini<A NAME="Index10"></A></dl></dl>
+<BR>
+
+<b><center>
+The
+Interface
+
+</center></b>
+<BR>
+
+<PRE>
+package whitney.jini.examples.hello;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+public interface HelloInterface<A NAME="Index11"></A> extends Remote 
+   {
+   public String sayHello() throws RemoteException;
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 36, Jini Overview Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+
+<b><center>
+HelloServer<A NAME="Index12"></A>
+Implementation
+
+</center></b>
+
+<PRE>
+package whitney.jini.examples.hello;
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceID;
+import net.jini.lookup.entry.Name;
+import com.sun.jini.lookup.ServiceIDListener;
+import com.sun.jini.lookup.JoinManager;
+import com.sun.jini.lease.LeaseRenewalManager;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import java.rmi.server.UnicastRemoteObject;
+public class HelloServer extends UnicastRemoteObject 
+   implements HelloInterface, ServiceIDListener
+   {
+   private ServiceID myID;
+   
+   public HelloServer() throws RemoteException 
+      {      }
+   public String sayHello () throws RemoteException
+      {
+      return ("Hello World from Jini!");
+      }
+   public void serviceIDNotify (ServiceID uniqueID)
+      {
+      myID = uniqueID;
+      System.out.println("server: ID set: " + myID );
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 36, Jini Overview Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+
+<b><center>
+Registering
+HelloServer with Lookup Service
+
+</center></b>
+<BR>
+
+<PRE>
+   public static void main (String[] args) throws Exception
+      {
+      System.setSecurityManager (new RMISecurityManager ());
+      HelloServer myServer = new HelloServer ();
+      Entry[] identityingAttributes = new Entry[1];
+      identityingAttributes[0] = new Name("HelloServer");
+      JoinManager myManager = new JoinManager 
+            (
+            myServer, 
+            identityingAttributes, 
+            myServer, 
+            new LeaseRenewalManager ()
+            );
+      System.out.println ("Server has joined a lookup service!");
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 36, Jini Overview Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+
+<b><center>
+HelloClient<A NAME="Index13"></A>Using
+the HelloServer &#8211; Unicast Discovery
+
+</center></b>
+<BR>
+
+<PRE>
+package whitney.jini.examples.hello;
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.discovery.LookupLocator;
+import net.jini.lookup.entry.Name; 
+import java.rmi.RMISecurityManager;
+public class HelloClient
+   {
+   public static void main (String[] args) throws Exception
+      {
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("HelloServer");
+      ServiceTemplate template = 
+         new ServiceTemplate (null, null, serverAttributes);
+      HelloInterface myServerInterface = 
+         (HelloInterface) registrar.lookup (template);
+      System.out.println ( myServerInterface.sayHello () );
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 36, Jini Overview Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+HelloClient<A NAME="Index14"></A>
+Multicast Discovery
+
+</center></b>
+<BR>
+
+<PRE>
+package whitney.jini.examples.discoveryJoin;
+import java.io.IOException;
+import java.rmi.RMISecurityManager;
+import net.jini.core.discovery.LookupLocator;
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.discovery.DiscoveryEvent;
+import net.jini.discovery.DiscoveryListener;
+import net.jini.discovery.LookupDiscovery;
+import net.jini.lookup.entry.Name; 
+import sdsu.util.ProgramProperties;
+public class HelloClient  implements DiscoveryListener {
+   public static void main (String[] args) throws Exception {
+      System.setSecurityManager (new RMISecurityManager ());
+      ProgramProperties flags = new ProgramProperties( args);
+      if ( !flags.containsKey(  "group") ) {
+         System.out.println( "Usage: java HelloClient -group=groupName" );
+         System.exit(0);
+      }
+      String groupsString = flags.getString( "group" );
+      new HelloClient( groupsString );
+      // discovery nneds some time to work
+      Thread.currentThread().sleep( 1000 * 15 );
+      }
+   
+   public HelloClient( String group ) throws IOException {
+      String[] serverGroup = { group };
+      LookupDiscovery findAllLookupServices = 
+         new LookupDiscovery( serverGroup );
+      
+      findAllLookupServices.addDiscoveryListener( this );
+   }
+   
+   public void discovered(DiscoveryEvent lookupService ) {
+      findServer( lookupService);
+   }
+   public void discarded(DiscoveryEvent lookupService) { // don&#8217;t care about this}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 36, Jini Overview Slide # 21</A><!firstVideo21></pre></DIV>
+</PRE>
+
+<b><center>
+HelloClient
+Multicast Discovery
+
+</center></b>
+<BR>
+
+<PRE>
+   private void findServer( DiscoveryEvent event)  {
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("HelloServer");
+      ServiceTemplate template = new ServiceTemplate (null, null, serverAttributes);
+      try  {
+         ServiceRegistrar lookupServices[] = event.getRegistrars();
+         for (int k = 0; k &lt; lookupServices.length; k++) {
+            HelloInterface myServerInterface = 
+                  (HelloInterface) lookupServices[k].lookup (template);
+            if (myServerInterface != null ){
+               System.out.println ( myServerInterface.sayHello () );
+            } else{
+               System.out.println ( "No server yet" );
+            }
+         }
+      } catch (Exception lookupProblem)  {
+         lookupProblem.printStackTrace();
+      }
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 36, Jini Overview Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Transaction
+Manager<A NAME="Index15"></A>
+
+</center></b>
+<BR>Uses
+a two-phase commit protocol to provide ACID transactions
+<BR><BR>ACID:<BR>
+
+<dl><dl>
+<dt>Atomicity</dl></dl>
+
+<dl><dl>
+<dt>All
+operations in the transactions must occur or none of them can occur
+</dl></dl>
+
+<dl><dl>
+<dt>Consistency</dl></dl>
+
+<dl><dl>
+<dt>Completion
+of a transaction must leave the system in a consistent state
+</dl></dl>
+
+<dl><dl>
+<dt>Isolation</dl></dl>
+
+<dl><dl>
+<dt>Transactions
+must not affect each other
+</dl></dl>
+
+<dl><dl>
+<dt>Durability</dl></dl>
+
+<dl><dl>
+<dt>The
+results of the transaction should be as persistent as the entities partaking in
+the transaction
+</dl></dl>
+<BR>Transaction
+manager provides the framework to perform ACID transactions
+<BR><BR>Objects
+in the transaction are responsible for insuring the ACID properties are carried
+out.
+<BR><BR><BR>Transaction
+protocol is very general to allow for a wide range of applications
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 36, Jini Overview Slide # 23</A><!firstVideo23></pre></DIV>
+
+<b><center>
+Other
+Jini Topics
+
+</center></b>
+<BR>JavaSpaces<BR>
+
+<dl><dl>
+<dt>Shares
+data between separate parts of distributed program
+</dl></dl>
+<BR>Remote
+Events
+<BR>
+
+<dl><dl>
+<dt>Allows
+Jini devices to be notified of events on remote machines
+</dl></dl>
+<BR>Activation<BR>
+
+<dl><dl>
+<dt>Insures
+services remain active
+
+<dt>Restarts
+services when needed
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 36, Jini Overview Slide # 24</A><!firstVideo24></pre></DIV>
+<A NAME="Heading13"></A><H1 ALIGN=CENTER>
+Future
+of Jini
+</H1>
+<BR>Work
+in progress
+<BR><BR>
+
+<dl><dl>
+<dt>Need
+standard interfaces for common devices
+
+<dt>Need
+manufactures to build in Jini support
+</dl></dl>
+<BR>Competitors<BR><BR>
+
+<dl><dl>
+<dt>Microsoft&#8217;s
+Universal Plug &amp; Play
+</dl></dl>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../acl/acl.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/JOverview/JOverview.html&width=0&type=alt>
+	</SUB> visitors since 21-Jul-99
+	&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

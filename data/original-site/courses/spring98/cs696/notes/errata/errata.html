@@ -1,0 +1,438 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 13, Errata HelloServer, Client Remotes, LocalRegistry, Serialization
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Errata HelloServer, Client Remotes, LocalRegistry, Serialization</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 13, Errata HelloServer, Client Remotes, LocalRegistry, Serialization </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="errata.html#RTFToC1"> An Improved HelloServer</a>
+<li><a href="errata.html#RTFToC2"> Error On Exporting Remotes from Client</a>
+<li><a href="errata.html#RTFToC3"> Running a Server without Running RMIRegistry</a>
+<li><a href="errata.html#RTFToC4"> Taking Control of Serialization</a><ol>
+<li><a href="errata.html#RTFToC5"> Externalizable - A better way to take Control</a></ol></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  <hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 13, Errata HelloServer, Client Remotes, LocalRegistry, Serialization Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<center><h2>
+<a name="RTFToC1">
+An Improved HelloServer
+</a></h2></center>
+Improvements:
+
+<dl><dl>
+<dt>Use InetAddress to get local host name
+<dt>sayHello does not throw RemoteException
+<dt></dl></dl>
+
+<pre>
+package whitney.rmi.examples.basic;
+
+import java.rmi.*;
+import java.rmi.server.UnicastRemoteObject;
+import java.io.IOException;
+import java.rmi.server.*;
+import java.net.InetAddress;
+import sdsu.util.ProgramProperties;
+import sdsu.rmi.server.*;
+
+public class HelloServer 
+      extends UnicastRemoteObject
+      implements Hello
+   {
+
+   public HelloServer() throws RemoteException 
+      {
+      }
+
+   public String sayHello() 
+      {
+      return  "Hello World from " + getHostName();
+      }
+
+   protected static String getHostName()
+      {
+      try
+         {
+         return InetAddress.getLocalHost().getHostName();
+         }
+      catch (java.net.UnknownHostException who)
+         {
+         return "Unknown";
+         }
+      }
+</pre>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 13, Errata HelloServer, Client Remotes, LocalRegistry, Serialization Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<pre>
+    private static String getHelloHostAddress( String args[] ) 
+      throws IOException
+      {
+      ProgramProperties flags = new ProgramProperties( args );
+      String port = flags.getString( "port", "1099" );
+
+      String host = flags.getString( "host", getHostName());
+      
+      return  "rmi://" + ":" + port + "/HelloServer";
+      }
+      
+   public static void main(String args[])
+      {
+      // Create and install a security manager
+      System.setSecurityManager(new RMISecurityManager());
+
+      try 
+         {
+         String serverAddress = getHelloHostAddress( args );
+
+         HelloServer serverObject = new HelloServer();
+         
+         Naming.rebind( serverAddress, serverObject);
+      
+         System.out.println("HelloServer bound in registry");
+         } 
+      catch (Exception e) 
+         {
+         System.out.println("HelloServer err: ");
+         e.printStackTrace();
+         }
+      }
+   }
+</pre>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 13, Errata HelloServer, Client Remotes, LocalRegistry, Serialization Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+
+<center><h2>
+<a name="RTFToC2">
+Error On Exporting Remotes from Client
+</a></h2></center>
+<br>
+On slide 21 of Doc 11, RMI Server Methods a comment in the code stated that the
+client needed to be run on the same machine as the rmiregistry<br>
+<br>
+This is false. <br>
+<br>
+The original has been corrected<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 13, Errata HelloServer, Client Remotes, LocalRegistry, Serialization Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC3">
+Running a Server without Running RMIRegistry
+</a></h2></center>
+<br>
+To run this example<br>
+<br>
+1. Compile the Client, Server and the interface<br>
+<br>
+2. Create the stub and skeletons by running rmic on the server<br>
+<br>
+3. Move the client and stub to the client machine<br>
+<br>
+4. Run the server <br>
+<br>
+5. Run the client<br>
+
+
+<b><center>
+The Interface
+</center></b>
+
+
+<pre>
+package whitney.rmi.examples.basic;
+
+public interface Hello extends java.rmi.Remote 
+   {
+   String sayHello() throws java.rmi.RemoteException;
+   }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 13, Errata HelloServer, Client Remotes, LocalRegistry, Serialization Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ The Client
+</center></b>
+
+<pre>
+package whitney.rmi.examples.basic;
+
+import java.rmi.*;
+import java.net.MalformedURLException;
+import java.io.IOException;
+import java.rmi.server.*;
+import sdsu.util.ProgramProperties;
+import sdsu.rmi.server.*;
+
+public class HelloClient 
+   {
+   public static void main(String args[]) 
+      {
+      try 
+         {
+         String server = getHelloHostAddress( args);
+
+         Hello remote = (Hello) Naming.lookup( server );
+         String message = remote.sayHello();
+         System.out.println( message );
+         } 
+      catch ( Exception error) 
+         {
+         error.printStackTrace();
+         }
+      }
+
+   private static String getHelloHostAddress( String args[] ) 
+      throws IOException
+      {
+      ProgramProperties flags = new ProgramProperties( args );
+      String host = flags.getString( "h" );
+      String port = flags.getString( "p", "1099" );
+      
+      return "rmi://" + host + ":" + port + "/HelloServer";
+      }
+   }
+</pre>
+<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 13, Errata HelloServer, Client Remotes, LocalRegistry, Serialization Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ The Server
+</center></b>
+
+
+<pre>
+package whitney.rmi.examples.basic;
+
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.rmi.server.UnicastRemoteObject;
+import java.io.IOException;
+import java.rmi.server.*;
+import java.net.InetAddress;
+import sdsu.util.ProgramProperties;
+
+public class HelloServer 
+      extends UnicastRemoteObject
+      implements Hello
+   {
+
+   public HelloServer() throws RemoteException 
+      { }
+
+   public String sayHello() 
+      {
+      return  "Hello World from " + getHostName();
+      }
+
+   protected static String getHostName()
+      {
+      try
+         {
+         return InetAddress.getLocalHost().getHostName();
+         }
+      catch (java.net.UnknownHostException who)
+         {
+         return "Unknown";
+         }
+      }
+      
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 13, Errata HelloServer, Client Remotes, LocalRegistry, Serialization Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ //The Important Part
+</center></b>
+
+<pre>
+
+   public static void main(String args[])
+      {
+      // Create and install a security manager
+      System.setSecurityManager(new RMISecurityManager());
+      
+      try 
+         {
+         ProgramProperties flags = 
+               new ProgramProperties( args );
+         int port = flags.getInt( "p", 1099 );
+         String serverLabel =  "HelloServer";
+
+         HelloServer serverObject = new HelloServer();
+         Registry localRegistry = 
+            LocateRegistry.createRegistry(port);
+
+         localRegistry.rebind( serverLabel, serverObject);
+      
+         System.out.println("HelloServer bound in registry");
+         }
+
+      catch (Exception e) 
+         {
+         System.out.println("HelloServer err: ");
+         e.printStackTrace();
+         }
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 13, Errata HelloServer, Client Remotes, LocalRegistry, Serialization Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC4">
+Taking Control of Serialization
+</a></h2></center>
+
+<pre>
+class Roger implements Serializable
+   {
+   private int lowBid;
+   private float averageBid;
+   private int highBid;
+   
+   public Roger(int lowBid, int highBid )
+      {
+      this.lowBid = lowBid;
+      this.highBid = highBid;
+      averageBid = (lowBid + highBid)/2;
+      }
+   
+   private void readObject( ObjectInputStream in) 
+      throws IOException
+      {
+      lowBid = in.readInt();
+      averageBid = in.readFloat();
+      highBid = in.readInt();
+      }
+
+   private void writeObject( ObjectOutputStream out) 
+      throws IOException
+      {
+      out.writeInt( lowBid );
+      out.writeFloat( averageBid );
+      out.writeInt( highBid );
+      }
+            
+   public String toString()
+      {
+      return " " + lowBid + " " + averageBid;
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 13, Errata HelloServer, Client Remotes, LocalRegistry, Serialization Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC5">
+Externalizable - A better way to take Control
+</a></h3></center>
+
+
+<pre>
+class Roger implements Externalizable
+   {
+   private int lowBid;
+   private float averageBid;
+   private int highBid;
+   
+   public Roger() {}; //Required
+   
+   public Roger(int lowBid, int highBid )
+      {
+      this.lowBid = lowBid;
+      this.highBid = highBid;
+      averageBid = (lowBid + highBid)/2;
+      }
+   
+   public void readExternal( ObjectInput in) 
+      throws IOException
+      {
+      lowBid = in.readInt();
+      averageBid = in.readFloat();
+      highBid = in.readInt();
+      }
+
+   public void writeExternal( ObjectOutput out) 
+      throws IOException
+      {
+      out.writeInt( lowBid );
+      out.writeFloat( averageBid );
+      out.writeInt( highBid );
+      }
+            
+   public String toString()
+      { return " " + lowBid + " " + averageBid; }
+   }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 13, Errata HelloServer, Client Remotes, LocalRegistry, Serialization Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Test Program for last two Examples
+</center></b>
+
+<pre>
+import java.io.*;
+
+public class Test
+   {
+   public static void main( String args[] ) throws Exception 
+      {
+      serialize();
+      deserialize();
+      System.out.println( "Done" );
+      }
+      
+   public static void serialize() throws Exception
+      {
+      OutputStream outputFile = 
+            new FileOutputStream( "Serialized" );
+      ObjectOutputStream cout = 
+            new ObjectOutputStream( outputFile );
+      cout.writeObject( new Roger( 1, 5));
+      cout.close();
+      }   
+   
+   public static void deserialize() throws Exception 
+      {
+      InputStream inputFile = 
+         new FileInputStream( "Serialized" );
+      ObjectInputStream cin = 
+         new ObjectInputStream( inputFile );
+      System.out.println( cin.readObject() );
+      }
+   }
+
+
+
+</pre>
+  
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/errata/errata.html&width=0&type=alt>
+</sub> visitors since 24-Feb-98
+</center>
+

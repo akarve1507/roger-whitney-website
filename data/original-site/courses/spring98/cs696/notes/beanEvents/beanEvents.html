@@ -1,0 +1,923 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 32, JavaBean Events & Properties
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+JavaBean Events & Properties</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 30-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 32, JavaBean Events & Properties </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="beanEvents.html#RTFToC1">References</a>
+<li><a href="beanEvents.html#RTFToC2"> Events</a><ol>
+<li><a href="beanEvents.html#RTFToC3">Unicast - Multicast Listener Registration</a>
+<li><a href="beanEvents.html#RTFToC4"> Event Delivery Semantics</a>
+<li><a href="beanEvents.html#RTFToC5"> Passing Data Between Beans</a>
+<li><a href="beanEvents.html#RTFToC6"> Event Adapters</a></ol>
+<li><a href="beanEvents.html#RTFToC7"> Properties</a><ol>
+<li><a href="beanEvents.html#RTFToC8">Indexed Properties</a>
+<li><a href="beanEvents.html#RTFToC9"> Bounded Properties</a>
+<li><a href="beanEvents.html#RTFToC10"> Constrained Properties</a></ol></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+
+<b><center>
+CS 696 Doc 32 JavaBean Events &amp; Properties
+</center></b>
+
+
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+<i>JavaBeans<sup>(TM)</sup> API Specification</i> Version 1.01, July 24, 1997,
+Graham Hamilton, editor, Sun Microsystems<br>
+<br>
+<i>Developing Java Beans</i>, Englander, O'Reilly, 1997, chapters 2-4, pp
+13-84<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 32, JavaBean Events & Properties Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+Events
+</a></h2></center>
+
+<center><h3>
+<a name="RTFToC3">Unicast
+- Multicast Listener Registration
+</a></h3></center>
+<br>
+A class that registers listeners normally accepts an number of listeners <br>
+<br>
+that is we have a multicast registration<br>
+
+
+<pre>
+   Vector listeners = new Vector();
+
+   public synchronized void addTimeAdvancedListener(
+          TimeAdvancedListener listener )
+      {
+      listeners.addElement( listener );
+      }
+</pre>
+<br>
+A class indicates a unicast registration by throwing the
+java.util.TooManyListenersException <br>
+<br>
+
+
+<pre>
+   TimeAdvancedListener myListener;
+
+   public synchronized void addTimeAdvancedListener(
+          TimeAdvancedListener listener ) throws 
+             java.util.TooManyListenersException
+      {
+      if ( myListener != null )
+         throw new TooManyListenersException();
+
+      myListener = listener;
+      }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 32, JavaBean Events & Properties Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC4">
+Event Delivery Semantics
+</a></h3></center>
+<br>
+Event delivery is done on event source thread<br>
+<br>
+If the event source has performance constrains and listeners could be slow, an
+event queue may be needed<br>
+
+
+<b><center>
+Concurrency Control
+</center></b>
+<br>
+Deadlock and race conditions can be a problem<br>
+<br>
+Events delivery is prone to deadlock<br>
+<br>
+A may deliver an event to B at the same moment as B is calling<br>
+a method on A<br>
+<br>
+JaveBean Spec recommends:<br>
+
+
+<dl><dl>
+<dt>event sources should use synchronized methods and synchronized blocks to
+synchronize access to the data structures that describe event listeners
+<dt>
+<dt>event sources should avoid holding their own internal locks when they call
+event listener methods
+<dt>
+<dt>event sources should use a synchronized block to locate the target
+listeners and then call the event listeners from unsynchronized code </dl></dl>
+<br>
+See next slide for example recommended code<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 32, JavaBean Events & Properties Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Recommended Concurrency Control
+</center></b>
+
+
+<pre>
+public interface ModelChangedListener extends 
+      java.util.EventListener 
+   {
+   void modelChanged(EventObject e);
+   }
+
+public abstract class Model 
+   {
+   private Vector listeners = new Vector(); 
+
+   public synchronized void addModelChangedListener( 
+         ModelChangedListener mcl) 
+      {
+      listeners.addElement(mcl);
+      }
+
+   public synchronized void removeModelChangedListener(
+         ModelChangedListener mcl) 
+      {
+      listeners.removeElement(mcl);
+      }
+
+   protected void notifyModelChanged() 
+      {
+      Vector l;
+      EventObject e = new EventObject(this);
+      
+      synchronized(this) { l = (Vector)listeners.clone(); }
+
+      for (int i = 0; i &lt; l.size(); i++) 
+         ((ModelChangedListener)l.elementAt(i)).modelChanged(e);
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 32, JavaBean Events & Properties Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC5">
+Passing Data Between Beans
+</a></h3></center>
+<br>
+Events can be used to pass data between beans as events contain state<br>
+
+
+<b><center>
+ExampleDatagramListener 
+</center></b>
+
+<pre>
+package beanExamples;
+
+public interface  DatagramListener extends java.util.EventListener
+   {
+   public void newData( DatagramEvent data );
+   }
+
+</pre>
+
+<b><center>
+DatagramEvent
+</center></b>
+
+<pre>
+package beanExamples;
+
+public class DatagramEvent extends java.util.EventObject
+   {
+   int datagram;
+   
+   public DatagramEvent( SDSUDataSource source, int data)
+      {
+      super( source );
+      datagram = data;
+      }
+   
+   public int getDatagram()
+      {
+      return datagram;
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 32, JavaBean Events & Properties Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ SDSUDataConsumer 
+</center></b>
+
+<pre>
+package beanExamples;
+
+public class SDSUDataConsumer implements  DatagramListener
+   {
+   public void newData( DatagramEvent datagram )
+      {
+      SDSUDataSource mySource = 
+         (SDSUDataSource) datagram.getSource();
+
+      int data = datagram.getDatagram();
+
+      System.out.println( "Source: " + mySource.getName() + 
+                        " data: " + data );
+      }
+   }
+</pre>
+<br>
+Note that there are two ways to get data from the SDSUDataSource<br>
+<br>
+The source is passed as part of the event, can interact with the source object
+directly<br>
+<br>
+The event object can contain information that the listener can access<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 32, JavaBean Events & Properties Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ SDSUDataSource
+</center></b>
+
+<pre>
+package beanExamples;
+
+import java.util.Random;
+import java.util.Vector;
+
+public class SDSUDataSource implements TimeAdvancedListener
+   {
+   Vector listeners = new Vector();
+   Random dataGenerator = new Random();
+   String name;
+   
+   public SDSUDataSource() {  this("SDSU");  }
+      
+   public SDSUDataSource(String name)
+      {
+      setName( name );
+      SDSUClock myClock = new SDSUClock( 10000 );
+      myClock.addTimeAdvancedListener( this );
+      }
+   
+   public String getName() { return name; }
+
+   public void  setName( String name) {this.name = name; }
+      
+   public void timeAdvanced( TimeAdvancedEvent timeEvent )
+      {
+      notifyListeners();
+      }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 32, JavaBean Events & Properties Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV><br>
+ 
+
+<pre>
+   public synchronized void addDatagramListener(
+          DatagramListener listener )
+      {
+      listeners.addElement( listener );
+      }
+      
+   public synchronized void removeDatagramListener( 
+         DatagramListener listener )
+      {
+      listeners.removeElement( listener );
+      }
+   
+   protected void notifyListeners()
+      {
+      int data = dataGenerator.nextInt();
+      DatagramEvent time = new DatagramEvent(this, data);
+      
+      for ( int k = 0; k &lt; listeners.size(); k++)
+         {
+         DatagramListener aListener = 
+            (DatagramListener) listeners.elementAt( k );
+         aListener.newData( time );
+         }
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 32, JavaBean Events & Properties Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Example Notes
+</center></b>
+<br>
+In the BeanBox one can connect a SDSUDataSource to a SDSUDataConsumer <br>
+<br>
+When this is done the SDSUDataConsumer gets DatagramEvent which allows it to
+get data from the SDSUDataSource<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 32, JavaBean Events & Properties Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC6">
+Event Adapters
+</a></h3></center>
+
+<b><center>
+Intent of Adapter Pattern
+</center></b>
+<br>
+Convert the interface of a class into another interface clients expect.
+Adapters lets classes work together that couldn't otherwise because of
+incompatible interfaces<br>
+<br>
+<IMG SRC="beanEvents1.gif"><br>
+<br>
+JavaBean Spec states:<br>
+
+
+<dl><dl>
+<dt>Event adapters are an extremely important part of the Java event model
+<dt>
+<dt>Uses the spelling adaptor, but JDK uses adapter</dl></dl>
+<br>
+Some uses of adapters listed in the spec<br>
+
+
+<dl><dl>
+<dt>Filtering events
+<dt>
+<dt>Event queue between sources and listeners
+<dt>
+<dt>Demultiplexing multiple event sources onto a single listener
+<dt>
+<dt>Acting as a generic "wiring manager" between sources and listeners</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 32, JavaBean Events & Properties Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Adapter Example
+</center></b>
+<br>
+On <a
+href="http://www.eli.sdsu.edu/courses/spring98/cs696/notes/beanExample/beanExample.html#slide3">Doc
+31, slide 3</A> the SDSUReporter has the method:<br>
+
+
+<pre>
+   public void report()
+      {
+      System.out.println( "Report number: " + (count++)  + 
+         " from " + name );
+      }
+</pre>
+<br>
+On <a
+href="http://www.eli.sdsu.edu/courses/spring98/cs696/notes/beanExample/beanExample.html#slide5">Doc
+31, slide 5</A> the SDSUClock adds TimeAdvancedListeners<br>
+<br>
+The TimeAdvancedListener interface has one method<br>
+
+
+<pre>
+public interface  TimeAdvancedListener extends 
+      java.util.EventListener
+   {
+   void timeAdvanced( TimeAdvancedEvent timeEvent );
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 32, JavaBean Events & Properties Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV><br>
+ The following adapter will allow the SDSUClock to trigger the report method in
+an SDSUReporter object<br>
+
+
+<pre>
+package beanExamples;
+
+public class TimeAdvancedListenerAdapter
+   {
+   SDSUReporter adaptee;
+   
+   public TimeAdvancedListenerAdapter( SDSUReporter adaptee )
+      {
+      this.adaptee = adaptee;
+      }
+      
+   public void timeAdvanced( TimeAdvancedEvent timeEvent )
+      {
+      adaptee.report();
+      }
+   }
+
+</pre>
+The
+BeanBox generated such a adapter in the demo on Doc 31, <a
+href="http://www.eli.sdsu.edu/courses/spring98/cs696/notes/beanExample/beanExampe.html#slide13">slide
+13-14</A> <br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 32, JavaBean Events & Properties Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Generic Adapters
+</center></b>
+
+<pre>
+package beanExamples;
+import java.lang.reflect.*;
+
+public class TimeAdvancedListenerAdapter {
+   Object adaptee;
+   Method adapteeMethod;
+   
+   public TimeAdvancedListenerAdapter( Object adaptee, 
+            String methodName ) throws NoSuchMethodException {
+      this.adaptee = adaptee;
+      Class[] noParameters = new Class[0];  
+      adapteeMethod = adaptee.getClass().
+                           getMethod( methodName, noParameters );
+   }
+      
+   public void timeAdvanced( TimeAdvancedEvent timeEvent ) 
+         throws AdapterException  {
+      Object[] arguements = new Object[0];
+      try {
+         adapteeMethod.invoke( adaptee, arguements);
+      }
+      catch ( Exception error ) {
+         throw new AdapterException( error.toString() );
+      }
+   }
+}
+   
+public class AdapterException extends RuntimeException {
+   public AdapterException()  { super(); }
+
+   public AdapterException(String s)  { super(s); }
+}</PRE>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 32, JavaBean Events & Properties Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+ <PRE>
+import beanExamples.*;
+
+public class TrivialApplication 
+   {
+
+   public static void main(String args[]) throws Exception
+      {
+      System.out.println( "Hello World!" );
+      SDSUClock myClock = new SDSUClock();
+      SDSUReporter reporter = new SDSUReporter();
+      TimeAdvanceListenerAdapter adapt = 
+         new TimeAdvanceListenerAdapter( reporter, "report");
+      myClock.addTimeAdvancedListener( adapt );
+      }
+   }
+
+</pre>
+Allows
+one adapter replace multiple adapter classes<br>
+<br>
+JavaBean spec recommends only using the with builder tools<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 32, JavaBean Events & Properties Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Demultiplexing Adapting
+</center></b>
+<br>
+A object may receive the same message for different reasons<br>
+
+
+<dl><dl>
+<dt>A dialog window may contain many buttons
+<dt>
+<dt>It will receive an actionPerformed message when any button is pressed
+<dt></dl></dl>
+The object will have to determine for which reason it received the event<br>
+
+
+<dl><dl>
+<dt>Which button was pressed?
+<dt></dl></dl>
+Adapter can be used to direct the event to a specific method in the object<br>
+
+
+<dl><dl>
+<dt>An adapter can sit between the OK button and the dialog window
+<dt>
+<dt>When the OK button is pressed the actionPerformed is sent to the adapter
+<dt>
+<dt>The adapter calls the doOKAction() on dialog window object</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 32, JavaBean Events & Properties Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC7">
+Properties
+</a></h2></center>
+<br>
+Properties are discrete, named attributes of a Java Bean that can affect its
+appearance or its behavior<br>
+<br>
+Properties are accessed with get&lt;X&gt;/set&lt;X&gt; methods<br>
+<br>
+Properties can be:
+
+<dl><dl>
+<dt>read and write 
+<dd>(get/set)
+<dt>read only 
+<dd>(get only)
+<dt>write only
+<dd>(set only)</dl></dl>
+
+
+<center><h3>
+<a name="RTFToC8">Indexed
+Properties
+</a></h3></center>
+<br>
+Properties can be indexed<br>
+<br>
+The index must be an int<br>
+<br>
+Index properties can be accessed one at a time or as an array<br>
+
+
+<pre>
+void setX( int index, PropertyType value);
+PropertyType getX( int index );
+
+void setX( PropertyType[] values );
+PropertyType[] getX(  );
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide17">Doc 32, JavaBean Events & Properties Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC9">
+Bounded Properties
+</a></h3></center>
+<br>
+Sometimes when a bean property changes then either the bean's container or some
+other bean may wish to be notified of the change<br>
+<br>
+Notify other of a bounded property by sending a PropertyChangeEvent to all your
+propertyChangeListeners<br>
+<br>
+So making a property bounded is just saying your bean will send a
+PropertyChangeEvent<br>
+<br>
+Relevant items in java.bean package:<br>
+
+
+<dl><dl>
+<dt>PropertyChangeEvent
+<dt>PropertyChangeListener 
+<dt>PropertyChangeSupport </dl></dl>
+
+
+<b><center>
+PropertyChangeListener
+</center></b>
+interface with the following method:<br>
+
+
+<pre>
+public abstract void propertyChange(PropertyChangeEvent evt)
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide18">Doc 32, JavaBean Events & Properties Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ PropertyChangeEvent
+</center></b>
+
+
+<b><center>
+Methods
+</center></b>
+
+<pre>
+getNewValue() 
+getOldValue() 
+getPropagationId() 
+   The "propagationId" field is reserved for future use. 
+getPropertyName() 
+setPropagationId(Object) 
+</pre>
+
+
+<b><center>
+Constructor
+</center></b>
+
+
+<pre>
+public PropertyChangeEvent(Object source,String propertyName,
+   Object oldValue, Object newValue)
+</pre>
+
+
+<dl><dl>
+<dt>source - The bean that fired the event
+<dt>
+<dt>propertyName - The programmatic name of the property that was changed
+<dt>
+<dt>oldValue - The old value of the property
+<dt>
+<dt>newValue - The new value of the property</dl></dl>
+<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide19">Doc 32, JavaBean Events & Properties Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ PropertyChangeSupport
+</center></b>
+<br>
+A class that will notify the PropertyChangeListeners for you<br>
+
+
+<b><center>
+Methods
+</center></b>
+
+
+<pre>
+addPropertyChangeListener(PropertyChangeListener)
+</pre>
+
+
+<dl><dl>
+<dt>Add a PropertyChangeListener to the listener list</dl></dl>
+
+
+<pre>
+removePropertyChangeListener(PropertyChangeListener) 
+</pre>
+
+
+<dl><dl>
+<dt>Remove a PropertyChangeListener from the listener list</dl></dl>
+
+
+<pre>
+firePropertyChange(String propertyName,Object oldValue, Object newValue)
+</pre>
+
+
+<dl><dl>
+<dt>Report a bound property update to any registered listeners. No event is
+fired if old and new are equal and non-null. 
+<dt>
+<dt>propertyName - The programmatic name of the property that was changed
+<dt>
+<dt>oldValue - The old value of the property
+<dt>
+<dt>newValue - The new value of the property</dl></dl>
+
+
+<b><center>
+Constructor
+</center></b>
+<br>
+public PropertyChangeSupport(Object sourceBean)<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide20">Doc 32, JavaBean Events & Properties Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Bounded Property Example
+</center></b>
+
+<pre>
+package beanExamples;
+import java.beans.*;
+
+public class SDSUReporter implements TimeAdvancedListener {
+   String name = "SDSU";
+   int count = 0;
+   PropertyChangeSupport propertyListeners =
+      new PropertyChangeSupport( this );
+      
+   public void setName( String newName) {
+      // change the property before notifying listeners
+      String oldName = name;
+      name = newName;
+      propertyListeners.firePropertyChange( "name", 
+         oldName, name );
+   }
+   
+   public String getName() { return name; }
+   
+   public void addPropertyChangeListener (
+         PropertyChangeListener listener) {
+      propertyListeners.addPropertyChangeListener( listener );
+   }
+
+   public void removePropertyChangeListener ( 
+         PropertyChangeListener listener) {
+      propertyListeners.removePropertyChangeListener( listener );
+   }
+      
+   public void timeAdvanced( TimeAdvancedEvent timeEvent )
+      { report(); }
+      
+   public void report(){
+      System.out.println( "Report number: " + (count++)  + 
+         " from " + name );
+   }
+}
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide21">Doc 32, JavaBean Events & Properties Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC10">
+Constrained Properties
+</a></h3></center>
+<br>
+Sometimes when a property change occurs some other bean may wish to validate
+the change and reject it if it is inappropriate<br>
+<br>
+We refer to properties that undergo this kind of checking as <b>constrained
+properties</b><br>
+<br>
+Constrained properties are indicated by throwing a PropertyVetoException in the
+set&lt;X&gt; method<br>
+
+
+<pre>
+PropertyType getFoo();
+void setFoo(PropertyType value) throws PropertyVetoException;
+
+</pre>
+Beans
+and containers that validate a property change must register them selves as
+<b>VetoableChangeListener</b>s<b> </b>with the property's bean<br>
+<br>
+Thus a bean with constrained properties need to support the methods:<br>
+
+
+<pre>
+public void addVetoableChangeListener(VetoableChangeListener x);
+
+public void removeVetoableChangeListener(VetoableChangeListener x);
+</pre>
+<br>
+When a constrained property is to be set the bean sends a PropertyChangeEvent
+to all its VetoableChangeListeners<b> </b>before changing <br>
+<br>
+The change is vetoed by throwing a PropteryVetoException<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide22">Doc 32, JavaBean Events & Properties Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Relevant java.beans.* items
+</center></b>
+
+
+<b><center>
+java.beans.VetoableChangeListener
+</center></b>
+<br>
+This the interface<br>
+
+
+<pre>
+public abstract void vetoableChange(PropertyChangeEvent evt) throws PropertyVetoException
+</pre>
+<br>
+
+
+<b><center>
+java.beans.VetoableChangeSupport 
+</center></b>
+<br>
+<br>
+Similar to PropertyChangeSupport<br>
+<br>
+A class that will notify the VetoableChangeListeners for you<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide23">Doc 32, JavaBean Events & Properties Slide # 23</A><A href="slide23.ram"><!slide23 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Constrained Properties Example
+</center></b>
+
+<pre>
+package beanExamples;
+import java.beans.*;
+
+public class SDSUReporter implements TimeAdvancedListener
+   {
+   String name = "SDSU";
+   int count = 0;
+   PropertyChangeSupport propertyListeners =
+      new PropertyChangeSupport( this );
+
+   VetoableChangeSupport  propertyVetors =
+      new VetoableChangeSupport ( this );
+      
+   public void setName( String newName) throws 
+         PropertyVetoException
+      {
+      String oldName = name;
+
+      // See if we can make the change
+      propertyVetors.fireVetoableChange( "name", 
+            oldName, 
+            newName );
+      
+      // No Vetos so make change
+      name = newName;
+
+      // Now let them know the change happened
+      propertyListeners.firePropertyChange( "name", 
+         oldName, 
+         name );
+      }
+</pre>
+
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide24">Doc 32, JavaBean Events & Properties Slide # 24</A><A href="slide24.ram"><!slide24 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ //Constrained Properties Example Continued
+</center></b>
+
+<pre>
+
+   public String getName()
+      { return name; }
+
+   public void addVetoableChangeListener (
+         VetoableChangeListener listener)
+      {
+      propertyVetors.addVetoableChangeListener( listener );
+      }
+
+   public void removeVetoableChangeListener ( 
+         VetoableChangeListener listener)
+      {
+      propertyVetors.removeVetoableChangeListener( listener );
+      }
+   
+   public void addPropertyChangeListener (
+         PropertyChangeListener listener)
+      {
+      propertyListeners.addPropertyChangeListener( listener );
+      }
+
+   public void removePropertyChangeListener ( 
+         PropertyChangeListener listener)
+      {
+      propertyListeners.removePropertyChangeListener( listener );
+      }
+      
+   public void timeAdvanced( TimeAdvancedEvent timeEvent )
+      {
+      report();
+      }
+      
+   public void report()
+      {
+      System.out.println( "Report number: " + (count++)  + 
+         " from " + name );
+      }
+   }
+</pre>
+<br>
+  
+
+<br>
+<CENTER>
+<FONT size="SMALL">Copyright &copy; 1998 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+<br> All rights reserved. </FONT>
+</CENTER>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/beanEvents/beanEvents.html&width=0&type=alt>
+</sub> visitors since 30-Apr-98
+</center>
+

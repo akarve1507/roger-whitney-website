@@ -1,0 +1,388 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 662: Scan
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 662: Theory of Parallel Algorithms<br>
+<center>
+Scan
+</center>
+</H2>
+<CENTER>
+<A HREF="../../index.html">[To Course Home Page]</a><br>
+San Diego State University<I> -- This page last updated February 13, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" ALT="----------"><P>
+<center><h3>Contents of Scan Lecture</h3></center>
+<ol>
+<li><a href="scanrtf .html#RTFToC3">References</a>
+<li><a href="scanrtf .html#RTFToC4">Prefix Sums or Scan Operator</a>
+<li><a href="scanrtf .html#RTFToC5">Prescan Operator</a>
+<li><a href="scanrtf .html#RTFToC6">Generalized Scan</a>
+<li><a href="scanrtf .html#RTFToC7">Scan and Recurrences</a><ol>
+<li><a href="scanrtf .html#RTFToC8">First-Order and Scan</a>
+<li><a href="scanrtf .html#RTFToC9">Higher Order Recurrences</a></ol></ol>
+<a name="RTFToC3">References</a></h1></center>
+<p>
+Akl text, chapter 2.5<p>
+<p>
+Guy Blelloch, Prefix Sums and Their Applications. In <i>Synthesis of Parallel
+Algorithms</i> ed John Reif, Morgan Kaufmann, 1993, pp 35-60<p>
+
+
+<hr><center><h2>
+<a name="RTFToC4">Prefix
+Sums or Scan Operator
+</a></h1></center>
+<p>
+<p>
+Let B[K] = A[1] + A[2] + ... + A[K] for K = 1, ..., N<p>
+<p>
+B[] is the prefix sum or +-scan of A[]<p>
+<p>
+
+
+<pre>
+procedure AllSums(A[1:N])
+for J = 0 to lg(N) - 1 do
+	for K = 2**J + 1 to N do in parallel
+		Processor Pk:  A[K] := A[K- 2**J] + A[K]
+	end for
+end for
+</pre>
+<p>
+Time Complexity  Theta(lg(N)) <p>
+<p>
+Cost	Theta( N*Lg(N)  ) <p>
+<p>
+<p>
+
+
+<b><center>
+How do we know AllSums works?
+</center></b>
+<p>
+Use loop invariant for outer loop  
+
+<hr><b><center>
+Using Fewer Processors
+</center></b>
+
+
+<pre>
+procedure up-sweep(A[1:N])
+	for d = 0 to  lg(N) -1
+		in parallel for k = 0 to N -1 by 2**(d+1)
+			A[k + 2**(d+1) ] = A[k + 2**(d+1)] + A[k + 2**d]
+		end in parallel
+	end for
+end up-sweep
+</pre>
+
+
+<pre>
+procedure down-sweep(A[1:N])
+	for d = lg(N) - 2 downto 0
+		in parallel for k = 2**(d+1) to N -1 by 2**(d+1)
+			A[k + 2**d ] = A[k + 2**d] + A[k]
+		end in parallel
+	end for
+end down-sweep
+</pre>
+
+
+<pre>
+procedure +-scan(A[1:N])
+	up-sweep(A)
+	down-sweep(A)
+end +-scan
+</pre>
+
+<hr><b><center>
+Scan for any N
+</center></b>
+
+
+<pre>
+procedure up-sweep(A)
+	for d = 0 to  floor(lg(N) -1)
+		in parallel for k = 0 to N -1 by 2**(d+1)
+			if k + 2**(d+1) - 1 &lt; N  then 
+				A[k + 2**(d+1) ] = A[k + 2**(d+1) ] + A[k + 2**d]
+		end in parallel
+	end for
+end up-sweep
+</pre>
+<p>
+
+
+<pre>
+procedure down-sweep(A)
+	for d = floor(lg(N) - 1) downto 0
+		in parallel for k = 2**(d+1) to N -1 by 2**(d+1)
+			if k + 2**d - 1 &lt; N then
+				A[k + 2**d ] = A[k + 2**d ] + A[k]
+		end in parallel
+	end for
+end down-sweep
+</pre>
+
+
+<pre>
+
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC5">Prescan
+Operator
+</a></h1></center>
+<p>
+<p>
+Let B[K] = A[1] + A[2] + ... + A[K-1] for K = 2, ..., N<p>
+<p>
+And B[1] = 0<p>
+<p>
+B[] is the  +-prescan of A[]<p>
+
+
+<pre>
+ procedure down-sweep-for-prescan(A[1:N])
+ 	A[N-1] = 0
+	for d = lg(N) - 1 downto 0
+		in parallel for k = 0 to N -1 by 2**(d+1)
+			temp = A[k + 2**d]
+			A[k + 2**d] = A[k + 2**d+1 ]
+			A[k + 2**d+1 ] = A[k + 2**d+1] + temp
+		end in parallel
+	end for
+end down-sweep-for-prescan
+
+procedure +-prescan(A[1:N])
+	up-sweep(A)
+	down-sweep-for-prescan(A)
+end +-prescan
+</pre>
+
+<hr><b><center>
+Applying the slow down principle
+</center></b>
+
+<b><center>
+Scan
+</center></b>
+<p>
+Let N be any integer, P &lt; N<p>
+
+
+<pre>
+for I = 1 to P do in Parallel
+	Processor I: 
+		B[I] = 0;
+		for K = 1 to N/P do
+			B[I] = A[{(I-1)*N/P}+K] + B[I]
+		end for
+end for
+</pre>
+
+
+<pre>
++-prescan(B)
+</pre>
+
+
+<pre>
+for I = 1 to P do in Parallel
+	Processor I: 
+		for K = 1 to N/P do
+			A[{(I-1)*N/P}+K] = A[{(I-1)*N/P}+K] + B[I]
+		end for
+end for
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC6">Generalized
+Scan
+</a></h1></center>
+<p>
+Let @ be a binary associative operation<p>
+
+
+<dl><dl>
+<dt>a @ (b @ c) = (a @ b) @ c
+<dt>
+<dt></dl></dl>
+Let B[K] = A[1] @ A[2] @ ... @ A[K] for K = 1, ..., N<p>
+<p>
+B[] is the @-scan of A[]<p>
+<p>
+<p>
+Let @ be:<p>
+
+
+<dl><dl>
+<dt>max
+<dt>
+<dt>min
+<dt>
+<dt>copy(a, b) {return a}</dl></dl>
+
+<hr><center><h2>
+<a name="RTFToC7">Scan
+and Recurrences
+</a></h1></center>
+<p>
+<p>
+Let	Xk = X(k-1)@A[K]  	for K &gt; 1<p>
+
+
+<dl><dl>
+<dt>X1 = A[1]</dl></dl>
+<p>
+<p>
+If @ is a binary associative operation then <p>
+
+
+<dl><dl>
+<dt>Xk= A[1] @ A[2] @ ... @ A[K]</dl></dl>
+<p>
+<p>
+<p>
+So simple recurrences can be solve using the scan operator!<p>
+<p>
+
+
+<b><center>
+First-Order Recurrence
+</center></b>
+<p>
+Let Xk = ( X(k-1)*A[K] ) + B[K]  	for K &gt; 1<p>
+
+
+<dl><dl>
+<dt>X1 = A[1]</dl></dl>
+<p>
+
+
+<b><center>
+
+</center></b>
+
+<hr><b><center>
+New Binary Operator
+</center></b>
+<p>
+If C = [Cl , Cr ] and D = [Dl , Dr ] then define @ operator by:<p>
+
+
+<dl><dl>
+<dt>C @ D = [Cl * Dl , ( Cr* Dl ) + Dr]</dl></dl>
+<p>
+<p>
+<p>
+Lemma 1
+
+<dl><dl>
+<dt>@ as defined above is a binary associative operation</dl></dl>
+<p>
+proof:<p>
+
+
+<dl><dl>
+<dt>Must show that (C @ D) @ E = C @ (D @ E)
+<dt>
+<dt>We have:
+<dt>
+<dt>(C @ D) @ E = [Cl * Dl , ( Cr* Dl ) + Dr] @ E
+<dt><dl>
+<dt>= [Cl * Dl * El , {( Cr* Dl ) + Dr} * El + Er]
+<dt>
+<dt>= [Cl * Dl * El ,  Cr* Dl * El + Dr * El + Er]</dl>
+<dt>
+<dt>
+<dt>We also have:
+<dt>
+<dt>C @ (D @ E) =C @ [Dl * El , ( Dr* El ) + Er] 
+<dt><dl>
+<dt>= [Cl * Dl * El , (Cr * {Dl * El} + ( Dr* El ) + Er]
+<dt>
+<dt>= [Cl * Dl * El ,  Cr* Dl * El + Dr * El + Er]</dl></dl></dl>
+
+<hr><center><h3>
+<a name="RTFToC8">First-Order
+and Scan
+</a></h2></center>
+<p>
+<p>
+Let Xk = ( X(k-1)*A[K] ) + B[K]  	for K &gt; 1<p>
+
+
+<dl><dl>
+<dt>X1 = A[1]
+<dt>
+<dt>Yk = Y(k-1)*A[K]  
+<dd>for K &gt; 1,		Y1 = A[1]
+<dt>
+<dt>Sk = [Yk , Xk]
+<dd>for K = 1, 2, ...
+<dt>
+<dt>Ck = [ A[K], B[K] ]</dl></dl>
+<p>
+<p>
+Lemma 2
+
+<dl><dl>
+<dt>Sk = S(k-1) @ Ck for K &gt; 1</dl></dl>
+<p>
+proof:
+
+<dl><dl>
+<dt>
+<dt>S(k-1) @ Ck = [Y(k-1) , X(k-1)] @ [ A[K], B[K] ]<dl>
+<dt><dl>
+<dt>= [Y(k-1) *  A[K],  (X(k-1) *  A[K]) + B[K] ]
+<dt>
+<dt>= [Yk, Xk]
+<dt>
+<dt>= Sk</dl>
+<dt></dl>
+<dt></dl></dl>
+
+<hr><center><h3>
+<a name="RTFToC9">Higher
+Order Recurrences
+</a></h2></center>
+<p>
+Let 
+
+<dl><dl>
+<dt>
+<IMG SRC="scanrtf-1.GIF"></dl></dl>
+<p>
+and 
+
+<dl><dl>
+<dt>
+<IMG SRC="scanrtf-2.GIF"></dl></dl>
+<p>
+<p>
+Then we have<p>
+
+
+<dl><dl>
+<dt>
+<IMG SRC="scanrtf-3.GIF">
+<dt></dl></dl>
+<p>
+Thus higher order recurrences can be reduced to a first order<p>
+<p>
+<p>
+Since scan can solve a first order recurrence,it can solve higher order
+recurrences<p>
+</body></html>

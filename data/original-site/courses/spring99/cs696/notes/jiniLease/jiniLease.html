@@ -1,0 +1,983 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 24, Jini Leases
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Jini Leases
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../ass1Comment/ass1Comment.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../jiniEvent/jiniEvent.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 15-Apr-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 24, Jini Leases </H3></CENTER>
+<UL>
+<A HREF="jiniLease.html#Heading1">References</A><BR>
+<A HREF="jiniLease.html#Heading2">Leases</A><BR>
+<UL>
+<A HREF="jiniLease.html#Heading3">Support for Lease Holders</A><BR>
+<A HREF="jiniLease.html#Heading4">Support for Lease Grantors</A><BR>
+<A HREF="jiniLease.html#Heading5">LandlordLease System</A><BR>
+<UL>
+<A HREF="jiniLease.html#Heading6">LandlordLease</A><BR>
+<A HREF="jiniLease.html#Heading7">LandlordLease.Factory</A><BR>
+<A HREF="jiniLease.html#Heading8">Cookie</A><BR>
+<A HREF="jiniLease.html#Heading9">LandlordLeaseMap</A><BR>
+<A HREF="jiniLease.html#Heading10">Landlord.RenewResults</A><BR>
+<A HREF="jiniLease.html#Heading11">Landlord Interface</A><BR>
+<A HREF="jiniLease.html#Heading12">LeasedResource Interface</A><BR>
+</UL>
+<A HREF="jiniLease.html#Heading13">Lease Example</A><BR>
+<UL>
+<A HREF="jiniLease.html#Heading14">Example Classes/Interfaces</A><BR>
+<A HREF="jiniLease.html#Heading15">Source Code</A><BR>
+<UL>
+<A HREF="jiniLease.html#Heading16">Counter</A><BR>
+<A HREF="jiniLease.html#Heading17">CounterAccess</A><BR>
+<A HREF="jiniLease.html#Heading18">CounterImplementation</A><BR>
+<A HREF="jiniLease.html#Heading19">CounterService</A><BR>
+<A HREF="jiniLease.html#Heading20">RegisterCounterService</A><BR>
+<A HREF="jiniLease.html#Heading21">CounterClient</A><BR>
+</UL>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+Jini
+on-line API Documentation
+<BR><BR>Jini
+source code
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 24, Jini Leases Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Leases</H1>
+<BR>A
+service that provides a resource may wish to lease the resource
+<BR><BR>Leases
+are used to deal with:
+<BR><BR>
+<UL>
+<LI>   Failure
+of part of the system 
+<LI>   Accumulation
+of outdated and unwanted information
+</UL><BR><BR>
+
+<b><center>
+Some
+terms
+
+</center></b>
+Lease
+holder<A NAME="Index1"></A>
+&#8211; the object that asks for a leased resource from a service
+<BR><BR>Lease
+grantor<A NAME="Index2"></A>
+&#8211; the object granting access to a resource for some period of time
+<BR><BR>
+The
+lookup service is a lease grantor. It basically renews all leases when
+requested. This is the proper policy for the lookup service, but is not the
+proper policy for all leased resources. We need to cover how services can
+create and manage leases for their resources.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 24, Jini Leases Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Support
+for Lease Holders
+</H2>
+<BR>
+The
+LeaseRenewalManager can be used by lease holders to help manage and renew
+leases until they are done with the resource. We have seen examples of the use
+the LeaseRenewalManager already.
+<BR>
+<BR>
+
+<b><center>
+com.sun.jini.lease.LeaseRenewalManager<A NAME="Index3"></A>Methods
+</center></b>
+cancel(Lease
+lease) 
+<BR>clear()
+<BR>getExpiration(Lease
+lease) 
+<BR>remove(Lease
+lease) 
+<BR>renewFor(Lease
+lease, long duration, LeaseListener listener)
+<BR>renewUntil(Lease
+lease, long expiration, LeaseListener listener) 
+<BR>setExpiration(Lease
+lease, long expiration) 
+<BR><BR>
+In
+Jini 1.0 there is a bug in renewFor(). If duration + System.currentTimeMillis()
+overflows (that is becomes a negative value) then the lease is not renewed. So
+you need to check that If duration + System.currentTimeMillis() &gt; 0. The
+over flow is a problem when using duration = Lease.FOREVER = Long.MAX_VALUE.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 24, Jini Leases Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Support
+for Lease Grantors
+</H2>
+
+<b><center>
+Lease
+Interface<A NAME="Index4"></A>
+</center></b>
+<BR>canBatch(Lease
+lease) 
+<BR>
+
+<dl><dl>
+<dt>can
+parameter be batched with the current lease.
+</dl></dl>
+cancel()<BR>LeaseMap
+ createLeaseMap(long duration) 
+<BR>
+
+<dl><dl>
+<dt>Creates
+a Map for batching leases, and adds the current lease to the map.
+</dl></dl>
+getExpiration()
+<BR>getSerialFormat()
+<BR>renew(long
+duration) 
+<BR>
+
+<dl><dl>
+<dt>Request
+to renew a lease. If renewal is granted duration, in milliseconds, plus current
+time gives new lease expiration time
+</dl></dl>
+setSerialFormat(int
+format) 
+<BR>
+
+<dl><dl>
+<dt>format
+= Lease.DURATION or Lease.ABSOLUTE, how the lease expiration time will be
+stored in serialized form of lease
+</dl></dl>
+<BR>
+
+<b><center>
+com.sun.jini.lease.AbstractLease<A NAME="Index5"></A>
+</center></b>
+Abstract
+class that implements some of the Lease methods. A base class for implementing
+lease objects.
+<BR>
+<BR>doRenew(long
+duration) 
+<BR>getExpiration()
+<BR>getSerialFormat()
+<BR>renew(long
+duration) 
+<BR>setSerialFormat(int
+format) 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 24, Jini Leases Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+LandlordLease
+System
+</H2>
+<BR>
+The
+landlord lease system in Jini contains a number of classes and interface to
+help manage leases for the lease grantor and lease holder. The classes and
+interfaces are in the package com.sun.jini.lease.landlord.
+<BR>
+<BR>
+
+<b><center>
+Classes
+and Interfaces 
+
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="268">
+      <COL width="268">
+</COLGROUP>
+<TR>
+<TD WIDTH=268 >
+Classes<BR>
+</TD>
+<TD WIDTH=268 >
+Interfaces<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+LandlordLease<BR>
+</TD>
+<TD WIDTH=268 >
+Landlord<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+LandlordLease.Factory<BR>
+</TD>
+<TD WIDTH=268 >
+LeasedResource<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+Landlord.RenewResults<BR>
+</TD>
+<TD WIDTH=268 >
+LeaseManager<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=268 >
+LandlordLeaseMap<BR>
+</TD>
+<TD WIDTH=268 >
+LeasePolicy<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+LandlordLease<A NAME="Index6"></A></H3>
+<BR>
+A
+concrete class that implements the lease interface. This class is serializable.
+The lease grantor creates a LandlordLease object and sends a serialized version
+of the object to the lease holder. The lease grantor provides the LandlordLease
+object with a unique ID and a reference to a Landlord object. The Jini API
+refers to the unique ID as a cookie. It can be any serializable object. When
+the lease holder requests a lease to be renewed (by sending the renew() message
+to the LandlordLease object), the LandlordLease object sends the message renew(
+leaseCookie, requestedDuration ) to the Landlord object. The Landlord object
+then either returns the duration amount it granted or throws an exception if it
+does not extend the lease. Requests for canceling a lease are processes
+similarly. 
+<BR><BR>Warning
+about LandlordLease objects and its getExpiration method. After the lease
+holder requests a renewal of a lease, the getExpiration() method returns the
+new expiration of the lease. If the lease grantor keeps a copy of the lease, it
+is a different object than the lease holder has. Hence lease grantor&#8217;s
+copy of the Landlordlease will not return the new expiration of the lease.
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 24, Jini Leases Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+LandlordLease.Factory<A NAME="Index7"></A></H3>
+You
+must use the LandlordLease.Factory to create LandlordLease objects. The factory
+has one method:
+<BR><BR>
+
+<PRE>
+newLease(java.lang.Object cookie, Landlord landlord, long duration)
+</PRE>
+The
+cookie is the unique id for the lease. The cookie just needs to be unique for
+the landlord handling the lease, as the landlord needs to identify the lease
+via the cookie. So lease holders could have multiple leases with the same
+cookie as long as the leases have different landlords. The landlord object is
+the object that will handle requests to renew or cancel the lease. The duration
+is the initial duration of the lease.
+<BR>
+<BR>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Cookie<A NAME="Index8"></A></H3>
+<BR>This
+object is uses as an id for a lease.
+<BR><BR>There
+are two restrictions on this object:
+<BR><BR>
+<UL>
+<LI>   If
+must be serializable or a remote
+</UL>
+<dl><dl>
+<dt>Since
+cookie is shared between VMs and passed each time a lease is renewed or
+cancelled serializable seems to make more sense. A small object that has it
+serializable ID set should be a lot faster to transmit and use on the lease
+grantors side.
+</dl></dl>
+<BR>
+<UL>
+<LI>   It
+must uniquely identify the lease to the landlord object
+</UL><BR>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+LandlordLeaseMap<A NAME="Index9"></A></H3>
+<BR>
+If
+a lease holder has more than one lease from the same landlord, it can use a
+LandlordLeaseMap to help manage these leases. A LandlordLeaseMap is a map of
+leases. The LandlordLeaseMap put(key, value) method will only allow keys of
+object of type LandlordLease that are from the same landlord object. The value
+must be of type Long. It throws the exception IllegalArgumentException if this
+is not the case. The lease holder can renew or cancel all leases in a
+LandlordLeaseMap with methods renewAll and cancelAll. If the landlord does not
+renew all leases, the LandlordLeaseMap removes the leases that were not renewed
+from itself and then throws a net.jini.core.lease.LeaseMapException. This
+exception will contain a map of all leases that were not renewed.
+<BR>
+<BR>
+Use
+the createLeaseMap( duration ) method of the Landlord lease object to create a
+LandlordLeaseMap. The duration value is used as the duration requested for
+lease renewal when the method renewAll is called. 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 24, Jini Leases Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Landlord.RenewResults<A NAME="Index10"></A></H3>
+<BR>
+When
+the lease holder uses a LandlordLeaseMap to manage a group of leases, the lease
+map requests all leases to be renewed at the same time. The landlord then
+returns Landlord.RenewResults indicating which leases were renewed and which
+were denied.
+<BR><BR>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Landlord
+Interface<A NAME="Index11"></A></H3>
+<BR>
+This
+interface is implemented by a class that will manage Landlord leases for a
+lease grantor. The methods cancel and renew are called be landlord lease
+objects. The methods cancelAll and renewAll are called by LandlordLeaseMaps.
+See the example later in the document for an example of implementing this
+interface.
+<BR>
+<BR>
+
+<b><center>
+Methods
+</center></b>
+cancel(java.lang.Object
+cookie) 
+<BR>cancelAll(java.lang.Object[]
+cookie) 
+<BR>renew(java.lang.Object
+cookie, long extension) 
+<BR>renewAll(java.lang.Object[]
+cookie, long[] extension)
+<BR><BR>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+LeasedResource
+Interface<A NAME="Index12"></A></H3>
+<BR>
+This
+interface is implemented by a class that is a leased resource. It just contains
+the cookie for the lease and the expiration of the lease. Basically it is the
+information the lease grantor needs to maintain about a lease. The interface is
+used by the interfaces LeaseDurationPolicy and LeaseManager 
+<BR>
+<BR>
+
+<b><center>
+Methods
+</center></b>
+getCookie()
+<BR>getExpiration()
+<BR>setExpiration(long
+newExpiration) 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 24, Jini Leases Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+Lease
+Example
+</H2>
+
+<dl><dl>
+<dt>In
+the example a client obtains a leased counter object from the server. The
+counter is a remote, so it runs on the server side. 
+</dl></dl>
+<BR>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+Example
+Classes/Interfaces
+</H3>
+Counter<BR>
+
+<dl><dl>
+<dt>Remote
+interface for the counter.
+</dl></dl>
+CounterImplementation<BR>
+
+<dl><dl>
+<dt>Implements
+counter interface and LeasedResource interface.
+</dl></dl>
+CounterAccess<BR>
+
+<dl><dl>
+<dt>A
+remote interface defining how client request a counter.
+</dl></dl>
+CounterService<BR>
+
+<dl><dl>
+<dt>Implements
+CounterAccess interface and Landlord interface. Note both CounterAccess and
+Landlord are remote interfaces. 
+</dl></dl>
+RegisterCounterService<BR>
+
+<dl><dl>
+<dt>Registers
+a CounterService object with a Jini Lookup service
+</dl></dl>
+CounterClient<BR>
+
+<dl><dl>
+<dt>A
+client that connects to a CounterService object and gets a Counter reference.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 24, Jini Leases Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Running
+The Example
+
+</center></b>
+<BR>The
+example is run like other Jini examples we have done in the class: 
+<BR>
+<UL>
+<LI>   Compile
+the classes 
+<LI>   Generate
+the needed stubs for CounterService, CounterImplementation
+<LI>   Start
+rmid, reggie, and a web server if dynamically downloading stubs
+<LI>   Register
+the server with reggie
+<LI>   Run
+clients
+</UL>There
+was a problem generating the stubs. Even though jini-core.jar and sun-util.jar
+have been make standard extensions to jdk 1.2, rmic could not find Jini related
+classes imported in for CounterService and CounterImplementation. To generate
+the stub, give rmic a classpath that includes the jar files. For example:
+<BR>
+<BR>rmic
+-classpath
+.:/opt/jini1_0/lib/jini-core.jar:/opt/jini1_0/lib/sun-util.jar:/opt/jdk1.2/jre/lib/rt.jar
+CounterImplementation
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 24, Jini Leases Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+Source
+Code</H3>
+<A NAME="Heading16"></A><H4 ALIGN=CENTER>
+Counter<A NAME="Index13"></A></H4>
+
+<PRE>
+package whitney.jini.examples.lease;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import net.jini.core.lease.Lease;
+public interface Counter extends Remote
+   {
+   public abstract void reset() throws RemoteException;
+   public abstract int increase() throws RemoteException;
+   public abstract int decrease() throws RemoteException;
+   public abstract int count()  throws RemoteException;
+   public abstract Lease getLease() throws RemoteException;
+   }
+</PRE>
+<A NAME="Heading17"></A><H4 ALIGN=CENTER>
+CounterAccess<A NAME="Index14"></A></H4>
+
+<PRE>
+package whitney.jini.examples.lease;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import net.jini.core.lease.LeaseDeniedException;
+public interface CounterAccess extends Remote
+   {
+   public abstract Counter getCounter(  ) throws 
+      RemoteException, LeaseDeniedException;
+   }
+</PRE>
+Note.
+When a client request a counter from the server, the server has to return a
+counter and a lease. In this solution, the lease is returned inside of the
+counter object. This means that a single counter can not be accessed by two
+clients, since each client needs a different lease. It might make more sense to
+return a container object that contains the counter and the lease. This would
+require two more classes. Since I was trying to keep the example short I did
+not use a container class. This was probably  a mistake.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 24, Jini Leases Slide # 11</A><!firstVideo11></pre></DIV>
+<A NAME="Heading18"></A><H4 ALIGN=CENTER>
+CounterImplementation<A NAME="Index15"></A></H4>
+
+<PRE>
+package whitney.jini.examples.lease;
+import com.sun.jini.lease.landlord.LeasedResource;
+import net.jini.core.lease.Lease;
+public class CounterImplementation implements Counter {
+   private long expirationTime; // millseconds from beginning of the epoch
+   private Lease counterLease;
+   private Object leaseCookie;
+   private int count;
+   public CounterImplementation(  Lease newLease, Object cookie ) {
+      this( newLease, cookie, 0);
+   }
+   
+   public CounterImplementation(Lease newLease, Object cookie, int initialCount){
+      count = initialCount;
+      counterLease = newLease;
+      expirationTime = newLease.getExpiration();
+      leaseCookie = cookie;
+   }
+   
+   public String toString() {
+      return "Counter(ID " + leaseCookie + ", count "  + count + ")";
+   }
+      
+   // Count interface methods
+   public void reset()  { count = 0; }
+   public int increase() { return ++count; }
+   public int decrease() { return --count; }
+   public int count() { return count; }
+   public Lease getLease() { return counterLease; }
+      
+   // LeasedResource interface methods
+   public Object getCookie() { return leaseCookie; }
+   public long getExpiration()  { return expirationTime; }
+   
+   public void setExpiration(long newExpiration)  { 
+      expirationTime = newExpiration;
+   } 
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 24, Jini Leases Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+<A NAME="Heading19"></A><H4 ALIGN=CENTER>
+CounterService<A NAME="Index16"></A></H4>
+
+<PRE>
+package whitney.jini.examples.lease;
+import com.sun.jini.lease.landlord.Landlord;
+import com.sun.jini.lease.landlord.LandlordLease.Factory;
+import com.sun.jini.lease.landlord.LandlordLease;
+import com.sun.jini.lease.landlord.LandlordLeaseFactory;
+import com.sun.jini.lease.landlord.LeasedResource;
+import java.rmi.NoSuchObjectException;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import net.jini.core.lease.Lease;
+import net.jini.core.lease.LeaseDeniedException;
+public class CounterService extends Thread implements CounterAccess, Landlord
+   {
+   private static final long maxLeaseDuration = 1000 * 60 * 2; //2 minutes
+   // Used to create a unique ID (cookie) for each lease created. Each counter has
+   // its own lease
+   private static int countersCreated = 0;
+   // Stores the counters, using the lease cookie as the key for the counter
+   Map activeCounters = Collections.synchronizedMap( new HashMap());
+   
+   // CounterAccess method
+   public Counter getCounter(  ) throws LeaseDeniedException, RemoteException{
+      Integer leaseCookie = new Integer( countersCreated++ );
+      LandlordLeaseFactory counterLeaseFactory = new LandlordLease.Factory();
+      Lease counterLease = 
+         counterLeaseFactory.newLease( leaseCookie, this, 
+            maxLeaseDuration + now() );
+      CounterImplementation newCounter = 
+         new CounterImplementation(counterLease, leaseCookie );
+      activeCounters.put( leaseCookie, newCounter );
+      // Since CounterImplementation is not subclass of UnicastRemoteObject or
+      //  Activatable, it must be exported
+      Counter stub =(Counter) UnicastRemoteObject.exportObject( newCounter );
+      return stub;
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 24, Jini Leases Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+
+<b><center>
+CounterService
+Continued
+
+</center></b>
+
+<PRE>
+   //Landlord methods
+   // Cancel is called by the LandlordLease object when client calls the cancel
+   // method in the LandlordLease cancel() method
+   public void cancel(java.lang.Object cookie) {
+      if ( !activeCounters.containsKey( cookie ) )
+         return;
+      
+      synchronized ( activeCounters ) {
+         unexportCounterAt( cookie );
+         activeCounters.remove( cookie );
+      }
+   }
+   
+   // Called by LandlordLeaseMap cancelAll method to cancel multiple leases
+   public void cancelAll(java.lang.Object[] cookie) {
+      for ( int k = 0; k &lt; cookie.length; k++ )
+         cancel( cookie[k] );
+   }
+   // Called by LandlordLeaseMap renewAll method to renew multiple leases
+   public Landlord.RenewResults renewAll(java.lang.Object[] cookie, 
+         long[] extension) {
+      long renewalGranted[] = new long[ cookie.length ];
+      Exception renewalDenied[] = new Exception[ cookie.length ];
+      
+      for ( int k = 0; k &lt; cookie.length; k++ )
+         try {
+            renewalGranted[k] = renew( cookie[k], extension[k] );
+            renewalDenied[k] = null;
+         } catch (LeaseDeniedException deny ) {
+            renewalGranted[k] = -1;
+            renewalDenied[k] = deny;
+         }
+      return new Landlord.RenewResults(renewalGranted, renewalDenied );
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 24, Jini Leases Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+
+<b><center>
+CounterService
+Continued
+
+</center></b>
+
+<PRE>
+   // Called by renew() method in the LandlordLease object. Server denies the
+   // extension by throwning an exception
+   public long renew(java.lang.Object cookie, long extension) 
+      throws LeaseDeniedException {
+      synchronized ( activeCounters ) {
+         if ( !activeCounters.containsKey( cookie ) )
+            throw new LeaseDeniedException( 
+               "Requested resourse does not exist");
+         // An arbitrary policy to show how to deny the renewal request
+         if (activeCounters.size() &gt; 3 )
+            throw new LeaseDeniedException( 
+               "Too many counters currently exist, try later");
+         // Client's may request a longer extension than the server can grant
+         long newDuration = Math.min( extension, maxLeaseDuration );
+         
+         // Record the new lease expiration time
+         LeasedResource aCounter = (LeasedResource) 
+            activeCounters.get( cookie);
+         aCounter.setExpiration( newDuration + now() );
+         // Return the duration (not expiration time) to the LandlordLease object
+         return newDuration;
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 24, Jini Leases Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+CounterService
+Continued
+
+</center></b>
+
+<PRE>
+   // Reap all counters with expired leases
+   public void run() {
+      try {
+         while (true) {
+            Thread.sleep( maxLeaseDuration/2 );
+            reapExpiredLeases();
+         }
+      } catch (InterruptedException threadInterupted ) {
+         // Explicitly release all resources before we exit
+         destroyAllCounters();
+      }
+   }
+   
+   private void destroyAllCounters() {
+      synchronized ( activeCounters ) {
+         Iterator counterKeys = activeCounters.keySet().iterator();
+         while (counterKeys.hasNext() ) {
+            Object key = counterKeys.next();
+            unexportCounterAt( key );
+            counterKeys.remove();
+         }
+      }
+   }
+   private void reapExpiredLeases() {
+      synchronized ( activeCounters ) {
+         Iterator counterKeys = activeCounters.keySet().iterator();
+         while (counterKeys.hasNext() ) {
+            Object key = counterKeys.next();
+            if ( hasLeaseExpired( key ) ) {
+               unexportCounterAt( key );
+               counterKeys.remove();
+            }
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 24, Jini Leases Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+
+<b><center>
+CounterService
+Continued
+
+</center></b>
+
+<PRE>
+   // Since counters are remotes, they are listening on a port. Unexport
+   //  the remote, so it does not listen on port and can be garbage collected
+   private void unexportCounterAt( Object counterKey ){
+      CounterImplementation canceledCounter = 
+         (CounterImplementation) activeCounters.get( counterKey );
+      try {   
+         UnicastRemoteObject.unexportObject( canceledCounter, true );
+      } catch (NoSuchObjectException  unexportProblem ) {
+         // if it does not exist don't worry about removing it
+         System.err.println( "Counter " + canceledCounter + 
+            " count not be unexported when canceled");
+      }
+   }
+   private boolean hasLeaseExpired( Object cookie ) {
+      LeasedResource aCounter = (LeasedResource) activeCounters.get( cookie);
+      long expiration =  aCounter.getExpiration( );
+      if ( now() &gt;= expiration  )
+         return true;
+      else
+         return false;
+   }
+   
+   private long now() {
+      return System.currentTimeMillis();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 24, Jini Leases Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+<A NAME="Heading20"></A><H4 ALIGN=CENTER>
+RegisterCounterService<A NAME="Index17"></A></H4>
+
+<PRE>
+package whitney.jini.examples.lease;
+import com.sun.jini.lease.LeaseRenewalManager;
+import java.rmi.RMISecurityManager;
+import java.rmi.server.UnicastRemoteObject;
+import net.jini.core.discovery.LookupLocator;    
+import net.jini.core.entry.Entry;
+import net.jini.core.lease.Lease;
+import net.jini.core.lookup.ServiceID;
+import net.jini.core.lookup.ServiceItem;
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.lookup.ServiceRegistration;
+import net.jini.lookup.entry.Name; 
+public class RegisterCounterService {
+   public static void main (String[] args) throws Exception {
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("CounterService");
+      ServiceID serverID = null;
+      CounterService theServer = new CounterService();
+      theServer.start();
+      CounterAccess serverStub = (CounterAccess) 
+         UnicastRemoteObject.exportObject( theServer );
+      ServiceItem encryptServer =  
+         new ServiceItem( serverID, serverStub, serverAttributes);
+      ServiceRegistration serverReg =
+         registrar.register(encryptServer, 1000 * 60 * 5 );
+   
+      Lease serverLease = serverReg.getLease();
+      LeaseRenewalManager manageLease = 
+         new LeaseRenewalManager( serverLease, Lease.FOREVER, null );
+      
+      Thread.sleep( 1000 * 60 * 7 );
+      // Server is just for testing, kill it to save the effort of manual killing it
+      manageLease.cancel(serverLease); //just to be polite
+      UnicastRemoteObject.unexportObject( theServer, true );
+      System.exit( 0 );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 24, Jini Leases Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+<A NAME="Heading21"></A><H4 ALIGN=CENTER>
+CounterClient<A NAME="Index18"></A></H4>
+package
+whitney.jini.examples.lease;
+<BR>
+
+<PRE>
+
+import com.sun.jini.lease.LeaseListener;
+import com.sun.jini.lease.LeaseRenewalEvent;
+import com.sun.jini.lease.LeaseRenewalManager;
+import java.io.IOException;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import net.jini.core.discovery.LookupLocator;    
+import net.jini.core.entry.Entry;
+import net.jini.core.lease.Lease;
+import net.jini.core.lease.LeaseDeniedException;
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.lookup.entry.Name; 
+public class CounterClient extends Thread implements LeaseListener {
+   Counter myCount;
+   String name;
+   Lease countLease;
+   
+   public static void main (String[] args) throws Exception {
+      if (args.length == 0 ) {
+         System.out.println( "Usage: java CounterClient clientName");
+         System.exit(0);
+      }
+      CounterClient aClient =
+         new CounterClient(args[0], "jini://eli.sdsu.edu", "CounterService" );
+      aClient.start();
+      }
+   
+   public CounterClient(String name, String lookupService, String serviceName) 
+      throws IOException, RemoteException, ClassNotFoundException, 
+         LeaseDeniedException {
+      this.name = name;
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ( lookupService );
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ( serviceName );
+      ServiceTemplate template = 
+         new ServiceTemplate (null, null, serverAttributes);
+      CounterAccess countServer = (CounterAccess) registrar.lookup (template);
+      myCount = (Counter) countServer.getCounter();
+      countLease = myCount.getLease();
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 24, Jini Leases Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+
+<b><center>
+CounterClient
+Continued
+
+</center></b>
+
+<PRE>
+   public void run() {
+      while ( isLeaseValid() ) {
+         try {
+            myCount.increase();
+            System.out.println( "CounterClient " + name + " count is: " 
+               + myCount.count() );
+            if ( myCount.count() &gt; 3 )
+               break;
+            sleep( 1000 * 15 );
+            countLease.renew( 1000 * 60 * 5 );
+            System.out.println( "Lease duration: " + leaseDuration() );
+         } catch (LeaseDeniedException denied ) {
+            System.out.println( "CounterClient " + name + 
+                  " lease renewal denied. Reason give: " +
+               denied.getMessage() );
+            System.out.println(  "\t still have " + (leaseDuration() / 1000) + 
+               " seconds on my current lease" );
+         } catch (Exception threadKilled ) {
+            System.out.println("CounterClient " + name + 
+               "is exiting on exception: " + threadKilled.getMessage() );
+            break;
+         }
+      }
+      
+      try {
+         System.out.println( "CounterClient " + name + " is doing down" );
+         // be polite and cancel the lease, the cancel forces another try-catch
+         countLease.cancel();
+      } catch (Exception dontCareProgramExitsNow) { }
+   }
+   private long leaseDuration() {
+      return countLease.getExpiration() - System.currentTimeMillis();
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 24, Jini Leases Slide # 20</A><!firstVideo20></pre></DIV>
+</PRE>
+
+<b><center>
+CounterClient
+Contiued
+
+</center></b>
+
+<PRE>
+   private boolean isLeaseValid() {
+      if (leaseDuration() &gt; 0 )
+         return true;
+      else
+         return false;
+   }
+}
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../ass1Comment/ass1Comment.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/jiniLease/jiniLease.html&width=0&type=alt>
+	</SUB> visitors since 11-Apr-99
+	&nbsp&nbsp&nbsp<A HREF="../jiniEvent/jiniEvent.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

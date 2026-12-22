@@ -1,0 +1,1337 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 596 OODP: Constructors and Operators
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596 OODP<br>
+<center>
+Constructors and Operators
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated Oct. 28, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Constructors and Operators Lecture</h3></center>
+<ol>
+<li><a href="Class4.html#RTFToC1">Copy Constructor - X( const X&amp; )</a><ol>
+<li><a href="Class4.html#RTFToC2">Copy Constructors Solve Pointer Problems!</a>
+<li><a href="Class4.html#RTFToC3">Copying - Default Copy Constructor</a>
+<li><a href="Class4.html#RTFToC4">Copying - Implicit Call to Copy Constructor</a></ol>
+<li><a href="Class4.html#RTFToC5">Overloading Functions</a><ol>
+<li><a href="Class4.html#RTFToC6">Overloading Operators</a>
+<li><a href="Class4.html#RTFToC7">Overloadable Operators</a>
+<li><a href="Class4.html#RTFToC8">Converting User-Defined Classes via Convert Operators</a>
+<li><a href="Class4.html#RTFToC9">Conversion by "=" operator</a></ol>
+<li><a href="Class4.html#RTFToC10">Review of Conversion Methods</a>
+<li><a href="Class4.html#RTFToC11">Constructors, Destructors and Pointers</a>
+<li><a href="Class4.html#RTFToC12">Stack Example Revisited</a><ol>
+<li><a href="Class4.html#RTFToC13">Class Templates</a></ol></ol>
+<hr><b><center>
+References
+</center></b>
+<br>
+Lippman, C++ Primer, chapter 6
+
+<hr><b><center>
+Explain This? - Symantec Compiler
+</center></b>
+
+<pre>
+#include &lt;iostream.h&gt;
+class BankAccount 
+{	public :		
+		float balance;
+		BankAccount( float amount = 0.0 );
+		~BankAccount();};
+
+BankAccount::BankAccount( float amount )
+{	balance = amount; 
+	cout &lt;&lt; "Start up an account" &lt;&lt; balance &lt;&lt; endl;}
+
+BankAccount::~BankAccount()
+{	cout &lt;&lt; "Close out an account"&lt;&lt; balance &lt;&lt; endl;}
+
+BankAccount nestedFunction()
+{	BankAccount	you(10);
+	cout &lt;&lt; "Inside nested Function\n";
+	return you;}
+	
+void main()
+{	BankAccount me(5);
+	
+	cout &lt;&lt; "Before function call\n";
+	me = nestedFunction();
+	cout &lt;&lt; "After function call\n";}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+
+Start up an account5
+Before function call
+Start up an account10
+Inside nested Function
+After function call
+Close out an account10
+Close out an account10
+</pre>
+
+<hr><b><center>
+Explain This? Rohan CC
+</center></b>
+
+<pre>
+#include &lt;iostream.h&gt;
+class BankAccount 
+{	public :		
+		float balance;
+		BankAccount(float amount = 0.0);
+		~BankAccount();};
+
+BankAccount::BankAccount( float amount )
+{	balance = amount; 
+	cout &lt;&lt; "Start up an account" &lt;&lt; balance &lt;&lt; endl;}
+
+BankAccount::~BankAccount()
+{	cout &lt;&lt; "Close out an account"&lt;&lt; balance &lt;&lt; endl;}
+
+BankAccount nestedFunction()
+{	BankAccount	you(10);
+	cout &lt;&lt; "Inside nested Function\n";
+	return you;}
+	
+void main()
+{	BankAccount me(5);
+	
+	cout &lt;&lt; "Before function call\n";
+	me = nestedFunction();
+	cout &lt;&lt; "After function call\n";}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+
+</pre>
+Start
+up an account5<br>
+Before function call<br>
+Start up an account10<br>
+Inside nested Function<br>
+Close out an account10<br>
+After function call<br>
+Close out an account10<br>
+Close out an account10
+
+<hr><b><center>
+The Missing Constructors!
+</center></b>
+
+<pre>
+class BankAccount {
+	public :		
+		float balance;
+		BankAccount( float amount = 0.0 );
+		BankAccount( const BankAccount&amp; OldAccount );
+		~BankAccount();	};
+
+BankAccount::BankAccount( float amount ){
+	cout &lt;&lt; "Constructor: " &lt;&lt; amount &lt;&lt; endl;
+	balance = amount;}
+
+BankAccount::BankAccount( const BankAccount&amp; OldAccount ) {
+	balance = OldAccount.balance; 
+	cout &lt;&lt; "Copy Constructor: " &lt;&lt; balance &lt;&lt; endl; }
+
+BankAccount::~BankAccount()
+{	cout &lt;&lt; "Close out an account: "&lt;&lt; balance &lt;&lt; endl;}
+
+</pre>
+BankAccount
+MissingCopies( BankAccount In) {<br>
+	BankAccount Out( In.balance + 100 );<br>
+	cout &lt;&lt; "End Function" &lt;&lt; endl;<br>
+	return Out;}<br>
+<br>
+main() {<br>
+	BankAccount Start(1);<br>
+	BankAccount End = MissingCopies( Start );<br>
+	cout &lt;&lt; " the end" &lt;&lt; endl;}<br>
+
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Constructor: 1	Close out an account: 1
+Copy Constructor: 1	 the end
+Constructor: 101	Close out an account: 101
+End Function	Close out an account: 1
+Copy Constructor: 101	
+Close out an account: 101	
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC1">Copy
+Constructor - X( const X&amp; )
+</a></h2></center>
+<br>
+The copy constructor is called in the following situations:<br>
+<br>
+*	Explicit initialization of one class object with another<br>
+
+
+<dl><dl>
+<dt>BankAccount First( 10 );
+<dt>BankAccount Second( First );
+<dt>BankAccount Third =  First;
+<dt></dl></dl>
+<br>
+*	Passing of object as an argument to a function
+
+<dl><dl>
+<dt>
+<dt>BankAccount MissingCopies( <b>BankAccount In </b>) 
+<dt>{<dl>
+<dt>BankAccount Out( In.balance + 100 );
+<dt>cout &lt;&lt; "End Function" &lt;&lt; endl;
+<dt>return Out;</dl>
+<dt>}
+<dt></dl></dl>
+<br>
+*	Return of an object in a function<br>
+
+
+<dl><dl>
+<dt>BankAccount MissingCopies( BankAccount In<b> </b>) 
+<dt>{<dl>
+<dt>BankAccount Out( In.balance + 100 );
+<dt>cout &lt;&lt; "End Function" &lt;&lt; endl;
+<dt><b>return Out;</b></dl>
+<dt>}</dl></dl>
+<br>
+
+
+<b><center>
+But Why not just use Normal Constructors????
+</center></b>
+
+<hr><b><center>
+Constructors, Destructors and Pointers
+</center></b>
+<br>
+If a class has data members which are pointers:<br>
+
+<ul>
+<li>	The class probably needs a destructor to deallocate the pointer</ul><br>
+
+
+<pre>
+class ExamQuestion {
+	public :		
+		int* data;
+		ExamQuestion(int amount);
+		~ExamQuestion();
+};
+
+ExamQuestion::ExamQuestion(int amount)
+{	data = new int(amount); 
+}
+
+ExamQuestion::~ExamQuestion()
+{
+ 	 delete data;
+}
+</pre>
+<br>
+
+
+<center>
+(to be continued)
+</center>
+
+<hr><b><center>
+Trouble Ahead
+</center></b>
+
+<pre>
+
+class ExamQuestion 
+{	public :		
+		int* data;
+		ExamQuestion(int amount);
+		~ExamQuestion();
+};
+
+ExamQuestion::ExamQuestion(int amount)
+{	data = new int(amount); 
+	cout &lt;&lt; "Construct " &lt;&lt; *data &lt;&lt; endl;}
+
+ExamQuestion::~ExamQuestion()
+{	cout &lt;&lt; "Destroy "&lt;&lt; *data &lt;&lt; endl; 	 delete data;}
+
+void TrickyPart(ExamQuestion why)
+{
+	ExamQuestion PartA(2);		cout &lt;&lt; "After PartA\n";
+	ExamQuestion PartB = why;		cout &lt;&lt; "After PartB\n";
+}
+	
+void main()
+{	
+	ExamQuestion Answer(1);		cout &lt;&lt; "Call TrickyPart\n";
+
+	TrickyPart(Answer);			cout &lt;&lt; "end" &lt;&lt; endl;
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<center>
+
+</center>
+<TABLE BORDER>
+	<TR>
+		<TD>Construct 1</TD><TD>Destroy 1</TD>
+	</TR>
+	<TR>
+		<TD>Call TrickyPart</TD><TD>Destroy 2</TD>
+	</TR>
+	<TR>
+		<TD>Construct 2</TD><TD>Destroy 1</TD>
+	</TR>
+	<TR>
+		<TD>After PartA</TD><TD>end</TD>
+	</TR>
+	<TR>
+		<TD>After PartB</TD><TD>Destroy 1</TABLE>
+
+<hr><b><center>
+Same Example Different Details
+</center></b>
+
+<pre>
+class Container {
+	public:
+		int value;
+		Container( int amount ) { value = amount };
+		~Container();
+};
+
+Container :: ~Container() {
+	cout &lt;&lt; " You just killed: " &lt;&lt; value &lt;&lt; endl;
+};
+
+class ExamQuestion {
+	public :		
+		Container* data;
+		ExamQuestion(int A) {data = new Container( A ); };
+		~ExamQuestion()	{  delete data;};
+};
+
+void TrickyPart(ExamQuestion why){
+	ExamQuestion PartB = why;		cout &lt;&lt; "After PartB\n";
+}
+	
+void main()
+{	
+	ExamQuestion Answer(1);		cout &lt;&lt; "Call TrickyPart\n";
+	TrickyPart(Answer);			cout &lt;&lt; "end" &lt;&lt; endl;
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Call TrickyPart<br>
+After PartB<br>
+ You just killed: 1<br>
+ You just killed: 1<br>
+end
+<TABLE BORDER>
+ You just killed: 1</TABLE>
+
+<hr><center><h3>
+<a name="RTFToC2">Copy
+Constructors Solve Pointer Problems!
+</a></h3></center>
+
+
+<pre>
+class ExamQuestion 
+{	public :		
+		int* data;
+		ExamQuestion(int amount);
+		~ExamQuestion();
+		ExamQuestion( const ExamQuestion&amp; );};
+
+ExamQuestion::ExamQuestion( const ExamQuestion&amp; Hard )
+{	data = new int( *(Hard.data) + 10 ); 
+	cout &lt;&lt; "Special " &lt;&lt; *data &lt;&lt; endl;}
+
+ExamQuestion::ExamQuestion(int amount)
+{	data = new int(amount); 
+	cout &lt;&lt; "Construct " &lt;&lt; *data &lt;&lt; endl;}
+
+ExamQuestion::~ExamQuestion()
+{	cout &lt;&lt; "Destroy "&lt;&lt; *data &lt;&lt; endl; 	 delete data;}
+
+void TrickyPart(ExamQuestion why) {
+	ExamQuestion PartA(2);		cout &lt;&lt; "After PartA\n";
+	ExamQuestion PartB = why;		cout &lt;&lt; "After PartB\n";}
+	
+void main() {	
+	ExamQuestion Answer(1);		cout &lt;&lt; "Call TrickyPart\n";
+	TrickyPart(Answer);			cout &lt;&lt; "end" &lt;&lt; endl;}
+</pre>
+<TABLE BORDER>
+</TABLE>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Construct 1	After PartB
+Call TrickyPart	Destroy 21
+Special 11	Destroy 2
+Construct 2	Destroy 11
+After PartA	end
+Special 21	Destroy 1
+</pre>
+
+<hr><b><center>
+Constructors, Destructors and Pointers
+</center></b>
+<br>
+If a class has data members which are pointers:<br>
+
+<ul>
+<li>	The class probably needs a destructor to deallocate the pointer</ul>
+<ul>
+<li>	The class probably needs a copy constructor</ul>
+
+<pre>
+class ExamQuestion {
+	public :		
+		int* data;
+		ExamQuestion(int amount);
+		ExamQuestion( const ExamQuestion&amp; Copy )
+		~ExamQuestion();
+};
+
+ExamQuestion::ExamQuestion(int amount)
+{	data = new int(amount); 
+}
+
+ExamQuestion::~ExamQuestion()
+{
+ 	 delete data;
+}
+</pre>
+
+
+<pre>
+ExamQuestion::ExamQuestion( const ExamQuestion&amp; Copy )
+{
+	data = new int( *(Copy .data)  ); 
+}
+</pre>
+<br>
+
+
+<center>
+(Not done yet)
+</center>
+
+<hr><center><h3>
+<a name="RTFToC3">Copying
+- Default Copy Constructor
+</a></h3></center>
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class OK {
+	public:
+		int size;
+		OK( int initialSize = 10 );
+		~OK() {  cout &lt;&lt; "Kill OK: " &lt;&lt; size &lt;&lt; endl; };
+};
+
+OK :: OK( int initialSize ) {
+	size = initialSize; 
+	cout &lt;&lt; "New OK: " &lt;&lt; initialSize &lt;&lt; endl;
+};
+
+class Trouble {
+	public:
+		int Location;
+		OK test;
+		Trouble( int StartValue = 5 );
+
+};
+
+Trouble :: Trouble(  int StartValue )	{
+	Location =StartValue ; test.size = 20;
+};
+
+void main() {
+	Trouble NotMe;
+	Trouble ThisIsFine = NotMe;
+};
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+New OK: 10
+Kill OK: 20
+Kill OK: 20
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC4">Copying
+- Implicit Call to Copy Constructor
+</a></h3></center>
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class OK {
+	public:
+		int* size;
+		OK( int initialSize = 10 );
+		OK( const OK&amp; Copy );
+		~OK() {delete size; cout &lt;&lt; "Kill OK " &lt;&lt; *size &lt;&lt; endl; };
+};
+
+OK :: OK( int initialSize ) {
+	size = new int( initialSize ); 
+	cout &lt;&lt; "New OK: " &lt;&lt; initialSize &lt;&lt; endl; };
+
+OK :: OK( const OK&amp; Copy ) {
+	size = new int( *(Copy.size) ); 
+	cout &lt;&lt; "New Copy OK: " &lt;&lt; *size &lt;&lt; endl; };
+
+class Trouble {
+	public:
+		int Location;
+		OK test;
+		Trouble( int StartValue = 5 );
+};
+
+Trouble :: Trouble(  int StartValue )	{
+	Location =StartValue ; *(test.size) = 20;};
+
+void main() {
+	Trouble NotYet;
+	Trouble ThisIsFine = NotYet;};
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+New OK: 10	Kill OK: 10
+New Copy OK: 10	Kill OK: 10
+</pre>
+
+<b><center>
+Copying - Copy Constructor in Copy Constructor
+</center></b>
+
+<pre>
+class OK {
+	public:
+		int* size;
+		OK( int initialSize = 10 );
+		OK( const OK&amp; Copy );
+		~OK() {delete size; cout &lt;&lt; "Kill OK:" &lt;&lt; *size &lt;&lt; endl; }; };
+
+// See previous page for OK constructors
+
+class Trouble {
+	public:
+		int* Location;
+		OK test;
+		Trouble( int StartValue = 5 );
+		Trouble( const Trouble&amp; Copy ); };
+
+Trouble :: Trouble(  int StartValue )	{
+	Location =  new int(StartValue) ; *(test.size) = 20;  };
+
+Trouble :: Trouble(  const Trouble&amp; Copy )	{
+	Location =  new int( *(Copy.Location) ) ;  };
+
+void main() {
+	Trouble Now;
+	Trouble ThisIsIt = Now; };
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+New OK: 10	Kill OK: 10
+New OK: 10	Kill OK: 20
+</pre>
+
+<hr><b><center>
+Solution
+</center></b>
+
+<pre>
+class OK {
+	public:
+		int* size;
+		OK( int initialSize = 10 );
+		OK( const OK&amp; Copy );
+		~OK() {delete size; cout &lt;&lt; "Kill OK:" &lt;&lt; *size &lt;&lt; endl; }; };
+
+// See previous page for OK constructors
+
+
+class Trouble {
+	public:
+		int* Location;
+		OK test;
+		Trouble( int StartValue = 5 );
+		Trouble( const Trouble&amp; Copy ); };
+
+Trouble :: Trouble(  int StartValue )	{
+	Location =  new int(StartValue) ; *(test.size) = 20;  };
+
+Trouble :: Trouble(  const Trouble&amp; Copy )	: test( Copy.test ) {
+	Location =  new int( *(Copy.Location) ) ;  };
+
+void main() {
+	Trouble Now;
+	Trouble ThisIsIt = Now; };
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+New OK: 10	Kill OK: 10
+New OK: 10	Kill OK: 20
+</pre>
+
+<hr><b><center>
+Constructors, Destructors and Pointers
+</center></b>
+<br>
+If a class has data members which are pointers:<br>
+
+<ul>
+<li>	The class probably needs a destructor to deallocate the pointer</ul>
+<ul>
+<li>	The class probably needs a copy constructor
+<li>	The copy constructor should initialize the object data members in the
+initialization phase</ul><br>
+
+
+<pre>
+Trouble :: Trouble(  const Trouble&amp; Copy )	: test( Copy.test ) {
+	Location =  new int( *(Copy.Location) ) ;  };
+</pre>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+
+
+<center>
+(More to Come!)
+</center>
+
+<hr><center><h2>
+<a name="RTFToC5">Overloading
+Functions
+</a></h2></center>
+
+<pre>
+
+
+#include &lt;iostream.h&gt;
+
+class Test
+{
+	public:
+		whichOne(float a);
+		whichOne(int b);	
+};
+
+Test::whichOne(float a)
+{
+	cout &lt;&lt; "In A\n";
+}
+
+Test::whichOne(int b)
+{
+	cout &lt;&lt; "In B\n";
+}
+
+
+main()
+{
+	Test me;
+	
+	me.whichOne(1.1);
+	me.whichOne(2);
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC6">Overloading
+Operators
+</a></h3></center>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class BankAccount 
+{
+        public :        
+                float balance;
+                BankAccount(float amount = 0.0);
+
+                BankAccount&amp; operator+(const BankAccount a);
+};
+
+BankAccount&amp; BankAccount::operator+(const BankAccount a)
+{
+	BankAccount *newAccount;
+	newAccount = new BankAccount;
+	newAccount-&gt;balance = balance + a.balance;
+	return newAccount;
+}
+ 
+ 
+BankAccount::BankAccount(float amount)
+{
+	balance = amount;
+}
+ 
+ 
+main()
+{
+	BankAccount me(10), you(200), us;
+	us = me + you;
+	cout &lt;&lt; us.balance &lt;&lt; "\n";
+}
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC7">Overloadable
+Operators
+</a></h3></center>
+
+<b><center>
+
+</center></b>
+
+<pre>
+
+
+	+	~	++	+=	&lt;&lt;=<br>
+	-	!	--	-=	&gt;&gt;=<br>
+	*	,	&lt;&lt;	/=	[ ]<br>
+	/	=	&gt;&gt;	%=	( )<br>
+	%	&lt;	==	^=	-&gt;<br>
+	^	&gt;	!=	&amp;=	-&gt;*<br>
+	&amp;	&lt;=	&amp;&amp;	|=	new<br>
+	|	&gt;=	|| 	*=	delete
+</pre>
+<center>
+	
+</center>
+
+<pre>
+
+
+
+</pre>
+
+<b><center>
+Non-Overloadable Operators
+</center></b>
+
+<pre>
+
+
+
+	::	.*	.	?:
+
+
+
+
+</pre>
+
+<b><center>
+Can Not Create New Operators(Such is life)
+</center></b>
+
+<center>
+
+</center>
+
+<hr><center><h3>
+<a name="RTFToC8">Converting
+User-Defined Classes via Convert Operators
+</a></h3></center>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class BankAccount{	public:		 float balance;			};
+
+
+class WeirdStuff{
+        public:
+                operator float(); 
+                operator BankAccount() ;
+};
+
+WeirdStuff::operator float() {return 1;};
+
+WeirdStuff::operator BankAccount() {
+        BankAccount* localAccount = new BankAccount;
+        localAccount-&gt;balance =10 ;
+        return *localAccount;
+};
+
+main()
+{
+        WeirdStuff thisIs;
+        BankAccount What;
+        float a;
+        float b = thisIs;
+
+        a = 2 * thisIs;
+        What = thisIs;
+
+        cout    	&lt;&lt; a &lt;&lt; "\n"            		// prints 2
+			&lt;&lt; b &lt;&lt; "\n"            		// prints 1
+			&lt;&lt; What.balance;			// prints 10
+}
+</pre>
+
+<hr><b><center>
+More Conversion
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class BankAccount{	public:		 float balance;			};
+
+
+class WeirdStuff{
+        public:
+                operator float(); 
+                operator BankAccount() ;
+};
+
+WeirdStuff::operator float() {return 1;};
+
+WeirdStuff::operator BankAccount() {
+        BankAccount* localAccount = new BankAccount;
+        localAccount-&gt;balance =10 ;
+        return *localAccount;
+};
+
+void ImplicitConversion( float argument ) { 
+		cout &lt;&lt; argument &lt;&lt; endl;
+
+};
+void main()
+{
+        WeirdStuff thisIs;
+        BankAccount What;
+        ImplicitConversion( thisIs );		// OK
+        ImplicitConversion( What );		// Compile Error
+   
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC9">Conversion
+by "=" operator
+</a></h3></center>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount{
+	public:
+		float balance;
+		void operator  = ( float NewValue );
+};
+
+void BankAccount :: operator  = ( float NewValue ) {
+	balance = NewValue;
+};
+
+
+void main() {
+	BankAccount goodCustomer;
+
+	goodCustomer.balance = 100;
+
+	goodCustomer = 200;
+
+	cout &lt;&lt; goodCustomer.balance &lt;&lt; endl;
+};
+
+
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+<br>
+200<br>
+
+
+<hr><b><center>
+Which One is Used?
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount{
+	public:
+		float balance;
+		BankAccount( float StartValue );
+		void operator  = ( float NewValue );
+};
+
+void BankAccount :: operator( float NewValue ) {
+	balance = NewValue;
+	cout &lt;&lt; "= operator selected" &lt;&lt; endl;
+};
+
+BankAccount :: BankAccount = ( float StartValue ) {
+	balance = StartValue;
+	cout &lt;&lt; "Constructor selected" &lt;&lt; endl;
+
+};
+
+void main() {
+	BankAccount goodCustomer( 100 );
+
+	goodCustomer = 200;
+
+	cout &lt;&lt; goodCustomer.balance &lt;&lt; endl;
+};
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+Constructor selected<br>
+= operator selected<br>
+200
+
+<hr><center><h2>
+<a name="RTFToC10">Review
+of Conversion Methods
+</a></h2></center>
+
+<ul>
+<li>	Convert into a class via constructor</ul>
+
+<pre>
+class BankAccount{
+	public:
+		float balance;
+		BankAccount( float A ) {balance = A;};
+};
+
+main() {
+	BankAccount test;
+	test = 100.0; }
+
+</pre>
+<ul>
+<li>	Convert into a class via "=" operator</ul>
+
+<pre>
+class BankAccount{
+	public:
+		float balance;
+		void operator  = ( float A ) {balance = A;};
+};
+
+</pre>
+<ul>
+<li>	Convert out of a class via convert operator</ul>
+
+<pre>
+class BankAccount{
+	public:
+		float balance;
+		operator float() };
+
+main() {
+	float Result
+	BankAccount test;
+	test.balance = 100.0;
+	Result = test;
+}
+</pre>
+
+<hr><b><center>
+Word to the Not So Wise
+</center></b>
+<br>
+In these notes poor programming style is occasionally used:<br>
+
+<ul>
+<li>	Public data members
+<li>	Inline functions
+<li>	No constructors</ul>
+
+<pre>
+class BankAccount{
+	public:
+		float balance;
+		void operator  = ( float A ) {balance = A;};
+};
+</pre>
+<br>
+
+<ul>
+<li>	Poor layout</ul>
+
+<pre>
+main() {
+	BankAccount test;
+	test = 100.0; }
+</pre>
+
+<ul>
+<li>	Goof ball names</ul>	class ExamQuestion<br>
+<br>
+<br>
+This is done mainly to keep examples to one page of 18 point text<br>
+<br>
+The goofy names hopefully make it easier to sit through lectures<br>
+<br>
+Please do not copy this in your programs
+
+<hr><b><center>
+Assignment is not Initialization
+</center></b>
+
+<pre>
+
+class ExamQuestion 
+{	public :		
+		int* data;
+		ExamQuestion(int amount);
+		ExamQuestion(const ExamQuestion&amp;);
+		~ExamQuestion();
+};
+
+ExamQuestion::ExamQuestion(const ExamQuestion&amp; Hard)
+{	data = new int(*(Hard.data) +10); 
+	cout &lt;&lt; "Special " &lt;&lt; *data &lt;&lt; endl;
+}
+
+ExamQuestion::ExamQuestion(int amount)
+{	data = new int(amount); 
+	cout &lt;&lt; "Construct " &lt;&lt; *data &lt;&lt; endl;
+}
+
+ExamQuestion::~ExamQuestion()
+{	cout &lt;&lt; "Destroy "&lt;&lt; *data &lt;&lt; endl; 	 delete data;
+}
+	
+void main()
+{	
+	ExamQuestion Start(1);
+	ExamQuestion Copy(2);
+
+	Copy = Start;
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Construct 1<br>
+Construct 2<br>
+Destroy 1<br>
+Destroy 1
+
+<hr><b><center>
+Use the "=" Operator
+</center></b>
+
+<pre>
+
+class ExamQuestion  {
+public :
+	int* data;	
+	ExamQuestion(int amount);
+	ExamQuestion(const ExamQuestion&amp;);
+	~ExamQuestion();
+	ExamQuestion&amp; operator=(const ExamQuestion&amp;);
+};
+
+ExamQuestion&amp; 
+	ExamQuestion :: operator=( const ExamQuestion&amp; In ) 
+{
+	if (this != &amp;In) {		// beware of a = a
+		delete data;
+		data = new int( *(In.data) +15 );
+		cout &lt;&lt; "= " &lt;&lt; *data &lt;&lt; endl;
+	}
+	return *this;
+}
+
+void main()
+{	
+	ExamQuestion Start(1);
+	ExamQuestion Copy(2);
+	Copy = Start;
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Construct 1
+Construct 2
+= 16
+end
+Destroy 16
+Destroy 1
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC11">Constructors,
+Destructors and Pointers
+</a></h2></center>
+<br>
+If a class has data members which are pointers:<br>
+
+<ul>
+<li>	The class probably needs a destructor to deallocate the pointer</ul>
+<ul>
+<li>	The class probably needs a copy constructor</ul>
+<ul>
+<li>	The copy constructor should initialize the object data members in the
+initialization phase</ul>
+<ul>
+<li>	The class probably needs an = operator to properly copy the pointers</ul>
+
+<pre>
+
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC12">Stack
+Example Revisited
+</a></h2></center>
+
+<pre>
+
+class Stack 
+{
+	friend ostream&amp;  operator&lt;&lt;( ostream&amp; , Stack&amp; );
+
+public:
+	Stack( int StartSize = 10 );	
+	Stack( const Stack&amp; );	
+	~Stack(  );
+	Stack&amp; operator=( const Stack&amp; );
+
+	int isEmpty(  ) 	const;
+	int isFull(  )	const;
+	void push( int item );
+	float pop(  );
+	
+private:
+	float* stack;
+	int nextFreeLocation;
+	int size;
+
+	void grow(  );
+	void copyStack(  const Stack&amp;  );
+};
+
+</pre>
+
+<hr><b><center>
+Stack Example Revisited - New Operations
+</center></b>
+
+<pre>
+
+void Stack :: copyStack( const Stack&amp; oldStack )
+{
+	size = oldStack.size;
+
+	stack = new float[size];
+
+	for ( int K = 0; K &lt; oldStack.nextFreeLocation; K++ )
+		push( oldStack.stack[K] );
+}
+
+
+Stack :: Stack( const Stack&amp; oldStack ) 
+{
+	nextFreeLocation = 0;
+	size = 0;
+	copyStack( oldStack );
+}
+
+
+Stack&amp; Stack :: operator=( const Stack&amp; oldStack ) 
+{
+	if ( this != &amp;oldStack ) {
+	
+		delete stack;
+		copyStack( oldStack );	
+	}
+
+	return *this;
+}
+</pre>
+
+<hr><b><center>
+Stack Example Revisited - Previous Operations
+</center></b>
+
+
+<pre>
+Stack :: Stack( int StartSize )
+{
+	size = StartSize;
+	stack = new float[StartSize];
+	nextFreeLocation = 0;
+}
+
+Stack :: ~Stack(  )  
+{
+	delete stack;     
+}
+
+void Stack :: grow(  )
+{
+	float* oldStack = stack;
+	int oldSize = size;
+	size += size/2 + 1;
+	stack = new float[ size ];
+	assert( stack  != 0  );		// Why not set_new_handler?
+
+	// copy elements of old array into new
+	
+	for (  int ix = 0; ix &lt; oldSize; ++ix  )
+		stack[ ix ] = oldStack[ ix ];
+
+	delete oldStack;
+}
+
+int Stack :: isEmpty(  )	const
+{
+	if ( nextFreeLocation == 0 ) return 1;
+	else return 0;
+}
+
+</pre>
+
+<hr><b><center>
+Stack Example Revisited - Previous Operations
+</center></b>
+
+<pre>
+
+int Stack :: isFull(  )	const
+{
+	return 0;
+}
+
+void Stack :: push( int item ) 
+{  	
+	if ( nextFreeLocation == size ) grow(  );
+	stack[nextFreeLocation++] = item;	
+}
+
+float Stack :: pop(  )
+{  	
+	return stack[--nextFreeLocation];	
+}
+
+ostream&amp; operator&lt;&lt;( ostream&amp; output, Stack&amp; aStack ) {
+	output  &lt;&lt; "Stack( " ;
+	
+	output  &lt;&lt; aStack.stack[aStack.nextFreeLocation - 1];
+	for ( int K = aStack.nextFreeLocation - 2; K&gt;= 0; K-- )
+		output  &lt;&lt; "," &lt;&lt; aStack.stack[K];
+
+	output &lt;&lt; " )";
+	return output;
+}
+
+void main(  )
+{
+	Stack books( 11 );
+	for ( int k = 0; k &lt; 200; k++ )
+		books.push( k );
+	cout &lt;&lt; books &lt;&lt; endl;
+};
+</pre>
+
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://cs.sdsu.edu:8080/cs/coursesFall95/cs596_1/notes/class4/Class4.html&width=5>
+</center>
+
+</body></html>

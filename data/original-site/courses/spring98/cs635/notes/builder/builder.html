@@ -1,0 +1,591 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS635: Doc 14, Builder and Product Trader
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 635: Advanced Object-Oriented Design & Programming</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Builder and Product Trader</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 14, Builder and Product Trader </h3></center>
+
+  
+ 
+  
+ 
+ 
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>References </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Builder </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Intent </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Applicability </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Collaborations </TD><TD> slide #    3</TD></TR>
+<TR VALIGN=top><TD>...Example - RTF Converter </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Product Trader </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>...Intent </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>...Structure </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>...Applicability </TD><TD> slide #   11</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>...Implementation </TD><TD> slide #   13</TD></TR>
+<TR VALIGN=top><TD>...Example </TD><TD> slide #   16</TD></TR>
+</TABLE>
+<BR>
+<A NAME="XXYXX"></A><BR>
+<CENTER><B><H1>References</H1>
+</B></CENTER>Design Patterns: Elements of Reusable Object-Oriented Software, Gamma,
+Helm, Johnson, Vlissides, Addison Wesley, 1995,  pp 97-105<P>
+Product Trader, by Baumer &amp Riehle in Pattern Languages of Program
+Design 3, Eds Martin, Riehle, Buschman, 1998, pp 29-46.<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 14, Builder and Product Trader Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Builder<B></H1>
+<H2></B>Intent</H2>
+</CENTER><BR>
+Separate the construction of a complex object from its
+representation so that the same construction process can
+create different representations<P>
+<H2><CENTER>Applicability</H2>
+</CENTER><BR>
+Use the Builder pattern when <P>
+<UL>
+<LI> the algorithm for creating a complex object should be
+independent of the parts that make up the object and how
+they're assembled<P>
+<LI> the construction process must allow different
+representations for the object that's constructed</UL>
+<BR>
+<CENTER><B><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 14, Builder and Product Trader Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2></B>Collaborations</H2>
+</CENTER><BR>
+The client creates the Director object and configures it with
+the desired Builder object<P>
+Director notifies the builder whenever a part of the product
+should be built<P>
+Builder handles requests from the director and adds parts to
+the product<P>
+The client retrieves the product from the builder<P>
+<CENTER><IMG SRC="builder.gif" WIDTH=421 HEIGHT=299 ALIGN=baseline><BR>
+</CENTER><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 14, Builder and Product Trader Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Example - RTF Converter</H2>
+</CENTER><BR>
+A word processing document has complex structure:<P>
+
+<TABLE BORDER WIDTH=441>
+<TR VALIGN=top><TD>words<BR>
+paragraphs<BR>
+fonts - times, courier, etc.<BR>
+fonts sizes<BR>
+fonts styles - bold, italic, etc.<BR>
+subscripts, superscripts, etc<BR>
+headings</TD><TD>style sheets<BR>
+page numbers<BR>
+page breaks<BR>
+images<BR>
+equations<BR>
+tables</TD></TR>
+</TABLE>
+<P>
+<BR>
+RTF (Rich Text Format) is one of several standard formats for
+converting  documents between applications and hardware
+platforms<P>
+The problem is to write a program to convert RTF to other
+document formats:<P>
+<DL>
+<DD>TeX, html, ascii, etc.</DL>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 14, Builder and Product Trader Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>RTF for Slide # 2 of this Document</B><BR>
+</CENTER><BR>
+{\header\pard\plain\s1\s2\tqr\tx8640\f3\fs24\f2\fs24\f2\fs24 March 9,
+1998\tab Doc 14 Builder and Product Trader slide #
+\chpgn\par}\fs36\f14\f2\fs24\f2\fs24\f14\fs36{\b Builder}<BR>
+\par{\b Intent}<BR>
+\par\ql<BR>
+\par Separate the construction of a complex object from its representation so
+that the same construction process can create different representations<BR>
+\par<BR>
+\par\qc{\b Applicability}<BR>
+\par\ql<BR>
+\par Use the Builder pattern when <BR>
+\par<BR>
+\par\li720\ri0\'a5  the algorithm for creating a complex object should be
+independent of the parts that make up the object and how they're assembled<BR>
+\par\li0<BR>
+\par\li720\ri0\'a5  the construction process must allow different
+representations for the object that's constructed<BR>
+\par\li0<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 14, Builder and Product Trader Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Outline of Solution Using Builder</B><BR>
+</CENTER><BR>
+<PRE>class RTF_Reader
+     {
+     TextConverter builder;
+     String RTF_Text;
+     
+     public RTF_Reader( TextConverter aBuilder, 
+                                             String RTFtoConvert )
+          {
+          builder = aBuilder;
+          RTF_Text = RTFtoConvert;
+          }
+     
+     public void parseRTF()
+          {
+          RTFTokenizer rtf = new RTFTokenizer( RTF_Text );
+          
+          while ( rtf.hasMoreTokens() )
+               {
+               RTFToken next = rtf.nextToken();
+               
+               switch ( next.type() )
+                    {
+                    case CHAR:      builder.character( next.char() ); break;
+                    case FONT:      builder.font( next.font() ); break;
+                    case PARA:      builder.newParagraph( ); break;
+                    etc.
+                    }
+               }
+          }
+     }
+     
+     <hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 14, Builder and Product Trader Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER></PRE><B>More Outline</B><BR>
+</CENTER><BR>
+<PRE>abstract class TextConverter
+     {          
+     public void character( char nextChar ) {  }
+     public void font( Font newFont )     { }
+     public void newParagraph() {}
+     }
+     
+class ASCII_Converter extends TextConverter
+     {
+     StringBuffer convertedText = new StringBuffer();
+
+     public void character( char nextChar ) 
+          {  
+          convertedText.append( nextChar );
+          }
+          
+     public String getText()
+          {
+          return convertedText.toString();
+          }
+     }
+          
+class TeX_Converter extends TextConverter
+     {          
+     public void character( char nextChar )      { blah  }
+     public void font( Font newFont )          { blah }
+     public void newParagraph()                { blah }
+     public TeX getText()          { return the correct thing }
+     }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 14, Builder and Product Trader Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER></PRE><B>Main Program</B><BR>
+</CENTER><P>
+<PRE>main()
+     {
+     ASCII_Converter simplerText = new ASCII_Converter();
+     String rtfText;
+
+     // read a file of rtf into rtfText
+
+     RTF_Reader myReader = 
+          new RTF_Reader( simplerText, rtfText );
+
+     myReader.parseRTF();
+
+     String myProduct = simplerText.getText();
+     }
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 14, Builder and Product Trader Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Consequences</H2>
+</CENTER><BR>
+<UL>
+<LI> It lets you vary a product's internal representation<P>
+<LI> It isolates code for construction and representation<P>
+<LI> It gives you finer control over the construction process</UL>
+<P>
+<BR>
+<CENTER><B>Implementation</B><BR>
+</CENTER><BR>
+<UL>
+<LI> Assembly and construction interface<P>
+<DL>
+<DD>builder may have to pass parts back to director, who will
+then pass them back to builder<P>
+</DL><LI> Why no abstract classes for products<P>
+<LI> Empty methods as default in Builder</UL>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 14, Builder and Product Trader Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H1>Product Trader</H1>
+</B></CENTER><CENTER><B><H2>Intent</H2>
+</B></CENTER><BR>
+Allows clients to create objects by naming an interface and by
+providing a specification<P>
+Decouples the client from the product which eases the
+adaptation, configuration, and evolution of class hierarchies,
+frameworks, and applications<P>
+<CENTER><B><H2>Structure</H2>
+</B></CENTER><BR>
+<CENTER><IMG SRC="traderStructure.gif" ALT="Product Trader Structure" WIDTH=392 HEIGHT=321 ALIGN=baseline><BR>
+</CENTER><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 14, Builder and Product Trader Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2> Applicability</H2>
+</B></CENTER><BR>
+Use a product trader if you want:<P>
+<UL>
+<LI> Decoupling<P>
+<DL>
+<DD>Make clients fully independent from concrete
+implementations of the abstract product class; or<P>
+</DL><LI> Dynamic selection<P>
+<DL>
+<DD>Dynamically select a product class according to selection
+criteria available only have run time; or<P>
+</DL><LI> Flexible configuration<P>
+<DL>
+<DD>Configure the kinds of product classes instantiated for a
+given selection criterion, either statically or at run time; or<P>
+</DL><LI> Evolution<P>
+<DL>
+<DD>Change and evolve the product class hierarchy without
+affecting clients</DL>
+</UL>
+<BR>
+Do not use a product trader as a replacement or factory
+methods or direct object creation<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 14, Builder and Product Trader Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Consequences</H2>
+</B></CENTER><CENTER><B>Advantages<BR>
+</B></CENTER><BR>
+Clients become independent of concrete product classes<P>
+<DL>
+<DD>Clients just know about specification </DL>
+<BR>
+Product classes are determined at run time<P>
+Products can be configured for specific domains<P>
+Product class hierarchies can be evolved easily<P>
+New product classes can be introduced easily<P>
+<CENTER><B>Disadvantages<BR>
+</B></CENTER><BR>
+Increased control and dependency complexity<BR>
+<BR>
+<DL>
+<DD>Selecting a product is now a run time selection with no
+compile-time checking.</DL>
+<BR>
+Need for advanced configuration mechanisms<BR>
+<BR>
+<DL>
+<DD>Since classes are selected at run time a linker may not realize
+a class needs to be linked with the program</DL>
+<BR>
+Ambiguous specifications<P>
+Special constructor parameters require overhead<BR>
+<BR>
+<DL>
+<DD>Special work is required to provide a concrete product class
+with a special parameter in its constructor</DL>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 14, Builder and Product Trader Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Implementation</H2>
+</B></CENTER><B>Implementing the mapping from specification to create</B><P>
+<UL>
+<LI> A simple dictionary in the product class <BR>
+<BR>
+<DL>
+<DD>This eliminates the need for a product trader object<BR>
+<BR>
+<DD>Use only if the product trader pattern is applied solely to
+the product hierarchy and if the handling of specifications
+is specialized for this hierarchy<P>
+</DL><LI> A product trader object<BR>
+<BR>
+<DL>
+<DD>Let the product trader object handle the mapping</DL>
+</UL>
+<BR>
+<B>Implementing creators</B> <P>
+<DL>
+<DD>Avoid creating a creator class for every product class<P>
+</DL><UL>
+<LI> Use prototypes<BR>
+<BR>
+<DL>
+<DD>Make each product a prototype<BR>
+<BR>
+<DD>This means that the product trader contains a mapping
+from  specifications to prototypes<BR>
+<BR>
+<DD>Given a specification the product trader clones the
+prototype  mapped to the specification<P>
+</DL><LI> Use dedicated Creator object <BR>
+<BR>
+<DL>
+<DD>In Java Class.forName() can be used if specification is a
+string containing the full class name<BR>
+<BR>
+<DD>In C++ template classes can be used</DL>
+</UL>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 14, Builder and Product Trader Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Sample C++ template class for creator object<BR>
+</B></CENTER><BR>
+<PRE>template&ltclass ProductType, class SpecType&gt
+class Creator
+     {
+     public:
+          Creator(SpecType aSpec) : _aSpecification(aSpec) {}
+
+          SpecType getSpecification() 
+               { 
+               return _aSpecification; 
+               }
+
+          ProductType* create() = 0;
+
+     private:
+          SpecType _aSpecification;
+     };
+
+template&ltclass ProductType, class ConcreteProductType, 
+                    class SpecType&gt
+class ConcreteCreator : public Creator&ltProductType,
+SpecType&gt
+     {
+     public:
+          ConcreteCreator( SpecType aSpec) : 
+               Creator&ltProductType, SpecType&gt ( aSpec ) 
+               {}
+
+          ProductType* create() 
+               { 
+               return new ConcreteProductType; 
+               }
+     }
+</PRE><BR>
+Why use two classes?<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 14, Builder and Product Trader Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Implementation Continued<BR>
+</B></CENTER><B>Implementation Specifications</B><P>
+<DL>
+<DD>Use built-in value types: ints, strings, etc<P>
+<DD>Use explicit specification objects<P>
+<DL>
+<DD>Provides more reusability</DL>
+</DL>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 14, Builder and Product Trader Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Example</H2>
+</B></CENTER><CENTER><B>Situation<BR>
+</B></CENTER><BR>
+In Java objects can create a string representation of themselves<P>
+Some objects can recreate themselves from this string<P>
+<DL>
+<DD>java.util.Properties<BR>
+<DD>java.lang.String<BR>
+<DD>sdsu.util.Table<BR>
+<DD>sdsu.util.LabeledTable<BR>
+<DD>sdsu.util.List<BR>
+<DD>sdsu.util.LabeledData<BR>
+<DD>any class implementing the interface sdsu.util.Stringizable</DL>
+<BR>
+It is useful to transport or store the objects in this string form<P>
+To recreate the objects one needs the full class name for the
+object<P>
+Some times the full class name may not be available<P>
+<DL>
+<DD>The string may be created by a human</DL>
+<BR>
+The process used to recreate objects differs among the classes<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide17">Doc 14, Builder and Product Trader Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Problem<BR>
+</B></CENTER><BR>
+How to read a class name and the string from a file or stream
+and recreate the correct object?<P>
+Do not what to use if statements on the class name as the if
+statement is needed in several different locations<P>
+Tried isolating the if statement in separate class, which would
+be used whenever one needed to create such an object<P>
+But there arose another place where the if statement was
+needed!<P>
+<CENTER><B>A solution<BR>
+</B></CENTER><BR>
+Use ProductTrader<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide18">Doc 14, Builder and Product Trader Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Java Solution Code<BR>
+</B></CENTER><BR>
+<PRE>// Exception used by creators</PRE><BR>
+<PRE>public class CreationException extends Exception
+     {
+     public CreationException()  { super(); }
+
+     public CreationException(String s)  { super(s); }
+     }
+
+<CENTER><B></PRE>Creator Classes<BR>
+</B></CENTER><PRE>public interface Creator
+     {
+     public Object create( String objectState ) 
+          throws CreationException;
+     }
+
+public class StringCreator implements Creator
+     {
+     public Object create( String objectState ) 
+          {
+          return objectState;
+          }
+     }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide19">Doc 14, Builder and Product Trader Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B></PRE>Creator Classes Continued</B><PRE> 
+</CENTER>
+public class PropertyCreator implements Creator
+     {
+     public Object create( String objectState ) 
+          throws CreationException
+          {
+          try
+               {
+               Properties dataObject = new Properties();
+               InputStream in = 
+                         new StringBufferInputStream( objectState);
+                         
+               dataObject.load( in );
+               return dataObject;
+               }
+          catch (IOException error )
+               {
+               throw new CreationException();
+               }
+          }
+     }</PRE><P>
+<PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide20">Doc 14, Builder and Product Trader Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B></PRE>Creator Classes Continued</B><PRE>
+</CENTER>
+public class StringizableCreator implements Creator
+     {
+     String fullClassName;
+     
+     public StringizableCreator( String classSpecification )
+          {
+          fullClassName = classSpecification;
+          }
+          
+     public Object create( String objectState )  
+          throws CreationException
+          {
+          try
+               {
+               Stringizable product = (Stringizable)
+                     Class.forName( fullClassName ).newInstance();
+               product.fromString( objectState);
+               return product;
+               }
+          catch (Exception creationError )
+               {
+               throw new CreationException();
+               }
+          }
+     }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide21">Doc 14, Builder and Product Trader Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B></PRE>Trader Product Class<BR>
+</B></CENTER><BR>
+<PRE>public class StringToObjectTrader
+     {
+     Hashtable creators = new Hashtable();
+     
+     public static StringToObjectTrader standard()
+          {
+          StringToObjectTrader standardSetting = 
+                    new StringToObjectTrader();
+          standardSetting.add( "String", new StringCreator() );
+          standardSetting.add( "java.lang.String", new StringCreator() );
+          standardSetting.add( "Properties", new PropertyCreator() );
+          standardSetting.add( "java.util.Properties", new PropertyCreator() );
+          standardSetting.add( "Table", new StringizableCreator( "sdsu.util.Table") );
+          standardSetting.add( "sdsu.util.Table", 
+                                             new StringizableCreator( "sdsu.util.Table") );
+          standardSetting.add( "LabeledTable", 
+                                             new StringizableCreator( "sdsu.util.LabeledTable") );
+          standardSetting.add( "sdsu.util.LabeledTable", 
+                                             new StringizableCreator( "sdsu.util.LabeledTable") );
+          standardSetting.add( "LabeledData", 
+                                             new StringizableCreator( "sdsu.util.LabeledData") );
+          standardSetting.add( "sdsu.util.LabeledData", 
+                                             new StringizableCreator( "sdsu.util.LabeledData") );
+
+          standardSetting.add( "List", new StringizableCreator( "sdsu.util.List") );
+          standardSetting.add( "sdsu.util.List", new StringizableCreator( "sdsu.util.List") );
+
+          return standardSetting;
+          }
+          
+     public void add( String specification, Creator aCreator)
+          {
+          creators.put( specification, aCreator);
+          }
+     
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide22">Doc 14, Builder and Product Trader Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B></PRE>Trader Product Class Continued</B><PRE> 
+</CENTER>
+     public void remove( String specification )
+          {
+          creators.remove( specification);
+          }
+
+     public boolean contains( String specification )
+          {
+          return creators.containsKey( specification );
+          }
+          
+     public Object create( String specification, String objectData ) 
+               throws CreationException
+          {
+          Creator aCreator;
+          if ( contains( specification ) )
+               aCreator = (Creator) creators.get( specification );
+          else 
+               // assume is Stringizable
+               aCreator = new StringizableCreator( specification );
+
+          return aCreator.create( objectData );
+          }
+     }</PRE>
+
+ 
+ 
+
+
+<hr size=1 noshade><center><sub><img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS635/notes/builder/builder.html&width=0&type=alt></sub> visitors since 10-Mar-98
+</center>
+

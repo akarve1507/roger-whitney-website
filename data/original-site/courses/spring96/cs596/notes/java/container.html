@@ -1,0 +1,693 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 -->
+<TITLE>
+CS 596: Classes: Containers
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596 Client-Server Programming<br>
+<center>
+Classes: Containers
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated February 6, 1996</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Classes: Containers Lecture</h3></center>
+<ol><ol>
+<li><a href="container.html#RTFToC1">Containers</a><ol>
+<li><a href="container.html#RTFToC2">The Container Problem</a>
+<li><a href="container.html#RTFToC3">Vector</a>
+<li><a href="container.html#RTFToC4">Enumeration</a>
+<li><a href="container.html#RTFToC5">Vectors and Enumeration </a>
+<li><a href="container.html#RTFToC6">Stack</a>
+<li><a href="container.html#RTFToC7">Hashtable</a></ol>
+<li><a href="container.html#RTFToC8">Some Useful Classes</a><ol>
+<li><a href="container.html#RTFToC9">Random</a>
+<li><a href="container.html#RTFToC10">StringTokenizer</a>
+<li><a href="container.html#RTFToC11">BitSet</a></ol>
+<li><a href="container.html#RTFToC12">Object</a></ol></ol>
+<hr><center><h3>
+<a name="RTFToC1">Containers</a></h3></center>
+
+<hr><center><h4>
+<a name="RTFToC2">The
+Container Problem
+</a></h3></center>
+<br>
+Containers, like linked list, are independent of the data type the contain.<br>
+<br>
+How to build a container class that holds any type?<br>
+
+
+<b><center>
+Pascal Like Solution
+</center></b>
+<br>
+class IntLinkedListNode	{ //some code here }<br>
+<br>
+class FloatLinkedListNode		{ //some code here }<br>
+<br>
+etc.<br>
+<br>
+
+
+<b><center>
+C++/Ada Solution - Templates (Generic)
+</center></b>
+
+
+<pre>
+template &lt;class DataType&gt;
+class LinkedListNode
+	{
+	DataType	theData;
+	LinkedListNode* link;
+
+	// more code here
+	}
+
+
+</pre>
+
+<b><center>
+Java/Smalltalk Solution
+</center></b>
+<br>
+Make class "Object" the ancestor of all classes <br>
+
+
+<pre>
+class LinkedListNode
+	{
+	Object	theData;
+	LinkedListNode link;
+	}
+</pre>
+
+
+<pre>
+class Student
+	{
+	String  name;
+	}
+</pre>
+
+
+<pre>
+class UseLinkedListNode 
+	{
+	public static void main( String args[] ) 
+		{
+		LinkedListNode  aNode  = new LinkedListNode();
+
+		Student  junior  =  new Student();
+
+		aNode.theData  =  junior;
+
+		Student senior  =  (Student) aNode.theData;
+
+		LinkedListNode  aNumNode  = new LinkedListNode();
+
+		aNumNode.theData  =  5;  //compile error, 5 not an object
+
+		}
+	}
+
+</pre>
+Smalltalk
+solution:  numbers are objects<br>
+<br>
+Java solution
+
+<dl><dl>
+<dt>int, float, long, etc. are not object due to C/C++
+<dt>
+<dt>Integer, Float, Double, Long are wrapper classes </dl></dl>
+
+
+<pre>
+class UseLinkedListNode 
+	{
+	public static void main( String args[] ) 
+		{
+
+		LinkedListNode  aNumNode  = new LinkedListNode();
+
+		aNumNode.theData  = new Integer( 5 );
+
+		int result  =  ((Integer) aNumNode.theData).intValue();
+
+		}
+</pre>
+
+}
+
+<hr><center><h4>
+<a name="RTFToC3">Vector</a></h3></center>
+
+
+<pre>
+import java.util.Vector;
+
+class SampleVector 
+{
+	public static void main( String args[] ) 
+	{
+		Vector  growableList  =  new Vector( 2 );
+		String  myName  =  "Roger";
+
+		for ( int k = 0;  k &lt; 5;  k++ )
+			growableList.addElement(  new Integer( k )  );
+
+		growableList.addElement(  myName   );
+		growableList.addElement(  new SampleVector()  );
+
+		growableList.setElementAt(  "Hi",  2  );
+		System.out.println(  growableList.toString()  );
+
+		String  convert  = (String) growableList.elementAt( 2 );
+
+		growableList.removeElementAt(  5  );
+		System.out.println(  growableList.indexOf(  myName  )  );
+	}
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+[0, 1, Hi, 3, 4, Roger, SampleVector@5e3008a8]
+
+<pre>
+-1
+</pre>
+
+<b><center>
+Some Vector Methods
+</center></b>
+<TABLE BORDER>
+	<TR>
+		<TD>addElement(Object) </TD><TD>indexOf(Object) </TD><TD>removeElement(Object) </TD>
+	</TR>
+	<TR>
+		<TD>capacity() </TD><TD>insertElementAt(Object, int) </TD><TD>removeElementAt(int) </TD>
+	</TR>
+	<TR>
+		<TD>clone() </TD><TD>isEmpty() </TD><TD>setElementAt(Object, int) </TD>
+	</TR>
+	<TR>
+		<TD>contains(Object) </TD><TD>lastElement() </TD><TD>setsize(int) </TD>
+	</TR>
+	<TR>
+		<TD>copyInto(Object[]) </TD><TD>lastIndexOf(Object) </TD><TD>size() </TD>
+	</TR>
+	<TR>
+		<TD>elementAt(int) </TD><TD>lastIndexOf(Object, int) </TD><TD>toString() </TD>
+	</TR>
+	<TR>
+		<TD>elements() </TD><TD>removeAllElements() </TD><TD>trimTosize() </TD>
+	</TR>
+	<TR>
+		<TD>firstElement() </TD><TD></TD><TD></TABLE>
+
+<hr><center><h4>
+<a name="RTFToC4">Enumeration</a></h3></center>
+<br>
+"The Enumeration interface specifies a set of methods that may be used to
+enumerate, or count through, a set of values. The enumeration is consumed by
+use; its values may only be counted once.<br>
+<br>
+For example, to print all elements of a Vector v: "<br>
+
+
+<pre>
+for (Enumeration e = v.elements() ; e.hasMoreElements() ;) 
+	{
+	System.out.println(e.nextElement());
+	}
+</pre>
+<br>
+
+
+<b><center>
+Enumeration Methods
+</center></b>
+hasMoreElements() 
+
+<dl><dl>
+<dt>Returns true if the enumeration contains more elements; false if its empty. 
+<dt></dl></dl>
+nextElement() 
+
+<dl><dl>
+<dt>Returns the next element of the enumeration. </dl></dl>
+<br>
+
+<TABLE BORDER>
+</TABLE>
+
+<hr><center><h4>
+<a name="RTFToC5">Vectors
+and Enumeration 
+</a></h3></center>
+
+
+<pre>
+import java.util.*;
+
+class SampleVector 
+{
+	public static void main( String args[] ) 
+	{
+		Vector  monthyOutput  =  new Vector( 2 );
+		Random  dailyOutput  =  new Random();
+
+		for ( int k = 0;  k &lt; 5;  k++ )
+			monthyOutput.addElement(  
+					new Integer(  dailyOutput.nextInt() ) );
+
+		Enumeration  output  =  monthyOutput.elements();
+		for (  ; output.hasMoreElements() ;  ) 
+			System.out.print(  output.nextElement() + "\t" );
+		System.out.println(   );
+
+	output  =  monthyOutput.elements();
+	int  totalOutput  =  0;
+		for (  ; output.hasMoreElements() ;) 
+		{
+			Integer  storedOutput =  (Integer) output.nextElement();
+			totalOutput  +=  storedOutput.intValue();
+		}
+
+		System.out.println(  totalOutput   );
+	}
+}
+</pre>
+
+<hr><center><h4>
+<a name="RTFToC6">Stack</a></h3></center>
+
+
+<pre>
+import  java.util.*;
+
+class SampleStack 
+	{
+	public static void main( String args[] ) 
+		{
+		Stack  test  =  new  Stack();
+
+		test.push( new Integer( 5 ) );
+		test.push( 5 );		//compile error
+		test.push( new Student() );
+
+		System.out.println( test.pop() );
+
+		Student  fromStack  = (Student) test.pop();
+		}
+	}
+</pre>
+
+
+<pre>
+class Student
+	{
+	public  String name;
+	}
+</pre>
+
+
+<b><center>
+Some Stack Methods
+</center></b>
+
+<pre>
+empty() 
+peek() 
+pop() 
+push(Object) 
+search(Object) 
+</pre>
+
+<hr><center><h4>
+<a name="RTFToC7">Hashtable</a></h3></center>
+<br>
+Maps keys to values. <br>
+<br>
+Any object can be used as a key and/or value.<br>
+<br>
+Object used as a key must implement hashCode() &amp; equals()<br>
+<br>
+
+
+<b><center>
+Some Hashtable Methods
+</center></b>
+<TABLE BORDER>
+	<TR>
+		<TD>clear()</TD><TD>get(Object)</TD><TD>rehash()</TD>
+	</TR>
+	<TR>
+		<TD>clone()</TD><TD>isEmpty()</TD><TD>remove(Object)</TD>
+	</TR>
+	<TR>
+		<TD>contains(Object)</TD><TD>keys()</TD><TD>size()</TD>
+	</TR>
+	<TR>
+		<TD>containsKey(Object)</TD><TD>put(Object, Object)</TD><TD>toString()</TD>
+	</TR>
+	<TR>
+		<TD>elements()</TD><TD></TD><TD></TABLE>
+
+
+<pre>
+import  java.util.*;
+</pre>
+
+
+<pre>
+class  Student {  String[]  courses;   }
+
+class  SampleHash
+	{
+	public static void main( String args[] ) 
+		{
+		Student  csPerson  =  new  Student();
+		Hashtable sample = new Hashtable();
+
+		sample.put( "Roger", "Good Job" );
+		sample.put( "Andrew", "Better Job" );
+		sample.put( csPerson,  new Integer( 12 ) );
+
+		Stack  ofCards  =  new  Stack();
+		sample.put(  "Deck",  ofCards );
+
+		String  myPerformance  = (String) sample.get( "Roger" );
+		Enumeration  keys  =  sample.keys();
+
+		while  ( keys.hasMoreElements()  )
+			{
+			System.out.print(  keys.nextElement()  +  "\t" );
+			}
+		System.out.println();
+
+		Enumeration  elements  =  sample.elements();
+
+		while  ( elements.hasMoreElements()  )
+			{
+			System.out.print(  elements.nextElement()  +  "\t" );
+			}
+		System.out.println();
+		}
+	}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Andrew  Student@5e300848        Roger   Deck<br>
+Better Job      12      Good Job        []
+
+<hr><center><h3>
+<a name="RTFToC8">Some
+Useful Classes
+</a></h3></center>
+
+<hr><center><h4>
+<a name="RTFToC9">Random</a></h3></center>
+
+
+<b><center>
+Random Constructors
+</center></b>
+Random() <br>
+	Creates a new random number generator. <br>
+Random(long) <br>
+	Creates a random number generator using a long as a seed.<br>
+
+
+<pre>
+import java.util.Random;
+
+class  SampleRandom
+	{
+	public  static  void  main( String  args[]  )
+		{
+		Random  data   =  new Random();
+		System.out.println(  data.nextDouble()  );
+		System.out.println(  data.nextFloat()  );
+		System.out.println(  data.nextGaussian()  );
+		System.out.println(  data.nextLong()  );
+		System.out.println(  data.nextDouble()  );
+		}
+	}
+</pre>
+
+<b><center>
+Output
+</center></b>
+0.941441<br>
+0.476748<br>
+-0.894882<br>
+-2651647369108839684<br>
+0.626033<br>
+
+
+<b><center>
+Random Methods
+</center></b>
+<TABLE BORDER>
+	<TR>
+		<TD>nextDouble() </TD><TD>nextInt() </TD>
+	</TR>
+	<TR>
+		<TD>nextFloat() </TD><TD>nextLong() </TD>
+	</TR>
+	<TR>
+		<TD>nextGaussian() </TD><TD>setSeed(long) </TABLE>
+
+<hr><center><h4>
+<a name="RTFToC10">StringTokenizer</a></h3></center>
+
+
+<pre>
+import java.util.*;
+class  Parse
+	{
+	public  static  void  main( String  args[]  )
+		{
+		String  message  =  "this is a test";
+		StringTokenizer  parser  =  new  StringTokenizer( message );
+		
+		System.out.println(  parser.countTokens()  ); 
+		printTokens(  parser  );
+
+		message  =  "Hi,Mom;this.is a funny, message";
+		parser  =  new  StringTokenizer( message, ",;." );
+		printTokens(  parser  );
+
+		parser  =  new  StringTokenizer( message, ",;.", true );
+		printTokens(  parser  );
+		}
+
+	static void printTokens(  StringTokenizer  input)
+		{
+		while (input.hasMoreTokens()) 
+			{
+			System.out.println(  input.nextToken()  );
+			}
+		}
+	}
+</pre>
+
+<b><center>
+Output
+</center></b>
+<TABLE BORDER>
+	<TR>
+		<TD>4</TD><TD>Hi</TD><TD>Hi</TD>
+	</TR>
+	<TR>
+		<TD>this</TD><TD>Mom</TD><TD>,</TD>
+	</TR>
+	<TR>
+		<TD>is</TD><TD>this</TD><TD>Mom</TD>
+	</TR>
+	<TR>
+		<TD>a</TD><TD>is a funny</TD><TD>;</TD>
+	</TR>
+	<TR>
+		<TD>test</TD><TD> message</TD><TD>this</TD>
+	</TR>
+	<TR>
+		<TD></TD><TD></TD><TD>.</TD>
+	</TR>
+	<TR>
+		<TD></TD><TD></TD><TD>is a funny</TD>
+	</TR>
+	<TR>
+		<TD></TD><TD></TD><TD>,</TD>
+	</TR>
+	<TR>
+		<TD></TD><TD></TD><TD> message</TABLE>
+
+<hr><b><center>
+StringTokenizer Constructors
+</center></b>
+<br>
+StringTokenizer(String, String, boolean) 
+
+<dl><dl>
+<dt>Constructs a StringTokenizer on the specified String, using the specified
+delimiter set. If boolean is true, return delimiters with tokens.
+<dt></dl></dl>
+StringTokenizer(String, String) 
+
+<dl><dl>
+<dt>Constructs a StringTokenizer on the specified String, using the specified
+delimiter set. 
+<dt></dl></dl>
+StringTokenizer(String) 
+
+<dl><dl>
+<dt>Constructs a StringTokenizer on the specified String, using the default
+delimiter set (which is " \t\n\r"). </dl></dl>
+<br>
+
+
+<b><center>
+StringTokenizer Methods
+</center></b>
+<TABLE BORDER>
+	<TR>
+		<TD>countTokens() </TD><TD>nextElement() </TD>
+	</TR>
+	<TR>
+		<TD>hasMoreElements() </TD><TD>nextToken() </TD>
+	</TR>
+	<TR>
+		<TD>hasMoreTokens() </TD><TD>nextToken(String) </TABLE>
+
+<hr><center><h4>
+<a name="RTFToC11">BitSet</a></h3></center>
+<br>
+If you really miss working with bits, this class is for you<br>
+<br>
+
+
+<b><center>
+BitSet Constructors
+</center></b>
+<br>
+BitSet() 
+
+<dl><dl>
+<dt>Creates an empty set. </dl></dl>
+BitSet(int) 
+
+<dl><dl>
+<dt>Creates an empty set with the specified size. </dl></dl>
+<br>
+
+
+<b><center>
+BitSet Methods
+</center></b>
+<TABLE BORDER>
+	<TR>
+		<TD>and(BitSet)</TD><TD>or(BitSet) </TD>
+	</TR>
+	<TR>
+		<TD>clear(int)</TD><TD>set(int) </TD>
+	</TR>
+	<TR>
+		<TD>clone()</TD><TD>size() </TD>
+	</TR>
+	<TR>
+		<TD>equals(Object)</TD><TD>toString() </TD>
+	</TR>
+	<TR>
+		<TD>get(int)</TD><TD>xor(BitSet) </TD>
+	</TR>
+	<TR>
+		<TD>hashCode()</TD><TD></TABLE>
+
+<hr><center><h3>
+<a name="RTFToC12">Object</a></h3></center>
+<br>
+clone() 
+
+<dl><dl>
+<dt>Creates a clone of the object. 
+<dt></dl></dl>
+equals(Object) 
+
+<dl><dl>
+<dt>Compares two Objects for equality. 
+<dt></dl></dl>
+finalize() 
+
+<dl><dl>
+<dt>Code to perform when this object is garbage collected. 
+<dt></dl></dl>
+getClass() 
+
+<dl><dl>
+<dt>Returns the Class of this Object. 
+<dt></dl></dl>
+hashCode() 
+
+<dl><dl>
+<dt>Returns a hashcode for this Object. 
+<dt></dl></dl>
+notify() 
+
+<dl><dl>
+<dt>Notifies a single waiting thread on a change in condition of another
+thread. 
+<dt></dl></dl>
+notifyAll() 
+
+<dl><dl>
+<dt>Notifies all of the threads waiting for a condition to change. 
+<dt></dl></dl>
+toString() 
+
+<dl><dl>
+<dt>Returns a String that represents the value of this Object. 
+<dt></dl></dl>
+wait(long) 
+
+<dl><dl>
+<dt>Causes a thread to wait until it is notified or the specified timeout
+expires. 
+<dt></dl></dl>
+wait(long, int) 
+
+<dl><dl>
+<dt>More accurate wait. 
+<dt></dl></dl>
+wait() 
+
+<dl><dl>
+<dt>Causes a thread to wait forever until it is notified. </dl></dl>
+
+<pre>
+
+</pre>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://cs.sdsu.edu:8080/~whitney/courses/spring96/cs596/notes/java/container.html&width=5>
+</center>
+
+</body></html>

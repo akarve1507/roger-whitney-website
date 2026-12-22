@@ -1,0 +1,396 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS596: Doc 27 Distributed Objects: A First Step
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 27 Distributed Objects: A First Step
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Apr 24, 1997</I>
+</CENTER>
+<hr size=2 noshade><P>
+<center><h3>Contents of Doc 27 Distributed Objects: A First Step </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=514>
+<TR VALIGN=top><TD>Distributed Objects </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Why not Read/Write LabeledData
+Objects? </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>......The Writer! </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>......The Reader </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>......An Example of Reading and Writing </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>...What about Writing/Sending Other
+Objects? </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>......Interface and Writer </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>......Reader </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>......Sample Class </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>......Sample Test Program </TD><TD> slide #   13</TD></TR>
+</TABLE>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide1">Doc 27 Distributed Objects: A First Step Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Distributed Objects</H1>
+</CENTER><BR>
+Recall the server architecture<P>
+<IMG SRC="javaServer.gif" WIDTH=332 HEIGHT=310 ALIGN=baseline><P>
+<PRE>class DateServer implements ServerEngine 
+     {
+     DataInputStream     input;
+     PrintStream     output;
+     
+     public ServerEngine newInstance( InputStream in, 
+                                        OutputStream out )
+          {return new DateServer( in, out );}
+          
+     public DateServer() {}
+</PRE>          <BR>
+     <hr><DIV ALIGN=right><pre><A name="slide2">Doc 27 Distributed Objects: A First Step Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Our ServerEngines act is if <BR>
+they read strings from a Stream!</B><BR>
+</CENTER><BR>
+<PRE>public DateServer( InputStream in, OutputStream out )
+          {
+          input = new DataInputStream(in);
+          output = new PrintStream(out);
+          }
+     
+     public void run(){
+          try
+               {
+               String inputLine = input.readLine().toLowerCase();
+               if ( inputLine.startsWith("date") )
+                    {
+                    Date now = new Date();
+                    output.println(now.toString());
+                    }
+               input.close();
+               output.close();
+               }
+          catch ( IOException howToHandleThis )
+               {// A topic to be covered later     }
+          }     
+     }</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 27 Distributed Objects: A First Step Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Recall The LabeledData Class<BR>
+</CENTER></B><BR>
+It saves/restores itself to/from a string<P>
+<PRE>LabeledData original = new LabeledData();
+original.put( "The", "semester");
+original.put( "is", "almost");
+original.put( "at", "end");
+
+String flattened = original.toString();
+
+LabeledData recovered = new LabeledData();
+
+recovered.fromString( flattened );
+
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 27 Distributed Objects: A First Step Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Why not Read/Write LabeledData Objects?<B></H2>
+<H3></B>The Writer!</H3>
+</CENTER><BR>
+<PRE>class LabeledDataPrintStream extends PrintStream
+     {
+     public static final char OBJECT_TERMINATOR = '\003';
+     
+     public LabeledDataPrintStream( OutputStream output)
+          {
+          super( output );
+          }
+          
+     public void print( LabeledData printMe )
+          {
+          String toPrint = printMe.toString() + OBJECT_TERMINATOR;
+          super.print( toPrint );
+          }
+     }
+
+</PRE><hr><DIV ALIGN=right><pre><A name="slide5">Doc 27 Distributed Objects: A First Step Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<H3><CENTER>The Reader</H3>
+</CENTER><BR>
+<PRE>class LabeledDataInputStream extends FilterInputStream
+     {
+     private static final int EOF = -1;
+     private static final char OBJECT_TERMINATOR =
+                LabeledDataPrintStream.OBJECT_TERMINATOR;
+
+     public LabeledDataInputStream( InputStream in )
+          {
+          super( in);
+          }
+          
+     public LabeledData readLabeledData() throws IOException
+          {
+          StringBuffer theData = new StringBuffer();
+          
+          int nextChar = super.read();
+          while (( nextChar != EOF ) &amp&amp 
+                         ( nextChar != OBJECT_TERMINATOR ))
+               {
+               theData.append( (char) nextChar);
+               nextChar = super.read();
+               }
+          
+          LabeledData recovered = new LabeledData();
+          recovered.fromString( theData.toString() );
+          return recovered;
+          }
+     }
+</PRE><hr><DIV ALIGN=right><pre><A name="slide6">Doc 27 Distributed Objects: A First Step Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>An Example of Reading and Writing</H3>
+</CENTER><BR>
+<PRE>class Test
+     {
+     public static LabeledDataInputStream getFileInput(String fileName)
+                                                        throws IOException
+          {
+          FileInputStream inputFile;
+          BufferedInputStream bufferedFile;
+          
+          inputFile = new FileInputStream( fileName );
+          bufferedFile = new BufferedInputStream( inputFile );
+          return  new LabeledDataInputStream( bufferedFile );
+          }
+          </PRE><BR>
+<BR>
+<PRE>     public static LabeledDataPrintStream getFileOutput( 
+                                        String fileName )      throws IOException
+          {
+          FileOutputStream outputFile;
+          BufferedOutputStream bufferedFile;
+          
+          outputFile = new FileOutputStream( fileName );
+          bufferedFile = new BufferedOutputStream( outputFile );
+          return new LabeledDataPrintStream( bufferedFile );
+          }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 27 Distributed Objects: A First Step Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<PRE>     public  static  void  main( String  args[] ) throws Exception
+          {
+          LabeledData  mom = new LabeledData();
+          mom.put( "hi", "mom");
+          mom.put( "dinner", "when?");
+          LabeledData  dad = new LabeledData();
+          dad.put( "hi", "dad");
+          
+          LabeledDataPrintStream   cout;
+          cout = getFileOutput( "LetterHome");
+
+          cout.print( mom );
+          cout.print( dad );
+          cout.close();
+          
+          LabeledDataInputStream  cin;
+          cin = getFileInput( "LetterHome" );
+     
+          LabeledData recoveredMom = cin.readLabeledData();
+          LabeledData recoveredDad = cin.readLabeledData();
+          System.out.println( recoveredDad.get( "hi"));
+          }</PRE><P>
+<CENTER><B>Output</B><BR>
+</CENTER>dad<BR>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 27 Distributed Objects: A First Step Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Now we can send LabeledData Objects<BR>
+ between Clients and Servers!<BR>
+</CENTER></B><BR>
+<PRE>public DateServer( InputStream in, OutputStream out )
+          {
+          input = new LabeledDataInputStream(in);
+          output = new LabeledDataPrintStream(out);
+          }
+     
+     public void run(){
+          try
+               {
+               LabeledData clientObject = input.readLabeledData();
+               if ( inputLine.getData("command").equals( "date" ) )
+                    {
+                    Date now = new Date();
+                    clientObject.put( "date" , now.toString() );
+                    output.print( clientObject );
+                    }
+               input.close();
+               output.close();
+               }
+          catch ( IOException howToHandleThis )
+               {// A topic to be covered later     }
+          }     
+     }</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 27 Distributed Objects: A First Step Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>What about Writing/Sending Other Objects?<B></H2>
+<H3></B>Interface and Writer</H3>
+</CENTER><BR>
+<PRE>interface FromString
+     {
+     /**
+      * Recreate the state of an obejct from a string
+      */
+     public void fromString( String obejctState) throws IOException;
+
+     public String toString();
+     }
+
+class ObjectPrintStream extends PrintStream
+     {
+     public static final char OBJECT_TERMINATOR = '\003';
+     
+     public ObjectPrintStream( OutputStream output)
+          {super( output );}
+          
+     public void print( FromString printMe )
+          {
+          LabeledData classType = new LabeledData();
+
+          String className = printMe.getClass().getName();
+          classType.put( "class", className);
+
+          String toPrint = classType.toString() +  OBJECT_TERMINATOR
+                     + printMe.toString() + OBJECT_TERMINATOR;
+
+          super.print( toPrint );
+          }
+     }
+</PRE><hr><DIV ALIGN=right><pre><A name="slide10">Doc 27 Distributed Objects: A First Step Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Reader</H3>
+</CENTER><PRE>class ObjectInputStream extends FilterInputStream
+     {
+     private static final int EOF = -1;
+     private static final char OBJECT_TERMINATOR = 
+                    ObjectPrintStream.OBJECT_TERMINATOR;
+     public ObjectInputStream( InputStream in )
+          {
+          super( in);
+          }
+          
+     public FromString readLabeledData() throws IOException, 
+          ClassNotFoundException, IllegalAccessException,
+           InstantiationException
+          {
+          FromString recovered =  getObjectInstance();
+          StringBuffer theData = new StringBuffer();
+          
+          int nextChar = super.read();
+          while (( nextChar != EOF ) &amp&amp 
+                    ( nextChar != OBJECT_TERMINATOR ))
+               {
+               theData.append( (char) nextChar);
+               nextChar = super.read();
+               }
+          
+          recovered.fromString( theData.toString() );
+          return recovered;
+          </PRE>}<BR>
+          <BR>
+     <hr><DIV ALIGN=right><pre><A name="slide11">Doc 27 Distributed Objects: A First Step Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Reader Continued</B><BR>
+</CENTER><BR>
+<PRE>private FromString getObjectInstance()  throws IOException,
+ClassNotFoundException,
+                                                                      
+IllegalAccessException, InstantiationException
+          {
+          StringBuffer classInfo = new StringBuffer();
+          
+          int nextChar = super.read();
+          while ( nextChar != OBJECT_TERMINATOR )
+               {
+               classInfo.append( (char) nextChar);
+               nextChar = super.read();
+               }
+          LabeledData classHash = new LabeledData();
+          classHash.fromString( classInfo.toString() );
+          
+          Class objectClass = Class.forName( classHash.getData( "class"));
+          return (FromString) objectClass.newInstance();
+          
+          }
+     }</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 27 Distributed Objects: A First Step Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Sample Class</H3>
+</CENTER><BR>
+<PRE>class Sample implements FromString
+     {
+     private int myData;
+     public void setMyData( int value )
+          {
+          myData = value;
+          }
+     
+     public String toString()
+          {
+          LabeledData myState = new LabeledData();
+          myState.put( "myData", String.valueOf( myData ) );
+          return myState.toString();
+          }
+     
+     public void fromString( String aState)  throws IOException
+          {
+          LabeledData myState = new LabeledData();
+          myState.fromString( aState );
+          String dataValue = myState.getData( "myData" );
+          myData = (new Integer(dataValue)).intValue();
+          }
+     }</PRE><P>
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 27 Distributed Objects: A First Step Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Sample Test Program</H3>
+</CENTER><BR>
+<PRE>class Test
+     {
+     public  static  void  main( String  args[] ) throws Exception
+          {
+          Sample someData = new Sample();
+          someData.setMyData( 5);
+          ObjectPrintStream   cout;
+          cout = getFileOutput( "DataFile");
+
+          cout.print( someData );
+          cout.close();
+          
+          ObjectInputStream  cin;
+          cin = getFileInput( "DataFile" );
+     
+          FromString recoveredData = cin.readLabeledData();
+          System.out.println( recoveredData);
+          }
+     public static ObjectInputStream getFileInput( String fileName )
+throws IOException
+          {
+          // nearly the same as first example
+          }
+          
+     public static ObjectPrintStream getFileOutput( String fileName )
+throws IOException
+          {
+          // nearly the same as first example
+          }
+     }
+
+</BODY>
+</HTML>
+<br>
+<hr size=2 noshade>
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/dist/dist.html&width=0&type=alt>
+</center>
+

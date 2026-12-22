@@ -1,0 +1,328 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS696: Doc 5, Law of Demeter
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 696: Advanced OO<br>
+<center>
+Spring Semester, 1997<br>
+Doc 5, Law of Demeter
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Feb 10, 1997</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Doc 5, Law of Demeter </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE>Law of Demeter</TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=516>
+<TR VALIGN=top><TD>Law of Demeter </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Benefits </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>...Law of Demeter and God
+Classes </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>...Law of Demeter and
+Container Classes </TD><TD> slide #   10</TD></TR>
+</TABLE>
+<BR>
+<CENTER><B><BR>
+<hr><DIV ALIGN=right><pre><A name="slide1">Doc 5, Law of Demeter Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV> 
+References</B><BR>
+</CENTER><P>
+Lieberherr, Holland, Riel, Object-Oriented Programming: An
+Objective Sense of Style, <I>OOPSLA 1988 Proceedings</I><P>
+Lieberherr, <I>Adaptive Object-Oriented Software: The Demeter
+Method with Propagation Patterns</I>, PWS Publishing Company,
+1996<BR>
+<CENTER><B><hr><DIV ALIGN=right><pre><A name="slide2">Doc 5, Law of Demeter Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1></B>Law of Demeter<SUP></SUP><B> </H1>
+Weak Form</B><BR>
+<BR>
+</CENTER>Inside of a method M of a class C, data can be accessed in and
+messages can be sent to only the following objects:<P>
+<UL>
+<LI>Parameters of the method M<BR>
+<LI>this, super<BR>
+<LI>Data fields (data members) of class C <BR>
+<LI>Global variables<BR>
+<LI>Temporary variables created in method M<BR>
+<LI>Objects created by functions called by M<BR>
+</UL>
+<P>
+<CENTER><B>Law of Demeter <BR>
+Strong Form</B><BR>
+</CENTER><BR>
+<UL>
+<LI>Must use accessor function to access inherited data
+members<P>
+
+<CENTER><B><hr><DIV ALIGN=right><pre><A name="slide3">Doc 5, Law of Demeter Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Law of Demeter Example</B><BR>
+</CENTER></UL>
+<PRE>class Course {
+     Instructor boring = new Instructor();
+     int pay = 5;
+
+     public Instructor getInstructor() { return boring; }
+
+     public Instructor getNewInstructor() {return new Instructor(); }
+
+     public int getPay() {return pay; }
+
+}
+
+class C {
+     Course test = new Course();
+
+     public void badM() {
+          test.<B>getInstructor().fired()</B>;
+     }
+
+     public void goodM() {
+          test.getNewInstructor().hired();
+     }
+
+     public int goodOrBadM?() {
+          return getpay() + 10;
+     }
+}
+</PRE>
+<CENTER><B><hr><DIV ALIGN=right><pre><A name="slide4">Doc 5, Law of Demeter Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Correcting badM</B><BR>
+</CENTER><BR>
+<PRE>class Course {
+     Instructor boring = new Instructor();
+     int pay = 5;
+
+     public Instructor fireInstructor() { <B>boring.fired();</B> }
+
+     public Instructor getNewInstructor() { return new Instructor();}
+
+     public int getPay() { return pay ; }
+}
+
+class C {
+     Course test = new Course();
+
+     public void reformedBadM() { 
+          <B>test.fireInstructor</B>(); 
+     }
+
+     public void goodM() {
+          test.getNewInstructor().hired();
+     }
+
+     public int goodOrBadM() {
+          return  getpay() + 10;
+     }
+}
+</PRE><hr><DIV ALIGN=right><pre><A name="slide5">Doc 5, Law of Demeter Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Making goodM Useful</B><BR>
+</CENTER><BR>
+<PRE>class Course {
+     Instructor boring = new Instructor();
+     int pay = 5;
+
+     public Instructor fireInstructor() { boring.fired(); }
+
+     public Instructor hireNewInstructor() { boring = new Instructor();}
+
+     public int getPay() { return pay ; }
+}
+
+class C {
+     Course test = new Course();
+
+     public void reformedBadM() { test.fireInstructor(); }
+
+     public void goodMImproved() {     test.hireNewInstructor();}
+
+     public int goodOrBadM() {
+          return  getpay() + 10;
+     }
+}</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 5, Law of Demeter Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Law of Demeter<BR>
+<H2></B>Benefits<B></H2>
+</CENTER></B><BR>
+<UL>
+<LI> Coupling control<BR>
+<BR>
+<DL>
+<DD>Reduces data coupling <BR>
+<BR>
+<BR>
+</DL><LI> Information hiding<BR>
+<BR>
+<DL>
+<DD>Prevents a method from directly retrieving a subpart of an
+object<BR>
+<BR>
+<BR>
+</DL><LI> Information restriction<BR>
+<BR>
+<DL>
+<DD>Restricts the use of methods that provide information<BR>
+<BR>
+<BR>
+</DL><LI> Few interfaces<BR>
+<BR>
+<DL>
+<DD>Restricts the classes that can be used in a method <BR>
+<BR>
+<BR>
+</DL><LI> Small interfaces<BR>
+<BR>
+<DL>
+<DD>Restricts the amount of information passed in a method<BR>
+<BR>
+<BR>
+</DL><LI> Explicit interfaces<BR>
+<BR>
+<DL>
+<DD>Explicitly states which classes can be used in a method</DL>
+</UL>
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 5, Law of Demeter Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Law of Demeter and God Classes<B></H2>
+</CENTER></B><BR>
+Grader program with God class<P>
+Assume that Student and Scores are basicly structs with lots of
+get/set methods and Course does all the work <P>
+<PRE>class Student
+     {
+     Scores     exams = new Scores();
+
+     public Scores getExamScores()     
+          { return exams; }
+
+     public Scores setExamScores( Scores newScores)     
+          { exams = newScores;}
+
+     // stuff missing
+     }
+
+class Course
+     {
+     Student[]  enrolled = new Student[ 40 ];
+
+     public void computeAverage( int studentIndex )
+          {
+          Scores toCompute = 
+               enrolled[ studentIndex].getExamScores();
+
+          float sum = 0;
+          for ( int k = 0; k &lt toCompute.length(); k ++ )
+               sum += <B>toCompute.gradeAt( k )</B>;
+          }
+     }<hr><DIV ALIGN=right><pre><A name="slide8">Doc 5, Law of Demeter Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER></PRE><B>Law of Demeter and God Classes<BR>
+</CENTER></B><BR>
+Following the law leads us to putting operations in Student and Scores
+classes<P>
+Compare coupling in two examples<P>
+<PRE>class StudentImproved
+     {
+     Scores     exams = new Scores();
+
+     public int computeAverage()     
+          {
+          // compute average here;
+          }
+
+     public Scores setExamScores( Scores newScores)     
+          {
+          exams = newScores;
+          }
+     }
+
+class Course
+     {
+     StudentImproved[]  enrolled = new StudentImproved[ 40 ];
+
+     public void computeAverage( int studentIndex )
+          {
+          int average = enrolled[ studentIndex].computeAverage();
+          }
+     }
+</PRE><B><hr><DIV ALIGN=right><pre><A name="slide9">Doc 5, Law of Demeter Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER>Law of Demeter and God Classes</B><PRE>
+</CENTER>
+</PRE>Another solution?<P>
+<PRE>class Student
+     {
+     Scores     exams = new Scores();
+
+     public Scores getExamScores()     { return exams; }
+
+     public Scores setExamScores( Scores newScores)     
+          { exams = newScores;}
+
+     // stuff missing
+     }
+
+class Course
+     {
+     Student[]  enrolled = new Student[ 40 ];
+
+     public void computeAverage( int studentIndex )
+          {
+          computeStudentAverage(
+               Student[ studentIndex].getExamScores());
+          }
+
+     public void computeStudentAverage( Score exams )
+          {
+          float sum = 0;
+          for ( int k = 0; k &lt exams.length(); k ++ )
+               sum += exams.gradeAt( k );
+          }
+     }
+</PRE>  <hr><DIV ALIGN=right><pre><A name="slide10">Doc 5, Law of Demeter Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Law of Demeter and Container Classes<B></H2>
+</CENTER></B><P>
+<PRE>class Test
+     {
+     public void ok( Scores exam, Scores homework )
+          {
+          exam.hereIsAMethodCall();
+          homework.hereIsAMethodCall();
+          }
+
+     public void seemsOK( Scores[2] gradeEvents )
+          {
+          gradeEvents[0].hereIsAMethodCall();
+          gradeEvents[1].hereIsAMethodCall();
+          }
+
+     public void seemsNotOK( Vector gradeEvents )
+          {
+          gradeEvents.at(0).hereIsAMethodCall();
+          gradeEvents.at(1).hereIsAMethodCall();
+          }
+     }
+
+
+</BODY>
+</HTML>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs696/notes/demeter/demeter.html&width=5>
+</center>
+

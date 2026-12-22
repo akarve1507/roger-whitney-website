@@ -1,0 +1,562 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS696: Doc 16, Iterator and Visitor
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 696: Advanced OO<br>
+<center>
+Spring Semester, 1997<br>
+Doc 16, Iterator and Visitor
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Apr 17, 1997</I>
+</CENTER>
+<hr size=2 noshade><P>
+<center><h3>Contents of Doc 16, Iterator and Visitor </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=514>
+<TR VALIGN=top><TD>Iterator </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Concrete vs. Polymorphic Iterators </TD><TD> slide #    3</TD></TR>
+<TR VALIGN=top><TD>...Using A Smart Pointer to avoid
+Memory Leaks </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>...Who Controls the iteration? </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>...Who Defines the Traversal
+Algorithm? </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>...How robust is the iterator? </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>...Additional Iterator Operations </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Visitor </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>...Who is Responsible for traversing the
+Structure? </TD><TD> slide #   15</TD></TR>
+<TR VALIGN=top><TD>...Why not use method overloading? </TD><TD> slide #   16</TD></TR>
+<TR VALIGN=top><TD>...When to Use Visitor </TD><TD> slide #   18</TD></TR>
+</TABLE>
+<P>
+<BR>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide1">Doc 16, Iterator and Visitor Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Iterator</H1>
+</CENTER><BR>
+Provides a way to access elements of an aggregate object
+sequentially without exposing its underlying representation<P>
+<CENTER><B>Java Examples</B><BR>
+</CENTER><BR>
+<PRE>Vector listOfStudents = new Vector();
+
+// code to add students not shown
+
+Enumeration list = listOfStudents.elements();
+
+while ( list.hasMoreElements() )
+     Console.println( list.nextElement() );
+     
+Hashtable anIndex = new Hashtable();
+// code to add elements to the hashtable not shown
+
+Enumeration list = anIndex.keys();
+
+while ( list.hasMoreElements() )
+     Console.println( list.nextElement() );
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 16, Iterator and Visitor Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Issues<BR>
+<H2></B>Concrete vs. Polymorphic Iterators<B></H2>
+</CENTER></B><BR>
+<CENTER><B>Concrete</B><BR>
+</CENTER><BR>
+<PRE>Vector listOfStudents = new Vector();
+
+// code to add students not shown
+
+VectorIterator list = new VectorIterator( listOfStudents );
+
+while ( list.hasMoreElements() )
+     Console.println( list.nextElement() );
+
+
+<CENTER></PRE><B>Polymorphic</B><PRE>
+</CENTER>
+Vector listOfStudents = new Vector();
+
+// code to add students not shown
+
+Enumeration list = listOfStudents.elements();
+
+while ( list.hasMoreElements() )
+     Console.println( list.nextElement() );
+
+
+</PRE>Polymorphic iterators can cause problems with memory leaks
+in C++ because they are on the heap!<P>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 16, Iterator and Visitor Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Using A Smart Pointer to avoid Memory Leaks</H2>
+</CENTER><BR>
+<PRE>template &ltclass Item&gt
+class SmartPointer
+     {
+     public:
+          SmartPointer( &ltItem&gt* aPointee );
+          ~SmartPointer( ) 
+               { delete pointee; }
+               
+          &ltItem&gt* operator-&gt() 
+               { return pointee; }
+          
+          &ltItem&gt&amp operator*()
+               { return *pointee; }
+     
+     private:
+          // Can not allow multiple copies of pointee
+          // hide copy and assignment
+          SmartPointer( const SmartPointer&amp );
+          SmartPointer&amp operator=(const  SmartPointer&amp );
+          
+          &ltItem&gt* pointee;
+     }
+     
+void sample()
+     {
+     SmartPointer safe( new Vector() );
+     safe-&gtappend( "This should work" );
+     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 16, Iterator and Visitor Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Who Controls the iteration?</H2>
+<B>External (Active) </B><BR>
+</CENTER><BR>
+<PRE>Vector listOfStudents = new Vector();
+
+// code to add students not shown
+
+VectorIterator list = new VectorIterator( listOfStudents );
+
+while ( list.hasMoreElements() )
+     Console.println( list.nextElement() );
+
+</PRE><BR>
+<CENTER><B>Internal (Passive)</B><BR>
+</CENTER><BR>
+<PRE>Vector listOfStudents = new Vector();
+
+// code to add students not shown
+
+while ( listOfStudents.hasMoreElements() )
+     Console.println( listOfStudents.nextElement() );
+
+</PRE><P>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 16, Iterator and Visitor Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Who Defines the Traversal Algorithm?<B></H2>
+Object being Iterated<BR>
+<BR>
+</CENTER></B>Iterator can store where we are<P>
+In a Vector this could mean the index of the current item<P>
+In a tree structure it could mean a pointer to current node and stack of
+past nodes<P>
+<PRE>BinaryTree searchTree = new BinaryTree();
+
+// code to add items not shown
+
+Iterator aSearch = searchTree.getIterator();
+Iterator bSearch = searchTree.getIterator();
+Object first = searchTree.nextElement( aSearch );
+Object stillFirst = searchTree.nextElement( bSearch );
+</PRE><P>
+<CENTER><B>Iterator</B><BR>
+</CENTER><BR>
+Makes it easier to have multiple iterator algorithms on same type<P>
+On Vector class, why not have a reverseIterator which goes
+backwords?<P>
+In a complex structure the iterator may need access to the iteratee's
+implementation<P>
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 16, Iterator and Visitor Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>How robust is the iterator?</H2>
+</CENTER><BR>
+What happens when items are added/removed from the iteratee while
+an iterator exists?<P>
+<PRE>Vector listOfStudents = new Vector();
+
+// code to add students not shown
+
+VectorIterator list = new VectorIterator( listOfStudents );
+
+list.removeElementAt( 5 );
+
+while ( list.hasMoreElements() )
+     Console.println( list.nextElement() );
+</PRE><P>
+<H2><CENTER>Additional Iterator Operations</H2>
+</CENTER><BR>
+previous()<BR>
+<DL>
+<DD>back up one location<BR>
+</DL>
+add( Object item)<BR>
+<DL>
+<DD>add item to the iteratee at current location<BR>
+</DL>
+remove()<BR>
+<DL>
+<DD>remove the current item from the iteratee<BR>
+</DL>
+skipTo( some location, item or condition )<BR>
+<DL>
+<DD>go to the location indicated<BR>
+</DL>
+mark()<BR>
+<DL>
+<DD>mark current location for future return</DL>
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 16, Iterator and Visitor Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Example of Additional Iterator Operations</B><BR>
+</CENTER><BR>
+<PRE>class SelectIterator
+     {
+     Enumeration iteratee;
+     
+     public SelectionIterator( Vector newIteratee )
+          {
+          iteratee = newIteratee.elements();
+          }
+     
+     public select( Command condition )
+          {
+          Vector selected = new Vector();
+          
+          while ( iteratee.hasMoreElements() )
+               {
+               Object candidate = iteratee.nextElement();
+               if ( condition.execute( candidate ) )
+                    selected.addElement( candidate )
+               }
+          return selected;
+          }
+     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 16, Iterator and Visitor Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<PRE>class StringContains extends Command
+     {
+     String searchString;
+     public StringContains( String aString )
+          {
+          searchString = aString;
+          }
+     
+     public boolean execute( Object aString )
+          {
+          return ((String) aString)).contains( searchString );
+          }
+     }
+
+
+Vector studentList = new Vector();
+// code adding student not shown
+
+SelectionIterator findName = new SelectionIterator( studentList );
+
+Vector theBills = findName.select( new StringContains( "bill" ) );
+Vector theJoses = findName.select( new StringContains( "jose" ) );
+
+<CENTER></PRE><B>Smalltalk Equivalent of Entire Example</B><BR>
+</CENTER><PRE>
+Vector studentList = new Vector();
+</PRE><PRE>// code adding student not shown</PRE><P>
+<PRE>Vector theBills, theJoses;
+theBills = studentList.select( [ ( x ) | return x.contains("bill") ]);
+theJoses = studentList.select( [ ( x ) | return x.contains("jose") ]);</PRE><hr><DIV ALIGN=right><pre><A name="slide9">Doc 16, Iterator and Visitor Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Visitor<B></H1>
+Example - Tree Structure<BR>
+</CENTER></B><BR>
+<PRE>class BinaryNode extends Node
+     {
+     private Node left = null;
+     private Node right = null;
+     private Object data;
+
+     public void setLeftChild( Node addMe )
+          {     left = addMe;     }
+     
+     public void setRightChild( Node addMe )
+          {     right = addMe;     }
+
+     public void setData( Object newData)
+          {      data = newData; }
+
+     public String print()
+          {
+          return left.print() + data.toString() + right.print();
+          }
+     }
+
+</PRE>What about preorder visit, postorder visit?<BR>
+What about an HTML print?<BR>
+What about printing a 2D representation?<BR>
+What if this was an expression tree - evaluation?<BR>
+What if this was a binary search tree - adding, deleting<BR>
+What about balancing the binary search tree -<BR>
+<DL>
+<DD>AVL<BR>
+<DD>Red-Black</DL>
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 16, Iterator and Visitor Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Iterators can solve some of the Problems</B><BR>
+</CENTER><BR>
+<PRE>class PreorderIterator
+     {
+     private Node currentNode;
+ 
+     public PreorderIterator( Node aNode )
+          { currentNode = aNode; }
+
+     // lots of stuff not shown
+     }
+
+class PostorderIterator
+     { blah }</PRE><BR>
+<PRE>
+
+Node root = new BinaryNode();
+
+// code adding nodes not shown
+
+PreorderIterator treeList = new PreorderIterator( root );
+
+while ( treeList.hasMoreElements() )
+     Console.print( treeList.nextElement() );
+
+</PRE><hr><DIV ALIGN=right><pre><A name="slide11">Doc 16, Iterator and Visitor Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Visitor Pattern Sends a object to Each Item</B><BR>
+</CENTER><BR>
+<PRE>abstract class Node
+     {
+     private Object data = null;
+
+     abstract public void accept( NodeVisitor visitor );
+
+     public void setData( Object newData )
+          {  data = newData;     }
+
+     public void getData( )     { return data; }
+     }          
+
+class BinaryNode extends Node
+     {
+     private Node left = null;
+     private Node right = null;
+     
+     public void setLeftChild( Node addMe )      { left = addMe;}
+     
+     public void setRightChild( Node addMe )      { right = addMe; }
+
+     public void getLeftChild()       { return left; }
+     
+     public void getRightChild()     { return right;     }
+     
+     public void accept( NodeVisitor visitor )
+          {  
+          left.accept( visitor);
+          right.accept( visitor);
+          visitor.visitBinaryNode( this ); } 
+     }
+</PRE><hr><DIV ALIGN=right><pre><A name="slide12">Doc 16, Iterator and Visitor Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<PRE>class Leaf extends Node
+     {
+     public void accept( NodeVisitor visitor )
+          {
+          visitor.visitLeaf( this ); 
+          }
+     }
+
+class SingleNode extends Node
+     {
+     private Node child = null;
+     
+     public void setChild( Node addMe ) { child = addMe; }
+
+     public void getChild() { return child; }
+
+     public void accept( NodeVisitor visitor )
+          {
+          child.accept( this );
+          visitor.visitSingleNode( this );
+          } 
+     }
+</PRE><BR>
+<PRE>abstract class NodeVisitor
+     {
+     abstract public void visitLeaf( Leaf toVisit);
+     abstract public void visitBinaryNode( BinaryNode toVisit);
+     abstract public void visitSingleNode( SingleNode toVisit);
+     }
+</PRE>     <BR>
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 16, Iterator and Visitor Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<PRE>class ExpressionEvaluator extends NodeVisitor
+     {
+     Stack values = new Stack();
+     
+     public void visitLeaf( Leaf toVisit)
+          {  values.push( toVisit.getData() );  }
+          
+     public void visitBinaryNode( BinaryNode toVisit)
+          {
+          Number rightOperand = (Number) values.pop();
+          Number leftOperand = (Number) values.pop();
+          Number result;
+          
+          char operator = (char) toVisit.getData();
+          switch ( operator )
+               {
+               case '+': result = leftOperand + rightOperand;break;
+               case '/': result = leftOperand / rightOperand;break;
+               }
+          values.push( result );
+          }
+     
+     public void visitSingleNode( SingleNode toVisit)
+          {
+          Number operand = (Number) values.pop();
+          Number result;
+          String operator = (String) toVisit.getData();
+          switch ( operator )
+               {
+               case "-": result =  -1 * operand; break;
+               case "++": result = operand + 1; break;
+               }
+          values.push( result );
+     }</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide14">Doc 16, Iterator and Visitor Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>To Use the Visitor</B><BR>
+</CENTER><BR>
+<PRE>Node root = new BinaryNode();
+
+// code adding nodes not shown
+
+ExpressionEvaluator aVisitor = new ExpressionEvaluator();
+root.accept( aVisitor );
+
+
+</PRE><BR>
+<CENTER><B>Issues<BR>
+<H2></B>Who is Responsible for traversing the Structure?<B></H2>
+</CENTER><BR>
+</B><UL>
+<LI> Object Structure<BR>
+<BR>
+</UL><DL>
+<DD>The above example does this.<BR>
+<BR>
+</DL><UL>
+<LI> Iterator<BR>
+<BR>
+</UL><DL>
+<DD>This separates the traversing algorithm from the structure and the
+visitor<P>
+</DL><UL>
+<LI> Visitor<BR>
+<BR>
+</UL><DL>
+<DD>Use if the traversal algorithm depends on the result of operation
+the visitor performs</DL>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide15">Doc 16, Iterator and Visitor Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER><B></B>Why not use method overloading?<B></H2>
+</CENTER></B><BR>
+<PRE>abstract class Node
+     {
+     private Object data = null;
+
+     abstract public void accept( NodeVisitor visitor )
+          { visitor.visit( this ); }
+
+     public void setData( Object newData ) {  data = newData;     }
+     public void getData( )     { return data; }
+     }          
+
+class BinaryNode extends Node
+     {
+     private Node left = null;
+     private Node right = null;
+     
+     public void setLeftChild( Node addMe )      { left = addMe;}
+     public void setRightChild( Node addMe )      { right = addMe; }
+     public void getLeftChild()       { return left; }
+     public void getRightChild()     { return right;     }
+     }
+</PRE><PRE>
+abstract class NodeVisitor
+     {
+     abstract public void visit( Leaf toVisit);
+     abstract public void visit( BinaryNode toVisit);
+     abstract public void visit( SingleNode toVisit);
+     }
+</PRE><BR>
+<PRE>class SingleNode extends Node
+     {
+     private Node child = null;
+     public void setChild( Node addMe ) { child = addMe; }
+     public void getChild() { return child; }
+     }<hr><DIV ALIGN=right><pre><A name="slide16">Doc 16, Iterator and Visitor Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</PRE><PRE>class ExpressionEvaluator extends NodeVisitor
+     {
+     Stack values = new Stack();
+     
+     public void visit( Leaf toVisit)
+          {  values.push( toVisit.getData() );  }
+          
+     public void visit( BinaryNode toVisit)
+          {
+          // Same as visitBinaryNode in earlier example
+           }
+     
+     public void visit( SingleNode toVisit)
+          {
+          Number operand = (Number) values.pop();
+          Number result;
+          String operator = (String) toVisit.getData();
+          switch ( operator )
+               {
+               case "-": result =  -1 * operand; break;
+               case "++": result = operand + 1; break;
+               }
+          values.push( result );
+     }</PRE><P>
+<BR>
+Note this example assumes traversal is in an iterator<BR>
+<hr><DIV ALIGN=right><pre><A name="slide17">Doc 16, Iterator and Visitor Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>When to Use Visitor</H2>
+</CENTER><BR>
+<UL>
+<LI> When an object structure contains many classes of objects with
+differing interfaces, and you want to perform operations on these
+objects that depend on their concrete classes<P>
+<LI> When many distinct and unrelated operations need to be preformed
+on objects in an object structure and you want to avoid cluttering the
+classes with these operations<P>
+<LI> When the classes defining the structure rarely change, but you
+often want to define new operations over the structure</UL>
+
+
+</BODY>
+</HTML>
+<br>
+<hr size=2 noshade>
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs696/notes/iterator/iterator.html&width=0&type=alt>
+</center>
+

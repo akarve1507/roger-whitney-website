@@ -1,0 +1,790 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 24, Binding and Finding Objects
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Binding and Finding Objects</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 24, Binding and Finding Objects </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="CORBAbind.html#RTFToC1">References</a>
+<li><a href="CORBAbind.html#RTFToC2"> Some Overview</a>
+<li><a href="CORBAbind.html#RTFToC3"> Finding Objects - OrbixWeb Specific</a><ol>
+<li><a href="CORBAbind.html#RTFToC4">CORBA Object Reference</a>
+<li><a href="CORBAbind.html#RTFToC5"> OrbixWeb Object References</a>
+<li><a href="CORBAbind.html#RTFToC6"> Marker Example</a>
+<li><a href="CORBAbind.html#RTFToC7"> &lt;type&gt;Helper.bind and Finding Objects</a><ol>
+<li><a href="CORBAbind.html#RTFToC8"> String markerServer</a>
+<li><a href="CORBAbind.html#RTFToC9"> Marker example</a></ol></ol>
+<li><a href="CORBAbind.html#RTFToC10"> Connecting Objects to the ORB</a><ol>
+<li><a href="CORBAbind.html#RTFToC11">OrbixWeb Method</a>
+<li><a href="CORBAbind.html#RTFToC12">CORBA Method</a></ol>
+<li><a href="CORBAbind.html#RTFToC13"> Accessing Objects via Object Reference Strings</a></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+<i>OrbixWeb Programmer's Guide</i>, IONA Technologies PLC, November 1997,
+chapter 8 Making Objects Available in OrbixWeb pp 173-209<br>
+<br>
+<i>OrbixWeb Programmer's Reference</i>, IONA Technologies PLC, November 1997,
+Documentation on classes:<br>
+
+
+<dl><dl>
+<dt>IE.Iona.OrbixWeb.CORBA.BOA
+<dt>IE.Iona.OrbixWeb.CORBA.ORB
+<dt>IE.Iona.OrbixWeb.CORBA.ObjectRef
+<dt>IE.Iona.OrbixWeb._CORBA
+<dt>IE.Iona.OrbixWeb._OrbixWeb
+<dt>org.omg.CORBA.Object
+<dt>org.omg.CORBA.ORB</dl></dl>
+<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 24, Binding and Finding Objects Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Steps in Creating a CORBA application
+</center></b>
+Define interface to object using IDL<br>
+<br>
+Implement the server object using either TIE method or subclassing ImplBase<br>
+<br>
+Writing a server for the objects<br>
+<br>
+Registering the server<br>
+<br>
+Write client<br>
+
+
+<b><center>
+Some General Issues
+</center></b>
+<br>
+Connecting to the orb<br>
+<br>
+General interactions with the orb<br>
+
+
+<dl><dl>
+<dt>What operations are available on the orb?
+<dt>
+<dt>How do we find out about services?
+<dt>
+<dt>Security issues</dl></dl>
+<br>
+<br>
+Specific issues<br>
+
+
+<dl><dl>
+<dt>How do we connect implementation (server) objects to the orb for client use
+<dt>
+<dt>How do clients find the objects </dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 24, Binding and Finding Objects Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+Some Overview
+</a></h2></center>
+
+
+<b><center>
+Connecting Objects to the ORB
+</center></b>
+<br>
+There are two methods of connecting implementation objects to the orb in
+OrbixWeb<br>
+<br>
+Standard CORBA specified method<br>
+
+
+<dl><dl>
+<dt>ORB.connect()
+<dt>ORB.disconnect()</dl></dl>
+<br>
+OrbixWeb specific method<br>
+
+
+<dl><dl>
+<dt>_CORBA.Orbix.impl_is_ready
+<dt>
+<dt>_CORBA.Orbix is an instance of the class
+IE.Iona.OrbixWeb.CORBA.BOA</dl></dl>
+<br>
+
+
+<b><center>
+Making Objects Available to Clients
+</center></b>
+<br>
+There are three ways for clients to access objects<br>
+<br>
+CORBA Naming Service<br>
+<br>
+OrbixWeb specific Helper.bind()<br>
+
+
+<dl><dl>
+<dt>This is an OrbixWeb specific alternative to the Naming Service</dl></dl>
+<br>
+Using an Object Reference String<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 24, Binding and Finding Objects Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Game plan
+</center></b>
+<br>
+1. Cover OrbixWeb methods bind() and impl_is_ready<br>
+<br>
+2. Cover OrbixWeb method bind() and ORB.connect()<br>
+<br>
+3. Object Reference Strings<br>
+<br>
+4. CORBA Naming Service<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 24, Binding and Finding Objects Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC3">
+Finding Objects - OrbixWeb Specific
+</a></h2></center>
+
+<center><h3>
+<a name="RTFToC4">CORBA
+Object Reference
+</a></h3></center>
+<br>
+Each CORBA object has an:<br>
+
+
+<dl><dl>
+<dt>implementation
+<dt>
+<dt>object reference</dl></dl>
+<br>
+An object reference is the information needed to specify an object within an
+ORB<br>
+<br>
+Both the client and object implementation are insulated from the underlying
+representation of the object reference<br>
+<br>
+Different ORB implementations may differ in their choice of object reference
+representations<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 24, Binding and Finding Objects Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC5">
+OrbixWeb Object References
+</a></h3></center>
+<br>
+An OrbixWeb object reference is fully specified by:<br>
+<br>
+Object Marker<br>
+
+
+<dl><dl>
+<dt>The object marker is just a name or label
+<dt><dl>
+<dt>Is assigned by the programmer or 
+<dt>
+<dt>given default value by OrbixWeb (all digits)
+<dt>
+<dt>The marker + an object's interface must be unique in a server
+<dt>
+<dt>Two object's can have the same marker if they implement different interfaces
+<dt>
+<dt>The marker cannot contain the character ':'</dl>
+<dt></dl></dl>
+<br>
+Server name<br>
+
+
+<dl><dl>
+<dt>CORBA docs sometimes call this an implementation name</dl></dl>
+<br>
+Server host machine<br>
+<br>
+IDL interface name of the object<br>
+<br>
+Interface Repository (IFR) server which stores the definition of the object's
+interface<br>
+<br>
+IFR server host<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 24, Binding and Finding Objects Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC6">
+Marker Example
+</a></h3></center>
+
+
+<pre>
+interface Greeter
+   {
+   string name();
+   };
+</pre>
+
+
+<b><center>
+Inherited Implementation
+</center></b>
+
+<pre>
+class InheritedGreeter extends _GreeterImplBase  {
+   protected String name;
+   
+   public InheritedGreeter( String name) {
+      this.name = name;
+   }
+
+   public InheritedGreeter( String name, String marker) {
+      super( marker );
+      this.name = name;
+   }
+      
+   public String name() { return name; }
+}
+
+</pre>
+
+<b><center>
+TIE Implementation
+</center></b>
+
+<pre>
+class TieGreeter implements _GreeterOperations {
+   protected String name;
+   
+   public TieGreeter( String name) {
+      this.name = name;
+   }
+      
+   public String name()    { return name; }
+}
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 24, Binding and Finding Objects Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ The server
+</center></b>
+
+
+<pre>
+import IE.Iona.OrbixWeb._CORBA;
+import IE.Iona.OrbixWeb.CORBA.ORB;
+
+public class GreeterServer {
+   public static void main (String args[]) {
+      org.omg.CORBA.ORB orb =
+         org.omg.CORBA.ORB.init();
+      
+      Greeter upTown = null;
+      Greeter mountain = null;
+         
+      try {
+         upTown = 
+            new _tie_Greeter( new TieGreeter( "Upton"), "up");
+
+         mountain = new InheritedGreeter( "Mike", "high");
+
+         _CORBA.Orbix.impl_is_ready( "Visitor" );
+         System.out.println("Server going Down");
+      }
+      catch ( org.omg.CORBA.SystemException corbaError) {
+         System.out.println("Exception " + corbaError);
+      }
+   }
+}
+</pre>
+<br>
+The server name is <b>Visitor</b><br>
+<b></b>Two objects in the server are connected, 
+
+<dl><dl>
+<dt>one with marker <b>up</b> 
+<dt>one with marker <b>high</b></dl></dl>
+<br>
+Register the server with the command<br>
+
+
+<pre>
+   putit Visitor -java GreeterServer 
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 24, Binding and Finding Objects Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ The Client
+</center></b>
+
+<pre>
+import IE.Iona.OrbixWeb._CORBA;
+import org.omg.CORBA.ORB;
+
+public class GreeterClient
+   {
+   public static void main(String args[])
+      {
+      ORB.init();
+      
+      String hostname = "eli.sdsu.edu";
+      Greeter serverObject;
+      
+      serverObject = GreeterHelper.bind(  ":Visitor", hostname);
+      System.out.println(  ":Visitor\n" + serverObject.name() );
+      
+      serverObject = GreeterHelper.bind( "up:Visitor", hostname);
+      System.out.println( "up:Visitor\n" + serverObject.name() );
+
+      serverObject = GreeterHelper.bind( "high:Visitor", 
+                                       hostname);
+      System.out.println( "high:Visitor\n" + serverObject.name() );
+      
+      }
+   }
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+:Visitor<br>
+Upton<br>
+up:Visitor<br>
+Upton<br>
+High:Visitor<br>
+Mike<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 24, Binding and Finding Objects Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC7">
+&lt;type&gt;Helper.bind and Finding Objects
+</a></h3></center>
+<br>
+&lt;type&gt;Helper.bind is overloaded <br>
+
+
+<pre>
+public static final &lt;type&gt;  bind() 
+public static final &lt;type&gt;  bind(String markerServer) 
+public static final &lt;type&gt;  bind(String markerServer, String host) 
+</pre>
+
+
+<b><center>
+String host
+</center></b>
+<br>
+The host string can be either a host name or host IP address<br>
+<br>
+If the host string is not given the default <b>locator</b> will be used to find
+the host<br>
+<br>
+The OrbixWeb configuration files must be properly set for the default locator
+to work properly<br>
+<br>
+One can implement one's own locator<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 24, Binding and Finding Objects Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC8">
+String markerServer
+</a></h3></center>
+<br>
+Format:
+
+<dl><dl>
+<dt>marker:server_name</dl></dl>
+<br>
+marker is the object marker of the object you are looking for<br>
+
+
+<pre>
+        GreeterHelper.bind( "up:Visitor", "eli.sdsu.edu");
+
+</pre>
+
+<dl><dl>
+<dt>will bind to the object that implements the Greeter interface with marker
+<b>up</b> in the server <b>Visitor </b>on host eli.sdsu.edu</dl></dl>
+<br>
+If the marker is not give, it defaults to any object in the server which
+implements the interface, from which the helper class was generated from<br>
+
+
+<pre>
+        GreeterHelper.bind(  ":Visitor", "eli.sdsu.edu");
+
+</pre>
+
+<dl><dl>
+<dt>will bind to any object in the server <b>Visitor</b> on host eli.sdsu.edu
+that implements the Greeter interface</dl></dl>
+<br>
+<br>
+If the server_name is not given it defaults to the type of the Helper<br>
+
+
+<pre>
+        GreeterHelper.bind( "up:", "eli.sdsu.edu");
+        GreeterHelper.bind( "up", "eli.sdsu.edu");
+</pre>
+
+
+<dl><dl>
+<dt>will bind to the object that implements the Greeter interface with marker
+<b>up</b> in the server <b>Greeter </b>on host eli.sdsu.edu</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 24, Binding and Finding Objects Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ String markerServer
+</center></b>
+<br>
+If the markerServer is empty, then it defaults to the default server and any
+object implementing the correct interface<br>
+
+
+<pre>
+        GreeterHelper.bind( "", "eli.sdsu.edu");
+</pre>
+<br>
+
+
+<dl><dl>
+<dt>will bind to an object that implements the Greeter interface in the server
+<b>Greeter </b>on host eli.sdsu.edu</dl></dl>
+<br>
+<br>
+<br>
+If the markerServer has at least two ':' characters is assumed to be an Object
+Reference String from the native OrbixWeb protocol, (that is not IIOP)<br>
+<br>
+Such a string must come from the object_to_string() method of the ORB<br>
+<br>
+This will be covered later <br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 24, Binding and Finding Objects Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Assigning Markers and Name Collisions
+</center></b>
+<br>
+When you assign a marker to an object, the object's marker + its interface must
+be unique in the server<br>
+<br>
+If this is not the case, OrbixWeb will assign the object a different marker, a
+string of digits<br>
+<br>
+You can check the actual name of a marker and change it if you need to<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 24, Binding and Finding Objects Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC9">
+Marker example
+</a></h3></center>
+
+<pre>
+import IE.Iona.OrbixWeb._CORBA;
+import IE.Iona.OrbixWeb.CORBA.ORB;
+import IE.Iona.OrbixWeb.CORBA.ObjectRef;
+import IE.Iona.OrbixWeb._OrbixWeb;
+
+public class MarkerServer {
+   public static void main (String args[]) {
+      org.omg.CORBA.ORB orb =
+         org.omg.CORBA.ORB.init();
+      
+      Greeter upTown = null;
+      try {
+         // no marker given
+         upTown = new _tie_Greeter( new TieGreeter( "Upton"));
+         
+         // Get marker of uptown
+         ObjectRef upTownRef = _OrbixWeb.Object( upTown );
+         
+         String marker = upTownRef._marker();
+         System.out.println( "Marker name given by OrbixWeb " + 
+               marker);
+         
+         upTownRef._marker( "up" );
+         
+         _CORBA.Orbix.impl_is_ready( "Greeter" );
+         System.out.println("Server going Down");
+      }
+      catch ( org.omg.CORBA.SystemException corbaError)
+         { System.out.println("Exception " + corbaError); }
+   }
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+Marker name given by OrbixWeb 0<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 24, Binding and Finding Objects Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC10">
+Connecting Objects to the ORB
+</a></h2></center>
+
+<center><h3>
+<a name="RTFToC11">OrbixWeb
+Method
+</a></h3></center>
+<br>
+In class IE.Iona.OrbixWeb.CORBA.BOA<br>
+
+
+<pre>
+public void impl_is_ready( );
+public void impl_is_ready( String serverName );
+public void impl_is_ready( int timeout);
+public void impl_is_ready( String serverName, int timeout );
+</pre>
+<br>
+By default servers must be registered using <b>putit</b> before impl_is_ready()
+is called on the server<br>
+<br>
+impl_is_ready() blocks until a timeout occurs or an exception occurs while
+processing an event<br>
+<br>
+The timeout parameter indicates the number of milliseconds to wait between
+events (interaction with a client) before a timeout occurs<br>
+<br>
+A timeout can occur because it has no clients for the timeout duration or
+because none of its clients uses it for the timeout duration <br>
+<br>
+Use the setNoHangup() method to make the timeout active only when the server
+has no current clients<br>
+<br>
+The default timeout is one minute<br>
+<br>
+IE.Iona.OrbixWeb._CORBA.IT_INFINITE_TIMEOUT and<br>
+IE.Iona.OrbixWeb._CORBA.IT_DEFAULT_TIMEOUT can be used for timeout values<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 24, Binding and Finding Objects Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Example 
+</center></b>
+
+<pre>
+import IE.Iona.OrbixWeb._CORBA;
+import IE.Iona.OrbixWeb.CORBA.ORB;
+import IE.Iona.OrbixWeb._OrbixWeb;
+
+public class ImplVariationsServer
+   {
+   public static void main (String args[])
+      {
+      org.omg.CORBA.ORB orb =
+         org.omg.CORBA.ORB.init();
+      
+      Greeter upTown = null;
+      try
+         {
+         upTown = 
+            new _tie_Greeter( new TieGreeter( "Upton"), "up");
+         
+         _CORBA.Orbix.setNoHangup( true );
+         _CORBA.Orbix.impl_is_ready( "Jack", 2000 );
+         System.out.println("Server going Down");
+         }
+      catch ( org.omg.CORBA.SystemException corbaError)
+         {
+         System.out.println("Exception " + corbaError);
+         }
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide17">Doc 24, Binding and Finding Objects Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Connecting Objects to the ORB
+</center></b>
+
+<center><h3>
+<a name="RTFToC12">CORBA
+Method
+</a></h3></center>
+<br>
+Call connect( serverObject ) on each object you wish to add to the server<br>
+<br>
+Each call to connect creates a thread to process events on that object<br>
+<br>
+<br>
+When you determine that it is time to disconnect the server call disconnect(
+serverObject ) on each object in the server<br>
+<br>
+The server will stop processing events and exit until all objects are
+disconnected<br>
+<br>
+Clients get exceptions when trying to connect to disconnected objects while
+others are others are still connected<br>
+<br>
+Nothing good happens when you call disconnect on an object that has an active
+client<br>
+<br>
+<br>
+Note: impl_is_ready is basically a wrapper around the connect- disconnect
+process<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide18">Doc 24, Binding and Finding Objects Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Example using Connect-Disconnect
+</center></b>
+
+<pre>
+import IE.Iona.OrbixWeb._CORBA;
+import IE.Iona.OrbixWeb.CORBA.ORB;
+
+public class ImplVariationsServer
+   {
+   public static void main (String args[])
+      {
+      org.omg.CORBA.ORB orb =
+         org.omg.CORBA.ORB.init();
+      
+      Greeter upTown = null;
+      try
+         {
+         upTown = 
+            new _tie_Greeter( new TieGreeter( "Upton"), "up");
+         
+         _CORBA.Orbix.setServerName( "Jack" );
+         orb.connect( upTown );
+
+         // put code here to determine when to continue
+         // -&gt; missing code
+
+
+         // now disconnect
+         orb.disconnect( upTown );
+         System.out.println("Server going Down");
+         }
+      catch ( org.omg.CORBA.SystemException corbaError)
+         {
+         System.out.println("Exception " + corbaError);
+         }
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide19">Doc 24, Binding and Finding Objects Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC13">
+Accessing Objects via Object Reference Strings
+</a></h2></center>
+<br>
+Each CORBA object has an object reference<br>
+<br>
+The string version of that reference can be used to get an object reference<br>
+<br>
+The string version is implementation dependent<br>
+<br>
+OrbixWeb uses two different formats, one for each protocol supported by
+OrbixWeb: IIOP and native Orbix protocol<br>
+<br>
+If you use IIOP (default) the object reference string is the interoperable
+object reference (IOR)<br>
+<br>
+An example of an IOR:<br>
+
+
+<dl><dl>
+<dt>IOR:000000000000001049444c3a477265657465723a312e300000000001000000000000004300100000000000d656c692e736473752e656475000007e1000000273a5c656c692e736473752e6564753a56697369746f723a75703a3a4946523a4772656574657200</dl></dl>
+<br>
+In OrbixWeb the IOR is valid only for the life of the actual server object<br>
+<br>
+If you use the native Orbix protocol you get a string of the following
+format:<br>
+<br>
+:\server_host:server_name:marker:IFR_server:IDL_interface<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide20">Doc 24, Binding and Finding Objects Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Example of Getting and Using Object reference Strings
+</center></b>
+
+<pre>
+import IE.Iona.OrbixWeb._CORBA;
+import org.omg.CORBA.ORB;
+
+public class ReferenceStringClient
+   {
+   public static void main(String args[])
+      {
+      ORB myOrb = ORB.init();
+      
+      String hostname = "eli.sdsu.edu";
+      Greeter serverObject  = 
+         GreeterHelper.bind( ":Visitor", hostname);
+      
+      String reference = myOrb.object_to_string( serverObject);
+      
+      org.omg.CORBA.Object fromString =
+          myOrb.string_to_object( reference );
+      
+      // The CORBA way to cast
+      Greeter newGreeter = GreeterHelper.narrow( fromString );
+      System.out.println( "Narrowed Object: " + newGreeter.name() );
+      
+      // The following does not work with IIOP, should work with
+      // Orbix native protocol
+      //Greeter secondGreeter = 
+            GreeterHelper.bind( reference, hostName );
+      //System.out.println( "From bind: " + secondGreeter.name() );
+      
+      System.out.println( "The Object Reference:\n" + reference );
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+Narrowed Object: Upton<br>
+The Object Reference:<br>
+IOR:000000000000001049444c3a477265657465723a312e300000000001000000000000004300010000000000d656c692e736473752e656475000007e1000000273a5c656c692e736473752e6564753a56697369746f723a75703a3a4946523a4772656574657200<br>
+<br>
+  
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/CORBAbind/CORBAbind.html&width=0&type=alt>
+</sub> visitors since 26-Mar-98
+</center>
+

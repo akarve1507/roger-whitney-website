@@ -1,0 +1,1183 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 8, RMI Configuration, API
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		RMI Configuration, API
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../security/security.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../roaming/roaming.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 16-Feb-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 8, RMI Configuration, API </H3></CENTER>
+<UL>
+<A HREF="rmiConfig.html#Heading1">References</A><BR>
+<A HREF="rmiConfig.html#Heading2">RMI Configuration Problems</A><BR>
+<UL>
+<A HREF="rmiConfig.html#Heading3">Server Binding to rmiregistry</A><BR>
+<A HREF="rmiConfig.html#Heading4">Client Binding to Remote Server</A><BR>
+<UL>
+<A HREF="rmiConfig.html#Heading5">What is Supposed to Happen</A><BR>
+<A HREF="rmiConfig.html#Heading6">What did Happen?</A><BR>
+</UL>
+</UL>
+<A HREF="rmiConfig.html#Heading7">Exceptions</A><BR>
+<A HREF="rmiConfig.html#Heading8">Some Important RMI API</A><BR>
+<UL>
+<A HREF="rmiConfig.html#Heading9">java.rmi.registry.Registry</A><BR>
+<A HREF="rmiConfig.html#Heading10">java.rmi.registry.LocateRegistry</A><BR>
+</UL>
+<A HREF="rmiConfig.html#Heading11">Server Parent Classes</A><BR>
+<UL>
+<A HREF="rmiConfig.html#Heading12">java.rmi.server.RemoteObject</A><BR>
+<A HREF="rmiConfig.html#Heading13">java.rmi.server.RemoteServer</A><BR>
+<UL>
+<A HREF="rmiConfig.html#Heading14">Logging Example</A><BR>
+<A HREF="rmiConfig.html#Heading15">Logging - A More General System</A><BR>
+</UL>
+<A HREF="rmiConfig.html#Heading16">java.rmi.server.UnicastRemoteObject</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR>Java
+Remote Method Invocation Specification
+<BR>
+
+<dl><dl>
+<dt>Local
+HTML Copy: 
+<A HREF="http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A>
+<dt>Sun
+HTML Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A>
+</dl></dl>
+<BR>Patterns
+for Logging Diagnostic Messages, Neil Harrison in 
+<I>Pattern
+Languages of Program Design 3
+</I>
+Eds. Martin, Riehle, Buschman, 1998, pp. 277-289. 
+<BR><BR>RMI
+On-line Documentation
+<BR>
+
+<dl><dl>
+<dt>Sun
+HTML Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/api/overview-summary.html">http://java.sun.com/products/jdk/1.2/docs/api/overview-summary.html</A>
+</dl></dl>
+<BR>RMI
+Source Code
+<BR>
+
+<dl><dl>
+<dt>In
+/opt/jdk1.2/src on rohan.sdsu.edu
+</dl></dl>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 8, RMI Configuration, API Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+RMI
+Configuration Problems
+</H1>
+<BR>There
+are two problems that occur on rohan due to configuration problems. The first
+shows when you try to bind the server to the rmiregistry. The second when you
+try find the server from a client on a remote machine. 
+<BR><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Server
+Binding to rmiregistry
+</H2>
+<BR>On
+rohan the following will not bind the server to the rmiregistry
+<BR><BR>
+
+<PRE>
+Naming.rebind("rmi://rohan.sdsu.edu:5555/label", serverObject );
+</PRE>
+Due
+to some configuration problem, rmi does not think that rohan.sdsu.edu is the
+local host on rohan.
+<BR><BR>Use
+either:
+<BR><BR>
+
+<PRE>
+Naming.rebind("rmi://:5555/label", serverObject );
+</PRE>
+<BR>
+
+<PRE>
+Naming.rebind("rmi://localhost:5555/label", serverObject );
+</PRE>
+<BR>Or
+see 
+<A HREF="rmiConfig.html#_Ref443791046">java.rmi.registry.LocateRegistry</A>
+later in this document
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 8, RMI Configuration, API Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Client
+Binding to Remote Server
+</H2>
+<BR>
+
+<b><center>
+The
+situation
+
+</center></b>
+Server
+&amp; rmiregistry run on rohan
+<BR>Client
+works fine on rohan
+<BR>Client
+can not connect to server from any other machine 
+<BR><BR>
+
+<b><center>
+The
+Problem
+
+</center></b>
+The
+server tells rmiregistry it is running on localhost
+<BR>rmiregistry
+tells client to look on localhost for the server
+<BR>Client&#8217;s
+local host does not contain server
+<BR><BR>
+
+<b><center>
+Solution
+</center></b>
+<BR>Tell
+the server its host name by setting the property:
+<BR><BR>
+
+<dl><dl>
+<dt>java.rmi.server.hostname<A NAME="Index1"></A></dl></dl>
+<BR>For
+example:
+<BR><BR>
+
+<PRE>
+   java  -Djava.rmi.server.hostname=rohan.sdsu.edu HelloServer &amp;
+</PRE>
+<BR>or<BR>
+You
+can set the java.rmi.server.hostname in the properties file for Java or inside
+your program. If you do it in your program make sure you do it before
+registering server with RMI Registry. The following code will set the
+java.rmi.server.hostname property. Make sure you either call it before setting
+the RMISecurity manager or grant permission to change the property.
+<BR>
+<BR>
+
+<PRE>
+void setHostName() {
+   Properties systemProperties = 
+      new Properties( System.getProperties() );
+   systemProperties.put("java.rmi.server.hostname","rohan.sdsu.edu");
+   System.setProperties(systemProperties);
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 8, RMI Configuration, API Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+What
+is Supposed to Happen
+</H3>
+<BR>1.
+Start RMI
+<BR>
+
+<center>
+<IMG HEIGHT=194 WIDTH=181 SRC="rmiConfig00.gif">
+</center>
+<BR>2.
+Register Server
+<BR><BR>Server
+is started on a random port and gives RMI Registry, label, port number and host
+machine name
+<BR><BR>
+
+<center>
+<IMG HEIGHT=194 WIDTH=181 SRC="rmiConfig01.gif">
+</center>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 8, RMI Configuration, API Slide # 5</A><!firstVideo5></pre></DIV>3.
+Client connects with RMI Registry
+<BR><BR>RMI
+Registry gives client server information
+<BR><BR>
+
+<center>
+<IMG HEIGHT=194 WIDTH=413 SRC="rmiConfig02.gif">
+</center>
+<BR>4.
+Client talks to server
+<BR><BR>
+
+<center>
+<IMG HEIGHT=194 WIDTH=413 SRC="rmiConfig03.gif"><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 8, RMI Configuration, API Slide # 6</A><!firstVideo6></pre></DIV>
+</center>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+What
+did Happen?
+</H3>
+<BR>Server
+did not know its host name
+<BR><BR>When
+Client contacted RMI registry it assumes or is told that the server is on the
+local host, i.e. the client machine
+<BR><BR>
+
+<center>
+<IMG HEIGHT=194 WIDTH=413 SRC="rmiConfig02.gif">
+</center>
+<BR>Client
+tries to connect to server on its machine, but server is not there!
+<BR><BR>
+
+<center>
+<IMG HEIGHT=157 WIDTH=197 SRC="rmiConfig04.gif"><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 8, RMI Configuration, API Slide # 7</A><!firstVideo7></pre></DIV>
+</center>
+<A NAME="Heading7"></A><H1 ALIGN=CENTER>
+Exceptions<A NAME="Index2"></A></H1>
+<BR>All
+methods in a Remote interface must state they can throw java.rmi.RemoteException<A NAME="Index3"></A><BR><BR>
+In
+JDK 1.1.x any exception thrown by a remote method had to be a subclass of
+RemoteException if you wanted the client to catch the exception. In JDK 1.2 a
+remote method can throw any exception and the client can catch it. The
+following example illustrates this.
+<BR>
+<BR>
+
+<b><center>
+TestException.java
+</center></b>
+
+<PRE>
+package whitney.rmi.examples.basic;
+public class TestException extends Exception {
+   public TestException() {}
+   public TestException( String message ) {
+      super(message);
+   }
+}
+</PRE>
+
+<b><center>
+Hello.java
+</center></b>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.rmi.RemoteException;
+public interface Hello extends java.rmi.Remote  {
+   String sayHello() throws RemoteException, TestException;
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 8, RMI Configuration, API Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+
+<b><center>
+HelloServer.java
+</center></b>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.rmi.Naming;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import java.rmi.registry.Registry;      // for port number
+import java.rmi.server.UnicastRemoteObject;
+import sdsu.util.ProgramProperties;
+public class HelloServer 
+      extends UnicastRemoteObject
+      implements Hello {
+   public HelloServer() throws RemoteException { }
+   public String sayHello() throws RemoteException, TestException {
+      throw new TestException( "this is a test" );
+   }
+   protected static String getHostName()  {
+      try {
+         return InetAddress.getLocalHost().getHostName();
+      } catch (java.net.UnknownHostException who)  {
+         return "Unknown";
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 8, RMI Configuration, API Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+//HelloServer.java
+Continued
+
+</center></b>
+
+<PRE>
+   private static String getHelloHostAddress( String args[] ) 
+      throws IOException {
+      ProgramProperties flags = 
+         new ProgramProperties( args, "config" );
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( "port", defaultPort );
+      String serverLabel = flags.getString( "label" );
+      // can only bind to local host, protocol defaults
+      // to local host, do not add a host here
+      return "rmi://" + ":" + port + "/" + serverLabel ;
+   }
+   public static void main(String args[]){
+      System.setSecurityManager(new RMISecurityManager());
+      try  {
+         String serverAddress = getHelloHostAddress( args );
+         HelloServer serverObject = new HelloServer();
+         
+         Naming.rebind( serverAddress, serverObject);
+         System.out.println("HelloServer bound in registry under: " + 
+            serverAddress);
+      } catch (Exception e)  {
+         System.out.println("HelloServer err: ");
+         e.printStackTrace();
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 8, RMI Configuration, API Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+
+<b><center>
+HelloClient.java
+ 
+
+</center></b>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.rmi.*;
+import java.rmi.registry.Registry;
+import java.net.MalformedURLException;
+import java.io.IOException;
+import sdsu.util.ProgramProperties;
+public class HelloClient {
+   public static void main(String args[]) {
+      try  {
+         String server = getHelloHostAddress( args);
+         System.out.println( server );
+         Hello remote = (Hello) Naming.lookup( server );
+         System.out.println( "after lookup" );
+         String message = remote.sayHello();
+         System.out.println( message );
+      } catch ( TestException test) { 
+         System.out.println( "TestException" + test.getMessage() );
+         test.printStackTrace();
+      } catch ( RemoteException test)  {  
+         System.out.println( "RemotException" + test.getMessage() );
+         test.printStackTrace(); 
+      }
+      catch ( Exception test) {  
+         System.out.println( "All" + test.getMessage() );
+         test.printStackTrace(); 
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 8, RMI Configuration, API Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+
+<b><center>
+//HelloClient.java
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   private static String getHelloHostAddress( String args[] ) 
+      throws IOException  {
+      ProgramProperties flags = 
+         new ProgramProperties( args );
+      String host = flags.getString( "host" );
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( "port", defaultPort );
+      
+      String serverLabel = flags.getString( "label" );
+      return "rmi://" + host + ":" + port + "/" + serverLabel;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 8, RMI Configuration, API Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+<A NAME="Heading8"></A><H1 ALIGN=CENTER>
+Some
+Important RMI API</H1>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+java.rmi.registry.Registry<A NAME="Index4"></A></H2>
+<BR>
+
+<b><center>
+Methods
+</center></b>
+<TABLE >
+<COLGROUP>
+      <COL width="176">
+      <COL width="351">
+</COLGROUP>
+<TR>
+<TD WIDTH=176 >
+bind<A NAME="Index5"></A>(String,
+Remote)
+<BR>
+</TD>
+<TD WIDTH=351 >
+Binds
+the name to the specified remote object. Throws an exception if name is already
+used.
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+list()<A NAME="Index6"></A><BR>
+</TD>
+<TD WIDTH=351 >
+Returns
+an array of the names in the registry.
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+lookup<A NAME="Index7"></A>(String)<BR>
+</TD>
+<TD WIDTH=351 >
+Returns
+the remote object associated with the specified name in the registry.
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+rebind<A NAME="Index8"></A>(String,
+Remote)
+<BR>
+</TD>
+<TD WIDTH=351 >
+Rebind
+the name to a new object, replacing any existing binding. 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+unbind<A NAME="Index9"></A>(String)<BR>
+</TD>
+<TD WIDTH=351 >
+Unbind
+the name. 
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>bind,
+unbind, and rebind work only when used on machine that contains RMI Registry
+<BR><BR>
+
+<b><center>
+Static
+Variables
+
+</center></b>
+<BR>REGISTRY_PORT
+ Well known port for registry (1099)
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 8, RMI Configuration, API Slide # 13</A><!firstVideo13></pre></DIV><a name="_Ref443791046"></a><BR>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+java.rmi.registry.LocateRegistry<A NAME="Index10"></A><A NAME="Index11"></A></H2>
+
+<b><center>
+Static
+Methods
+
+</center></b>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="221">
+      <COL width="300">
+</COLGROUP>
+<TR>
+<TD WIDTH=221 >
+createRegistry<A NAME="Index12"></A>(int)<BR>
+</TD>
+<TD WIDTH=300 >
+Create
+and export a registry on the local host. 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=221 >
+createRegistry(int
+port, 
+<BR>
+ RMIClientSocketFactory cf,
+<BR>
+ RMIServerSocketFactory sf) 
+<BR>
+</TD>
+<TD WIDTH=300 >
+Creates
+and exports a Registry on the local host that uses custom socket factories for
+communication with that registry
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=221 >
+getRegistry<A NAME="Index13"></A>()<BR>
+</TD>
+<TD WIDTH=300 >
+Returns
+the remote object Registry for the local host. 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=221 >
+getRegistry(int)<BR>
+</TD>
+<TD WIDTH=300 >
+Returns
+the remote object Registry on the current host at the specified port. 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=221 >
+getRegistry(String)<BR>
+</TD>
+<TD WIDTH=300 >
+Returns
+the remote object Registry on the specified host at a default (i.e.,
+well-known) port number. 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=221 >
+getRegistry(String,
+int)
+<BR>
+</TD>
+<TD WIDTH=300 >
+Returns
+the remote object Registry on the specified host at the specified port. 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=221 >
+getRegistry(String
+host, 
+<BR>
+ int port, 
+<BR>
+ RMIClientSocketFactory cf)
+<BR>
+</TD>
+<TD WIDTH=300 >
+Returns
+the remote object Registry on the specified host and port. Uses the factory to
+create sockets used to connect to Registry.
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>The
+methods in Naming.bind perform two basic functions:
+<BR>
+
+<dl><dl>
+<dt>Parse
+the URL
+
+<dt>Call
+the proper Registry methods
+</dl></dl>
+<BR>You
+can use LocateRegistry &amp; Registry to replace the usage of Naming.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 8, RMI Configuration, API Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+Server
+Side usage of LocateRegistry
+
+</center></b>
+This
+example shows how to create a registry and bind server objects in one method
+and one JVM.
+<BR>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.io.IOException;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import java.rmi.registry.Registry;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.server.UnicastRemoteObject;
+import sdsu.util.ProgramProperties;
+public class HelloServer 
+      extends UnicastRemoteObject
+      implements Hello {
+   public HelloServer() throws RemoteException { }
+   public String sayHello() throws RemoteException {
+      return  "Hello World from " + getHostName();
+   }
+   private static Registry getRegistry( int port ) throws RemoteException {
+      try {
+         return LocateRegistry.createRegistry(port );
+      } catch (Exception noRegistry) {
+         return LocateRegistry.getRegistry( port );
+      }
+   }
+   public static void main(String args[]) {
+      System.setSecurityManager(new RMISecurityManager());
+      try {
+         ProgramProperties flags =
+            new ProgramProperties( args, "config" );
+         int port = flags.getInt( "port", Registry.REGISTRY_PORT);
+         String serverLabel = flags.getString( "label" );
+         HelloServer serverObject = new HelloServer();
+         Registry myRegistry = getRegistry(port );
+         myRegistry.rebind( serverLabel, serverObject);
+         System.out.println("HelloServer bound as: " + serverLabel);
+      } catch (Exception e) {
+         System.out.println("HelloServer err: ");
+         e.printStackTrace();
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 8, RMI Configuration, API Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+Client-Side
+usage of LocateRegistry
+
+</center></b>
+<BR>
+
+<PRE>
+public class HelloClient  
+   {
+   public static void main(String args[])  
+      {
+      try  
+         {
+         Registry local = 
+            LocateRegistry.getRegistry("eli.sdsu.edu", 1099 );
+         Hello remote = (Hello) local.lookup( "test" );
+         String message = remote.sayHello();
+         System.out.println( message );
+         } 
+      catch ( Exception test) 
+         {  
+         System.out.println( "All" + test.getMessage() );
+         test.printStackTrace(); 
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 8, RMI Configuration, API Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H1 ALIGN=CENTER>
+Server
+Parent Classes
+</H1>
+<BR>Servers
+typically extend UnicastRemoteObject:
+<BR><BR>
+
+<PRE>
+public class HelloServer 
+      extends UnicastRemoteObject
+      implements Hello { blah}
+</PRE>
+
+<b><center>
+The
+class Structure
+
+</center></b>
+<BR>
+
+<PRE>
+java.lang.Object
+   |
+   +----java.rmi.server.RemoteObject
+           |
+           +----java.rmi.server.RemoteServer
+                   |
+                   +----java.rmi.server.UnicastRemoteObject
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 8, RMI Configuration, API Slide # 17</A><!firstVideo17></pre></DIV>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+java.rmi.server.RemoteObject<A NAME="Index14"></A></H2>
+<BR>Implements
+java.lang.Object behavior for remote objects
+<BR><BR>
+
+<b><center>
+Methods
+</center></b>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="158">
+      <COL width="363">
+</COLGROUP>
+<TR>
+<TD WIDTH=158 >
+equals<A NAME="Index15"></A>(Object
+proxy) 
+<BR>
+</TD>
+<TD WIDTH=363 >
+Returns
+true if two java.rmi.Remote objects (or proxies) refer to the same remote object
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=158 >
+getRef<A NAME="Index16"></A>()<BR>
+</TD>
+<TD WIDTH=363 >
+Returns
+the remote reference for the remote object.
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=158 >
+hashCode<A NAME="Index17"></A>()<BR>
+</TD>
+<TD WIDTH=363 >
+If
+two proxies that refer to the same remote object are equal, then the normal way
+to compute hashCode needs to be modified, Returns a hashcode for a remote
+object. 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=158 >
+toString()
+<BR>
+</TD>
+<TD WIDTH=363 >
+Returns
+a String that represents the value of this remote object, implementation-specific
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=158 >
+toStub<A NAME="Index18"></A>(Remote
+obj) 
+<BR>
+</TD>
+<TD WIDTH=363 >
+Returns
+the stub for the remote object obj passed as a parameter.
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>Sample
+output of toString() on a RemoteObject object
+<BR><BR>
+
+<PRE>
+whitney.rmi.examples.basic.HelloServer_Stub[RemoteStub [ref: [endpoint:[130.191.234.12:33880](remote),objID:[1ad7c0b:d5fefc4e28:-8000, 0]]]]
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 8, RMI Configuration, API Slide # 18</A><!firstVideo18></pre></DIV>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+java.rmi.server.RemoteServer<A NAME="Index19"></A></H2>
+<BR>
+
+<b><center>
+Static
+Methods
+
+</center></b>
+<TABLE >
+<COLGROUP>
+      <COL width="194">
+      <COL width="327">
+</COLGROUP>
+<TR>
+<TD WIDTH=194 >
+getClientHost<A NAME="Index20"></A>()<BR>
+</TD>
+<TD WIDTH=327 >
+Return
+the hostname of the current client. 
+<BR>
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=194 >
+setLog<A NAME="Index21"></A>(OutputStream
+out)
+<BR>
+</TD>
+<TD WIDTH=327 >
+Log
+RMI calls to the output stream out. If out is null, call logging is turned off. 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=194 >
+PrintStream
+getLog<A NAME="Index22"></A>()<BR>
+</TD>
+<TD WIDTH=327 >
+Returns
+stream for the RMI call log. 
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>To
+use logging on the server, you need to set to true the System property:
+<BR><BR>
+
+<PRE>
+   java.rmi.server.logCalls
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 8, RMI Configuration, API Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+Logging<A NAME="Index23"></A>
+Example
+</H3>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.io.FileOutputStream;
+import java.io.BufferedOutputStream;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import java.rmi.server.UnicastRemoteObject;
+import java.rmi.server.RemoteServer;
+import java.rmi.server.ServerNotActiveException;
+public class HelloServer 
+      extends UnicastRemoteObject
+      implements Hello {
+   PrintStream logger; 
+   public HelloServer() throws RemoteException {
+      try {
+         FileOutputStream log = new FileOutputStream( "MyLog");
+         setLog(new BufferedOutputStream( log ));
+         logger = getLog();
+      } catch(java.io.FileNotFoundException noFile ) {
+         logger = null; 
+         System.err.println( "No log file" );
+      }
+   }
+   public String sayHello() throws RemoteException  {
+      try {
+         if (logger != null )
+         logger.println( "sayHello called by: " + 
+            RemoteServer.getClientHost() );
+      } catch (ServerNotActiveException error ) {
+         logger.println( "sayHello called, can not get client host" );
+      }
+      return  "Hello World from eli"; 
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 8, RMI Configuration, API Slide # 20</A><!firstVideo20></pre></DIV>
+</PRE>
+
+<b><center>
+Starting
+the Server
+
+</center></b>
+The
+following command was used to start the server:
+<BR>
+<BR>
+
+<PRE>
+java -Djava.rmi.server.logCalls=true whitney.rmi.examples.basic.HelloServer &amp;
+</PRE>
+<BR>
+
+<b><center>
+Log
+Contents
+
+</center></b>
+<BR>
+The
+following are the contents of log file. These entries were generated by one
+client request. Note that the call to RemoteServer.getClientHost was not needed
+as the log entry already contained the client IP address.
+<BR>
+<BR>
+
+<PRE>
+Mon Feb 15 17:09:45 PST 1999:RMI:RMI TCP Connection(3)-eli.sdsu.edu/130.191.234.12:[130.191.234.12: sun.rmi.registry.RegistryImpl[0:0:0, 0]: java.rmi.Remote lookup(java.lang.String)]
+Mon Feb 15 17:09:46 PST 1999:RMI:RMI TCP Connection(4)-eli.sdsu.edu/130.191.234.12:[130.191.234.12: sun.rmi.transport.DGCImpl[0:0:0, 2]: java.rmi.dgc.Lease dirty(java.rmi.server.ObjID[], long, java.rmi.dgc.Lease)]
+Mon Feb 15 17:09:47 PST 1999:RMI:RMI TCP Connection(4)-eli.sdsu.edu/130.191.234.12:[130.191.234.12: whitney.rmi.examples.basic.HelloServer[0]: public abstract java.lang.String whitney.rmi.examples.basic.Hello.sayHello() throws java.rmi.RemoteException]
+Mon Feb 15 17:09:47 PST 1999:RMI:RMI TCP Connection(4)-eli.sdsu.edu/130.191.234.12:sayHello called by: 130.191.234.12
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 8, RMI Configuration, API Slide # 21</A><!firstVideo21></pre></DIV>
+</PRE>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+Logging
+- A More General System
+</H3>
+<BR>Neil
+Harrison in Pattern Languages of Program
+<BR>Design
+3 Eds. Martin, Riehle, Buschman, 1998, pp. 277-289. 
+<BR><BR>
+
+<b><center>
+sdsu.logging.Logger<A NAME="Index24"></A>
+</center></b>
+<BR>Defines
+types of logging messages
+<BR><BR>
+
+<dl><dl>
+<dt>log
+<dt>debug
+<dt>warning
+<dt>error</dl></dl>
+<BR>You
+can define your own type of logging message
+<BR><BR>Logging
+of each type can be turn off, without having to remove the logging statements
+from code
+<BR><BR>
+
+<b><center>
+Different
+Loggers
+
+</center></b>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="149">
+      <COL width="211">
+</COLGROUP>
+<TR>
+<TD WIDTH=149 >
+ScreenLogger<BR>
+</TD>
+<TD WIDTH=211 >
+Send
+log data to screen
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+FileLogger<BR>
+</TD>
+<TD WIDTH=211 >
+Send
+log data to a file
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+NullLogger<BR>
+</TD>
+<TD WIDTH=211 >
+Ignores
+log data
+<BR>
+</TD>
+</TR>
+</TABLE>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 8, RMI Configuration, API Slide # 22</A><!firstVideo22></pre></DIV>
+<b><center>
+Sample
+Use of Logger
+
+</center></b>
+<BR>
+
+<PRE>
+import sdsu.logging.*;
+public class Tester
+   {
+   public static void main( String[] args) throws 
+      LoggerCreationException
+      {
+      FileLogger myLog = 
+         FileLogger.register( "LogFile");
+      myLog.debugOff();
+      myLog.warningOff();
+      
+      // Some where else in the program
+      
+      Logger.debug( "I am lost, This does not work");
+      
+      Logger.log( "Routine log stuff" );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 8, RMI Configuration, API Slide # 23</A><!firstVideo23></pre></DIV>
+</PRE>
+<A NAME="Heading16"></A><H2 ALIGN=CENTER>
+java.rmi.server.UnicastRemoteObject<A NAME="Index25"></A></H2>
+<BR>
+
+<b><center>
+Constructors
+</center></b>
+<TABLE >
+<COLGROUP>
+      <COL width="225">
+      <COL width="301">
+</COLGROUP>
+<TR>
+<TD WIDTH=225 >
+UnicastRemoteObject()
+<BR>
+</TD>
+<TD WIDTH=301 >
+Create
+&amp; export a UnicastRemoteObject object using an anonymous port. 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=225 >
+UnicastRemoteObject(int
+port) 
+<BR>
+</TD>
+<TD WIDTH=301 >
+Create
+&amp; export an UnicastRemoteObject object using the particular supplied port.
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=225 >
+UnicastRemoteObject(int
+port,
+<BR>
+ RMIClientSocketFactory cf,
+<BR>
+ RMIServerSocketFactory sf)
+<BR>
+</TD>
+<TD WIDTH=301 >
+Create
+&amp; export an UnicastRemoteObject object using the particular supplied port
+and socket factories
+<BR>
+</TD>
+</TR>
+</TABLE>
+
+<b><center>
+Methods
+</center></b>
+<TABLE >
+<COLGROUP>
+      <COL width="225">
+      <COL width="296">
+</COLGROUP>
+<TR>
+<TD WIDTH=225 >
+clone()<BR>
+</TD>
+<TD WIDTH=296 >
+Returns
+a clone of the remote object that is distinct from the original. 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=225 >
+exportObject<A NAME="Index26"></A>(Remote)<BR>
+</TD>
+<TD WIDTH=296 >
+Export
+the remote object to make it available to receive incoming calls.
+<BR>
+</TD>
+</TR>
+</TABLE>
+All
+the above methods are static except clone();<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../security/security.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/rmiConfig/rmiConfig.html&width=0&type=alt>
+	</SUB> visitors since 16-Feb-99
+	&nbsp&nbsp&nbsp<A HREF="../roaming/roaming.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

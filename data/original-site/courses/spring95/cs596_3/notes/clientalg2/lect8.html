@@ -1,0 +1,306 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<HTML>
+
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+
+<TITLE>Client Algorithms Revisited</TITLE>
+
+<META NAME="AUTHOR" CONTENT="Andrew Scherpbier">
+
+<META NAME="DOCCOMM" CONTENT="r  ">
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+<META NAME="CREATIM" CONTENT="1995:4:1:12:15:">
+
+<META NAME="VERSION" CONTENT="1">
+
+</HEAD>
+
+<BODY>
+
+<H2>
+<IMG src="http://www.sdsu.edu/graphics/sdsu_logo_6.gif" alt=SDSU >
+CS 596: Client Server Programming<BR>
+<CENTER>  Client Algorithms Revisited</H2>
+
+<P>
+San Diego State University -- <I>This page last updated March
+30, 1995</CENTER>  
+<IMG src="http://www.sdsu.edu/graphics/divider_red.gif" width=100% height=6 >
+</I>
+<H2>Table of Contents</H2>
+
+<UL>
+<LI><A HREF="#c1" >Client Algorithms Revisited</A>
+<UL>
+<LI><A HREF="#c2" >Protocol State</A>
+<LI><A HREF="#c3" >POP Example</A>
+<LI><A HREF="#c4" >POP Example (continued)</A>
+<LI><A HREF="#c5" >Another POP example</A>
+<LI><A HREF="#c6" >Another Pop Example (continued)</A>
+<LI><A HREF="#c7" >Concurrency</A>
+<LI><A HREF="#c8" >Concurrency solutions</A>
+<LI><A HREF="#c9" >Multi Protocol Support</A>
+<LI><A HREF="#c10" >User Interfaces vs complexity</A>
+<LI><A HREF="#c11" >Graphical User Interfaces</A>
+</UL>
+
+</UL>
+<HR>
+
+<H1><B><A NAME="c1">Client Algorithms Revisited</A></B></H1>
+
+<P>
+Clients can be complex
+<P>
+Some factors that increase client complexity:
+<UL>
+<LI>Protocol State
+<LI>Multiple Protocol Support
+<LI>User Interface
+</UL>
+<HR>
+
+<H2><B><A NAME="c2">Protocol State</A></B></H2>
+
+<P>
+Examples:
+<UL>
+<LI>POP
+<LI>SMTP
+</UL>
+
+<P>
+POP example:
+<P>
+USER joe
+<P>
+PASS secret
+<P>
+LIST
+<P>
+RETR 1
+<P>
+DELE 1
+<P>
+QUIT<HR>
+
+<H2><B><A NAME="c3">POP Example</A></B></H2>
+
+<P>
+One could write the following (braindead) POP client:
+<PRE>
+if (SendSimpleCommand(&quot;USER joe&quot;) == OK)
+if (SendSimpleCommand(&quot;PASS secret&quot;) == OK)
+if (SendMultiCommand(&quot;LIST&quot;)  == OK)
+.
+.
+.
+if (SendSimpleCommand(&quot;QUIT&quot;) == OK)	
+DoneReading();
+</PRE>
+<HR>
+
+<H2><B><A NAME="c4">POP Example (continued)</A></B></H2>
+
+<P>
+Problems with this example:
+<UL>
+<LI>Username and password are hardcoded
+<LI>Flow is hardcoded
+<LI>No error recovery
+</UL>
+
+<P>
+We need to gather information like username, password and actions
+to be performed from the user.
+<P>
+State has to be remembered between user interactions.
+<P>
+State determines which actions are allowed and which are not.
+(Menus)<HR>
+
+<H2><B><A NAME="c5">Another POP example</A></B></H2>
+
+<P>
+Better braindead code:
+<PRE>
+SendSimpleCommand(&quot;USER&quot;, username);
+SendSimpleCommand(&quot;PASS&quot;, password);
+while (1) {	
+    action = GetUserAction();	
+    switch (action) {		
+        case LIST:			
+            SendMultiCommand(&quot;LIST&quot;);			
+            ReadListResult();			
+            DisplayList();  break;		
+        case READ:			
+            n = GetMessageIndex();			
+            SendMultiCommand(&quot;RETR&quot;, n);			
+            ReadMessage();			
+            DisplayMessage();  break;
+...
+</PRE>
+<HR>
+
+<H2><B><A NAME="c6">Another Pop Example (continued)</A></B></H2>
+
+<P>
+Problems with this:
+<UL>
+<LI>No error recovery
+<LI>Dependencies in flow
+</UL>
+<HR>
+
+<H2><B><A NAME="c7">Concurrency</A></B></H2>
+
+<P>
+What about asynchrnous events?
+<UL>
+<LI>Checking for new mail
+<LI>Server connection timeout or other errors
+<LI>User moves mouse
+</UL>
+
+<P>
+Checking for new mail depends on other things:
+<UL>
+<LI>Username/Password
+<LI>Not currently doing other POP commands
+</UL>
+<HR>
+
+<H2><B><A NAME="c8">Concurrency solutions</A></B></H2>
+
+<P>
+In a server we would just fork()
+<P>
+Clients rarely have that option
+<P>
+The only real solution:
+<P>
+select()
+<P>
+Control flow will generally be driven by user input.
+<P>
+In general, I/O events should start/stop/continue state machines.
+<HR>
+
+<H2><B><A NAME="c9">Multi Protocol Support</A></B></H2>
+
+<P>
+A pop client also needs to send mail:
+<P>
+SMTP
+<P>
+Lookup people:
+<P>
+ph, finger, whois
+<P>
+Check if other people have mail:
+<P>
+finger
+<P>
+Support for these adds lots of complexity!
+<P>
+State machines for each...<HR>
+
+<H2><B><A NAME="c10">User Interfaces vs complexity</A></B></H2>
+
+<P>
+Issues:
+<UL>
+<LI>Interactive vs. non-interactive
+<LI>User friendly
+<LI>Graphical vs text
+</UL>
+
+<P>
+<B>Prompting</B>
+<P>
+examples:
+<UL>
+<LI>/usr/ucb/Mail
+<LI>lynx
+</UL>
+
+<P>
+Features:
+<UL>
+<LI>Flow of control is known beforehand
+<LI>One thing at a time
+<LI>Easy to implement
+</UL>
+
+<P>
+<B>Example Prompting User Interface</B>
+<PRE>
+% Mail andrew@sdsu.edu
+Subject: Test message
+Gosh, you are tall
+.
+%
+% chfn
+Changing finger information for turtle on ender.
+Default values are printed inside '[]'.
+To accept the default, type &lt;return&gt;.
+To have a blank entry, type the word 'none'.
+Name [Andrew Scherpbier]:
+Finger information unchanged.
+%
+</PRE>
+<HR>
+
+<H2><B><A NAME="c11">Graphical User Interfaces</A></B></H2>
+
+<P>
+Once a client has to use a GUI, the structure of the client becomes
+complex.
+<P>
+Flow of control is defined by user actions
+<P>
+Multiple things can happen simultaneously
+<P>
+Different levels of asynchronicity.
+<P>
+In general:The more asynchronous actions are done, the more user
+friendly it is.
+<P>
+Example: mosaic vs netscape
+<P>
+Features that make netscape more usable:
+<UL>
+<LI>Multiple downloads
+<LI>Rendering of HTML while still downloading
+<LI>Scrolling while downloading
+</UL>
+
+<P>
+<B>GUI complexity</B>
+<P>
+What complexities does a GUI add?
+<UL>
+<LI>Screen painting
+<LI>Out of order flow of control
+</UL>
+
+<P>
+
+</BODY>
+
+</HTML>

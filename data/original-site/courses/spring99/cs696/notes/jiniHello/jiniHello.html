@@ -1,0 +1,1012 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 18, Simple Jini Example
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Simple Jini Example
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../StartingJini/StartingJini.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../jiniDiscovery/jiniDiscovery.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 18-Mar-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 18, Simple Jini Example </H3></CENTER>
+<UL>
+<A HREF="jiniHello.html#Heading1">References</A><BR>
+<A HREF="jiniHello.html#Heading2">Hello World Example</A><BR>
+<A HREF="jiniHello.html#Heading3">Example Explained</A><BR>
+<UL>
+<A HREF="jiniHello.html#Heading4">The Client</A><BR>
+<UL>
+<A HREF="jiniHello.html#Heading5">Service Lookup</A><BR>
+</UL>
+<A HREF="jiniHello.html#Heading6">Matching Entries</A><BR>
+<UL>
+<A HREF="jiniHello.html#Heading7">Standard Entry Subclasses</A><BR>
+<A HREF="jiniHello.html#Heading8">Entry &amp; JavaBeans</A><BR>
+</UL>
+<A HREF="jiniHello.html#Heading9">HelloServer</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+Jini
+API, Local on-line version at: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html">http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html</A><BR><BR>Jini
+Entry Specification 1.0 January 25, 1999
+<BR>Jini
+Entry Utilities Specification 1.0 January 25, 1999
+<BR>Jini
+Lookup Service Specification 1.0 January 25, 1999
+<BR>Jini
+Lookup Attribute Schema Specification 1.0 January 25, 1999
+<BR>
+
+<dl><dl>
+<dt>These
+documents are available at: 
+<A HREF="http://www.sun.com/jini/specs/index.html">http://www.sun.com/jini/specs/index.html</A></dl></dl>
+<BR>Noel
+Enete&#8217;s Nuggets for Jini, 
+<A HREF="http://www.enete.com/download/index.html#_nuggets_">http://www.enete.com/download/index.html#_nuggets_</A><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 18, Simple Jini Example Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Hello
+World Example
+</H1>
+<BR>This
+example:
+<BR>
+
+<dl><dl>
+<dt>Uses
+a null lease
+
+<dt>Uses
+unicast discovery &amp; join
+
+<dt>Is
+derived from an example in Noel Enete<A NAME="Index1"></A>&#8217;s
+Nuggets for Jini<A NAME="Index2"></A></dl></dl>
+<BR>
+
+<PRE>
+package whitney.jini.examples.hello;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+public interface HelloInterface<A NAME="Index3"></A> extends Remote 
+   {
+   public String sayHello() throws RemoteException;
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 18, Simple Jini Example Slide # 3</A><!firstVideo3></pre></DIV>
+</PRE>
+
+<b><center>
+HelloServer<A NAME="Index4"></A>
+
+</center></b>
+
+<PRE>
+package whitney.jini.examples.hello;
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceID;
+import net.jini.lookup.entry.Name;
+import com.sun.jini.lookup.ServiceIDListener;
+import com.sun.jini.lookup.JoinManager;
+import com.sun.jini.lease.LeaseRenewalManager;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import java.rmi.server.UnicastRemoteObject;
+public class HelloServer extends UnicastRemoteObject 
+   implements HelloInterface, ServiceIDListener
+   {
+   private ServiceID myID;
+   
+   public HelloServer() throws RemoteException 
+      {      }
+   public String sayHello () throws RemoteException
+      {
+      return ("Hello World from Jini Hello server!");
+      }
+   public void serviceIDNotify (ServiceID uniqueID)
+      {
+      myID = uniqueID;
+      System.out.println("server: ID set: " + myID );
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 18, Simple Jini Example Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+HelloServer
+Main
+
+</center></b>
+<BR>
+
+<PRE>
+   public static void main (String[] args) throws Exception
+      {
+      System.setSecurityManager (new RMISecurityManager ());
+      HelloServer myServer = new HelloServer ();
+      Entry[] identityingAttributes = new Entry[1];
+      identityingAttributes[0] = new Name("HelloServer");
+      JoinManager myManager = new JoinManager 
+            (
+            myServer, 
+            identityingAttributes, 
+            myServer, 
+            new LeaseRenewalManager ()
+            );
+      System.out.println ("Server has been Joined!");
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 18, Simple Jini Example Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+HelloClient<A NAME="Index5"></A>
+</center></b>
+
+<PRE>
+package whitney.jini.examples.hello;
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.discovery.LookupLocator;
+import net.jini.lookup.entry.Name; 
+import java.rmi.RMISecurityManager;
+public class HelloClient
+   {
+   public static void main (String[] args) throws Exception
+      {
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("HelloServer");
+      ServiceTemplate template = 
+         new ServiceTemplate (null, null, serverAttributes);
+      HelloInterface myServerInterface = 
+         (HelloInterface) registrar.lookup (template);
+      System.out.println ( myServerInterface.sayHello () );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 18, Simple Jini Example Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading3"></A><H1 ALIGN=CENTER>
+Example
+Explained</H1>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+The
+Client
+</H2>
+<BR>
+
+<PRE>
+   public static void main (String[] args) throws Exception
+      {
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar();
+</PRE>
+<BR>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Service
+Lookup
+</H3>
+
+<b><center>
+net.jini.core.discovery.LookupLocator<A NAME="Index6"></A><A NAME="Index7"></A>
+</center></b>
+<BR>A
+utility class that performs unicast discovery for a Lookup service
+<BR><BR>
+
+<b><center>
+Constructors
+</center></b>
+LookupLocator(String
+url) 
+<BR>LookupLocator(String
+host, int port)
+<BR><BR>The
+URL type is jini
+<BR>Default
+port for a lookup service is 4160
+<BR>
+Translate
+CAFE-BABE from hex to decimal to get 4160
+<BR><BR>
+String
+getHost() 
+<BR>int
+getPort() 
+<BR>ServiceRegistrar
+getRegistrar() 
+<BR>ServiceRegistrar
+getRegistrar(int timeout)
+<BR>
+
+<dl><dl>
+<dt>Perform
+unicast discovery and return the ServiceRegistrar object for the given lookup
+service.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 18, Simple Jini Example Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Interface
+net.jini.core.lookup.ServiceRegistrar<A NAME="Index8"></A><A NAME="Index9"></A>
+</center></b>
+<BR>
+
+<b><center>
+Methods
+
+</center></b>
+<DIV ALIGN=CENTER>Information
+about available services
+<BR></DIV>
+
+<PRE>
+Class[] getEntryClasses(ServiceTemplate tmpl) 
+Object[] getFieldValues(ServiceTemplate, int setIndex, String field)
+Class[] getServiceTypes(ServiceTemplate, String prefix)
+</PRE>
+<BR>
+
+<PRE>
+Object lookup(ServiceTemplate tmpl) 
+ServiceMatches lookup(ServiceTemplate tmpl, int maxMatches) 
+</PRE>
+
+<dl><dl>
+<dt>Returns
+the service object from an item matching the template
+</dl></dl>
+<BR><DIV ALIGN=CENTER>Information
+about Lookup service
+<BR></DIV>
+
+<PRE>
+String[] getGroups() 
+</PRE>
+
+<dl><dl>
+<dt>Returns
+the groups that this lookup service is a member of.
+</dl></dl>
+
+<PRE>
+LookupLocator getLocator() 
+</PRE>
+
+<dl><dl>
+<dt>LookupLocator
+for unicast discovery of lookup service.
+</dl></dl>
+
+<PRE>
+ServiceID getServiceID() 
+</PRE>
+<BR><DIV ALIGN=CENTER>Notifcation,
+Registration
+<BR></DIV>
+
+<PRE>
+EventRegistration notify(ServiceTemplate tmpl, int transitions, 
+   RemoteEventListener listener,  MarshalledObject handback, long leaseDuration) 
+</PRE>
+<BR>
+
+<PRE>
+ServiceRegistration register(ServiceItem item, long leaseDuration)
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 18, Simple Jini Example Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+
+<b><center>
+HelloClient
+Continued
+
+</center></b>
+
+<PRE>
+
+      // Create ServiceTemplate used to match or find the server
+      // we want
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("HelloServer");
+      ServiceTemplate template = 
+         new ServiceTemplate (null, null, serverAttributes);
+      HelloInterface myServerInterface = 
+         (HelloInterface) registrar.lookup (template);
+</PRE>
+
+<b><center>
+Interface
+net.jini.core.entry.Entry<A NAME="Index10"></A><A NAME="Index11"></A>
+</center></b>
+
+<PRE>
+
+</PRE>
+Entry
+subclasses:
+<BR>
+
+<dl><dl>
+<dt>Are
+used in identifying and matching services
+
+<dt>Contains
+public fields of non-primitive types
+
+<dt>Must
+have no-argument constructor
+
+<dt>All
+fields must be serializable
+</dl></dl>
+
+<dl><dl>
+<dt>Each
+field is serialized separately, so references between two fields of an entry
+will not be reconstituted to be shared references, but instead to separate
+copies of the original object
+
+<dt>If
+a field of an entry being fetched is cannot be deserialized for any reason then
+net.jini.core.entry.UnusableEntryException will be thrown when 
+</dl></dl>
+
+<PRE>
+
+</PRE>
+Entry
+is a marker interface, it has no methods
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 18, Simple Jini Example Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Matching
+Entries<A NAME="Index12"></A></H2>
+<BR>Let
+<I>T</I>
+(for template) be an object of a subclass Entry
+<BR>Let
+<I>E</I>
+be an object of a subclass of Entry
+<BR><BR>A
+field of an Entry object is a wildcard<A NAME="Index13"></A>
+it its value is null
+<BR><BR>The
+template 
+<I>T</I>
+matches 
+<I>E</I>
+if:
+<BR><BR>
+<UL>
+<LI>   The
+type of 
+<I>E
+</I>must
+be that of 
+<I>T,
+</I>or
+be a subtype of the type of 
+<I>T</I></UL><BR>
+<UL>
+<LI>   Fields
+with values in 
+<I>T
+</I>must
+be matched exactly by the value in the same field of 
+<I>E</I>.</UL><BR>
+<UL>
+<LI>   Wildcards
+in 
+<I>T
+</I>match
+any value in the same field of 
+<I>E</I>.</UL><BR>MarshalledObject.equals
+is used to test equality of fields, not Object.equals
+<BR><BR>
+This
+means the bytes generated by their serialized form must match, ignoring
+differences of serialization stream implementation (such as blocking factors
+for buffering). Class version differences that change the bytes generated by
+serialization will cause objects not to match.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 18, Simple Jini Example Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+net.jini.core.lookup.ServiceTemplate<A NAME="Index14"></A><A NAME="Index15"></A>
+</center></b>
+<BR>
+
+<b><center>
+Constructor
+</center></b>
+
+<PRE>
+ServiceTemplate(ServiceID serviceID, Class[] serviceTypes, 
+   Entry[] attrSetTemplates) 
+</PRE>
+<BR>
+
+<b><center>
+Public
+Fields
+
+</center></b>
+Entry[]
+attributeSetTemplates 
+<BR>ServiceID
+serviceID 
+<BR>Class[]
+serviceTypes 
+<BR><BR>ServiceTemplates
+are used to match for services
+<BR><BR>A
+service template (tmpl) matches service item (item) a if: 
+<BR><BR>
+<UL>
+<LI>   item.serviceID
+equals tmpl.serviceID 
+</UL><BR>If
+tmpl.serviceID is null then tmpl and item match if:
+<BR><BR>
+<UL>
+<LI>   item.service
+is an instance of every type in tmpl.serviceTypes 
+</UL><BR>
+<UL>
+<LI>   and
+item.attributeSets contains at least one matching entry for each entry template
+in tmpl.attributeSetTemplates.
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 18, Simple Jini Example Slide # 11</A><!firstVideo11></pre></DIV>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Standard
+Entry Subclasses
+</H3>
+
+<b><center>
+net.jini.lookup.entry
+Classes
+
+</center></b>
+<BR>Some
+basic entry classes with their fields. All fields are Strings
+<BR><BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="144">
+      <COL width="112">
+      <COL width="90">
+      <COL width="99">
+</COLGROUP>
+<TR>
+<TD WIDTH=144 >
+<B>Address</B><BR>
+</TD>
+<TD WIDTH=112 >
+<B>ServiceInfo</B><BR>
+</TD>
+<TD WIDTH=90 >
+<B>Location</B><BR>
+</TD>
+<TD WIDTH=99 >
+<B>Name</B><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+country
+<BR>
+</TD>
+<TD WIDTH=112 >
+manufacturer
+<BR>
+</TD>
+<TD WIDTH=90 >
+building
+<BR>
+</TD>
+<TD WIDTH=99 >
+name<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+locality
+<BR>
+</TD>
+<TD WIDTH=112 >
+model
+<BR>
+</TD>
+<TD WIDTH=90 >
+floor
+<BR>
+</TD>
+<TD WIDTH=99 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+organization
+<BR>
+</TD>
+<TD WIDTH=112 >
+serialNumber
+<BR>
+</TD>
+<TD WIDTH=90 >
+room
+<BR>
+</TD>
+<TD WIDTH=99 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+organizationalUnit
+<BR>
+</TD>
+<TD WIDTH=112 >
+vendor
+<BR>
+</TD>
+<TD WIDTH=90 >
+<BR></TD>
+<TD WIDTH=99 >
+<H6 ALIGN=LEFT>
+Comment</H6>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+postalCode
+<BR>
+</TD>
+<TD WIDTH=112 >
+version
+<BR>
+</TD>
+<TD WIDTH=90 >
+<BR></TD>
+<TD WIDTH=99 >
+comment<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+stateOrProvince
+<BR>
+</TD>
+<TD WIDTH=112 >
+<BR></TD>
+<TD WIDTH=90 >
+<BR></TD>
+<TD WIDTH=99 >
+<BR></TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+street<BR>
+</TD>
+<TD WIDTH=112 >
+<BR></TD>
+<TD WIDTH=90 >
+<BR></TD>
+<TD WIDTH=99 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>
+
+<b><center>
+Status
+&amp; StatusType
+
+</center></b>
+<BR><B>Status</B>
+is base class from which other status-related entry classes may be derived.
+<BR><BR><B>StatusType</B>
+defines status types: 
+<BR>
+
+<dl><dl>
+<dt>ERROR
+
+<dt>NORMAL
+
+<dt>NOTICE
+
+<dt>WARNING
+</dl></dl>
+<BR>
+
+<b><center>
+net.jini.entry.AbstractEntry<A NAME="Index16"></A><A NAME="Index17"></A>
+</center></b>
+<BR>Useful
+base class for entry types
+<BR>
+You
+don&#8217;t have to use this class, but will save you some effort
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 18, Simple Jini Example Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Entry
+&amp; JavaBeans<A NAME="Index18"></A></H3>
+<BR>Jini
+uses JavaBeans to display entry objects to humans
+<BR><BR>You
+should have a JavaBean class for an Entry class that a human may interact with
+<BR><BR>
+
+<b><center>
+JavaBean
+Class Design Pattern
+
+</center></b>
+Let
+X be an entry class then:
+<BR><BR>
+<UL>
+<LI>   The
+JavaBean class for X is called XBean
+</UL><BR>
+<UL>
+<LI>   For
+each field F in X class XBean has methods:
+</UL>
+<dl><dl>
+<dt>setF()
+and getF()
+</dl></dl>
+<BR>
+<UL>
+<LI>   XBean
+has an no-argument constructor
+</UL><BR>
+<UL>
+<LI>   XBean
+implements net.jini.lookup.entry.BeanEntry
+</UL><BR>
+<UL>
+<LI>   XBean
+has methods followLink(), makeLink()
+</UL>
+<dl><dl>
+<dt>These
+methods set and get the bean&#8217;s field that contains the bean&#8217;s entry
+object
+</dl></dl>
+<BR>
+
+<b><center>
+Location
+Entry Example
+
+</center></b>
+Location
+fields and LocationBean&#8217;s methods
+<BR><BR>
+<TABLE >
+<COLGROUP>
+      <COL width="126">
+      <COL width="279">
+</COLGROUP>
+<TR>
+<TD WIDTH=126 >
+<B>Location</B><BR>
+</TD>
+<TD WIDTH=279 >
+<H5 ALIGN=LEFT>
+LocationBean</H5>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+building
+<BR>
+</TD>
+<TD WIDTH=279 >
+Entry
+followLink() 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+floor
+<BR>
+</TD>
+<TD WIDTH=279 >
+getBuilding()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+room
+<BR>
+</TD>
+<TD WIDTH=279 >
+getFloor()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+<BR></TD>
+<TD WIDTH=279 >
+getRoom()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+<BR></TD>
+<TD WIDTH=279 >
+makeLink(Entry
+e) 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+<BR></TD>
+<TD WIDTH=279 >
+setBuilding(String
+x) 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+<BR></TD>
+<TD WIDTH=279 >
+setFloor(String
+x) 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=126 >
+<BR></TD>
+<TD WIDTH=279 >
+setRoom(String
+x) 
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 18, Simple Jini Example Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+HelloClient
+Matching
+
+</center></b>
+<BR>
+The
+following code creates a simple template to use to find a service. The service
+id is set to null, so it is not used. Using the service ID would be faster, but
+we need to know it. We also set the serviceTypes to null. This means the
+template will match any serviceTypes. If we were looking for printers, we might
+set serviceTypes to be an array containing a printer type. Jini does not define
+these serviceTypes. They must be supplied by Jini developers. Only one entry
+template is given. Hence this service template will match any service that
+contains an entry of type "Name" or subtype of "Name" with the field "name"
+equal to the value "HelloServer".
+<BR>
+<BR>
+
+<PRE>
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("HelloServer");
+      ServiceTemplate template = 
+         new ServiceTemplate (null, null, serverAttributes);
+      HelloInterface myServerInterface = 
+         (HelloInterface) registrar.lookup (template);
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 18, Simple Jini Example Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+HelloServer</H2>
+
+<PRE>
+
+public class HelloServer extends UnicastRemoteObject 
+   implements HelloInterface, ServiceIDListener
+   {
+   private ServiceID myID;
+   
+   public void serviceIDNotify (ServiceID uniqueID)
+      {
+      myID = uniqueID;
+      System.out.println("server: ID set: " + myID );
+      }
+</PRE>
+<BR>
+
+<b><center>
+net.jini.core.lookup.ServiceID<A NAME="Index19"></A><A NAME="Index20"></A>
+</center></b>
+<BR>Each
+service has a unique service id
+<BR>
+
+<dl><dl>
+<dt>The
+id is unique over time and space with respect to all other service ids
+generated by all lookup services. The id is a 128-bit value, to insure this
+uniqueness. 
+</dl></dl>
+<BR>It
+is to be set by the lookup service.
+<BR><BR>To
+re-register an existing service, or to register the service in any other lookup
+service, 
+<TT>item.serviceID
+</TT>should
+be set to the same service id that was returned by the initial registration.
+<BR><BR>
+
+<b><center>
+com.sun.jini.lookup.ServiceIDListener<A NAME="Index21"></A><A NAME="Index22"></A>
+</center></b>
+<BR>Contains
+one method, serviceIDNotify
+<BR><BR>The
+lookup service calls this method to provide the service its service ID.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 18, Simple Jini Example Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+HelloServer
+Main
+
+</center></b>
+<BR>
+
+<PRE>
+      HelloServer myServer = new HelloServer ();
+      Entry[] identityingAttributes = new Entry[1];
+      identityingAttributes[0] = new Name("HelloServer");
+      JoinManager myManager = new JoinManager 
+            (
+            myServer, 
+            identityingAttributes, 
+            myServer, 
+            new LeaseRenewalManager ()
+            );
+</PRE>
+<BR>
+
+<b><center>
+com.sun.jini.lookup.JoinManager<A NAME="Index23"></A><A NAME="Index24"></A>
+</center></b>
+<BR>This
+class manages the join protocol for a service. 
+<BR>
+It
+discovers and keeps track of which lookup services to join, registers with
+them, keeps the registration leases renewed, and keeps the attributes up to date.
+<BR>
+<BR>JoinManager(Object
+service, Entry[] attrSets,
+<BR>
+ServiceIDListener callback, LeaseRenewalManager leaseMgr) 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 18, Simple Jini Example Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+JoinManager
+Methods
+
+</center></b>
+<BR>addAttributes(Entry[]
+attrSets) 
+<BR>addAttributes(Entry[]
+attrSets, boolean checkSC) 
+<BR><BR>addGroups(String[]
+groups) 
+<BR>addLocators(LookupLocator[]
+locators)
+<BR><BR>Entry[]
+getAttributes() 
+<BR>String[]
+getGroups() 
+<BR><BR>ServiceRegistrar[]
+getJoinSet() 
+<BR>
+
+<dl><dl>
+<dt>Get
+the list of lookup services that have currently been joined.
+</dl></dl>
+LookupLocator[]
+getLocators() 
+<BR>
+
+<dl><dl>
+<dt>Get
+the list of locators of specific lookup services to join.
+</dl></dl>
+modifyAttributes(Entry[]
+attrSetTemplates, Entry[] attrSets) 
+<BR>modifyAttributes(Entry[]
+attrSetTemplates,  Entry[] attrSets, boolean checkSC) 
+<BR><BR>removeGroups(String[]
+groups)
+<BR>removeLocators(LookupLocator[]
+locators)
+<BR>
+<BR>setAttributes(Entry[]
+attrSets)
+<BR>setGroups(String[]
+groups)
+<BR>setLocators(LookupLocator[]
+locators)
+<BR>terminate()<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../StartingJini/StartingJini.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/jiniHello/jiniHello.html&width=0&type=alt>
+	</SUB> visitors since 18-Mar-99
+	&nbsp&nbsp&nbsp<A HREF="../jiniDiscovery/jiniDiscovery.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

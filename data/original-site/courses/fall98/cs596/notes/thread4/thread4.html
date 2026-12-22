@@ -1,0 +1,852 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS596: Doc 22, Threads part 4
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 596 Java Programming<BR>
+		Fall Semester, 1998<BR>
+		Threads part 4
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../index.html">To Lecture Notes Index</a><BR>
+		&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 21-Dec-98
+</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 22, Threads part 4 </H3></CENTER>
+
+
+
+
+
+
+
+
+
+<UL>
+<A HREF="thread4.html#Heading1">References</A><BR>
+<UL>
+<A HREF="thread4.html#Heading2">Some Thread Ideas</A><BR>
+<UL>
+<A HREF="thread4.html#Heading3">Passing Data</A><BR>
+<UL>
+<A HREF="thread4.html#Heading4">Lock the Data</A><BR>
+<A HREF="thread4.html#Heading5">Clone the Data in the Method</A><BR>
+<A HREF="thread4.html#Heading6">Immutable Objects</A><BR>
+</UL>
+<A HREF="thread4.html#Heading7"> Multiple Versions of Data Structures</A><BR>
+<A HREF="thread4.html#Heading8">Background Operations</A><BR>
+<UL>
+<A HREF="thread4.html#Heading9">Futures</A><BR>
+<A HREF="thread4.html#Heading10">Callbacks</A><BR>
+</UL>
+</UL>
+</UL>
+</UL>
+
+
+<HR size=1 noshade>
+
+
+
+
+<a name="_Toc435241884"></a><A NAME="Heading1"></A><H2 ALIGN=CENTER>
+References</H2>
+<BR>
+<DIV ALIGN=LEFT><I>Concurrent
+Programming in Java: Design Principles and Patterns
+</I>,
+Doug Lea, Addison-Wesley, 1997
+<BR></DIV>
+<BR>
+<DIV ALIGN=LEFT><I>The
+Java Programming Language
+</I>,
+2
+<SUP>nd</SUP>
+Ed. Arnold &amp; Gosling, Addison-Wesley, 1998
+<BR></DIV>
+<BR><DIV ALIGN=LEFT><pre><HR size=1 noshade><DIV ALIGN=right><A href="2nov11T00-54-00.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov11 5mins</A> <!audio2><A name="slide2">Doc 22, Threads part 4 Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc435241885"></a><BR></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Some
+Thread Ideas
+<a name="_Toc435241886"></a></H2>
+<A NAME="Heading3"></A><H3 ALIGN=CENTER>
+Passing
+Data
+</H3>
+<BR>
+When
+we pass data in or out of a method, there are problems with the data being
+changed by another thread while the method is using the data.
+ <BR>
+<BR>
+
+<PRE>
+public int[] arrayPartialSums( int[] input ) {
+   for ( int k = 1; k &lt; input.length; k ++ ) 
+      input[k] = input[ k - 1] + input[ k ];
+   return input;
+}
+</PRE>
+In
+the method below, even if all the methods of Foo are synchronized another
+thread can change the state of aFoo while objectMethod is executing.
+ <BR>
+
+<PRE>
+
+public Object objectMethod( Foo aFoo ) {
+   aFoo.bar();
+   aFoo.process(); 
+   return aFoo().getResult();
+}
+</PRE>
+<DIV ALIGN=LEFT><a name="_Toc435241887"></a><BR></DIV>
+<A NAME="Heading4"></A><H4 ALIGN=CENTER>
+Lock
+the Data
+</H4>
+If
+all users of aFoo follow the convention of locking the object before using it,
+then a Foo will not change in objectMethod due to activities in other threads.
+ <BR>
+<BR>
+
+<PRE>
+public Object objectMethod( Foo aFoo ) {
+   synchronized ( aFoo ) {
+      aFoo.bar();
+      aFoo.process(); 
+      return aFoo().getResult();
+   }
+}
+</PRE>
+<BR><DIV ALIGN=LEFT><pre><HR size=1 noshade><DIV ALIGN=right><A href="3nov11T00-58-40.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov11 3mins</A> <!audio3><A name="slide3">Doc 22, Threads part 4 Slide # 3</A><!firstVideo3></pre></DIV><a name="_Toc435241888"></a><BR></DIV>
+<A NAME="Heading5"></A><H4 ALIGN=CENTER>
+Clone
+the Data in the Method
+</H4>
+<BR>
+Creating
+a clone helps insure that the local copy will not be modified by other threads.
+Of course, you need to perform a deep copy to insure no state is modified by
+other threads.
+ <BR>
+<BR>
+
+<PRE>
+public int[] arrayPartialSums( int[] input ) {
+   int[] inputClone;
+   synchronized (input) {
+      inputClone = input.clone();
+   }
+   for ( int k = 1; k &lt; input.length; k ++ ) 
+      inputClone [k] = inputClone [ k - 1] + inputClone [ k ];
+   return inputClone;
+}
+</PRE>
+<BR>
+
+<b><center>
+Pass
+in a Clone
+
+</center></b>
+<BR>
+
+<PRE>
+public void callerMethod() {
+   // blah
+   aWidget.arrayPartialSums( intArray.clone() )
+}
+</PRE>
+
+<b><center>
+Passer
+nulls its Reference
+
+</center></b>
+<BR>
+If
+the calling method removes its copy of parameters, then there should only be
+one copy of the parameter.
+ <BR>
+<BR>
+
+<PRE>
+public void callerMethod() {
+   // blah
+   aWidget.arrayPartialSums( intArray )
+   intArray = null;
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="4nov11T01-01-39.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov11 3mins</A> <!audio4><A name="slide4">Doc 22, Threads part 4 Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+Returner
+nulls its Reference
+
+</center></b>
+<BR>
+If
+a method nulls out its copy of values it returns or returns a clone, it will
+reduce the problem of two threads accessing the same reference.
+ <BR>
+<BR>
+
+<PRE>
+public Foo aMethod() {
+   Foo localVarCopy = theRealFooReference;
+   theRealFooReference = null;
+   return localVarCopy;
+}
+public Foo aMethod() {
+   return theRealFooReference.clone();
+}<a name="_Toc435241889"></a>
+</PRE>
+<A NAME="Heading6"></A><H4 ALIGN=CENTER>
+Immutable
+Objects
+</H4>
+<BR>
+Designing
+classes so the state of the object can not be modified eliminates the problem
+of multiple threads modifying objects state. String is an example of this. 
+ <BR>
+<BR>
+A
+weaker idea is to create read-only copies of existing objects. An even weaker
+idea is to create read-only wrappers for existing objects. The later can be
+strengthened by using in with the clone method. The following two slides
+illustrate read-only objects.
+ <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 22, Threads part 4 Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Read-Only
+Copies - Inheritance Version
+
+</center></b>
+<BR>
+
+<PRE>
+public class Point {
+   int x;
+   int y;
+   
+   public Point( int x , int y ) {
+      this.x = x;
+      this.y = y;
+   }
+   
+   public int y() { return y; }
+   
+   public void y( int newY) { y = newY; }   
+   
+   public int x() { return x; }
+   
+   public void x( int newX) { x = newX; }
+}
+public class ReadOnlyPoint extends Point {
+   public ReadOnlyPoint( int x, int y ) {
+      super( x, y );
+   }
+   
+   public ReadOnlyPoint( Point aPoint ) {
+      super( aPoint.x(), aPoint.y() );
+   }
+   
+   public void y( int newY ) {
+      throw new UnsupportedOperationException() ;
+   }
+   
+   public void x( int newX ) {
+      throw new UnsupportedOperationException() ;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 22, Threads part 4 Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+Read-Only
+Wrappers - Composition Version
+
+</center></b>
+<BR>
+
+<PRE>
+interface Point {
+   public int y();
+   public void y( int newY);   
+   public int x();
+   public void x( int newX);
+}
+public class ReadWritePoint implements Point {
+   int x;
+   int y;
+   
+   public ReadWritePoint( int x , int y ) {
+      this.x = x;
+      this.y = y;
+   }
+   
+   public int y() { return y; }
+   public void y( int newY) { y = newY; }   
+   public int x() { return x; }
+   public void x( int newX) { x = newX; }
+}
+public class ReadOnlyWrapperPoint implements Point {
+   Point myData;
+      
+   public ReadOnlyWrapperPoint( Point aPoint ) {myData = aPoint; }
+   public int y() { return myData.y(); }
+   public int x() { return myData.x(); }
+   public void y( int newY ) {
+      throw new UnsupportedOperationException() ;
+   }
+   public void x( int newX ) {
+      throw new UnsupportedOperationException() ;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="7nov11T01-04-30.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov11 58secs</A> <!audio7><A name="slide7">Doc 22, Threads part 4 Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+
+<a name="_Toc435241890"></a>Multiple
+Versions of Data Structures
+</H3>
+We
+may needs different versions of a data structure that works differently if it
+is uses sequentially or with threads. On this slide, we have a Stack that is
+not synchronized for use in sequential programming. Composition is used over
+inheritance. Since we may need a LinkedListStack class, composition will allow
+the SynchronizedStack and the WaitingStack to work with LinkedListStack objects.
+ <BR>
+<BR>
+
+<PRE>
+interface Stack  {
+   public void push( float item );
+   public float pop();
+   public boolean isEmpty();
+   public boolean isFull();
+}
+public class ArrayStack implements Stack {
+   private float[] elements;
+   private int topOfStack = -1;
+   
+   public ArrayStack( int stackSize )  {
+      elements = new float[ stackSize ];
+   }
+   
+   public void push( float item )  {
+      elements[ ++topOfStack ] = item;
+   }
+   
+   public float pop()  {
+      return elements[ topOfStack-- ];
+   }
+   
+   public boolean isEmpty()  {
+      if ( topOfStack &lt; 0 )    return true;
+      else               return false;
+   }
+   
+   public boolean isFull()  {
+      if ( topOfStack &gt;= elements.length )    return true;
+      else                           return false;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="8nov11T01-05-28.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov11 21secs</A> <!audio8><A name="slide8">Doc 22, Threads part 4 Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+
+<b><center>
+The
+Synchronized Stack
+
+</center></b>
+<BR>
+This
+example provides straightforward synchronization for a Stack object.
+ <BR>
+
+<PRE>
+
+public class SynchonizedStack implements Stack {
+   Stack myStack;
+   
+   public SynchonizedStack() {
+      this( new ArrayStack() );
+   }
+   public SynchonizedStack( Stack aStack )  {
+      myStack = aStack;
+   }
+   public synchonized boolean isEmpty() {
+      return myStack.IsEmpty();
+   }
+   
+   public synchonized boolean isFull() {
+      return myStack.isFull();
+   }
+   
+   public synchonized void push( float item )  {
+      myStack.push( item );
+   }
+   
+   public synchonized float pop()  {
+      return myStack.pop();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="9nov11T01-05-49.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov11 4mins</A> <!audio9><A name="slide9">Doc 22, Threads part 4 Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+WaitingStack
+</center></b>
+In
+sequential programming there is not much that can be done when you attempt to
+pop() an element off an empty stack. In concurrent programming, we can have the
+thread that requested the pop() wait until another thread pushes an element on
+the stack. The stack below does this.
+ <BR>
+<BR>
+
+<PRE>
+public class WaitingStack implements Stack {
+   Stack myStack;
+   
+   public WaitingStack( Stack aStack )  {
+      myStack = aStack;
+   }
+   public synchonized boolean isEmpty() {
+      return myStack.IsEmpty();
+   }
+   
+   public synchonized boolean isFull() {
+      return myStack.isFull();
+   }
+   
+   public synchonized void push( float item )  {
+      myStack.push( item );
+      notifyAll();
+   }
+   
+   public synchonized float pop()  {
+      while ( isEmpty() )
+         try {
+            wait();
+         } catch ( InterruptedException ignore ) {}
+      return myStack.pop();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="10nov16T00-10-32.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov16 12secs</A> <!audio10><A name="slide10">Doc 22, Threads part 4 Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc435241891"></a>
+</PRE>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Background
+Operations
+</H3>
+<BR>
+There
+are times when we would like to perform operations in the "background". When
+these operations are done then another thread will use the result of the
+computations. How do we know when the background thread is done? The polling
+done here does consume CPU cycles. We could end up with one thread wasting CPU
+time just checking if another thread is done.
+ <BR>
+<BR>
+
+<PRE>
+class TimeConsumingOperation extends Thread {
+   Object result;
+   boolean isDone = false;
+   
+   public void run() {
+      DownLoadSomeData&amp;PerformSomeComplexStuff;
+      result = resultOfMyWork;
+      isDone = true;
+   }
+   
+   public Object getResult() {
+      return result;
+   }
+   
+   public boolean isDone() {
+      return isDone();
+   }
+}
+public class Poll  {
+   public static void main( String args[] ) {
+   TimeConsumingOperation background = 
+      new TimeConsumingOperation();
+   background.start();
+   
+   while ( !background.isDone() ) {
+      performSomethingElse;
+   }
+   
+   Object neededInfo = background.getResult();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="11nov11T01-09-27.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov11 11mins</A> <!audio11><A name="slide11">Doc 22, Threads part 4 Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc435241892"></a>
+</PRE>
+<A NAME="Heading9"></A><H4 ALIGN=CENTER>
+Futures</H4>
+One
+way to handle these "background" operations is to wrap them in a sequential
+appearing class: a future. When you create the future object, it starts the
+computation in a thread. When you need the result, you ask for it. If it is not
+ready yet, you wait until it is ready.
+ <BR>
+<BR>
+
+<PRE>
+class FutureWrapper {
+   TimeConsumingOperation myOperation;
+   
+   public FutureWrapper() {
+      myOperation = new TimeConsumingOperation();
+      myOperation.start();
+   }
+   
+   public Object compute() {
+      try {
+         myOperation.join();
+         return myOperation.getResult();
+      } catch (InterruptedException trouble ) {
+         DoWhatIsCorrectForYourApplication;
+      }
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+public class FutureExample  {
+   public static void main( String args[] ) {
+   FutureWrapper myWorker = new FutureWrapper();
+   
+   DoSomeStuff;
+   DoMoreStuff;
+   
+   x = myWorker.compute();
+   }
+}
+</PRE>
+<BR><DIV ALIGN=LEFT><pre><HR size=1 noshade><DIV ALIGN=right><A href="12nov16T00-10-20.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov16 9mins</A> <!audio12><A name="slide12">Doc 22, Threads part 4 Slide # 12</A><!firstVideo12></pre></DIV><a name="_Toc435241893"></a><BR></DIV>
+<A NAME="Heading10"></A><H4 ALIGN=CENTER>
+Callbacks</H4>
+The
+thread doing the computation can use callbacks to notify other objects that it
+is done.
+ <BR>
+
+<PRE>
+class MasterThread {
+   public void normalCallback( Object result ) {
+      processResult;
+   }
+   public void exceptionCallback( Exception problem ) {
+      handleException;
+   }
+   
+   public void someMethod() {
+      compute;
+      TimeConsumingOperation backGround =
+         new TimeConsumingOperation( this );
+      
+      backGround.start();
+      moreComputation;
+   }
+}
+class TimeConsumingOperation extends Thread {
+   MasterThread master;
+   
+   public TimeConsumingOperation( MasterThread aMaster ) {
+      master = aMaster;
+   }
+   public void run() {
+      try {
+         DownLoadSomeData;
+         PerformSomeComplexStuff;
+         master.normalCallback( resultOfMyWork );
+      } catch ( Exception someProblem ) {
+         master.exceptionCallback( someProblem );
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 22, Threads part 4 Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+
+<b><center>
+Callbacks
+with Listeners
+
+</center></b>
+The
+following code uses Java's standard idea of listeners to generalize the
+callback process. Anyone that is interested in the results of the thread
+implements the ThreadListener interface and registers their interest (shown
+later). The results are passed back in a ThreadEvent object.
+ <BR>
+<BR>
+
+<PRE>
+public interface ThreadListener {
+   public void threadResult( ThreadEvent anEvent );
+   public void threadExceptionThrown( ThreadEvent anEvent );
+}
+</PRE>
+<BR>
+
+<PRE>
+public class ThreadEvent extends java.util.EventObject {
+   Exception thrown;
+   Object result;
+   
+   public ThreadEvent( Object source ) {
+      super( source );
+   }
+   
+   public ThreadEvent( Object source, Object threadResult ) {
+      super( source );
+      result = threadResult;
+   }
+   public ThreadEvent( Object source, Exception threadException ) {
+      super( source );
+      thrown = threadException;
+   }
+   
+   public Exception getException() {
+      return thrown;
+   }
+   
+   public Object getResult() {
+      return result;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="14nov16T00-19-28.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov16 8mins</A> <!audio14><A name="slide14">Doc 22, Threads part 4 Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+
+<b><center>
+ThreadListenerHandler
+</center></b>
+ThreadListenerHandler
+is a helper class used to perform the actual broadcast.
+ <BR>
+
+<PRE>
+public class ThreadListenerHandler {
+   ArrayList listeners = new ArrayList();
+   Object theListened; 
+   
+   public ThreadListenerHandler( Object listened ) {
+      theListened = listened;
+   }
+   
+   public synchronized void addThreadListener( ThreadListener aListener ) {
+      listeners.add( aListener );
+   }
+   public synchronized void removeThreadListener( ThreadListener aListener ) {
+      listeners.remove( aListener );
+   }
+   public void broadcastResult( Object result ) {
+      Iterator sendList;
+      synchronized ( this ) {
+         sendList = ( (ArrayList ) listeners.clone()).iterator();
+      }
+      
+      ThreadEvent broadcastData = new ThreadEvent( theListened, result );
+         
+      while ( sendList.hasNext() ) {
+         ThreadListener aListener = (ThreadListener) sendList.next();
+         aListener.threadResult( broadcastData );
+      }
+   }
+   public void broadcastException( Exception anException ) {
+      Iterator sendList;
+      synchronized ( this ) {
+         sendList = ( (ArrayList ) listeners.clone()).iterator();
+      }
+      ThreadEvent broadcastData = new ThreadEvent( theListened, anException);
+         
+      while ( sendList.hasNext() ) {
+         ThreadListener aListener = (ThreadListener) sendList.next();
+         aListener.threadExceptionThrown( broadcastData );
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="15nov16T00-35-09.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov16 4mins</A> <!audio15><A name="slide15">Doc 22, Threads part 4 Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+TimeConsumingOperation
+</center></b>
+The
+methods addThreadListener and removeThreadListener are used by client code to
+register interest in "listening" to this thread. 
+ <BR>
+<BR>
+
+<PRE>
+class TimeConsumingOperation extends Thread {
+   
+   ThreadListenerHandler listeners = 
+      new ThreadListenerHandler( this );
+      
+   public void addThreadListener( ThreadListener aListener ) {
+      listeners.addThreadListener( aListener );
+   }
+   public void removeThreadListener( ThreadListener aListener ) {
+      listeners.removeThreadListener( aListener );
+   }
+   
+   public void run() {
+      try {
+         DownLoadSomeData;
+         PerformSomeComplexStuff;
+         listeners.broadcastResult( null );
+      } catch ( Exception someProblem ) {
+         listeners.broadcastException( someProblem );
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="16nov16T00-27-34.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov16 2mins</A> <!audio16><A name="slide16">Doc 22, Threads part 4 Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+
+<b><center>
+MasterThread
+</center></b>
+
+<PRE>
+
+</PRE>
+Here
+we can see how the creator of TimeConsumingOperation works.
+ <BR>
+<BR>
+
+<PRE>
+class MasterThread implements ThreadListener {
+   public void threadResult( ThreadEvent threadResult ) {
+      // Get the results and use them to do perform the task
+      threadResult.getResult();
+   }
+   public void threadExceptionThrown( ThreadEvent problem ) {
+      // The other thread ended in an exception, deal with that here
+      problem.getException();
+   }
+   
+   public void someMethod() {
+      compute;
+      TimeConsumingOperation backGround =
+         new TimeConsumingOperation( );
+      
+      // Register interest in the background's results
+      backGround.addThreadListener( this );
+      backGround.start();
+      moreComputation;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="17nov16T00-29-05.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov16 6mins</A> <!audio17><A name="slide17">Doc 22, Threads part 4 Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+
+<b><center>
+Using
+an Adapter
+
+</center></b>
+<BR>
+Sometimes
+you may not want your class to implement the ThreadListener interface. Other
+method names and parameter types may be more appropriate for your context. We
+can use an "adapter" class to adapt the methods in the MasterThread class to
+the methods in the ThreadListener interface. This use of anonymous classes is a
+major motivation for adding anonymous classes to Java.
+ <BR>
+<BR>
+
+<PRE>
+class MasterThread {
+   public void compute( String data ) {
+      UseStringToPerformComputation
+   }
+   public void handleException( Exception problem ) {
+      HandleTheException
+   }
+   
+   public void someMethod() {
+      TimeConsumingOperation backGround =
+         new TimeConsumingOperation( );
+      
+      backGround.addThreadListener( new ThreadListener() {
+            public void threadResult( ThreadEvent anEvent ) {
+               compute( (String) anEvent.getResult() );
+            }
+            public void threadExceptionThrown(ThreadEvent anEvent ) {
+               handleException( anEvent.getException() );
+            }
+         }
+      );
+      backGround.start();
+      moreComputation;
+   }
+}
+</PRE>
+
+
+
+
+
+
+<BR>
+<CENTER>
+	<FONT size="SMALL">Copyright &copy; 1998 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> All rights reserved. </FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER>
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall98/cs596/notes/thread4/thread4.html&width=0&type=alt>
+	</SUB> visitors since 09-Nov-98
+</CENTER>
+

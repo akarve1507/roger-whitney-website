@@ -1,0 +1,576 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 662: Parallel Speedup
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 662: Theory of Parallel Algorithms<br>
+<center>
+Parallel Speedup
+</center>
+</H2>
+<CENTER>
+<A HREF="../../index.html">[To Course Home Page]</a><br>
+San Diego State University<I> -- This page last updated February 5, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" ALT="----------"><P>
+<center><h3>Contents of Parallel Speedup Lecture</h3></center>
+<ol>
+<li><a href="parspeedup.html#RTFToC1">References</a>
+<li><a href="parspeedup.html#RTFToC2">How much Speedup is Possible?</a><ol>
+<li><a href="parspeedup.html#RTFToC3">Amdahl's Law - Serial Bottlenecks</a>
+<li><a href="parspeedup.html#RTFToC4">Principle of Unitary Speedup</a>
+<li><a href="parspeedup.html#RTFToC5">Superlinear Speedup in Theory</a>
+<li><a href="parspeedup.html#RTFToC6">Superlinear Speedup in Practice</a></ol></ol>
+
+<hr><center><h2>
+<a name="RTFToC1">References</a></h1></center>
+<p>
+S. G. Akl, M. Cosnard, and A. G. Ferreira, Data-movement-intensive problems:
+two folk theorems in parallel computation revisited, <i>Theoretical Computer
+Science</i>   95 (1992) 323-337<p>
+<p>
+G. S. Almasi and A. Gottlieb, <i>Highly Parallel Computing</i>,
+Benjamin/Cummings, 1989<p>
+<p>
+comp.parallel newsgroup, January 1995
+
+<hr><center><h2>
+<a name="RTFToC2">How
+much Speedup is Possible?
+</a></h1></center>
+
+<center><h3>
+<a name="RTFToC3">Amdahl's
+Law - Serial Bottlenecks
+</a></h2></center>
+<p>
+Definitions<p>
+
+
+<dl><dl>
+<dt>Ts(N) = time required by best sequential algorithm to solve a problem of
+size N
+<dt>
+<dt>Tp(N) = time required by parallel algorithm using p processors to solve a
+problem of size N
+<dt>
+<dt>Sp(N) = Ts(N)/Tp(N)
+<dt>
+<dt>Sp(N) is the speedup achieved by the parallel algorithm</dl></dl>
+<p>
+<p>
+<p>
+
+
+<b><center>
+Amdahl's law
+</center></b>
+<p>
+Assume<p>
+
+
+<dl><dl>
+<dt>An operation takes one time unit
+<dt>
+<dt>A fraction 0 &lt; f &lt; 1 of the operations must be done sequentially
+<dt></dl></dl>
+Then  Sp(N)   &lt;=   1/f<p>
+<p>
+<b>Proof:</b><p>
+<b></b><p>
+We have <p>
+
+
+<dl><dl>
+<dt>f*Ts(N) = number of operations that must be done sequentially
+<dt>
+<dt>(1-f)*Ts(N) = number of operations that can be done in parallel</dl></dl>
+<p>
+We get <p>
+
+
+<dl><dl>
+<dt>Tp(N) = f*Ts(N) + (1-f)*Ts(N)/p
+<dt></dl></dl>
+so 	<p>
+
+
+<dl><dl>
+<dt>Sp(N) 
+<dd>= Ts(N)/(f*Ts(N) + (1-f)*Ts(N)/p)
+<dt><dl>
+<dt>= 1/(f + (1-f)/p)</dl></dl></dl>
+<p>
+<p>
+But (1-f)/p &lt; 1<p>
+<p>
+<p>
+Thus Sp(N) &lt;= 1/f
+
+<hr><b><center>
+Amdahl's Law with 5% Sequential Operations
+</center></b>
+<p>
+Maximum speedup obtainable on an algorithm if 5% of its operations must be done
+sequentially <p>
+
+
+<center>
+<IMG SRC="parspeedup1.GIF">
+</center>
+
+<hr><b><center>
+Amdahl's Law Expanded
+</center></b>
+<p>
+<p>
+On many algorithms the fraction of the operations that must be done
+sequentially is not a constant f, but a function, f(N), of the size of the
+input of the algorithm .<p>
+<p>
+So the law states<p>
+
+
+<dl><dl>
+<dt>Sp(N) &lt;= 1/f(N)
+<dt></dl></dl>
+<p>
+
+
+<b><center>
+Example - Sorting N Numbers
+</center></b>
+<p>
+Assume <p>
+
+
+<dl><dl>
+<dt>The only operations that must be done sequentially are the reading of the N
+numbers from disk</dl></dl>
+<p>
+Total amount of work for sorting = Theta( N*lg(N) )<p>
+<p>
+Sequential operations = Theta( N )<p>
+<p>
+So <p>
+
+
+<dl><dl>
+<dt>f(N) = Theta( N/{N*lg(N)} ) = Theta( 1/lg(N) )</dl></dl>
+
+
+<pre>
+<IMG SRC="parspeedup2.GIF">
+</pre>
+
+<b><center>
+Example Multiplying Two N*N Matrices
+</center></b>
+<p>
+Two N*N matrices have a total of 2*N*N elements<p>
+<p>
+Assume <p>
+
+
+<dl><dl>
+<dt>The only operations that must be done sequentially are the reading of the
+2*N*N numbers from disk</dl></dl>
+<p>
+<p>
+The straight forward method of multiplying two matrices takes<p>
+Theta( N*N*N ) operations<p>
+<p>
+Sequential operations = Theta( N*N )<p>
+<p>
+So <p>
+
+
+<dl><dl>
+<dt>f(N) = Theta( N*N/{N*N*N} ) = Theta( 1/N )</dl></dl>
+<p>
+
+
+<pre>
+<IMG SRC="parspeedup3.GIF">
+
+
+</pre>
+
+<b><center>
+How realistic are these two examples?
+</center></b>
+
+<hr><center><h3>
+<a name="RTFToC4">Principle
+of Unitary Speedup
+</a></h2></center>
+<p>
+Lemma 1:<p>
+
+
+<dl><dl>
+<dt>If N processors can perform a computation in one step, then P processors
+can perform the same computation in ceiling(N/P) steps for 1 &lt;= P &lt;=
+N</dl></dl>
+<p>
+proof:<p>
+
+
+<dl><dl>
+<dt>Each of the N original processors performs one operation
+<dt>
+<dt>Call that operation I[j ] for j = 1, ..., N
+<dt>
+<dt>Each of the P processors performs the operation of ceiling(N/P) original
+processors
+<dt>
+<dt>So each of the P processors must perform ceiling(N/P) operations
+<dt>
+<dt>Note the P'th processor may perform fewer operations
+<dt></dl></dl>
+<p>
+Corollary:<p>
+
+
+<dl><dl>
+<dt>If P processors can perform a computation in one step, then one processors
+can perform the same computation in P steps</dl></dl>
+<p>
+<b>Folk Theorem 1.</b> Unitary Speedup <p>
+
+
+<dl><dl>
+<dt>For any algorithm of size N and any number of processors P we have Sp(N)
+&lt;= P.  That is Ep(N) &lt;= 1</dl></dl>
+<p>
+proof:<p>
+
+
+<dl><dl>
+<dt>Ts(N) = time required by best sequential algorithm to solve a problem of
+size N
+<dt>
+<dt>Tp(N) = time required by parallel algorithm using p processors to solve a
+problem of size N
+<dt>
+<dt>Sp(N) = Ts(N)/Tp(N)
+<dt>
+<dt>Using the corollary a single processor can perform the same operations as
+the P processors in P*Tp(N) time
+<dt>
+<dt>So Ts(N) &lt;= P*Tp(N)
+<dt>
+<dt>Thus Sp(N) &lt;= P*Tp(N) / Tp(N)  =  P</dl></dl>
+<b>Folk Theorem 2.</b> (Brent) <p>
+
+
+<dl><dl>
+<dt>If an algorithm involving a total of N operations can be performed in time
+T on a PRAM with sufficiently many processors, then it can be performed in time
+T + (N - T)/P on a PRAM with P processors.
+<dt></dl></dl>
+proof:<p>
+
+
+<dl><dl>
+<dt>Let Si be the operations performed at time step i on all of the original
+processors, i = 1, ...,  T
+<dt>
+<dt>
+<IMG SRC="parspeedup4.GIF">
+<dt>
+<dt>Using P processors, the i'th step can be simulated in ceiling(Si /P) time
+<dt>
+<dt>But ceiling(Si /P) &lt;= (Si /P) +  (P - 1)/P
+<dt>
+<dt>
+<IMG SRC="parspeedup5.GIF"></dl></dl>
+
+<hr><b><center>
+Uses of Brent's Theorem
+</center></b>
+
+<ul>
+<li>	 Simplify analysis
+<li>	 Justify algorithms with large number of processors
+<li>	 Produce optimal parallel algorithms</ul>
+
+<dl><dl>
+<dt>It is possible to improve a parallel algorithm by using few
+processors</dl></dl>
+<p>
+
+
+<b><center>
+Example  - Parallel Add
+</center></b>
+<p>
+Adding N integers with P = N/2 processors<p>
+<p>
+Assume that N is a power of 2<p>
+<p>
+
+
+<pre>
+J = N/2
+while J &gt;= 1 do
+	for K = 1 to J do in Parallel
+		Processor K: A[K] = A[2K-1]+A[2K]
+	end for
+	J = J/2
+end while
+</pre>
+<p>
+<p>
+Time Complexity  Theta( lg(N) )<p>
+<p>
+Cost	Theta( N*Lg(N) )
+
+<b><center>
+Optimal Parallel Add
+</center></b>
+<p>
+Let P = ceiling( N/lg(N) ) be the number of processors<p>
+<p>
+
+
+<pre>
+for I = 1 to P do in Parallel
+	Processor I: 
+		B[I] = 0;
+		for K = 1 to lg(N) do
+			B[I] = A[{(I-1)*N/P}+K] + B[I]
+		end for
+
+J = ceiling(N/[2*lg(N)])
+
+while J &gt;= 1 do
+	for K = 1 to J do in Parallel
+		Processor K: B[K] = B[2K-1]+B[2K]
+	end for
+	J = J/2
+end while
+</pre>
+<p>
+<p>
+Time Complexity  Theta(lg(N)) + Theta( lg[N/lg(N)] )= Theta( lg(N)
+) <p>
+<p>
+<p>
+Cost	Theta( Lg(N) * N/lg(N) ) = Theta( N )
+
+<hr><center><h3>
+<a name="RTFToC5">Superlinear
+Speedup in Theory
+</a></h2></center>
+<p>
+Problem: Messy List<p>
+
+
+<dl><dl>
+<dt>We are given P distinct integers I1, I2, ..., IP such that Ik &lt;= P for
+all k. 
+<dt>
+<dt>Note  Ik can be negative.
+<dt>
+<dt>The integers are stored in an array A, such that A[K] = Ik
+<dt>
+<dt>Modify A so that for 1 &lt;= K &lt;= P we have:</dl></dl>
+<dl>
+<dt>A[Ik] = Ik if and only if 1 &lt;= Ik &lt;= P
+<dt>
+<dt>A[K] = Ik otherwise</dl><p>
+<p>
+
+
+<b><center>
+Example
+</center></b>
+<p>
+Let P = 4<p>
+
+
+<pre>
+			A[1]	A[2]	A[3]	A[4]
+
+Original values		4	1	-2	3
+
+
+Modified values		1	1	3	4
+</pre>
+
+
+<b><center>
+Parallel Solution
+</center></b>
+
+
+<pre>
+for I = 1 to P do in Parallel
+	Processor I: A[A[I]] := A[I]
+</pre>
+<p>
+Time required: 1 time unit<p>
+<p>
+
+
+<b><center>
+Sequential Solution
+</center></b>
+<p>
+Theorem.  
+
+<dl><dl>
+<dt>The problem Messy List cannot be solved in less than 2P -1 time units using
+the RAM model.</dl></dl>
+<p>
+proof:<p>
+<p>
+At some point the solution will perform an operation like:<p>
+<dl>
+<dt>Read X; if X &gt; 0 then A[X] = X
+<dd>	(1)</dl>
+
+<dl><dl>
+<dt>
+<dt>Consider the first time we perform such an operation
+<dt>
+<dt>Since we overwrite A[X] in line (1) we need to save old value of A[X]
+before we do line (1)
+<dt>
+<dt>But X can be any index between 1 and P so we need to save P -1 elements of
+A before we perform (1)
+<dt>
+<dt>We also need to perform (1) P times.</dl></dl>
+<p>
+
+
+<b><center>
+The speedup is 2P -1 
+</center></b>
+
+<hr><center><h3>
+<a name="RTFToC6">Superlinear
+Speedup in Practice
+</a></h2></center>
+<p>
+Superlinear speedups are found in practice<br>
+<br>
+All examples that I know of are due to the additional resources used in the
+parallel code over that used in the sequential code<p>
+<p>
+Cache effects are a common cause of superlinear speedups<p>
+<p>
+The following example is from comp.parallel Jan. 1995<p>
+<p>
+Newsgroups: comp.parallel<br>
+Subject: Help - explain superlinear speedup?<br>
+From: slater@nuc.berkeley.edu (Steve Slater)<br>
+
+
+<dl><dl>
+<dt>I have a program which has superlinear speedup and I can't explain it. Does
+anyone have any ideas. Here is the summary. 
+<dt>
+<dt>I am using a code which passes messages using p4, on 4 Sparc 2's running
+SunOS 4.1.3. The code solves coupled matrix equations, much like a heat
+equation. The processors are each assigned a geometrical region  like:
+</dl></dl>
+
+
+<pre>
+	------------------
+	|        |       |
+	|   A    |   B   |
+	|________|_______|
+	|        |       |
+	|   C    |   D   |
+	|________|_______|
+</pre>
+
+
+<dl><dl>
+<dt>Each job/process analyzes only one region of A through D.
+<dt>
+<dt>What happens in the code (not really important to my problem though) is a
+matrix is solved for each A-D, then the boundary conditions are passed between
+each region (outgoing heat current = incoming for each neighbor) and the matrix
+equations are solved locally again. The process repeats until the solution
+converges.
+<dt>
+<dt>With p4, I first run 4 processes (4 regions) on only 1 machine. The
+messages are passing through sockets. Then I run on 2 machines, each having 2
+processes (2 regions), and finally on 4 machines, each having 1 process
+(region).
+<dt>
+<dt>You would expect less than linear speedup since with only one machine, no
+messages are sent over the ethernet, they are just communicated via sockets.
+But I get very superlinear speedup like:
+<dt>
+<dt>1 proc:556 sec         4 unique processes on 1 machine
+<dt>2 proc:204 sec         2 processes on each of 2 machines
+<dt>4 proc:   38 sec         1 process on each machine
+<dt>
+<dt>There was NO memory swapping occurring during the entire execution time. I
+would periodically check with ps.
+<dt>
+<dt>Does anyone have any thoughts?</dl></dl>
+<p>
+Steve Slater<br>
+slater@nuc.berkeley.edu<p>
+<p>
+From: Krste Asanovic &lt;krste@icsi.berkeley.edu&gt;<br>
+Subject: Re: Help - explain superlinear speedup?<br>
+
+
+<dl><dl>
+<dt>There are two possible cache effects. The first is that each Sparc-2 only
+has 64KB of unified cache. If your data set + code fits into 64KB you'll see a
+marking improvement over the case when it doesn't.
+<dt>
+<dt>The second is the limited TLB size. I don't have the Sparc-2 MMU numbers
+handy, but I think it supported 64 entries for 4KB pages, i.e. 256KB mapped
+simultaneously at most. If a single process's code + data fits into the TLB,
+you'll see a marked difference.
+<dt>
+<dt>These differences are exaggerated if your code makes repeated sweeps over
+these data regions.</dl></dl>
+-- <p>
+Krste Asanovic                                email: krste@icsi.berkeley.edu<p>
+<p>
+<p>
+Newsgroups: comp.parallel<br>
+From: David Bader &lt;dbader@glue.umd.edu&gt;<br>
+Subject: Re: Help - explain superlinear speedup?<br>
+
+
+<dl><dl>
+<dt>Superlinear speedup is commonly attributable to caching effects. When you
+split the problem onto multiple processors, the subproblems are obviously a
+fraction of the original problem size. With the smaller problem size, you are
+most likely getting a higher cache hit rate, and the result, even after
+considering the communications time, is still better than the time on a single
+processor with more cache misses.</dl></dl>
+<p>
+-david<p>
+<p>
+<p>
+Newsgroups: comp.parallel<br>
+From: mtaylor@easynet.com (Michael A. Taylor)<br>
+Subject: Re: Help - explain superlinear speedup?<br>
+
+
+<dl><dl>
+<dt>You are reducing the number of process switches and also the cache flushing
+that occurs with each process switch.  Therefore you are executing fewer
+instructions (less switches) and they execute faster (fewer cache
+faults).</dl></dl>
+<p>
+</body></html>

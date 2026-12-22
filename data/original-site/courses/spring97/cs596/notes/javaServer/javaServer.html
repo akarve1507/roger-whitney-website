@@ -1,0 +1,462 @@
+<HTML>
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=windows-1252">
+<META NAME="Generator" CONTENT="Microsoft Word 97">
+<TITLE>CS596: Doc 5, Java Servers</TITLE>
+<META NAME="Template" CONTENT="C:\ntoffice\Office\html.dot">
+</HEAD>
+<BODY LINK="#0000ff" VLINK="#800080">
+<H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 5, Java Servers
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Feb 12, 1997</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Doc 5, Java Servers </h3></center>
+
+
+<H1><A NAME="_Toc380306675">Java Servers</A></H1>
+<I><H2 ALIGN="CENTER">Java Servers </I><A HREF="#_Toc380306675">*</A></H2><DIR>
+<DIR>
+
+What is a Server? <A HREF="#_Toc380306676">*</A><br>
+TCP/IP Server <A HREF="#_Toc380306677">*</A><br>
+Generic TCP/IP Server in Java <A HREF="#_Toc380306678">*</A><br>
+First "Real" server <A HREF="#_Toc380306679">*</A><br>
+First "Real" Server (continued) <A HREF="#_Toc380306680">*</A><br>
+First "Real" Server Output <A HREF="#_Toc380306681">*</A><br>
+Simple Server Issues <A HREF="#_Toc380306682">*</A><br>
+Iterative Servers <A HREF="#_Toc380306683">*</A><br>
+Concurrent Servers <A HREF="#_Toc380306684">*</A><br>
+Concurrency Using inetd (or equivalent) <A HREF="#_Toc380306685">*</A><br>
+Concurrency Built Into the Server <A HREF="#_Toc380306686">*</A><br>
+OS Concurrency <A HREF="#_Toc380306687">*</A><br>
+Language Concurrency (threads) <A HREF="#_Toc380306688">*</A><br>
+Emulating Concurrency <A HREF="#_Toc380306689">*</A></DIR>
+
+<I>Comparing Server Types </I><A HREF="#_Toc380306690">*</A><DIR>
+
+Server types: Efficiency <A HREF="#_Toc380306691">*</A><br>
+Server types: Resource usage <A HREF="#_Toc380306692">*</A><br>
+Server types: Platform limitations <A HREF="#_Toc380306693">*</A><br>
+Server types: Portability <A HREF="#_Toc380306694">*</A><br>
+</DIR>
+</DIR>
+
+<P ALIGN="CENTER"><A NAME="_Toc380306676"><hr><DIV ALIGN=right><pre><A name="slide1">Doc 5, Java Servers Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">What is a Server?</A></H2>
+<P>Basic algorithm:</P>
+<P>&nbsp;</P>
+<P>While true</P>
+<P>Wait for an incoming request</P>
+<P>Perform whatever actions are requested</P>
+<P>&nbsp;</P>
+<P>&nbsp;</P>
+<P>In concept, it is really no different from a program that requires user interaction.</P>
+<P>&nbsp;</P>
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306677"><hr><DIV ALIGN=right><pre><A name="slide2">Doc 5, Java Servers Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">TCP/IP Server</A></H2>
+<P>&nbsp;</P>
+<P>Detail of TCP/IP require a little more work:</P>
+<P>&nbsp;</P>
+<P>Create an accepting socket on a "well known" port</P>
+<P>While true</P>
+<P>&#9;Wait for incoming connection</P>
+<P>&#9;Communicate with client</P>
+<P>&#9;Close socket</P>
+<P>&nbsp;</P>
+<P>Use the <B>java.net.ServerSocket</B> class for servers.</P>
+
+<UL>
+<LI>ServerSocket(int port)</LI></UL>
+
+<P>(Note, if port is 0, a random port # will be assigned)</P>
+
+<UL>
+<LI>Socket accept() </LI>
+<LI>void close() </LI>
+<LI>int getLocalPort()</LI></UL>
+
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306678"><hr><DIV ALIGN=right><pre><A name="slide3">Doc 5, Java Servers Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">Generic TCP/IP Server in Java</A></H2>
+<PRE>
+
+import java.net.*;
+
+public class SimpleTCPServer
+   {
+   public static void main(String[] args)
+      {
+      try
+         {
+         ServerSocket acceptor = new ServerSocket(0);
+         System.out.println("On port " +
+            acceptor.getLocalPort());
+         while (true)
+            {
+            Socket client = acceptor.accept();
+            // do stuff here
+            client.close();
+            }
+         }
+      catch (IOException e) {}
+      }
+   }</PRE>
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306679"><hr><DIV ALIGN=right><pre><A name="slide4">Doc 5, Java Servers Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">First "Real" server</A></H2>
+<P>&nbsp;</P>
+<P>TCP server that takes a command "date" and returns a string with the current date.</P>
+<PRE>
+import java.net.*;
+import java.io.*;
+import java.util.Date;
+
+public class SimpleDateServer
+   {
+   public static void main(String[] args)
+            throws IOException
+      {
+      ServerSocket acceptor = new ServerSocket(0);
+      System.out.println("On port " +
+         acceptor.getLocalPort());
+      while (true)
+         {
+         Socket client = acceptor.accept();
+         clientAction(client.getInputStream(),
+                      client.getOutputStream());
+         client.close();
+         }
+      }</PRE>
+<P>&nbsp;</P>
+<P>Why "new ServerSocket(0)"?</P>
+<P>&nbsp;</P>
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306680"><hr><DIV ALIGN=right><pre><A name="slide5">Doc 5, Java Servers Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">First "Real" Server (continued)</A></H2>
+<PRE>
+
+   private static void clientAction(InputStream in,
+                                    OutputStream out)
+         throws IOException
+      {
+      DataInputStream&#9;parsedInput = new
+                                  DataInputStream(in);
+      PrintStream parsedOutput = new PrintStream(out);
+      String inputLine = parsedInput.readLine();
+      if (inputLine.startsWith("date"))
+         {
+         Date now = new Date();
+         parsedOutput.println(now.toString());
+         }
+      }
+   }</PRE>
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306681"><hr><DIV ALIGN=right><pre><A name="slide6">Doc 5, Java Servers Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">First "Real" Server Output</A></H2>
+<P>&nbsp;</P>
+<P>Sample run of SimpleDateServer.</P>
+<P>I typed everything in <B>bold</B>.</P>
+<P>&nbsp;</P>
+<PRE>shelly: [151]--$ <B>java SimpleDateServer &amp;
+</B>[2] 10087
+shelly: [152]--$ On port 37978
+<B>telnet localhost 37978
+</B>Trying 127.0.0.1...
+Connected to localhost.
+Escape character is '^]'.
+<B>date
+</B>Tue Feb 11 12:25:57 PST 1997
+Connection closed by foreign host.
+shelly: [153]--$ <B>telnet localhost 37978
+</B>Trying 127.0.0.1...
+Connected to localhost.
+Escape character is '^]'.
+<B>hello
+</B>Connection closed by foreign host.
+shelly: [153]--$ <B>fg
+</B>java SimpleDateServer
+<B>^C
+</B>shelly: [154]--$ </PRE>
+<P>Whatís wrong with this simple server?</P>
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306682"><hr><DIV ALIGN=right><pre><A name="slide7">Doc 5, Java Servers Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">Simple Server Issues</A></H2>
+<P>&nbsp;</P>
+<P>Request processing blocks any other connections. (Iterative server)</P>
+<P>&nbsp;</P>
+<P>Scenario 1:</P>
+<P>Using our SimpleDateServer</P><DIR>
+<DIR>
+
+<P>Client A builds connection to server and goes to lunch</P>
+<P>Client B builds connection to server andÖ</P>
+<P>&nbsp;</P></DIR>
+</DIR>
+
+<P>Scenario 2:</P>
+<P>Using a server that given an integer <I>n</I>, it will compute all prime numbers with <I>n</I> digits.</P><DIR>
+<DIR>
+
+<P>Client A builds connection and sends 500</P>
+<P>Client B builds connection andÖ</P>
+<P>&nbsp;</P></DIR>
+</DIR>
+
+<P>Solutions:</P>
+<P>Multiple connections need to be accepted concurrently.</P>
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306683"><hr><DIV ALIGN=right><pre><A name="slide8">Doc 5, Java Servers Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">Iterative Servers</A></H2>
+<P>&nbsp;</P>
+<P>In some cases it may be valid to use a simple iterative server.</P>
+<P>&nbsp;</P>
+<P>Rule of thumb:</P>
+<P>&nbsp;</P>
+<P>If the time required to service a complete client-server request can be limited to a very short time, an iterative server can be used.</P>
+<P>&nbsp;</P>
+<P>From this rule it follows that connection oriented (TCP) servers should never be of the iterative type.</P>
+<P>&nbsp;</P>
+<P>Why?</P>
+<P>&nbsp;</P>
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306684"><hr><DIV ALIGN=right><pre><A name="slide9">Doc 5, Java Servers Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">Concurrent Servers</A></H2>
+<P>&nbsp;</P>
+<P>A concurrent server can handle multiple requests concurrently.</P>
+<P>&nbsp;</P>
+<P>Most TCP servers are of this kind.</P>
+<P>&nbsp;</P>
+<P>Examples:</P>
+
+<UL>
+<LI>telnet </LI>
+<LI>rlogin </LI>
+<LI>SMTP (Simple Mail Transport Protocol) </LI>
+<LI>POP (Post Office Protocol) </LI>
+<LI>FTP (File Transfer Protocol)</LI></UL>
+
+<P>&nbsp;</P>
+<P>How is this done?</P>
+<P>Two ways:</P>
+
+<UL>
+<LI>Using a system supplied service starter (inetd under Unix) </LI>
+<LI>Build concurrency into the server program itself.</LI></UL>
+
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306685"><hr><DIV ALIGN=right><pre><A name="slide10">Doc 5, Java Servers Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">Concurrency Using inetd (or equivalent)</A></H2>
+<P>&nbsp;</P>
+<P>Super server:</P>
+<P>Listens to multiple ports</P>
+<P>Takes care of concurrency</P>
+<P>&nbsp;</P>
+<P>Concurrency is handled by starting a new instance of the server for each new connection.</P>
+<P>&nbsp;</P>
+<P>Pro:</P>
+
+<UL>
+<LI>Very convenient </LI>
+<LI>Allows for external security checking </LI>
+<LI>The super server determines the port number</LI></UL>
+
+<P>&nbsp;</P>
+<P>Con:</P>
+
+<UL>
+<LI>New instance of program for every connection </LI>
+<LI>No direct communication between different instances</LI></UL>
+
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306686"><hr><DIV ALIGN=right><pre><A name="slide11">Doc 5, Java Servers Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">Concurrency Built Into the Server</A></H2>
+<P>&nbsp;</P>
+<P>Standalone server have several options:</P>
+
+<UL>
+<LI>Rely on the Operating System for concurrency </LI>
+<LI>Rely on language features for concurrency </LI>
+<LI>Emulate concurrency</LI></UL>
+
+<P>&nbsp;</P>
+<P>Every one of these is a valid solution.</P>
+<P>&nbsp;</P>
+<P>The server environment may not allow you to implement all of these.</P>
+<P>&nbsp;</P>
+<P>For example:</P>
+
+<UL>
+<LI>Java cannot emulate concurrency. </LI>
+<LI>DOS does not provide any soft or underlying concurrency</LI></UL>
+
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306687"><hr><DIV ALIGN=right><pre><A name="slide12">Doc 5, Java Servers Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">OS Concurrency</A></H2>
+<P>&nbsp;</P>
+<P>Under Unix, the fork() system call is used to create new processes.</P>
+<P>The fork() call creates a copy of the current process. It inherits many things including open file descriptors.</P>
+<P>&nbsp;</P>
+<P>Terminology:</P>
+<P>A parent forks to produce a child.</P>
+<P>&nbsp;</P>
+<P>Basic algorithm:</P>
+<P>&nbsp;</P>
+<PRE>Server creates an accepting socket
+Repeat forever
+{
+   Wait for new client request
+   Create a child (fork)
+      The child will start dealing with the client.
+}</PRE>
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306688"><hr><DIV ALIGN=right><pre><A name="slide13">Doc 5, Java Servers Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">Language Concurrency (threads)</A></H2>
+<P>&nbsp;</P>
+<P>Concurrency in the implementation language is normally in the form of threads or something similar.</P>
+<P>Threads can also be supported by the OS:</P>
+
+<UL>
+<LI>Solaris </LI>
+<LI>Windows NT</LI></UL>
+
+<P>&nbsp;</P>
+<P>Difference between threads and processes:</P>
+<P>Processes are independent of each other.</P>
+<P>Threads can share address space</P>
+<P>A process can have several threads</P>
+<P>&nbsp;</P>
+<P>The algorithm is mostly the same as with concurrent processes.</P>
+<P>Since threads share the same address space, Sockets can easily be passed from one thread to another.</P>
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306689"><hr><DIV ALIGN=right><pre><A name="slide14">Doc 5, Java Servers Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">Emulating Concurrency</A></H2>
+<P>&nbsp;</P>
+<P>(single process concurrent server)</P>
+<P>Concurrency can be achieved with special OS support.</P>
+<P>The key to this method is the use of non-blocking I/O operations.</P>
+<P>&nbsp;</P>
+<P>For example:</P>
+
+<UL>
+<LI>Winsock (MS-Windows networking library) uses message passing to notify routines that I/O operations have completed. </LI>
+<LI>Unix has the select() system call and have a non-blocking flag for socket operations.</LI></UL>
+
+<P>&nbsp;</P>
+<P>Basic algorithm:</P>
+<PRE>Create accepting socket
+Repeat forever
+{
+   wait for ANY I/O operation.
+   Depending on the type of operation, perform actions.
+}</PRE>
+<H1 ALIGN="CENTER">&nbsp;</H1>
+<P ALIGN="CENTER"><A NAME="_Toc380306690"><hr><DIV ALIGN=right><pre><A name="slide15">Doc 5, Java Servers Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H1 ALIGN="CENTER">Comparing Server Types</A></H1>
+<P>&nbsp;</P>
+<P>Why worry about the different server types?</P>
+<P>Why donít we always use the same one?</P>
+<P>&nbsp;</P>
+<P>Issues:</P>
+
+<UL>
+<LI>Efficiency </LI>
+<LI>Resource usage </LI>
+<LI>Platform limitations </LI>
+<LI>Portability</LI></UL>
+
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306691"><hr><DIV ALIGN=right><pre><A name="slide16">Doc 5, Java Servers Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">Server types: Efficiency</A></H2>
+<P>&nbsp;</P>
+<P>For services that are used frequently (meaning many connections are made), creating a new process may be too slow.</P>
+<P>&nbsp;</P>
+<P>Examples:</P>
+
+<UL>
+<LI>DNS </LI>
+<LI>HTTP</LI></UL>
+
+<P>&nbsp;</P>
+<P>Other services are not used very frequently:</P>
+
+<UL>
+<LI>telnet </LI>
+<LI>FTP</LI></UL>
+
+<P>&nbsp;</P>
+<P>Other issues:</P>
+<P>&nbsp;</P>
+
+<UL>
+<LI>Cost of development </LI>
+<LI>Time to initiate service vs. time to complete request.</LI></UL>
+
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306692"><hr><DIV ALIGN=right><pre><A name="slide17">Doc 5, Java Servers Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">Server types: Resource usage</A></H2>
+<P>&nbsp;</P>
+<P>System resources:</P>
+
+<UL>
+<LI>Memory </LI>
+<LI>Processes </LI>
+<LI>File descriptors </LI>
+<LI>CPU time</LI></UL>
+
+<P>&nbsp;</P>
+<P>A process (and to a lesser extend, a thread) take up system resources.</P>
+<P>Normally there are also per-process or per-thread resource limits.</P>
+<P>A single process is going to use up fewer resources, but may depleet some of them faster.</P>
+<P>&nbsp;</P>
+<P>Other important resources:</P>
+
+<UL>
+<LI>Development time</LI></UL>
+
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306693"><hr><DIV ALIGN=right><pre><A name="slide18">Doc 5, Java Servers Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">Server types: Platform limitations</A></H2>
+<P>&nbsp;</P>
+<P>The server platform can limit the types:</P>
+<P>&nbsp;</P>
+
+<UL>
+<LI>DOS doesnít have processes </LI>
+<LI>Java doesnít allow non-blocking I/O </LI>
+<LI>A network router may not have enough memory for threads </LI>
+<LI>Etc.</LI></UL>
+
+<H2 ALIGN="CENTER">&nbsp;</H2>
+<P ALIGN="CENTER"><A NAME="_Toc380306694"><hr><DIV ALIGN=right><pre><A name="slide19">Doc 5, Java Servers Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></P>
+<H2 ALIGN="CENTER">Server types: Portability</A></H2>
+<P>&nbsp;</P>
+<P>If a server needs to be ported to several platforms, only a common subset of features can be used.</P>
+<P>&nbsp;</P>
+<P>Example:</P>
+<P>Both Solaris and WindowsNT have threads, but they are not compatible.</P>
+<P>&nbsp;</P>
+<P>Fortunately this is not an issue with Java since it is platform independent.</P>
+<P>&nbsp;</P></BODY>
+</HTML>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/javaServer/javaServer.html&width=5>
+</center>
+

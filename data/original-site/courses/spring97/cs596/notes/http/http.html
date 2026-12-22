@@ -1,0 +1,503 @@
+<HTML>
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<TITLE>CS596: Doc 13, HTML and HTTP</TITLE>
+</HEAD>
+<BODY>
+<H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 13, HTML and HTTP
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Mar 4, 1997</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Doc 13, HTML and HTTP</h3></center>
+
+
+<B><A HREF="#_Toc382071055">HTML and HTTP</B></A><DIR>
+
+<A HREF="#_Toc382071056">Augmented BNF</A><br>
+<A HREF="#_Toc382071057">URL</A><DIR>
+
+<A HREF="#_Toc382071058">HTTP URL</A></DIR>
+
+<A HREF="#_Toc382071059">HTML</A><DIR>
+
+<A HREF="#_Toc382071060">What is HTML?</A><br>
+<A HREF="#_Toc382071061">HTML 101</A><br>
+<A HREF="#_Toc382071062">Learning HTML</A></DIR>
+
+<A HREF="#_Toc382071063">HTTP</A><DIR>
+
+<A HREF="#_Toc382071064">HTTP Message Format</A><br>
+<A HREF="#_Toc382071065">Full-Request</A><br>
+<A HREF="#_Toc382071066">Server Response</A><br>
+<A HREF="#_Toc382071067">Status-Line</A><br>
+<A HREF="#_Toc382071068">Header Fields</A><br>
+<A HREF="#_Toc382071069">Request Methods</A><br>
+<A HREF="#_Toc382071070">Request Methods (continued)</A><br>
+<A HREF="#_Toc382071071">Request Methods Not Always Supported</A><br>
+<A HREF="#_Toc382071072">General Message Header Fields</A><br>
+<A HREF="#_Toc382071073">Request-Header</A><br>
+<A HREF="#_Toc382071074">Response-Header</A><br>
+<A HREF="#_Toc382071075">Entity Header Fields</A>
+<P>&nbsp;</P></DIR>
+</DIR>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 2</div>
+<H2><A NAME="_Toc382071056">Augmented BNF</A></H2>
+<DL>
+<DT>"literal"</DT>
+<DD>Quotation marks surround literal text. Unless stated otherwise, the text is case-insensitive</DD>
+<DT>rule1 | rule2</DT>
+<DD>Elements separated by a bar ("|") are alternatives</DD>
+<DT>( rule1 | rule2 )</DT>
+<DD>Parenthesis group elements so they function as one</DD>
+<DT>*rule</DT>
+<DD>"*" preceding an element indicates repetition</DD>
+<DT>&lt;n&gt;*&lt;m&gt;element</DT>
+<DD>At least &lt;n&gt; and at most &lt;m&gt; occurrences of element</DD>
+<DT>[ rule ]</DT>
+<DD>Square brackets enclose optional elements</DD>
+<DT>&lt;n&gt;element</DT>
+<DD>Exactly &lt;n&gt; occurrences of element</DD>
+<DT>&lt;n&gt;#&lt;m&gt;</DT>
+<DD>At least &lt;n&gt; and at most &lt;m&gt; elements, each separated by one or more commas (",") and optional linear white space (LWS)</DD>
+</DL>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 3</div>
+<H2><A NAME="_Toc382071057">URL</A></H2>
+<P>URL == Uniform Resource Locator</P>
+
+<UL>
+<LI>gopher://gopher.yoyodyne.com/ </LI>
+<LI>news:rec.gardening </LI>
+<LI>http://www.yoyodyne.com/pub/foobar.html </LI>
+<LI>http://www.yoyodyne.com/pub/foobar.html?hello</LI></UL>
+
+<P>&nbsp;</P>
+<P>Augmented BNF for a URL is defined as:</P>
+<P>&nbsp;</P>
+<pre>
+URL        = scheme ":" *(uchar|reserved)["#" fragment]
+uchar      = unreserved | escape
+unreserved = ALPHA | DIGIT | safe | extra | national
+escape     = "%" HEX HEX</DD>
+extra      = "!" | "*" | "í" | "(" | ")" | ","
+safe       = "$" | "-" | "_" | "."
+unsafe     = "CTL | SP | &lt;"&gt; | "#" | "%" | "&lt;" | "&gt;"
+national   = &lt;any OCTET excluding ALPHA, DIGIT, reserved,
+             extra, safe, and unsafe&gt;
+reserved   = ";" | "/" | "?" | ":" | "@" | "&amp;" | "=" | "+"
+fragment   = *( uchar | reserved )
+</pre>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 4</div>
+<H3><A NAME="_Toc382071058">HTTP URL</A></H3>
+<P>&nbsp;</P>
+<P>The "http" scheme is used to locate network resources via HTTP</P>
+<P>&nbsp;</P>
+<pre>
+http_URL = "http:" "//" host [ ":" port ][ abs_path ]
+host     = &lt;A legal Internet host domain name or IP
+           address (in dotted-decimal form), as
+           defined by RFC 1123&gt;
+port     = *DIGIT
+abs_path = "/" rel_path
+rel_path = [ path ] [ ";" params ] [ "?" query ]
+path     = fsegment *( "/" segment )
+fsegment = 1*pchar
+segment  = *pchar
+params   = param *( ";" param )
+param    = *( pchar | "/" )
+pchar    = uchar | ":" | "@" | "&amp;" | "=" | "+"
+query    = *( uchar | reserved )
+</pre>
+<P>Syntax and semantics of URLs can be found in RFC 1738</P>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 5</div>
+<H2><A NAME="_Toc382071059">HTML</A></H2>
+<P>&nbsp;</P>
+<P>Some Buzz Words</P>
+<DL>
+<DD>&nbsp;</DD>
+<B><DT>WWW</DT>
+</B><DD>World Wide Web (or Web, for short)</DD>
+<B><DT>SGML</DT>
+</B><DD>Standard Generalized Markup Language</DD>
+<DD>This is the standard for describing markup languages</DD>
+<B><DT>DTD</DT>
+</B><DD>Document Type Definition</DD>
+<DD>This is a specific markup language, written using SGML</DD>
+<B><DT>HTML</DT>
+</B><DD>HyperText Markup Language</DD>
+<DD>HTML is an SMGL DTD</DD>
+<DD>HTML uses markup tags to tell the WWW browser how to display the text</DD>
+</DL>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 6</div>
+<H3><A NAME="_Toc382071060">What is HTML?</A></H3>
+<P>&nbsp;</P>
+<P>HTML is a language for describing structured documents</P>
+<P>&nbsp;</P>
+<P>HTML does <B>not</B> describe page layout. (Why not?)</P>
+<P>&nbsp;</P>
+<P>This language is used by web browsers to render the document and display it to a user.</P>
+<P>&nbsp;</P>
+<P>Several versions of HTML:</P>
+
+<UL>
+<LI>HTML 1.0 ñ very limited </LI>
+<LI>HTML 2.0 ñ addition of forms </LI>
+<LI>HTML 3.0 ñ failed attempt at standardizing a plethora of features </LI>
+<LI>HTML 3.2 ñ prime candidate for standard</LI></UL>
+
+<P>&nbsp;</P>
+<P>Other developments:</P>
+
+<UL>
+<LI>CSS (Cascading Style Sheets) </LI>
+<LI>Feature war between Microsoft and Netscape</LI></UL>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 7</div>
+<H3><A NAME="_Toc382071061">HTML 101</A></H3>
+<P>HTML files are all ASCII (except for kanji and other alphabets)</P>
+<P>Tags are used to markup a document</P>
+<P>A tag starts with "&lt;" and ends with "&gt;"</P>
+<P>Some tags come in pairs: a start tag and an end tag. End tags have a "/" following the "&lt;".</P>
+<P>"&lt;" or "&gt;" are reserved for tags only. Tags themselves may <B>not</B> include these characters, either.</P>
+<P>In general, all white space (including newlines) is reduced to the equivalent of one space.</P>
+<P>&nbsp;</P>
+<P>Basic HTML document:</P>
+<CODE><P>&lt;HTML&gt;</P>
+<P>&lt;HEAD&gt;</P>
+<P>&lt;TITLE&gt;Sample HTML Document&lt;/TITLE&gt;</P>
+<P>&lt;/HEAD&gt;</P>
+<P>&lt;BODY&gt;</P>
+<P>This is a document</P>
+<P>&lt;/BODY&gt;</P>
+<P>&lt;/HTML&gt;</P>
+</CODE><P>&nbsp;</P>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 8</div>
+<H3><A NAME="_Toc382071062">Learning HTML</A></H3>
+<CODE><P>&nbsp;</P>
+</CODE><P>Learn by example. "View Source" in any browser.</P>
+<P>Many books on HTML</P>
+<P>Online tutorials (start at <A HREF="http://www.yahoo.com/">http://www.yahoo.com/</A>)</P>
+<P>&nbsp;</P>
+<B><P>Hyperlinks </P>
+</B><P>&lt;A HREF="http://www.sdsu.edu/"&gt;SDSU homepage&lt;/A&gt;</P>
+<P>will render as</P>
+<P><A HREF="http://www.sdsu.edu/">SDSU homepage</A></P>
+<P>&nbsp;</P>
+<B><P ALIGN="CENTER">Images</P>
+</B><P>&lt;IMG SRC="http://www.sdsu.edu/graphics/ComputerSci.gif"&gt;</P>
+<P>will render as</P>
+<P><IMG SRC="http://www.sdsu.edu/graphics/ComputerSci.gif" WIDTH=424 HEIGHT=134></P>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 9</div>
+<H2><A NAME="_Toc382071063">HTTP</A></H2>
+<P>HyperText Transfer Protocol</P>
+<P>Stateless, object-oriented protocol</P>
+<P>The typing and negotiation of data representation, allows systems to be built independently of the data being transferred.</P>
+<P>Assigned port 80</P>
+<P>&nbsp;</P>
+<B><P ALIGN="CENTER">Basic Client-Server Interaction</P>
+</B><P>&nbsp;</P>
+<P>Client: Open connection</P>
+<P>Server: Accept/Reject connection</P>
+<P>Client: Send request</P>
+<P>Server: Send response to request</P>
+<P>Connection closed</P>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 10</div>
+<H3><A NAME="_Toc382071064">HTTP Message Format</A></H3>
+<P>&nbsp;</P>
+<pre>
+HTTP-message  = Simple-Request
+              | Simple-Response
+              | Full-Request
+              | Full-Response
+Full-Request  = Request-Line
+                *( General-Header
+                   | Request-Header
+                   | Entity-Header )
+                CRLF
+                [ Entity-Body ]
+Full-Response = Status-Line
+                *( General-Header
+                   | Request-Header
+                   | Entity-Header )
+                CRLF
+                [ Entity-Body ]
+HTTP-header   = field-name ":" [ field-value ] CRLF
+Entity-Body   = *OCTET
+</pre>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 11</div>
+<h3>Client Request</h3>
+<P>&nbsp;</P>
+<pre>
+Request        = Simple-Request | Full-Request
+Simple-Request = "GET" SP Request-URI CRLF
+</pre>
+<P>&nbsp;</P>
+<B><P ALIGN="CENTER">Simple-Request Example</P>
+</B><P>telnet: <B>www.eli.sdsu.edu 80</P>
+</B><DL>
+<DT>Server: accepts connection</DT>
+</DL>
+<P>telnet: <B>GET /index.html&lt;CRLF&gt;</P>
+</B><P>Server:</P><DIR>
+<DIR>
+
+<CODE><P>&lt;!DOCTYPE HTML SYSTEM "html.dtd"&gt;</P>
+<P>&lt;HTML&gt;&lt;HEAD&gt;&lt;TITLE&gt;</P>
+<P>Roger Whitney</P>
+<P>&lt;/TITLE&gt;&lt;/HEAD&gt;</P>
+<P>&lt;BODY&gt;</P>
+<P>&lt;CENTER&gt;&lt;H2&gt;</P>
+<P>Roger Whitney&lt;br&gt;</P>
+<P>Computer Science (etc...)</P>
+</CODE><H3>&nbsp;</H3></DIR>
+</DIR>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 12</div>
+<H3><A NAME="_Toc382071065">Full-Request</A></H3>
+<pre>
+Full-Request = Request-Line
+               *( General-Header | Request-Header | Entity-Header )
+               CRLF
+               [ Entity-Body ]
+Request-Line = Method SP URI SP HTTP-Version CRLF
+</pre><P>Example</P><DIR>
+<DIR>
+
+<CODE>
+telnet: www.eli.sdsu.edu 80<br>
+Server: accepts connection<br>
+telnet: GET /index.html HTTP/1.0&lt;CRLF&gt;<br>
+telnet: &lt;CRLF&gt;<br>
+Server:<br>
+HTTP/1.0 200 Ok<br>
+Server: Netscape-Commerce/1.12<br>
+Date: Tuesday, 04-Mar-97 07:58:45 GMT<br>
+Last-modified: Thursday, 27-Feb-97 00:19:07 GMT<br>
+Content-length: 3949<br>
+Content-type: text/html<br>
+&nbsp;<br>
+&lt;!DOCTYPE HTML SYSTEM "html.dtd"&gt;<br>
+&lt;HTML&gt;&lt;HEAD&gt;&lt;TITLE&gt;<br>
+Roger Whitney
+</DIR>
+</DIR>
+
+</CODE>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 13</div>
+<H3><A NAME="_Toc382071066">Server Response</A></H3>
+<pre>
+Response      = Simple-Response | Full-Response
+                Simple-Response = [Entity-Body]
+Full-Response = Status-Line
+                *( General-Header | Response-Header | Entity-Header )
+                CRLF
+                [ Entity-Body ]
+</pre><P>&nbsp;</p>
+<P>Simple response is sent only in response to simple request</P>
+<P>Sample Full-Response:</P><DIR>
+<DIR>
+
+<CODE><P>HTTP/1.0 200 Ok</P>
+<P>Server: Netscape-Commerce/1.12</P>
+<P>Date: Tuesday, 04-Mar-97 07:58:45 GMT</P>
+<P>Last-modified: Thursday, 27-Feb-97 00:19:07 GMT</P>
+<P>Content-length: 3949</P>
+<P>Content-type: text/html</P>
+</CODE><H3>&nbsp;</H3></DIR>
+</DIR>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 14</div>
+<H3><A NAME="_Toc382071067">Status-Line</A></H3>
+<pre>
+Status-Line   = HTTP-Version SP Status-Code
+                SP Reason-Phrase CRLF
+Status-Code   = 3DIGIT
+Reason-Phrase = token *( SP token )
+</pre><P>&nbsp;</P>
+<P>Example</P><dir><dir>
+<P>HTTP/1.0 200 Ok</P></dir></dir>
+<P>&nbsp;</P>
+<B><P ALIGN="CENTER">Status codes</P>
+</B><P>1xx: Not used, but reserved for future use</P>
+<P>2xx: Success ñ The requested action was succesfully received and understood</P>
+<P>3xx: Redirection ñ Further action must be taken in order to complete the request</P>
+<P>4xx: Client Error ñ The request contains bad syntax or is inherently impossible to fulfill</P>
+<P>5xx: Server Error ñ The server could not fulfill the request</P>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 15</div>
+<H3><A NAME="_Toc382071068">Header Fields</A></H3>
+<P>&nbsp;</P>
+<pre>
+HTTP-header   = Field-name ":" [Field-value ] CRLF
+Field-name    = 1*&lt;any CHAR, excluding CTLs, SP,
+                and ":"&gt;
+Field-value   = *( Field-content | comment | LWS )
+Field-content = &lt;the OCTETs making up the field-value
+                and sinsisting of either *text or
+                combinations of token, tspecials, and 
+                quoted-string&gt;
+</pre><P>&nbsp;</P>
+<P>Sample Full-Response:</P><DIR>
+<DIR>
+
+<CODE><P>HTTP/1.0 200 Ok</P>
+<P>Server: Netscape-Commerce/1.12</P>
+<P>Date: Tuesday, 04-Mar-97 07:58:45 GMT</P>
+<P>Last-modified: Thursday, 27-Feb-97 00:19:07 GMT</P>
+<P>Content-length: 3949</P>
+<P>Content-type: text/html</P>
+</CODE><P>&nbsp;</P>
+<H3>&nbsp;</H3></DIR>
+</DIR>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 16</div>
+<H3><A NAME="_Toc382071069">Request Methods</A></H3>
+<P>&nbsp;</P>
+<pre>
+Method = "GET" | "HEAD" | "PUT" | "POST" 
+         | "DELETE" | "LINK" | "UNLINK" 
+         | extension-method
+</pre><P>&nbsp;</P>
+<P>GET and HEAD must be supported by all HTTP/1.0 servers</P>
+<P>Servers should return Status-Code</P>
+<P>"501 Not Implemented"</P>
+<P>if the method is unknown.</P>
+<P>&nbsp;</P>
+<B><P>GET</P>
+</B><P>Retrieves whatever item is identified by the URI</P>
+<P>The URI can refer to a data-producing process, or a script</P>
+<P>The produced data shall be returned as the Entity-Body</P>
+<P>&nbsp;</P>
+<B><P>HEAD</P>
+</B><P>Identical to GET except that the server must not return any Entity-Body in the response.</P>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 17</div>
+<H3><A NAME="_Toc382071070">Request Methods (continued)</A></H3>
+<P>&nbsp;</P>
+<P>POST</P>
+<P>Request that the origin server accept the item enclosed in the request as a new subordinate of the resource identified by the URI.</P>
+<P>Allows a uniform function to:</P>
+<P>&nbsp;</P>
+
+<UL>
+<LI>Annotation of existing documents; </LI>
+<LI>Posting a message to a bulletin board topic, newsgroup, mailing list, or similar group of articles; </LI>
+<LI>Provides a block of data (usually a form) to a data-handling process, or a script which can be run by such a process; </LI>
+<LI>Extending a document during authorship</LI></UL>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 18</div>
+<H3><A NAME="_Toc382071071">Request Methods Not Always Supported</A></H3>
+<P>Why?</P>
+<P>&nbsp;</P>
+<B><P>PUT</P>
+</B><P>The enclosed item in the request is to be stored under the supplied URI</P>
+<P>&nbsp;</P>
+<B><P>DELETE</P>
+</B><P>Request that the server delete the resource identified by the given URI.</P>
+<P>&nbsp;</P>
+<B><P>LINK</P>
+</B><P>Establishes one or more Link relationships between the existing resource identified by the URI and other existing resources</P>
+<P>&nbsp;</P>
+<B><P>UNLINK</P>
+</B><P>Removes one or more Link relationships from the existing resource identified by the URI</P>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 19</div>
+<H3><A NAME="_Toc382071072">General Message Header Fields</A></H3>
+<P>&nbsp;</P>
+<pre>
+General-Header = Connection
+                 | Data
+                 | Forwarded
+                 | Mandatory
+                 | Message-ID
+                 | MIME-Version
+Connection       = "Connection" ":" 1#connect-option
+connect-option   = token [ "=" word ]
+</pre><P>&nbsp;</P>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 20</div>
+<H3><A NAME="_Toc382071073">Request-Header</A></H3>
+<P>&nbsp;</P>
+<pre>
+Request        = Simple-Request | Full-Request
+Full-Request   = Request_Line
+                 *( General-Header | Request-Header | Entity-Header)
+                 CRLF
+                 [ Entity-Body ]
+Request-Header = User-Agent
+               | If-Modified-Since
+               | Pragma
+               | Authorization
+               | Proxy-Authorization
+               | Referer
+               | From
+               | Accept
+               | Accept-Encoding
+               | Accept-Language
+</pre><P>&nbsp;</P>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 21</div>
+<H3><A NAME="_Toc382071074">Response-Header</A></H3>
+<P>&nbsp;</P>
+<pre>
+Full-Response   = Status-Line
+                  *( General-Header | Response-Header | Entity-Header )
+                  CRLF
+                  [ Entity-Body ]
+
+Response-Header = Server
+                | WWW-Authenticate
+                | Proxy-Authenticate
+                | Retry-After
+</pre><P>&nbsp;</P>
+
+<hr><div align=right>Doc 13, HTML and HTTP Slide # 22</div>
+<H3><A NAME="_Toc382071075">Entity Header Fields</A></H3>
+<P>&nbsp;</P>
+<P>Unknown header fields should be considered Entity-Header fields.</P>
+<P>&nbsp;</P>
+<pre>
+Entity-Header    = Allow
+                 | Content-Length
+                 | Content-Type
+                 | Content-Encoding
+                 | Content-Transfer-Encoding
+                 | Content-Language
+                 | Expires
+                 | Last-Modified
+                 | URI-header
+                 | Location
+                 | Version
+                 | Derived-From
+                 | Title
+                 | Link
+                 | extension-header
+extension-header = HTTP-header
+</pre><P>&nbsp;</P>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center><img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/http/http.html&width=5></center>
+</BODY>
+</HTML>

@@ -1,0 +1,157 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 596 OODP: Rectangle 
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596 OODP<br>
+<center>
+Rectangle  Class
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated Oct. 10, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+
+<pre>
+class Rectangle {
+	public:
+		Rectangle( const Point&amp; UpperLeftCorner, 
+				const Point&amp; LowerLeftCorner );
+		
+		void print ( ostream&amp; output ) const;
+		
+		Point getUpperLeftCorner() const;
+		Point getUpperRightCorner() const;
+		Point getLowerLeftCorner() const;
+		Point getLowerRightCorner() const;
+		Point* getCorners() const;
+		
+		int contains( const Point&amp; a ) const;
+		int intersects( const Rectangle a ) const;
+		
+	private:
+		Point	UpperLeft;
+		int	width;
+		int	height;
+
+		int containsCornerOf( const Rectangle a ) const;
+};
+
+Rectangle :: Rectangle( const Point&amp; UpperLeftCorner, 
+			const Point&amp; LowerLeftCorner ) {
+
+	UpperLeft = UpperLeftCorner;
+	width = LowerLeftCorner.x() - UpperLeftCorner.x();
+	height = LowerLeftCorner.y() - UpperLeftCorner.y();
+}
+
+void Rectangle :: print ( ostream&amp; output ) const {
+
+	Point* Corners = getCorners();
+	output &lt;&lt; '['; 
+	
+	for (int K = 0; K &lt; 4; K++ )
+		Corners[ K ].print( output );
+		
+	output &lt;&lt; "]";
+}
+
+Point Rectangle :: getUpperLeftCorner() const {
+	return UpperLeft;
+}
+
+Point Rectangle :: getUpperRightCorner() const {
+	Point UpperRightCorner( UpperLeft.x() + width, UpperLeft.y() );
+	return UpperRightCorner;
+}
+
+Point Rectangle :: getLowerLeftCorner() const {
+	Point LowerLeftCorner( UpperLeft.x() , UpperLeft.y() + height );
+	return LowerLeftCorner;
+}
+
+Point Rectangle :: getLowerRightCorner() const {
+	Point LowerRightCorner( UpperLeft.x()  + width , 
+				UpperLeft.y() + height );
+	return LowerRightCorner;
+}
+
+Point* Rectangle :: getCorners() const{
+	Point* corners = new Point[4];
+	
+		// Store in clockwise direction from UpperLeftCorner
+	corners[0] = getUpperLeftCorner();
+	corners[1] = getUpperRightCorner();
+	corners[2] = getLowerRightCorner();
+	corners[3] = getLowerLeftCorner();
+	
+	return corners;
+}
+
+int Rectangle :: contains( const Point&amp; a ) const {
+	if (	( getUpperLeftCorner() &lt;= a ) &amp;&amp; 
+		( a &lt;= getLowerRightCorner() )
+	    )
+		return TRUE;
+	else
+		return FALSE;
+};
+
+int Rectangle :: containsCornerOf( const Rectangle a ) const {
+
+	Point* CornersOfA = a.getCorners();
+	int ContainsCorner = FALSE;	
+	
+	for (int K = 0; K &lt; 4; K++ )
+		if ( contains( CornersOfA[ K ] ) == TRUE )
+			ContainsCorner = TRUE;
+	
+	delete CornersOfA;
+	return ContainsCorner;
+}
+
+int Rectangle :: intersects( const Rectangle a ) const {
+	
+	if ( containsCornerOf( a ) == TRUE )
+		return TRUE;
+		
+	if ( a.containsCornerOf( *this ) == TRUE )
+		return TRUE;
+		
+	// the  case  -------
+	//            |     |
+	//         --------------
+	//         |  |     |   |
+	//         --------------
+	//            |     |
+	//            -------
+	
+	Line aTop( a.getUpperLeftCorner() , a.getUpperRightCorner() );
+	Line aSide( a.getUpperLeftCorner() , a.getLowerLeftCorner() );
+
+	Line thisTop( 	this-&gt;getUpperLeftCorner() , 
+			this-&gt;getUpperRightCorner() );
+	Line thisSide( 	this-&gt;getUpperLeftCorner() , 
+			this-&gt;getLowerLeftCorner() );
+	
+	if ( aTop.intersects( thisSide ) == TRUE )
+		return TRUE;
+		
+	if ( thisTop.intersects( aSide ) == TRUE )
+		return TRUE;
+
+	return FALSE;
+};
+
+
+</pre>
+</body></html>

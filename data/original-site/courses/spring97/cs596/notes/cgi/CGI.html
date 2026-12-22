@@ -1,0 +1,661 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS596: Doc 18, CGI
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 18, CGI
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Apr  1, 1997</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Doc 18, CGI </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=453>
+<TR VALIGN=top><TD>References </TD><TD></TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Common Gateway Interface (CGI) </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...How does the Web server find and run the CGI program </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...How does the CGI program send Responses to the
+server </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>......The CGI Return Headers (CGI/1.1) </TD><TD> slide #    3</TD></TR>
+<TR VALIGN=top><TD>......Content-type </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>.........Example 1 Simple Text </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>.........Example 2 HTML </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>.........Example 3 Some Real HTML </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>......Redirection </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>.........Example 1 URL </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>.........Example 2 Path </TD><TD> slide #   11</TD></TR>
+<TR VALIGN=top><TD>......Status </TD><TD> slide #   13</TD></TR>
+<TR VALIGN=top><TD>.........Example 1 </TD><TD> slide #   13</TD></TR>
+<TR VALIGN=top><TD>...Information from the Web server to the CGI Program </TD><TD> slide #   15</TD></TR>
+<TR VALIGN=top><TD>......Environment Variables </TD><TD> slide #   15</TD></TR>
+<TR VALIGN=top><TD>......GET method </TD><TD> slide #   18</TD></TR>
+<TR VALIGN=top><TD>......POST and PUT </TD><TD> slide #   21</TD></TR>
+</TABLE>
+<BR>
+<A NAME="XXYXX"></A><hr><DIV ALIGN=right><pre><A name="slide1">Doc 18, CGI Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>References<B></B></H1>
+</CENTER><BR>
+<A HREF="http://hoohoo.ncsa.uiuc.edu/cgi/overview.html">The Common Gateway Interface</A>
+http://hoohoo.ncsa.uiuc.edu/cgi/overview.html<hr><DIV ALIGN=right><pre><A name="slide2">Doc 18, CGI Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>CGI, WWW, and Client Server<BR>
+<H1></B>Common Gateway Interface (CGI)<B></H1>
+</CENTER></B><BR>
+<CENTER><B>The basic idea</B><BR>
+</CENTER><BR>
+<CENTER><IMG SRC="cgi.gif" WIDTH=424 HEIGHT=135 ALIGN=baseline><BR>
+</CENTER><P>
+<BR>
+<CENTER><B>The basic questions</B><BR>
+</CENTER><BR>
+<UL>
+<LI> How does the Web server find and run the CGI program?<P>
+<LI> How do the Web server and CGI program communicate?<P>
+<LI> What information can be sent from Web Server to the CGI
+program?<P>
+<LI> What information can be sent from the CGI program to
+the Web Server?</UL>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 18, CGI Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<H2><CENTER>How does the Web server find and </H2>
+<H2>run the CGI program<B>?</B></H2>
+</CENTER><BR>
+ Web server is configured to treat files in particular directories
+as programs<P>
+Often cgi-bin indicates a such a CGI directory<P>
+all files in a CGI directory and subdirectories are treated as
+programs<P>
+<BR>
+A url that references a program in a CGI directory will cause
+the Web server to run that program as a CGI program<P>
+<CENTER><B><BR>
+</CENTER></B><BR>
+<H2><CENTER>How does the CGI program send Responses to the
+server<B>?</H2>
+</CENTER></B><P>
+CGI program writes all responses to the server on the standard
+output<P>
+CGI program output requires headers<P>
+<CENTER><B><BR>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 18, CGI Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2></B>The CGI Return Headers (CGI/1.1)</H2>
+</CENTER><BR>
+The output of scripts begins with a small header. This header
+consists of text lines, in the same format as an HTTP header,
+terminated by a blank line (a line with only a linefeed or
+CR/LF). <BR>
+<BR>
+Any headers which are not server directives are sent directly
+back to the client. Currently, this specification defines three
+server directives:<P>
+<B>Content-type</B> <BR>
+<BR>
+<DL>
+<DD>This is the MIME type of the document you are returning. <BR>
+<B></DL>
+Location</B> <BR>
+<BR>
+<DL>
+<DD>This is used to specify to the server that you are returning
+a reference to a document rather than an actual
+document. <BR>
+<BR>
+<DD>If the argument to this is a URL, the server will issue a
+redirect to the client. <BR>
+<BR>
+<DD>If the argument to this is a virtual path, the server will
+retrieve the document specified as if the client had
+requested that document originally. ? directives will work
+in here, but # directives must be redirected back to the
+client.</DL>
+<BR>
+<B>Status</B><BR>
+<BR>
+<DL>
+<DD>This is used to give the server an HTTP/1.0 status line to
+send to the client. The format is nnn  xxxxx, where nnn is
+the 3-digit status code, and xxxxx is the reason string, such
+as "Forbidden".<hr><DIV ALIGN=right><pre><A name="slide5">Doc 18, CGI Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H4><CENTER>Content-type<B> </B>Example 1 Simple Text<B></H4>
+</CENTER></B></DL>
+<B>File</B>:  hiMomTextPlain<P>
+<B>Location</B>:  /net/www/www-eli/cgi-bin/cgiExamples<P>
+<B>Top level:</B>  CGI directory: /net/www/www-eli/cgi-bin<P>
+<B>File Contents</B>:<P>
+<PRE><DL>
+<DD>#!/bin/sh
+
+<DD>echo Content-type: text/plain
+<DD>echo
+
+<DD>echo Hi Mom,
+<DD>echo
+<DD>echo    How is Dad?
+<DD>echo I am fine.
+</PRE></DL>
+<B>URL</B>: <BR>
+<A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/hiMomTextPlain">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/hiMomTextPlain</A><BR>
+<P>
+<B>Result in Netscape when open above URL:</B><P>
+<PRE><DL>
+<DD>Hi Mom,
+
+<DD>How is Dad?
+<DD>I am fine.</PRE></DL>
+<BR>
+<B><hr><DIV ALIGN=right><pre><A name="slide6">Doc 18, CGI Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER>Content-type Example 1 Simple Text<BR>
+</CENTER></B><BR>
+<B><BR>
+Telnet Session:</B><P>
+<PRE><DL>
+<DD>/net/www/www-eli-&gt <B>telnet www.eli.sdsu.edu 80</B>
+<DD>Trying 130.191.226.80...
+<DD>Connected to www.eli.sdsu.edu.
+<DD>Escape character is '^]'.
+<B><DD>GET /cgi-bin/cgiExamples/hiMomTextPlain HTTP/1.0</B>
+
+<DD>HTTP/1.0 200 OK
+<DD>Server: Netscape-Commerce/1.12
+<DD>Date: Saturday, 29-Mar-97 05:04:17 GMT
+<DD>Content-type: text/plain
+
+<DD>Hi Mom,
+
+<DD>How is Dad?
+<DD>I am fine.
+<DD>Connection closed by foreign host.
+
+</PRE></DL>
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 18, CGI Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H4><CENTER><B> Content-type </B>Example 2 HTML</H4>
+</CENTER><BR>
+<B>File</B>:  hiMomTextHtml<P>
+<B>Location</B>:  /net/www/www-eli/cgi-bin/cgiExamples<P>
+<B>Top level:</B>  CGI directory: /net/www/www-eli/cgi-bin<P>
+<B>File Contents</B>:<P>
+<PRE><DL>
+<DD>#!/bin/sh
+
+<DD>echo Content-type: text/html
+<DD>echo
+
+<DD>echo Hi Mom,
+<DD>echo
+<DD>echo    How is Dad?
+<DD>echo I am fine.
+</PRE></DL>
+<B>URL</B>: <BR>
+<A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/hiMomTextHtml">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/hiMomTextHtml</A><BR>
+<P>
+<B>Result in Netscape when open above URL:</B><P>
+<PRE><DL>
+<DD>Hi Mom, How is Dad? I am fine. </PRE></DL>
+<P>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 18, CGI Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Content-type Example 2 HTML<BR>
+</CENTER></B><BR>
+<B><BR>
+Telnet Session:</B><P>
+<PRE><DL>
+<DD>/net/www/www-eli-&gt<B> telnet www.eli.sdsu.edu 80</B>
+<DD>Trying 130.191.226.80...
+<DD>Connected to www.eli.sdsu.edu.
+<DD>Escape character is '^]'.
+<B><DD>GET /cgi-bin/cgiExamples/hiMomTextHtml HTTP/1.0</B>
+
+<DD>HTTP/1.0 200 OK
+<DD>Server: Netscape-Commerce/1.12
+<DD>Date: Saturday, 29-Mar-97 05:18:01 GMT
+<DD>Content-type: text/html
+
+<DD>Hi Mom,
+
+<DD>How is Dad?
+<DD>I am fine.
+<DD>Connection closed by foreign host.
+</PRE></DL>
+What's the difference?<BR>
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 18, CGI Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H4><CENTER><B> Content-type </B>Example 3 Some Real HTML</H4>
+</CENTER><BR>
+<B>File</B>:  hiMomFancy<P>
+<B>Location</B>:  /net/www/www-eli/cgi-bin/cgiExamples<P>
+<B>Top level:</B>  CGI directory: /net/www/www-eli/cgi-bin<P>
+<B>File Contents</B>:<P>
+<PRE><DL>
+<DD>#!/bin/sh
+
+<DD>echo Content-type: text/html
+<DD>echo
+
+<DD>echo "&ltB&gtHi Mom&lt/B&gt",
+<DD>echo
+<DD>echo    "&ltBIG&gtHow is Dad?&lt/BIG&gt"
+<DD>echo "&ltCENTER&gtI am fine&lt/CENTER&gt".
+</PRE></DL>
+<B>URL</B>: <BR>
+<A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/hiMomFancy">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/hiMomFancy</A><BR>
+<P>
+<B>Result in Netscape when open above URL:</B><P>
+<PRE><B><DL>
+<DD>Hi Mom</B>, How is Dad? 
+<DD>                                         I am fine</DL>
+</PRE><hr><DIV ALIGN=right><pre><A name="slide10">Doc 18, CGI Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H4><CENTER>Redirection<B> </B>Example 1 URL</H4>
+</CENTER><BR>
+<B>File</B>:  redirectURL<P>
+<B>Location</B>:  /net/www/www-eli/cgi-bin/cgiExamples<P>
+<B>Top level:</B>  CGI directory: /net/www/www-eli/cgi-bin<P>
+<B>File Contents</B>:<P>
+<PRE><DL>
+<DD>#!/bin/sh
+
+<DD>echo Location: http://www.eli.sdsu.edu/index.html
+<DD>echo
+<DD># All the stuff after this is does no good
+<DD># Client is working on the redirection
+
+<DD>echo "&ltB&gtHi Mom&lt/B&gt",
+<DD>echo
+<DD>echo    "&ltBIG&gtHow is Dad?&lt/BIG&gt"
+<DD>echo "&ltCENTER&gtI am fine&lt/CENTER&gt".
+
+</PRE></DL>
+<B>URL</B>: <BR>
+<A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/redirectURL">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/redirectURL</A><BR>
+<P>
+<B>Result in Netscape when open above URL:<P>
+</B><DL>
+<DD>You see my home page</DL>
+<hr><DIV ALIGN=right><pre><A name="slide11">Doc 18, CGI Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Redirection Example 1 URL</B><BR>
+</CENTER><BR>
+<B><BR>
+Telnet Session:</B><P>
+<PRE><DL>
+<DD>/net/www/www-eli-&gt <B>telnet www.eli.sdsu.edu 80</B>
+<DD>Trying 130.191.226.80...
+<DD>Connected to www.eli.sdsu.edu.
+<DD>Escape character is '^]'.
+<B><DD>GET /cgi-bin/cgiExamples/redirectURL HTTP/1.0</B>
+
+<DD>HTTP/1.0 302 Found
+<DD>Server: Netscape-Commerce/1.12
+<DD>Date: Saturday, 29-Mar-97 06:25:26 GMT
+<DD>Location: http://www.eli.sdsu.edu/index.html
+
+<DD>&ltB&gtHi Mom&lt/B&gt,
+
+<DD>&ltBIG&gtHow is Dad?&lt/BIG&gt
+<DD>&ltCENTER&gtI am fine&lt/CENTER&gt.
+<DD>Connection closed by foreign host.</PRE></DL>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 18, CGI Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H4><CENTER><B>Redirection </B>Example 2 Path</H4>
+</CENTER><BR>
+<B>File</B>:  redirectPath<P>
+<B>Location</B>:  /net/www/www-eli/cgi-bin/cgiExamples<P>
+<B>Top level:</B>  CGI directory: /net/www/www-eli/cgi-bin<P>
+<B>File Contents</B>:<P>
+<PRE><DL>
+<DD>#!/bin/sh
+
+<DD>echo Location: /cgi-bin/cgiExamples/hiMomFancy
+<DD>echo
+
+</PRE></DL>
+<B>URL</B>: <BR>
+<A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/redirectPath">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/redirectPath</A><BR>
+<P>
+<B>Result in Netscape when open above URL:<P>
+</B><BR>
+<PRE><B><DL>
+<DD>Hi Mom</B>, How is Dad? 
+<DD>                                         I am fine</PRE></DL>
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 18, CGI Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Redirection Example 2 Path</B><BR>
+</CENTER><BR>
+<B><BR>
+Telnet Session:</B><P>
+<PRE><DL>
+<DD>/net/www/www-eli-&gt <B>telnet www.eli.sdsu.edu 80</B>
+<DD>Trying 130.191.226.80...
+<DD>Connected to www.eli.sdsu.edu.
+<DD>Escape character is '^]'.
+<B><DD>GET /cgi-bin/cgiExamples/redirectPath HTTP/1.0</B>
+
+<DD>HTTP/1.0 200 OK
+<DD>Server: Netscape-Commerce/1.12
+<DD>Date: Saturday, 29-Mar-97 06:38:56 GMT
+<DD>Content-type: text/html
+
+<DD>&ltB&gtHi Mom&lt/B&gt,
+
+<DD>&ltBIG&gtHow is Dad?&lt/BIG&gt
+<DD>&ltCENTER&gtI am fine&lt/CENTER&gt.
+<DD>Connection closed by foreign host.
+</PRE></DL>
+<hr><DIV ALIGN=right><pre><A name="slide14">Doc 18, CGI Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H4><CENTER>Status<B> </B>Example 1<B></H4>
+</CENTER></B><BR>
+<B>File</B>:  status<P>
+<B>Location</B>:  /net/www/www-eli/cgi-bin/cgiExamples<P>
+<B>Top level:</B>  CGI directory: /net/www/www-eli/cgi-bin<P>
+<B>File Contents</B>:<P>
+<PRE><DL>
+<DD>#!/bin/sh
+
+<DD>echo Content-type: text/plain
+<DD>echo Status: 298 Okey Dokey with Me
+<DD>echo
+
+<DD>echo Hi Mom,
+<DD>echo
+<DD>echo    How is Dad?
+<DD>echo I am fine.
+
+</PRE></DL>
+<B>URL</B>: <BR>
+<A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/status">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/status</A><BR>
+<P>
+<B>Result in Netscape when open above URL:</B><BR>
+<BR>
+<PRE><DL>
+<DD>Hi Mom,
+
+<DD>How is Dad?
+<DD>I am fine.</PRE><B><hr><DIV ALIGN=right><pre><A name="slide15">Doc 18, CGI Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</B><CENTER><B>Status Example 1<BR>
+</CENTER></B><BR>
+<B></DL>
+Telnet Session:</B><P>
+<PRE><DL>
+<DD>/net/www/www-eli -&gt <B>telnet www.eli.sdsu.edu 80</B>
+<DD>Trying 130.191.226.80...
+<DD>Connected to www.eli.sdsu.edu.
+<DD>Escape character is '^]'.
+<B><DD>GET /cgi-bin/cgiExamples/status HTTP/1.0</B>
+
+<DD>HTTP/1.0 298 Okey Dokey with Me
+<DD>Server: Netscape-Commerce/1.12
+<DD>Date: Saturday, 29-Mar-97 19:49:50 GMT
+<DD>Content-type: text/plain
+
+<DD>Hi Mom,
+
+<DD>How is Dad?
+<DD>I am fine.
+<DD>Connection closed by foreign host.
+</PRE></DL>
+<hr><DIV ALIGN=right><pre><A name="slide16">Doc 18, CGI Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Information from the Web server to the CGI Program</H2>
+</CENTER><BR>
+Web server sends data to the CGI Program via:<P>
+<DL>
+<DD>environment variables<BR>
+<DD>command line<BR>
+<DD>standard input</DL>
+<P>
+<H3><CENTER>Environment Variables</H3>
+</CENTER><BR>
+Some environment variables that are sent under a range of
+conditiions, not all are sent for each request<P>
+
+<TABLE BORDER WIDTH=513>
+<TR VALIGN=top><TD>AUTH_TYPE<BR>
+CONTENT_LENGTH<BR>
+CONTENT_TYPE<BR>
+DOCUMENT_ROOT<BR>
+GATEWAY_INTERFACE<BR>
+HTTP_ACCEPT<BR>
+HTTP_USER_AGENT </TD><TD>PATH_INFO<BR>
+PATH_TRANSLATED <BR>
+QUERY_STRING <BR>
+REMOTE_ADDR<BR>
+REMOTE_HOST<BR>
+REMOTE_IDENT<BR>
+REMOTE_USER</TD><TD>REQUEST_METHOD<BR>
+SCRIPT_NAME<BR>
+SERVER_NAME<BR>
+SERVER_PORT<BR>
+SERVER_PROTOCOL<BR>
+SERVER_SOFTWARE</TD></TR>
+</TABLE>
+<BR>
+See <A HREF="http://hoohoo.ncsa.uiuc.edu/cgi/env.html">http://hoohoo.ncsa.uiuc.edu/cgi/env.html</A> for the official
+word on these.<P>
+<hr><DIV ALIGN=right><pre><A name="slide17">Doc 18, CGI Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Example of Env. Varaiables sent to CGI Program</B><BR>
+</CENTER><BR>
+<B>File</B>:  variables<P>
+<B>Location</B>:  /net/www/www-eli/cgi-bin/cgiExamples<P>
+<B>URL</B>: <BR>
+<A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables">http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables</A><P>
+<B>File Contents</B>:<BR>
+<DL>
+<DD>#!/bin/sh<BR>
+<DD># Code from http://hoohoo.ncsa.uiuc.edu/cgi/test-cgi.txt<BR>
+<DD>echo Content-type: text/plain<BR>
+<DD>echo<P>
+<DD>echo CGI/1.0 test script report:<BR>
+<DD>echo<P>
+<DD>echo argc is $#. argv is "$*".<BR>
+<DD>echo<P>
+<DD>echo CONTENT_LENGTH = $CONTENT_LE<BR>
+<DD>echo CONTENT_TYPE = $CONTENT_TYPE<BR>
+<DD>echo GATEWAY_INTERFACE = $GATEWAY_INTERFACE<BR>
+<DD>echo HTTP_ACCEPT = "$HTTP_ACCEPT"<BR>
+<DD>echo PATH_INFO = $PATH_INFO<BR>
+<DD>echo PATH_TRANSLATED = $PATH_TRANSLATED<BR>
+<DD>echo QUERY_STRING = $QUERY_STRING<BR>
+<DD>echo REMOTE_ADDR = $REMOTE_ADDR<BR>
+<DD>echo REMOTE_HOST = $REMOTE_HOST<BR>
+<DD>echo REMOTE_USER = $REMOTE_USER<BR>
+<DD>echo REQUEST_METHOD = $REQUEST_METHOD<BR>
+<DD>echo SCRIPT_NAME = $SCRIPT_NAME<BR>
+<DD>echo SERVER_NAME = $SERVER_NAME<BR>
+<DD>echo SERVER_PORT = $SERVER_PORT<BR>
+<DD>echo SERVER_PROTOCOL = $SERVER_PROTOCOL<BR>
+<DD>echo SERVER_SOFTWARE = $SERVER_SOFTWARE<B><hr><DIV ALIGN=right><pre><A name="slide18">Doc 18, CGI Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Result in Netscape when open above URL:</B><P>
+<PRE><DD>CGI/1.0 test script report:
+
+<DD>argc is 0. argv is .
+
+<DD>CONTENT_LENGTH =
+<DD>CONTENT_TYPE =
+<DD>GATEWAY_INTERFACE = CGI/1.1
+<DD>HTTP_ACCEPT = image/gif, image/x-xbitmap, image/jpeg,
+image/pjpeg, */*
+<DD>PATH_INFO =
+<DD>PATH_TRANSLATED =
+<DD>QUERY_STRING =
+<DD>REMOTE_ADDR = 130.191.4.114
+<DD>REMOTE_HOST = ebbsrv1p13.sdsu.edu
+<DD>REMOTE_USER =
+<DD>REQUEST_METHOD = GET
+<DD>SCRIPT_NAME = /cgi-bin/cgiExamples/variables
+<DD>SERVER_NAME = www.eli.sdsu.edu
+<DD>SERVER_PORT = 80
+<DD>SERVER_PROTOCOL = HTTP/1.0
+<DD>SERVER_SOFTWARE = Netscape-Commerce/1.12</DL>
+</PRE><hr><DIV ALIGN=right><pre><A name="slide19">Doc 18, CGI Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Other Data Sent to The CGI Program</B><BR>
+</CENTER><BR>
+The following http request methods can be used to send other
+data to the CGI program:<P>
+<DL>
+<DD>GET<BR>
+<DD>POST<BR>
+<DD>PUT<BR>
+<DD>ISINDEX query</DL>
+<P>
+<H3><CENTER>GET method</H3>
+</CENTER><BR>
+The GET method sends data via the QUERY_STRING
+environment variable<P>
+The GET method is sent in one of two way:<P>
+<DL>
+<DD>Via a html form <BR>
+<DD>By placing name-value pairs at the end of a URL</DL>
+<BR>
+The data is encoded in x-www-form-urlencoded format when
+send via html form<P>
+<DL>
+<DD>A space is encoded as a '+"<P>
+<DD>All characters other than a-z,  A-Z,  0-9,  '_' and space are
+encoded as a % followed by two hex digits that make up
+the character. </DL>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide20">Doc 18, CGI Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>GET Method Example 1. URL</B><BR>
+</CENTER><BR>
+<B>URL</B>: <BR>
+<A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables?name=Roger&class=596">http://www.eli.sdsu.edu/cgi
+bin/cgiExamples/variables?name=Roger&ampclass=596</A><BR>
+<BR>
+<B>Result in Netscape when open above URL:</B><P>
+<DL>
+<DD>(I removed some variables to save space)<P>
+<PRE><DD>CGI/1.0 test script report:
+
+<DD>CONTENT_LENGTH =
+<DD>CONTENT_TYPE =
+<DD>QUERY_STRING = <B>name=Roger&ampclass=cs596</B>
+<DD>REQUEST_METHOD = GET
+<DD>SCRIPT_NAME = /cgi-bin/cgiExamples/variables
+<DD>SERVER_PORT = 80
+<DD>SERVER_PROTOCOL = HTTP/1.0
+<DD>SERVER_SOFTWARE = Netscape-Commerce/1.12</DL>
+
+
+<CENTER></PRE><B>GET Method Example 2. URL bad form</B><BR>
+</CENTER><BR>
+<B>URL</B>: <BR>
+<A HREF="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables?name<Roger;class@cs596">http://www.eli.sdsu.edu/cgi
+bin/cgiExamples/variables?name&ltRoger;class@cs596</A><BR>
+<BR>
+<B>Result in Netscape when open above URL:</B><P>
+<PRE><DL>
+<DD>CGI/1.0 test script report:
+
+<DD>QUERY_STRING = name&ltRoger;class@cs596</DL>
+</PRE><hr><DIV ALIGN=right><pre><A name="slide21">Doc 18, CGI Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>GET Method Example 3. A Form<BR>
+</CENTER><BR>
+The Form, HTML <BR>
+</B><PRE><DL>
+<DD>&ltP&gt
+<DD>&ltFORM ACTION=
+<DD>"http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables"
+<DD>METHOD="GET"&gt
+
+<DD>&ltINPUT TYPE="checkbox" NAME="top" VALUE="on"&gt
+<DD>&ltINPUT TYPE="checkbox" NAME="left" VALUE="on"&gt
+<DD>&ltINPUT TYPE="submit" VALUE="Submit"&gt &ltP&gt
+
+<DD>&lt/FORM&gt</PRE></DL>
+<BR>
+<B>The Form, Rendered</B><BR>
+<BR>
+<FORM METHOD="GET"  ACTION="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables"><BR>
+<INPUT TYPE="CHECKBOX" NAME="top" VALUE="on">   <BR>
+<INPUT TYPE="CHECKBOX" NAME="left" VALUE="on"> <BR>
+<INPUT TYPE="SUBMIT" VALUE="Submit">  <BR>
+</FORM><BR>
+<BR>
+<B><BR>
+Result in Netscape upon submit, both boxes checked:</B><P>
+<DL>
+<DD>CGI/1.0 test script report:<P>
+<DD>argc is 0. argv is .<P>
+<DD>CONTENT_LENGTH =<BR>
+<DD>GATEWAY_INTERFACE = CGI/1.1<BR>
+<DD>REQUEST_METHOD = GET<BR>
+<DD>QUERY_STRING = top=on&ampleft=on</DL>
+<hr><DIV ALIGN=right><pre><A name="slide22">Doc 18, CGI Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>POST and PUT</H3>
+</CENTER><BR>
+When data is sent via POST or PUT, <P>
+the CONTENT_LENGTH  environment variable contains the
+number of bytes of data sent to the CGI program via the
+standard input<P>
+<BR>
+<CENTER><B>POST Method Example 1. A Form<BR>
+</CENTER><BR>
+The Form, HTML <BR>
+</B><PRE><DL>
+<DD>&ltP&gt
+<DD>&ltFORM ACTION=
+<DD>"http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables"
+<DD>METHOD="POST"&gt
+
+<DD>&ltINPUT TYPE="checkbox" NAME="top" VALUE="on"&gt
+<DD>&ltINPUT TYPE="checkbox" NAME="left" VALUE="on"&gt
+<DD>&ltINPUT TYPE="submit" VALUE="Submit"&gt &ltP&gt
+<DD>&lt/FORM&gt</PRE></DL>
+<BR>
+<B>The Form, Rendered</B><BR>
+<FORM METHOD="POST"  ACTION="http://www.eli.sdsu.edu/cgi-bin/cgiExamples/variables"><BR>
+<INPUT TYPE="CHECKBOX" NAME="top" VALUE="on">   <BR>
+<INPUT TYPE="CHECKBOX" NAME="left" VALUE="on"> <BR>
+<INPUT TYPE="SUBMIT" VALUE="Submit">  <BR>
+</FORM><BR>
+<B><BR>
+<hr><DIV ALIGN=right><pre><A name="slide23">Doc 18, CGI Slide # 23</A><A href="slide23.ram"><!slide23 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Result in Netscape upon submit, both boxes checked:</B><P>
+<PRE><DL>
+<DD>CGI/1.0 test script report:
+
+<DD>argc is 0. argv is .
+
+<DD>CONTENT_LENGTH =
+<DD>CONTENT_TYPE = application/x-www-form-urlencoded
+<DD>GATEWAY_INTERFACE = CGI/1.1
+<DD>HTTP_ACCEPT = image/gif, image/x-xbitmap, image/jpeg,
+image/pjpeg, */*
+<DD>PATH_INFO =
+<DD>PATH_TRANSLATED =
+<DD>QUERY_STRING =
+<DD>REMOTE_ADDR = 130.191.4.123
+<DD>REMOTE_HOST = ebbsrv1p22.sdsu.edu
+<DD>REMOTE_USER =
+<DD>REQUEST_METHOD = POST
+<DD>SCRIPT_NAME = /cgi-bin/cgiExamples/variables
+<DD>SERVER_NAME = www.eli.sdsu.edu
+<DD>SERVER_PORT = 80
+<DD>SERVER_PROTOCOL = HTTP/1.0
+<DD>SERVER_SOFTWARE = Netscape-Commerce/1.12</DL>
+
+
+</BODY>
+</HTML>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/cgi/CGI.html&width=5>
+</center>
+

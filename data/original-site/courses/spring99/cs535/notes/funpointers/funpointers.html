@@ -1,0 +1,423 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 5, Coupling & Function Pointers
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming & Design<BR>
+		Spring Semester, 1999<BR>
+		Coupling & Function Pointers
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../translator/translator.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../basicH/basicH.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 15-Feb-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 5, Coupling & Function Pointers </H3></CENTER>
+<UL>
+<A HREF="funpointers.html#Heading1">References</A><BR>
+<A HREF="funpointers.html#Heading2">Coupling &amp; Function Pointers</A><BR>
+<UL>
+<A HREF="funpointers.html#Heading3">Parsing Name-Value Pairs</A><BR>
+<A HREF="funpointers.html#Heading4">Scheduling Methods</A><BR>
+<UL>
+<A HREF="funpointers.html#Heading5">Solution 1</A><BR>
+<A HREF="funpointers.html#Heading6">Solution 2 - Use an Adapter</A><BR>
+<A HREF="funpointers.html#Heading7">Solution 3 - Use Method Pointers (Java)</A><BR>
+<A HREF="funpointers.html#Heading8">Solution 3 - Use Method Pointers (C++)</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR><I>C++
+Primer
+</I>
+2
+<SUP>nd</SUP>
+Ed., Lippman, Addison-Wesley, 1995, pp. 179-206, 250-256
+<BR><BR>Java
+Reflection Lecture Notes, 
+<A HREF="http://www.eli.sdsu.edu/courses/fall98/cs596/notes/reflection/reflection.html">http://www.eli.sdsu.edu/courses/fall98/cs596/notes/reflection/reflection.html</A>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 5, Coupling & Function Pointers Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Coupling
+&amp; Function Pointers
+</H1>
+<BR>
+We
+will look at two situations. First, a class needs to parse a string into
+name-value pairs. Second, we wish to write a timer class that will execute an
+object&#8217;s method at a given time. In each case notice the coupling involved.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 5, Coupling & Function Pointers Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Parsing
+Name-Value Pairs
+</H2>
+The
+format of the string is:
+<BR>name=value;name2=value2;...;nameN=valueN;<BR><BR>Notice
+the coupling of the class Foo to the StringTokenizer<A NAME="Index1"></A>
+class. Even if you know nothing about the StringTokenizer, there is obvious
+coupling.
+<BR><BR>
+
+<PRE>
+import java.util.StringTokenizer;
+class Foo {
+   public static final String PAIR_TERMINATOR = ";";
+   public static final String 
+      NAME_VALUE_SEPARATOR = "=";
+   
+   String[] names;
+   String[] values;
+   
+   public void bar( String namesValues ) {
+      StringTokenizer parser = 
+         new StringTokenizer( namesValues, PAIR_TERMINATOR );
+      int numberOfPairs = parser.countTokens();
+      
+      names = new String[ numberOfPairs ];
+      values = new String[ numberOfPairs ];
+      
+      for (int k = 0; k &lt; numberOfPairs; k++ ) {
+         names[k] = parser.nextToken(NAME_VALUE_SEPARATOR);
+         if (names[k].startsWith( PAIR_TERMINATOR ) )
+            names[k] = names[k].substring( 1);
+         values[k] = parser.nextToken( PAIR_TERMINATOR );
+         if (values[k].startsWith( NAME_VALUE_SEPARATOR ) )
+            values[k] = values[k].substring( 1);
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 5, Coupling & Function Pointers Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Scheduling
+Methods</H2>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Solution
+1
+</H3>
+The
+class that has a method to be executed later has to implement an interface.
+This means that the class has to know that it will be used in this manner. It
+has to have a method that will be called later.
+<BR><BR>
+
+<PRE>
+public interface Executable {
+   public void execute();
+}
+public class Scheduler {
+   // code that does scheduling not shown
+   Executable toExecute;
+   public Scheduler( Executable anExcutable ) {
+      toExecute = anExcutable;
+   }
+   
+   public void doIt() {
+      toExecute.execute();
+   }
+}
+public class AClass implements Executable {
+   //lots of methods/field not shown
+   
+   public void execute() {
+      System.out.println( "Done" );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 5, Coupling & Function Pointers Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Solution
+2 - Use an Adapter<A NAME="Index2"></A></H3>
+In
+this solution AClass does not know one of its methods will be scheduled later.
+A third class, AclassAdapter, is created to adapt the Executable interface and
+AClass.
+<BR>
+<BR>
+
+<PRE>
+public class AClassAdapter implements Executable {
+   AClass myClassObject;
+   
+   public AClassAdapter( AClass anObject ) {
+      myClassObject = anObject;
+   }
+   
+   public void execute() {
+      myClassObject.foo();
+   }
+}
+   
+public class AClass{
+   //lots of methods/field not shown
+   
+   public void foo(){
+      System.out.println( "Done" );
+   }
+}
+</PRE>
+
+<b><center>
+Sample
+Use
+
+</center></b>
+
+<PRE>
+AClass sample = new AClass();
+AClassAdapter thirdParty = new AClassAdapter(  sample );
+Scheduler test = new Scheduler( thirdParty );
+test.doIt();
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 5, Coupling & Function Pointers Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Solution
+3 - Use Method Pointers (Java)
+</H3>
+In
+this solution, the Scheduler gets a string containing the name of the method to
+execute. Using Java&#8217;s reflection<A NAME="Index3"></A>
+the method can be executed. Notice how little the Schedule class knows about
+AClass. 
+<BR>
+<BR>
+
+<PRE>
+public class Scheduler {
+   Object executee;
+   Method toExecute;
+   
+   public Scheduler( Object anObject, String methodName ) 
+      throws NoSuchMethodException, IllegalAccessException {
+      Class objectsClass = anObject.getClass();
+      Class[] argumentTypes = {};
+      toExecute = 
+         objectsClass.getMethod( methodName, argumentTypes );
+      executee = anObject;
+      
+      int modifiers = toExecute.getModifiers();
+      if ( !Modifier.isPublic( modifiers ) )
+         throw new IllegalAccessException("Method " + methodName +
+            " is not public in class " + objectsClass.getName() );
+   }
+   
+   public void doIt() throws InvocationTargetException {
+      try {
+         Object[] noArguments = {};
+         toExecute.invoke( executee, noArguments );
+      } catch (IllegalAccessException willNotOccur ) {
+      }
+   }
+}
+</PRE>
+
+<b><center>
+Sample
+Use
+
+</center></b>
+
+<PRE>
+Scheduler test = new Scheduler( new AClass(), "foo" );
+test.doIt();
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 5, Coupling & Function Pointers Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Solution
+3 - Use Method Pointers (C++)
+</H3>
+<BR>
+We
+can use pointers to do a similar thing in C++. The syntax can be a little
+complicated, so I will provide a little background.
+<BR>
+<BR>
+
+<b><center>
+Function
+Pointers<A NAME="Index4"></A>
+in C++
+
+</center></b>
+<BR>
+In
+this example simplePointer has one argument. The argument is a pointer to a
+function, which has an int argument and returns an int. The argument name is
+functionPointer.
+<BR>
+<BR>
+
+<PRE>
+#include &lt;iostream.h&gt;
+int sampleFunction( int x ){
+   return x + 1;
+}
+void simplePointer( int (*functionPointer)( int ) ) {
+   int result = functionPointer( 5 );
+   cout &lt;&lt; "The result " &lt;&lt; result &lt;&lt; endl;
+}
+int main() {
+   cout &lt;&lt; "in main" &lt;&lt; endl;
+   simplePointer( &amp;sampleFunction );
+};
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 5, Coupling & Function Pointers Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+
+<b><center>
+Function
+Member Pointer<A NAME="Index5"></A>
+</center></b>
+The
+name of the class is part of type of a pointer to a function member. The
+function "methodTest" has two arguments. The first is a pointer to an object of
+type &#8220;Foo&#8221;. The second is to a function member of class Foo. The
+function member has no arguments and void return type.
+<BR><BR>
+
+<PRE>
+class Foo {
+   public:
+      void test();
+};
+void Foo::test() {
+   cout &lt;&lt; "Hi mom\n";
+}
+void methodTest( Foo *object, void (Foo::*methodPointer) () ){
+   (object-&gt;*methodPointer)();
+}
+int main() {
+   cout &lt;&lt; "in main" &lt;&lt; endl;
+   Foo *bar = new Foo;
+   bar-&gt;test();
+   methodTest( bar, &amp;Foo::test );
+};
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 5, Coupling & Function Pointers Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+Template
+Function Member Pointer<A NAME="Index6"></A>
+</center></b>
+Using
+templates, we can reduce the coupling on the class of the object (object
+abstraction decoupling<A NAME="Index7"></A>).
+Note that &#8220;ClassType&#8221; is a template variable, whose values are types.
+<BR>
+
+<PRE>
+
+template &lt;class ClassType&gt;
+void better( ClassType *y, void (ClassType::*methodPointer)() ) {
+   (y-&gt;*methodPointer)();
+};
+int main() {
+   cout &lt;&lt; "in main" &lt;&lt; endl;
+   Foo *bar = new Foo;
+   bar-&gt;test();
+   better( bar, &amp;Foo::test );
+};
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 5, Coupling & Function Pointers Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+
+<b><center>
+The
+Scheduler class
+
+</center></b>
+Finally
+the scheduler class in C++
+<BR><BR>
+template
+&lt;class ClassType&gt;
+<BR>
+
+<PRE>
+class Scheduler {
+   private:
+      ClassType *executee;
+      void (ClassType::*toExecute) ();
+   public:
+      Scheduler( ClassType *object, void (ClassType::*aMethod) () );
+      void doIt();
+};
+template &lt;class ClassType&gt;
+Scheduler&lt;ClassType&gt;::Scheduler( ClassType *object, 
+                                    void (ClassType::*aMethod) () )
+   {
+   executee = object;
+   toExecute = aMethod;
+};
+template &lt;class ClassType&gt;
+void Scheduler&lt;ClassType&gt;::doIt() {
+   (executee-&gt;*toExecute)();
+}
+int main() {
+   cout &lt;&lt; "in main" &lt;&lt; endl;
+   Foo bar;
+   bar.test();
+   Scheduler&lt;Foo&gt;   testIt( &amp;bar, &amp;Foo::test);
+   testIt.doIt();
+};
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL">Copyright &copy; 1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> All rights reserved. </FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../translator/translator.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs535/notes/funpointers/funpointers.html&width=0&type=alt>
+	</SUB> visitors since 15-Feb-99
+	&nbsp&nbsp&nbsp<A HREF="../basicH/basicH.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

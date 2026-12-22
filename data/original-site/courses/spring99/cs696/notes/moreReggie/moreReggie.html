@@ -1,0 +1,580 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 27, More Reggie
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		More Reggie
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../reggieProblems/reggieProblems.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../jiniTrans/jiniTrans.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 19-Apr-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 27, More Reggie </H3></CENTER>
+<UL>
+<A HREF="moreReggie.html#Heading1">References</A><BR>
+<A HREF="moreReggie.html#Heading2">Reggie Contents</A><BR>
+<A HREF="moreReggie.html#Heading3">Discover-Join HelloWorld Example</A><BR>
+<UL>
+<A HREF="moreReggie.html#Heading4">Source Code</A><BR>
+<UL>
+<A HREF="moreReggie.html#Heading5">HelloInterface</A><BR>
+<A HREF="moreReggie.html#Heading6">HelloServer</A><BR>
+<A HREF="moreReggie.html#Heading7">HelloClient</A><BR>
+</UL>
+<A HREF="moreReggie.html#Heading8">Running the Example</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR>Jini
+API Documentation
+<BR><BR>
+
+<dl><dl>
+<dt>Local
+HTML Copy: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html">http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html</A>
+</dl></dl>
+<BR>rmid
+documentation
+<BR><BR>
+
+<dl><dl>
+<dt>Local
+HTML Copy 
+<A HREF="http://www-rohan.sdsu.edu/doc/java/jdk1.2/docs/tooldocs/solaris/rmid.html">http://www-rohan.sdsu.edu/doc/java/jdk1.2/docs/tooldocs/solaris/rmid.html</A></dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 27, More Reggie Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Reggie
+Contents<A NAME="Index1"></A></H1>
+Many
+of you seem to be running reggies what do not have any services registered in
+them. The following program will display services registered with a reggie.
+Before you spend all day trying to determine why your client does not work use
+this program to see if your server actually registered with your reggie. You
+provide the group(s) of the reggie(s) you are interested in on the command
+line. The program will contact all reggies in the given group(s). It will
+display the entries of all services that contain a Name entry. If you want to
+display all services in the reggie replace "new ServiceTemplate (null, null,
+serverAttributes)" with "new ServiceTemplate (null, null, null) " in the method
+displayService. A sample command line is:
+<BR>
+<BR>
+
+<PRE>
+java ReggieContents &#8211;groups 
+   whitney.rohan.sdsu.edu,whitney.moria.sdsu.edu
+import java.io.IOException;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import java.util.StringTokenizer;
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceItem;
+import net.jini.core.lookup.ServiceMatches;
+import net.jini.core.lookup.ServiceRegistrar;
+import net.jini.core.lookup.ServiceRegistration;
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.discovery.DiscoveryEvent;
+import net.jini.discovery.DiscoveryListener;
+import net.jini.discovery.LookupDiscovery;
+import net.jini.lookup.entry.Name; 
+import sdsu.util.ProgramProperties;
+public class ReggieContents  implements DiscoveryListener {
+   private static final int MILLSECS_PER_MINUTE = 1000 * 60;
+   LookupDiscovery findLookupServices;
+   public static void main( String[] arguments ) 
+      throws IOException, InterruptedException {
+      ProgramProperties flags = new ProgramProperties( arguments);
+      
+      String groupsString = flags.getString( "groups", "ALL" );
+      
+      ReggieContents myReggie = new ReggieContents( groupsString );
+      Thread.currentThread().sleep( MILLSECS_PER_MINUTE * 1 );
+      myReggie.terminate();
+   }
+   
+   public ReggieContents( String groupList) throws IOException {
+      formateGroupList( groupList ) ;
+      findLookupServices = 
+         new LookupDiscovery( formateGroupList( groupList )  );
+      
+      findLookupServices.addDiscoveryListener( this );
+      System.out.println( "Start looking");
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 27, More Reggie Slide # 3</A><!firstVideo3></pre></DIV>
+</PRE>
+
+<b><center>
+ReggieContents
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   public void terminate() { findLookupServices.terminate(); }
+      
+   private String[] formateGroupList( String groupList ) {
+      if (groupList.equals( "ALL") )
+         return LookupDiscovery.ALL_GROUPS;
+      
+      if ( groupList.indexOf( ',' ) &lt; 0 )
+         return new String[] { groupList.trim() };
+      
+      StringTokenizer groups = new StringTokenizer( groupList, ",'");
+      
+      String[] formatedGroups = new String[ groups.countTokens() ];
+      
+      for ( int k = 0; k &lt; formatedGroups.length; k++ ) {
+         formatedGroups[k] = groups.nextToken().trim();
+      }
+      return formatedGroups;
+   }      
+   
+   public void discovered(DiscoveryEvent lookupService )  {
+      displayEvent( lookupService);
+   }
+   public void discarded(DiscoveryEvent lookupService)  {
+      displayEvent( lookupService);
+   }
+   private void displayEvent( DiscoveryEvent event)  {
+      try {
+         ServiceRegistrar lookupServices[] = event.getRegistrars();
+         for (int i = 0; i &lt; lookupServices.length; i++) 
+            displayService(lookupServices[i]);
+      } catch (Exception lookupProblem)  {
+         lookupProblem.printStackTrace();
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 27, More Reggie Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+ReggieContents
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   private void displayService(ServiceRegistrar service) 
+      throws RemoteException  {
+      System.out.println("Registrar " + service.getLocator() );
+      String[] serviceGroups = service.getGroups();
+      if ( serviceGroups.length &gt; 0 ) {
+         System.out.println( "\tGroups of registrar ");
+         for (int k=0; k&lt; serviceGroups.length; k++ )
+            System.out.println( "\t\t" + serviceGroups[k] );
+      }
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ();
+      ServiceTemplate matchAll = 
+         new ServiceTemplate (null, null, serverAttributes);
+      
+      ServiceMatches reggieSevices = service.lookup( matchAll, 10 );
+      System.out.println( "\tNumber of matches: " + 
+         reggieSevices.totalMatches );
+      ServiceItem[] foundItems = reggieSevices.items;
+      
+      for ( int k = 0; k &lt; foundItems.length;k++ )
+         displayServiceItem( foundItems[k]);
+   }
+   
+   private void displayServiceItem( ServiceItem item ) {
+      Entry[] discriptors = item.attributeSets;
+      System.out.print( "\t\t" );
+      for (int k = 0 ; k &lt; discriptors.length; k++ )
+         System.out.print( discriptors[k].toString() + ", ");
+      System.out.println();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 27, More Reggie Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+<A NAME="Heading3"></A><H1 ALIGN=CENTER>
+Discover-Join
+HelloWorld<A NAME="Index2"></A><A NAME="Index3"></A>
+Example
+</H1>
+<BR>
+The
+following example uses the Discover and Join in the client and server. A client
+on moria can use a server on rohan. This has been tested.
+<BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Source
+Code</H2>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+HelloInterface</H3>
+
+<PRE>
+package whitney.jini.examples.discoveryJoin;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+public interface HelloInterface extends Remote  {
+   public String sayHello() throws RemoteException;
+}
+</PRE>
+<BR>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+HelloServer<A NAME="Index4"></A></H3>
+
+<PRE>
+package whitney.jini.examples.discoveryJoin;
+import com.sun.jini.lease.LeaseRenewalManager;
+import com.sun.jini.lookup.JoinManager;
+import com.sun.jini.lookup.ServiceIDListener;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import java.rmi.server.UnicastRemoteObject;
+import java.util.StringTokenizer;
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceID;
+import net.jini.discovery.LookupDiscovery;
+import net.jini.lookup.entry.Name;
+import sdsu.util.ProgramProperties;
+public class HelloServer extends UnicastRemoteObject 
+   implements HelloInterface, ServiceIDListener {
+   private ServiceID myID;
+   
+   public HelloServer() throws RemoteException { }
+   public String sayHello () throws RemoteException {
+      return ("Hello World from Jini Hello server!");
+   }
+   public void serviceIDNotify (ServiceID uniqueID) {
+      myID = uniqueID;
+      System.out.println("server: ID set: " + myID );
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 27, More Reggie Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+HelloServer
+Continued
+
+</center></b>
+
+<PRE>
+   public static void main (String[] args) throws Exception {
+      System.setSecurityManager (new RMISecurityManager ());
+      HelloServer myServer = new HelloServer ();
+      ProgramProperties flags = new ProgramProperties( args);
+      String groupsString = flags.getString( "groups", "NONE" );
+      String[] groups = formateGroupList( groupsString );
+      
+      Entry[] identityingAttributes = new Entry[1];
+      identityingAttributes[0] = new Name("HelloServer");
+      JoinManager myManager = new JoinManager 
+            (
+            myServer, identityingAttributes,
+            groups, null, 
+            myServer,  new LeaseRenewalManager ()
+            );
+      System.out.println ("Server has been Joined!");
+      }
+   private static String[] formateGroupList( String groupList ) {
+      if (groupList.equals( "NONE") ) {
+         System.out.println( "Usage: java HelloServer -groups=group1,group2 " );
+         System.exit( 0 );
+      }
+      if ( groupList.indexOf( ',' ) &lt; 0 )
+         return new String[] { groupList.trim() };
+      
+      StringTokenizer groups = new StringTokenizer( groupList, ",'");
+      
+      String[] formatedGroups = new String[ groups.countTokens() ];
+      
+      for ( int k = 0; k &lt; formatedGroups.length; k++ ) {
+         formatedGroups[k] = groups.nextToken().trim();
+      }
+      return formatedGroups;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 27, More Reggie Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+HelloClient<A NAME="Index5"></A></H3>
+<BR>
+
+<PRE>
+package whitney.jini.examples.discoveryJoin;
+import java.io.IOException;
+import java.rmi.RMISecurityManager;
+import net.jini.core.discovery.LookupLocator;
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.discovery.DiscoveryEvent;
+import net.jini.discovery.DiscoveryListener;
+import net.jini.discovery.LookupDiscovery;
+import net.jini.lookup.entry.Name; 
+import sdsu.util.ProgramProperties;
+public class HelloClient  implements DiscoveryListener {
+   public static void main (String[] args) throws Exception {
+      System.setSecurityManager (new RMISecurityManager ());
+      ProgramProperties flags = new ProgramProperties( args);
+      if ( !flags.containsKey(  "group") ) {
+         System.out.println( "Usage: java HelloClient -group=groupName" );
+         System.exit(0);
+      }
+      String groupsString = flags.getString( "group" );
+      new HelloClient( groupsString );
+      // discovery nneds some time to work
+      Thread.currentThread().sleep( 1000 * 15 );
+      }
+   
+   public HelloClient( String group ) throws IOException {
+      String[] serverGroup = { group };
+      LookupDiscovery findAllLookupServices = 
+         new LookupDiscovery( serverGroup );
+      
+      findAllLookupServices.addDiscoveryListener( this );
+   }
+   
+   public void discovered(DiscoveryEvent lookupService ) {
+      findServer( lookupService);
+   }
+   public void discarded(DiscoveryEvent lookupService) { // don&#8217;t care about this}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 27, More Reggie Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+
+<b><center>
+HelloClient
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   private void findServer( DiscoveryEvent event)  {
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("HelloServer");
+      ServiceTemplate template = new ServiceTemplate (null, null, serverAttributes);
+      try  {
+         ServiceRegistrar lookupServices[] = event.getRegistrars();
+         for (int k = 0; k &lt; lookupServices.length; k++) {
+            HelloInterface myServerInterface = 
+                  (HelloInterface) lookupServices[k].lookup (template);
+            if (myServerInterface != null ){
+               System.out.println ( myServerInterface.sayHello () );
+            } else{
+               System.out.println ( "No server yet" );
+            }
+         }
+      } catch (Exception lookupProblem)  {
+         lookupProblem.printStackTrace();
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 27, More Reggie Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Running
+the Example
+</H2>
+<BR>
+The
+following is how I ran the example on rohan. I assume that rmid and reggie are
+not running before I start. I also assume that all rmid log files and all
+reggie files have been deleted.
+<BR>
+<BR>
+<UL>
+<LI>   Compile
+the source code
+</UL><BR>
+
+<PRE>
+   javac Hello*.java
+</PRE>
+<BR>
+<UL>
+<LI>   Create
+the stub with rmic
+</UL><BR>rmic
+whitney.jini.examples.discoveryJoin.HelloServer
+<BR><BR>
+
+<dl><dl>
+<dt>Note
+that rmic does not see jar files that are standard extensions to the jdk. Rmic
+does not see the jini jar file that are added to /opt/jdk1.2/jre/lib/ext/.
+Hence I had to add /opt/jini1_0/lib/sun-util.jar to my classpath before rmic
+would generate the stub.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Start
+rmid<A NAME="Index6"></A></UL><BR>
+
+<PRE>
+   rmid -C-Djava.rmi.server.hostname<A NAME="Index7"></A>=rohan.sdsu.edu -port 4536 &amp;
+</PRE>
+<BR>
+
+<dl><dl>
+<dt>Recall
+that there is a problem with rohan&#8217;s configuration and rmi clients. The
+-C-D flag tells rmid to set the java.rmi.server.hostname property on all child
+JVMs that is starts. See 
+<A HREF="http://www-rohan.sdsu.edu/doc/java/jdk1.2/docs/tooldocs/solaris/rmid.html">http://www-rohan.sdsu.edu/doc/java/jdk1.2/docs/tooldocs/solaris/rmid.html</A>
+for more details. This insures that reggie is properly configured. If you had
+set this property in assignment 2 you could have and moria clients talk you
+your rohan activatable server. If rmid throws exceptions when you start it,
+check for old log files.
+
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 27, More Reggie Slide # 10</A><!firstVideo10></pre></DIV></dl></dl>
+
+<b><center>
+Running
+the Example Continued
+
+</center></b>
+<BR>
+<UL>
+<LI>   Start
+reggie
+</UL>
+<dl><dl>
+<dt>Here
+is the script file that I use to start reggie. Note that I am using a web
+server on eli.
+</dl></dl>
+<BR>
+
+<PRE>
+#/bin/csh
+#Start jini services
+switch ($#) 
+   case 0:
+   case 1:
+      echo "Usage: reggie httpPort rmidPort"
+      exit 2
+endsw
+set httpPort=$1;
+set rmidPort=$2;
+set jiniDir=/opt/jini1_0/lib
+set jiniLog=~whitney/jini_data/jini_logs
+set jiniData=~whitney/jini_data
+rm -R $jiniLog/reggie 
+java -Djava.rmi.server.hostname=rohan.sdsu.edu 
+   -Djava.rmi.activation.port=$rmidPort -jar $jiniDir/reggie.jar 
+   http://eli.sdsu.edu:$httpPort/reggie-dl.jar $jiniData/policy    $jiniLog/reggie &#180;whoami&#180;"."&#180;hostname&#180;"."&#180;domainname&#180; &amp;
+</PRE>
+<BR>
+
+<PRE>
+echo "reggie started"
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 27, More Reggie Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+
+<b><center>
+Running
+the Example Continued
+
+</center></b>
+<BR>
+<UL>
+<LI>   Register
+the Sever with reggie
+</UL><BR>
+
+<PRE>
+java -Djava.rmi.server.hostname=rohan.sdsu.edu 
+   whitney.jini.examples.discoveryJoin.HelloServer
+   -groups=whitney.rohan.sdsu.edu &amp;
+</PRE>
+<BR>
+
+<dl><dl>
+<dt>The
+-D flag is needed for clients on different machines due to rohan&#8217;s
+configuration problems. When you register this server with reggie, you should
+see output like: 
+
+<dt>server:
+ID set: 49adedd1-fcd7-440d-8761-ccebd6281a47
+
+<dt>If
+this does not happen the server was NOT registered with a reggie.
+</dl></dl>
+<UL>
+<LI>   Run
+the client
+</UL><BR>
+
+<PRE>
+java whitney.jini.examples.discoveryJoin.HelloClient 
+   -group=whitney.rohan.sdsu.edu
+</PRE>
+<BR>
+
+<dl><dl>
+<dt>Given
+this setup you can run the client on moria. This stub class has to be either on
+the client side or dynamically downloaded to the client.
+</dl></dl>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../reggieProblems/reggieProblems.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/moreReggie/moreReggie.html&width=0&type=alt>
+	</SUB> visitors since 19-Apr-99
+	&nbsp&nbsp&nbsp<A HREF="../jiniTrans/jiniTrans.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

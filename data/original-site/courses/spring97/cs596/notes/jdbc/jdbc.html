@@ -1,0 +1,497 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS596: Doc 30, JDBC
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 30, JDBC
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated May  1, 1997</I>
+</CENTER>
+<hr size=2 noshade><P>
+<center><h3>Contents of Doc 30, JDBC </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE>Databases</TITLE>
+<!-- This document was created from RTF source by rtftohtml version 2.7.5 --></HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=514>
+<TR VALIGN=top><TD>SQL and Java </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...JDBC </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...JDBC Architecture </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Using JDBC </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>......Outline </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>......Loading a Driver </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>......Connecting to a Database </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>......Issue Queries and Receive Results </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>......ResultSet - Result of a Query </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>......SQL Data Types and Java </TD><TD> slide #   11</TD></TR>
+<TR VALIGN=top><TD>......Statement Methods </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>......Connection Methods </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>......Transactions </TD><TD> slide #   13</TD></TR>
+<TR VALIGN=top><TD>......PreparedStatement </TD><TD> slide #   15</TD></TR>
+<TR VALIGN=top><TD>......CallableStatement </TD><TD> slide #   17</TD></TR>
+<TR VALIGN=top><TD>......DatabaseMetaData </TD><TD> slide #   17</TD></TR>
+</TABLE>
+<P>
+<CENTER><B>References</B><BR>
+</CENTER><BR>
+http://www.sdsu.edu/doc/java-1.1.1/doc/guide/jdbc/index.html, Sun's on-line
+JDBC Tutorial/Documentation<P>
+<I>Client/Server Programming with Java and CORBA</I>, Orfali and Harkey, John Wiley
+and Sons, Inc. 1997<P>
+<H1><CENTER><hr><DIV ALIGN=right><pre><A name="slide1">Doc 30, JDBC Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1>SQL and Java</H1>
+</H1>
+Some Jargon<BR>
+</CENTER><BR>
+SQL Access Group (SAG) - multivendor "Standards" group<P>
+SQL Call Level Interface (CLI) is the SAG standard for
+connecting remotely to a database from a program<P>
+CLI uses a driver which connects to the database<P>
+Program uses a driver manager to talk to the driver<P>
+The driver is database specific<P>
+In 1994 X/Open adopted SQL CLI to produce X/Open CLI<P>
+In 1996 X/Open CLI was adapted by ISO to become ISO 9075-3
+Call level Interface<P>
+<BR>
+Microsoft's Open Database Connectivity (ODBC) is an
+extensions of the SAG CLI<P>
+ODBC 2.0 (32 bit) has three conformance levels<P>
+<DL>
+<DD>Core - 23 API calls to perform basic SQL stuff<P>
+<DD>Level 1 - 19 calls relating to large object (BLOBs)  and
+driver-specific<P>
+<DD>Level 2 - 19 API calls supporting scrolling (cursors)</DL>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 30, JDBC Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>JDBC<B> </H2>
+Java Database Connectivity</B><BR>
+</CENTER><BR>
+Sun states that JDBC is a trademark and not an abbreviation
+for Java Database Connectivity<P>
+Sun also states that some people think JDBC is an
+abbreviation for Java Database Connectivity<P>
+JDBC is a portable SQL CLI written in Java.<P>
+Like all CLIs, JDBC does not replace or extend SQL, it just
+allows your program to make SQL calls to a database<P>
+Most references claim JDBC is easier to use/understand than
+ODBC<P>
+<H2><CENTER>JDBC Architecture</H2>
+</CENTER><BR>
+<IMG SRC="jdbc.gif" WIDTH=431 HEIGHT=218 ALIGN=baseline><BR>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 30, JDBC Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>JDBC Classes<BR>
+java.sql package</B><BR>
+</CENTER><P>
+
+<TABLE BORDER WIDTH=415>
+<TR VALIGN=top><TD ALIGN=left><B>Interfaces</B></TD><TD ALIGN=left><B>Classes</B></TD></TR>
+<TR VALIGN=top><TD ALIGN=left><B></B>CallableStatement </TD><TD>Date </TD></TR>
+<TR VALIGN=top><TD>Connection </TD><TD>DriverManager </TD></TR>
+<TR VALIGN=top><TD>DatabaseMetaData </TD><TD>DriverPropertyInfo </TD></TR>
+<TR VALIGN=top><TD>Driver </TD><TD>Time </TD></TR>
+<TR VALIGN=top><TD>PreparedStatement </TD><TD>Timestamp </TD></TR>
+<TR VALIGN=top><TD>ResultSet </TD><TD>Types </TD></TR>
+<TR VALIGN=top><TD>ResultSetMetaData </TD><TD></TD></TR>
+<TR VALIGN=top><TD>Statement </TD><TD></TD></TR>
+</TABLE>
+<P>
+<CENTER><B>Exceptions</B><BR>
+</CENTER><BR>
+DataTruncation <BR>
+SQLException <BR>
+SQLWarning <BR>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 30, JDBC Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Using JDBC</H2>
+<H3>Outline</H3>
+</CENTER><BR>
+Step 1.Load the driver(s)<BR>
+<BR>
+Step 2.Connect to the database<BR>
+<BR>
+Step 3.Issue queries and receive results<P>
+<BR>
+<H3><CENTER>Loading a Driver</H3>
+</CENTER><BR>
+A well written JDBC driver is loaded using Class.forName<P>
+To load the Oracle driver<P>
+<PRE>import java.sql.*; 
+
+class JdbcTest
+{ 
+   public static void main (String args [])  throws
+                        ClassNotFoundException
+   { 
+      Class.forName ("oracle.jdbc.OracleDriver");
+   }
+}</PRE><P>
+This requires that oracle package be in your path<P>
+A properly written driver will register itself with the
+DriverManager class<BR>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 30, JDBC Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>java.sql.DriverManager</B><BR>
+</CENTER><BR>
+<CENTER><B>Driver related methods</B><BR>
+</CENTER>deregisterDriver(Driver) <BR>
+getDriver(String) <BR>
+getDrivers() <BR>
+registerDriver(Driver) <P>
+<CENTER><B>Connecting to a database</B><BR>
+</CENTER>getConnection(String, Properties) <BR>
+getConnection(String, String, String) <BR>
+getConnection(String) <P>
+getLoginTimeout() <BR>
+setLoginTimeout(int)<P>
+<CENTER><B>Logging/tracing/Debugging</B><BR>
+</CENTER>getLogStream() <BR>
+setLogStream(PrintStream) <BR>
+println(String) <BR>
+<DL>
+<DD>Print a message to the current JDBC log stream </DL>
+<P>
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 30, JDBC Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Connecting to a Database</H3>
+</CENTER><P>
+<PRE>import java.sql.*; 
+
+class JdbcTest
+{ 
+   static String ARS_URL = "jdbc:oracle:@PutDatabaseNameHere";
+
+   public static void main (String args [])  throws 
+         SQLException, ClassNotFoundException
+   { 
+      Class.forName ("oracle.jdbc.OracleDriver");
+      Connection ARS;
+      ARS =DriverManager.getConnection(ARS_URL, 
+                        "whitney", 
+                        "secret");
+   } 
+} 
+</PRE><BR>
+<CENTER><B>JDBC URL Structure</B><BR>
+</CENTER><BR>
+jdbc:&ltsubprotocol&gt:&ltsubname&gt<P>
+&ltsubprotocol&gt is usually the driver or database
+connectivity mechanism<P>
+&ltsubname&gt depends on the &ltsubprotocol&gt, can vary
+with vender<P>
+&ltsubname&gt can include Internet address for remote
+databases<BR>
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 30, JDBC Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Forms of getConnection<BR>
+(With Oracle's &lt</B>subname&gt<B>)</B><BR>
+</CENTER><BR>
+getConnection(URL, Properties) <BR>
+getConnection(URL, userName, Password) <BR>
+getConnection(URLWithUsernamePassword) <P>
+<CENTER><B>Three equivalent getConnection's</B><BR>
+</CENTER><BR>
+<PRE>static String ARS_URL = "jdbc:oracle:@PutDatabaseNameHere";
+
+DriverManager.getConnection(ARS_URL, "whitney","secret");
+</PRE><BR>
+<PRE>DriverManager.getConnection(
+   "jdbc:oracle:whitney/secret@PutDatabaseNameHere");
+</PRE><BR>
+<PRE>java.util.Properties info = new java.util.Properties();
+info.addProperty ("user", "whitney");
+info.addProperty ("password","secret");
+
+DriverManager getConnection (ARS_URL ,info );
+</PRE><hr><DIV ALIGN=right><pre><A name="slide8">Doc 30, JDBC Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Issue Queries and Receive Results</H3>
+<B>Example</B><BR>
+</CENTER><BR>
+<PRE>import java.sql.*; 
+import java.io.*; 
+
+class JdbcTest
+{ 
+   static String ARS_URL = "jdbc:oracle:@PutDatabaseNameHere";
+
+   public static void main (String args [])  throws 
+         SQLException, ClassNotFoundException, IOException
+   { 
+      Class.forName ("oracle.jdbc.OracleDriver");
+      Connection ARS;
+      ARS =DriverManager.getConnection(ARS_URL, 
+                        "whitney", "secret");
+
+      Statement schedule = ARS.createStatement (); 
+
+      String flightOut =    "SELECT * FROM AirlineSchedule 
+                        WHERE from = SAN";
+
+      ResultSet fromSanDiego = schedule.executeQuery (flightOut);
+      while ( fromSanDiego.next() ) 
+      { 
+         System.out.println (fromSanDiego.getString ("to")); 
+      } 
+   } 
+} 
+</PRE><P>
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 30, JDBC Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>AirlineScehdule table <BR>
+</B>(As if you don't remember it)<BR>
+</CENTER><BR>
+
+<TABLE BORDER WIDTH=510>
+<TR VALIGN=top><TD COLSPAN=6 ALIGN=center>AirlineSchedule </TD></TR>
+<TR VALIGN=top><TD ALIGN=left>From</TD><TD>To</TD><TD>Depart
+Time</TD><TD>Arrival
+Time</TD><TD>Flight
+number</TD><TD>Aircraft
+type</TD></TR>
+<TR VALIGN=top><TD>AMS</TD><TD>LAX</TD><TD>04:15</TD><TD>15:15</TD><TD>602</TD><TD>C</TD></TR>
+<TR VALIGN=top><TD>DE</TD><TD>DFW</TD><TD>9:00</TD><TD>11:30</TD><TD>1201</TD><TD>B</TD></TR>
+<TR VALIGN=top><TD>DE</TD><TD>DFW</TD><TD>12:00</TD><TD>14:30</TD><TD>1202</TD><TD>B</TD></TR>
+<TR VALIGN=top><TD>DE</TD><TD>DFW</TD><TD>16:00</TD><TD>18:30</TD><TD>1203</TD><TD>B</TD></TR>
+<TR VALIGN=top><TD>DE</TD><TD>FAR</TD><TD>10:12</TD><TD>12:12</TD><TD>902</TD><TD>A</TD></TR>
+<TR VALIGN=top><TD>etc.</TD><TD></TD><TD></TD><TD></TD><TD></TD><TD></TD></TR>
+</TABLE>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 30, JDBC Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>ResultSet - Result of a Query</H3>
+</CENTER><BR>
+JDBC returns a ResultSet as a result of a query<BR>
+<BR>
+A ResultSet contains all the rows and columns that satisfy the
+SQL statement<BR>
+<BR>
+A cursor is maintained to the current row of the data<BR>
+<BR>
+The cursor is valid until the ResultSet object or its Statement
+object are closed<BR>
+<BR>
+next() method advances the cursor to the next row<BR>
+<BR>
+You can access columns of the current row by index or name<BR>
+<BR>
+ResultSet has getXXX methods that:<BR>
+<BR>
+<DL>
+<DD>have either a column name or column index as argument<BR>
+<BR>
+<DD>return the data in that column converted to type XXX</DL>
+<BR>
+
+<TABLE BORDER WIDTH=513>
+<TR VALIGN=top><TD>getAsciiStream(int)</TD><TD>getDate(int)</TD><TD>getObject(int)</TD></TR>
+<TR VALIGN=top><TD>getBigDecimal(int,int)</TD><TD>getDouble(int)</TD><TD>getShort(int)</TD></TR>
+<TR VALIGN=top><TD>getBinaryStream(int)</TD><TD>getFloat(int)</TD><TD>getString(int)</TD></TR>
+<TR VALIGN=top><TD>getBoolean(int)</TD><TD>getInt(int)</TD><TD>getTime(int)</TD></TR>
+<TR VALIGN=top><TD>getByte(int)</TD><TD>getLong(int)</TD><TD>getTimestamp(int)</TD></TR>
+<TR VALIGN=top><TD>getBytes(int)</TD><TD>getMetaData()</TD><TD>getUnicodeStream(int)</TD></TR>
+</TABLE>
+<BR>
+
+<TABLE BORDER WIDTH=513>
+<TR VALIGN=top><TD>clearWarnings() </TD><TD>getCursorName()</TD><TD>wasNull() </TD></TR>
+<TR VALIGN=top><TD>close() </TD><TD>getWarnings() </TD><TD></TD></TR>
+<TR VALIGN=top><TD>findColumn(String)</TD><TD>next() </TD><TD></TD></TR>
+</TABLE>
+<hr><DIV ALIGN=right><pre><A name="slide11">Doc 30, JDBC Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>SQL Data Types and Java</H3>
+</CENTER><BR>
+
+<TABLE BORDER WIDTH=402>
+<TR VALIGN=top><TD><B>SQL type</B></TD><TD><B>Java type</B></TD></TR>
+<TR VALIGN=top><TD><B></B>CHAR</TD><TD>String</TD></TR>
+<TR VALIGN=top><TD>VARCHAR</TD><TD>String </TD></TR>
+<TR VALIGN=top><TD>LONGVARCHAR</TD><TD>String</TD></TR>
+<TR VALIGN=top><TD>NUMERIC</TD><TD>java.math.BigDecimal</TD></TR>
+<TR VALIGN=top><TD>DECIMAL</TD><TD>java.math.BigDecimal</TD></TR>
+<TR VALIGN=top><TD>BIT</TD><TD>boolean</TD></TR>
+<TR VALIGN=top><TD>TINYINT</TD><TD>byte</TD></TR>
+<TR VALIGN=top><TD>SMALLINT</TD><TD>short</TD></TR>
+<TR VALIGN=top><TD>INTEGER</TD><TD>int</TD></TR>
+<TR VALIGN=top><TD>BIGINT</TD><TD>long</TD></TR>
+<TR VALIGN=top><TD>REAL</TD><TD>float</TD></TR>
+<TR VALIGN=top><TD>FLOAT</TD><TD>double</TD></TR>
+<TR VALIGN=top><TD>DOUBLE</TD><TD>double</TD></TR>
+<TR VALIGN=top><TD>BINARY</TD><TD>byte[]</TD></TR>
+<TR VALIGN=top><TD>VARBINARY</TD><TD>byte[]</TD></TR>
+<TR VALIGN=top><TD>LONGVARBINARY</TD><TD>byte[]</TD></TR>
+<TR VALIGN=top><TD>DATE</TD><TD>java.sql.Date</TD></TR>
+<TR VALIGN=top><TD>TIME</TD><TD>java.sql.Time</TD></TR>
+<TR VALIGN=top><TD>TIMESTAMP</TD><TD>java.sql.Timestamp</TD></TR>
+</TABLE>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 30, JDBC Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Statement Methods</H3>
+</CENTER><BR>
+
+<TABLE BORDER WIDTH=514>
+<TR VALIGN=top><TD>cancel() </TD><TD>getQueryTimeout() </TD></TR>
+<TR VALIGN=top><TD>clearWarnings() </TD><TD>getResultSet() </TD></TR>
+<TR VALIGN=top><TD>close() </TD><TD>getUpdateCount() </TD></TR>
+<TR VALIGN=top><TD>execute(String) </TD><TD>getWarnings() </TD></TR>
+<TR VALIGN=top><TD>executeQuery(String) </TD><TD>setCursorName(String) </TD></TR>
+<TR VALIGN=top><TD>executeUpdate(String) </TD><TD>setEscapeProcessing(boolean) </TD></TR>
+<TR VALIGN=top><TD>getMaxFieldSize() </TD><TD>setMaxFieldSize(int) </TD></TR>
+<TR VALIGN=top><TD>getMaxRows() </TD><TD>setMaxRows(int) </TD></TR>
+<TR VALIGN=top><TD>getMoreResults() </TD><TD>setQueryTimeout(int) </TD></TR>
+</TABLE>
+<BR>
+<H3><CENTER>Connection Methods</H3>
+
+<TABLE BORDER WIDTH=514>
+<TR VALIGN=top><TD ALIGN=left>clearWarnings() </TD><TD>isReadOnly() </TD></TR>
+<TR VALIGN=top><TD>close() </TD><TD>nativeSQL(String) </TD></TR>
+<TR VALIGN=top><TD>commit() </TD><TD>prepareCall(String) </TD></TR>
+<TR VALIGN=top><TD>createStatement() </TD><TD>prepareStatement(String) </TD></TR>
+<TR VALIGN=top><TD>getAutoCommit() </TD><TD>rollback() </TD></TR>
+<TR VALIGN=top><TD>getCatalog() </TD><TD>setAutoCommit(boolean) </TD></TR>
+<TR VALIGN=top><TD>getMetaData() </TD><TD>setCatalog(String) </TD></TR>
+<TR VALIGN=top><TD>getTransactionIsolation() </TD><TD>setReadOnly(boolean) </TD></TR>
+<TR VALIGN=top><TD>getWarnings() </TD><TD>setTransactionIsolation(int) </TD></TR>
+<TR VALIGN=top><TD>isClosed() </TD><TD></TD></TR>
+</TABLE>
+</CENTER><BR>
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 30, JDBC Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3>Transactions</H3>
+<BR>
+A transaction consists of one or more statements that have
+been executed and completed<P>
+A transaction ends when a commit or rollback is sent<P>
+Connections are opened in auto commit mode: <P>
+<DL>
+<DD>when a statement is completed, it is committed</DL>
+<P>
+<CENTER><B>Transactions and Concurrency</B><BR>
+</CENTER><P>
+What happens to data that is changed in a transaction, but not
+yet committed?<P>
+Can other programs access the old or new values?<P>
+Use setTransactionIsolation(int) in Connection class to set
+access levels<P>
+Access levels are given as static fields of Connection class<P>
+ TRANSACTION_NONE <BR>
+ TRANSACTION_READ_COMMITTED <BR>
+ TRANSACTION_READ_UNCOMMITTED <BR>
+ TRANSACTION_REPEATABLE_READ <BR>
+ TRANSACTION_SERIALIZABLE <BR>
+<PRE><hr><DIV ALIGN=right><pre><A name="slide14">Doc 30, JDBC Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER></PRE><B>Transaction Example</B><BR>
+</CENTER><BR>
+<PRE>import java.sql.*; 
+import java.io.*; 
+
+class JdbcTest
+{ 
+   static String ARS_URL = "jdbc:oracle:@PutDatabaseNameHere";
+
+   public static void main (String args [])  throws 
+         SQLException, ClassNotFoundException, IOException
+   { 
+      Class.forName ("oracle.jdbc.OracleDriver");
+      Connection ARS;
+      ARS =DriverManager.getConnection(ARS_URL, 
+                        "whitney", "secret");
+
+      ARS.setAutoCommit(false);
+
+     String floodProblem = DELETE FROM AirlineSchedule WHERE
+                                         from = 'FAR';
+
+      String newflight =   INSERT INTO AirlineSchedule VALUES 
+                               ( 'DE', 'SAN', '8:00', '12:00', '909', 'A');
+
+      Statement schedule = ARS.createStatement (); 
+
+      schedule.executeUpdate (floodProblem);
+      schedule.executeUpdate (newflight);
+
+      ARS.commit();
+      ARS.close();
+  } 
+}</PRE><hr><DIV ALIGN=right><pre><A name="slide15">Doc 30, JDBC Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>PreparedStatement</H3>
+</CENTER><BR>
+PreparedStatement objects contain SQL statements that have been sent
+to the database to be prepared for execution<P>
+The SQL statements contains variables (IN parameters) which are
+given values before statement is executed<P>
+Only makes sense to use if database and driver keeps statements open
+after they have been committed<P>
+IN parameters are indicated by a ?<P>
+Values are set by position<P>
+<PRE>String flightOut =    "SELECT * FROM AirlineSchedule 
+                    WHERE from = ?";
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide16">Doc 30, JDBC Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>PreparedStatement Example</B><BR>
+</CENTER><BR>
+<PRE>import java.sql.*; 
+import java.io.*; 
+
+class JdbcTest
+{ 
+   static String ARS_URL = "jdbc:oracle:@PutDatabaseNameHere";
+
+   public static void main (String args [])  throws 
+         SQLException, ClassNotFoundException, IOException
+   { 
+      Class.forName ("oracle.jdbc.OracleDriver");
+      Connection ARS;
+      ARS =DriverManager.getConnection(ARS_URL, 
+                        "whitney", "secret");
+
+      String flightOut =    "SELECT * FROM AirlineSchedule 
+                        WHERE from = ?";
+
+      PreparedStatement schedule;
+      schedule = ARS.preparedStatement (flightOut); 
+
+      schedule.setObject( 1, "SAN" );
+      ResultSet fromSanDiego = schedule.executeQuery ();
+
+      schedule. clearParameters();
+      schedule.setObject( 1, "LAX" );
+      ResultSet fromLA = schedule.executeQuery ();
+
+   } 
+} </PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide17">Doc 30, JDBC Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>CallableStatement</H3>
+</CENTER><P>
+Some databases have stored procedures (a procedure of SQL
+statements)<P>
+CallableStatement allows a Java program to invoke a stored
+procedure in a database<P>
+<BR>
+<BR>
+<H3><CENTER>DatabaseMetaData</H3>
+</CENTER><BR>
+The class DatabaseMetaData allows you to obtain
+information about the database<P>
+The 113 methods in DatabaseMetaData gives you more
+information than you thought possible
+
+</BODY>
+</HTML>
+<br>
+<hr size=2 noshade>
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/jdbc/jdbc.html&width=0&type=alt>
+</center>
+

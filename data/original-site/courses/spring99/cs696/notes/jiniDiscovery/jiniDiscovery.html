@@ -1,0 +1,874 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 19, Djinn Groups & Discovery
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Djinn Groups & Discovery
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../jiniHello/jiniHello.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../client-side/client-side.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 23-Mar-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 19, Djinn Groups & Discovery </H3></CENTER>
+<UL>
+<A HREF="jiniDiscovery.html#Heading1">References</A><BR>
+<A HREF="jiniDiscovery.html#Heading2">Djinn Admin &amp; Organization</A><BR>
+<UL>
+<A HREF="jiniDiscovery.html#Heading3">Djinn Groups</A><BR>
+<A HREF="jiniDiscovery.html#Heading4">Djinn Admin</A><BR>
+<UL>
+<A HREF="jiniDiscovery.html#Heading5">Administration Example</A><BR>
+</UL>
+<A HREF="jiniDiscovery.html#Heading6">Djinn Security</A><BR>
+</UL>
+<A HREF="jiniDiscovery.html#Heading7">Multicast</A><BR>
+<A HREF="jiniDiscovery.html#Heading8">Discovery</A><BR>
+<UL>
+<A HREF="jiniDiscovery.html#Heading9">Unicast Discovery Protocol</A><BR>
+<A HREF="jiniDiscovery.html#Heading10">Multicast Announcement Protocol</A><BR>
+<A HREF="jiniDiscovery.html#Heading11">Multicast Request Protocol</A><BR>
+<A HREF="jiniDiscovery.html#Heading12">Multicast Discovery Example</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR><I>Internetworking
+with TCP/IP Volume 1: Principles, Protocols, and Architecture
+</I>,
+3
+<SUP>rd</SUP>
+Edition, Douglas Comer, Prentice Hall, 1995 pp. 99 (TTL), 133 (TTL)
+<BR><BR>Jini
+API, Local on-line version at: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html">http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html</A><BR><BR>Jini
+Discovery and Join Specification1.0 January 25, 1999
+<BR>Jini
+Discovery Utilities Specification1.0 January 25, 1999
+<BR>
+
+<dl><dl>
+<dt>These
+documents are available at: 
+<A HREF="http://www.sun.com/jini/specs/index.html">http://www.sun.com/jini/specs/index.html</A></dl></dl>
+<BR>Jini
+Source Code, package com.sun.jini.reggie, classes:
+<BR>
+
+<dl><dl>
+<dt>CreateLookup
+<dt>RegistrarAdminProxy,
+<dt>RegistrarImpl,
+<dt>RegistrarProxy,</dl></dl>
+<BR>Noel
+Enete&#8217;s Nuggets for Jini, 
+<A HREF="http://www.enete.com/download/index.html#_nuggets_">http://www.enete.com/download/index.html#_nuggets_</A><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 19, Djinn Groups & Discovery Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Djinn
+Admin<A NAME="Index1"></A>
+&amp; Organization</H1>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Djinn<A NAME="Index2"></A>
+Groups<A NAME="Index3"></A></H2>
+<BR>
+A
+djinn<A NAME="Index4"></A>
+is a collection of devices, resources and users joined by the Jini software
+infrastructure. A lookup service provides the central registry of services in
+the djinn. 
+<BR>
+<BR>
+Each
+lookup service belongs to one or more groups. Different lookup services can be
+long to the same group A group is defined by its name, which is just a string.
+Lookup services (djinns) can be found and contacted by using group names.
+<BR>
+<BR>While
+any string can be used as the name of a group, one should use DNS-style name.
+For example:
+<BR><BR>
+
+<PRE>
+   printers.cs.sdsu.edu
+   phoneNumbers.sdsu.edu
+</PRE>
+<BR>The
+use of DNS-style names is recommended to help avoid name conflicts. 
+<BR><BR>There
+are two special group names: 
+<BR>
+
+<dl><dl>
+<dt>"none"
+indicates that the lookup service not in a group
+
+<dt>"public"
+is the default group
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 19, Djinn Groups & Discovery Slide # 3</A><!firstVideo3></pre></DIV>When
+a new lookup service, it is given its initial group names. 
+<BR><BR>The
+format for startup command line is:
+<BR><BR>
+
+<PRE>
+java -jar &lt;lookup-server-jarfile&gt; &lt;lookup-client-codebase&gt; 
+   &lt;lookup-policy-file&gt;  &lt;output-log-dir&gt; 
+   [&lt;lookup-service-group&gt;] [&lt;activation-startup-cmd&gt;] 
+   [&lt;lookup-VM-cmd-line-flags&gt;]
+</PRE>
+<BR>
+If
+[&lt;lookup-service-group&gt; is missing, "public" is used
+<BR><BR>To
+indicated more than one group separate the names by a comma ","
+<BR><BR>
+
+<PRE>
+java   -jar  /opt/jini1_0/lib/reggie.jar 
+   http://fargo.sdsu.edu:8888/reggie-dl.jar 
+   /opt/jini1_0/example/lookup/policy 
+   /tmp/reggie_log 
+   public,printer.physics.sdsu.edu
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 19, Djinn Groups & Discovery Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Djinn
+Admin
+</H2>
+<BR>The
+administration of a lookup service is defined by 5 interfaces. All but
+RegistrarAdmin are designed for any service.
+<BR><BR>
+<TABLE >
+<COLGROUP>
+      <COL width="144">
+      <COL width="212">
+      <COL width="178">
+</COLGROUP>
+<TR>
+<TD WIDTH=144 >
+DestroyAdmin<BR>
+</TD>
+<TD WIDTH=212 >
+DiscoveryAdmin<BR>
+</TD>
+<TD WIDTH=178 >
+JoinAdmin<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+RegistrarAdmin<BR>
+</TD>
+<TD WIDTH=212 >
+StorageLocationAdmin<BR>
+</TD>
+<TD WIDTH=178 >
+<BR></TD>
+</TR>
+</TABLE>
+<BR>
+
+<b><center>
+com.sun.jini.admin.DestroyAdmin<A NAME="Index5"></A><A NAME="Index6"></A>
+</center></b>
+<BR>Destroy
+the service, if possible, including its persistent storage
+<BR><BR>
+
+<b><center>
+Method
+</center></b>
+
+<PRE>
+destroy()
+</PRE>
+<BR>
+
+<b><center>
+net.jini.lookup.DiscoveryAdmin<A NAME="Index7"></A><A NAME="Index8"></A>
+</center></b>
+<BR>Add/remove
+service from groups
+<BR><BR>Change
+the port the service uses for its lookup locator
+<BR><BR>
+
+<b><center>
+Methods
+</center></b>
+
+<PRE>
+addMemberGroups(java.lang.String[] groups) 
+getMemberGroups() 
+removeMemberGroups(java.lang.String[] groups) 
+setMemberGroups(java.lang.String[] groups) 
+getUnicastPort() 
+setUnicastPort(int port) 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 19, Djinn Groups & Discovery Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+net.jini.admin.JoinAdmin<A NAME="Index9"></A><A NAME="Index10"></A>
+</center></b>
+<BR>
+The
+methods in this interface are used to control a service's participation in the
+join protocol. By providing the relevant information (group, LookupLocator, or
+attributes) you can have the Lookup service register itself with other lookup
+services. Actually you can have any service that supports this interface
+register (join) with any service that supports the join processes. A separate
+thread manages the join processes for a lookup service. The thread looks for
+services to join for the life of lookup service.
+<BR><BR>
+
+<b><center>
+Methods
+</center></b>
+
+<PRE>
+addLookupAttributes(Entry[] attrSets) 
+addLookupGroups(java.lang.String[] groups) 
+addLookupLocators(LookupLocator[] locators) 
+getLookupAttributes() 
+getLookupGroups() 
+getLookupLocators() 
+modifyLookupAttributes(Entry[] attrSetTemplates,
+removeLookupGroups(java.lang.String[] groups) 
+removeLookupLocators(LookupLocator[] locators) 
+setLookupGroups(java.lang.String[] groups) 
+setLookupLocators(LookupLocator[] locators) 
+</PRE>
+
+<b><center>
+com.sun.jini.admin.StorageLocationAdmin<A NAME="Index11"></A><A NAME="Index12"></A>
+</center></b>
+<BR>Change
+the location of the persistent storage for the service
+<BR><BR>
+
+<b><center>
+Methods
+</center></b>
+
+<PRE>
+getStorageLocation() 
+setStorageLocation(java.lang.String location) 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 19, Djinn Groups & Discovery Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+com.sun.jini.reggie.RegistrarAdmin<A NAME="Index13"></A><A NAME="Index14"></A>
+</center></b>
+<BR>This
+interface lookup service:
+<BR>
+
+<dl><dl>
+<dt>Controls
+lease lengths granted by a lookup service
+
+<dt>Sets
+criteria for performing incremental/full backs of the service
+
+<dt>Extends:<DL>
+<DT>DestroyAdmin,
+DiscoveryAdmin, 
+
+<DT>JoinAdmin,
+StorageLocationAdmin, 
+</DL>
+<dt></dl></dl>
+minMaxServiceLease<BR>
+
+<dl><dl>
+<dt>Lower
+bound on the maximum service lease
+
+<dt>Default
+value = 5 minutes
+</dl></dl>
+<BR>minMaxEventLease<BR>
+
+<dl><dl>
+<dt>Lower
+bound on the maximum event lease
+
+<dt>Default
+value = 30 minutes
+</dl></dl>
+<BR>minRenewalInterval<BR>
+
+<dl><dl>
+<dt>Minimum
+average interval between lease renewals
+
+<dt>Default
+value = 100 milliseconds
+</dl></dl>
+<BR>
+Maximum
+leases granted are never less then the lower bound and computed to insure that
+the time between any two lease renewals is at least minRenewalInterval.
+<BR>
+<BR>
+
+<b><center>
+Methods
+</center></b>
+
+<PRE>
+getMinMaxEventLease() 
+getMinMaxServiceLease() 
+getMinRenewalInterval() 
+setMinMaxEventLease(long leaseDuration) 
+setMinMaxServiceLease(long leaseDuration) 
+setMinRenewalInterval(long interval) 
+getLogToSnapshotThreshold() 
+getSnapshotWeight() 
+setLogToSnapshotThreshold(int threshold) 
+setSnapshotWeight(float weight)
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 19, Djinn Groups & Discovery Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+
+<b><center>
+net.jini.admin.Administrable<A NAME="Index15"></A><A NAME="Index16"></A>
+</center></b>
+<BR>This
+interface covers gaining access to implementations of the other administrative
+interfaces
+<BR><BR>
+
+<b><center>
+Method
+</center></b>
+
+<PRE>
+getAdmin()
+</PRE>
+
+<dl><dl>
+<dt>Returns
+administrative object for the service
+</dl></dl>
+<BR><BR>
+
+<b><center>
+Lookup
+Service Administration
+
+</center></b>
+<BR>The
+ServiceRegistrar for the lookup service implements:
+<BR>
+
+<dl><dl>
+<dt>Administrable
+<dt>RegistrarAdmin</dl></dl>
+<BR>
+The
+example on the next slide shows how to interact with the lookup service
+administration
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 19, Djinn Groups & Discovery Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Administration
+Example
+</H3>
+
+<PRE>
+package whitney.jini.examples.admin;
+import com.sun.jini.reggie.RegistrarAdmin;
+import java.rmi.RMISecurityManager;
+import net.jini.admin.Administrable;
+import net.jini.core.discovery.LookupLocator;    
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.lookup.entry.Name; 
+public class GroupAdder<A NAME="Index17"></A> {
+   public static void main (String[] args) throws Exception {
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar();
+      
+      // The proxy for ServiceRegistrar implements interfaces
+      // ServiceRegistrar, Administrable and Serializable
+      Administrable adminAccess = (Administrable) registrar;
+      RegistrarAdmin lookupAdmin = 
+         (RegistrarAdmin) adminAccess.getAdmin();
+      
+      // Add command line args as new groups
+      lookupAdmin.addMemberGroups( args);
+      
+      //Verify the change
+      String[] serviceGroups = registrar.getGroups();
+      System.out.println( "Groups for " + lookup);
+      
+      for (int k = 0; k &lt; serviceGroups.length; k++ )
+         System.out.println( "   " + serviceGroups[k] );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 19, Djinn Groups & Discovery Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Djinn
+Security<A NAME="Index18"></A></H2>
+<BR>Using
+Java 2 security one can restrict which clients can access a lookup service
+<BR><BR>There
+is little control over what a client can do once it connects to the lookup
+service
+<BR><BR>Any
+client that can access a lookup service can:
+<BR>
+
+<dl><dl>
+<dt>Add
+services to a lookup service
+
+<dt>Access
+the admin methods on a lookup service
+</dl></dl>
+<BR>Future
+versions of Jini will add security.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 19, Djinn Groups & Discovery Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading7"></A><H1 ALIGN=CENTER>
+Multicast<A NAME="Index19"></A></H1>
+<BR>Discovery
+&amp; Join use UDP multicast packets
+<BR><BR>There
+are two important parameters to understand when using UDP multicast packets -
+TTL and MTU
+<BR><BR>Time-to-Live<A NAME="Index20"></A>
+(TTL)
+<BR>
+
+<dl><dl>
+<dt>Each
+time a multicast datagram goes through a router, the TTL field of the datagram
+is reduced by one. When a router is overloaded and delays sending the datagram,
+the router reduces the TTL field by the number of seconds datagram in delayed
+in the router. When the TTL field reaches zero, the datagram is discarded and a
+time exceeded message is sent to the datagram&#8217;s source. TTL is sometimes
+called &#8220;hop count&#8221;.
+
+<dt>The
+property net.jini.discovery.ttl controls the TTL value used in the discovery
+process. 
+</dl></dl>
+<BR>Maximum
+Transfer Unit<A NAME="Index21"></A>
+(MTU)
+<BR>
+
+<dl><dl>
+<dt>Each
+packet-switching technology has an upper bound on the number of bits in an
+individual frame. This upper limit is the MTU. Datagrams larger than the MTU
+are send using multiple frames. Jini attempts to keep a multicast datagram in
+one frame. It assumes that the MTU is 512 bytes. To change this value set the
+net.jini.discovery.mtu property.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 19, Djinn Groups & Discovery Slide # 11</A><!firstVideo11></pre></DIV>
+<A NAME="Heading8"></A><H1 ALIGN=CENTER>
+Discovery<A NAME="Index22"></A></H1>
+<BR>There
+are three discovery protocols: 
+<BR><BR>
+<UL>
+<LI>   Multicast
+Request Protocol
+</UL>
+<dl><dl>
+<dt>Discover
+lookup services(es) on a LAN via multicast UDP
+</dl></dl>
+<UL>
+<LI>   Multicast
+Announcement Protocol
+</UL>
+<dl><dl>
+<dt>Announce
+a lookup service on a LAN via multicast UDP
+</dl></dl>
+<UL>
+<LI>   Unicast
+Discovery Protocol
+</UL>
+<dl><dl>
+<dt>Connect
+with a lookup service via unicast TCP
+</dl></dl>
+<BR>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Unicast
+Discovery Protocol
+</H2>
+<BR>Unicast
+discovery is done using the LookupLocator.
+<BR>
+From
+doc 18, slide 5 we have the following example of unicast discovery:
+<BR><BR>
+
+<PRE>
+public class HelloClient
+   {
+   public static void main (String[] args) throws Exception
+      {
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 19, Djinn Groups & Discovery Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+Multicast
+Announcement Protocol
+</H2>
+<BR>Used
+by lookup services to announce their existence
+<BR><BR>
+Will
+not cover the details. We will focus on the client and multicast request protocol
+<BR>
+<BR><BR>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Multicast
+Request Protocol
+</H2>
+<BR>Lookup
+services listen for multicast UDP requests 
+<BR>
+
+<dl><dl>
+<dt>Lookup
+services belong to one or more group. A lookup service looks UDP requests for
+references for the their groups
+</dl></dl>
+<BR>Client
+opens a TCP socket to accept responses from a lookup service
+<BR><BR><BR>
+
+<dl><dl>
+<dt>The
+request contains the groups of interest to the client and information to the
+lookup service to allow it to contact the client via TCP.
+</dl></dl>
+<BR>Each
+Lookup service in the requested group(s) returns a ServiceRegistrar object to
+the client
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 19, Djinn Groups & Discovery Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+net.jini.discovery.LookupDiscovery<A NAME="Index23"></A><A NAME="Index24"></A>
+</center></b>
+<BR>Handles
+the multicast request protocol for clients
+<BR><BR>
+Clients
+provide a LookupDiscovery object a list of groups. The LookupDiscovery object
+creates a thread which operates the multicast request protocol. Each time the
+LookupDiscovery object finds a lookup service in its list of groups, the
+LookupDiscovery object informs all DiscoveryListener&#8217;s that are
+registered with the LookupDiscovery object. The list of groups can be modified.
+The LookupDiscovery object continues to operate until it receives the
+terminate() message, the JVM exits or the object is garbage collected. In order
+to use the discovery process the DiscoveryPermission must be set.
+<BR><BR>
+
+<b><center>
+Constructor
+</center></b>
+
+<PRE>
+LookupDiscovery(java.lang.String[] groups) 
+</PRE>
+
+<dl><dl>
+<dt>Construct
+a new lookup discovery object, set to discover the given set of groups.
+</dl></dl>
+<BR>
+
+<b><center>
+Methods
+</center></b>
+
+<PRE>
+addDiscoveryListener(DiscoveryListener l) 
+addGroups(java.lang.String[] newGroups) 
+discard(ServiceRegistrar reg) 
+finalize() 
+getGroups() 
+removeDiscoveryListener(DiscoveryListener l) 
+removeGroups(java.lang.String[] oldGroups) 
+setGroups(java.lang.String[] newGroups) 
+terminate()
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 19, Djinn Groups & Discovery Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+
+<b><center>
+net.jini.discovery.DiscoveryPermission<A NAME="Index25"></A><A NAME="Index26"></A>
+</center></b>
+<BR>
+In
+order to use the discovery process the DiscoveryPermission must be set in the
+policy file for both the Lookup service and for the client code. The following
+the is the format for this permission. See document 7, slide 7-26 for more
+information on permissions.
+<BR>
+<BR>
+
+<PRE>
+grant
+{
+   permission  net.jini.discovery.DiscoveryPermission  "groupName";
+};
+</PRE>
+The
+table below gives the strings that have special meaning in the groupName entry.
+Use multiple permission entries to list more than one group.
+<BR>
+
+<PRE>
+
+</PRE>
+<TABLE >
+<COLGROUP>
+      <COL width="122">
+      <COL width="414">
+</COLGROUP>
+<TR>
+<TD WIDTH=122 >
+<B>groupName</B><BR>
+</TD>
+<TD WIDTH=414 >
+<B>Meaning</B><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+""<BR>
+</TD>
+<TD WIDTH=414 >
+public
+group
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+"*"<BR>
+</TD>
+<TD WIDTH=414 >
+all
+groups
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=122 >
+"*.sdsu.edu"<BR>
+</TD>
+<TD WIDTH=414 >
+all
+groups name ending in ".sdsu.edu"
+<BR>
+</TD>
+</TR>
+</TABLE>
+
+<PRE>
+
+</PRE>
+
+<b><center>
+Interface
+ net.jini.discovery.DiscoveryListener<A NAME="Index27"></A><A NAME="Index28"></A>
+</center></b>
+<BR>
+Client
+code that handles the interacts with lookup services found by a LookupDiscovery
+object needs to implement this interface. The client code is informed with
+lookup services are found or dropped. Lookup services can be dropped when a
+lookup service drops out of a group or when a LookupDiscovery object list of
+groups is modified. The methods discarded and discovered should return quickly
+as they block the discovery thread. The docs state these methods should not
+make remote calls.
+<BR>
+<BR>
+
+<b><center>
+Methods
+</center></b>
+
+<PRE>
+discarded(DiscoveryEvent e)
+discovered(DiscoveryEvent e)
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 19, Djinn Groups & Discovery Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+net.jini.discovery.DiscoveryEvent<A NAME="Index29"></A><A NAME="Index30"></A>
+</center></b>
+<BR>
+DiscoveryListeners
+are given DiscoveryEvent objects. The getRegistrar() method of DiscoveryEvent
+class returns service registrar for the discovered lookup services. The client
+can now interact with the lookup service.
+<BR>
+<BR>
+
+<b><center>
+Method
+</center></b>
+
+<PRE>
+ServiceRegistrar[] getRegistrars() 
+</PRE>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Multicast
+Discovery Example
+</H2>
+<BR>The
+following example illustrates the discovery process
+<BR><BR>It
+shows all visible lookup services for 15 minutes
+<BR><BR>While
+the example does not access any service in the lookup, once it has a
+ServiceRegistrar object if could access and use services. 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 19, Djinn Groups & Discovery Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Discovery
+Example Code
+
+</center></b>
+
+<PRE>
+package whitney.jini.examples.discoveryJoin;
+import net.jini.discovery.LookupDiscovery;
+import net.jini.discovery.DiscoveryListener;
+import net.jini.discovery.DiscoveryEvent;
+import net.jini.core.lookup.ServiceRegistrar;
+import java.rmi.RemoteException;
+import net.jini.core.lookup.ServiceRegistration;
+import java.io.IOException;
+import java.rmi.RMISecurityManager;
+public class DiscoverAll<A NAME="Index31"></A>  implements DiscoveryListener{
+   private static final int MILLSECS_PER_MINUTE = 1000 * 60;
+   public static void main( String[] arguments ) 
+      throws IOException, InterruptedException {
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupDiscovery findAllLookupServices = 
+         new LookupDiscovery(LookupDiscovery.ALL_GROUPS  );
+      
+      findAllLookupServices.addDiscoveryListener( new DiscoverAll() );
+      System.out.println( "Start looking");
+      // Look for 15 minutes
+      Thread.currentThread().sleep( MILLSECS_PER_MINUTE * 15 );
+      findAllLookupServices.terminate();
+   }
+   public void discovered(DiscoveryEvent lookupService )  {
+      System.out.println( "A lookup service discovered");
+      displayEvent( lookupService);
+   }
+   public void discarded(DiscoveryEvent lookupService)  {
+      System.out.println( "A lookup service discarded");
+      displayEvent( lookupService);
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 19, Djinn Groups & Discovery Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+
+<b><center>
+Discovery
+Example Code Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   private void displayEvent( DiscoveryEvent event)  {
+      try  {
+         ServiceRegistrar lookupServices[] = event.getRegistrars();
+         for (int i = 0; i &lt; lookupServices.length; i++) 
+            displayService(lookupServices[i]);
+      }  catch (Exception lookupProblem)  {
+         lookupProblem.printStackTrace();
+      }
+   }
+   private void displayService(ServiceRegistrar service) 
+      throws RemoteException  {
+      System.out.println("Registrar " + service.getLocator() );
+      String[] serviceGroups = service.getGroups();
+      if ( serviceGroups.length &gt; 0 ) {
+         System.out.println( "Groups of registrar ");
+         for (int k=0; k&lt; serviceGroups.length; k++ )
+            System.out.println( serviceGroups[k] );
+      }
+   }
+}
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../jiniHello/jiniHello.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/jiniDiscovery/jiniDiscovery.html&width=0&type=alt>
+	</SUB> visitors since 23-Mar-99
+	&nbsp&nbsp&nbsp<A HREF="../client-side/client-side.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

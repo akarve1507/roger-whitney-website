@@ -1,0 +1,1210 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS535: Doc 18 Java IO: File, StreamTokenizer
+</TITLE></HEAD>
+<BODY>
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU">
+</A>
+</TD><TH>CS 535: Object-Oriented Programming & Design</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Fall Semester, 1997
+<BR>
+Doc 18 Java IO: File, StreamTokenizer</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated 22-Oct-97</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 18 Java IO: File, StreamTokenizer </h3></center>
+
+ <!-- This document was created from RTF source by rtftohtml version
+2.7.5 --> 
+<ol>
+<li><a href="javaIO2.html#RTFToC1">References</a>
+<li><a href="javaIO2.html#RTFToC2"> File</a><ol>
+<li><a href="javaIO2.html#RTFToC3"> Creating Directories</a>
+<li><a href="javaIO2.html#RTFToC4"> Creating Files</a>
+<li><a href="javaIO2.html#RTFToC5"> Some File Data</a>
+<li><a href="javaIO2.html#RTFToC6"> Machine Independence</a>
+<li><a href="javaIO2.html#RTFToC7"> FixJavaDoc - An Example</a></ol>
+<li><a href="javaIO2.html#RTFToC8"> StreamTokenizer</a><ol>
+<li><a href="javaIO2.html#RTFToC9"> Terms and Defaults</a><ol>
+<li><a href="javaIO2.html#RTFToC10"> EOL Example</a>
+<li><a href="javaIO2.html#RTFToC11"> Default Comment Character</a>
+<li><a href="javaIO2.html#RTFToC12"> Quote Character</a></ol>
+<li><a href="javaIO2.html#RTFToC13"> Some Real Parsing</a></ol></ol>   <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+<br>
+<i>The Java Programming Language</i>, Arnold and Gosling, Chapter 11<br>
+<br>
+On-line Java Documentation<br>
+<br>
+Java source code<br>
+<br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide1">Doc 18 Java IO: File, StreamTokenizer Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+File
+</a></h2></center>
+<br>
+java.io.File contains operations on files and directories<br>
+
+
+<b><center>
+Constants
+</center></b>
+<br>
+pathSeparator   (  unix =  :  )<br>
+   The system dependent path separator string. <br>
+pathSeparatorChar    (  unix =  :  ) <br>
+   The system dependent path separator character. <br>
+separator   (  unix = /  )<br>
+   The system dependent file separator String. <br>
+separatorChar   (  unix = /  )<br>
+   The system dependent file separator character. <br>
+
+
+<b><center>
+Constructors
+</center></b>
+<br>
+File(String) <br>
+   Creates a File object. <br>
+File(String, String) <br>
+   Creates a File object from the specified directory. <br>
+File(File, String) <br>
+   Creates a File object (given a directory File object). <br>
+
+
+<b><center>
+File Methods
+</center></b>
+
+<TABLE BORDER>
+   <TR>
+      <TD>canRead()</TD><TD>getParent() </TD><TD>length() </TD>
+   </TR>
+   <TR>
+      <TD>canWrite()</TD><TD>getPath() </TD><TD>list() </TD>
+   </TR>
+   <TR>
+      <TD>delete()</TD><TD>hashCode() </TD><TD>list(FilenameFilter) </TD>
+   </TR>
+   <TR>
+      <TD>equals(Object)</TD><TD>isAbsolute() </TD><TD>mkdir() </TD>
+   </TR>
+   <TR>
+      <TD>exists()</TD><TD>isDirectory() </TD><TD>mkdirs() </TD>
+   </TR>
+   <TR>
+      <TD>getAbsolutePath()</TD><TD>isFile() </TD><TD>renameTo(File) </TD>
+   </TR>
+   <TR>
+      <TD>getName()</TD><TD>lastModified() </TD><TD>toString() </TABLE>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 18 Java IO: File, StreamTokenizer Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ File Info
+</center></b>
+<br>
+A file is specified by a path name, either<br>
+
+
+<dl><dl>
+<dt>absolute path name 
+<dt>
+<dt>path name relative to the current working directory</dl></dl>
+<br>
+The path name must follow the naming conventions of the host platform. <br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 18 Java IO: File, StreamTokenizer Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC3">
+Creating Directories
+</a></h3></center>
+
+
+<pre>
+import java.io.File;
+import java.io.IOException;
+
+class CreatingDirectories
+   {
+   public static void main( String args[] ) throws IOException
+      {
+      // One directory
+      File courseDirectory = new File( "cs535" );
+      courseDirectory.mkdir();
+      
+      // Subdirectory
+      File gradesDirectory = new File( "cs535/grades" );
+      gradesDirectory.mkdir();
+      
+      // Multiple directories
+      // test and this must exist before this will work
+      File  oneAtATime  =  new File(  "test/this/out"  );
+      boolean createResult = oneAtATime.mkdir();
+
+      if ( createResult )
+         System.out.println( "Created test/this/out");
+      else
+         System.out.println( "Failed to create test/this/out");
+
+      // creates all four directories at once
+      File  severalAtOnce  =  new File( "second/test/of/this"  );
+      
+      if ( !severalAtOnce.exists() )
+         createResult = severalAtOnce.mkdirs();
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+Failed to create test/this/out<br>
+Created second/test/of/this<br>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 18 Java IO: File, StreamTokenizer Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC4">
+Creating Files
+</a></h3></center>
+
+<pre>
+import java.io.*;
+
+class Test
+   {
+   public static void main( String args[] ) throws IOException
+      {
+      // Open/Create file for writing
+
+      FileWriter writeableFile = new FileWriter( "RightHere" );
+      
+      // Open file for reading, IOException if does not exists
+
+      FileReader info = new FileReader( "ReadMe");
+      
+      // Safer Way
+
+      File readMe = new File( "ReadeMe" );
+      FileReader moreInfo;
+      if ( readMe.exists() )
+         moreInfo = new FileReader( readMe );
+      
+      // Open/Create file for appending
+
+      boolean append = true;
+      FileWriter exam = new FileWriter( "exam", append );
+      PrintWriter cout = new PrintWriter( 
+            new BufferedWriter( exam ));
+      
+      cout.println( "Question One: Write a class to...");
+      cout.close();
+      }
+   }
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 18 Java IO: File, StreamTokenizer Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC5">
+Some File Data
+</a></h3></center>
+
+<pre>
+import java.io.*;
+import java.util.*
+class FileInfo
+   {
+   public static void main( String args[] ) throws IOException
+      {
+      File exam = new File( "Exam" );
+
+      System.out.println( "Absolute Path: " + 
+                              exam.getAbsolutePath()  );
+
+      System.out.println( "Path: " + exam.getPath()  );
+
+      System.out.println( "Name: " + exam.getName()  );
+
+      System.out.println( "Parent: " + exam.getParent()  );
+
+      System.out.println( "Can read: " + exam.canRead()  );
+
+      System.out.println( "Can write: " + exam.canWrite()  );
+
+      System.out.println( "Length: " + exam.length()  );
+
+      System.out.println( "Modified?: " + exam.lastModified()  );
+      System.out.println( "Modified!: " + 
+                              new Date(exam.lastModified())  );
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+Absolute Path: /Programming/JavaPrograms/classNotes/Exam<br>
+Path: Exam<br>
+Name: Exam<br>
+Parent: null<br>
+Can read: true<br>
+Can write: true<br>
+Length: 710<br>
+Modified?: 877380994000<br>
+Modified!: Mon Oct 20 12:56:34 ADT 1997<br>
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 18 Java IO: File, StreamTokenizer Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC6">
+Machine Independence
+</a></h3></center>
+
+<pre>
+
+</pre>
+Be
+careful about embedding Unix (Dos, Mac) specific files names in programs
+
+<pre>
+
+import java.io.*;
+class  MachineIndependentFileNames
+   {
+   public  static  void  main( String  args[]  )
+      {
+      String  macFile  =  ":home:ma:whitney:cs596:grades";
+
+      String currentPlatformFile
+           =  gradeFile.replace( ':', File.separatorChar );
+
+      }
+   }
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 18 Java IO: File, StreamTokenizer Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC7">
+FixJavaDoc - An Example
+</a></h3></center>
+<br>
+JavaDoc produces HTML documentation from Java source code<br>
+<br>
+However it assumes that some items ( images, standard docs) are in a fixed
+position<br>
+<br>
+Will write a program to read all .html files in a directory and modify them to
+properly access images etc. using local resources<br>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 18 Java IO: File, StreamTokenizer Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Listing all files in a Directory
+</center></b>
+
+
+<pre>
+import java.io.*;
+
+class ListAll
+   {
+   public static void main( String args[] ) throws IOException
+      {
+      File currentDirectory = new File( "." );
+      String[] listing = currentDirectory.list();
+      
+      for ( int k = 0; k &lt; listing.length; k++ )
+         System.out.println( listing[k] );
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+Property<br>
+randomNumbers.html<br>
+randomNumbers.java<br>
+readableSerialize.html<br>
+readableSerialize.java<br>
+ReadingFileExample.java<br>
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 18 Java IO: File, StreamTokenizer Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Listing all .html files in a Directory
+</center></b>
+
+
+<pre>
+import java.io.*;
+
+class TheNoReuseWay
+   {
+   public static void main( String args[] ) throws IOException
+      {
+      File currentDirectory = new File( "." );
+      String[] listing = currentDirectory.list();
+      
+      for ( int k = 0; k &lt; listing.length; k++ )
+         if ( listing[k].endsWith( ".html" ))
+            System.out.println( listing[k] );
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+randomNumbers.html<br>
+readableSerialize.html<br>
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 18 Java IO: File, StreamTokenizer Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Listing all .html files in a Directory With Reuse
+</center></b>
+
+
+<pre>
+import java.io.*;
+
+class Test
+   {
+   public static void main( String args[] ) throws IOException
+      {
+      File currentDirectory = new File( "." );
+      String[] listing = currentDirectory.list( 
+            new FileExtensionFilter("html"));
+      
+      for ( int k = 0; k &lt; listing.length; k++ )
+         System.out.println( listing[k] );
+      }
+   }
+
+public class FileExtensionFilter implements FilenameFilter
+   {
+   String fileExtension;
+   
+   public FileExtensionFilter( String extension )
+      {
+      if ( extension.startsWith( "." ))
+         fileExtension = extension;
+      else
+         fileExtension = "." + extension;
+      }
+
+    public  boolean accept(File dir, String name)
+      {
+      if ( name.endsWith( fileExtension ) )
+         return true;
+      else
+         return false;
+      }
+   }
+</pre>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide11">Doc 18 Java IO: File, StreamTokenizer Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Processing the File
+</center></b>
+
+
+<pre>
+   static final String imageURL = 
+      "src=\"http://www.eli.sdsu.edu/doc/images";
+   static final String imageReference = "src=\"images";
+   static Random randomNumber = new Random();
+   
+   public static void correctImageReference( String fileName) 
+         throws Exception
+      {
+      File originalFile = new File( fileName );
+      File scratchFile =  scratchFile();
+      PrintWriter cout = null;
+      StringReplaceReader fixed = null;
+         
+      BufferedReader bufferedFile = 
+         new BufferedReader( new FileReader( originalFile ) );
+      
+      fixed = new StringReplaceReader( 
+               bufferedFile, imageReference, imageURL);
+         
+      cout = new PrintWriter
+         ( new BufferedWriter( new FileWriter( scratchFile )));
+      
+      cout.print( fixed.contents() );
+         
+      cout.close();
+      fixed.close();
+         
+      originalFile.delete();
+      scratchFile.renameTo( originalFile);
+      }
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 18 Java IO: File, StreamTokenizer Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Finding a Unique name for a Temporary file
+</center></b>
+
+<pre>
+
+   /**
+    * Return a file which has a name
+    * that does not exist in the current directory
+    */
+   public static File scratchFile()
+      {
+
+      String newFileName;
+      File newFile;
+      do
+         {
+         newFileName = "" + randomNumber.nextInt();
+         newFile = new File( newFileName);
+         }
+      while ( newFile.exists() );
+
+      return newFile;
+      }
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 18 Java IO: File, StreamTokenizer Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ The Listing for Now
+</center></b>
+
+<pre>
+/**
+ * This class fixes a problem with javadoc. Javadoc assumes that
+ * all images are in a subdirectory of your current directory.
+ * This class reads all files in the current directory that 
+ * end in ".html". All references to standard java documentation
+ * images in these files are modified to get the images over 
+ * the network from www.eli.sdsu.edu.
+ *
+ * @author Peter Proud-Madruga, Roger Whitney
+ * @version 0.8 20 October 1997
+ */
+class FixJavaDoc
+   {
+   static final String imageURL = "src=\"http://www.eli.sdsu.edu/doc/images";
+   static final String imageReference = "src=\"images";
+   static Random randomNumber = new Random();
+   
+   public static void main( String args[] ) throws Exception
+      {
+      File currentDirectory = new File( "." );
+      String[] listing = currentDirectory.list( new FileExtensionFilter("html"));
+      
+      for ( int k = 0; k &lt; listing.length; k++ )
+         {
+         System.out.println( "Processing file: " + listing[k]);
+         correctImageReference( listing[k] );
+         }
+      }
+   /**
+    * Replaces all occurances of the string imageReference with 
+    * the string imageURL in the file "fileName"
+    */
+   public static void correctImageReference( String fileName)
+      {
+      File originalFile = new File( fileName );
+      File scratchFile =  scratchFile();
+      PrintWriter cout = null;
+      StringReplaceReader fixed = null;
+      try
+         {
+         BufferedReader bufferedFile = 
+            new BufferedReader( new FileReader( originalFile ) );
+         
+         //   StringReplaceReader will replace all occurrances
+         // of imageReference with imageURL
+         fixed = new StringReplaceReader( 
+                  bufferedFile, imageReference, imageURL);
+         
+         cout = new PrintWriter
+            ( new BufferedWriter( new FileWriter( scratchFile )));
+         
+         // fixed.contents returns file contents after making the 
+         // changes
+         cout.print( fixed.contents() );
+         
+         // can't delete or rename file that has an open stream 
+         cout.close();
+         fixed.close();
+         
+         originalFile.delete();
+         scratchFile.renameTo( originalFile);
+         }
+         
+      // only files that exist are opened for reading
+      catch (FileNotFoundException shouldNotHappen)
+         {
+         System.err.println( "FileNotFoundException on existing file");
+         shouldNotHappen.printStackTrace();
+         }
+         
+      catch (IOException ioError )
+         {
+         System.err.println( "IO error while processing file: " + 
+               fileName);
+         ioError.printStackTrace();
+         
+         cout.close();
+         scratchFile.delete();
+         }
+      }
+   
+   /**
+    * Return a file which has a name
+    * that does not exist in the current directory
+    */
+   public static File scratchFile()
+      {
+      String newFileName;
+      File newFile;
+      do
+         {
+         newFileName = "" + randomNumber.nextInt();
+         newFile = new File( newFileName);
+         }
+      while ( newFile.exists() );
+      return newFile;
+      }
+   }
+<hr><DIV ALIGN=right><pre><A name="slide14">Doc 18 Java IO: File, StreamTokenizer Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h2>
+<a name="RTFToC8">
+StreamTokenizer
+</a></h2></center>
+
+
+<b><center>
+Methods
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>commentChar(int) </TD><TD>pushBack() </TD>
+   </TR>
+   <TR>
+      <TD>eolIsSignificant(boolean) </TD><TD>quoteChar(int) </TD>
+   </TR>
+   <TR>
+      <TD>lineno() </TD><TD>resetSyntax() </TD>
+   </TR>
+   <TR>
+      <TD>lowerCaseMode(boolean) </TD><TD>slashSlashComments(boolean) </TD>
+   </TR>
+   <TR>
+      <TD>nextToken() </TD><TD>slashStarComments(boolean) </TD>
+   </TR>
+   <TR>
+      <TD>ordinaryChar(int) </TD><TD>toString() </TD>
+   </TR>
+   <TR>
+      <TD>ordinaryChars(int, int) </TD><TD>whitespaceChars(int, int) </TD>
+   </TR>
+   <TR>
+      <TD>parseNumbers() </TD><TD>wordChars(int, int) </TABLE>
+<br>
+<br>
+StreamTokenizer <br>
+
+
+<dl><dl>
+<dt>More complex than the StringTokenizer
+<dt>Designed to parse "Java-style" input
+<dt>Parses numbers
+<dt>Parses Java-style comments</dl></dl>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide15">Doc 18 Java IO: File, StreamTokenizer Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ nextToken
+</center></b>
+<br>
+Returns the type of the next token<br>
+<br>
+Places token type in field ttype<br>
+<br>
+Places the token in a public field<br>
+
+
+<dl><dl>
+<dt>sval  for string (or word )
+<dt>nval for number (declared a double not Double)</dl></dl>
+
+
+<b><center>
+Token Types
+</center></b>
+<br>
+TT_WORD
+
+<dl><dl>
+<dt>
+<dt>A string (word) was scanned
+<dt>The string field sval contains the word scanned
+<dt></dl></dl>
+TT_NUMBER
+
+<dl><dl>
+<dt>
+<dt>A number was scanned
+<dt>Only decimal floating-point numbers (with or without a decimal point) are
+recognized
+<dt></dl></dl>
+TT_EOL<br>
+
+
+<dl><dl>
+<dt>End-of-line scanned
+<dt></dl></dl>
+TT_EOF<br>
+
+
+<dl><dl>
+<dt>End-of-file scanned</dl></dl>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide16">Doc 18 Java IO: File, StreamTokenizer Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Simple Example
+</center></b>
+
+<pre>
+import java.io.*;
+
+class  Tokenizer  
+   {
+   public static void main( String args[] ) throws Exception 
+      {
+      String sample = "this 123 is an 3.14 \n simple test";
+      InputStream in;
+      in = new StringBufferInputStream( sample );
+      StreamTokenizer parser = new StreamTokenizer( in );
+      
+      while ( parser.nextToken() != StreamTokenizer.TT_EOF )
+         {
+         if ( parser.ttype == StreamTokenizer.TT_WORD)
+            System.out.println( "A word: " + parser.sval );
+         else if  ( parser.ttype == StreamTokenizer.TT_NUMBER )
+            System.out.println( "A number: " + parser.nval );
+         else if  ( parser.ttype == StreamTokenizer.TT_EOL )
+            System.out.println( "EOL" );
+         else
+            System.out.println( "Other: " + (char) parser.ttype );
+         }   
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+A word: this<br>
+A number: 123<br>
+A word: is<br>
+A word: an<br>
+A number: 3.14<br>
+A word: simple<br>
+A word: test<br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide17">Doc 18 Java IO: File, StreamTokenizer Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC9">
+Terms and Defaults
+</a></h3></center>
+Special Characters
+
+<dl><dl>
+<dt>Characters that are treated special
+<dt>White space
+<dt>Characters that make up numbers
+<dt>Characters that make up words (tokens)</dl></dl>
+<br>
+Ordinary Characters
+
+<dl><dl>
+<dt>All nonspecial characters</dl></dl>
+
+
+<b><center>
+Default Values
+</center></b>
+<br>
+Word characters
+
+<dl><dl>
+<dt>a - z
+<dt>A - Z
+<dt>ascii values 130 through 255</dl></dl>
+<br>
+White space
+
+<dl><dl>
+<dt>ascii values 0 through 32
+<dt>includes space, tab, line feed, carriage return, escape</dl></dl>
+<br>
+comment character   /<br>
+quote characters     " (double quote)   ' (single quote )<br>
+parse numbers    on<br>
+
+
+<b><center>
+Default to OFF
+</center></b>
+eolIsSignificant    are ends of line significant<br>
+lowerCaseMode   converts all to lower case<br>
+slashSlashComments   recognize /*   */ comments<br>
+slashStarComments   recognize // comments<br>
+<hr><DIV ALIGN=right><pre><A name="slide18">Doc 18 Java IO: File, StreamTokenizer Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Warning
+</center></b>
+
+
+<center>
+Documentation states:
+</center>
+
+
+<pre>
+  public void resetSyntax()
+
+       Resets the syntax table so that all characters are special. 
+</pre>
+<br>
+<br>
+
+
+<center>
+Source code states:
+</center>
+
+
+<pre>
+  public void resetSyntax()
+
+       Resets the syntax table so that all characters are special. 
+</pre>
+<br>
+
+
+<center>
+Source code does:
+</center>
+
+
+<pre>
+  public void resetSyntax()
+
+       Resets the syntax table so that all characters are ordinary. 
+</pre>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide19">Doc 18 Java IO: File, StreamTokenizer Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC10">
+EOL Example
+</a></h3></center>
+
+<pre>
+import java.io.*;
+
+class  Tokenizer  
+   {
+   public static void main( String args[] ) throws Exception 
+      { 
+      String sample = "this 123 is an 3.14 \n simple test";
+      InputStream in =  new StringBufferInputStream( sample );
+      StreamTokenizer parser = new StreamTokenizer( in );
+      parser.eolIsSignificant( true ); 
+      
+      while ( parser.nextToken() != StreamTokenizer.TT_EOF )
+         {
+         if ( parser.ttype == StreamTokenizer.TT_WORD)
+            System.out.println( "A word: " + parser.sval );
+         else if  ( parser.ttype == StreamTokenizer.TT_NUMBER )
+            System.out.println( "A number: " + parser.nval );
+         else if  ( parser.ttype == StreamTokenizer.TT_EOL )
+            System.out.println( "EOL" );
+         else
+            System.out.println( "Other: " + (char) parser.ttype );
+         }   
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+A word: this<br>
+A number: 123<br>
+A word: is<br>
+A word: an<br>
+A number: 3.14<br>
+EOL<br>
+A word: simple<br>
+A word: test<br>
+<hr><DIV ALIGN=right><pre><A name="slide20">Doc 18 Java IO: File, StreamTokenizer Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC11">
+Default Comment Character
+</a></h3></center>
+
+
+<pre>
+import java.io.*;
+
+class  Tokenizer  
+   {
+   public static void main( String args[] ) throws Exception 
+      { 
+      String sample = "this 123 /is an 3.14 \n simple test";
+
+      InputStream in = new StringBufferInputStream( sample );
+      StreamTokenizer parser = new StreamTokenizer( in );
+      
+      while ( parser.nextToken() != StreamTokenizer.TT_EOF )
+         {
+         if ( parser.ttype == StreamTokenizer.TT_WORD)
+            System.out.println( "A word: " + parser.sval );
+         else if  ( parser.ttype == StreamTokenizer.TT_NUMBER )
+            System.out.println( "A number: " + parser.nval );
+         else if  ( parser.ttype == StreamTokenizer.TT_EOL )
+            System.out.println( "EOL" );
+         else
+            System.out.println( "Other: " + (char) parser.ttype );
+         }   
+      }
+   }
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+A word: this<br>
+A number: 123<br>
+A word: simple<br>
+A word: test<br>
+<hr><DIV ALIGN=right><pre><A name="slide21">Doc 18 Java IO: File, StreamTokenizer Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC12">
+Quote Character
+</a></h3></center>
+
+
+<pre>
+import java.io.*;
+class  Tokenizer  
+   {
+   public static void main( String args[] ) throws Exception 
+      { 
+      String sample = "this #123 /is an 3.14# \n simple test";
+
+      InputStream in = new StringBufferInputStream( sample );
+      StreamTokenizer parser = new StreamTokenizer( in );
+
+      parser.quoteChar( '#' );
+
+      while ( parser.nextToken() != StreamTokenizer.TT_EOF )
+         {
+         if ( parser.ttype == StreamTokenizer.TT_WORD)
+            System.out.println( "A word: " + parser.sval );
+         else if  ( parser.ttype == StreamTokenizer.TT_NUMBER )
+            System.out.println( "A number: " + parser.nval );
+         else if  ( parser.ttype == StreamTokenizer.TT_EOL )
+            System.out.println( "EOL" );
+         else
+            System.out.println( "Other: " + (char) parser.ttype +
+                           "sval: " + parser.sval );
+         }   
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+A word: this<br>
+Other: #sval: 123 /is an 3.14<br>
+A word: simple<br>
+A word: test<br>
+<hr><DIV ALIGN=right><pre><A name="slide22">Doc 18 Java IO: File, StreamTokenizer Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ \n always counts between Quote Characters
+</center></b>
+
+
+<pre>
+import java.io.*;
+class  Tokenizer  
+   {
+   public static void main( String args[] ) throws Exception 
+      { 
+      String sample = "this #123 /is an 3.14 \n simple # test";
+
+      InputStream in = new StringBufferInputStream( sample );
+      StreamTokenizer parser = new StreamTokenizer( in );
+
+      parser.quoteChar( '#' );
+
+      while ( parser.nextToken() != StreamTokenizer.TT_EOF )
+         {
+         if ( parser.ttype == StreamTokenizer.TT_WORD)
+            System.out.println( "A word: " + parser.sval );
+         else if  ( parser.ttype == StreamTokenizer.TT_NUMBER )
+            System.out.println( "A number: " + parser.nval );
+         else if  ( parser.ttype == StreamTokenizer.TT_EOL )
+            System.out.println( "EOL" );
+         else
+            System.out.println( "Other: " + (char) parser.ttype +
+                           "sval: " + parser.sval );
+         }   
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+A word: this<br>
+Other: #sval: 123 /is an 3.14 <br>
+A word: simple<br>
+Other: #sval:  test<br>
+<hr><DIV ALIGN=right><pre><A name="slide23">Doc 18 Java IO: File, StreamTokenizer Slide # 23</A><A href="slide23.ram"><!slide23 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Some Parsing Fun
+</center></b>
+
+<pre>
+import java.io.*;
+class  Tokenizer  {
+   public static void main( String args[] ) throws Exception { 
+
+      String sample = "this #123 /is an 3.14 \n simple # test";
+
+      InputStream in = new StringBufferInputStream( sample );
+      StreamTokenizer parser = new StreamTokenizer( in );
+
+      parser.wordChars( 0, 255 );
+      parser.ordinaryChar( 's' );
+
+      while ( parser.nextToken() != StreamTokenizer.TT_EOF )
+         {
+         if ( parser.ttype == StreamTokenizer.TT_WORD)
+            System.out.println( "A word: " + parser.sval );
+         else if  ( parser.ttype == StreamTokenizer.TT_NUMBER )
+            System.out.println( "A number: " + parser.nval );
+         else if  ( parser.ttype == StreamTokenizer.TT_EOL )
+            System.out.println( "EOL" );
+         else
+            System.out.println( "Other: " + (char) parser.ttype +
+                           "sval: " + parser.sval );
+         }   
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+A word: thi
+Other: ssval: null
+A word: #123 /i
+Other: ssval: null
+A word: an 3.14 
+ 
+Other: ssval: null
+A word: imple # te
+Other: ssval: null
+A word: t
+<hr><DIV ALIGN=right><pre><A name="slide24">Doc 18 Java IO: File, StreamTokenizer Slide # 24</A><A href="slide24.ram"><!slide24 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC13">
+Some Real Parsing
+</a></h3></center>
+
+<pre>
+class  Tokenizer  
+   {
+   public static void main( String args[] ) throws Exception 
+      { 
+
+      String sample = "name=value; sam = \n A";
+
+      InputStream in = new StringBufferInputStream( sample );
+      StreamTokenizer parser = new StreamTokenizer( in );
+
+      parser.wordChars( 0, 255 );
+      parser.whitespaceChars( 0, 32 );
+      parser.ordinaryChar( ';' );
+      parser.ordinaryChar( '=' );
+
+      while ( parser.nextToken() != StreamTokenizer.TT_EOF )
+         {
+         if ( parser.ttype == StreamTokenizer.TT_WORD)
+
+         // same as previous examples
+         }   
+      }
+   }
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+A word: name<br>
+Other: =sval: null<br>
+A word: value<br>
+Other: ;sval: null<br>
+A word: sam<br>
+Other: =sval: null<br>
+A word: A<br>
+<hr><DIV ALIGN=right><pre><A name="slide25">Doc 18 Java IO: File, StreamTokenizer Slide # 25</A><A href="slide25.ram"><!slide25 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Getting Fancy
+</center></b>
+
+
+<pre>
+class  Tokenizer  
+   {
+   public static void main( String args[] ) throws Exception 
+      { 
+      String sample = "name with space=value # a commment\n; "
+                     + " 'sam =cat' = \n A";
+
+      InputStream in = new StringBufferInputStream( sample );
+      StreamTokenizer parser = new StreamTokenizer( in );
+
+      parser.wordChars( 0, 255 );
+      parser.whitespaceChars( 9, 13 ); //tab, line feed, return
+      parser.ordinaryChar( ';' );
+      parser.ordinaryChar( '=' );
+      parser.commentChar( '#' );
+      parser.quoteChar( '\'' );
+
+      while ( parser.nextToken() != StreamTokenizer.TT_EOF )
+         {
+         // Same as other examples
+         }   
+      }
+   }
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+A word: name with space<br>
+Other: =sval: null<br>
+A word: value <br>
+Other: ;sval: null<br>
+Other: 'sval: sam =cat<br>
+Other: =sval: null<br>
+A word: A<br>
+<hr><DIV ALIGN=right><pre><A name="slide26">Doc 18 Java IO: File, StreamTokenizer Slide # 26</A><A href="slide26.ram"><!slide26 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Toggling
+</center></b>
+
+
+<pre>
+   public static void main( String args[] ) throws Exception 
+      { 
+      String sample = "name;with;space=value # a commment\n; "
+                     + "sam &amp; cat = \n A";
+      InputStream in = new StringBufferInputStream( sample );
+      StreamTokenizer parser = new StreamTokenizer( in );
+
+      parser.wordChars( 0, 255 );
+      parser.whitespaceChars( 9, 13 ); //tab, line feed, return
+      parser.ordinaryChar( '=' );
+      parser.commentChar( '#' );
+
+      while ( parser.nextToken() != StreamTokenizer.TT_EOF )
+         {
+         if ( parser.ttype == StreamTokenizer.TT_WORD)
+            System.out.println( "A word: " + parser.sval );
+         else if  ( parser.ttype == '=' )
+            {
+            System.out.println( "=: ");
+            parser.ordinaryChar( ';' );
+            parser.wordChars( '=', '=' );
+            }
+         else if  ( parser.ttype == ';' )
+            {
+            System.out.println( ";: " );
+            parser.ordinaryChar( '=' );
+            parser.wordChars( ';', ';' );
+            }
+         else
+            System.out.println( "Error: " + (char) parser.ttype +
+                           "sval: " + parser.sval );
+         }   
+      }
+<hr><DIV ALIGN=right><pre><A name="slide27">Doc 18 Java IO: File, StreamTokenizer Slide # 27</A><A href="slide27.ram"><!slide27 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Output
+</center></b>
+A word: name;with;space<br>
+=: <br>
+A word: value <br>
+;: <br>
+A word: sam &amp; cat <br>
+=: <br>
+A word: A<br>
+<br>
+</body></html><br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall97/cs535/notes/javaIO2/javaIO2.html&width=0&type=alt>
+</sub> visitors since 22-Oct-97
+</center>
+

@@ -1,0 +1,975 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 25, Jini Distributed Events
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Jini Distributed Events
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../jiniLease/jiniLease.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../reggieProblems/reggieProblems.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 13-Apr-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 25, Jini Distributed Events </H3></CENTER>
+<UL>
+<A HREF="jiniEvent.html#Heading1">References</A><BR>
+<A HREF="jiniEvent.html#Heading2">Distributed Events</A><BR>
+<UL>
+<A HREF="jiniEvent.html#Heading3">Classes &amp; Interfaces </A><BR>
+<UL>
+<A HREF="jiniEvent.html#Heading4">Interface net.jini.core.event.RemoteEventListener</A><BR>
+<A HREF="jiniEvent.html#Heading5">net.jini.core.event.RemoteEvent</A><BR>
+<A HREF="jiniEvent.html#Heading6">net.jini.core.event.EventRegistration</A><BR>
+</UL>
+</UL>
+<A HREF="jiniEvent.html#Heading7">Distributed Event Example</A><BR>
+<UL>
+<A HREF="jiniEvent.html#Heading8">RemoteCounter</A><BR>
+<A HREF="jiniEvent.html#Heading9">RemoteCounterImpl</A><BR>
+<UL>
+<A HREF="jiniEvent.html#Heading10">RemoteCounterImpl &#8211; Counter Methods</A><BR>
+<A HREF="jiniEvent.html#Heading11">RemoteCounterImpl &#8211; Notify Listeners</A><BR>
+<A HREF="jiniEvent.html#Heading12">RemoteCounterImpl &#8211; Landlord Methods</A><BR>
+<A HREF="jiniEvent.html#Heading13"> RemoteCounterImpl &#8211; Check for expired leases</A><BR>
+<A HREF="jiniEvent.html#Heading14">RemoteCounterImpl &#8211; Helper methods</A><BR>
+</UL>
+<A HREF="jiniEvent.html#Heading15">LeasedEventData </A><BR>
+<A HREF="jiniEvent.html#Heading16">RegisterCounter</A><BR>
+<A HREF="jiniEvent.html#Heading17">RemoteCounterClient </A><BR>
+<A HREF="jiniEvent.html#Heading18">CounterEventClient</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR>Jini&#8482;
+Distributed Event Specification Version 1.0 January 25, 1999
+<BR>
+
+<dl><dl>
+<dt>Available
+at: 
+<A HREF="http://www.sun.com/jini/specs/index.html">http://www.sun.com/jini/specs/index.html</A></dl></dl>
+<BR>Jini
+API, Local on-line version at: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html">http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 25, Jini Distributed Events Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Distributed
+Events<A NAME="Index1"></A><A NAME="Index2"></A></H1>
+<BR>
+Jini&#8217;s
+distributed events system allows code in one VM to register to be notified of
+an event in another VM. 
+<BR>
+<BR>The
+objects involved in a distributed event system are
+<BR><BR>
+<UL>
+<LI>   The
+object that registers interest in an event
+<LI>   Event
+generator - the object in which an event occurs 
+<LI>   Remote
+event listener - the recipient of event notifications
+<LI>   Remote
+event &#8211; object passed from generator to listener to indicate event occurred
+</UL><BR>Differences
+from single VM events
+<BR><BR>
+<UL>
+<LI>   Communication
+failure
+<LI>   Listener
+quits before remote event occurs
+</UL><BR>
+Remote
+event listening is leased. This allows the event generator to remove stale
+listeners from its notification list. An event generator uniquely labels (with
+a long) all different types of events it generates. An event generator provides
+sequence numbers for each event it generates. The number must increase. When
+two events of the same type are generated, the one generated later must have a
+larger sequence number. Ideally the sequence numbers of two consecutive events
+(of the same type) differ by one.
+<BR><BR>
+
+<b><center>
+Types
+of Notification
+
+</center></b>
+<BR>One
+time notification
+<BR>
+
+<dl><dl>
+<dt>After
+the listener registers for an event, it is notified of the next event of the
+proper type generated. The listener is then removed from the list of listeners
+for that type of event. If the listener wants another notification, it must
+register again.
+</dl></dl>
+Repeatable<BR>
+
+<dl><dl>
+<dt>The
+listener is not removed from the list of listeners after being notified of an
+event.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 25, Jini Distributed Events Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Classes
+&amp; Interfaces 
+</H2>
+<BR>RemoteEventListener<BR>RemoteEvent<BR>EventRegistration<BR><BR>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Interface
+net.jini.core.event.RemoteEventListener<A NAME="Index3"></A><A NAME="Index4"></A></H3>
+<BR>
+A
+Remote event listener must be registered with the event generator. The method
+used to register for an event is not specified by Jini. To be registered for a
+remote event an object must implement the RemoteEventListener interface. This
+interface is a Remote interface. This means that the Remote event listener must
+have a rmi stub (generated by rmic) and be exported (either explicitly or by
+being a subclass of java.rmi.server.UnicastRemoteObject or
+java.rmi.activation.Activatable). The event generator notifies the listener of
+an event by calling the notify method. If the listener does not recognize the
+type of event sent to it, the listener can throw the UnknownEventException. The
+event generator should then remove the listener from the list of listeners for
+that type of event.
+<BR>
+<BR>
+
+<PRE>
+public void notify( RemoteEvent theEvent )
+   throws UnknownEventException, java.rmi.RemoteException
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 25, Jini Distributed Events Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+net.jini.core.event.RemoteEvent<A NAME="Index5"></A><A NAME="Index6"></A></H3>
+<BR>A
+RemoteEvent object contains the following:
+<BR><BR>
+<UL>
+<LI>   An
+identifier for the kind of event in which interest has been registered
+<LI>   
+A
+reference to the object in which the event occurred
+<LI>   
+A
+sequence number identifying the instance of the event type
+<LI>   An
+object that was passed in, as part of the registration of interest in the event
+by the registrant
+</UL>The
+later data, the handback<A NAME="Index7"></A>,
+is given to the event generator when an object is registered as an event
+listener. It can be used to store data the listener needs to process the event.
+It relieves the listener from having to store this data for each event it
+registers for. This could be handy when the object that deals with the event is
+activatable. The handback is of type java.rmi.MarshalledObject. The event
+generator does not have to support the handback object. If the listener does
+not use the handback object, null can be supplied when registering with the
+event generator.
+<BR><BR>
+<b><center>
+Constructor
+</center></b>
+
+<PRE>
+RemoteEvent(java.lang.Object source, 
+   long eventID,
+   long seqNum,
+   java.rmi.MarshalledObject handback)
+</PRE>
+
+<b><center>
+Methods
+</center></b>
+
+<PRE>
+getID() 
+getRegistrationObject() 
+getSequenceNumber() 
+getSource()
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 25, Jini Distributed Events Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+net.jini.core.event.EventRegistration<A NAME="Index8"></A><A NAME="Index9"></A></H3>
+<BR>
+When
+a listener is registered with an event generator, the generator is to return an
+EventRegistration object. This object contains the following information:
+<BR>
+<BR>Event
+registration lease
+<BR><BR>Event
+type
+<BR><BR>Event
+source
+<BR><BR>Current
+event type sequence number
+<BR><BR>
+
+<b><center>
+Constructor
+</center></b>
+
+<PRE>
+EventRegistration(long eventID, 
+   java.lang.Object source, 
+   Lease lease, 
+   long seqNum)
+</PRE>
+
+<b><center>
+Methods
+</center></b>
+
+<PRE>
+getID() 
+getLease() 
+getSequenceNumber() 
+getSource()
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 25, Jini Distributed Events Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading7"></A><H1 ALIGN=CENTER>
+Distributed
+Event Example<A NAME="Index10"></A></H1>
+In
+this example a single counter object acts as a server. It supports one type of
+remote event: decrease. When the decrease method of the counter is called all
+listeners are notified and removed from the listener list. 
+<BR><BR>
+
+<b><center>
+Classes
+in Example
+
+</center></b>
+RemoteCounter<BR>
+
+<dl><dl>
+<dt>Remote
+interface for counters.
+</dl></dl>
+RemoteCounterImpl<BR>
+
+<dl><dl>
+<dt>A
+counter object that supports leased distributed events. Implements
+RemoteCounter and 
+Landlord
+interfaces. Needs a stub class generated.
+</dl></dl>
+LeasedEventData<BR>
+
+<dl><dl>
+<dt>Used
+by RemoteCounterImpl to store information about remote event listeners and
+their leases. 
+</dl></dl>
+RegisterCounter<BR>
+
+<dl><dl>
+<dt>Registers
+a RemoteCounterImpl object as a Jini service
+</dl></dl>
+RemoteCounterClient<BR>
+
+<dl><dl>
+<dt>Calls
+the increase() and decrease() methods in the RemoteCounter Jini service
+</dl></dl>
+CounterEventClient<BR>
+
+<dl><dl>
+<dt>A
+remote event listener that listens for a counter object to generate the
+decrease event. Needs a stub class generated.
+</dl></dl>
+<BR>
+When
+I generated the stub classes for this example I had to explicitly give rmic a
+path to the required Jini jar files, even though those jar files are standard
+extension on the jdk used to run the examples. An example of generating a stub:
+<BR><BR>rmic
+-classpath
+.:/export/home/whitney/lib/jini1_0/lib/jini-core.jar:/export/home/whitney/lib/jini1_0/lib/sun-util.jar:/export/home/whitney/lib/jdk1.2/jre/lib/rt.jar
+RemoteCounterImpl
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 25, Jini Distributed Events Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Example
+Source Code
+</center></b>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+RemoteCounter<A NAME="Index11"></A></H2>
+
+<PRE>
+package whitney.jini.examples.event;
+import java.rmi.MarshalledObject;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import net.jini.core.event.EventRegistration;
+import net.jini.core.event.RemoteEventListener;
+import net.jini.core.lease.LeaseDeniedException;
+public interface RemoteCounter extends Remote
+   {
+   public abstract int increase() throws RemoteException;
+   public abstract int decrease() throws RemoteException;
+   public abstract int count()  throws RemoteException;
+   public EventRegistration addDecreaseListener( RemoteEventListener 
+      decreaseListener, MarshalledObject handbackObject ) 
+      throws RemoteException, LeaseDeniedException;
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 25, Jini Distributed Events Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+RemoteCounterImpl<A NAME="Index12"></A></H2>
+
+<PRE>
+package whitney.jini.examples.event;
+import com.sun.jini.lease.landlord.Landlord;
+import com.sun.jini.lease.landlord.LandlordLease.Factory;
+import com.sun.jini.lease.landlord.LandlordLease;
+import com.sun.jini.lease.landlord.LandlordLeaseFactory;
+import com.sun.jini.lease.landlord.LeasedResource;
+import java.rmi.MarshalledObject;
+import java.rmi.RemoteException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import net.jini.core.event.EventRegistration;
+import net.jini.core.event.RemoteEventListener;
+import net.jini.core.event.UnknownEventException;
+import net.jini.core.lease.Lease;
+import net.jini.core.lease.LeaseDeniedException;
+public class RemoteCounterImpl extends Thread 
+   implements RemoteCounter, Landlord {
+   private static final  long DECREASE_ID = 0;
+   
+   private long decreaseEventSequence = 0;
+   
+   private final long maxLeaseDuration = 1000 * 60 * 2; //2 minutes
+   private int leasesCreated = 0;
+   LandlordLeaseFactory leaseFactory = new LandlordLease.Factory();
+   HashMap activeLeases = new HashMap();
+   private int count;
+   
+   public RemoteCounterImpl(  ) { this( 0); }
+   
+   public RemoteCounterImpl(  int initialCount) {
+      count = initialCount;
+   }
+   
+   public String toString() { return "Counter("  + count + ")"; }
+      
+   // Count interface methods
+   public int count() { return count; }
+   public int increase() {
+      printMessage(  "Increase called" );
+      return ++count;
+   }
+   public int decrease() {
+      decreaseEventSequence++;
+      printMessage(  "Decrease called" );
+      notifyDecreaseListeners();
+      return --count;
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 25, Jini Distributed Events Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+RemoteCounterImpl
+&#8211; Counter Methods
+</H3>
+<BR>
+
+<PRE>
+   public EventRegistration addDecreaseListener( RemoteEventListener 
+      decreaseListener, MarshalledObject handbackObject ) 
+      throws RemoteException, LeaseDeniedException {
+      printMessage(  "Register listener" );
+      Object cookie = newLeaseCookie();
+      long leaseExpiration = maxLeaseDuration + now();
+      Lease eventLease = 
+         leaseFactory.newLease( cookie, this, leaseExpiration );
+      printMessage(  "Create EventRegistration" );
+      EventRegistration decreaseReg = new EventRegistration( 
+         DECREASE_ID, this, eventLease, decreaseEventSequence);
+         
+      LeasedEventData eventData = 
+         new LeasedEventData( leaseExpiration,decreaseListener, handbackObject );
+      activeLeases.put( cookie, eventData );
+      printMessage(  "End register listener" );
+      return decreaseReg;
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 25, Jini Distributed Events Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+RemoteCounterImpl
+&#8211; Notify Listeners
+</H3>
+<BR>
+
+<PRE>
+   private void notifyDecreaseListeners() {
+      printMessage(  "Start notify of event" );
+      long now = now();
+      Map clonedMap;
+      synchronized ( activeLeases ) {
+         clonedMap = (Map) activeLeases.clone();
+         activeLeases.clear();
+      }
+      printMessage(  "Cloned map" );
+      Iterator listeners = clonedMap.values().iterator();
+      while ( listeners.hasNext() ) {
+         LeasedEventData eventInfo = (LeasedEventData) listeners.next();
+         
+         try {
+            printMessage(  "Send notify" );
+            if ( eventInfo.getExpiration() &gt; now )
+               eventInfo.notifyListener(DECREASE_ID, this, decreaseEventSequence );
+         } catch ( UnknownEventException doesntKnow ) {
+            printMessage("UnknownEventException" + doesntKnow.getMessage());
+         } catch ( RemoteException rmiProblem) {
+            printMessage(  "RemoteException" + rmiProblem.getMessage() );
+         }
+      } 
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 25, Jini Distributed Events Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+RemoteCounterImpl
+&#8211; Landlord Methods
+</H3>
+
+<PRE>
+
+   // Landlord methods
+   public  void cancel(java.lang.Object cookie) {
+      printMessage( "Cancel called" );
+      if ( !activeLeases.containsKey( cookie ) )
+         return;
+      
+      synchronized ( activeLeases ) {
+         activeLeases.remove( cookie );
+      }
+   }
+   public void cancelAll(java.lang.Object[] cookie) {
+      for ( int k = 0; k &lt; cookie.length; k++ )
+         cancel( cookie[k] );
+   }
+   public long renew(java.lang.Object cookie, long extension) 
+      throws LeaseDeniedException {
+      printMessage( "Renew called " + extension );
+      synchronized ( activeLeases ) {
+         if ( !activeLeases.containsKey( cookie ) )
+            throw new LeaseDeniedException( "Requested resourse does not exist");
+         
+         long newDuration = Math.min( extension, maxLeaseDuration );
+         
+         LeasedEventData eventLease = 
+            (LeasedEventData) activeLeases.get( cookie);
+         eventLease.setDuration( newDuration  );
+         return newDuration;
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 25, Jini Distributed Events Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+RemoteCounterImpl
+&#8211; Landlord Methods Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   public Landlord.RenewResults renewAll(java.lang.Object[] cookie, 
+         long[] extension) {
+      long renewalGranted[] = new long[ cookie.length ];
+      Exception renewalDenied[] = new Exception[ cookie.length ];
+      
+      for ( int k = 0; k &lt; cookie.length; k++ )
+         try {
+            renewalGranted[k] = renew( cookie[k], extension[k] );
+            renewalDenied[k] = null;
+         } catch (LeaseDeniedException deny ) {
+            renewalGranted[k] = -1;
+            renewalDenied[k] = deny;
+         }
+      return new Landlord.RenewResults(renewalGranted, renewalDenied );
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 25, Jini Distributed Events Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+
+RemoteCounterImpl &#8211; Check for expired leases
+</H3>
+
+<PRE>
+   public void run() {
+      printMessage ( "Run called" );
+      try {
+         while (true) {
+            Thread.sleep( maxLeaseDuration/2 );
+            printMessage ( "CheckAllLeases" );
+            checkAllLeases();
+         }
+      } catch (InterruptedException threadInterupted ) { }
+   }
+   
+   private void checkAllLeases() {
+      synchronized ( activeLeases ) {
+         Iterator counterKeys = activeLeases.keySet().iterator();
+         while (counterKeys.hasNext() ) {
+            Object key = counterKeys.next();
+            if ( hasLeaseExpired( key ) ) {
+               counterKeys.remove();
+               printMessage( "lease expired " + key  );
+            }
+         }
+      }
+   }
+   private boolean hasLeaseExpired( Object cookie ) {
+      LeasedEventData aCounter = (LeasedEventData) activeLeases.get( cookie);
+      
+      long expiration =  aCounter.getExpiration( );
+      printMessage( "lease check " + cookie  + "  duration " + (expiration - now()) );
+      if ( now() &gt;= expiration  )
+         return true;
+      else
+         return false;
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 25, Jini Distributed Events Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+RemoteCounterImpl
+&#8211; Helper methods
+</H3>
+<BR>
+
+<PRE>
+   private Integer newLeaseCookie() {
+      return new Integer( leasesCreated++);
+      }
+   private long now() {
+      return System.currentTimeMillis();
+   }
+   private void printMessage( String message ) {
+      System.out.println( toString()+ " "  + message);
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 25, Jini Distributed Events Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+LeasedEventData<A NAME="Index13"></A>
+</H2>
+
+<PRE>
+package whitney.jini.examples.event;
+import java.rmi.MarshalledObject;
+import java.rmi.RemoteException;
+import java.util.List;
+import java.util.Map;
+import net.jini.core.event.RemoteEvent;
+import net.jini.core.event.RemoteEventListener;
+import net.jini.core.event.UnknownEventException;
+public class LeasedEventData {
+   MarshalledObject handbackObject;
+   RemoteEventListener eventListener;
+   
+   long leaseExpiration;
+   
+   public LeasedEventData( long leaseExpiration,
+                           RemoteEventListener eventListener,
+                           MarshalledObject handbackObject
+                           ) {
+      this.leaseExpiration = leaseExpiration;
+      this.handbackObject = handbackObject;
+      this.eventListener = eventListener;
+      }
+   public long getExpiration() { return leaseExpiration; }
+   public void setExpiration( long newLeaseExpiration) {
+      leaseExpiration =  newLeaseExpiration;
+   }
+      
+   public void setDuration( long newLeaseDuration) {
+      setExpiration( newLeaseDuration + System.currentTimeMillis() );
+   }
+   
+   public void notifyListener(  long eventID, Object eventSource, 
+                                 long eventSequenceNumber ) 
+      throws UnknownEventException, RemoteException {
+      RemoteEvent eventData = 
+         new RemoteEvent( eventSource, eventID, 
+                           eventSequenceNumber, handbackObject );
+      eventListener.notify( eventData );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 25, Jini Distributed Events Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+<A NAME="Heading16"></A><H2 ALIGN=CENTER>
+RegisterCounter<A NAME="Index14"></A></H2>
+
+<PRE>
+package whitney.jini.examples.event;
+import com.sun.jini.lease.LeaseRenewalManager;
+import java.rmi.RMISecurityManager;
+import java.rmi.server.UnicastRemoteObject;
+import net.jini.core.discovery.LookupLocator;    
+import net.jini.core.entry.Entry;
+import net.jini.core.lease.Lease;
+import net.jini.core.lookup.ServiceID;
+import net.jini.core.lookup.ServiceItem;
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.lookup.ServiceRegistration;
+import net.jini.lookup.entry.Name; 
+public class RegisterCounter {
+   public static void main (String[] args) throws Exception {
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("CounterEvent");
+      ServiceID serverID = null;
+      
+      System.out.println ( "Create server" );
+      RemoteCounterImpl theServer = new RemoteCounterImpl();
+      theServer.start();
+      
+      System.out.println ( "Server is started" );
+      RemoteCounter serverStub = 
+         (RemoteCounter) UnicastRemoteObject.exportObject( theServer );
+      System.out.println ( "Server exported" );
+      ServiceItem countServer =  
+         new ServiceItem( serverID, serverStub, serverAttributes);
+      System.out.println ( "Start Jini registration" );
+      
+      ServiceRegistration serverReg =
+         registrar.register(countServer, 1000 * 60 * 5 );
+   
+      System.out.println ( "Server registered" );
+      
+      Lease serverLease = serverReg.getLease();
+      LeaseRenewalManager manageLease = 
+         new LeaseRenewalManager( serverLease, Lease.FOREVER, null );
+      
+      System.out.println ( "Server lookup lease handled" );
+      Thread.sleep( 1000 * 60 * 7 );
+      // Server is just for testing, kill it to save the effort of manual killing it
+      System.out.println ( "Server going down: ");
+      manageLease.cancel(serverLease); //just to be polite
+      UnicastRemoteObject.unexportObject( theServer, true );
+      System.exit( 0 );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 25, Jini Distributed Events Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+<A NAME="Heading17"></A><H2 ALIGN=CENTER>
+RemoteCounterClient<A NAME="Index15"></A>
+</H2>
+
+<PRE>
+package whitney.jini.examples.event;
+import java.io.IOException;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import net.jini.core.discovery.LookupLocator;    
+import net.jini.core.entry.Entry;
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.lookup.entry.Name; 
+public class RemoteCounterClient extends Thread {
+   RemoteCounter myCount;
+   String name;
+      
+   public static void main (String[] args) throws Exception {
+      if (args.length == 0 ) {
+         System.out.println( "Usage: java CounterEventClient clientName");
+         System.exit(0);
+      }
+      RemoteCounterClient aClient =
+         new RemoteCounterClient(args[0], "jini://eli.sdsu.edu", "CounterEvent" );
+      aClient.start();
+   }
+   public RemoteCounterClient(String name, String lookupService, 
+         String serviceName) 
+      throws IOException, RemoteException, ClassNotFoundException {
+      this.name = name;
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ( lookupService );
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ( serviceName );
+      ServiceTemplate template = new ServiceTemplate (null, null, serverAttributes);
+      myCount = (RemoteCounter) registrar.lookup (template);
+      printMessage(  "Have a counter"  );
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 25, Jini Distributed Events Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+
+<b><center>
+RemoteCounterClient
+- Continued
+
+</center></b>
+
+<PRE>
+
+   public void run() {
+      printMessage(  "Start run method"  );
+      try {
+         for ( int k = 0; k &lt; 5; k ++ )
+            callCounter();
+      } catch (Exception threadKilled ) {
+         printMessage( "Exiting on exception: " + threadKilled.getMessage() );
+      }
+      printMessage( "Exiting" );
+   }
+   
+   private void callCounter() throws InterruptedException, RemoteException {
+      for ( int k = 0; k &lt; 5; k ++ ) {
+         myCount.increase();
+         sleep( 1000 * 4 );
+      }
+      
+      printMessage(  "Calling decrease" );
+      myCount.decrease();   
+   }
+      
+   private void printMessage( String message ) {
+      System.out.println( "CounterClient " + name + " "  + message);
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 25, Jini Distributed Events Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+<A NAME="Heading18"></A><H2 ALIGN=CENTER>
+CounterEventClient<A NAME="Index16"></A></H2>
+
+<PRE>
+package whitney.jini.examples.event;
+import com.sun.jini.lease.LeaseListener;
+import com.sun.jini.lease.LeaseRenewalEvent;
+import com.sun.jini.lease.LeaseRenewalManager;
+import java.io.IOException;
+import java.rmi.MarshalledObject;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import java.rmi.server.UnicastRemoteObject;
+import net.jini.core.discovery.LookupLocator;    
+import net.jini.core.entry.Entry;
+import net.jini.core.event.EventRegistration;
+import net.jini.core.event.RemoteEvent;
+import net.jini.core.event.RemoteEventListener;
+import net.jini.core.event.UnknownEventException;
+import net.jini.core.lease.Lease;
+import net.jini.core.lease.LeaseDeniedException;
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.lookup.entry.Name; 
+import net.jini.core.lease.LeaseMap;
+import net.jini.core.lease.LeaseException;
+public class CounterEventClient extends Thread 
+   implements LeaseListener, RemoteEventListener {
+   RemoteCounter myCount;
+   String name;
+   EventRegistration decreaseRegistration;
+   LeaseMap leases;
+   long leaseDuration;
+   
+   public static void main (String[] args) throws Exception {
+      if (args.length == 0 ) {
+         System.out.println( "Usage: java CounterEventClient clientName");
+         System.exit(0);
+      }
+      CounterEventClient aClient =
+         new CounterEventClient(args[0], "jini://eli.sdsu.edu", "CounterEvent" );
+      aClient.start();
+      }
+   // RemoteEventListener method
+   public void notify(RemoteEvent theEvent) 
+      throws UnknownEventException, RemoteException {
+      if (theEvent.getID() != decreaseRegistration.getID() )
+         throw new UnknownEventException("Do not notify me of these events");
+      printMessage( "Received decrease event " + theEvent.getID() );
+      printMessage( "Count after decrease is " + myCount.count() );
+      leases.remove( decreaseRegistration.getLease() );
+      registerForRemoteEvent();
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 25, Jini Distributed Events Slide # 20</A><!firstVideo20></pre></DIV>
+</PRE>
+
+<b><center>
+CounterEventClient
+- Continued
+
+</center></b>
+
+<PRE>
+   //LeaseListener method
+   public void notify(LeaseRenewalEvent lostLease) {
+      Exception deniedReason = lostLease.getException();
+      if (deniedReason != null )
+         printMessage( "Lost lease because: " + deniedReason );
+      else
+         printMessage( "Lost lease, no reason available" );
+   }
+   private void registerForRemoteEvent() throws RemoteException {
+      printMessage( "Start registration for decrease event "  );
+      try {
+         MarshalledObject handbackObject = new MarshalledObject( "Not used" );
+         decreaseRegistration = 
+            myCount.addDecreaseListener( this, handbackObject );
+         Lease eventLease = decreaseRegistration.getLease();
+         long leaseDuration = eventLease.getExpiration() - now() - 100;
+         leases = eventLease.createLeaseMap(leaseDuration ); 
+         printMessage( "Lease duration " +  leaseDuration );
+         printMessage( "Registered for decrease event "  );
+      } catch (LeaseException noRegistration ) {
+         printMessage( "Registration for decrease event refused"  );
+      } catch (IOException marshallingProblem ) {
+         printMessage( "Marshalling problem"  );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 25, Jini Distributed Events Slide # 21</A><!firstVideo21></pre></DIV>
+</PRE>
+
+<b><center>
+CounterEventClient
+- Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   public CounterEventClient(String name, String lookupService, 
+         String serviceName) 
+      throws IOException, RemoteException, ClassNotFoundException {
+      this.name = name;
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ( lookupService );
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ( serviceName );
+      ServiceTemplate template = new ServiceTemplate (null, null, serverAttributes);
+      myCount = (RemoteCounter) registrar.lookup (template);
+      printMessage(  "Have a counter"  );
+      RemoteEventListener notifyMe = (RemoteEventListener) 
+         UnicastRemoteObject.exportObject( this );
+      registerForRemoteEvent();
+   }
+   private long leaseDuration() {
+      return decreaseRegistration.getLease().getExpiration() &#8211; 
+         System.currentTimeMillis();
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 25, Jini Distributed Events Slide # 22</A><!firstVideo22></pre></DIV>
+</PRE>
+
+<b><center>
+CounterEventClient
+- Continued
+
+</center></b>
+
+<PRE>
+
+   // Maintain the lease
+   public void run() {
+      while ( isLeaseValid() ) {
+         try {
+            sleep( 1000 * 30 );
+            leases.renewAll();
+            printMessage( "Lease duration: " + leaseDuration() );
+         } catch (LeaseException denied ) {
+            printMessage( "Lease renewal denied. Reason give: " +
+               denied.getMessage() );
+         } catch (Exception threadKilled ) {
+            printMessage( "Exiting on exception: " + threadKilled.getMessage() );
+            break;
+         }
+      }
+   }
+   private boolean isLeaseValid() {
+      if (leaseDuration() &gt; 0 )
+         return true;
+      else
+         return false;
+   }
+   private void printMessage( String message ) {
+      System.out.println( "CounterClient " + name + " "  + message);
+   }
+   private long now() { return System.currentTimeMillis(); }
+}
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../jiniLease/jiniLease.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/jiniEvent/jiniEvent.html&width=0&type=alt>
+	</SUB> visitors since 13-Apr-99
+	&nbsp&nbsp&nbsp<A HREF="../reggieProblems/reggieProblems.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

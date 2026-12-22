@@ -1,0 +1,353 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS596: Doc 16, States and Classes
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 16, States and Classes
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Mar 13, 1997</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Doc 16, States and Classes </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>States and Classes </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...The Basic Idea </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Strawman </TD><TD> slide #    3</TD></TR>
+<TR VALIGN=top><TD>...CardboardMan Driver Program </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>...Issue - The State of the States </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>...SoggyCardboardMan NoAuth </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>...TinMan NoAuth </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>...Issue - How to create Just One
+Object </TD><TD> slide #   11</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>The Picture </TD><TD> slide #   12</TD></TR>
+</TABLE>
+<A NAME="XXYXX"></A><hr><DIV ALIGN=right><pre><A name="slide1">Doc 16, States and Classes Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>States and Classes<B></H1>
+An Example<BR>
+SPOP</B><BR>
+</CENTER><P>
+Example protocol: Simple Post Office Protocol (SPOP)<P>
+Command have the same functionality as POP but are limited
+to the following:<P>
+<UL>
+<LI> USER &ltusername&gt <BR>
+<LI> PASS &ltpassword&gt <BR>
+<LI> LIST <BR>
+<LI> RETR &ltmessage number&gt <BR>
+<LI> QUIT</UL>
+<BR>
+We have the following names for the states:<P>
+<UL>
+<LI> NoAuth <BR>
+<LI> HaveUser <BR>
+<LI> Process <BR>
+<LI> Invalid <BR>
+<LI> Quit</UL>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 16, States and Classes Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>The Basic Idea</H2>
+</CENTER><BR>
+<CENTER><IMG SRC="SpopStates.gif" WIDTH=345 HEIGHT=267 ALIGN=baseline><BR>
+<BR>
+</CENTER><BR>
+Each method (pass, user, etc.) performs the proper action for
+the given state and returns the next state<P>
+SPopState is abstract state with the default behavior for each
+method<P>
+Server is done with client when we reach the Quit state, so I did
+not add methods to that state<hr><DIV ALIGN=right><pre><A name="slide3">Doc 16, States and Classes Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Strawman<B> Driver Program</B></H2>
+</CENTER><PRE>class SPopServer implements ServerEngine 
+     {
+     DataInputStream     input;
+     PrintStream     output;
+     
+     // some stuff removed, see DateServer, Doc 10, slide 8
+
+     public void run()
+          {
+          try
+               {
+               SPopState currentState = new NoAuth();
+               do
+                    {
+                    String inputLine = input.readLine();
+                    if ( inputLine.startsWith( "PASS" ) )
+                         currentState = currentState.pass();
+
+                    else if ( inputLine.startsWith( "USER" ) )
+                         currentState = currentState.user();
+                    etc.
+                    
+                    send response to client
+                    }
+               while ( ! currentState instanceof Quit  );
+               input.close();
+               output.close();
+               }
+          }     
+     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 16, States and Classes Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Issues<BR>
+</CENTER></B><BR>
+The methods of SPopState and child classes:<P>
+<DL>
+<DD>need arguments<P>
+<DD>need to return two values: next state and response to user</DL>
+<P>
+<CENTER><B>Solution</B><BR>
+</CENTER><BR>
+Pass in arguments<P>
+Let one argument be a response object, which state can
+modify by adding proper response<P>
+<BR>
+So create SPopResponse class!<P>
+What are the responsibilities of SPopResponse?<P>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 16, States and Classes Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>CardboardMan Driver Program</H2>
+</CENTER><PRE>class SPopServer implements ServerEngine 
+     {
+
+     public void run()
+          {
+          try
+               {
+               SPopState currentState = new NoAuth();
+               do
+                    {
+                    String inputLine = input.readLine();
+
+                    SPopResponse answer = new SPopResponse();
+
+                    if ( inputLine.startsWith( "PASS" ) )
+                         currentState = currentState.pass( answer );
+
+                    else if ( inputLine.startsWith( "USER" ) )
+                         currentState = currentState.user( answer );
+                    etc.
+                    
+                    output.println( answer );
+                    }
+               while ( ! currentState instanceof Quit  );
+               input.close();
+               output.close();
+               }
+          }     
+     }</PRE><hr><DIV ALIGN=right><pre><A name="slide6">Doc 16, States and Classes Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>CardboardMan SPOPState</B><BR>
+</CENTER><BR>
+<PRE>public class SPOPState {
+     public SPOPState USER( other arguments,
+                                        SPopResponse serverResponse     )
+     {
+          return defaultAction( serverResponse );
+     }
+
+     public SPOPState PASS( other arguments,
+                              SPopResponse serverResponse     )
+     {
+          return defaultAction( serverResponse );
+     }
+
+     public SPOPState LIST( other arguments,
+                                        SPopResponse serverResponse     )
+     {
+          return defaultAction( serverResponse );
+     }
+
+     private SPOPState defaultAction(          SPopResponse
+                                    serverResponse )
+     {
+          serverResponse.error();
+          return new Invalid();
+     }
+}</PRE><BR>
+<CENTER><hr><DIV ALIGN=right><pre><A name="slide7">Doc 16, States and Classes Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2>Issue - The State of the States<B></H2>
+How do States get past Information?<BR>
+</CENTER></B><BR>
+The NoAuth state gets the user name<P>
+The HaveUser state gets the password<P>
+The HaveUser state  needs the user name to verify password <P>
+But the PASS command from client does not contain user
+name<P>
+<BR>
+The Process state needs user name to get mail messages<P>
+<H2><CENTER>SoggyCardboardMan NoAuth<B></H2>
+<BR>
+</B></CENTER></B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><PRE>public class NoAuth extends SPOPState
+{
+
+     public SPOPState user( some other arguments,
+                                   SPopResponse serverResponse     )
+     {
+          serverResponse = new SPopResponse.ok();
+          String userName = get userName from argument list;
+          return new HaveUser( userName );
+     }
+}
+<CENTER></PRE><BR>
+</CENTER>Now HaveUser object has user name!<BR>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 16, States and Classes Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Problem with State having States?!<BR>
+(Who is on first?)</B><BR>
+</CENTER><BR>
+Each client request can result in creating a new state object<P>
+If a large number of clients connect to a concurrent server at
+the same time, the creation of all the state objects can become
+a performance issue<P>
+Solution is to create one object per state class and reuse it <P>
+If the objects have data fields (data members) then two
+threads can not use the same object<P>
+Solution is to not allow the state classes to have any data fields<P>
+So where do we store the user name so other state objects can
+access it?<P>
+Solution is to create a class to store the data needed by all
+states<P>
+Call this class SPopData<P>
+What are the responsibilities of SPopData?<BR>
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 16, States and Classes Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>TinMan NoAuth<B></H2>
+</CENTER><BR>
+</B><PRE>public class NoAuth extends SPOPState
+     {
+
+     public SPOPState user( some other arguments,SPopData
+data,
+                                   SPopResponse serverResponse     )
+          {
+          serverResponse = new SPopResponse.ok();
+          String userName = get userName from argument list;
+          data.setUserName( userName );
+          return new HaveUser( );
+          }
+     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 16, States and Classes Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER>TinMan SPopServer<BR>
+</CENTER><PRE>class SPopServer implements ServerEngine 
+     {
+
+     public void run()
+          {
+          try
+               {
+               SPopState currentState = new NoAuth();
+               SPopData clientData,
+               do
+                    {
+                    String inputLine = input.readLine();
+
+                    SPopResponse answer = new SPopResponse();
+
+                    if ( inputLine.startsWith( "PASS" ) )
+                         currentState = currentState.pass( clientData, answer );
+
+                    else if ( inputLine.startsWith( "USER" ) )
+                         currentState = currentState.user( clientData, answer );
+                    etc.
+                    
+                    output.println( answer );
+                    }
+               while ( ! currentState instanceof Quit  );
+               input.close();
+               output.close();
+               }
+          }     
+     }
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></PRE><hr><DIV ALIGN=right><pre><A name="slide11">Doc 16, States and Classes Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</B></I></U></STRIKE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE></FONT SIZE><H2><CENTER>Issue - How to create Just One Object</H2>
+</CENTER><BR>
+<PRE>// Only one object of this class can be created
+public class NoAuth extends SPOPState
+     {
+     private static NoAuth _instance = null;
+
+     private NoAuth()     { }
+
+     public static NoAuth getInstance()
+          {
+          if (  _instance == null )
+                _instance = new NoAuth();
+          return _instance;
+          }
+
+     public SPOPState user( some other arguments,SPopData data,
+                                   SPopResponse serverResponse     )
+          {
+          serverResponse = new SPopResponse.ok();
+          String userName = get userName from argument list;
+          data.setUserName( userName );
+          return new HaveUser( );
+          }
+     }
+<B></PRE><BR>
+</B>class Program<BR>
+     {<BR>
+     public void aMethod()<BR>
+          {<BR>
+          X = NoAuth.getInstance();<BR>
+          }<BR>
+     }<BR>
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 16, States and Classes Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<H1><CENTER>The Picture</H1>
+<BR>
+</CENTER><IMG SRC="serverPic.gif" WIDTH=461 HEIGHT=156 ALIGN=baseline><P>
+<BR>
+<CENTER><B>Concurrent Server</B><BR>
+<IMG SRC="concurrentServer.gif" WIDTH=456 HEIGHT=320 ALIGN=baseline><BR>
+</CENTER><hr><DIV ALIGN=right><pre><A name="slide13">Doc 16, States and Classes Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>The Interesting Questions</B><BR>
+</CENTER><BR>
+Who does the actual work?<P>
+<DL>
+<DD>checking the password and user name<P>
+<DD>getting the mail messages</DL>
+<P>
+Who does the mapping from strings to functions?<P>
+<BR>
+How does all this fit together?<P>
+<BR>
+Does anyone understand this?<P>
+<BR>
+<BR>
+<CENTER><B>Special Bonus Question<BR>
+</CENTER></B><BR>
+Can you determine how to eliminate the need for mapping
+from strings to functions without using if statement (or switch
+statements)?
+
+</BODY>
+</HTML>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/states/states.html&width=5>
+</center>
+

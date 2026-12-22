@@ -1,0 +1,421 @@
+<HTML>
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=windows-1252">
+<META NAME="Generator" CONTENT="Microsoft Word 97">
+<TITLE>Doc 4, Java Networking</TITLE>
+</HEAD>
+<BODY LINK="#0000ff">
+
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 4 Java Networking
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Feb  6, 1997</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+
+<H1><A NAME="_Toc379878870">Java Networking</A></H1>
+<I><H2>Java Networking </I><A HREF="#_Toc379878870">*</A><DIR>
+<DIR>
+
+<P>Building a Connection <A HREF="#_Toc379878871">*</A></P>
+<P>IP Connecting Parts <A HREF="#_Toc379878872">*</A></P>
+<P>Simple Java Client <A HREF="#_Toc379878873">*</A></P>
+<P>Socket – Java IP networking <A HREF="#_Toc379878874">*</A></P>
+<P>Socket – Important Methods <A HREF="#_Toc379878875">*</A></P>
+<P>Domain Name Service (DNS) <A HREF="#_Toc379878876">*</A></P>
+<P>DNS Through java.net.InetAddress <A HREF="#_Toc379878877">*</A></P>
+<P>Example use of InetAddress class <A HREF="#_Toc379878878">*</A></P>
+<P>UDP Networking <A HREF="#_Toc379878879">*</A></P>
+<P>Example UDP Client <A HREF="#_Toc379878880">*</A></P>
+<P>Example UDP Client Sample Run <A HREF="#_Toc379878881">*</A></P>
+<H2>&nbsp;</H2></DIR>
+</DIR>
+</H2>
+<hr>
+<H2><A NAME="_Toc379878871">Building a Connection</A></H2>
+<P>Recall, a network connection between two machines is uniquely defined by the following:</P>
+<OL>
+
+<LI>The protocol (TCP or UDP)</LI>
+<LI>The address of the local machine (the one building the connection)</LI>
+<LI>The port number used by the local machine</LI>
+<LI>The address of the remote machine (the one we are connecting to)</LI>
+<LI>The port number used on the remote machine</LI></OL>
+
+<P>&nbsp;</P>
+<P>Identify the parts:</P><DIR>
+<DIR>
+
+<B><CODE><PRE>$ telnet saturn.sdsu.edu 13
+</B>trying 130.191.229.1...
+Connected to saturn.sdsu.edu.
+Escape character is '^]'.
+Tue Feb 22 15:13:56 2057
+Connection closed by foreign host.
+<B>$</PRE>
+</B></CODE><P>&nbsp;</P>
+<H2>&nbsp;</H2></DIR>
+</DIR>
+
+<hr>
+<H2><A NAME="_Toc379878872">IP Connecting Parts</A></H2>
+<P>Information a client normally needs:</P>
+<TABLE BORDER CELLSPACING=1 BORDERCOLOR="#000000" CELLPADDING=7 WIDTH=654>
+<TR><TD WIDTH="7%" VALIGN="TOP" HEIGHT=36>
+<P></TD>
+<TD WIDTH="45%" VALIGN="TOP" HEIGHT=36>
+<B><P>Information</B></TD>
+<TD WIDTH="48%" VALIGN="TOP" HEIGHT=36>
+<B><P>Data from example</B></TD>
+</TR>
+<TR><TD WIDTH="7%" VALIGN="TOP" HEIGHT=36>
+<P>1.</TD>
+<TD WIDTH="45%" VALIGN="TOP" HEIGHT=36>
+<P>The protocol</TD>
+<TD WIDTH="48%" VALIGN="TOP" HEIGHT=36>
+<P>TCP (implied by the telnet program)</TD>
+</TR>
+<TR><TD WIDTH="7%" VALIGN="TOP" HEIGHT=36>
+<P>2.</TD>
+<TD WIDTH="45%" VALIGN="TOP" HEIGHT=36>
+<P>The name of the server machine</TD>
+<TD WIDTH="48%" VALIGN="TOP" HEIGHT=36>
+<P>Saturn.sdsu.edu</TD>
+</TR>
+<TR><TD WIDTH="7%" VALIGN="TOP" HEIGHT=36>
+<P>3.</TD>
+<TD WIDTH="45%" VALIGN="TOP" HEIGHT=36>
+<P>The port number used on the remote machine</TD>
+<TD WIDTH="48%" VALIGN="TOP" HEIGHT=36>
+<P>13</TD>
+</TR>
+</TABLE>
+
+<P>&nbsp;</P>
+<P>The missing parts:</P>
+<TABLE BORDER CELLSPACING=1 BORDERCOLOR="#000000" CELLPADDING=7 WIDTH=654>
+<TR><TD WIDTH="7%" VALIGN="TOP" HEIGHT=36>
+<P></TD>
+<TD WIDTH="45%" VALIGN="TOP" HEIGHT=36>
+<B><P>Information</B></TD>
+<TD WIDTH="48%" VALIGN="TOP" HEIGHT=36>
+<B><P>Where does it come from?</B></TD>
+</TR>
+<TR><TD WIDTH="7%" VALIGN="TOP" HEIGHT=36>
+<P>4.</TD>
+<TD WIDTH="45%" VALIGN="TOP" HEIGHT=36>
+<P>The address of the local machine</TD>
+<TD WIDTH="48%" VALIGN="TOP" HEIGHT=36>
+<P>This is automatically retrieved from the operating system.</TD>
+</TR>
+<TR><TD WIDTH="7%" VALIGN="TOP" HEIGHT=36>
+<P>5.</TD>
+<TD WIDTH="45%" VALIGN="TOP" HEIGHT=36>
+<P>The port number used on the local machine</TD>
+<TD WIDTH="48%" VALIGN="TOP" HEIGHT=36>
+<P>This is automatically generated for the program by the operating system. Effectively, the OS assigns a random port number within a known range of ports. (1024 - 5000)</TD>
+</TR>
+</TABLE>
+
+<P>&nbsp;</P>
+<hr>
+<H2><A NAME="_Toc379878873">Simple Java Client</A></H2>
+<PRE>import java.net.*;
+import java.io.*;
+
+public class GetTime
+   {
+   public static void main(String[] args)
+      {
+      Socket   client = null;
+      try
+         {
+         <CODE>client</CODE> = new Socket("saturn.sdsu.edu", 13);
+         }
+      catch (UnknownHostException hostError)
+         {
+         System.err.println(hostError.getMessage());
+         System.exit(1);
+         }
+      catch (IOException genericError)
+         {
+         System.err.println(genericError.getMessage());
+         System.exit(1);
+         }
+      try
+         {
+         DataInputStream in =
+                 new DataInputStream(client.getInputStream());
+         String   inputLine;
+         while ((inputLine = in.readLine()) != null)
+            {
+            System.out.println("Received: " + inputLine);
+            }
+         }
+      catch (IOException IOError)
+         {
+         System.err.println(IOError.getMessage());
+         System.exit(1);
+         }
+      }
+   }</PRE>
+<hr>
+<H2><A NAME="_Toc379878874">Socket – Java IP networking</A></H2>
+<P><A HREF="http://www.sdsu.edu/doc/java/java.net.Socket.html">java.net.Socket</A></P>
+<P>&nbsp;Several constructors:</P>
+
+<UL>
+<LI>Socket(String hostname, int portNumber) </LI>
+<LI>Socket(String hostname, int portNumber, boolean useTCP) </LI>
+<LI>Socket(InetAddress hostAddress, int portNumber) </LI>
+<LI>Socket(InetAddress hostAddress, int portNumber, boolean useTCP)</LI></UL>
+
+<P>&nbsp;The constructor builds the connection</P>
+<P>Exceptions throws by the constructors:</P>
+<TABLE BORDER CELLSPACING=1 BORDERCOLOR="#000000" CELLPADDING=7 WIDTH=624>
+<TR><TD WIDTH="41%" VALIGN="TOP" HEIGHT=29>
+<P><B>Exception</B></TD>
+<TD WIDTH="59%" VALIGN="TOP" HEIGHT=29>
+<B><P>Reason it is raised</B></TD>
+</TR>
+<TR><TD WIDTH="41%" VALIGN="TOP" HEIGHT=29>
+<P>UnknownHostException</TD>
+<TD WIDTH="59%" VALIGN="TOP" HEIGHT=29>
+<P>The specified host is not valid or cannot be looked up</TD>
+</TR>
+<TR><TD WIDTH="41%" VALIGN="TOP" HEIGHT=29>
+<P>net.SocketException</TD>
+<TD WIDTH="59%" VALIGN="TOP" HEIGHT=29>
+<P>Something went wrong while attempting to build a connection. Most common cause is "Connection refused" which means there is no service for the specified port</TD>
+</TR>
+<TR><TD WIDTH="41%" VALIGN="TOP" HEIGHT=29>
+<P>IOException</TD>
+<TD WIDTH="59%" VALIGN="TOP" HEIGHT=29>
+<P>Catchall. The java.net.*Exception classes are all derived from this.</TD>
+</TR>
+</TABLE>
+
+<hr>
+<H2>&nbsp;</H2>
+<H2><A NAME="_Toc379878875">Socket – Important Methods</A></H2>
+<I><DL>
+<DT>close()</DT>
+</I><DD>Terminates an existing connection.</DD>
+<I><DT>getInputStream()</I> and <I>getOutputStream()</DT>
+</I><DD>These provide access to IO through the connection.  <B>NOTE</B>, network IO is always done in packets.  This may produce strange results.  Solution: use the Buffered IO classes.</DD>
+<I><DT>getLocalPort()</DT>
+</I><DD>#5 of the missing data!</DD>
+</DL>
+<P>&nbsp;</P>
+<P>&nbsp;</P>
+<P>&nbsp;</P>
+<H2>&nbsp;</H2>
+<hr>
+<H2><A NAME="_Toc379878876">Domain Name Service (DNS)</A></H2>
+<P>Some useless trivia:</P>
+
+<UL>
+<LI>The standard Unix DNS software is called <B>BIND</B> (Berkeley Internet Name Domain) </LI>
+<LI>The program that provides the DNS service is called <B>named</B> (name daemon)</LI></UL>
+
+<P>&nbsp;</P>
+<P>Main purposes of DNS are:</P>
+
+<UL>
+<LI>Convert host and domain names into IP addresses</LI>
+<LI>Convert IP addresses into host and domain names</LI></UL>
+
+<P>&nbsp;</P>
+<P>Why do we use DNS?</P>
+
+<UL>
+<LI>IP addresses are hard to remember</LI>
+<LI>Allows for a level of abstraction, easing migration and maintenance</LI></UL>
+
+<DL>
+<DT>&nbsp;</DT>
+</DL>
+<P>Some reasons why a DNS interface is generally non-trivial:</P>
+
+<UL>
+<LI>A hostname can have any number of IP addresses</LI>
+<LI>An IP address can have any number of hostnames</LI></UL>
+
+<H2>&nbsp;</H2>
+<hr>
+<H2><A NAME="_Toc379878877">DNS Through java.net.InetAddress</A></H2>
+<P>There are no public constructors</P>
+<P>An InetAddress object can only be created by methods in the java.net package</P>
+<P>Basic methods:</P>
+<TABLE BORDER CELLSPACING=1 CELLPADDING=7 WIDTH=594>
+<TR><TD WIDTH="40%" VALIGN="TOP" HEIGHT=36>
+<P>String getHostName()</TD>
+<TD WIDTH="60%" VALIGN="TOP" HEIGHT=36>
+<P>Returns the name of the machine identified by the InetAddress.  </TD>
+</TR>
+<TR><TD WIDTH="40%" VALIGN="TOP" HEIGHT=36>
+<P>byte[] getAddress()</TD>
+<TD WIDTH="60%" VALIGN="TOP" HEIGHT=36>
+<P>Returns an array of four bytes with the IP address.</TD>
+</TR>
+</TABLE>
+
+<P>&nbsp;</P>
+<P>&nbsp;Static methods used to access the DNS:</P>
+<TABLE BORDER CELLSPACING=1 CELLPADDING=7 WIDTH=594>
+<TR><TD WIDTH="40%" VALIGN="TOP" HEIGHT=36>
+<P>InetAddress getByName(String)</TD>
+<TD WIDTH="60%" VALIGN="TOP" HEIGHT=36>
+<P>Lookup the address of a machine.  </TD>
+</TR>
+<TR><TD WIDTH="40%" VALIGN="TOP" HEIGHT=36>
+<P>InetAddress getLocalHost()</TD>
+<TD WIDTH="60%" VALIGN="TOP" HEIGHT=36>
+<P>#4 of the missing data!</TD>
+</TR>
+<TR><TD WIDTH="40%" VALIGN="TOP" HEIGHT=36>
+<P>InetAddress[] getAllByName(String)</TD>
+<TD WIDTH="60%" VALIGN="TOP" HEIGHT=36>
+<P>Lookup all addresses for a machine.</TD>
+</TR>
+</TABLE>
+
+<P>&nbsp;</P>
+<H2>&nbsp;</H2>
+<hr>
+<H2><A NAME="_Toc379878878">Example use of InetAddress class</A></H2>
+<PRE>import java.net.InetAddress;
+
+public class SimpleDNS
+   {
+
+   public static void main(String[] args)
+      {
+      try
+         {
+         InetAddress address =
+            InetAddress.getByName(args[0]);
+         byte ip[] = address.getAddress();
+
+         for (int octet=0; octet &lt; ip.length; octet++)
+            {
+            System.out.print(((int)ip[octet]) &amp; 0xff);
+            }
+         System.out.println();
+         }
+      catch (IOException DNSerror)
+         {
+            System.err.println(DNSerror.getMessage());
+            System.exit(1);
+         }
+      }
+   }
+}</PRE>
+<P>&nbsp;</P>
+<P>$ <B>java SimpleDNS </B><A HREF="http://www.sdsu.edu/"><B>www.sdsu.edu</B></A></P>
+<P>130.191.13.5.</P>
+<P>$</P>
+<hr>
+<H2><A NAME="_Toc379878879">UDP Networking</A></H2>
+<P>UDP == User Datagram Protocol</P>
+<P>Features:</P>
+<P>&nbsp;</P>
+
+<UL>
+<LI>No reliable delivery</LI>
+<LI>No reliable order</LI>
+<LI>Little overhead</LI>
+<LI>No connection</LI></UL>
+
+<P>&nbsp;</P>
+<P>Steps in using datagrams:</P>
+<P>&nbsp;</P>
+
+<UL>
+<LI>Create a packet</LI>
+<LI>Send or receive the packet</LI></UL>
+
+<H2>&nbsp;</H2>
+<hr>
+<H2><A NAME="_Toc379878880">Example UDP Client</A></H2>
+<PRE>import java.net.*;
+
+public class UDPTest
+   {
+   public static void main(String[] args)
+                            throws Exception
+      {
+      DatagramSocket  socket;
+      DatagramPAcket  packet;
+      InetAddress     address;
+      byte[]          message = new byte[256];
+
+      //
+      // Send empty request
+      //
+      socket = new DatagramSocket();
+      address=InetAddress.getByName(&quot;saturn.sdsu.edu&quot;);
+      packet = new DatagramPacket(message,
+                          message.length, address, 13);
+      socket.send(packet);
+
+      //
+      // Receive reply and display on screen
+      //
+      packet = new DatagramPacket(message,
+                                  message.length);
+      socket.receive(packet);
+      String received =new String(packet.getData(), 0);
+      System.out.println(&quot;Received: &quot; + received);
+
+      Socket.close();
+      }
+   }
+</PRE>
+<H2>&nbsp;</H2>
+<hr>
+<H2><A NAME="_Toc379878881">Example UDP Client Sample Run</A></H2>
+<PRE></PRE>
+<P>$ <B>java UDPTest</P>
+</B><DL>
+<DT>Received: Mon Feb  06 15:55:35 1997</DT>
+</DL>
+<P>$</P>
+<P>&nbsp;</P>
+<P>Problems with this program?</P>
+
+<UL>
+<LI>Request packet dropped</LI>
+<LI>Reply packet dropped</LI></UL>
+
+<DL>
+<DT>&nbsp;</DT>
+</DL>
+<P>What would happen?</P>
+<P>&nbsp;</P>
+<P>Why?</P>
+<P>&nbsp;</P>
+<P>Solutions?</P>
+<P>&nbsp;</P></BODY>
+
+
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/javanet/javanet.html&width=5>
+</center>
+
+</HTML>
+

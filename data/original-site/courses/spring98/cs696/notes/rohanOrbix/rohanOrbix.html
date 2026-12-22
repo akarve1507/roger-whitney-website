@@ -1,0 +1,386 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 25, Using OrbixWeb on Rohan
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Using OrbixWeb on Rohan</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 25, Using OrbixWeb on Rohan </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="rohanOrbix.html#RTFToC1">References</a>
+<li><a href="rohanOrbix.html#RTFToC2"> Settings</a>
+<li><a href="rohanOrbix.html#RTFToC3"> Example</a><ol>
+<li><a href="rohanOrbix.html#RTFToC4">IDL</a>
+<li><a href="rohanOrbix.html#RTFToC5">Programmer Created Classes</a>
+<li><a href="rohanOrbix.html#RTFToC6"> The steps</a></ol>
+<li><a href="rohanOrbix.html#RTFToC7"> Notes for Rohan</a>
+<li><a href="rohanOrbix.html#RTFToC8"> Other Commands</a>
+<li><a href="rohanOrbix.html#RTFToC9"> Implementation Repository (IR)</a></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+<br>
+<i>OrbixWeb Programmer's Guide</i>, IONA Technologies PLC, November 1997,
+various chapters<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 25, Using OrbixWeb on Rohan Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+Settings
+</a></h2></center>
+<br>
+To your classpath add:<br>
+ 
+
+<pre>
+/opt/OrbixWeb3.0/classes 
+</pre>
+<br>
+Make the following changes in your environment (.cshrc etc.)<br>
+
+
+<pre>
+setenv ORBIXWEB_HOME /opt/OrbixWeb3.0
+setenv IT_CONFIG_PATH $ORBIXWEB_HOME
+setenv LD_LIBRARY_PATH $ORBIXWEB_HOME/bin::/usr/local/lib:/usr/openwin/lib:/usr/lib:/usr/ucblib:/usr/dt/lib
+set path = ($ORBIXWEB_HOME/bin $path)
+#
+if (${?MANPATH} == 1) then
+    setenv MANPATH $ORBIXWEB_HOME/man:$MANPATH
+else
+    setenv MANPATH $ORBIXWEB_HOME/man
+endif
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 25, Using OrbixWeb on Rohan Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h2>
+<a name="RTFToC3">
+Example
+</a></h2></center>
+
+<center><h3>
+<a name="RTFToC4">IDL</a></h3></center>
+
+<pre>
+interface Greeter
+   {
+   string name();
+   };
+</pre>
+
+
+<center><h3>
+<a name="RTFToC5">Programmer
+Created Classes
+</a></h3></center>
+
+<pre>
+class InheritedGreeter extends _GreeterImplBase
+   {
+   protected String name;
+   
+   public InheritedGreeter( String name)
+      {
+      this.name = name;
+      }
+      
+   public String name() { return name;}
+   }
+</pre>
+
+
+<pre>
+class TieGreeter implements _GreeterOperations
+   {
+   protected String name;
+   
+   public TieGreeter( String name)
+      {
+      this.name = name;
+      }
+      
+   public String name()  { return name;}
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 25, Using OrbixWeb on Rohan Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Server
+</center></b>
+
+<pre>
+import IE.Iona.OrbixWeb._CORBA;
+import IE.Iona.OrbixWeb.CORBA.ORB;
+
+public class GreeterServer {
+   public static void main (String args[]) {
+      org.omg.CORBA.ORB orb =
+         org.omg.CORBA.ORB.init();
+      
+      Greeter upTown = null;
+      Greeter mountain = null;
+         
+      try {
+         upTown = 
+            new _tie_Greeter( new TieGreeter( "Upton"), "up");
+
+         mountain = new InheritedGreeter( "Mike", "high");
+
+         _CORBA.Orbix.impl_is_ready( "WhitneyTest" );
+         System.out.println("Server going Down");
+      }
+      catch ( org.omg.CORBA.SystemException corbaError) {
+         System.out.println("Exception " + corbaError);
+      }
+   }
+}
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 25, Using OrbixWeb on Rohan Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Client
+</center></b>
+
+<pre>
+import IE.Iona.OrbixWeb._CORBA;
+import org.omg.CORBA.ORB;
+
+public class GreeterClient
+   {
+   public static void main(String args[])
+      {
+      _CORBA.Orbix.setDiagnostics(3);
+      ORB.init();
+      
+      String hostname = "rohan.sdsu.edu";
+      Greeter serverObject;
+      
+      serverObject = GreeterHelper.bind(  ":WhitneyTest", 
+                                    hostname);
+      System.out.println(  ":WhitneyTest\n" + 
+               serverObject.name() );
+      
+      serverObject = GreeterHelper.bind( "up:WhitneyTest", 
+                                    hostname);
+      System.out.println( "up:WhitneyTest\n" + 
+                              serverObject.name() );
+
+      serverObject = GreeterHelper.bind( "high:WhitneyTest", 
+                                       hostname);
+      System.out.println( "high:WhitneyTest\n" + 
+                              serverObject.name() );
+      
+      }
+   }
+</pre>
+<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 25, Using OrbixWeb on Rohan Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC6">
+The steps
+</a></h3></center>
+1. Compile the idl<br>
+
+
+<pre>
+idl Greeter.idl
+
+</pre>
+2.
+Place the implementation files from above into the java_output directory
+created from above<br>
+<br>
+3. Compile the classes in java_output<br>
+
+
+<pre>
+javac *.java
+
+</pre>
+4.
+Register the server<br>
+
+
+<pre>
+putit WhitneyTest -j -addpath /home/ma/whitney/languages/java/whitney/corba/examples/firstExample/java_output GreeterServer
+</pre>
+<br>
+Note the command format is:<br>
+
+
+<pre>
+putit ServeName -j -addpath paths_to_add_to_the_classpath_for_the_server  ServerClass
+</pre>
+<br>
+5. Run the server<br>
+
+
+<pre>
+java GreeterServer
+</pre>
+<br>
+6. Run the client<br>
+
+
+<pre>
+java GreeterClient
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 25, Using OrbixWeb on Rohan Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h2>
+<a name="RTFToC7">
+Notes for Rohan
+</a></h2></center>
+<br>
+1. The OrbixWeb daemon is already running <br>
+
+
+<dl><dl>
+<dt>There is no need to start it</dl></dl>
+<br>
+2. You need to add the proper classpath to your code via the -addpath flag<br>
+<br>
+3. The name service is running<br>
+<br>
+4. prepend your name or userid to your server names to avoid name clashes<br>
+<br>
+5. Your .class files must be world readable before OrbixWeb will activate your
+servers for you (I still have some trouble with activation on rohan)<br>
+
+
+<b><center>
+General Notes
+</center></b>
+
+
+<pre>
+_CORBA.Orbix.setDiagnostics(X);
+</pre>
+<br>
+X = 0 -&gt; no debug output<br>
+X = 1 -&gt; just connections made<br>
+X = 2 -&gt; useful debug level<br>
+X = 3 -&gt; highest level<br>
+<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 25, Using OrbixWeb on Rohan Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC8">
+Other Commands
+</a></h2></center>
+<br>
+catit ServerName<br>
+
+
+<dl><dl>
+<dt>Lists the Implementation Repository (IR) of the server</dl></dl>
+<br>
+killit ServerName<br>
+
+
+<dl><dl>
+<dt>Kills the running server</dl></dl>
+<br>
+lsit <br>
+
+
+<dl><dl>
+<dt>Lists all items in the IR</dl></dl>
+<br>
+pingit<br>
+
+
+<dl><dl>
+<dt>Pings the OrbixWeb daemon</dl></dl>
+<br>
+psit<br>
+
+
+<dl><dl>
+<dt>Lists all server processes currently active</dl></dl>
+<br>
+rmit ServerName<br>
+
+
+<dl><dl>
+<dt>Removes an item from the IR</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 25, Using OrbixWeb on Rohan Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC9">
+Implementation Repository (IR)
+</a></h2></center>
+<br>
+For each registered server (via putit) there is one file in the IR that
+contains information about the server<br>
+<br>
+This information is used to restart the server if it is down when a client
+requests it<br>
+<br>
+Located in /opt/OrbixWeb/config/Repository<br>
+<br>
+While Orbix (via orbixd) supports subdirectories in the IR, OrbixWeb (orbixdj)
+does not support subdirectories at this time<br>
+
+
+<b><center>
+WhitneyTest.imp
+</center></b>
+
+<pre>
+Name           : WhitneyTest
+Comms          : xdr/tcp
+Activation     : shared
+Owner          : whitney
+Launch         : ;
+Invoke         : ;
+ImpRep Version : 2
+no. of servers : 1
+server's port  : 0
+
+     Marker          Launch Command
+
+     *               ###ORBIXWEB### -addpath /home/ma/whitney/languages/java/whitney/corba/examples/firstExample/java_output GreeterServer
+</pre>
+<br>
+<br>
+  
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/rohanOrbix/rohanOrbix.html&width=0&type=alt>
+</sub> visitors since 31-Mar-98
+</center>
+

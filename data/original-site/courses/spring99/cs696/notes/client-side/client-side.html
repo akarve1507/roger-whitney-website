@@ -1,0 +1,681 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 20, Client-side Server, Unicast Join & Leases
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Client-side Server, Unicast Join & Leases
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../jiniDiscovery/jiniDiscovery.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../jinirohan/jinirohan.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 25-Mar-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 20, Client-side Server, Unicast Join & Leases </H3></CENTER>
+<UL>
+<A HREF="client-side.html#Heading1">References</A><BR>
+<A HREF="client-side.html#Heading2">Server &amp; Proxies</A><BR>
+<UL>
+<A HREF="client-side.html#Heading3">Client-side Server</A><BR>
+<UL>
+<A HREF="client-side.html#Heading4">The Example Classes</A><BR>
+<UL>
+<A HREF="client-side.html#Heading5">EncryptionInterface</A><BR>
+<A HREF="client-side.html#Heading6">DirectEncryptionServer</A><BR>
+<A HREF="client-side.html#Heading7">DirectEncryptionClient</A><BR>
+<A HREF="client-side.html#Heading8">RegisterEncryptionService</A><BR>
+</UL>
+<A HREF="client-side.html#Heading9">RegisterEncryptionService Explained</A><BR>
+<A HREF="client-side.html#Heading10">DirectEncryptionClient Explained</A><BR>
+<A HREF="client-side.html#Heading11">Running the Example</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+Jan
+Newmarch&#8217;s Jini Tutorial at: 
+<A HREF="http://pandonia.canberra.edu.au/java/jini/tutorial/Jini.xml">http://pandonia.canberra.edu.au/java/jini/tutorial/Jini.xml</A><BR><BR>Jini
+API, Local on-line version at: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html">http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html</A><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 20, Client-side Server, Unicast Join & Leases Slide # 2</A><!firstVideo2></pre></DIV>
+
+<b><center>
+Jini
+Services
+
+</center></b>
+<BR>Some
+topics we need to cover:
+<BR><BR>
+<UL>
+<LI>   Server
+proxies
+</UL><BR>
+<UL>
+<LI>   Server
+join &amp; leases with lookup service
+</UL><BR>
+<UL>
+<LI>   Restarting
+services &amp; Jini state information
+</UL><BR>
+<UL>
+<LI>   Managing
+leases with clients
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 20, Client-side Server, Unicast Join & Leases Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Server
+&amp; Proxies
+</H1>
+<BR>
+Note
+the presentation of Server Proxies follows very closely to the Simple example
+in Jan Newmarch&#8217;s Jini Tutorial at:
+http://pandonia.canberra.edu.au/java/jini/tutorial/Jini.xml. The server
+provides a different service in this example. A few other details relating to
+RMI usage and registration are also changed. It is instructive to look at both
+examples.
+<BR><BR>
+In
+designing a Jini service there are several different strategies:
+<BR><BR>
+<UL>
+<LI>   Client-side
+server, client downloads the server
+</UL>
+<dl><dl>
+<dt>When
+the client contacts the lookup service the code that provides the actual
+service is downloaded to the client. Think of this as an applet version without
+a browser. While this may not be a common solution, it might make sense in some
+situations.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Client
+downloads a proxy to the server
+</UL>
+<dl><dl>
+<dt>When
+the client contacts the lookup a proxy to the server is downloaded to the
+client. We will look at two different ways of doing this: using an RMI proxy or
+building our own proxy. We have seen using an RMI proxy in other examples.
+Building our own proxy will be covered in a later document.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 20, Client-side Server, Unicast Join & Leases Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Client-side
+Server<A NAME="Index1"></A></H2>
+<BR>Will
+use an encryption server as an example
+<BR><BR>The
+classes:
+<BR>
+<UL>
+<LI>   EncryptionInterface</UL>
+<dl><dl>
+<dt>Interface
+that DirectEncryptionServer implements and the client uses to interact with the
+server
+</dl></dl>
+<UL>
+<LI>   DirectEncryptionServer</UL>
+<dl><dl>
+<dt>Does
+the encryption using xor. Not good encryption, but the interface allows for
+adding more methods of encrypting.
+</dl></dl>
+<UL>
+<LI>   DirectEncryptionClient</UL>
+<dl><dl>
+<dt>Uses
+the server
+</dl></dl>
+<UL>
+<LI>   RegisterEncryptionService</UL>
+<dl><dl>
+<dt>Registers
+the server using unicast join
+</dl></dl>
+<BR>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+The
+Example Classes</H3>
+<A NAME="Heading5"></A><H4 ALIGN=CENTER>
+EncryptionInterface<A NAME="Index2"></A></H4>
+
+<PRE>
+package whitney.jini.examples.serverProxy;
+public interface EncryptionInterface
+   {
+   public String[] encodeTypes();
+   public String encode( String encodeType, String plainText );
+   public String decode( String encodeType, String encodedText);
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 20, Client-side Server, Unicast Join & Leases Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H4 ALIGN=CENTER>
+DirectEncryptionServer<A NAME="Index3"></A></H4>
+
+<PRE>
+package whitney.jini.examples.serverProxy;
+import java.io.Serializable;
+import sdsu.io.XorOutputStream;
+import sdsu.io.XorOutputStream;
+public class DirectEncryptionServer 
+   implements EncryptionInterface, Serializable {
+   private static final String XOR = "xor";
+   private byte mask;
+   private String[] encodeTypes = { XOR };
+   
+   public  DirectEncryptionServer( byte aMask ) {
+      mask = aMask;
+   }
+   
+   public String[] encodeTypes() {
+      return encodeTypes;
+   }
+   public String encode( String encodeType, String plainText ) {
+      if ( encodeType.equals( XOR) )
+         return  xorText( plainText );
+      else // just an example. Save space by not using exception
+         return "";
+   }
+   public String decode( String encodeType, String encodedText) {
+      if ( encodeType.equals( XOR) )
+         return  xorText( encodedText );
+      else // just an example. Save space by not using exception
+         return "";
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 20, Client-side Server, Unicast Join & Leases Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+DirectEncryptionServer
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   private String xorText(String text)  {
+      byte inputBytes[] = text.getBytes();
+      byte[] xorBytes = new byte[inputBytes.length];
+      
+      for (int k = 0; k &lt; inputBytes.length;k++)
+         xorBytes[k ] =(byte) (inputBytes[k] ^ mask);
+      return new String(xorBytes);
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 20, Client-side Server, Unicast Join & Leases Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading7"></A><H4 ALIGN=CENTER>
+DirectEncryptionClient<A NAME="Index4"></A></H4>
+
+<PRE>
+package whitney.jini.examples.serverProxy;
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.discovery.LookupLocator;    
+import net.jini.lookup.entry.Name; 
+import java.rmi.RMISecurityManager;
+public class DirectEncryptionClient{
+   public static void main (String[] args) throws Exception {
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("EncryptionService");
+      ServiceTemplate template = 
+         new ServiceTemplate (null, null, serverAttributes);
+      EncryptionInterface encoder = 
+         (EncryptionInterface) registrar.lookup (template);
+      String testText = "Hi Mom";
+      String encodedText = encoder.encode( "xor", testText );
+      String decodedText = encoder.encode( "xor", encodedText );
+      System.out.println ( "Original Text: " + testText );
+      System.out.println ( "Encoded Text: " + encodedText );
+      System.out.println ( "Decoded Text: " + decodedText );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 20, Client-side Server, Unicast Join & Leases Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+<A NAME="Heading8"></A><H4 ALIGN=CENTER>
+RegisterEncryptionService<A NAME="Index5"></A></H4>
+
+<PRE>
+package whitney.jini.examples.serverProxy;
+import com.sun.jini.lease.LeaseRenewalManager;
+import java.rmi.RMISecurityManager;
+import java.util.Date;
+import net.jini.core.discovery.LookupLocator;    
+import net.jini.core.entry.Entry;
+import net.jini.core.lease.Lease;
+import net.jini.core.lookup.ServiceID;
+import net.jini.core.lookup.ServiceItem;
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.lookup.ServiceRegistration;
+import net.jini.lookup.entry.Name; 
+public class RegisterEncryptionService {
+   public static void main (String[] args) throws Exception {
+      System.setSecurityManager (new RMISecurityManager ());
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("EncryptionService");
+      ServiceID serverID = null;
+      DirectEncryptionServer theServer = 
+         new DirectEncryptionServer((byte) 11);
+      ServiceItem encryptServer =  
+         new ServiceItem( serverID, theServer, serverAttributes);
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      ServiceRegistration serverReg =
+         registrar.register(encryptServer, 1000 * 60 );
+      System.out.println ( "Server registered" );
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 20, Client-side Server, Unicast Join & Leases Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+RegisterEncryptionService
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+      Lease serverLease = serverReg.getLease();
+      LeaseRenewalManager manageLease =
+         new LeaseRenewalManager( serverLease, Lease.FOREVER, null );
+      serverID = serverReg.getServiceID();
+      
+      long now = (new Date()).getTime();
+      long leaseDuration = (serverLease.getExpiration() - now)/1000;
+      System.out.println ( "Server id: " + serverID );
+      System.out.println ( "Server lease: " + serverLease );
+      System.out.println ( "Lease duration in seconds " + leaseDuration );
+      
+      Thread.sleep( 1000 * 60 * 15 );
+      System.out.println ( "Server going down: ");
+      manageLease.cancel(serverLease);
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 20, Client-side Server, Unicast Join & Leases Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+RegisterEncryptionService
+Explained
+</H3>
+Set
+the security manager to allow downloading of reggie code
+<BR><BR>
+
+<PRE>
+      System.setSecurityManager (new RMISecurityManager ());
+</PRE>
+Prepare
+to register server with lookup service using unicast join
+<BR>
+
+<PRE>
+
+      // Entry is used described the attributes of the service
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("EncryptionService");
+      ServiceID serverID = null;
+      // Create the server
+      DirectEncryptionServer theServer = 
+         new DirectEncryptionServer((byte) 11);
+      // Service items contain the data needed to register the service
+      ServiceItem<A NAME="Index6"></A> encryptServer =  
+         new ServiceItem( serverID, theServer, serverAttributes);
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 20, Client-side Server, Unicast Join & Leases Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+
+<b><center>
+RegisterEncryptionService
+Explained Continued
+
+</center></b>
+<BR>Perform
+the unicast join<A NAME="Index7"></A><BR>
+
+<PRE>
+      // Find the lookup service
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+</PRE>
+<BR>
+
+<PRE>
+      // Register the server, the second arugment of register is the 
+      // requested lease time
+      ServiceRegistration serverReg =
+         registrar.register<A NAME="Index8"></A>(encryptServer, 1000 * 60 );
+</PRE>
+
+<dl><dl>
+<dt>ServiceRegistration
+contains information about the registration.
+</dl></dl>
+Handle
+the lease for the server
+<BR>
+
+<dl><dl>
+<dt>The
+LeaseRenewalManager<A NAME="Index9"></A>
+handles renewing the lease for the server with the lookup service. The
+LeaseRenewalManager creates a thread that handles renewal requests. The thread
+sends renewal requests before the lease expires. The null in the constructor
+takes place of a LeaseListener, which would be called when the lease can not be
+renewed. The Lease.FOREVER really means give the longest lease period. With a
+lightly loaded lookup service the longest lease is about 5 minutes.
+</dl></dl>
+
+<PRE>
+      Lease serverLease = serverReg.getLease();
+      LeaseRenewalManager manageLease =
+         new LeaseRenewalManager( serverLease, Lease.FOREVER, null );
+</PRE>
+Print
+out some information about the lease &amp; server registration
+<BR><BR>
+
+<PRE>
+      serverID = serverReg.getServiceID();
+      
+      long now = (new Date()).getTime();
+      long leaseDuration = (serverLease.getExpiration() - now)/1000;
+      System.out.println ( "Server id: " + serverID );
+      System.out.println ( "Server lease: " + serverLease );
+      System.out.println ( "Lease duration in seconds " + leaseDuration );
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 20, Client-side Server, Unicast Join & Leases Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+RegisterEncryptionService
+Explained Continued
+
+</center></b>
+
+<PRE>
+
+</PRE>
+Keep
+the server object &amp; LeaseRenewalManager alive
+<BR>
+
+<dl><dl>
+<dt>Since
+the server object has been uploaded to the lookup service, it is not really
+needed. If the LeaseRenewalManager is not kept alive, the server will be purged
+from the lookup service when the lease expires. This is just a test, so only
+keep the server alive for 15 minutes.
+</dl></dl>
+
+<PRE>
+
+      Thread.sleep( 1000 * 60 * 15 );
+</PRE>
+Be
+polite and cancel the lease<A NAME="Index10"></A>.<BR>
+
+<dl><dl>
+<dt>We
+don&#8217;t need to cancel the lease as the lookup service will cancel it when
+it ends and the lookup service has the server object. Clients do not contact
+this process. If we did not cancel the lease, a client could still download the
+server from the lookup service.
+</dl></dl>
+
+<PRE>
+      System.out.println ( "Server going down: ");
+      manageLease.cancel(serverLease);
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 20, Client-side Server, Unicast Join & Leases Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+DirectEncryptionClient
+Explained
+</H3>
+<BR>Contact
+the lookup service
+<BR><BR>
+
+<PRE>
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+</PRE>
+Request
+a DirectEncryptionServer object
+<BR>
+
+<dl><dl>
+<dt>The
+lookup service downloads a serialized DirectEncryptionServer object. The client
+needs access to the DirectEncryptionServer class to deserialize the object. The
+class can be downloaded dynamically at runtime via http. See the section on
+running the example. The client runs the DirectEncryptionServer object locally.
+</dl></dl>
+
+<PRE>
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("EncryptionService");
+      ServiceTemplate template = 
+         new ServiceTemplate (null, null, serverAttributes);
+      EncryptionInterface encoder = 
+         (EncryptionInterface) registrar.lookup (template);
+</PRE>
+<BR>Interact
+with the DirectEncryptionServer object
+<BR><BR>
+
+<PRE>
+      String testText = "Hi Mom";
+      String encodedText = encoder.encode( "xor", testText );
+      String decodedText = encoder.encode( "xor", encodedText );
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 20, Client-side Server, Unicast Join & Leases Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Running
+the Example
+</H3>
+
+<b><center>
+Class
+Location
+
+</center></b>
+<BR>Client
+Machine needs:
+<BR>
+
+<dl><dl>
+<dt>DirectEncryptionClient
+<dt>EncryptionInterface</dl></dl>
+<BR>Server
+Machine needs:
+<BR>
+
+<dl><dl>
+<dt>EncryptionInterface
+<dt>DirectEncryptionServer
+<dt>RegisterEncryptionService</dl></dl>
+<BR>Lookup
+Service machine needs:
+<BR>
+
+<dl><dl>
+<dt>Does
+not need access to any of the example classes
+</dl></dl>
+<BR>HTTP
+server:
+<BR>
+
+<dl><dl>
+<dt>DirectEncryptionServer</dl></dl>
+
+<dl><dl>
+<dt>This
+class must be accessible by a web server. Since the class in the package
+whitney.jini.examples.serverProxy the class must be a directory structure
+whitney/jini/examples/serverProxy/DirectEncryptionServer.class. In this example
+I used the web server that comes with Jini. The following command was used to
+start the web server on the machine eli.sdsu.edu.
+
+<dt>java
+-jar /opt/jini1_0/lib/tools.jar -port 8880 -dir ~whitney/jini_data
+/jini_http_root 
+
+<dt>I
+placed the directory whitney//jini/examples/serverProxy in the root directory
+for the web server (export/home/whitney/jini_data /jini_http_root). 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 20, Client-side Server, Unicast Join & Leases Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Starting
+the programs
+
+</center></b>
+<BR>
+
+<b><center>
+Jini
+components
+
+</center></b>
+Start
+rmid
+<BR>
+
+<dl><dl>
+<dt>I
+used the command on a UNIX machine:
+
+<dt>rmid
+&amp;
+</dl></dl>
+Start
+reggie
+<BR>
+
+<dl><dl>
+<dt>I
+used the command on a UNIX machine:
+
+<dt>java
+ -jar  /opt/jini1_0/lib/reggie.jar  http://eli.sdsu.edu:8880/reggie-dl.jar
+~whitney/jini_data/policy ~whitney/jini_data/jini_logs/reggie
+whitney.eli.sdsu.edu &amp;
+</dl></dl>
+<BR>Start
+the web server
+<BR>
+
+<dl><dl>
+<dt>I
+used the command on a UNIX machine:
+
+<dt>java
+-jar /opt/jini1_0/lib/tools.jar -port 8880 -dir ~whitney/jini_data
+/jini_http_root 
+</dl></dl>
+<BR>
+
+<b><center>
+The
+Example Code
+
+</center></b>
+<BR>
+The
+codebase property must be set properly to insure that the
+DirectEncryptionServer class in downloaded to the client at runtime. The
+property can be set either on the client side or the server side. For more
+details see Doc 16 Dynamically Downloading Classes at: 
+<A HREF="http://www.eli.sdsu.edu/courses/spring99/cs696/notes/ddc/ddc.html">http://www.eli.sdsu.edu/courses/spring99/cs696/notes/ddc/ddc.html</A>.
+In this example I will set the property on the server side.
+<BR>
+<BR><BR>
+
+<PRE>
+
+</PRE>
+
+<dl><dl>
+<dt>java
+-Djava.rmi.server.codebase=http://eli.sdsu.edu:8880
+whitney.jini.examples.serverProxy.RegisterEncryptionService
+</dl></dl>
+<BR>Start
+the client
+<BR><BR>
+
+<dl><dl>
+<dt>java
+whitney.jini.examples.serverProxy.DirectEncryptionClient
+</dl></dl>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../jiniDiscovery/jiniDiscovery.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/client-side/client-side.html&width=0&type=alt>
+	</SUB> visitors since 25-Mar-99
+	&nbsp&nbsp&nbsp<A HREF="../jinirohan/jinirohan.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

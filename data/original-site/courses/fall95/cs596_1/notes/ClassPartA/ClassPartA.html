@@ -1,0 +1,1077 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 596 OODP: Classes Part A
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596 OODP<br>
+<center>
+C++ Classes Part A
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated Sept. 5, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of C++ Classes Part A Lecture</h3></center>
+<ol>
+<li><a href="ClassPartA.html#RTFToC1">Class</a><ol>
+<li><a href="ClassPartA.html#RTFToC2">Class with Operations</a>
+<li><a href="ClassPartA.html#RTFToC3">Class Members</a>
+<li><a href="ClassPartA.html#RTFToC4">Combining Classes</a>
+<li><a href="ClassPartA.html#RTFToC5">Classes and Files: Style Considerations</a>
+<li><a href="ClassPartA.html#RTFToC6">Classes and Parameters</a>
+<li><a href="ClassPartA.html#RTFToC7">Pointers to Objects</a>
+<li><a href="ClassPartA.html#RTFToC8">Const and Functions </a>
+<li><a href="ClassPartA.html#RTFToC9">Categorizing Function Members by Usage</a></ol></ol>
+<hr><center><h2>
+<a name="RTFToC1">Class</a></h2></center>
+
+<b><center>
+( Module )( Package )As a Record or Struct
+</center></b>
+<br>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount 	// class head
+{					// class body
+	public :
+		float balance;
+};
+
+
+int main()
+{
+	BankAccount customer;
+
+	customer.balance = 2.0;
+	cout &lt;&lt; customer.balance &lt;&lt; "\n";
+	return 0;
+}
+</pre>
+<br>
+<br>
+Output<br>
+<br>
+2
+
+<b><center>
+Second Example
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class StudentRecord
+{
+	public :
+		char firstName[ 20 ];
+		char lastName[ 30 ];
+		float grade;
+		char address[ 100 ];
+
+};
+
+
+int main()
+{
+	StudentRecord good;
+	StudentRecord bad;
+	StudentRecord cs320[ 40 ];
+
+	good.firstName[0] = 'R';		// Where is null terminator?
+	good.lastName[0] =  'W';
+	good.address[0] = 'S';
+	good.grade = 4.0;
+
+	bad = good;			// copies the record
+
+	cs320[ 0 ] = good;
+	cs320[ 1 ].address[0] = 'A';
+	return 0;
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC2">Class
+with Operations
+</a></h3></center>
+
+<pre>
+#include &lt;iostream.h&gt;
+class Stack 
+{
+	public:
+
+		void push( int item );
+		float pop();
+
+		float stackElements[ 100 ];
+		int topOfStack;
+};
+
+void Stack :: push( int item ) 
+{  
+	stackElements[ topOfStack++ ] = item;
+}
+
+float Stack :: pop()
+{  
+	return stackElements[ --topOfStack ];
+}
+
+main() {
+	Stack TreeLinks;			// TreeLinks, Nodes, Papers are 
+	Stack Nodes, Papers;		//  Stack objects
+
+	TreeLinks.topOfStack = 0;
+	Nodes.topOfStack = 0;
+
+	TreeLinks.push( 5.0 );
+	Nodes.push( 3.3 );
+	TreeLinks.push( 9.9 );
+
+	cout &lt;&lt; TreeLinks.pop() &lt;&lt; endl;
+}
+</pre>
+
+<hr><b><center>
+Why Not Struct?
+</center></b>
+
+<pre>
+#include &lt;iostream.h&gt;
+struct Stack 
+{
+	float stackElements[ 100 ];
+	int topOfStack;
+};
+
+void push( Stack&amp; it, int item ) 
+{  
+	it.stackElements[ ( it.topOfStack )++ ] = item;
+}
+
+float pop( Stack&amp; it )
+{  
+	return it.stackElements[ --( it.topOfStack ) ];
+}
+
+int main()
+{
+	Stack TreeLinks;			// TreeLinks, Nodes, Papers are 
+	Stack Nodes, Papers;		//  Stack objects
+
+	TreeLinks.topOfStack = 0;
+	Nodes.topOfStack = 0;
+
+	push( TreeLinks, 5.0 );
+	push( Nodes, 3.3 );
+	push( TreeLinks, 9.9 );
+	cout &lt;&lt; pop( TreeLinks ) &lt;&lt; endl;
+	return 0;
+}
+</pre>
+
+<hr><b><center>
+<IMG SRC="ClassPartA1.gif">
+</center></b>
+<br>
+<br>
+<br>
+<br>
+Abstraction - Data Type<br>
+
+
+<dl><dl>
+<dt>What is it?</dl></dl>
+<dl>
+<dt>What does the data type have to know in order to accomplish its tasks?
+<dt>
+<dt>What are the tasks?</dl>
+
+<dl><dl>
+<dt></dl></dl>
+<br>
+<br>
+Information Hiding<br>
+
+
+<dl><dl>
+<dt>How much of the information and how many of the operations can I
+hide?</dl></dl>
+
+<hr><b><center>
+
+</center></b>
+
+<pre>
+class Stack 
+{
+public:
+
+	Stack();
+	int isEmpty();
+	int isFull();
+	void push( int item );
+	float pop();
+
+private:
+	float stackElements[ 100 ];
+	int topOfStack;
+};
+
+Stack :: Stack()			// Constructor
+{
+	topOfStack = 0;
+}
+
+int Stack :: isEmpty()
+{
+	if ( topOfStack == 0 ) return 1;
+	else return 0;
+}
+
+int Stack :: isFull()				// This needs work
+{
+	if ( topOfStack == 100 ) return 1;
+	else return 0;}
+
+void Stack :: push( int item ) 
+{	stackElements[ topOfStack++ ] = item;	}
+
+float Stack :: pop()
+{	return stackElements[ --topOfStack ];	}
+</pre>
+
+<b><center>
+Using Stack
+</center></b>
+
+
+<pre>
+int main()
+{
+	int X;				// No op statement at runtime
+
+
+	Stack TreeLinks;		// calls Stack :: Stack() on TreeLinks
+	 
+	TreeLinks.push( 5.0 );
+
+
+	Stack Nodes;			// calls Stack :: Stack() on Nodes
+
+	Nodes.push( 3.3 );
+
+	TreeLinks.push( 9.9 );
+
+	cout &lt;&lt; TreeLinks.pop() &lt;&lt; endl;
+
+	return 0;
+}
+
+
+</pre>
+Recall:
+
+<pre>
+
+Stack :: Stack()
+{
+	topOfStack = 0;
+}
+</pre>
+
+
+<hr><center><h3>
+<a name="RTFToC3">Class
+Members
+</a></h3></center>
+<br>
+<br>
+<b>Data members</b><br>
+<b>Member Functions</b><br>
+<br>
+<br>
+<b>Public member</b>	accessible from inside and outside class<br>
+<br>
+<b>Private member</b>	accessible from inside class only<br>
+<br>
+<b>Protected member</b>	public to derived class, private to others<br>
+<br>
+<br>
+<b>public interface</b>	public member functions<br>
+<br>
+<br>
+
+
+<pre>
+class Stack 
+{
+public:
+
+	Stack();
+	int isEmpty();
+	int isFull();
+	void push( int item );
+	float pop();
+
+private:
+	float stackElements[ 100 ];
+	int topOfStack;
+};
+</pre>
+
+<hr><b><center>
+Private and Public
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount 
+{
+	public:
+		void setBalance( float amount );
+		float getBalance();
+
+	private:
+		float balance;
+};
+
+void BankAccount :: setBalance( float amount )
+{
+	balance = amount;
+}
+
+float BankAccount :: getBalance()
+{
+	return balance;
+}
+
+int main()
+{
+	BankAccount customer;
+
+	customer.setBalance( 2.0 );
+	cout &lt;&lt; customer.getBalance() &lt;&lt; "\n";
+	return 0;
+}
+</pre>
+
+<hr><b><center>
+Accessing Function Members
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount 
+{
+	public:
+		void setBalance( float amount );
+		float getBalance();
+
+	private:
+		float balance;
+		float PayTaxes( float TaxableAmount );
+};
+
+void BankAccount :: setBalance( float amount )
+{
+	balance = PayTaxes( amount );
+}
+
+float BankAccount :: getBalance()
+{
+	return balance;
+}
+
+float BankAccount :: PayTaxes( float TaxableAmount )
+{
+	return TaxableAmount*0.70;
+}
+
+int main()  {
+	BankAccount customer;
+	customer.setBalance( 2.0 );
+	return 0;
+}
+</pre>
+
+<hr><b><center>
+Interface Specification
+</center></b>
+<br>
+
+
+<pre>
+class BankAccount 
+{
+	public:
+		void setBalance( float );	// Don't need the parameter name
+		float getBalance();
+
+	private:
+		float balance;
+		float PayTaxes( float );	// Don't need the parameter name
+};
+
+
+
+void BankAccount :: setBalance( float amount )  //Need the name here
+{
+	balance = PayTaxes( amount );
+}
+
+
+
+float BankAccount :: getBalance()
+{
+	return balance;
+}
+
+
+
+float BankAccount :: PayTaxes( float TaxableAmount )
+{
+	return TaxableAmount*0.70;
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC4">Combining
+Classes
+</a></h3></center>
+
+<pre>
+class Stack 
+{
+	public:
+	Stack();					void push( int item );
+	int isEmpty();				float pop();
+	int isFull();
+
+private:
+	float stackElements[ 100 ];			int topOfStack;
+};		  //Implementation of stack not shown
+
+class BankAccount 
+{
+	public:
+		void setBalance( float amount );		float getBalance();
+
+	private:
+		float balance;
+		Stack history;
+};  
+
+void BankAccount :: setBalance( float amount )
+{
+	balance = amount;
+	history.push( amount );
+}
+
+float BankAccount :: getBalance()
+{	return balance;	}
+
+main() {
+	BankAccount customer;
+	Stack requests;
+	customer.setBalance( 2.0 );
+	cout &lt;&lt; customer.getBalance() &lt;&lt; "\n";
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC5">Classes
+and Files: Style Considerations
+</a></h3></center>
+<br>
+Each class requires at least two files:<br>
+<br>
+file for class definition<br>
+<br>
+file( s ) for implementation of class function members<br>
+<br>
+Header file for class definition<br>
+
+
+<pre>
+//  File:	bankAccount.hh
+//  Created:	Sunday, Nov. 1, 1992, 3:05 PM
+//  Author:	Roger Whitney
+
+//  Copyright ( c ) 	1992 by SDSU
+
+#ifndef	_bankAccount_HH
+#define	_bankAccount_HH
+
+#ident	"This line is used by SCCS for version control"
+
+//  Defines the interface to the BankAccount class
+ 
+class BankAccount 
+{
+	public:
+		void setBalance( float amount );
+		float getBalance();
+
+	private:
+		float balance;
+};
+
+#endif	// _bankAccount_HH
+</pre>
+
+<b><center>
+Classes and Files: Style ConsiderationsContinued
+</center></b>
+<br>
+<br>
+File for class Implementation<br>
+
+
+<pre>
+//  File:	bankAccount.cc
+//  Created:	Sunday, Nov. 1, 1992, 3:11 PM
+//  Author:	Roger Whitney
+
+//  Copyright ( c ) 	1992 by SDSU
+
+#ident	"This line is used by SCCS for version control"
+
+#include	"backAccount.hh"
+
+
+//  Implementation of BankAccount
+ 
+
+void BankAccount :: setBalance( float amount )
+{
+	balance = amount;
+}
+
+float BankAccount :: getBalance()
+{
+	return balance;
+}
+</pre>
+
+
+<b><center>
+Classes and Files: Style ConsiderationsContinued
+</center></b>
+<br>
+<br>
+File for main program
+
+<pre>
+
+//  Standard Comment line deleted to save space
+
+#include	"bankAccount.hh"
+#include	&lt;iostream.h&gt;
+
+//  Sample program using bankAccount class
+
+int main()
+{
+        BankAccount customer;
+        
+        customer.setBalance( 2.0 );
+        cout &lt;&lt; customer.getBalance() &lt;&lt; endl;
+        return 0;
+}
+
+</pre>
+<br>
+Sample makefile<br>
+
+
+<pre>
+test: bankAccount.o  main.c
+        CC bankAccount.o main.cc -o test
+
+bankAccount.o: bankAccount.hh bankAccount.cc
+        CC bankAccount.cc -c
+
+clean:
+	rm *.o
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC6">Classes
+and Parameters
+</a></h3></center>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount 
+{
+	public:
+		void setBalance( float amount );
+		float getBalance();
+
+	private:
+		float balance;
+};
+
+void BankAccount :: setBalance( float amount )
+{	balance = amount;	}
+
+float BankAccount :: getBalance()
+{	return balance;	}
+
+
+void WinLottery( BankAccount winner )
+{
+	winner.setBalance( 10000.0 );
+}
+
+int main() {
+	BankAccount customer;
+
+	customer.setBalance( 2.0 );
+
+	WinLottery( customer );
+	cout &lt;&lt; customer.getBalance() &lt;&lt; "\n";
+	return 0;
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC7">Pointers
+to Objects
+</a></h3></center>
+<b></b>
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount 
+{
+	public:
+		void setBalance( float amount );
+		float getBalance();
+		float balance;
+};
+
+
+void BankAccount :: setBalance( float amount )
+{	balance = amount;	}
+
+
+float BankAccount :: getBalance()
+{	return balance;	}
+
+main()
+{	BankAccount*  customer;
+
+	customer = new BankAccount;
+
+	customer-&gt;balance = 20;
+
+	(*customer).balance = 10;
+
+	customer-&gt;setBalance( 50 );
+
+	(*customer).setBalance( 23 );
+
+	cout &lt;&lt; customer-&gt;balance &lt;&lt; "\n";
+}
+</pre>
+
+<hr><b><center>
+Classes and Parameters
+</center></b>
+
+<b><center>
+Done Correctly
+</center></b>
+<br>
+
+
+<pre>
+void WinLottery( BankAccount* winner )
+{
+	winner-&gt;setBalance( 10000.0 );
+}
+
+
+void WinLottery( BankAccount&amp; winner )
+{
+	winner.setBalance( 10000.0 );
+}
+</pre>
+<br>
+<br>
+Pass-by-value and return-by-value<br>
+<br>
+Costly on large items<br>
+<br>
+Coping objects can be very expensive<br>
+<br>
+Can have odd side effects on objects<br>
+<br>
+<br>
+<br>
+Pass-by-reference and return-by-reference<b> </b><br>
+<br>
+Fast<br>
+<br>
+Allows side effects
+
+<hr><center><h3>
+<a name="RTFToC8">Const
+and Functions 
+</a></h3></center>
+
+<b><center>
+Eliminating Side Effects
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+</pre>
+
+
+<pre>
+int SideEffectsSum( int A[  ], int B[  ] )
+{
+	A[ 0 ] = A[ 0 ] + 10;
+	return A[ 1 ] + B[ 2 ];
+}
+
+
+int PlayItSafeSum( const int A[  ], const int B[  ] )
+{
+	return A[ 1 ] + B[ 2 ];
+}
+
+
+int NoWayDudeSum( const int A[  ], const int B[  ] )
+{
+	A[ 0 ] = A[ 0 ] + 10;			// Compile Error
+	return A[ 1 ] + B[ 2 ];
+}
+
+
+main()
+{
+	int X[  ] = {1, 2, 3};
+	int Y[  ] = {4, 5, 6};
+
+	cout &lt;&lt; SideEffectsSum( X, X ) &lt;&lt; "\t" &lt;&lt; X[ 0 ] &lt;&lt; endl;
+
+	cout &lt;&lt; PlayItSafeSum( Y, Y ) &lt;&lt; "\t" &lt;&lt; Y[ 0 ] &lt;&lt; endl;
+
+}
+</pre>
+
+<hr><b><center>
+Const and Classes
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BeCareful {
+	public:
+		int here;
+
+		void NotSafe();
+		void Safe();
+};
+
+void BeCareful :: NotSafe() {
+	here = here + 5;
+	cout &lt;&lt; here &lt;&lt; endl;
+}
+
+void BeCareful :: Safe()  {
+	cout &lt;&lt; here &lt;&lt; endl;
+}
+
+
+void TestIt( const BeCareful&amp; WithThis ) {
+
+	WithThis.NotSafe();			// Compile Error
+
+	WithThis.Safe();				// Compile Error
+}
+
+main() {
+	BeCareful WithMe;
+
+	WithMe.here = 1;
+	TestIt( WithMe );
+}
+</pre>
+
+<hr><b><center>
+Const and Classes
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BeCareful {
+	public:
+		int here;
+
+		void NotSafe();
+		void Safe() const;
+};
+
+void BeCareful :: NotSafe() {
+	here = here + 5;
+	cout &lt;&lt; here &lt;&lt; endl;
+}
+
+void BeCareful :: Safe() const {
+	cout &lt;&lt; here &lt;&lt; endl;
+}
+
+
+void TestIt( const BeCareful&amp; WithThis ) {
+
+	WithThis.NotSafe();			// Compile Error
+
+	WithThis.Safe();				// This is ok
+}
+
+main() {
+	BeCareful WithMe;
+
+	WithMe.here = 1;
+	TestIt( WithMe );
+}
+</pre>
+
+<hr><b><center>
+Const and Classes
+</center></b>
+
+<b><center>
+No Cheating
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BeCareful {
+	public:
+		int here;
+
+		void NotSafe() const;
+		void Safe() const;
+};
+
+void BeCareful :: NotSafe() const {
+	here = here + 5;				// Compile Error
+	cout &lt;&lt; here &lt;&lt; endl;
+}
+
+void BeCareful :: Safe() const {
+	cout &lt;&lt; here &lt;&lt; endl;
+}
+
+
+void TestIt( const BeCareful&amp; WithThis ) {
+
+	WithThis.NotSafe();
+
+	WithThis.Safe();				// This is ok
+}
+
+main() {
+	BeCareful WithMe;
+	WithMe.here = 1;
+	TestIt( WithMe );
+}
+</pre>
+
+<hr><b><center>
+Const and Classes
+</center></b>
+
+<b><center>
+Really, No Cheating
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class Foo {
+	public:
+		int where;
+		void setWhere( int x );
+};
+
+void Foo :: setWhere( int x )
+{
+	where = x;
+}
+
+class BeCareful {
+	public:
+		int here;
+		Foo you;
+		void NotSafe();
+		void Safe() const;
+};
+
+void BeCareful :: NotSafe() {
+	you.setWhere( 4 );
+}
+
+void BeCareful :: Safe() const {
+	NotSafe();			// Compile error
+}
+
+void TestIt( const BeCareful&amp; WithThis ) {
+	WithThis.Safe();
+}
+</pre>
+
+<hr><b><center>
+Const and Classes
+</center></b>
+
+<b><center>
+Well, you can cheat, But don't
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BeCareful {
+	public:
+		int* here;
+		BeCareful();
+		void NotSafe() const;
+		void Safe() const;
+};
+
+BeCareful :: BeCareful() {	here = new int( 5 );	};
+
+void BeCareful :: NotSafe() const{
+	*here = *here + 5;				// OK????
+	cout &lt;&lt; *here &lt;&lt; endl;
+}
+
+void BeCareful :: Safe() const{
+	cout &lt;&lt; *here &lt;&lt; endl;
+}
+
+void TestIt( const BeCareful&amp; WithThis ) {
+
+	WithThis.NotSafe();			// This works
+	WithThis.Safe();				// This is ok
+}
+
+main() {
+	BeCareful WithMe;
+	TestIt( WithMe );
+
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC9">Categorizing
+Function Members by Usage
+</a></h3></center>
+<b></b><br>
+<b>Modifier</b><br>
+<b></b><br>
+<b></b>Alters the state of an object<br>
+<br>
+<b></b><br>
+<b>Selector (Access)</b><br>
+<b></b><br>
+<b></b>Accesses the state of an object<br>
+<br>
+Does not alter the state<br>
+<br>
+<b></b><br>
+<b>Iterator</b><br>
+<b></b><br>
+<b></b>Accesses all parts of an object in well-defined order<br>
+<br>
+Used on collections: arrays, lists, sets, etc.<br>
+<br>
+<b></b><br>
+<b>Constructor (Manager)</b><br>
+<b></b><br>
+<b></b>Creates an object and/or initializes its state<br>
+<br>
+<br>
+<b></b><br>
+<b>Destructor (Manager)</b><br>
+<b></b><br>
+<b></b>Frees the state of an object and/or destroys the object
+
+<pre>
+class Stack 
+{
+	public:
+	Stack();						// Constructor
+	int isEmpty() 	const;			// Selector 
+	int isFull()	const;			// Selector 
+	void push(int item);			// Modifier
+	float pop();					// Modifier
+	
+private:
+	float stack[ 100 ];
+	int topOfStack;
+};
+
+Stack::Stack()
+{
+	topOfStack = 0;
+}
+
+int Stack::isEmpty()
+{
+	if ( topOfStack == 0 ) return 1;
+	else return 0;
+}
+
+int Stack::isFull()
+{
+	if ( topOfStack == 100 ) return 1;
+	else return 0;
+}
+
+void Stack :: push( int item ) 
+{	stack[ topOfStack++ ] = item;	}
+
+float Stack::pop()
+{	return stack[ --topOfStack ];	}
+
+</pre>
+</body></html>

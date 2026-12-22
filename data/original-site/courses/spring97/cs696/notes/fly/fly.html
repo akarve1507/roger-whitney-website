@@ -1,0 +1,194 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS696: Doc 21, Flyweight and Adapter
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 696: Advanced OO<br>
+<center>
+Spring Semester, 1997<br>
+Doc 21, Flyweight and Adapter
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated May  6, 1997</I>
+</CENTER>
+<hr size=2 noshade><P>
+<center><h3>Contents of Doc 21, Flyweight and Adapter </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>Flyweight </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Adapter </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>...The Adridecoxegate Pattern? </TD><TD> slide #    7</TD></TR>
+</TABLE>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide1">Doc 21, Flyweight and Adapter Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Flyweight</H1>
+</CENTER><BR>
+The flyweight pattern allows you to support sharing
+larger number of fine-grained object efficiently<P>
+The pattern can be used when all the following are true<P>
+<UL>
+<LI> The program uses a large number  of objects<P>
+<LI> Storage cost are high because of the sheer quantity of
+objects<P>
+<LI> The program does not use object identity<P>
+<PRE><DL>
+<DD>MyClass* objectPtrA;
+<DD>MyClass* objectPtrB;
+
+<DD>if ( objectPtrA == objectPtrB ) //testing object identity
+
+</PRE></DL><LI> Most object state can be made <B>extrinsic</B><P>
+<DL>
+<DD>Extrinsic state is data that is stored outside the
+object<P>
+<DD>The extrinsic state is passed to the object as an
+argument in each method<P>
+</DL><LI> Many objects can be replaced by a relatively few
+shared objects, once the extrinsic state is removed</UL>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 21, Flyweight and Adapter Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Example</B><BR>
+</CENTER><BR>
+<IMG SRC="Spop.gif" WIDTH=417 HEIGHT=199 ALIGN=baseline><P>
+State transitions<P>
+Start state comes first<BR>
+When get user name transfer to HaveUserName state<BR>
+When get correct password transfer to Authorized state<P>
+HaveUserName and Authorized states need the user
+name<P>
+In concurrent server we may have many (100's ) different
+users connected at the same time.<P>
+State creation can become expensive, so create each
+state once (Singleton pattern)<P>
+Each time use the state pass the user name to the state<BR>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 21, Flyweight and Adapter Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<PRE>class HaveUserName extends SPopState
+     {
+     private HaveUserName() {};
+     private static HaveUserName instance;
+          
+     public getInstance( )
+          {
+          if ( instance == null ) 
+               instance = new HaveUserName();
+          return instance;
+          }
+          
+     public SPopState pass( String userName, String password )
+          {
+          if ( validateUser( userName, password )
+               return Authorized.getInstance();
+          else
+               return Start.getInstance();
+          }
+     }</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 21, Flyweight and Adapter Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Adapter</H1>
+</CENTER><BR>
+The adapter pattern converts the interface of a class into
+another interface.<P>
+<BR>
+Use the Adapter pattern when you want to use an
+existing class and its interface does not match the one
+you need<P>
+<BR>
+<CENTER><B>Class Adapter</B><BR>
+</CENTER><BR>
+<IMG SRC="adaperClass.gif" WIDTH=494 HEIGHT=157 ALIGN=baseline><P>
+<BR>
+<PRE><hr><DIV ALIGN=right><pre><A name="slide5">Doc 21, Flyweight and Adapter Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER></PRE><B>Class Adapter Example</B><BR>
+<BR>
+</CENTER><PRE>class OldSquarePeg
+     {
+     public:
+          void squarePegOperation()
+               { do something }
+     }
+
+class RoundPeg
+     {
+     public:
+          void virtual roundPegOperation = 0;
+     }
+
+class PegAdapter: private OldSquarePeg, public RoundPeg
+     {
+     public:
+          void virtual roundPegOperation()
+               {
+               add some corners;
+               squarePegOperation();
+               }
+     }
+     
+void clientMethod()
+     {
+     RoundPeg* aPeg = new PegAdapter();
+     aPeg-&gtroundPegOperation();
+     }
+</PRE><hr><DIV ALIGN=right><pre><A name="slide6">Doc 21, Flyweight and Adapter Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Adapter Object<BR>
+</B></CENTER><IMG SRC="adapterObject.gif" WIDTH=494 HEIGHT=159 ALIGN=baseline><P>
+<PRE>class OldSquarePeg     {
+     public:
+          void squarePegOperation() { do something }
+     }
+
+class RoundPeg     {
+     public:
+          void virtual roundPegOperation = 0;
+     }
+
+class PegAdapter:  public RoundPeg     {
+     private:
+          OldSquarePeg* square;
+          
+     public:
+          PegAdapter()     { square = new OldSquarePeg; }
+               
+          void virtual roundPegOperation()     {
+               add some corners;
+               square-&gtsquarePegOperation();
+               }
+     }<hr><DIV ALIGN=right><pre><A name="slide7">Doc 21, Flyweight and Adapter Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</PRE><H2><CENTER>The Adridecoxegate Pattern?</H2>
+</CENTER><BR>
+The structure may be similar, but the intent is different<P>
+This makes the details differ<P>
+<B>Adapter</B> uses an old class in a new situation<BR>
+Changes the interface of an existing object<P>
+<B>Bridge</B> separates an interface from its implementation so that
+they can vary easily and independently<P>
+<B>Decorator</B> adds functionality to another object without
+changing its interface<P>
+<B>Proxy</B> just controls access to an object<P>
+<B>Strategy</B> encapsulates an algorithm<P>
+<B>State</B> encapsulates state dependent behavior
+
+</BODY>
+</HTML>
+<br>
+<hr size=2 noshade>
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs696/notes/fly/fly.html&width=0&type=alt>
+</center>
+

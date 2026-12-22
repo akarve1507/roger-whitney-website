@@ -1,0 +1,402 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->
+<TITLE>
+CS 662: Sample Sort
+</TITLE>
+		<script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+
+</script>
+</HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 662 Theory of Parallel Algorithms<br>
+<center>
+Sample Sort
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated February 20, 1996, 1996</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Sample Sort Lecture</h3></center>
+
+<hr><center><h3>
+<a name="RTFToC1">Sequential
+Radix Sort
+</a></h3></center>
+<br>
+Let A[1..n] be array of items,<br>
+Each item has d digits<br>
+
+
+<b><center>
+Simple Version
+</center></b>
+
+
+<pre>
+for k = 1 to d do
+	Sort A on digit k using a stable sort
+
+</pre>
+<br>
+A sort is stable if two equal items retain their relative positions<br>
+<br>
+<br>
+
+
+<b><center>
+Less Simple Version
+</center></b>
+<br>
+Assume items have b bits<br>
+
+
+<pre>
+for k = 1 to b by r do
+	Sort A on bits k, k + 1, ..., k + r -1 using a stable sort
+</pre>
+
+
+<b><center>
+Stable Sort
+</center></b>
+<br>
+Index[ 0 ..  
+<IMG SRC="sampleSort1.GIF">
+- 1] is an array of integers<br>
+<br>
+
+
+<b><center>
+Seq. Counting-Rank( r, A )
+</center></b>
+
+
+<pre>
+for k = 0 to <IMG SRC="sampleSort2.GIF"> - 1
+	Index[ k ] = 0
+
+for k = 1 to n do
+	Index[ <IMG SRC="sampleSort3.GIF"> ] = Index[ <IMG SRC="sampleSort4.GIF">] + 1
+
+for k = 0 to <IMG SRC="sampleSort5.GIF"> - 1 do
+	Index[ k ] = Index[ k -1 ] + Index[ k ]
+
+for k = n to 1 do 
+	B[ Index[ <IMG SRC="sampleSort6.GIF">] = A[ k ]
+	Index[ <IMG SRC="sampleSort7.GIF"> ] = Index[ <IMG SRC="sampleSort8.GIF"> ] - 1
+
+
+Where <IMG SRC="sampleSort9.GIF"> = bits r, r+1, ..., r + <IMG SRC="sampleSort10.GIF"> -1 of A[k]
+
+Time Complexity
+</pre>
+
+<dl><dl>
+<dt>2*
+<IMG SRC="sampleSort11.GIF">
+ +  2*n
+<dd>for Seq. Counting-Rank
+<dt>
+<dt>b/r *[2*
+<IMG SRC="sampleSort12.GIF">
+ +  2*n]  = O( n)  for Radix sort</dl></dl>
+
+<b><center>
+Stable Sort - Parallelized
+</center></b>
+<br>
+Each Processor gets n/p elements<br>
+<br>
+Processors elements are stored in local array 
+<IMG SRC="sampleSort13.GIF"><br>
+<br>
+Each processor has local array Index[ 0 ..  
+<IMG SRC="sampleSort14.GIF">
+- 1] of integers<br>
+
+
+<b><center>
+Par. Counting-Rank( r, A )
+</center></b>
+
+
+<pre>
+Each processor does in parallel:
+	for k = 0 to <IMG SRC="sampleSort15.GIF"> - 1
+		Index[ k ] = 0
+
+	for k = 1 to n/p do
+		Index[ <IMG SRC="sampleSort16.GIF"> ] = Index[ <IMG SRC="sampleSort17.GIF">] + 1
+
+	offset = 0
+
+	for k = 0 to <IMG SRC="sampleSort18.GIF"> - 1 do
+		count = Sum( Index[ k ] )
+		Index[ k ] =  Scan ( Index[ k ] ) + offset
+		offset = offset + count
+
+	for k = n/p to 1 by -1 do 
+		B[ Index[ <IMG SRC="sampleSort19.GIF">] = <IMG SRC="sampleSort20.GIF">
+		Index[ <IMG SRC="sampleSort21.GIF"> ] = Index[ <IMG SRC="sampleSort22.GIF"> ] - 1
+
+Time Complexity
+</pre>
+
+<dl><dl>
+<dt>
+<IMG SRC="sampleSort23.GIF">
++ n/p  + 
+<IMG SRC="sampleSort24.GIF">*lg(p)
++ n/p</dl></dl>
+
+
+<hr><b><center>
+Parallel Radix Sort
+</center></b>
+
+<b><center>
+Less Simple Version
+</center></b>
+<br>
+
+
+<pre>
+for k = 1 to b by r do
+	Sort A on bits k, k + 1, ..., k + r -1 using Par. Counting-Rank
+
+
+Time Complexity:
+
+</pre>
+
+<dl><dl>
+<dt>b/r  *  [
+<IMG SRC="sampleSort25.GIF">
++ 2n/p  + 
+<IMG SRC="sampleSort26.GIF">*lg(p)]
+</dl></dl>
+<br>
+<br>
+If items fit in one word than b and r are constants, so get<br>
+
+
+<dl><dl>
+<dt>C*n/p + D*lg(p), where C and D are constants</dl></dl>
+<br>
+<br>
+<br>
+
+
+<hr><b><center>
+Sample Sort
+</center></b>
+<br>
+n keys to sort<br>
+<br>
+P processors<br>
+<br>
+Each processor starts with n/P keys<br>
+<br>
+Algorithm assumes keys are all distinct<br>
+<br>
+If keys are not distinct, tag each key with its address<br>
+<br>
+So 
+
+<pre>
+	1	2	1	3	1	4
+
+</pre>
+becomes<br>
+
+
+<pre>
+	1, 1	2, 2	1, 3	3, 4	1, 5	4, 6
+
+Now (a, b) &lt; ( c, d ) if  a &lt; c or if (a = c and  b &lt; d)
+</pre>
+<br>
+<br>
+
+
+<b><center>
+Basic Idea
+</center></b>
+<br>
+1 Pick P - 1 splitter keys that partition keys into P buckets<br>
+<br>
+2) Send each key to proper bucket,  each processor acts is a bucket<br>
+<br>
+3) Keys are sorted in each bucket<br>
+
+
+<b><center>
+Step 1 Splitters
+</center></b>
+<br>
+Each processor randomly selects s ( = 32 or 64) tagged keys <br>
+<br>
+All tagged keys are sorted via Radix Sort<br>
+<br>
+Select tagged keys with rank s, 2s, 3s, ... , (P - 1)s to be splitters<br>
+<br>
+<br>
+Time Complexity:<br>
+
+
+<dl><dl>
+<dt>s  for selecting s tagged keys
+<dt>
+<dt>O( n/P + lg(P) ) for sort</dl></dl>
+<br>
+<br>
+<br>
+Note: the splitters will not partition element evenly<br>
+<br>
+Some buckets will get more elements than others<br>
+<br>
+Let 
+
+<dl><dl>
+<dt>L= size of the biggest bucket
+<dt>
+<dt>
+<IMG SRC="sampleSort27.GIF">
+&gt; 1</dl></dl>
+<br>
+We have:<br>
+
+
+<dl><dl>
+<dt>
+<IMG SRC="sampleSort28.GIF"></dl></dl>
+<br>
+
+
+<hr><b><center>
+What does 
+<IMG SRC="sampleSort29.GIF">
+Mean?
+</center></b>
+
+<TABLE BORDER>
+	<TR>
+		<TD>n</TD><TD><IMG SRC="sampleSort30.GIF"></TD><TD>s</TD><TD><IMG SRC="sampleSort31.GIF"></TD>
+	</TR>
+	<TR>
+		<TD>10,000</TD><TD>3</TD><TD>16</TD><TD>2.33E-01</TD>
+	</TR>
+	<TR>
+		<TD>100,000</TD><TD>3</TD><TD>16</TD><TD>2.33E+00</TD>
+	</TR>
+	<TR>
+		<TD>1,000,000</TD><TD>3</TD><TD>16</TD><TD>2.33E+01</TD>
+	</TR>
+	<TR>
+		<TD>10,000</TD><TD>3</TD><TD>32</TD><TD>5.43E-06</TD>
+	</TR>
+	<TR>
+		<TD>100,000</TD><TD>3</TD><TD>32</TD><TD>5.43E-05</TD>
+	</TR>
+	<TR>
+		<TD>1,000,000</TD><TD>3</TD><TD>32</TD><TD>5.43E-04</TD>
+	</TR>
+	<TR>
+		<TD>10,000</TD><TD>3</TD><TD>64</TD><TD>2.95E-15</TD>
+	</TR>
+	<TR>
+		<TD>100,000</TD><TD>3</TD><TD>64</TD><TD>2.95E-14</TD>
+	</TR>
+	<TR>
+		<TD>1,000,000</TD><TD>3</TD><TD>64</TD><TD>2.95E-13</TD>
+	</TR>
+	<TR>
+		<TD>10,000</TD><TD>3</TD><TD>128</TD><TD>8.71E-34</TD>
+	</TR>
+	<TR>
+		<TD>100,000</TD><TD>3</TD><TD>128</TD><TD>8.71E-33</TD>
+	</TR>
+	<TR>
+		<TD>1,000,000</TD><TD>3</TD><TD>128</TD><TD>8.71E-32</TD>
+	</TR>
+	<TR>
+		<TD>1,000,000,000,000</TD><TD>3</TD><TD>128</TD><TD>8.71E-27</TABLE>
+
+
+
+<hr><b><center>
+Step 2 Send to Buckets
+</center></b>
+<br>
+Node one reads each splitter<br>
+<br>
+Node one broadcasts all splitters to all nodes<br>
+<br>
+Each processor does binary search on splitters to determine where the proper
+bucket for each key<br>
+<br>
+Send each key to its bucket<br>
+<br>
+<br>
+Time Complexity:<br>
+
+
+<dl><dl>
+<dt>P for reading all node
+<dt>
+<dt>lg( P ) for broadcasting 
+<dt>
+<dt>n/P  * lg ( P ) for binary search for all keys
+<dt>
+<dt>n/ P to send keys to bucket</dl></dl>
+
+
+<b><center>
+Step 3 Sort buckets
+</center></b>
+<br>
+Use radix sort to sort buckets<br>
+<br>
+<br>
+Time Complexity:<br>
+
+
+<dl><dl>
+<dt>O( n/P )</dl></dl>
+
+
+<hr><b><center>
+Sample Sort Time Complexity
+</center></b>
+
+<TABLE BORDER>
+	<TR>
+		<TD>Term</TD><TD>Source</TD>
+	</TR>
+	<TR>
+		<TD>O( n/P + lg(P) )</TD><TD>(step 1 )</TD>
+	</TR>
+	<TR>
+		<TD>+  P  + n/P * lg (P )</TD><TD>(step 2 ) </TD>
+	</TR>
+	<TR>
+		<TD>+   O( n/P )</TD><TD>( step 3 )</TABLE>
+<br>
+So we get  O( n/P * lg( P ) + P )<br>
+
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://cs.sdsu.edu:8080/~whitney/courses/spring96/cs662/notes/sampleSort/sampleSort.html&width=5>
+</center>
+
+</body></html>

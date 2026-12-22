@@ -1,0 +1,238 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<HTML>
+
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+
+<TITLE>CS-596 Client Server Programming</TITLE>
+
+<META NAME="AUTHOR" CONTENT="Andrew Scherpbier">
+
+<META NAME="DOCCOMM" CONTENT="r     ">
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+<META NAME="GENERATOR" CONTENT="Interne >
+<META NAME="CREATIM" CONTENT="1995:3:13:17:57:">
+
+<META NAME="VERSION" CONTENT="1">
+
+</HEAD>
+
+<BODY>
+<!--This document was created from RTF source by rtftohtml version2.7.5
+-->
+<H2>CS-596 Client Server Programming</H2>
+
+<P>
+
+<IMG SRC=http://www.sdsu.edu/graphics/divider_red.gif WIDTH=100% HEIGHT=6 >
+
+<H2><A NAME="RTFToC1">Programming assignment #1b </A><BR>
+<A NAME="RTFToC2">Fortune Server &amp; Client </A><BR>
+Assignment Due Data: April 3, 1995<BR>
+</H2>
+
+<P>
+
+<IMG SRC=http://www.sdsu.edu/graphics/divider_red.gif WIDTH=100% HEIGHT=6 >
+
+<H3><A NAME="RTFToC3">Setting</A></H3>
+
+<P>
+Your boss was really happy with your previous client-server fortune
+application, but now that this service is available, the users
+have been complaining about limited features. All the complaints
+and suggestions were collected and it is now your task to upgrade
+the software to meet the new specifications.
+<P>
+One things that is VERY important is that old clients need to
+continue to work as before, regardless of whether they are communicating
+with your old server or your new server. Also, your new server
+may be contacted by either your old clients or your new clients.
+<H3>New Requirements</H3>
+
+<P>
+Here are a list of features that want to see:
+<UL>
+<LI>Users don't want to specify the server and port number anymore.
+The client should be able to figure it out.
+<LI>Users now want to be able to get both normal and offensive
+fortunes.
+<LI>Some users use the fortune command in their .login file and
+want the fortune command to give them time to read the fortune
+before continuing on. The length of the delay should be dependent
+on their reading speed and the number of words in the fortune.
+The speed needs to be specified in words per minute.
+<LI>The server should now be startable either from the command
+line (as before) but also from within inetd.
+</UL>
+
+<P>
+Besides the user requests, your boss also has a request because
+she wants to keep track of usage of this service. She is afraid
+that people are spending too much time just reading fortunes.
+Furthermore, she wants to be able to add access restrictions to
+the service.
+<UL>
+<LI>The server should log the usage.
+<LI>The server should be able to restrict access to certain IP
+addresses and address ranges for either the normal or offensive
+fortune service.
+</UL>
+
+<H3><A NAME="RTFToC5">Steps</A></H3>
+
+<P>
+In completing this assignment, you need to follow the following
+steps:
+<OL>
+<LI>Design and document the upgraded protocol you are going to
+use. Keep in mind that you need to have upward compatibility with
+the previous assignment.
+<LI>Design and document a configuration file which can be used
+by both the server and client.
+<LI>Upgrade your fortune server to conform to the new protocol.
+<LI>Upgrade your fortune client to conform to the new protocol.
+</OL>
+
+<H3><A NAME="RTFToC6">Specifications</A></H3>
+
+<H4>Configuration File</H4>
+
+<P>
+In order to satisfy the users' request to not have to specify
+a server name and port number, you need to use a configuration
+file. This file should contain information that both the server
+and client can use. However, it should still be possible to specify
+all the appropriate information that is contained in the configuration
+file on the command lines of the client and server.
+<P>
+The configuration file needs to be easy to understand and modify.
+Comments should be allowed and the order of information in this
+file should not matter.
+<P>
+Both the client and server need to be able to find the configuration
+file. They both need to look for it in the following order (and
+stop looking when found):
+<OL>
+<LI>The configuration file is specified as an option on the command
+line
+<LI>The configuration file is specified in the <TT>FORTUNE_CONF
+</TT>environment variable
+<LI>The configuration file is located in the user's home directory
+and is called <TT>.fortunerc</TT>
+<LI>The configuration file is specified as a compile-time option
+</OL>
+
+<H4>Command Line Options</H4>
+
+<P>
+Both the client and server need to be able to recognize several
+command line options. These options need to be parsed using one
+of the following methods:
+<UL>
+<LI>Using the <A HREF="getopt.html" >getopt(3)  </A>library call
+<LI>Using the GNU equivalent of getopt or related calls
+<LI>Using your own general command line argument parser
+</UL>
+
+<P>
+Keep in mind, that if you are going to reinvent the wheel by writing
+your own argument parser, it needs to be in its own separate library
+and have its own documentation.
+<P>
+Both programs need to have some way to letting the user know how
+to use it. This is normally done by using something like &quot;-h&quot;
+or &quot;-help&quot;. The information displayed should be short
+but complete. You may NOT use a datafile to contain this information.
+<H4>New Client Options</H4>
+
+<P>
+Besides the options you need to add for dealing for configuration,
+the client need to recognize the following new options:
+<DL>
+<DT>-o
+<DD>Request an offensive fortune. The client should tell the server
+to start the <TT>fortune</TT> command with the <TT>-o</TT>option
+to retrieve the fortune.
+<DT>-w
+<DD>The client should delay after the fortune is displayed. The
+length of the delay should be determined by the length of the
+displayed fortune and the reading rate of the user. Note that
+the client has to do the delaying, not the server.
+</DL>
+
+<H4>Server</H4>
+
+<P>
+The server needs to be able to start the fortune program with
+an optional -o argument to get an offensive fortune.
+<P>
+There may be cases in which the fortune program is not available
+or that access to fortunes is restricted for certain clients.
+The server should report an appropriate error to the client in
+this case.
+<H4>Organization of your sources</H4>
+
+<P>
+Even though this project is not large, you are expected to reuse
+large parts of it. To make the reuse easier later on, you should
+follow some rules now:
+<UL>
+<LI>Each program (client, server) should have its own directory
+with its own Makefile
+<LI>Each library should have its own directory with its own Makefile.
+You may want to keep public header files for a library in another
+directory.
+<LI>The project should have one main Makefile which can build
+the whole project.
+<LI>There should be one place where system dependent information
+is kept for a complete project. This could be in a common header
+file or in a file which each Makefile includes.
+</UL>
+
+<H3>Turning In the Assignment</H3>
+
+<P>
+As before you will need to turn in three copies of your work.
+Printouts should be on 8.5 x 11 paper and each set should be stapled
+together. Documentation should preferably be written using a word
+processor or other text formatting tool. Source code should be
+laser printed using either <TT>enscript -2rG</TT>or <TT>vgrind
+</TT>.
+<P>
+The order of pages is important. Please use the following order:
+<OL>
+<LI>Manual for server and client
+<LI>Configuration file specification
+<LI>Protocol specification
+<LI>Design document (split up into server design and client design)
+<LI>Source code for the client (Starting with the file which contains
+main() and ending with the Makefile)
+<LI>Source code for the server (Starting with the file which contains
+main() and ending with the Makefile)
+<LI>Source code for the libraries and their Makefiles you have
+created
+<LI>Main Makefile
+</OL>
+
+<P>
+Good luck.
+<P>
+Send any questions to Andrew@sdsu.edu or Whitney@cs.sdsu.edu 
+</BODY>
+
+</HTML>

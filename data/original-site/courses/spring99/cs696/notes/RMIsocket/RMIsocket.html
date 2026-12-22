@@ -1,0 +1,570 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 13, RMI SocketFactories
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		RMI SocketFactories
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../rmiStock/rmiStock.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../rmidrohan/rmidrohan.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 09-Mar-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 13, RMI SocketFactories </H3></CENTER>
+<UL>
+<A HREF="RMIsocket.html#Heading1">References</A><BR>
+<A HREF="RMIsocket.html#Heading2">RMI and Security</A><BR>
+<A HREF="RMIsocket.html#Heading3">Creating a Custom Socket</A><BR>
+<UL>
+<A HREF="RMIsocket.html#Heading4">XorInputStream</A><BR>
+<A HREF="RMIsocket.html#Heading5">XorOutputStream</A><BR>
+<A HREF="RMIsocket.html#Heading6">XorSocket</A><BR>
+<A HREF="RMIsocket.html#Heading7">XorServerSocket </A><BR>
+</UL>
+<A HREF="RMIsocket.html#Heading8">Creating a Custom RMISocketFactory</A><BR>
+<UL>
+<A HREF="RMIsocket.html#Heading9">XorClientSocketFactory </A><BR>
+<A HREF="RMIsocket.html#Heading10">XorServerSocketFactory </A><BR>
+<A HREF="RMIsocket.html#Heading11">Using The Socket Factories</A><BR>
+</UL>
+<A HREF="RMIsocket.html#Heading12">Multiple Socket Factory</A><BR>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR>Creating
+a Custom RMI Socket Factory Tutorial
+<BR>
+
+<dl><dl>
+<dt>Local
+Copy: 
+<A HREF="http://www-rohan.sdsu.edu/doc/java/jdk1.2/docs/guide/rmi/rmisocketfactory.doc.html">http://www-rohan.sdsu.edu/doc/java/jdk1.2/docs/guide/rmi/rmisocketfactory.doc.html</A>
+<dt>Sun
+Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/rmi/rmisocketfactory.doc.html">http://java.sun.com/products/jdk/1.2/docs/guide/rmi/rmisocketfactory.doc.html</A></dl></dl>
+<BR><BR>Java
+Remote Method Invocation Specification
+<BR>
+
+<dl><dl>
+<dt>Local
+HTML Copy: 
+<A HREF="http://www-rohan.sdsu.edu/doc/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://www-rohan.sdsu.edu/doc/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A>
+<dt>Sun
+HTML Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A></dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 13, RMI SocketFactories Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+RMI
+and Security
+</H1>
+<BR>Java
+provides security manager to provide controls over what client or server can do
+a machine
+<BR><BR>Your
+application needs to insure proper security manager in installed in application
+<BR><BR>java.securtiy
+package is useful in encryption, etc.
+<BR><BR>Other
+types of security are your application's problem
+<BR><BR>RMI
+addresses encrypting of data over the wire
+<BR><BR>
+
+<b><center>
+RMI
+Wire encryption Process
+
+</center></b>
+<BR>1.
+Create a custom socket type that does encryption
+<BR><BR>2.
+Create and install a socket factory in you RMI application
+<BR><BR>We
+will use xor encryption
+<BR><BR>
+
+<dl><dl>
+<dt>exclusive
+or all bytes in a stream by a mask byte
+
+<dt>the
+byte stream is hard to read by untrained users
+
+<dt>exclusive
+or all bytes a second time by the same mask byte to get original byte stream
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 13, RMI SocketFactories Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading3"></A><H1 ALIGN=CENTER>
+Creating
+a Custom Socket<A NAME="Index1"></A></H1>
+<BR>1.
+Subclass FilterOutputStream and FilterInputStream to create streams to be used
+in the socket
+<BR><BR>2.
+Subclass java.net.Socket
+<BR><BR>3.
+Subclass java.net.ServerSocket
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 13, RMI SocketFactories Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+XorInputStream<A NAME="Index2"></A></H2>
+<BR>
+
+<PRE>
+public class XorInputStream extends FilterInputStream {
+   byte codeMask = 0;
+   
+      public XorInputStream(InputStream in, byte mask)  {
+      super(in);
+      codeMask = mask;
+   }
+   public int read() throws IOException  {
+      int input = in.read();
+      if ( input &lt; 0 )
+         return input;
+      else
+         return (byte) input ^ codeMask;
+   }
+   public int read(byte inputBuffer[], int offset, int length) 
+      throws IOException  {
+      byte[] codedInput = new byte[length];
+      int bytesRead = in.read( codedInput );
+      
+      for (int k = 0; k &lt; bytesRead;k++)
+         inputBuffer[offset + k ] = (byte) 
+                              (codedInput[k] ^ codeMask);
+      return bytesRead;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 13, RMI SocketFactories Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+XorOutputStream<A NAME="Index3"></A></H2>
+<BR>
+
+<PRE>
+public class XorOutputStream extends FilterOutputStream {
+   byte codeMask = 0;
+   
+   public XorOutputStream(OutputStream out, byte mask)  {
+      super(out);
+      codeMask = mask;
+   }
+   public void write(int output) throws IOException  {
+      if ( output &lt; 0 ) //not a byte, {
+         out.write(output);
+      } else
+         out.write( ((byte) output) ^ codeMask );
+      }
+   public void write(byte output[], int offset, int length) 
+      throws IOException  {
+      byte[] coded = new byte[length];
+      for (int i = 0 ; i &lt; length ; i++)  {
+         coded[i] = (byte) ( output[offset + i] ^ (byte) codeMask );
+      }
+      out.write( coded);
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 13, RMI SocketFactories Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+XorSocket<A NAME="Index4"></A></H2>
+<BR>
+
+<PRE>
+public class XorSocket extends java.net.Socket  {
+   /* Streams used by socket */
+   private InputStream in;
+   private OutputStream out;
+   private byte xorMask = 0;
+   public XorSocket( byte mask) // This is needed!!
+      throws IOException  {
+      super();
+      xorMask = mask;
+   }
+   public XorSocket(String host, int port, byte mask) 
+      throws IOException {
+      super(host, port);
+      xorMask = mask;
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 13, RMI SocketFactories Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+
+<b><center>
+XorSocket
+- Continued
+
+</center></b>
+
+<PRE>
+
+   public InputStream getInputStream() 
+      throws IOException  {
+      if (in == null)  {
+         BufferedInputStream buffered = 
+            new BufferedInputStream( super.getInputStream() );
+         in = new XorInputStream( buffered , xorMask);
+      }
+      return in;
+   }
+   public OutputStream getOutputStream() 
+      throws IOException  {
+      if (out == null)  {
+         BufferedOutputStream buffered = 
+            new BufferedOutputStream( super.getOutputStream() );
+         out = new XorOutputStream(buffered, xorMask);
+      }
+      return out;
+   }
+   public synchronized void close() throws IOException  {
+      OutputStream out = getOutputStream();
+      out.flush();
+      super.close();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 13, RMI SocketFactories Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+XorServerSocket<A NAME="Index5"></A>
+</H2>
+<BR>
+
+<PRE>
+public class XorServerSocket extends ServerSocket 
+   {
+   private byte xorMask = 0;
+   
+   public XorServerSocket(int port, byte mask) 
+      throws IOException 
+      {
+      super(port);
+      xorMask = mask;
+      }
+   public XorServerSocket(int port, int backlog, byte mask) 
+      throws IOException 
+      {
+      super(port, backlog);
+      xorMask = mask;
+      }
+   public XorServerSocket(int port, 
+                           int backlog,  
+                           InetAddress bindAddress, 
+                           byte mask) 
+      throws IOException 
+      {
+      super(port, backlog, bindAddress);
+      xorMask = mask;
+      }
+   public Socket accept() throws IOException 
+      {
+      Socket socket = new XorSocket( xorMask );
+      implAccept(socket);
+      return socket;
+      }
+   }
+</PRE>
+<BR>Note
+ServerSocket uses the Strategy and Prototype patterns
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 13, RMI SocketFactories Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading8"></A><H1 ALIGN=CENTER>
+Creating
+a Custom RMISocketFactory<A NAME="Index6"></A></H1>
+We
+need a SocketFactory for both the client and the server side.
+<BR><BR>
+
+<b><center>
+Java.rmi.server.RMIClientSocketFactory
+</center></b>
+<BR>Interface
+with one method
+<BR><BR>Socket
+createSocket(String host, int port) 
+<BR>
+
+<dl><dl>
+<dt>Create
+a client socket connected to the specified host and port.
+</dl></dl>
+<BR>You
+should also implement the equals() and hashCode() method 
+<BR>
+
+<dl><dl>
+<dt>If
+you do not do this, the client does not reuse sockets to the server. There are
+reports of client creating hundreds of sockets to a server. When the hashCode
+and equals methods were added to the RMIClientSocketFactory, the client created
+less than 5 sockets.
+</dl></dl>
+<BR>All
+RMIClientSocketFactory subclasses must be serializable
+<BR><BR>
+
+<b><center>
+Java.rmi.server.RMIClientSocketFactory
+</center></b>
+<BR>Interface
+with one method
+<BR><BR>Socket
+createServerSocket(String host, int port) 
+<BR>
+
+<dl><dl>
+<dt>Create
+a server socket connected to the specified host and port.
+</dl></dl>
+<BR>
+I
+do not think the equals() and hashCode() method are needed in the
+RMIClientSocketFactory subclasses. The examples from Sun do make
+RMIClientSocketFactory subclasses serializable.
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 13, RMI SocketFactories Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+XorClientSocketFactory<A NAME="Index7"></A>
+</H2>
+
+<PRE>
+package whitney.rmi.examples.sockets;
+import java.io.IOException;
+import java.io.Serializable;
+import java.rmi.server.RMIClientSocketFactory;
+import java.net.Socket;
+import sdsu.net.XorSocket;
+public final class XorClientSocketFactory implements 
+      RMIClientSocketFactory, Serializable {
+   private byte xorMask = 0;
+   
+   public XorClientSocketFactory( byte mask ) { xorMask = mask; }
+   
+   public Socket createSocket( String host, int port ) 
+      throws IOException {
+      return new XorSocket( host, port, xorMask );
+   }
+   
+   public boolean equals(Object aSocketFactory ) {
+      if (! (aSocketFactory instanceof XorClientSocketFactory) )
+         return false;
+      
+      byte otherMask = 
+         ((XorClientSocketFactory) aSocketFactory).xorMask;
+      if ( otherMask == xorMask )
+         return true;
+      else
+         return false;
+      }
+   
+   public int hashCode() { return xorMask; }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 13, RMI SocketFactories Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+XorServerSocketFactory<A NAME="Index8"></A>
+</H2>
+
+<PRE>
+package whitney.rmi.examples.sockets;
+import java.io.IOException;
+import java.io.Serializable;
+import java.rmi.server.RMIServerSocketFactory;
+import java.net.ServerSocket;
+import sdsu.net.XorServerSocket;
+public final class XorServerSocketFactory implements 
+      RMIServerSocketFactory, Serializable {
+   private byte xorMask = 0;
+   
+   public XorServerSocketFactory( byte mask ) { xorMask = mask; }
+   
+   public ServerSocket createServerSocket( int port ) 
+      throws IOException {
+      return new XorServerSocket( port, xorMask );
+      }
+   
+   public boolean equals(Object aSocketFactory ) {
+      if (! (aSocketFactory instanceof XorServerSocketFactory) )
+         return false;
+      
+      byte otherMask = 
+         ((XorServerSocketFactory) aSocketFactory).xorMask;
+      if ( otherMask == xorMask )
+         return true;
+      else
+         return false;
+   }
+   
+   public int hashCode() { return xorMask; }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 13, RMI SocketFactories Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Using
+The Socket Factories
+</H2>
+
+<b><center>
+Server
+Side
+
+</center></b>
+
+<PRE>
+package whitney.rmi.examples.sockets;
+import java.net.InetAddress;
+import java.rmi.Naming;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import java.rmi.server.UnicastRemoteObject;
+public class HelloServer 
+   extends UnicastRemoteObject implements Hello  {
+   public HelloServer(byte mask ) throws RemoteException  {
+      super(0, new XorClientSocketFactory( mask),  
+                  new XorServerSocketFactory( mask) );
+   }
+   public String sayHello()  { return  "Hello World from " + getHostName(); }
+   protected static String getHostName()  {
+      try  {
+         return InetAddress.getLocalHost().getHostName();
+      } catch (java.net.UnknownHostException who)  {
+         return "Unknown";
+      }
+   }
+   public static void main(String args[]) throws Exception {
+      System.setSecurityManager(new RMISecurityManager());
+      
+      Naming.rebind("rmi://eli.sdsu.edu/HelloA", 
+            new HelloServer( (byte)12) );
+      Naming.rebind("rmi://eli.sdsu.edu/HelloB", 
+            new HelloServer( (byte)42) );
+      System.out.println("HelloServer bound in registry");
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 13, RMI SocketFactories Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+
+<b><center>
+Client
+Side
+
+</center></b>
+
+<PRE>
+package whitney.rmi.examples.sockets;
+import java.rmi.*;
+import java.net.MalformedURLException;
+public class HelloClient 
+   {
+   public static void main(String args[]) throws Exception
+      {
+       Hello remoteA = 
+         (Hello) Naming.lookup(  "rmi://eli.sdsu.edu/HelloA");
+       System.out.println( "From Server A " +  remoteA.sayHello() );
+       Hello remoteB = 
+         (Hello) Naming.lookup( "rmi://eli.sdsu.edu/HelloB");
+       System.out.println( "From Server B " +  remoteB.sayHello() );
+      }
+   }
+</PRE>
+Since
+a XorClientSocketFactory object is downloaded to the client the
+XorClientSocketFactory class must be available to the client code at runtime.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 13, RMI SocketFactories Slide # 14</A><!firstVideo14></pre></DIV>
+<A NAME="Heading12"></A><H1 ALIGN=CENTER>
+Multiple
+Socket Factory
+</H1>
+
+<PRE>
+import java.io.*;
+import java.net.*;
+import java.rmi.server.*;
+public class MultiClientSocketFactory
+   implements RMIClientSocketFactory, Serializable {
+   private static RMISocketFactory defaultFactory =
+         RMISocketFactory.getDefaultSocketFactory();
+   private String protocol;
+   private byte[] data;
+   public MultiClientSocketFactory(String protocol, byte[] data) {
+      this.protocol = protocol;
+      this.data = data;
+   }  
+   
+   public Socket createSocket(String host, int port) throws IOException {
+      if (protocol.equals("compression")) {
+         return new CompressionSocket(host, port);
+      } else if (protocol.equals("xor")) {
+         if (data == null || data.length != 1)
+            throw new IOException("invalid argument for XOR protocol");
+         return new XorSocket(host, port, data[0]);
+      }
+      
+      return defaultFactory.createSocket(host, port);
+   }
+}
+</PRE>
+We
+can have a factory return more than type of socket. This example is from
+Sun&#8217;s Creating a Custom RMI Socket Factory tutorial.
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../rmiStock/rmiStock.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/RMIsocket/RMIsocket.html&width=0&type=alt>
+	</SUB> visitors since 09-Mar-99
+	&nbsp&nbsp&nbsp<A HREF="../rmidrohan/rmidrohan.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

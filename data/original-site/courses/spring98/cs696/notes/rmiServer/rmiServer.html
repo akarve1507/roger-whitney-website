@@ -1,0 +1,999 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 11, RMI Server Methods
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+RMI Server Methods</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 11, RMI Server Methods </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="rmiServer.html#RTFToC1">References</a>
+<li><a href="rmiServer.html#RTFToC2"> Server Parent Classes</a><ol>
+<li><a href="rmiServer.html#RTFToC3"> java.rmi.server.RemoteObject</a>
+<li><a href="rmiServer.html#RTFToC4"> java.rmi.server.RemoteServer</a>
+<li><a href="rmiServer.html#RTFToC5"> java.rmi.server.UnicastRemoteObject</a></ol>
+<li><a href="rmiServer.html#RTFToC6"> Simple (But Long) Example</a><ol>
+<li><a href="rmiServer.html#RTFToC7">ServerMethods Interface</a>
+<li><a href="rmiServer.html#RTFToC8"> Client</a>
+<li><a href="rmiServer.html#RTFToC9">Client Output</a>
+<li><a href="rmiServer.html#RTFToC10"> Server</a>
+<li><a href="rmiServer.html#RTFToC11">Command line to Start Server</a>
+<li><a href="rmiServer.html#RTFToC12">Server Output - Screen</a>
+<li><a href="rmiServer.html#RTFToC13"> Server Output - log file</a></ol>
+<li><a href="rmiServer.html#RTFToC14"> Snooping on RMI Wire</a>
+<li><a href="rmiServer.html#RTFToC15"> Logging - A More General System</a>
+<li><a href="rmiServer.html#RTFToC16"> Remotes without UnicastRemoteObject</a><ol>
+<li><a href="rmiServer.html#RTFToC17"> Echo Example</a><ol>
+<li><a href="rmiServer.html#RTFToC18"> Remote Echo Interface</a>
+<li><a href="rmiServer.html#RTFToC19"> EchoImpl </a>
+<li><a href="rmiServer.html#RTFToC20"> EchoExample: Server Interface</a>
+<li><a href="rmiServer.html#RTFToC21"> Server Implementation</a>
+<li><a href="rmiServer.html#RTFToC22"> Client </a>
+<li><a href="rmiServer.html#RTFToC23"> Output</a></ol></ol>
+<li><a href="rmiServer.html#RTFToC24"> Roaming Remotes- Distributed Garbage Collection</a></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+Java RMI API<br>
+<br>
+Java Remote Method Invocation Specification<br>
+<br>
+RMI Users Mailing list<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 11, RMI Server Methods Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+Server Parent Classes
+</a></h2></center>
+<br>
+Servers typically extend UnicastRemoteObject:<br>
+
+
+<pre>
+public class HelloServer 
+      extends UnicastRemoteObject
+      implements Hello
+   {
+   }
+
+
+</pre>
+
+<b><center>
+The class Structure
+</center></b>
+
+
+<pre>
+java.lang.Object
+   |
+   +----java.rmi.server.RemoteObject
+           |
+           +----java.rmi.server.RemoteServer
+                   |
+                   +----java.rmi.server.UnicastRemoteObject
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 11, RMI Server Methods Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC3">
+java.rmi.server.RemoteObject
+</a></h3></center>
+<br>
+Implements java.lang.Object behavior for remote objects<br>
+
+
+<b><center>
+Methods
+</center></b>
+<br>
+equals(Object proxy) <br>
+
+
+<dl><dl>
+<dt>Returns true if two java.rmi.Remote objects (or proxies) refer to the same
+remote object</dl></dl>
+<br>
+hashCode()<br>
+
+
+<dl><dl>
+<dt>If two proxies that refer to the same remote object are equal, then the
+normal way to compute hashCode needs to be modified, Returns a hashcode for a
+remote object. </dl></dl>
+<br>
+<br>
+toString() <br>
+
+
+<dl><dl>
+<dt>Returns a String that represents the value of this remote object,
+implementation-specific</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 11, RMI Server Methods Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC4">
+java.rmi.server.RemoteServer
+</a></h3></center>
+<br>
+<br>
+public static String getClientHost() throws ServerNotActiveException<br>
+
+
+<dl><dl>
+<dt>Return the hostname of the current client. When called from a thread
+actively handling a remote method invocation the hostname of the client is
+returned. </dl></dl>
+
+
+<dl><dl>
+<dt>Throws: ServerNotActiveException <dl>
+<dt>If called outside of servicing a remote method invocation. </dl>
+<dt></dl></dl>
+<br>
+public static void setLog(OutputStream out)<br>
+
+
+<dl><dl>
+<dt>Log RMI calls to the output stream out. If out is null, call logging is
+turned off. </dl></dl>
+<br>
+<br>
+public static PrintStream getLog()<br>
+
+
+<dl><dl>
+<dt>Returns stream for the RMI call log. </dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 11, RMI Server Methods Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC5">
+java.rmi.server.UnicastRemoteObject
+</a></h3></center>
+
+
+<b><center>
+Constructor
+</center></b>
+<br>
+UnicastRemoteObject() 
+
+<dl><dl>
+<dt>Create and export a new UnicastRemoteObject object using an anonymous port.
+</dl></dl>
+<br>
+<br>
+
+
+<b><center>
+Methods
+</center></b>
+clone() 
+
+<dl><dl>
+<dt>Returns a clone of the remote object that is distinct from the original.
+</dl></dl>
+<br>
+exportObject(Remote) 
+
+<dl><dl>
+<dt>Export the remote object to make it available to receive incoming calls.
+</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 11, RMI Server Methods Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC6">
+Simple (But Long) Example
+</a></h2></center>
+
+
+<center><h3>
+<a name="RTFToC7">ServerMethods
+Interface
+</a></h3></center>
+
+<pre>
+package whitney.rmi.examples.server;
+import java.rmi.server.ServerNotActiveException;
+
+public interface ServerMethods extends 
+   java.rmi.Remote 
+   {
+   public ServerMethods tryMe( int callNumber ) 
+      throws java.rmi.RemoteException,
+      ServerNotActiveException;
+   }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 11, RMI Server Methods Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC8">
+Client
+</a></h3></center>
+
+<pre>
+package whitney.rmi.examples.server;
+
+import java.rmi.*;
+import java.rmi.registry.Registry;
+import java.net.MalformedURLException;
+import java.io.IOException;
+import sdsu.util.ProgramProperties;
+public class ServerMethodsClient 
+   {
+   public static void main(String args[]) 
+      {
+      try 
+         {
+         String serverLabel =    ServerMethodsServer.RMI_NAME;
+         String server = getServerURL( args, serverLabel );
+         
+         ServerMethods first = 
+            (ServerMethods) Naming.lookup( server );
+
+         ServerMethods second = 
+            (ServerMethods) Naming.lookup( server );
+            
+         ServerMethods third = first.tryMe( 1 );
+         first.tryMe( 2 );
+         second.tryMe( 3 );
+         
+         if ( first == second )
+            System.out.println( "1 = 2" );
+         else
+            System.out.println( "1 != 2" );
+            
+         if ( first == third )
+            System.out.println( "1 = 3" );
+         else
+            System.out.println( "1 != 3" );
+         System.out.println( "1 " + first.hashCode() );
+         System.out.println( "2 " + second.hashCode() );
+         System.out.println( "3 " + third.hashCode() );
+         } 
+      catch ( Exception error) 
+         {
+         error.printStackTrace();
+         }
+      }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 11, RMI Server Methods Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ //CLIENT CONTINUED
+</center></b>
+
+<pre>
+   private static String getServerURL( String args[], String serverLabel ) throws IOException
+      {
+      String hostKey = "h";
+      String portKey = "p";
+      
+      ProgramProperties flags = new ProgramProperties( args );
+      
+      String host = null;
+      if ( flags.containsKey( hostKey ) )
+         host = flags.getString( hostKey );
+      else
+         {
+         System.out.println( "Missing flag " + hostKey );
+         System.exit( 0 );
+         }
+      
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( portKey, defaultPort );
+      
+      return "rmi://" + host + ":" + port + "/" + serverLabel;
+      }
+   }
+
+</pre>
+
+<center><h3>
+<a name="RTFToC9">Client
+Output
+</a></h3></center>
+<br>
+1 != 2<br>
+1 != 3<br>
+1 0<br>
+2 0<br>
+3 0<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 11, RMI Server Methods Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC10">
+Server
+</a></h3></center>
+
+<pre>
+package whitney.rmi.examples.server;
+
+import java.rmi.*;
+import java.rmi.server.UnicastRemoteObject;
+import java.rmi.server.ServerNotActiveException;
+import java.rmi.registry.Registry;
+import sdsu.rmi.registry.Registrar;
+import sdsu.util.ProgramProperties;
+import java.io.*;
+
+public class ServerMethodsServer 
+      extends UnicastRemoteObject
+      implements ServerMethods
+   {
+   public ServerMethodsServer() throws RemoteException, IOException
+      {
+      FileOutputStream log = new FileOutputStream( "MyLog");
+      setLog ( new BufferedOutputStream( log ) );
+      }
+
+   public ServerMethods tryMe( int callNumber  ) 
+   throws RemoteException, ServerNotActiveException 
+      {
+      System.out.println( "Call " + callNumber + " from: " + 
+         getClientHost() );
+      PrintStream logStream = getLog();
+      
+      if (logStream == null )
+         System.out.println( "Null logger" );
+      else   
+         logStream.println( "Call " + callNumber + " from: " + 
+            getClientHost() );
+      setLog( null );          // turns logging off
+      
+      logStream = getLog();
+      if (logStream == null )
+         {
+         System.out.println( "Null logger" );
+         setLog( System.out );
+         }
+      else
+         System.out.println( "You can still log");
+         
+      return this;
+      }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 11, RMI Server Methods Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ // Server Continued
+</center></b>
+
+
+<pre>
+
+   public static String RMI_NAME = "cs696/ServerMethods";
+   
+   public static void main(String args[]) throws RemoteException, IOException
+      {
+      int port = getPort( args );
+      ServerMethodsServer serverObject = new ServerMethodsServer();
+      Naming.rebind("//:" + port + "/" + RMI_NAME, serverObject );
+
+      System.out.println("ServerMethodsServer bound in registry");
+      }
+      
+   private static int getPort( String args[] ) throws IOException
+      {
+      ProgramProperties flags = new ProgramProperties( args );
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( "p", defaultPort );
+
+      return port; 
+      }
+   }
+
+
+</pre>
+
+<center><h3>
+<a name="RTFToC11">Command
+line to Start Server
+</a></h3></center>
+<br>
+java -Djava.rmi.server.logCalls=true
+whitney.rmi.examples.server.ServerMethodsServer -p=7676<br>
+<br>
+Note I am not using the UniVMRegistry<br>
+
+
+<center><h3>
+<a name="RTFToC12">Server
+Output - Screen
+</a></h3></center>
+Sun Feb 15 19:19:14 PST 1998:RMI:TCP Accept-4:[localhost:
+sun.rmi.transport.DGCImpl[0:0:0, 2]: java.rmi.dgc.Lease
+dirty(java.rmi.server.ObjID[], long, java.rmi.dgc.Lease)]<br>
+Sun Feb 15 19:19:14 PST 1998:RMI:TCP Accept-4:[localhost:
+whitney.rmi.examples.server.ServerMethodsServer[0]:
+whitney.rmi.examples.server.ServerMethods tryMe(int)]<br>
+Call 1 from: localhost<br>
+Sun Feb 15 19:19:14 PST 1998:RMI:TCP Accept-4:Call 1 from: localhost<br>
+Null logger<br>
+Sun Feb 15 19:19:14 PST 1998:RMI:TCP Accept-4:[localhost:
+whitney.rmi.examples.server.ServerMethodsServer[0]:
+whitney.rmi.examples.server.ServerMethods tryMe(int)]<br>
+Call 2 from: localhost<br>
+Sun Feb 15 19:19:14 PST 1998:RMI:TCP Accept-4:Call 2 from: localhost<br>
+Null logger<br>
+Sun Feb 15 19:19:14 PST 1998:RMI:TCP Accept-4:[localhost:
+whitney.rmi.examples.server.ServerMethodsServer[0]:
+whitney.rmi.examples.server.ServerMethods tryMe(int)]<br>
+Call 3 from: localhost<br>
+Sun Feb 15 19:19:14 PST 1998:RMI:TCP Accept-4:Call 3 from: localhost<br>
+Null logger<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 11, RMI Server Methods Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC13">
+Server Output - log file
+</a></h3></center>
+<br>
+Sun Feb 15 19:17:37 PST 1998:RMI:TCP Accept-1:[localhost:
+sun.rmi.transport.DGCImpl[0:0:0, 2]: java.rmi.dgc.Lease
+dirty(java.rmi.server.ObjID[], long, java.rmi.dgc.Lease)]<br>
+Sun Feb 15 19:18:38 PST 1998:RMI:TCP Accept-2:[localhost:
+sun.rmi.transport.DGCImpl[0:0:0, 2]: java.rmi.dgc.Lease
+dirty(java.rmi.server.ObjID[], long, java.rmi.dgc.Lease)]<br>
+Sun Feb 15 19:18:38 PST 1998:RMI:TCP Accept-2:[localhost:
+whitney.rmi.examples.server.ServerMethodsServer[0]:
+whitney.rmi.examples.server.ServerMethods tryMe(int)]<br>
+Sun Feb 15 19:18:38 PST 1998:RMI:TCP Accept-2:Call 1 from: localhost<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 11, RMI Server Methods Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC14">
+Snooping on RMI Wire
+</a></h2></center>
+<br>
+Source: Robert Penny [rpenny@gensym.com] <br>
+Via: Andres Aguiar &lt;aaguiar@GENEXUS.ES&gt;<br>
+Warning: I tried this, got a great crash &amp; core dump<br>
+<br>
+Run rmic with the -keepgenerated option,  you can change the .java generated
+files for the stub and the skeleton.<br>
+<br>
+In the skeleton, some of the code looks like this:<br>
+
+
+<pre>
+java.io.ObjectOutput out = call.getResultStream(true);
+out.writeObject($result);
+</pre>
+<br>
+you must add :<br>
+
+
+<pre>
+java.io.ObjectOutputStream log = 
+   new java.io.ObjectOutputStream(
+      new java.io.FileOutputStream("return.log", true));
+
+log.writeObject($result);
+</pre>
+<br>
+In the stub the code looks like this:<br>
+
+
+<pre>
+java.io.ObjectOutput out = call.getOutputStream();
+out.writeObject($_arrayOf__Object_1);
+</pre>
+<br>
+you must add :<br>
+
+
+<pre>
+java.io.ObjectOutputStream log = new
+   java.io.ObjectOutputStream(new       
+      java.io.FileOutputStream("call.log", true));
+log.writeObject($_arrayOf__Object_1);
+</pre>
+<br>
+That creates a file called "call.log" in the client with the serialized
+parameters, and another one, "return.log" in the server with the serialized
+return values.<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 11, RMI Server Methods Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC15">
+Logging - A More General System
+</a></h2></center>
+<br>
+Neil Harrison in Pattern Languages of Program<br>
+Design 3 Eds Martin, Riehle, Buschman, 1998, pp 277-289. <br>
+
+
+<b><center>
+sdsu.logging.Logger
+</center></b>
+<br>
+Defines types of logging messages<br>
+
+
+<dl><dl>
+<dt>log
+<dt>debug
+<dt>warning
+<dt>error</dl></dl>
+<br>
+You can define your own type of logging message<br>
+<br>
+Logging of each type can be turn off, without having to remove the logging
+statements from code<br>
+
+
+<b><center>
+Different Loggers
+</center></b>
+<br>
+ScreenLogger
+
+<dl><dl>
+<dt>Send log data to screen</dl></dl>
+<br>
+FileLogger
+
+<dl><dl>
+<dt>Send log data to a file
+<dt></dl></dl>
+NullLogger
+
+<dl><dl>
+<dt>Ignores log data</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 11, RMI Server Methods Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Sample Use of Logger
+</center></b>
+
+
+<pre>
+import sdsu.logging.*;
+
+public class Tester
+   {
+   public static void main( String[] args) throws 
+      LoggerCreationException
+      {
+      FileLogger myLog = 
+         FileLogger.register( "LogFile");
+
+      myLog.debugOff();
+      myLog.warningOff();
+      
+      // Some where else in the program
+      
+      Logger.debug( "I am lost, This does not work");
+      
+      Logger.log( "Routine log stuff" );
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 11, RMI Server Methods Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h2>
+<a name="RTFToC16">
+Remotes without UnicastRemoteObject
+</a></h2></center>
+<br>
+There may be times when you want a remote object to have a parent other than
+UnicastRemoteObject<br>
+<br>
+There are performance reasons for doing this:<br>
+
+
+<dl><dl>
+<dt>Reduce the time for serialization</dl></dl>
+<br>
+<br>
+The following example also shows passing around references to remote objects<br>
+<br>
+This can be done when an object is s child of UnicastRemoteObject<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 11, RMI Server Methods Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC17">
+Echo Example
+</a></h3></center>
+
+<b><center>
+The Players in the Example
+</center></b>
+<br>
+Echo
+
+<dl><dl>
+<dt>A remote interface</dl></dl>
+<br>
+EchoImpl
+
+<dl><dl>
+<dt>Implements Echo, but is not child of UnicastRemoteObject</dl></dl>
+<br>
+EchoExample 
+
+<dl><dl>
+<dt>Interface for EchoServer</dl></dl>
+<br>
+EchoServer 
+
+<dl><dl>
+<dt>Server that exports Echo objects</dl></dl>
+<br>
+EchoClient
+
+<dl><dl>
+<dt>Client that interacts with EchoServer
+<dt>
+<dt>Client also exports Echo objects
+<dt>
+<dt>Needs to have rmiregistry running on same machine as client</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide17">Doc 11, RMI Server Methods Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC18">
+Remote Echo Interface
+</a></h3></center>
+
+
+<pre>
+package whitney.rmi.examples.server;
+
+import java.rmi.*;
+
+public interface Echo extends Remote 
+   {
+   public void print( String message ) 
+      throws RemoteException;
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide18">Doc 11, RMI Server Methods Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC19">
+EchoImpl 
+</a></h3></center>
+
+<pre>
+package whitney.rmi.examples.server;
+import java.rmi.RemoteException;
+
+public class EchoImpl implements Echo
+   {
+   private static int NEXT_ID = 1;
+   
+   private int id = NEXT_ID++;
+   private String name;
+   
+   public EchoImpl( String name) 
+      {   this.name = name;  }
+
+   public void print( String message  ) throws RemoteException
+      {
+      System.out.println( "From name: " + name + " " + id + " : " + 
+                           message);
+      }
+
+   //These are needed to replace UnicastRemoteObject parent
+   public int hashCode()
+      {   return id;  }
+   
+   public boolean equals( Object anEcho )
+      {
+      if ( !(anEcho instanceof  EchoImpl) )
+         return false;
+      
+      if ( id == ((EchoImpl) anEcho).id )
+         return true;
+      else
+         return false;
+      }
+   
+   public String toString()
+      {  return "Echo(" + name + "," + id + ")";  }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide19">Doc 11, RMI Server Methods Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC20">
+EchoExample: Server Interface
+</a></h3></center>
+
+<pre>
+package whitney.rmi.examples.server;
+
+import java.rmi.RemoteException;
+
+public interface EchoExample extends java.rmi.Remote 
+   {
+   public Echo getNewEcho( ) throws RemoteException;
+
+   public void setRemoteEcho( Echo fromClient ) 
+      throws RemoteException;
+   
+   public Echo getRemoteEcho() throws RemoteException;
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide20">Doc 11, RMI Server Methods Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC21">
+Server Implementation
+</a></h3></center>
+
+<pre>
+package whitney.rmi.examples.server;
+
+import java.rmi.*;
+import java.rmi.server.UnicastRemoteObject;
+import java.rmi.registry.Registry;
+import sdsu.util.ProgramProperties;
+import java.io.*;
+
+public class EchoServer 
+      extends UnicastRemoteObject
+      implements EchoExample
+   {
+   Echo remoteEcho;
+   
+   public EchoServer() throws RemoteException {  }
+
+   public Echo getNewEcho( ) throws RemoteException 
+      {
+      Echo registerFirst = new EchoImpl( "ServerSam");
+      registerFirst.print( "In Server.getNewEcho");
+      UnicastRemoteObject.exportObject( registerFirst);
+      return registerFirst;
+      }
+
+   public void setRemoteEcho( Echo fromClient ) 
+      throws RemoteException
+      {
+      remoteEcho = fromClient;
+      fromClient.print( "In Server.setRemoteEcho");
+      }
+   
+   public Echo getRemoteEcho() throws RemoteException
+      {
+      remoteEcho.print( "In Server.getRemoteEcho");
+      return remoteEcho;
+      }
+      
+   public static String RMI_NAME = "cs696/EchoServer";
+   
+   public static void main(String args[]) throws RemoteException, IOException
+      {
+      int port = getPort( args );
+      EchoServer serverObject = new EchoServer();
+      Naming.rebind("//:" + port + "/" + RMI_NAME, serverObject );
+
+      System.out.println("EchoServer bound in registry");
+      }
+      
+   private static int getPort( String args[] ) throws IOException
+      {
+      ProgramProperties flags = new ProgramProperties( args );
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( "p", defaultPort );
+
+      return port; 
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide21">Doc 11, RMI Server Methods Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC22">
+Client 
+</a></h3></center>
+
+<pre>
+package whitney.rmi.examples.server;
+
+import java.rmi.*;
+import java.rmi.registry.Registry;
+import java.rmi.server.UnicastRemoteObject;
+import java.net.MalformedURLException;
+import java.io.IOException;
+import sdsu.util.ProgramProperties;
+import sdsu.logging.Debug;
+
+public class EchoClient  {
+   public static void main(String args[])  {
+      try  {
+         String serverLabel =    EchoServer.RMI_NAME;
+         String server = getServerURL( args, serverLabel );
+         
+         EchoExample echoServer = 
+            (EchoExample) Naming.lookup( server );
+         
+         Debug.println("First getNewEcho");
+         Echo fromServer = echoServer.getNewEcho();
+         fromServer.print( "In Client");
+         
+         Echo clientEcho = new EchoImpl( "ClientClem");
+         clientEcho.print( "In Client");
+
+         UnicastRemoteObject.exportObject( clientEcho);
+
+         Debug.println( "First setRemoteEcho");
+         echoServer.setRemoteEcho( clientEcho );
+
+         Debug.println( "First getRemoteEcho");
+         fromServer = echoServer.getRemoteEcho();
+         fromServer.print( "In Client");
+
+         Debug.println( "Done");
+         System.exit( 0 );
+      } 
+      catch ( Exception error)  {  error.printStackTrace(); }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide22">Doc 11, RMI Server Methods Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ //Client Continued
+</center></b>
+
+<pre>
+   
+   private static String getServerURL( String args[], 
+         String serverLabel ) throws IOException
+      {
+      String hostKey = "h";
+      String portKey = "p";
+      
+      ProgramProperties flags = new ProgramProperties( args );
+      
+      String host = null;
+      if ( flags.containsKey( hostKey ) )
+         host = flags.getString( hostKey );
+      else
+         {
+         System.out.println( "Missing flag " + hostKey );
+         System.exit( 0 );
+         }
+      
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( portKey, defaultPort );
+      
+      return "rmi://" + host + ":" + port + "/" + serverLabel;
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide23">Doc 11, RMI Server Methods Slide # 23</A><A href="slide23.ram"><!slide23 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC23">
+Output
+</a></h3></center>
+<br>
+One client was run once<br>
+
+
+<b><center>
+Server Side Output
+</center></b>
+
+<pre>
+From name: ServerSam 1 : In Server.getNewEcho
+From name: ServerSam 1 : In Client
+</pre>
+
+
+<b><center>
+Client Side Output
+</center></b>
+
+<pre>
+Debug server.EchoClient.main(Compiled Code): First getNewEcho
+From name: ClientClem 1 : In Client
+Debug server.EchoClient.main(Compiled Code): First setRemoteEcho
+From name: ClientClem 1 : In Server.setRemoteEcho
+Debug server.EchoClient.main(Compiled Code): First getRemoteEcho
+From name: ClientClem 1 : In Server.getRemoteEcho
+From name: ClientClem 1 : In Client
+Debug server.EchoClient.main(Compiled Code): Done
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide24">Doc 11, RMI Server Methods Slide # 24</A><A href="slide24.ram"><!slide24 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h2>
+<a name="RTFToC24">
+Roaming Remotes- Distributed Garbage Collection
+</a></h2></center>
+<br>
+<br>
+Each remote object has a <b>referenced set</b><br>
+<b></b><br>
+<b></b>Each time a remote object is passed as a parameter or returned as a
+result of a remote request the identifier for the virtual machine to which it
+was passed is added to its referenced set<br>
+<br>
+Once the remote virtual machine no longer has a reference to the remote object,
+it will be removed from the objects reference set<br>
+<br>
+If the remote object implements the <br>
+
+
+<pre>
+java.rmi.server.Unreferenced interface
+</pre>
+<br>
+when its referenced set becomes empty it's <b>unreferenced</b> method will be
+called<br>
+<br>
+The <b>unreferenced</b> method can be called more than once<br>
+<br>
+It is not called the instance the last client reference is deleted<br>
+Delays of 10 - 15 minutes have been reported<br>
+<br>
+When an remote object has no remote or local references it can be garbage
+collected<br>
+<br>
+A remotes <b>finalize</b> method will be called when it is garbage collected<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide25">Doc 11, RMI Server Methods Slide # 25</A><A href="slide25.ram"><!slide25 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV><br>
+ <br>
+If you really need to know when a client(s) is done with a remote reference it
+is a good idea to :<br>
+
+
+<dl><dl>
+<dt>have the client explicitly inform the server
+<dt>
+<dt>catch java.rmi.ConnectException for the cases when the connection goes down
+<dt>
+<dt>use unreferenced as a back up</dl></dl>
+  
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/rmiServer/rmiServer.html&width=0&type=alt>
+</sub> visitors since 17-Feb-98
+</center>
+

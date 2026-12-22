@@ -1,0 +1,316 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 8, Some Useful RMI Tools
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Some Useful RMI Tools</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 8, Some Useful RMI Tools </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="rmiTools.html#RTFToC1">References</a>
+<li><a href="rmiTools.html#RTFToC2"> Random Port for RMIRegistry</a><ol>
+<li><a href="rmiTools.html#RTFToC3"> A New Improved Version</a></ol>
+<li><a href="rmiTools.html#RTFToC4"> Shell program to kill all Your Java Processes</a></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+<i>The UNIX Programming Environment</i>, Kernighan &amp; Pike, 1984<br>
+<br>
+<A
+href=http://www.eli.sdsu.edu/java-SDSU/sdsu.rmi.registry.UniVMRegistry.html<br>
+>http://www.eli.sdsu.edu/java-SDSU/sdsu.rmi.registry.UniVMRegistry.html</A><br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 8, Some Useful RMI Tools Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+Random Port for RMIRegistry
+</a></h2></center>
+<br>
+The following program will run the rmiregistry on an open port and print to the
+screen which port the registry is running<br>
+
+
+<pre>
+import  java.net.ServerSocket;
+import  sdsu.util.ProgramProperties;
+import  java.io.IOException;
+
+/**
+ * This class starts the rmi registry on a random
+ * open port. User can suggest a port using the -p flag
+ */
+public class StartRMIRegistry
+   {
+   public static void main( String[] args )
+      {
+      try
+         {
+         ProgramProperties flags = new ProgramProperties( args );
+         int suggestedPort = flags.getInt( "p", 0);
+
+         int port = getPort( suggestedPort );
+
+         String randomPortRegistry = "rmiregistry " + port;
+
+         Runtime.getRuntime().exec( randomPortRegistry );
+         System.out.println( "rmiregistry running on port " + port );
+         System.exit( 0 );
+         }
+      catch (IOException error )
+         {
+         System.out.println( "Had trouble trying to find a port\n " +
+            error);
+         }
+      }
+`
+   /**
+    * Return an open port on current machine. Try the 
+    * suggested port first.
+    * If suggestedPort is zero, just select a random port
+    */
+   private static int getPort( int suggestedPort ) throws IOException
+      {
+      ServerSocket openSocket;
+      try
+         {
+         openSocket = new ServerSocket( suggestedPort );
+         }
+      catch (java.net.BindException portbusy)
+         {
+         // find random open port
+         openSocket = new ServerSocket( 0 );
+         }
+      
+      int port = openSocket.getLocalPort();
+      openSocket.close();
+      
+      return port;
+      } 
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 8, Some Useful RMI Tools Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC3">
+A New Improved Version
+</a></h3></center>
+<br>
+I use UniVMRegistry in my later examples<br>
+<br>
+This version of StartRMIRegistry will<br>
+
+
+<dl><dl>
+<dt>start RMI Registry on an open port
+<dt>you can suggest a port number to try first
+<dt>start the UniVMRegistry
+<dt>server is given the -Djava.rmi.server.hostName property</dl></dl>
+<br>
+Flags:
+
+<dl><dl>
+<dt>-p for suggested port number
+<dt>-d for domain other than sdsu.edu
+<dt>-l (lower case L ) to turn on server logging</dl></dl>
+<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 8, Some Useful RMI Tools Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV><br>
+ 
+
+<pre>
+import  java.net.ServerSocket;
+import  sdsu.util.ProgramProperties;
+import  java.io.*;
+
+/**
+ * This class starts the rmi registry on a random
+ * open port. User can suggest a port using the -p flag
+ */
+public class StartRMIRegistry
+   {
+   static final String DEFAULT_DOMAIN = "sdsu.edu";
+   
+   static final String PORT_KEY = "p";
+   static final String DOMAIN_KEY = "d";
+   static final String LOG_KEY = "l";
+   
+   public static void main( String[] args )
+      {
+      try
+         {
+         ProgramProperties flags = new ProgramProperties( args );
+         int suggestedPort = flags.getInt( PORT_KEY, 0);
+         
+         int port = startRMI( suggestedPort );
+         System.out.println( "rmiregistry running on port " + port );
+         Thread.sleep( 1000);  //wait one second to let rmi start
+         
+         String domain = flags.getString( DOMAIN_KEY, 
+                                    DEFAULT_DOMAIN );
+         String host = getUnixHostName();
+         String fullHostName = host + "." + domain;
+         
+         boolean logServer;
+         if (flags.containsKey( LOG_KEY ) )
+            logServer = true;
+         else
+            logServer = false;
+         
+         startUniVMRegistry( fullHostName, port, logServer );
+         System.out.println( "UniVMRegistry running" );
+         System.exit( 0 ); //don't let subprocesses keep us alive
+         }
+      catch (InterruptedException error )
+         {
+         System.out.println( "Process interrupted " + error);
+         System.exit( 0 );   
+         }
+      catch (Exception error )
+         {
+         System.exit( 0 );
+         }
+      }
+
+   private static void startUniVMRegistry( String host, 
+                                          int  port, 
+                                          boolean loggingOn ) throws IOException
+      {
+      try
+         {
+         String server = " -Djava.rmi.server.hostname=" + 
+                           host.trim();
+         
+         String logging = " "; //default value is false
+         if  (loggingOn)
+            logging = " -Djava.rmi.server.logCalls=true";
+            
+         String portFlag = " -p=" + port;
+         String javaClass = " sdsu.rmi.registry.UniVMRegistry";
+         String command = "java" + server + logging + 
+                              javaClass + portFlag + " &amp;";
+            
+         Runtime.getRuntime().exec( command );
+         }
+      catch (IOException error )
+         {
+         System.out.println( "Had trouble starting UniVMRegistry" 
+                              + error);
+         throw error;
+         }
+      }
+
+   private static int startRMI( int suggestedPort ) 
+      throws IOException
+      {
+      try
+         {
+         int port = getPort( suggestedPort );
+
+         String randomPortRegistry = "rmiregistry " + port;
+
+         Runtime.getRuntime().exec( randomPortRegistry );
+         return port;
+         }
+      catch (IOException error )
+         {
+         System.out.println( "Had trouble trying to find a port\n " +
+            error);
+         throw error;
+         }
+      }
+      
+   /**
+    * Return an open port on current machine. Try the 
+    * suggested port first.
+    * If suggestedPort is zero, just select a random port
+    */
+   private static int getPort( int suggestedPort ) 
+      throws IOException
+      {
+      ServerSocket openSocket;
+      try
+         {
+         openSocket = new ServerSocket( suggestedPort );
+         }
+      catch (java.net.BindException portbusy)
+         {
+         // find random open port
+         openSocket = new ServerSocket( 0 );
+         }
+      
+      int port = openSocket.getLocalPort();
+      openSocket.close();
+      
+      return port;
+      } 
+
+   private static String getUnixHostName() throws Exception
+      {
+      try
+         {
+         Process  hostName;
+         BufferedReader  answer;
+
+         hostName = Runtime.getRuntime().exec( "hostname" );
+         answer = new BufferedReader( 
+                        new InputStreamReader( 
+                           hostName.getInputStream()) );
+
+         hostName.waitFor();
+         return answer.readLine().trim();
+         }
+      catch (Exception noName)
+         {
+         System.out.println( "Trouble accessing host name");
+         throw noName;
+         }
+      }
+   }
+
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 8, Some Useful RMI Tools Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h2>
+<a name="RTFToC4">
+Shell program to kill all Your Java Processes
+</a></h2></center>
+<br>
+Put the following in a file, make it executable<br>
+<br>
+Running the file will then kill all your Java processes<br>
+<br>
+kill `/usr/bin/ps -o pid,comm -u$USER | egrep java | awk '{print $1}'`<br>
+  
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/rmiTools/rmiTools.html&width=0&type=alt>
+</sub> visitors since 10-Feb-98
+</center>
+

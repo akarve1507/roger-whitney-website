@@ -1,0 +1,728 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS535: Doc 24, Missing Responsibilities and Menus
+</TITLE></HEAD>
+<BODY>
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU">
+</A>
+</TD><TH>CS 535: Object-Oriented Programming & Design</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Fall Semester, 1997
+<BR>
+Doc 24, Missing Responsibilities and Menus</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated 24-Nov-97</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 24, Missing Responsibilities and Menus </h3></center>
+ <!-- This document was created from RTF source by rtftohtml version
+2.7.5 --> 
+<ol>
+<li><a href="missing.html#RTFToC1">References</a>
+<li><a href="missing.html#RTFToC2"> Missing Classes Responsibilities</a><ol>
+<li><a href="missing.html#RTFToC3"> Menu Class</a>
+<li><a href="missing.html#RTFToC4"> Menu Example with Counter</a></ol>
+<li><a href="missing.html#RTFToC5"> Reducing the Intelligence of Main</a><ol>
+<li><a href="missing.html#RTFToC6">Callbacks for the Menu</a>
+<li><a href="missing.html#RTFToC7"> Now the Menu and Example Classes</a><ol>
+<li><a href="missing.html#RTFToC8"> Sample Main Program</a>
+<li><a href="missing.html#RTFToC9"> MenuItem</a>
+<li><a href="missing.html#RTFToC10"> Menu</a>
+<li><a href="missing.html#RTFToC11"> Counter class</a>
+<li><a href="missing.html#RTFToC12"> ASCIICounterView </a></ol></ol></ol>   <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+Java 1.1 JDK documentation<br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide1">Doc 24, Missing Responsibilities and Menus Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+Missing Classes Responsibilities
+</a></h2></center>
+
+<b><center>
+Basic Scenario for Room Assignment
+</center></b>
+<br>
+User starts program<br>
+<br>
+Program displays main menu<br>
+<br>
+User selects schedule new one time event<br>
+<br>
+Program requests required information for the event<br>
+<br>
+etc.<br>
+
+
+<b><center>
+Who does the work ?
+</center></b>
+<br>
+Which class displays the menu?<br>
+<br>
+Which class requests required information for the event?<br>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 24, Missing Responsibilities and Menus Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Common Answer
+</center></b>
+
+
+<pre>
+class Driver
+   {
+   public static void main( String args[] )
+      {
+      System.out.println( "Welcome to Room Scheduler");
+      System.out.println( "-------------------------");
+      System.out.println( "Please select one of the following:");
+      System.out.println( "");
+      System.out.println( "1. Find an event");
+      System.out.println( "2. Schedule an event");
+      System.out.println( "3. Quit");
+      int request = Console.readInt( "Your Selection: " );
+      
+      // etc
+      }
+   }
+</pre>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 24, Missing Responsibilities and Menus Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Improved Version
+</center></b>
+
+<pre>
+
+class Driver
+   {
+   public static void main( String args[] )
+      {
+      int userSelection = showMainMenu();
+      // etc
+      }
+   
+   public static int showMainMenu()
+      {
+      Console.println( "Welcome to Room Scheduler");
+      Console.println( "-------------------------");
+      Console.println( "Please select one of the following:");
+      Console.println( "");
+      Console.println( "1. Find an event");
+      Console.println( "2. Schedule an event");
+      Console.println( "3. Quit");
+      int request = Console.readInt( "Your Selection: " );
+
+      while ( (request &gt;3) || (request &lt; 1 ))
+         {
+         Console.println( "Your selection must be 1, 2, 3");
+         request = Console.readInt( "Your Selection: " );
+         }
+      return  request;
+      }
+   }
+</pre>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 24, Missing Responsibilities and Menus Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ What is the Abstraction?
+</center></b>
+
+
+<b><center>
+Where is the code reuse?
+</center></b>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 24, Missing Responsibilities and Menus Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC3">
+Menu Class
+</a></h3></center>
+
+
+<pre>
+import java.util.Vector;
+import sdsu.io.Console;
+
+class Menu
+   {
+   Vector menuItems = new Vector();
+   String menuMessage;
+   
+   public void add( String newMenuItem )
+      {
+      menuItems.addElement( newMenuItem );
+      }
+   
+   public void remove( int menuItemIndex )
+      {
+      menuItems.removeElementAt( menuItemIndex );
+      }
+   
+   public void setMessage( String message )
+      {
+      menuMessage = message;
+      }
+
+   private void displayMenuItems()
+      {
+      for ( int index = 1; index &lt;= menuItems.size();index++)
+         {
+         Console.println( "" + index + ". " + 
+               menuItems.elementAt( index - 1 ));
+         }
+      }
+   
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 24, Missing Responsibilities and Menus Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ //Menu Class continued
+</center></b>
+
+
+<pre>
+   public int show()
+      {
+      Console.println( menuMessage );
+      Console.println(  );
+      
+      displayMenuItems();
+
+      int request = Console.readInt( "Your Selection: " );
+
+      while ( (request &gt; menuItems.size() ) || (request &lt; 1 ))
+         {
+         Console.println( 
+            "Your selection must be between 1 and " + 
+            (menuItems.size() - 1) );
+
+         request = Console.readInt( "Your Selection: " );
+         }
+
+      return  request;
+      }
+
+   }
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 24, Missing Responsibilities and Menus Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC4">
+Menu Example with Counter
+</a></h3></center>
+<br>
+See Doc 23 slide 9 for Counter code<br>
+
+
+<pre>
+class Test
+   {
+   public static void main( String args[] )
+      {
+      Menu counterMenu = new Menu();
+      counterMenu.add( "Increase Counter" );
+      counterMenu.add( "Decrease Counter" );
+      counterMenu.add( "Display Counter" );
+      counterMenu.add( "Quit" );
+   
+      Counter testCount = new Counter();
+   
+      int userSelection;
+      do
+         {
+         userSelection = counterMenu.show();
+
+         switch (userSelection)
+            {
+            case 1: 
+               testCount.increase();
+               break;
+            case 2:
+               testCount.decrease();
+               break;
+            case 3:
+               Console.println( "Counter value = " + testCount);
+               break;
+            }
+         }
+      while (   userSelection != 4 );
+      }   
+   }
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 24, Missing Responsibilities and Menus Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h2>
+<a name="RTFToC5">
+Reducing the Intelligence of Main
+</a></h2></center>
+<br>
+The main program still is in control of the order of execution of the
+program<br>
+
+
+<center><h3>
+<a name="RTFToC6">Callbacks
+for the Menu
+</a></h3></center>
+<br>
+In many systems menus are implemented using callbacks<br>
+<br>
+Each menu item is provided with a function, the callback<br>
+<br>
+The callback function is called by the menu when ever the menu item is
+selected<br>
+<br>
+<br>
+Since Java does not have functions, need an object and method for a callback<br>
+<br>
+Use java.lang.reflect classes to obtain an object-oriented callback<br>
+<br>
+(Note: AWT does not use object-oriented callback it uses Listeners)<br>
+<br>
+Object-oriented callbacks are slow in Java, <br>
+They are fine for user-interface components, but not other parts of code<br>
+<br>
+I use object-oriented callbacks here just because I though they would take
+fewer slides to illustrate<br>
+<br>
+(But there is one mysterious slide)<br>
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 24, Missing Responsibilities and Menus Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Class java.lang.reflect.Method
+</center></b>
+<br>
+This class acts like a reference to a method of a class<br>
+
+
+<pre>
+import java.lang.reflect.Method;
+
+class Foo
+   {
+   public void bar()
+      {
+      System.out.println( "Hi Mom" );
+      }
+   }
+
+class TestMethod
+   {
+   public static void main( String[] arg) throws Exception
+      {
+      Foo test = new Foo();
+      Class classOfTest = test.getClass();
+      Class[] classOfBarsParameters = new Class[0];
+      
+      Method bar = 
+         classOfTest.getMethod( "bar", classOfBarsParameters);
+      
+      bar.invoke( test, new Class[0]);
+      }
+   }
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 24, Missing Responsibilities and Menus Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC7">
+Now the Menu and Example Classes
+</a></h3></center>
+
+
+<b><center>
+MenuItem
+</center></b>
+<br>
+Represents a individual item in a menu<br>
+
+
+<pre>
+public MenuItem( String menuText, 
+                        Object callBackObject, 
+                        String callBackMethod) 
+</pre>
+<br>
+menuText - string shown on screen for this item in menu<br>
+<br>
+callBackObject<br>
+callBackMethod
+
+<dl><dl>
+<dt>String representation of method that will be sent the object callBackObject
+when this menu item is selected by the user
+<dt></dl></dl>
+
+<b><center>
+Menu
+</center></b>
+Represents a menu<br>
+
+
+<pre>
+public void add( MenuItem newMenuItem )
+</pre>
+
+
+<dl><dl>
+<dt>Adds a new menu item to the menu</dl></dl>
+
+
+<pre>
+public void show()
+
+</pre>
+
+<dl><dl>
+<dt>Actives the menu, menu will prompt user for selections and perform selected
+actions until user selects "Quit" or another object sends "hide" to the menu
+</dl></dl>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide11">Doc 24, Missing Responsibilities and Menus Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Counter (extends Observable)
+</center></b>
+<br>
+A simple counter that extend Observable<br>
+<br>
+Main methods besides Observable methods:<br>
+
+
+<dl><dl>
+<dt>increase
+<dt>
+<dt>decrease
+<dt>
+<dt>reset
+<dt>
+<dt>toString()</dl></dl>
+
+
+<b><center>
+ASCIICounterView (implements Observer)
+</center></b>
+<br>
+Main method:<br>
+
+
+<dl><dl>
+<dt>update - prints out the current value of the counter that it
+observes</dl></dl>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 24, Missing Responsibilities and Menus Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC8">
+Sample Main Program
+</a></h3></center>
+
+<pre>
+class SampleMainProgram
+   {
+   public static void main( String args[] ) throws Exception
+      {
+      Counter count = new Counter();
+      count.addObserver( new ASCIICounterView( ) );
+
+      Menu counterMenu = new Menu();
+
+      // Note menu automatically adds a Quit Menu Item
+
+      counterMenu.add( 
+         new MenuItem("Increase Counter", count, "increase" ));
+
+      counterMenu.add( 
+         new MenuItem("Decrease Counter", count, "decrease" ));
+
+      counterMenu.add( 
+         new MenuItem("Reset Counter", count, "reset" ));
+
+      counterMenu.show();
+      }
+   }
+</pre>
+
+
+<center>
+<IMG SRC="missing1.gif">
+</center>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 24, Missing Responsibilities and Menus Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Sample Run of Program
+</center></b>
+<br>
+---------------------------<br>
+1. Exit<br>
+2. Increase Counter<br>
+3. Decrease Counter<br>
+4. Reset Counter<br>
+Your Selection: 2<br>
+<br>
+The current count is: 1<br>
+<br>
+---------------------------<br>
+1. Exit<br>
+2. Increase Counter<br>
+3. Decrease Counter<br>
+4. Reset Counter<br>
+Your Selection: 2<br>
+<br>
+The current count is: 2<br>
+<br>
+---------------------------<br>
+1. Exit<br>
+2. Increase Counter<br>
+3. Decrease Counter<br>
+4. Reset Counter<br>
+Your Selection: 1<br>
+<hr><DIV ALIGN=right><pre><A name="slide14">Doc 24, Missing Responsibilities and Menus Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC9">
+MenuItem
+</a></h3></center>
+
+
+<pre>
+import java.lang.reflect.Method;
+import java.lang.reflect.InvocationTargetException;
+
+class MenuItem
+   {
+   String text;
+   Object callBackObject;
+   Method callBackMethod;
+   
+   public MenuItem( String menuText, 
+                        Object callBackObject, 
+                        String callBackMethod) 
+         throws  NoSuchMethodException
+      {
+      text = menuText;
+      this.callBackObject = callBackObject;
+      
+      Class callBackClass = callBackObject.getClass();
+      Class[] parameters = new Class[0];
+      this.callBackMethod = callBackClass.getMethod(    
+                              callBackMethod, parameters); 
+      }
+   
+   public String getText()
+      {
+      return text;
+      }
+   
+   public String toString()
+      {
+      return text;
+      }
+
+<hr><DIV ALIGN=right><pre><A name="slide15">Doc 24, Missing Responsibilities and Menus Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ //MenuItem continued
+</center></b>
+
+<pre>
+
+   public void invokeCallBack()
+      {
+      try
+         {
+         callBackMethod.invoke( callBackObject, new Class[0] ); 
+         }
+      catch ( IllegalAccessException violatedMethodProtection )
+         {
+         System.err.println( "MenuTime: " + 
+               violatedMethodProtection );
+         }
+      catch ( InvocationTargetException callBackException )
+         {
+         System.err.println( "MenuTime: " + callBackException );
+         }   
+      }
+   }
+<hr><DIV ALIGN=right><pre><A name="slide16">Doc 24, Missing Responsibilities and Menus Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC10">
+Menu
+</a></h3></center>
+
+
+<pre>
+class Menu
+   {
+   Vector menuItems = new Vector();
+   boolean repeatMenu = true;
+   
+   public Menu()
+      {
+      try
+         {
+         menuItems.addElement( "Null Object for 0'th index" );
+         menuItems.addElement( 
+               new MenuItem("Exit", this, "hide"));
+         }
+      catch ( NoSuchMethodException canNotHappen)
+         {
+         System.err.println( "Exception in Menu: " + 
+                              canNotHappen);
+         }
+      }
+      
+   public void add( MenuItem newMenuItem )
+      {
+      menuItems.addElement( newMenuItem );
+      }
+   
+   public void hide()
+      {
+      repeatMenu = false;
+      }
+      
+<hr><DIV ALIGN=right><pre><A name="slide17">Doc 24, Missing Responsibilities and Menus Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ // Menu Continued
+</center></b>
+
+<pre>
+   public void show()
+      {
+      do 
+         {
+         MenuItem selectedMenuItem =  
+            getUsersMenuSelection();
+
+         selectedMenuItem.invokeCallBack();
+         }
+      while ( repeatMenu );
+      }
+      
+   private MenuItem getUsersMenuSelection()
+      {
+      Console.println( "\n\n---------------------------");   
+      int request = displayMenuItems();
+
+      while ( (request &gt;= menuItems.size() ) || (request &lt; 1 ))
+         {
+         Console.println( "Your selection must be between 1 and " 
+                           + (menuItems.size() - 1));
+         request = displayMenuItems();
+         }
+   
+      return (MenuItem) menuItems.elementAt( request);
+      }
+   
+   private int displayMenuItems()
+      {
+      for ( int index = 1; index &lt; menuItems.size();index++)
+         {
+         Console.println( "" + index + ". " + 
+                     menuItems.elementAt( index ));
+         }
+         return Console.readInt( "Your Selection: " );
+      }
+   }
+<hr><DIV ALIGN=right><pre><A name="slide18">Doc 24, Missing Responsibilities and Menus Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC11">
+Counter class
+</a></h3></center>
+
+<pre>
+class Counter extends Observable {
+   private int count = 0;
+   
+   protected void changeNotify() {
+      setChanged();
+      notifyObservers( );
+   }
+
+   public void increase()  { 
+      count++;
+      changeNotify();
+   }
+
+   public void decrease()  { 
+      count--;
+      changeNotify();
+   }
+
+   public void reset()  { 
+      count = 0;
+      changeNotify();
+   }
+      
+   public int value() { 
+      return count; 
+   }
+
+   public String toString()  { 
+      return String.valueOf( count ); 
+   }
+}
+
+
+<hr><DIV ALIGN=right><pre><A name="slide19">Doc 24, Missing Responsibilities and Menus Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC12">
+ASCIICounterView 
+</a></h3></center>
+
+
+<pre>
+class ASCIICounterView implements Observer  
+   {
+   public void update( Observable sender, Object message ) 
+      {
+      System.out.println( "\nThe current count is: " + 
+                              ((Counter) sender) );
+      }
+   
+   }
+
+</pre>
+</body></html><br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall97/cs535/notes/missing/missing.html&width=0&type=alt>
+</sub> visitors since 24-Nov-97
+</center>
+

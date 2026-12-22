@@ -1,0 +1,2131 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 10, Serialization
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Serialization
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../roaming/roaming.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../activation/activation.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 23-Feb-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 10, Serialization </H3></CENTER>
+<UL>
+<A HREF="serial.html#Heading1">References</A><BR>
+<A HREF="serial.html#Heading2">Marshaling </A><BR>
+<A HREF="serial.html#Heading3">Serialization</A><BR>
+<UL>
+<A HREF="serial.html#Heading4">Making an Object Serializable</A><BR>
+<A HREF="serial.html#Heading5">Nesting Serializable Objects</A><BR>
+<A HREF="serial.html#Heading6">Saving and Recovering - A Simple Example</A><BR>
+<A HREF="serial.html#Heading7">Non-Serializable Fields - transient</A><BR>
+<A HREF="serial.html#Heading8">Customizing Deserialization</A><BR>
+<UL>
+<A HREF="serial.html#Heading9">Simple Customizing Serialization</A><BR>
+</UL>
+<A HREF="serial.html#Heading10">Class Versions</A><BR>
+<UL>
+<A HREF="serial.html#Heading11">Serialver</A><BR>
+</UL>
+<A HREF="serial.html#Heading12">Version Control &amp; JDK 1.2</A><BR>
+<UL>
+<A HREF="serial.html#Heading13">ObjectStreamField</A><BR>
+<A HREF="serial.html#Heading14">Motivation</A><BR>
+</UL>
+<A HREF="serial.html#Heading15">Externalizable</A><BR>
+<A HREF="serial.html#Heading16">Javadoc &amp; Serialization</A><BR>
+<A HREF="serial.html#Heading17">Protocol Changes JDK 1.1 to JDK 1.2</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<a name="_Toc437236730"></a><A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR><I>Graphic
+Java 1.2 Volume I: AWT
+</I>
+3
+<SUP>rd</SUP>
+Edition, Geary, Chapter 11 (pp. 453-456)
+<BR><BR><I>Java
+in a NutShell
+</I>
+2nd Ed, Flanagan, chapter 9
+<BR><BR>Java
+1.2 API
+<BR><BR>Java
+Object Serialization Specification revision 1.41 JDK 1.2, November 30, 1998 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/serialization/spec/serialTOC.doc.html">http://java.sun.com/products/jdk/1.2/docs/guide/serialization/spec/serialTOC.doc.html</A>
+<BR><BR>Object
+Serialization Examples: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/serialization/examples/index.html">http://java.sun.com/products/jdk/1.2/docs/guide/serialization/examples/index.html</A><BR><BR>See
+also Object Serialization at: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/serialization/index.html">http://java.sun.com/products/jdk/1.2/docs/guide/serialization/index.html</A>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 10, Serialization Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc437236731"></a><BR>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Marshaling<A NAME="Index1"></A>
+</H1>
+<BR>Marshaling
+is process of encoding object to put them on the wire (network)
+<BR>
+Unmarshaling<A NAME="Index2"></A>
+is the process of decoding from the wire and placing object in the address space
+<BR><BR>RMI
+uses serialization (deserialization) to perform marshaling (Unmarshaling)
+<BR><BR>All
+parameters passed by value between client and server are marshaled/unmarshaled 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 10, Serialization Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading3"></A><H1 ALIGN=CENTER>
+Serialization<A NAME="Index3"></A></H1>
+<BR>Serialization
+allows objects to be converted to a sequence of bytes
+<BR><BR>The
+sequence of bytes can be stored in a file, database, sent to a remote machine
+etc.
+<BR><BR>The
+sequence of bytes can be used to recreate the original object
+<BR><BR><BR>Serializing<BR>
+
+<dl><dl>
+<dt>Creating
+the sequence of bytes from an object
+</dl></dl>
+<BR>Deserializing<A NAME="Index4"></A><BR>
+
+<dl><dl>
+<dt>Recreating
+the object from the above generated bytes
+
+<dt>Actually
+creates a new object with the fields containing the same values as the original
+object
+
+<dt>If
+the fields are also serializable objects then they are also "recreated"
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 10, Serialization Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc437236732"></a><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Making
+an Object Serializable
+</H2>
+<BR>The
+object's class must implement the interface 
+<BR>
+
+<dl><dl>
+<dt>java.io.Serializable<A NAME="Index5"></A></dl></dl>
+<BR>Serializable
+has no methods
+<BR><BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+import java.io.Serializable;
+class Roger implements Serializable
+   {
+   public int lowBid;
+   
+   public Roger(int lowBid )
+      {
+      this.lowBid = lowBid;
+      }
+   
+   public String toString()
+      {
+      return " " + lowBid;
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 10, Serialization Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+Serializing
+and Deserializing Objects
+
+</center></b>
+<BR>The
+writeObject method of ObjectOutputStream serializes objects
+<BR><BR>The
+readObject method of ObjectInputStream deserializes objects
+<BR><BR>
+
+<b><center>
+Example
+</center></b>
+
+<PRE>
+import java.io.*;
+</PRE>
+<BR>
+
+<PRE>
+class SerializeDeserialize {
+   public static void main( String args[] ) throws IOException {
+      serialize();
+      deserialize();
+   }
+      
+   public static void serialize() throws Exception {
+      OutputStream outputFile = 
+            new FileOutputStream( "Serialized" );
+      ObjectOutputStream cout = 
+            new ObjectOutputStream( outputFile );
+      cout.writeObject( new Roger( 12));
+      cout.close();
+   }   
+   
+   public static void deserialize() throws Exception {
+      InputStream inputFile = 
+         new FileInputStream( "Serialized" );
+      ObjectInputStream cin = 
+         new ObjectInputStream( inputFile );
+      Roger test = (Roger) cin.readObject();
+      System.out.println( test.toString() );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+ 12
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 10, Serialization Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+The
+Serialized file
+
+</center></b>
+<BR>
+
+<PRE>
+0000000 254 355  \0 005   s   r  \0 005   R   o   g   e   r 212 217 260  126355  000005  071562  000005  051157  063545  071212  107660  0000020 262   c   0   ; 255 002  \0 001   I  \0 006   l   o   w   B   i    131143  030073  126402  000001  044400  003154  067567  041151  0000040   d   x   p  \0  \0  \0  \f  062170  070000  000000  006000
+0000047
+</PRE>
+The
+serialized file is stored in binary. Above is the contents of the file created
+using JDK 1.2. The file is viewed using the UNIX program "od". You can decode
+the above file if you read chapter 6 in 
+Java
+Object Serialization Specification.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 10, Serialization Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Some
+Rules
+
+</center></b>
+A
+Serializable class must:
+<BR><BR>
+<UL>
+<LI>   Implement
+the java.io.Serializable interface
+</UL><BR>
+<UL>
+<LI>   Identify
+the fields that should be serializable
+</UL><BR>
+
+<dl><dl>
+<dt>This
+can be done in two different ways. The default method or use
+serialPersistentFields member. The latter will be covered later. Using the
+default method all fields are identified as serializable by default, unless
+marked transient. More about that later.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Have
+access to the no-argument (or default) constructor of its first nonserializable
+superclass (or supersuperclass, supersupersuper class)
+</UL><BR>
+
+<b><center>
+Constructors
+&amp; Deserialization
+
+</center></b>
+<BR>When
+an object is deserialized, no constructors of the object&#8217;s class are
+called.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 10, Serialization Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+ObjectOutputStream<A NAME="Index6"></A>
+</center></b>
+<BR>
+
+<b><center>
+Methods
+</center></b>
+<TABLE >
+<COLGROUP>
+      <COL width="261">
+      <COL width="216">
+</COLGROUP>
+<TR>
+<TD WIDTH=261 >
+annotateClass(Class)
+<BR>
+</TD>
+<TD WIDTH=216 >
+writeByte(int)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+close()
+<BR>
+</TD>
+<TD WIDTH=216 >
+writeBytes(String)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+defaultWriteObject()
+<BR>
+</TD>
+<TD WIDTH=216 >
+writeChar(int)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+drain()
+<BR>
+</TD>
+<TD WIDTH=216 >
+writeChars(String)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+enableReplaceObject(boolean)
+<BR>
+</TD>
+<TD WIDTH=216 >
+writeDouble(double)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+flush()
+<BR>
+</TD>
+<TD WIDTH=216 >
+writeFields()<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+putFields()<BR>
+</TD>
+<TD WIDTH=216 >
+writeFloat(float)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+replaceObject(Object)
+<BR>
+</TD>
+<TD WIDTH=216 >
+writeInt(int)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+reset()
+<BR>
+</TD>
+<TD WIDTH=216 >
+writeLong(long)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+useProtocolVersion()<BR>
+</TD>
+<TD WIDTH=216 >
+writeObject(Object)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+write(byte[])
+<BR>
+</TD>
+<TD WIDTH=216 >
+writeObjectOverride()<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+write(byte[],
+int, int) 
+<BR>
+</TD>
+<TD WIDTH=216 >
+writeShort(int)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+write(int)
+<BR>
+</TD>
+<TD WIDTH=216 >
+writeStreamHeader()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=261 >
+writeBoolean(boolean)
+<BR>
+</TD>
+<TD WIDTH=216 >
+writeUTF(String)
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><BR>
+
+<PRE>
+public final void writeObject(Object obj) throws IOException
+</PRE>
+<BR>Throws:
+InvalidClassException 
+<BR>
+
+<dl><dl>
+<dt>Something
+is wrong with a class used by serialization.
+</dl></dl>
+Throws:
+NotSerializableException 
+<BR>
+
+<dl><dl>
+<dt>Some
+object to be serialized does not implement the java.io.Serializable interface. 
+</dl></dl>
+Throws:
+IOException 
+<BR>
+
+<dl><dl>
+<dt>Any
+exception thrown by the underlying OutputStream. 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 10, Serialization Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+ObjectInputStream<A NAME="Index7"></A>
+</center></b>
+<BR>
+
+<b><center>
+Methods
+</center></b>
+<TABLE >
+<COLGROUP>
+      <COL width="189">
+      <COL width="288">
+</COLGROUP>
+<TR>
+<TD WIDTH=189 >
+available()
+<BR>
+</TD>
+<TD WIDTH=288 >
+readInt()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+close()
+<BR>
+</TD>
+<TD WIDTH=288 >
+readLine()
+deprecated
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+defaultReadObject()
+<BR>
+</TD>
+<TD WIDTH=288 >
+readLong()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+enableResolveObject()
+<BR>
+</TD>
+<TD WIDTH=288 >
+readObject()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+read()
+<BR>
+</TD>
+<TD WIDTH=288 >
+readObjectOverride()<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+read(byte[],
+int, int) 
+<BR>
+</TD>
+<TD WIDTH=288 >
+readShort()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+readBoolean()
+<BR>
+</TD>
+<TD WIDTH=288 >
+readStreamHeader()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+readByte()
+<BR>
+</TD>
+<TD WIDTH=288 >
+readUnsignedByte()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+readChar()
+<BR>
+</TD>
+<TD WIDTH=288 >
+readUnsignedShort()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+readDouble()
+<BR>
+</TD>
+<TD WIDTH=288 >
+readUTF()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+readFields()<BR>
+</TD>
+<TD WIDTH=288 >
+registerValidation()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+readFloat()
+<BR>
+</TD>
+<TD WIDTH=288 >
+resolveClass()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+readFully(byte[])
+<BR>
+</TD>
+<TD WIDTH=288 >
+resolveObject()
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=189 >
+readFully(byte[],
+int, int) 
+<BR>
+</TD>
+<TD WIDTH=288 >
+skipBytes()
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<PRE>
+public final Object readObject() throws 
+   OptionalDataException, 
+   ClassNotFoundException, 
+   IOException
+</PRE>
+<BR>Throws:
+ClassNotFoundException 
+<BR>
+
+<dl><dl>
+<dt>Class
+of a serialized object cannot be found. 
+</dl></dl>
+<BR>Throws:
+InvalidClassException 
+<BR>
+
+<dl><dl>
+<dt>Something
+is wrong with a class used by serialization. 
+</dl></dl>
+<BR>Throws:
+StreamCorruptedException 
+<BR>
+
+<dl><dl>
+<dt>Control
+information in the stream is inconsistent. 
+</dl></dl>
+<BR>Throws:
+OptionalDataException 
+<BR>
+
+<dl><dl>
+<dt>Primitive
+data was found in the stream instead of objects. 
+</dl></dl>
+<BR>Throws:
+IOException 
+<BR>
+
+<dl><dl>
+<dt>Any
+of the usual Input/Output related exceptions. 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 10, Serialization Slide # 10</A><!firstVideo10></pre></DIV><a name="_Toc437236733"></a><BR>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Nesting
+Serializable Objects<A NAME="Index8"></A></H2>
+<BR>
+
+<PRE>
+import java.io.Serializable;
+import java.util.Vector;
+class Roger implements Serializable
+   {
+   public int lowBid;
+   public int[] allBids = new int[10];
+   public Vector bidderNames = new Vector();
+   
+   public Roger(int lowBid )
+      {
+      this.lowBid = lowBid;
+      bidderNames.addElement( "Bill");
+      }
+   
+   public String toString()
+      {
+      return " " + lowBid + " " + bidderNames;
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 10, Serialization Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+
+<b><center>
+Multiple
+Items on One Stream
+
+</center></b>
+<BR>
+If
+more than one object of the same type is put on the stream, the header
+information for the class is sent only once.
+<BR>
+<BR>
+
+<PRE>
+import java.io.*;
+class MultipleItems
+   {
+   public static void main( String args[] ) throws Exception
+      {
+      serialize();
+      deserialize();
+      }
+      
+   public static void serialize() throws IOException
+      {
+      OutputStream outputFile = 
+         new FileOutputStream( "Serialized" );
+      ObjectOutputStream cout = 
+         new ObjectOutputStream( outputFile );
+      cout.writeObject( new Roger( 2 ));
+      cout.writeUTF( "Hi Mom" );
+      cout.writeObject( "Hi Dad" );
+      cout.writeFloat( 2.345F );
+      cout.writeObject( new Roger( 3 ));
+      cout.close();
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 10, Serialization Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+//Multiple
+Items - Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   public static void deserialize() throws Exception
+      {
+      InputStream inputFile = 
+         new FileInputStream( "Serialized" );
+      ObjectInputStream cin = 
+            new ObjectInputStream( inputFile );
+      System.out.println( cin.readObject() );
+      System.out.println( cin.readUTF() );
+      System.out.println( cin.readObject() );
+      System.out.println( cin.readFloat() );
+      System.out.println( cin.readObject() );
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+2 [Bill]
+<BR>Hi
+Mom
+<BR>Hi
+Dad
+<BR>2.345<BR>
+3 [Bill]
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 10, Serialization Slide # 13</A><!firstVideo13></pre></DIV><a name="_Toc437236734"></a><BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Saving
+and Recovering - A Simple Example
+</H2>
+<BR>
+
+<PRE>
+import java.io.*;
+import java.util.*;
+// Cheap demo class for something to save
+public class Student implements Serializable
+   {
+   String name;
+   String address;
+   
+   public Student( String name, String address )
+      {
+      this.name = name;
+      this.address = address;
+      }
+   
+   public String toString()
+      {
+      return name + "@" + address + "\n";
+      }
+   }
+   
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 10, Serialization Slide # 14</A><!firstVideo14></pre></DIV>
+
+<b><center>
+//Saving
+and Recovering - A Simple Example
+
+</center></b>
+
+<PRE>
+
+public class StudentList implements Serializable
+   {
+   Vector list = new Vector();
+   String storageFileName;
+   
+   public StudentList( String fileForStorage)
+      {
+      storageFileName = fileForStorage;
+      }
+   
+   public void addStudent( Student addToList )
+      {
+      list.addElement( addToList );
+      }
+      
+   public String toString()
+      {
+      return list.toString();
+      }
+   
+   // Have the list save itself in a file
+   public void save() throws IOException
+      {
+      OutputStream outputFile = 
+         new FileOutputStream( storageFileName );
+      ObjectOutputStream cout = 
+         new ObjectOutputStream( outputFile );
+      cout.writeObject( this );
+      cout.close();
+      }
+   
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 10, Serialization Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+//Saving
+and Recovering - A Simple Example
+
+</center></b>
+
+<PRE>
+   //StudentList continued
+</PRE>
+<BR>
+
+<PRE>
+   // Recover a StudentList from a file
+   public static StudentList fromFile( String studentListFile) 
+      throws 
+         OptionalDataException, 
+         ClassNotFoundException, 
+         IOException
+      {
+      InputStream inputFile = 
+         new FileInputStream( studentListFile );
+      ObjectInputStream cin = 
+         new ObjectInputStream( inputFile );
+      StudentList recoveredList = 
+         (StudentList) cin.readObject();
+      cin.close();
+      return recoveredList;
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 10, Serialization Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+
+<b><center>
+//Saving
+and Recovering - A Simple Example
+
+</center></b>
+The
+driver program and Sample output
+<BR><BR>
+
+<PRE>
+class Test
+   public static void main( String args) throws Exception
+      {
+      StudentList cs535 = new StudentList( "cs535File");
+      cs535.addStudent( 
+         new Student( "Roger", "whitney@rohan"));
+      cs535.addStudent( 
+         new Student( "Sam", "masc1232@rohan"));
+      cs535.addStudent( 
+         new Student( "Ngu", "masc1111@rohan"));
+      cs535.addStudent( 
+         new Student( "catMan", "masc43221@rohan"));
+      System.out.println( cs535);
+      cs535.save();
+      
+      StudentList recoveredClass = 
+            StudentList.fromFile( "cs535File" );
+      System.out.println( recoveredClass);
+      }   
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+[Roger@whitney@rohan
+, Sam@masc1232@rohan
+, Ngu@masc1111@rohan
+, catMan@masc43221@rohan
+]
+[Roger@whitney@rohan
+, Sam@masc1232@rohan
+, Ngu@masc1111@rohan
+, catMan@masc43221@rohan
+]
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 10, Serialization Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+
+<b><center>
+Non-Serializable
+Objects
+
+</center></b>
+<BR>Some
+objects should not be serialized
+<BR><BR>
+
+<dl><dl>
+<dt>objects
+that hold system resources
+</dl></dl>
+<BR><BR>Some
+values or objects can be recomputed or are not important to serialize
+<BR><a name="_Toc437236735"></a><BR>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Non-Serializable
+Fields - transient<A NAME="Index9"></A></H2>
+<BR>If
+an object has a field that should not be serialized declare the field transient
+<BR><BR>That
+field will not be included in the serialization of the object
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 10, Serialization Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+transient
+Example
+
+</center></b>
+
+<PRE>
+
+import java.io.Serializable;
+import java.util.Vector;
+class Roger implements Serializable
+   {
+   private int lowBid;
+   private transient float averageBid;
+   private int highBid;
+   
+   public Roger(int lowBid, int highBid )
+      {
+      this.lowBid = lowBid;
+      this.highBid = highBid;
+      averageBid = (lowBid + highBid) /2;
+      }
+   
+   public String toString()
+      {
+      return "Low: " + lowBid + "Ave: " + averageBid;
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 10, Serialization Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+//
+transient Example - Continued
+
+</center></b>
+<BR>
+
+<PRE>
+class TransientExample
+   {
+   public static void main( String args[] ) throws Exception
+      {
+      serialize();
+      deserialize();
+      }
+      
+   public static void serialize() throws IOException
+      {
+      OutputStream outputFile = 
+         new FileOutputStream( "Serialized" );
+      ObjectOutputStream cout = 
+         new ObjectOutputStream( outputFile );
+      cout.writeObject( new Roger( 1, 5 ));
+      cout.close();
+      }   
+   public static void deserialize() throws Exception
+      {
+      InputStream inputFile = 
+         new FileInputStream( "Serialized" );
+      ObjectInputStream cin = 
+         new ObjectInputStream( inputFile );
+      System.out.println( cin.readObject() );
+      }   
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+Low:
+1 Ave: 0.0
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 10, Serialization Slide # 20</A><!firstVideo20></pre></DIV><a name="_Toc437236736"></a><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Customizing
+Deserialization
+</H2>
+<BR>The
+readObject()<A NAME="Index10"></A>
+method allows you to customize the deserialization of an object
+<BR><BR>The
+readObject() must have the signature given below
+<BR><BR>readObject
+must be implemented in the class of the object to be deserialized
+<BR><BR>
+
+<PRE>
+   private void readObject( ObjectInputStream in)
+      {
+      // this is normally called first
+      in.defaultReadObject();
+      
+      //Now you do the custom work
+      }
+</PRE>
+<BR>defaultReadObject()
+ throws the following exceptions
+<BR><BR>Throws:
+ClassNotFoundException 
+<BR>
+
+<dl><dl>
+<dt>if
+the class of a serialized object could not be found. 
+</dl></dl>
+Throws:
+IOException 
+<BR>
+
+<dl><dl>
+<dt>if
+an I/O error occurs. 
+</dl></dl>
+Throws:
+NotActiveException (subclass of IOException)
+<BR>
+
+<dl><dl>
+<dt>if
+the stream is not currently reading objects. 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 10, Serialization Slide # 21</A><!firstVideo21></pre></DIV>
+
+<b><center>
+Example
+of readObject
+
+</center></b>
+<BR>
+
+<PRE>
+import java.io.Serializable;
+import java.io.ObjectInputStream;
+import java.io.IOException;
+class Roger implements Serializable
+   {
+   private int lowBid;
+   private transient float averageBid;
+   private int highBid;
+   
+   public Roger(int lowBid, int highBid )
+      {
+      this.lowBid = lowBid;
+      this.highBid = highBid;
+      averageBid = (lowBid + highBid)/2;
+      }
+   
+   private void readObject( ObjectInputStream in) throws 
+         IOException, ClassNotFoundException
+      {
+      in.defaultReadObject();
+      
+      averageBid = (lowBid + highBid)/2;
+      }
+      
+   public String toString()
+      {
+      return "Low: " + lowBid + "Ave: " + averageBid;
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 10, Serialization Slide # 22</A><!firstVideo22></pre></DIV>
+</PRE>
+
+<b><center>
+//
+Example of readObject - Continued
+
+</center></b>
+<BR>
+
+<PRE>
+class ReadObjectExample
+   {
+   public static void main( String args[] ) throws Exception
+      {
+      serialize();
+      deserialize();
+      }
+      
+   public static void serialize() throws IOException
+      {
+      OutputStream outputFile = 
+         new FileOutputStream( "Serialized" );
+      ObjectOutputStream cout = 
+         new ObjectOutputStream( outputFile );
+      cout.writeObject( new Roger( 1, 5 ));
+      cout.close();
+      }   
+   public static void deserialize() throws Exception
+      {
+      InputStream inputFile = 
+         new FileInputStream( "Serialized" );
+      ObjectInputStream cin = 
+         new ObjectInputStream( inputFile );
+      System.out.println( cin.readObject() );
+      }   
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+ Low: 1 Ave: 3.0
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 10, Serialization Slide # 23</A><!firstVideo23></pre></DIV><a name="_Toc437236737"></a>
+</PRE>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Simple
+Customizing Serialization
+</H3>
+<BR>The
+writeObject()<A NAME="Index11"></A>
+method allows you to customize the serialization of an object
+<BR><BR>The
+writeObject() must have the signature given below
+<BR><BR>writeObject
+must be implemented in the class of the object to be deserialized
+<BR><BR>
+
+<PRE>
+   private void writeObject( ObjectOutputStream out )          {
+      // normally do the custom work before
+      // you call defaultWriteObject()
+      out.defaultWriteObject();
+      }
+</PRE>
+<BR>defaultWriteObject()
+ throws the following exceptions
+<BR><BR>Throws:
+IOException 
+<BR>
+
+<dl><dl>
+<dt>if
+an I/O error occurs. 
+</dl></dl>
+Throws:
+NotActiveException (subclass of IOException)
+<BR>
+
+<dl><dl>
+<dt>if
+the stream is not currently writing objects. 
+</dl></dl>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 10, Serialization Slide # 24</A><!firstVideo24></pre></DIV>
+
+<b><center>
+Taking
+Complete Control
+
+</center></b>
+It
+may make more sense to use Externalizable if you want to take complete control.
+Externalizable is covered later. The difference is that Serializable creates
+name-value pairs for the fields in the output. In the example below we are
+storing the name-value pairs, but not using them. Then we append the values at
+the end of the byte stream. Using we do not store name-value pairs that are not
+being used.
+<BR>
+
+<PRE>
+class Roger implements Serializable {
+   private int lowBid;
+   private float averageBid;
+   private int highBid;
+   
+   public Roger(int lowBid, int highBid ) {
+      this.lowBid = lowBid;
+      this.highBid = highBid;
+      averageBid = (lowBid + highBid)/2;
+   }
+   
+   private void readObject( ObjectInputStream in) 
+      throws IOException {
+      lowBid = in.readInt();
+      averageBid = in.readFloat();
+      highBid = in.readInt();
+   }
+   private void writeObject( ObjectOutputStream out) 
+      throws IOException {
+      out.writeInt( lowBid );
+      out.writeFloat( averageBid );
+      out.writeInt( highBid );
+   }
+   public String toString() {
+      return " " + lowBid + " " + averageBid;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 10, Serialization Slide # 25</A><!firstVideo25></pre></DIV>
+</PRE>
+
+<b><center>
+readObject/writeObject
+&amp; Inheritance
+
+</center></b>
+<BR>
+
+<b><center>
+Parent
+is Serializable
+
+</center></b>
+<BR>If
+the parent is Serializable, then the parents fields will be
+serialized/deserialized automatically.
+<BR><BR>
+
+<b><center>
+Parent
+is not Serializable
+
+</center></b>
+<BR>The
+parents no-argument constructor will be called to initialize the object.
+<BR><BR>If
+you wish the parent&#8217;s fields to the reset to the proper values you need
+to do it in the child&#8217;s write/readObject method.
+<BR><BR>
+
+<b><center>
+Example
+</center></b>
+
+<PRE>
+public class Parent {
+   String parentData = "In-line";
+   public Parent() {
+      parentData = "Constructor";
+      System.out.println( "In parent");
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 10, Serialization Slide # 26</A><!firstVideo26></pre></DIV>
+</PRE>
+
+<b><center>
+Child
+Class
+
+</center></b>
+
+<PRE>
+import java.io.Serializable;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.IOException;
+import java.lang.ClassNotFoundException;
+public class Roger extends Parent implements Serializable {
+   private int lowBid;
+   private int highBid;
+   
+   public Roger(int lowBid, int highBid ) {
+      this.lowBid = lowBid;
+      this.highBid = highBid;
+      parentData = "Roger Constructor";
+      System.out.println( "In Roger Constructor");
+   }
+   
+   private void readObject( ObjectInputStream in) 
+      throws IOException, ClassNotFoundException {
+      in.defaultReadObject();
+      parentData = in.readUTF();
+   }
+   private void writeObject( ObjectOutputStream out) 
+      throws IOException, ClassNotFoundException {
+      out.defaultWriteObject( );
+      out.writeUTF( parentData );
+   }
+   public String toString() {
+      return " parent:" + parentData;
+   }
+}
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 10, Serialization Slide # 27</A><!firstVideo27></pre></DIV><a name="_Toc437236738"></a><BR>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+Class
+Versions
+</H2>
+<BR>
+
+<b><center>
+The
+Problem
+
+</center></b>
+<BR>Start
+with a class:
+<BR><BR>
+
+<PRE>
+class Unstable
+   {
+   double hereToday;
+   }
+</PRE>
+<BR>Serialize
+an Unstable object to a file for later use
+<BR><BR>Now
+change the class
+<BR><BR>
+
+<PRE>
+class Unstable
+   {
+   char goneTomorrow;
+   }
+</PRE>
+<BR>After
+the class has changed, try to deserialize the object!
+<BR><BR>What
+should happen?
+<BR>What
+could happen? (Hint nothing very good)
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 10, Serialization Slide # 28</A><!firstVideo28></pre></DIV>
+
+<b><center>
+Class
+serialVersionUID<A NAME="Index12"></A>
+</center></b>
+<BR>Java
+generates a serialVersionUID for each class
+<BR><BR>When
+deserializing an object, the serialVersionUID of the deserialized object and it
+class are checked
+<BR><BR>If
+they do not agree, an exception is thrown
+<BR><BR>
+
+<b><center>
+Information
+Used to Compute the serialVersionUID
+
+</center></b>
+<BR>1.
+Class name
+<BR>2.
+The class modifiers
+<BR>3.
+The name of each interface
+<BR>4.
+For each field of the class(except private static and private transient fields): 
+<BR>
+
+<dl><dl>
+<dt>The
+name of the field
+
+<dt>The
+modifiers of the field 
+
+<dt>The
+descriptor of the field 
+</dl></dl>
+5.
+For each method including constructors, except private methods and constructors: 
+<BR>
+
+<dl><dl>
+<dt>The
+name of the method 
+
+<dt>The
+modifiers of the method 
+
+<dt>The
+descriptor of the method
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 10, Serialization Slide # 29</A><!firstVideo29></pre></DIV>
+
+<b><center>
+Controlling
+The Class Version
+
+</center></b>
+<BR>By
+declaring in your class a field of type and name
+<BR>
+
+<dl><dl>
+<dt>static
+final long serialVersionUID<A NAME="Index13"></A>
+= XXXX;
+</dl></dl>
+<BR>you
+override the default method of computing the classes version number.
+<BR><BR>This
+is done when changes are made to a class that don't break deserialization of
+older objects.
+<BR><BR>For
+example, start with the class:
+<BR><BR>
+
+<PRE>
+class Sam implements Serializable
+   {
+   private int lowBid;
+   
+   public Sam(int lowBid)
+      {
+      this.lowBid = lowBid;
+      }
+   }
+</PRE>
+<BR>
+Now
+add a toString() method to the class. This will change the class version.
+Objects serialized with the original Sam class will not be serializable with
+the Sam class containing the toString(). However, clearly we have not changed
+the class in any way to make it impossible to deserialize the old objects. If
+we added a serialVersionUID to the class and did not change its value, then
+deserialization would work with the modified class and old objects!
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio30><A name="slide30">Doc 10, Serialization Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+Example
+of serialVersionUID
+
+</center></b>
+<BR>Start
+with this class:
+<BR><BR>
+
+<PRE>
+class Roger implements Serializable
+   {
+   static final long serialVersionUID = 1L;
+   private int lowBid;
+   
+   public Roger(int lowBid )
+      {
+      this.lowBid = lowBid;
+      }
+   }
+</PRE>
+<BR>Serialize
+it with the following program. The rest of the example will read this
+serialized version of the Roger object
+<BR><BR>
+
+<PRE>
+class SerializeRoger
+   {
+   public static void main( String args[] ) throws Exception
+      {
+      OutputStream outputFile = 
+         new FileOutputStream( "Serialized" );
+      ObjectOutputStream cout = 
+         new ObjectOutputStream( outputFile );
+      cout.writeObject( new Roger( 1, 5 ));
+      cout.close();
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 10, Serialization Slide # 31</A><!firstVideo31></pre></DIV>
+</PRE>
+
+<b><center>
+Example
+of serialVersionUID - Continued
+
+</center></b>
+
+<PRE>
+
+</PRE>
+Change
+the class as follows and recompile
+<BR><BR>
+
+<PRE>
+class Roger implements Serializable
+   {
+   static final long serialVersionUID = 1L;
+   private int lowBid;
+   
+   public Roger(int lowBid )
+      {
+      this.lowBid = lowBid;
+      }
+   public String toString()
+      {
+      return " " + lowBid + " " + averageBid;
+      }
+   }
+</PRE>
+<BR>
+Now
+deserialize the original Roger object with the program. There is no problem as
+the class has not changed any data
+<BR>
+<BR>
+
+<PRE>
+class ReadRogerObejct
+   {
+   public static void main( String args[] ) throws Exception
+      {
+      InputStream inputFile = 
+         new FileInputStream( "Serialized" );
+      ObjectInputStream cin = 
+         new ObjectInputStream( inputFile );
+      System.out.println( cin.readObject() );
+      }   
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio32><A name="slide32">Doc 10, Serialization Slide # 32</A><!firstVideo32></pre></DIV>
+</PRE>
+
+<b><center>
+Example
+of serialVersionUID - Continued
+
+</center></b>
+
+<PRE>
+
+</PRE>
+Now
+we add some new fields to the class. Since they are not in the saved Roger
+object, we add the readObject method to make some reasonable values for the new
+fields. Compiling the class and deserialize in the original Roger object with
+the ReadRogerObejct class. It will work.
+<BR>
+
+<PRE>
+
+class Roger implements Serializable
+   {
+   static final long serialVersionUID = 1L;
+   private int lowBid;
+   private transient float averageBid;
+   private int highBid;
+   public Roger(int lowBid, int highBid )
+      {
+      this.lowBid = lowBid;
+      this.highBid = highBid;
+      averageBid = (lowBid + highBid)/2;
+      }
+   private void readObject( ObjectInputStream in) throws 
+         IOException, ClassNotFoundException
+      {
+      in.defaultReadObject();
+      if ( highBid == 0)
+         highBid = lowBid;
+      averageBid = (lowBid + highBid)/2;
+      }
+   public String toString()
+      {
+      return " " + lowBid + " " + averageBid;
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 10, Serialization Slide # 33</A><!firstVideo33></pre></DIV>
+</PRE>
+
+<b><center>
+Example
+of serialVersionUID - Continued
+
+</center></b>
+
+<PRE>
+
+</PRE>
+We
+can change the class to the following and it will still work to deserialize the
+original Roger object. Note that the field "lowBid" is not in this class.  
+<BR>
+
+<PRE>
+
+class Roger implements Serializable
+   {
+   static final long serialVersionUID = 1L;
+   private int highBid;
+   
+   public Roger(int highBid)
+      {
+      this.highBid= highBid;
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 10, Serialization Slide # 34</A><!firstVideo34></pre></DIV>
+</PRE>
+
+<b><center>
+Example
+of serialVersionUID - Continued
+
+</center></b>
+
+<PRE>
+
+</PRE>
+&#191;So
+what does not work? 
+<BR><BR>This
+is actually three questions:
+<BR><BR>
+
+<dl><dl>
+<dt>When
+will the deserialization throw an exception due to changes in the class?
+
+<dt>What
+changes in the class logical require a new version?
+
+<dt>What
+can be done to keep classes forward and backward compatible?
+</dl></dl>
+<BR>
+Changing
+the type of a field causes the deserialization to fail. The following class
+will cause to the deserialization of the original Roger object to fail.
+<BR>
+<BR>
+
+<PRE>
+class Roger implements Serializable
+   {
+   static final long serialVersionUID = 1L;
+   private float lowBid;
+   
+   public Roger(int lowBid)
+      {
+      this.lowBid = lowBid;
+      }
+   }
+</PRE>
+<BR>
+The
+programmer will have to decide the answer to the second question on an
+individual basis. The third question is answered later. See the section on
+Version Control &amp; JDK 1.2
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio35><A name="slide35">Doc 10, Serialization Slide # 35</A><!firstVideo35></pre></DIV><a name="_Toc437236739"></a><BR>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+Serialver<A NAME="Index14"></A></H3>
+<BR>When
+the class needs another version number use serialver to generate a new one. Sun
+recommends using the program serialver to generate the serialVersionUID for
+your class. This recommendation is given in the context of Java's RMI for
+distributing objects over a network. This recommendation is made for security
+reasons
+<BR>
+<BR>
+
+<b><center>
+Using
+serialver
+
+</center></b>
+<BR>serialver
+is located in the same directory as javac
+<BR><BR>1.
+Compile your class, make sure that the variable:
+<BR>
+
+<PRE>
+static final long serialVersionUID
+</PRE>
+is
+not defined in the class
+<BR><BR>2.
+run serialver using the command line:
+<BR><BR>
+
+<PRE>
+serialvar  classname
+</PRE>
+<BR>3.
+The output of serialver is line of text to declare the variable serialVersionUID
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio36><A name="slide36">Doc 10, Serialization Slide # 36</A><!firstVideo36></pre></DIV>
+
+<b><center>
+Example
+of Using serialver
+
+</center></b>
+<BR>
+
+<PRE>
+import java.io.Serializable;
+class Roger implements Serializable
+   {
+   public int lowBid;
+   
+   public Roger(int lowBid )
+      {
+      this.lowBid = lowBid;
+      }
+   
+   public String toString()
+      {
+      return " " + lowBid;
+      }
+   }
+</PRE>
+<BR>Put
+the above code in the file Roger.java
+<BR><BR>
+
+<PRE>
+eli-&gt; javac Roger.java
+eli-&gt; serialver Roger
+Roger:    static final long serialVersionUID = -8462350894591099987L;
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio37><A name="slide37">Doc 10, Serialization Slide # 37</A><!firstVideo37></pre></DIV>
+</PRE>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Version
+Control &amp; JDK 1.2
+</H2>
+<BR>
+The
+serialization process given so far does not provide enough flexibility to
+handle changing classes. JDK 1.2 adds some new features to serialization. 
+<BR>
+<BR>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+ObjectStreamField<A NAME="Index15"></A></H3>
+<BR>
+There
+are two ways to declare fields to be serializable. The first is just to declare
+the class Serializable. The second is to use ObjectStreamField. To do this you
+must have a field in the class defined as:
+<BR>
+<BR>
+
+<PRE>
+private static final ObjectStreamField[] serialPersistentFields 
+</PRE>
+The
+final is optional, but all other aspects are required. ObjectOutputStream will
+automatically generate field data (type and name) for only those fields listed
+in the serialPersistentFields variable. The data is generated even if you do
+not write a value for the listed fields. No values of fields will be generated
+for you. You have to write the values out explicitly using the put() method of
+ObjectOutputStream.PutField. See example next slide. defaultWriteObject( ) of
+ObjectOutputStream does not work when using serialPersistentFields.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio38><A name="slide38">Doc 10, Serialization Slide # 38</A><!firstVideo38></pre></DIV>
+
+<b><center>
+Example
+</center></b>
+
+<PRE>
+import java.util.ArrayList;
+import java.io.Serializable;
+import java.io.ObjectStreamField;
+import java.io.ObjectInputStream;
+import java.io.ObjectInputStream.GetField;
+import java.io.ObjectOutputStream;
+import java.io.ObjectInputStream.GetField;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
+public class Roger implements Serializable {
+   private int lowBid;
+   private ArrayList info = new ArrayList();
+   
+   private static final ObjectStreamField[] serialPersistentFields = { 
+         new ObjectStreamField( "low", Integer.TYPE), 
+         new ObjectStreamField( "high", ArrayList.class) 
+   };
+      
+   public Roger(int lowBid, String highBidData ) {
+      this.lowBid = lowBid;
+      info.add( highBidData );
+   }
+   
+   private void readObject( ObjectInputStream in) 
+      throws IOException {
+      try  {
+         ObjectInputStream.GetField fields = in.readFields();
+         lowBid = (int) fields.get("low", 0);
+           info = (ArrayList) fields.get("high", new ArrayList() );
+      } catch (Exception ClassNotFoundException)  {
+         throw new IOException();
+      }
+   }
+   private void writeObject( ObjectOutputStream out) 
+      throws IOException {
+      ObjectOutputStream.PutField fields = out.putFields();
+      fields.put("low", lowBid);
+      fields.put("high",  info);
+      out.writeFields(  );
+   }
+}
+</PRE>
+Note:
+the fields.get() and fields.put() can be done in any order.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio39><A name="slide39">Doc 10, Serialization Slide # 39</A><!firstVideo39></pre></DIV>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+Motivation</H3>
+The
+following example is from the Sun documentation. The original can be found at: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/serialization/examples/altimpl/index3.html">http://java.sun.com/products/jdk/1.2/docs/guide/serialization/examples/altimpl/index3.html</A>
+The example starts with ARectangle class that stores its corners as four ints.
+The class evolves to store its corners as two Point objects. We want to
+serialize an object of either version of the class and deserialize that object
+using either version of the class. The second version of the class has the
+serialVersionUID of the first class, so to the serialize/deserialize mechanism
+the two classes are the same. Then the second class uses the
+serialPersistentFields mechanism to read/write the object&#8217;s state using
+the exact format of the first class. 
+<BR>
+
+<b><center>
+Orginal
+Rectangle Class
+
+</center></b>
+
+<PRE>
+/*
+ * @(#)OriginalClass.java      1.4 98/10/01
+ *
+ * Copyright (c) 1997 Sun Microsystems, Inc. All Rights Reserved.
+ */
+import java.io.*;
+import java.awt.*;
+class ARectangle implements java.io.Serializable {
+   int x1;
+   int y1;
+   int x2;
+   int y2;
+   ARectangle(int xone, int yone, int xtwo, int ytwo) {
+      x1 = xone;
+      y1 = yone;
+      x2 = xtwo;
+      y2 = ytwo;
+   }
+   public String toString() {
+      return("x1: " + x1 + "\ny1: " + y1 + "\nx2: " + x2 + "\ny2: " + y2);
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio40><A name="slide40">Doc 10, Serialization Slide # 40</A><!firstVideo40></pre></DIV>
+</PRE>
+
+<b><center>
+Revised
+Rectangle Class
+
+</center></b>
+
+<PRE>
+/*
+ * @(#)EvolvedClass.java        1.7 98/10/01        
+ *
+ * Copyright (c) 1997 Sun Microsystems, Inc. All Rights Reserved.
+ */
+import java.io.*;
+import java.awt.*;
+class ARectangle implements java.io.Serializable {
+   Point point1;
+   Point point2;
+   static final long serialVersionUID = 9030593813711490592L;
+   private static final ObjectStreamField[] serialPersistentFields = { 
+      new ObjectStreamField("x1", Integer.TYPE), 
+      new ObjectStreamField("y1", Integer.TYPE), 
+      new ObjectStreamField("x2", Integer.TYPE), 
+      new ObjectStreamField("y2", Integer.TYPE) 
+      }; 
+   
+   ARectangle(int x1, int y1, int x2, int y2) {
+      point1 = new Point(x1, y1);
+      point2 = new Point(x2, y2);
+   }
+   private void writeObject(ObjectOutputStream s)
+      throws IOException {
+      
+      ObjectOutputStream.PutField fields = s.putFields();
+      fields.put("x1", point1.x);
+      fields.put("y1", point1.y);
+      fields.put("x2", point2.x);
+      fields.put("y2", point2.y);
+      
+      s.writeFields();
+   }
+   </PRE>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio41><A name="slide41">Doc 10, Serialization Slide # 41</A><!firstVideo41></pre></DIV>
+<PRE>
+   private void readObject(ObjectInputStream s)
+      throws IOException {
+      ObjectInputStream.GetField fields = null;
+      try { 
+         fields = s.readFields();
+      } catch (Exception ClassNotFoundException) {
+         throw new IOException();
+      }
+      int x1 = (int)fields.get("x1", 0);
+      int y1 = (int)fields.get("y1", 0);
+      int x2 = (int)fields.get("x2", 0);
+      int y2 = (int)fields.get("y2", 0);
+      point1 = new Point(x1, y1);
+      point2 = new Point(x2, y2);
+   }
+   public String toString() {
+      return("point1.x: " + point1.x + "\npoint1.y: " + point1.y + "\npoint2.x: " + point2.x + "\npoint2.y: " + point2.y);
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio42><A name="slide42">Doc 10, Serialization Slide # 42</A><!firstVideo42></pre></DIV>
+</PRE>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+Externalizable<A NAME="Index16"></A></H2>
+<BR>
+The
+java.io.Externalizable interface allows you to take complete control of the
+serialization process. You need to do the following:
+<BR>
+<BR>
+<UL>
+<LI>   Implement
+java.io.Externalizable interface which contains:
+</UL><BR>
+
+<PRE>
+public void readExternal(ObjectInput in) 
+   throws IOException, ClassNotFoundException
+public void writeExternal(ObjectOutput out) 
+   throws IOException
+</PRE>
+<BR>
+<UL>
+<LI>   Use
+methods of ObjectInput, DataInput, ObjectOutput, DataOutput to read/write the
+fields
+</UL><BR>
+
+<dl><dl>
+<dt>Order
+is important here. When using Serializable, each field is stored with a label,
+so you can read values out of order. With Externalizable no labels are stored.
+You are writing bytes, with markers between entries.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Implement
+the no argument constructor
+</UL><BR>
+<UL>
+<LI>   If
+the class has parent class, explicitly handle the parent data
+</UL>
+<dl><dl>
+<dt>This
+can be done by calling methods in the parent class. See 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/serialization/examples/index.html">http://java.sun.com/products/jdk/1.2/docs/guide/serialization/examples/index.html</A>
+for examples of dealing with parent classes.
+</dl></dl>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio43><A name="slide43">Doc 10, Serialization Slide # 43</A><!firstVideo43></pre></DIV>
+<b><center>
+Externalizable
+Example
+
+</center></b>
+
+<PRE>
+import java.io.Externalizable;
+import java.io.ObjectOutput;
+import java.io.ObjectInput;
+import java.io.IOException;
+public class Roger implements Externalizable {
+   private int lowBid;
+   private String highBid;
+   
+   public Roger() {
+      lowBid = -1;
+      highBid = "none";
+   }
+   public Roger(int lowBid, String highBidData ) {
+      this.lowBid = lowBid;
+      this.highBid = highBidData;
+   }
+   
+   public void readExternal(ObjectInput in) 
+      throws IOException, ClassNotFoundException {
+      lowBid = in.readInt();
+      highBid = (String) in.readObject();
+   }
+   public void writeExternal(ObjectOutput out) 
+      throws IOException {
+      out.writeInt( lowBid );
+      out.writeObject( highBid );
+   }
+   public String toString() {
+      return " " + lowBid + "high: " + highBid;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio44><A name="slide44">Doc 10, Serialization Slide # 44</A><!firstVideo44></pre></DIV>
+</PRE>
+<A NAME="Heading16"></A><H2 ALIGN=CENTER>
+Javadoc
+&amp; Serialization
+</H2>
+<BR>
+There
+are three tags used to document Serialization/Externalizable. In JDK 1.2 if you
+do not use these tags, javadoc will complain.
+<BR><BR>
+@serial<A NAME="Index17"></A><BR>
+
+<dl><dl>
+<dt>The
+@serial tag should be placed in the javadoc comment for a default serializable
+field. The syntax is as follows: @serial field-description. The optional
+field-description describes the meaning of the field and its acceptable values.
+The field-description can span multiple lines. When a field is added after the
+initial release, a @since tag indicates the version the field was added. The
+field-description for @serial provides serialization-specific documentation and
+is appended to the javadoc comment for the field within the serialized form
+documentation.
+</dl></dl>
+<BR>@serialField<A NAME="Index18"></A><BR>
+
+<dl><dl>
+<dt>The
+@serialField tag is used to document an ObjectStreamField component of a
+serialPersistentFields array. One of these tags should be used for each
+ObjectStreamField component. The syntax is as follows: @serialField field-name
+field-type field-description.
+</dl></dl>
+<BR>@serialData<A NAME="Index19"></A><BR>
+
+<dl><dl>
+<dt>The
+@serialData tag describes the sequences and types of data written or read. The
+tag describes the sequence and type of optional data written by writeObject or
+all data written by the Externalizable.writeExternal method. The syntax is as
+follows: @serialData data-description 
+</dl></dl>
+<BR>For
+example use of serialField and serialData see ARectangle class in 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/serialization/examples/altimpl/EvolvedClass.java">http://java.sun.com/products/jdk/1.2/docs/guide/serialization/examples/altimpl/EvolvedClass.java</A>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio45><A name="slide45">Doc 10, Serialization Slide # 45</A><!firstVideo45></pre></DIV>
+<A NAME="Heading17"></A><H2 ALIGN=CENTER>
+Protocol
+Changes JDK 1.1 to JDK 1.2
+</H2>
+<BR>
+The
+JDK 1.2 uses an improved protocol to serialize objects. You can use
+ObjectOutputStream.useProtocolVersion to tell JDK 1.2 to write with the JDK 1.1
+protocol. For more details see section 6.3 Stream Protocol Versions of 
+Java
+Object Serialization Specification 
+at:
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/serialization/spec/protocol.doc3.html#5849">http://java.sun.com/products/jdk/1.2/docs/guide/serialization/spec/protocol.doc3.html#5849</A>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../roaming/roaming.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/serial/serial.html&width=0&type=alt>
+	</SUB> visitors since 23-Feb-99
+	&nbsp&nbsp&nbsp<A HREF="../activation/activation.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

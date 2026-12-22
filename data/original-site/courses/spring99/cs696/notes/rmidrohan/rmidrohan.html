@@ -1,0 +1,220 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 14, Activation & rohan
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Activation & rohan
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../RMIsocket/RMIsocket.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../jiniIntro/jiniIntro.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 11-Mar-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 14, Activation & rohan </H3></CENTER>
+<UL>
+<A HREF="rmidrohan.html#Heading1">References</A><BR>
+<A HREF="rmidrohan.html#Heading2">rmid &amp; Port Number</A><BR>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR>Java
+Remote Method Invocation Specification, chapter 7 &amp; pp. 122
+<BR>
+
+<dl><dl>
+<dt>Local
+HTML Copy: 
+<A HREF="http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A>
+<dt>Sun
+HTML Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A>
+</dl></dl>
+<BR>rmid
+documentation
+<BR>
+
+<dl><dl>
+<dt>Sun
+Copy: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/tooldocs/solaris/rmid.html">http://java.sun.com/products/jdk/1.2/docs/tooldocs/solaris/rmid.html</A></dl></dl>
+Private
+communication &amp; rmi mailing list
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 14, Activation & rohan Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+rmid
+&amp; Port Number
+</H1>
+
+<b><center>
+Server
+Side
+
+</center></b>
+<BR>How
+does your Server registration program find rmid if it is not on the standard
+port?
+<BR><BR>
+
+<b><center>
+Solution
+1
+
+</center></b>
+Set
+the system property java.rmi.activation.port in the JVM what registers the server
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 14, Activation & rohan Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Solution
+2
+
+</center></b>
+Use
+the rmid registry
+<BR>
+
+<PRE>
+package whitney.rmi.examples.activation;
+import java.rmi.*;
+import java.rmi.activation.*;
+import java.util.Properties;
+public class RegisterHelloServer 
+   {
+   public static void main(String[] args) throws Exception 
+      {
+      System.setSecurityManager(new RMISecurityManager());
+      Properties policyFileLocation = new Properties(); 
+      policyFileLocation.put("java.security.policy", 
+         "/export/home/whitney/.java.policy");
+      ActivationGroupDesc.CommandEnvironment ace = null; 
+      ActivationGroupDesc exampleGroup = 
+         new ActivationGroupDesc(policyFileLocation, ace);
+ 
+       ActivationSystem localActivationSystem;
+       localActivationSystem = (ActivationSystem)
+           Naming.lookup("//:6753/java.rmi.activation.ActivationSystem");
+      ActivationGroupID agi = 
+         localActivationSystem.registerGroup(exampleGroup);
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 14, Activation & rohan Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+RegisterHelloServer
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+      System.out.println( "after register group" );
+      ActivationGroup.createGroup(agi, exampleGroup, 0);
+      String classLocation = "file:/export/home/whitney/java/classes/";
+      String serverClass = 
+         "whitney.rmi.examples.activation.HelloServer";
+      MarshalledObject data = null;
+      ActivationDesc desc = 
+         new ActivationDesc(serverClass, classLocation, data);
+      
+      Hello mri = (Hello)Activatable.register(desc);
+      System.out.println("Got the stub for the HelloServer");
+         
+      Naming.rebind("//:6754/HelloServer", mri);
+      System.out.println("Exported HelloServer");
+      System.exit(0);
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 14, Activation & rohan Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+rmid
+&amp; Port NumberClient Side
+
+</center></b>
+<BR>The
+hostname and port number of rmid is part of the stub downloaded to the client
+when it contacts the rmiregistry.
+<BR><BR>rmid
+is responsible for setting this information in the stub
+<BR><BR>On
+rohan this information is not set correctly. 
+<BR><BR>You
+can use the &#8211;C-D and &#8211;J-D flags to set the correct value.
+<BR><BR>rmid
+-C-Djava.rmi.server.hostname=rohan.sdsu.edu -J-Djava
+.rmi.server.hostname=rohan.sdsu.edu -port 6753 &amp;
+<BR><BR><BR>However,
+there is still a problem on rohan. 
+<BR><BR>At
+this time on rohan or moria
+<BR><BR>
+
+<dl><dl>
+<dt>Do
+not use the above flags
+
+<dt>Do
+not test your clients remotely on servers implementing the Activatable interface
+</dl></dl>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../RMIsocket/RMIsocket.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/rmidrohan/rmidrohan.html&width=0&type=alt>
+	</SUB> visitors since 11-Mar-99
+	&nbsp&nbsp&nbsp<A HREF="../jiniIntro/jiniIntro.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

@@ -1,0 +1,669 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 9, Roaming Remotes
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Roaming Remotes
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../rmiConfig/rmiConfig.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../serial/serial.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 18-Feb-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 9, Roaming Remotes </H3></CENTER>
+<UL>
+<A HREF="roaming.html#Heading1">References:</A><BR>
+<A HREF="roaming.html#Heading2">Framework for RMI Examples &amp; Tests</A><BR>
+<UL>
+<A HREF="roaming.html#Heading3">Client Side</A><BR>
+<UL>
+<A HREF="roaming.html#Heading4">ServerTester</A><BR>
+<A HREF="roaming.html#Heading5">ClientLauncher</A><BR>
+</UL>
+<A HREF="roaming.html#Heading6">ServerSide</A><BR>
+</UL>
+<A HREF="roaming.html#Heading7">Remotes without UnicastRemoteObject Parents</A><BR>
+<UL>
+<A HREF="roaming.html#Heading8">Counter Interface</A><BR>
+<A HREF="roaming.html#Heading9">IDlessCounter</A><BR>
+<A HREF="roaming.html#Heading10">RemoteCounter</A><BR>
+<A HREF="roaming.html#Heading11">CounterClient </A><BR>
+<A HREF="roaming.html#Heading12">Running the Example</A><BR>
+</UL>
+<A HREF="roaming.html#Heading13">Remotes &amp; Garbage Collection Issues</A><BR>
+<UL>
+<A HREF="roaming.html#Heading14">Distributed Garbage Collection</A><BR>
+<A HREF="roaming.html#Heading15">Client Exporting Remote Objects</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References:</H1>
+<BR>Java
+Remote Method Invocation Specification
+<BR>
+
+<dl><dl>
+<dt>Local
+HTML Copy: 
+<A HREF="http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A>
+<dt>Sun
+HTML Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A>
+
+<dt>Hard
+copy is available at Cal Copy and on reserve at Love Library
+</dl></dl>
+<BR>JDK
+1.2 API Documentation
+<BR>
+
+<dl><dl>
+<dt>Local
+Copy: 
+<A HREF="http://www-rohan.sdsu.edu/java/jdk1.2/docs/api/overview-summary.html">http://www-rohan.sdsu.edu/java/jdk1.2/docs/api/overview-summary.html</A>
+
+<dt>Sun
+Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/api/overview-summary.html">http://java.sun.com/products/jdk/1.2/docs/api/overview-summary.html</A>
+</dl></dl>
+<BR>RMI
+Source Code
+<BR>
+
+<dl><dl>
+<dt>On
+rohan at /opt/jdk1.2/src
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 9, Roaming Remotes Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Framework
+for RMI Examples<A NAME="Index1"></A>
+&amp; Tests</H1>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Client
+Side</H2>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+ServerTester</H3>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.rmi.NotBoundException;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import java.rmi.registry.Registry;
+public abstract class ServerTester
+   {
+   protected Registry serverRegistry;
+   protected String serverLabel;
+   protected Remote serverObject;
+   public void initialize( Registry server, String serverLabel ) 
+      throws RemoteException, NotBoundException
+      {
+      serverRegistry = server;
+      this.serverLabel =serverLabel;
+      serverObject = serverRegistry.lookup( serverLabel );
+      }
+      
+   public abstract void test() throws Exception;
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 9, Roaming Remotes Slide # 3</A><!firstVideo3></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+ClientLauncher</H3>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import java.rmi.NotBoundException;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+import sdsu.util.ProgramProperties;
+public class ClientLauncher
+   {
+   Registry serverRegistry;
+   String serverLabel;
+ 
+   public static void main(String args[]) throws Exception
+      {
+      ProgramProperties flags = 
+         new ProgramProperties( args );
+      String host = flags.getString( "host" );
+      int port = flags.getInt( "port", Registry.REGISTRY_PORT );
+      String serverLabel = flags.getString( "label" );
+      Registry serverRegistry = 
+         LocateRegistry.getRegistry( host, port );
+      String clientClass = flags.getString( "class" );
+      ServerTester client =
+         (ServerTester) Class.forName( clientClass).newInstance();
+      client.initialize( serverRegistry, serverLabel );
+      client.test( );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 9, Roaming Remotes Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+ServerSide</H2>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.io.FileOutputStream;
+import java.io.BufferedOutputStream;
+import java.io.FileNotFoundException;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import java.rmi.registry.Registry;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.server.UnicastRemoteObject;
+import java.rmi.server.RemoteServer;
+import java.util.Properties;
+import sdsu.util.ProgramProperties;
+public class ServerLauncher
+   {
+   public static void main( String[] args ) throws Exception
+      {
+      System.setSecurityManager(new RMISecurityManager());
+      ProgramProperties flags =
+         new ProgramProperties( args, "config" );
+         
+      int port = flags.getInt( "port", Registry.REGISTRY_PORT);
+      String serverLabel = flags.getString( "label" );
+      if ( flags.containsKey( "log" ) )
+         setLogging( flags.getString( "logfile", "rmiLog" ) );
+      String serverClass = flags.getString( "class" );
+      Remote serverObject =
+         (Remote) Class.forName( serverClass).newInstance();
+      
+      if ( ! (serverObject instanceof  UnicastRemoteObject) )
+         UnicastRemoteObject.exportObject(    serverObject );
+         
+      Registry myRegistry = getRegistry( port );
+      myRegistry.rebind( serverLabel, serverObject );
+      
+      System.out.println("Server bound as: " + serverLabel + " on port: " + port);
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 9, Roaming Remotes Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+//ServerLauncher
+Continued
+
+</center></b>
+
+<PRE>
+   private static void setLogging( String fileName ) throws FileNotFoundException
+      {
+      Properties systemProperties = System.getProperties();
+      systemProperties.put( "java.rmi.server.logCalls", "true" );
+      
+      FileOutputStream log = new FileOutputStream( fileName );
+      RemoteServer.setLog(new BufferedOutputStream( log ));
+      }
+      
+   private static Registry getRegistry( int port ) throws RemoteException 
+      {
+      try 
+         {
+         return LocateRegistry.createRegistry(port );
+         } 
+      catch (Exception noRegistry) 
+         {
+         return LocateRegistry.getRegistry( port );
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 9, Roaming Remotes Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading7"></A><H1 ALIGN=CENTER>
+Remotes
+without UnicastRemoteObject Parents<A NAME="Index2"></A></H1>
+
+<PRE>
+
+</PRE>
+There
+may be times when you want a remote object to have a parent other than
+UnicastRemoteObject. There are performance reasons for doing this. It can
+reduce the time for serialization
+<BR>
+
+<PRE>
+
+</PRE>
+If
+a Remote implemenation does not subclass UnicastRemoteObject then it must be
+exported via UnicastRemoteObject.exportObject() before it is registered with
+the RMI registry. The following example illustrates this.
+<BR><BR>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Counter
+Interface
+</H2>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+public interface Counter extends Remote
+   {
+   public abstract void reset() throws RemoteException;
+   public abstract int increase() throws RemoteException;
+   public abstract int decrease() throws RemoteException;
+   public abstract int count()  throws RemoteException;
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 9, Roaming Remotes Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+IDlessCounter</H2>
+
+<PRE>
+package whitney.rmi.examples.basic;
+public class IDlessCounter implements Counter
+   {
+   private int count = 0;
+   public void reset() 
+      {
+      count = 0;
+      }
+   public int increase()
+      {
+      return ++count;
+      }
+   public int decrease()
+      {
+      return --count;
+      }
+   public int count()
+      {
+      return count;
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 9, Roaming Remotes Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+RemoteCounter</H2>
+If
+a Remote implementation does not subclass UnicastRemoteObject then it does not
+inherit from RemoteServer. That class implements equals, hashCode and
+toString() that are appropriate for remote objects. The following class
+implements these methods. However, I have not been able to access these methods
+form a remote instance of a RemoteCounter object. Since RemoteCounter does not
+directly extend a remote interface, on does not have to create stubs for the
+class.
+<BR>
+<BR>
+
+<PRE>
+package whitney.rmi.examples.basic;
+public class RemoteCounter extends IdlessCounter {
+   private static int NEXT_ID = 1;
+   private int id = NEXT_ID++;
+   private int count = 0;
+   public int hashCode()
+      {   return id;  }
+   
+   public boolean equals( Object anObject ) {
+      System.out.println( "RemoteCounter equals" );
+      if ( !(anObject instanceof  RemoteCounter) )
+         return false;
+      
+      if ( id == ((RemoteCounter) anObject).id )
+         return true;
+      else
+         return false;
+      }
+   
+   public String toString()
+      {  return "RemoteCounter(" + id + "," + count() + ")";  }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 9, Roaming Remotes Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+CounterClient
+</H2>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.rmi.RemoteException;
+import java.rmi.NotBoundException;
+import java.rmi.registry.Registry;
+public class CounterClient extends ServerTester { 
+   public void test() throws RemoteException, NotBoundException {
+      simpleCount();
+      equalityTest();
+   }
+   public void equalityTest( ) throws RemoteException, NotBoundException {
+      Counter a = (Counter) serverRegistry.lookup( "a" );
+      Counter a1 = (Counter) serverRegistry.lookup( "a" );
+      Counter b = (Counter) serverRegistry.lookup( "b" );
+      if ( a.equals( a1) )
+          System.out.println( "a equals a1");
+      else
+          System.out.println( "a  not equals a1");
+      if ( a.equals( b) )
+          System.out.println( "a equals b");
+      else
+          System.out.println( "a  not equals b");
+      System.out.println( a );
+      System.out.println( b.hashCode() );
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 9, Roaming Remotes Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+
+<b><center>
+CounterClient
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+   public void simpleCount( ) throws RemoteException, NotBoundException {
+      Counter remoteCount = (Counter) serverRegistry.lookup( "a" );
+      remoteCount.increase();
+      remoteCount.increase();
+      remoteCount.increase();
+      System.out.println( "The count " + remoteCount.count() );
+   }
+}
+</PRE>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Running
+the Example
+</H2>
+
+<b><center>
+Running
+the Server
+
+</center></b>
+
+<PRE>
+eli-&gt; basic ServerLauncher -label=a -class=whitney.rmi.examples.basic.RemoteCounter &amp;
+eli-&gt;  basic ServerLauncher -label=b -class=whitney.rmi.examples.basic.RemoteCounter &amp;
+Server bound as: a on port: 1099
+Server bound as: b on port: 1099
+</PRE>
+
+<b><center>
+Running
+the Client
+
+</center></b>
+
+<PRE>
+eli-&gt; basic ClientLauncher -host=eli.sdsu.edu -class=whitney.rmi.examples.basic.CounterClient -label=a
+</PRE>
+
+<b><center>
+Client
+Output
+
+</center></b>
+
+<PRE>
+The count 3
+a equals a1
+a  not equals b
+whitney.rmi.examples.basic.RemoteCounter_Stub[RemoteStub [ref: [endpoint:[130.191.234.12:34721](remote),objID:[12816c6:d60f1e025a:-8000, 0]]]]
+0
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 9, Roaming Remotes Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+<A NAME="Heading13"></A><H1 ALIGN=CENTER>
+Remotes
+&amp; Garbage Collection Issues
+</H1>
+A
+client or server can export a remote object without registering the object with
+an RMI registry. We will see several examples of this. Doing this raises some
+interesting questions. First, when can the object be garbage collected?
+<BR>
+<BR>
+
+<b><center>
+EchoCounter
+</center></b>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+public interface EchoCounter extends Remote
+   {
+   public abstract Counter newCounter() throws RemoteException;
+   public abstract Counter getCounter() throws RemoteException;
+   public abstract void setCounter( Counter aCounter ) 
+         throws RemoteException;
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 9, Roaming Remotes Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+EchoCounterServer
+</center></b>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
+public class EchoCounterServer implements EchoCounter {
+   Counter myCounter;
+   
+   protected Counter createCounter(){
+      return new RemoteCounter();
+   }
+   public Counter newCounter() throws RemoteException {
+      Counter aCounter = createCounter();
+      UnicastRemoteObject.exportObject(    aCounter );
+      return aCounter;
+   }
+      
+   public Counter getCounter() throws RemoteException {
+      if ( myCounter == null )
+         myCounter = newCounter();
+      return myCounter;
+      }
+      
+   public void setCounter( Counter aCounter ) {
+      myCounter = aCounter;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 9, Roaming Remotes Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+
+<b><center>
+SimpleEchoClient
+</center></b>
+Here
+we see the client access a remote that is not registered with an RMI registry.
+What would happen if it requested millions of new counter objects? RMI keeps a
+remote reference count, which the garbage collector uses to determine if the
+object can be reclaimed. Each time a client&#8217;s reference to the remote
+object goes out of scope, it must in form the remote object, so it can reduce
+the remote count. That is RMI does remote garbage collection<A NAME="Index3"></A>.<BR><BR>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.rmi.registry.Registry;
+import java.rmi.RemoteException;
+public class SimpleEchoClient extends ServerTester 
+   {
+   public void test() throws RemoteException, InterruptedException
+      {
+      EchoCounter myServer = (EchoCounter) serverObject;
+      Counter count = myServer.newCounter();
+      count.increase();
+      System.out.println( count );
+      
+      Thread.sleep( 1000*60*15);
+      count.increase();
+      System.out.println( count );
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 9, Roaming Remotes Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+Distributed
+Garbage Collection<A NAME="Index4"></A></H2>
+Each
+remote object has a 
+<B>referenced
+set
+</B><BR><BR>Each
+time a remote object is passed as a parameter or returned as a result of a
+remote request the identifier for the virtual machine to which it was passed is
+added to its referenced set
+<BR><BR>Once
+the remote virtual machine no longer has a reference to the remote object, it
+will be removed from the objects reference set
+<BR><BR>If
+the remote object implements the 
+<BR><BR>
+
+<PRE>
+java.rmi.server.Unreferenced interface
+</PRE>
+<BR>when
+its referenced set becomes empty it's 
+<B>unreferenced</B>
+method will be called
+<BR><BR>The
+<B>unreferenced</B>
+method can be called more than once
+<BR><BR>It
+is not called the instance the last client reference is deleted
+<BR>Delays
+of 10 - 15 minutes have been reported
+<BR><BR>When
+a remote object has no remote or local references it can be garbage collected
+<BR><BR>A
+remotes 
+<B>finalize</B>
+method will be called when it is garbage collected
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 9, Roaming Remotes Slide # 15</A><!firstVideo15></pre></DIV>
+
+<b><center>
+Unreferenced
+Example
+
+</center></b>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.rmi.server.Unreferenced;
+public class GCCounter extends RemoteCounter implements Unreferenced
+   {
+   public GCCounter()
+      {
+      System.out.println( "Creating CGCounter: " + this.toString() );
+      }
+   public void unreferenced()
+      {
+      System.out.println( "No more references to: " + this.toString() );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 9, Roaming Remotes Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+Client
+Exporting Remote Objects<A NAME="Index5"></A></H2>
+The
+following example shows a client passing a remote object to a server. The
+server then passes it back. If the unexportObject() method is not called the
+process will continue for a long time. The example here is not polite, as it
+unexports without making sure there are no references to the remote object.
+<BR><BR>
+
+<PRE>
+package whitney.rmi.examples.basic;
+import java.rmi.RemoteException;
+import java.rmi.registry.Registry;
+import java.rmi.server.UnicastRemoteObject;
+public class ExportEchoClient extends ServerTester  {
+   public void test() throws RemoteException {
+      EchoCounter myServer = (EchoCounter) serverObject;
+      
+      Counter count = new RemoteCounter();
+      UnicastRemoteObject.exportObject( count );
+      
+      myServer.setCounter( count );
+      
+      Counter remoteCopy = myServer.getCounter();
+      remoteCopy.increase();
+      
+      if ( count.equals( remoteCopy))
+         System.out.println( "Local equals remote copy" );
+      else
+         System.out.println( "Local not equal to remote copy" );
+      
+      boolean force = true;
+      boolean result = 
+         UnicastRemoteObject.unexportObject( count, force );
+      if (!result) 
+         System.out.println( "Could not unexport" );
+      }
+   }
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../rmiConfig/rmiConfig.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/roaming/roaming.html&width=0&type=alt>
+	</SUB> visitors since 18-Feb-99
+	&nbsp&nbsp&nbsp<A HREF="../serial/serial.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

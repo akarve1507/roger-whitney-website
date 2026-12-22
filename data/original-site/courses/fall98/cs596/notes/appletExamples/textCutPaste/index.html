@@ -1,0 +1,204 @@
+<! Variables
+	title
+	description
+	applet
+	appletTag
+	source
+	directory
+	date
+>
+<HTML>
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<TITLE>CS 596: Cut & Paste Applet</TITLE>
+</HEAD>
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30><A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+	<TH>
+		CS 596 Java Programming<BR>
+		Fall Semester, 1998<BR>
+		Cut & Paste Applet
+	</TH>
+	<TD WIDTH="30"></TD>
+</TR>
+<TR>
+	<TD WIDTH="30"></TD>
+	<TD>
+		<CENTER><A HREF="../index.html">To Applet Index</a><BR>
+		San Diego State University -- This page last updated 16-Dec-98
+		</CENTER>
+	</TD>
+	<TD WIDTH="30"></TD>
+</TR>
+</TABLE>
+<HR size=1 noshade>
+<CENTER><B>Description</B></CENTER><BR>
+This applet shows how to transfer strings to and from
+the system clipboard.<P>
+ While done in an applet, this can be done in any
+Java application. The data transfer classes in JDK 1.1 only supports transfering strings
+with the system clipboard. You can support transfering other Java objects between Java
+programs via the system clipboard using serialization.
+<P>
+To test copying to the system clipboard, type some text into the first text area below, then click on the 
+<B>Copy to Clipboard</B> button. This will copy all the text in the text area to the system
+clipboard. Now, from another application try pasting the contents of your system 
+clipboard. How you do this depends on the platform you are using.
+<P>
+To test pasting from the system clipboard, use another application to copy some text 
+into the system clipboard, then click on the 
+<B>Paste from Clipboard</B> button. This will paste all the text in the system
+clipboard to the text area.
+<P>
+ Two versions of this applet are on the page if you dont feel like using a different a different application 
+ to show transfering of text in and out of the system clipboard<P>
+<CENTER><B>Applet</B></CENTER><BR>
+<DIV ALIGN="center">
+	First Text Area
+	<BR>
+	<APPLET 
+		ARCHIVE="AppletClasses.jar" 
+		CODE="TextCutPaste.class" 
+		WIDTH=350 HEIGHT=100>
+		Your browser does not support Java applets, so
+		you can not see this applet operate.
+	</APPLET>
+	<BR>
+	Second Text Area
+	<BR><BR>
+	<APPLET 
+		ARCHIVE="AppletClasses.jar" 
+		CODE="TextCutPaste.class" 
+		WIDTH=350 HEIGHT=100>
+	</APPLET>
+</DIV><P>
+<CENTER><B>Applet Tag</B></CENTER><BR>
+<PRE>
+&lt;DIV ALIGN="center"&gt;
+   First Text Area
+   &lt;BR&gt;
+   &lt;APPLET 
+      ARCHIVE="AppletClasses.jar" 
+      CODE="TextCutPaste.class" 
+      WIDTH=350 HEIGHT=100&gt;
+      Your browser does not support Java applets, so
+      you can not see this applet operate.
+   &lt;/APPLET&gt;
+   &lt;BR&gt;
+   Second Text Area
+   &lt;BR&gt;&lt;BR&gt;
+   &lt;APPLET 
+      ARCHIVE="AppletClasses.jar" 
+      CODE="TextCutPaste.class" 
+      WIDTH=350 HEIGHT=100&gt;
+   &lt;/APPLET&gt;
+&lt;/DIV&gt;
+</PRE><P>
+<CENTER><B>Applet Source Code</B></CENTER><BR>
+<CENTER><B>TextCutPaste.java</B></CENTER><BR> 
+<PRE>
+import java.applet.*;
+import java.awt.event.*;
+import java.awt.Button;
+import java.awt.TextArea;
+import java.awt.Toolkit;
+import java.awt.Panel;
+import java.awt.BorderLayout;
+import java.awt.Graphics;
+import java.awt.Dimension;
+import java.awt.datatransfer.*;
+import java.io.IOException;
+
+public class TextCutPaste extends Applet
+  {
+  TextArea textDisplay = new TextArea(8, 30);
+  Clipboard systemClipBoard = Toolkit.getDefaultToolkit().getSystemClipboard();
+  
+  public void init( ) 
+    {
+    setLayout( new BorderLayout() );
+    add( BorderLayout.CENTER, textDisplay );
+    add( BorderLayout.SOUTH, createButtonPanel() );
+    }
+
+  private Panel createButtonPanel()
+    {
+    Panel buttons = new Panel();
+
+    Button copy = new Button( "Copy to Clipboard" );
+    Button paste = new Button( "Paste from Clipboard" );
+    buttons.add( copy);
+    buttons.add( paste );
+    
+    copy.addActionListener( new CopyTextToClipboard() );
+    paste.addActionListener( new PasteTextFromClipboard() );
+    return buttons;
+    }
+  
+  private class CopyTextToClipboard implements ActionListener
+    {
+    public void actionPerformed( ActionEvent event ) 
+      {
+      
+      String text = textDisplay.getText();
+      StringSelection textSelection = new StringSelection( text );
+      
+      //If your data type supports different flavors, you should support
+      // a callback, so the user of the data type can tell you which flavor
+      // they want. This is not needed for strings. 
+      ClipboardOwner noCallbackNeeded = null;
+      systemClipBoard.setContents( textSelection, noCallbackNeeded );
+      }
+    }
+    
+  private class PasteTextFromClipboard implements ActionListener
+    {
+    public void actionPerformed( ActionEvent event ) 
+      {
+      textDisplay.setText( getStringFromClipboard() );
+      }
+
+    private String getStringFromClipboard( )
+      {
+      String text = "No text transfered";
+      
+      Transferable selection = systemClipBoard.getContents( this );
+      
+      if ( selection.isDataFlavorSupported( DataFlavor.stringFlavor ) )
+        try
+          {
+          text = (String) (selection.getTransferData( DataFlavor.stringFlavor ));
+          }
+        catch ( UnsupportedFlavorException canNotHappen )
+          {
+          text = "Does not support pasting strings";
+          }
+        catch (IOException couldHappen )
+          {
+          text = "IO problem reading clipboard";
+          }
+      return text;
+      }
+    }
+  }
+  
+</PRE><P>
+<P>
+
+<HR size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall98/cs596/notes/appletExamples/textCutPaste/index.html&width=0&type=alt>
+</sub>Visitors since 16-Dec-98
+</center>
+</BODY>
+</HTML>

@@ -1,0 +1,163 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 662: SR Matrix Examples
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 662: Theory of Parallel Algorithms<br>
+<center>
+SR Matrix Examples
+</center>
+</H2>
+<CENTER>
+<A HREF="../../index.html">[To Course Home Page]</a><br>
+San Diego State University<I> -- This page last updated March 15, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" ALT="----------"><P>
+<center><h3>Contents of SR Matrix ExamplesLecture</h3></center>
+<ol>
+<li><a href="matrix.html#RTFToC1">Matrix Multiplication</a><ol>
+<li><a href="matrix.html#RTFToC2">Mesh - Heartbeat</a>
+<li><a href="matrix.html#RTFToC3">Prescheduled Strips</a></ol></ol>
+<hr><center><h2>
+<a name="RTFToC1">Matrix
+Multiplication
+</a></h1></center>
+
+<hr><center><h3>
+<a name="RTFToC2">Mesh
+- Heartbeat
+</a></h2></center>
+<br>
+Multiply two N*N matrices<br>
+<br>
+Fake the input of initial data<br>
+<br>
+ 
+
+<pre>
+global sizes
+	var N := 6
+body sizes
+	getarg(1, N)
+end
+
+resource point
+	op compute(right, down: cap point)
+	op rowValue(value: real)
+	op colValue(value: real)
+body point(i, j: int)
+	import sizes
+	var aij, bij real 
+	var cij: real := 0.0
+
+	proc compute(right, down)
+		fa k := 1 to N -&gt;
+			receive rowValue(aij)
+			receive colValue(bij)
+			cij +:= aij*bij
+			send down.colValue(bij)
+			send right.rowValue(aij)
+		af
+	end
+
+	final write(i, j, cij) end
+
+end point
+resource main()
+	import sizes, point
+	var grid[N, N]: cap point
+				
+	fa i := 1 to N, j := 1 to N -&gt;
+		grid[i,j] := create point(i,j)
+	af
+
+	#connect the grid together
+	fa i := 1 to N-1, j := 1 to N-1 -&gt;
+		send grid[i,j].compute(grid(i,j+1),
+									grid(i+1,j))
+	af
+	fa i := 1 to N-1 -&gt;
+		send grid[i,N].compute(noop,
+									grid(i+1,j))
+		send grid[N,i].compute(grid(N,i+1),
+									noop)
+	fa 
+	send grid[N,N].compute(noop,noop)
+	var A[N,N], B[N,N]: real
+	
+	readMatrix( A, B) # code not shown
+
+	# Feed the processors
+	fa i := N downto 1, j := 1 to N -&gt;
+		send grid[1,j].colValue(B[j,i])
+		send grid[j,1].rowValue(A[j,i])
+	af
+
+	
+	fa i := N downto 1, j := 1 to N -&gt;
+		destroy grid[i,j]
+	af
+
+end
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC3">Prescheduled
+Strips
+</a></h2></center>
+
+
+<pre>
+global sizes
+	var N := 10
+	var PR :=2
+	var S: int
+
+body sizes
+	getarg(1, N) 
+	getarg(2, PR)
+	S := N/PR
+	if N mod PR != 0 -&gt;
+		write("N must be a multiple of PR")
+		stop (1)
+	fi
+end
+
+resource mult ()
+	import sizes
+	var a[N,N], b[N,N], c[N,N]: real
+	sem done := 0, continue := 0
+	var start := age ()
+
+	process strip(p := 1 to PR)
+		const R := (p-1)*S + 1
+		fa i := R to R+S-1, j := 1 to N -&gt;
+			a[i,j] := 1.0; b[i,j] := 1.0
+		af
+
+		V(done); P(continue)
+
+		fa i ;= R to R+S-1, j := 1 to N -&gt;
+			var inner prod := 0.0
+		af
+		fa k := 1 to N -&gt;
+			c[i,j] := inner_prod
+		af
+	end
+		process coordinator
+		fa i := 1 to PR -&gt; P(done) af
+		fa i := 1 to PR -&gt; V(continue) af
+	end
+
+	final
+		#code here to print results
+	end
+</pre>
+</body></html>

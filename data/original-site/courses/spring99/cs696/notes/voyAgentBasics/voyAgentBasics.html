@@ -1,0 +1,843 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 34, Voyager Agent Basics
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Voyager Agent Basics
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../moreAct/moreAct.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../acl/acl.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 06-May-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 34, Voyager Agent Basics </H3></CENTER>
+<UL>
+<A HREF="voyAgentBasics.html#Heading1">References</A><BR>
+<A HREF="voyAgentBasics.html#Heading2">Starting Voyager</A><BR>
+<A HREF="voyAgentBasics.html#Heading3">Naming Service</A><BR>
+<A HREF="voyAgentBasics.html#Heading4">RMI &amp; Voyager</A><BR>
+<A HREF="voyAgentBasics.html#Heading5">Modile Code</A><BR>
+<UL>
+<A HREF="voyAgentBasics.html#Heading6">moveTo() Explained</A><BR>
+<A HREF="voyAgentBasics.html#Heading7">Move Notification</A><BR>
+</UL>
+<A HREF="voyAgentBasics.html#Heading8">Mobile Agents</A><BR>
+<UL>
+<A HREF="voyAgentBasics.html#Heading9">Agent Example</A><BR>
+<UL>
+<A HREF="voyAgentBasics.html#Heading10">HelloAgent</A><BR>
+</UL>
+</UL>
+<A HREF="voyAgentBasics.html#Heading11">Voyager and Rohan</A><BR>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+ObjectSpace
+Voyager ORB 3.0 Developer Guide, ObjectSpace, 1999
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 34, Voyager Agent Basics Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Starting
+Voyager<A NAME="Index1"></A></H1>
+The
+Voyager orb can be started on the command line or in a program. In a program
+you use the Voyager.startup() methods
+<BR>
+<BR>
+
+<b><center>
+Program
+Start up
+
+</center></b>
+<BR>
+
+<b><center>
+com.objectspace.voyager.Voyager<A NAME="Index2"></A>
+Static Methods
+
+</center></b>
+
+<PRE>
+addSystemListener(SystemListener listener) 
+getSystemThreadGroup() 
+getVersion() 
+removeSystemListener(SystemListener listener) 
+shutdown() 
+startup() 
+startup(java.lang.Object object, java.lang.String url) 
+startup(java.lang.String url) 
+</PRE>
+<BR>
+
+<b><center>
+SystemListener
+Interface
+
+</center></b>
+
+<PRE>
+shutdown(SystemEvent event) 
+startup(SystemEvent event) 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 34, Voyager Agent Basics Slide # 3</A><!firstVideo3></pre></DIV>
+</PRE>
+
+<b><center>
+Program
+Start up Example
+
+</center></b>
+
+<PRE>
+import com.objectspace.voyager.Voyager;
+import com.objectspace.voyager.SystemEvent;
+import com.objectspace.voyager.SystemListener;
+public class StartupTest implements SystemListener
+   {
+   public static void main(String[] arguments )
+      {
+      try
+         {
+         System.out.println( "Start program" );
+         Voyager.addSystemListener( new StartupTest() );
+         System.out.println( "Call start up" );
+         Voyager.startup( "tcp://rohan.sdsu.edu:6000" );
+         System.out.println( "Call shut down" );
+         Voyager.shutdown(  );
+         System.out.println( "Good by" ); 
+         }
+      catch (Exception voyagerProblem )
+         {
+         voyagerProblem.printStackTrace();
+         }
+      }
+   
+   public void shutdown( SystemEvent goingDown )
+      {
+      System.out.println( "Going down" );
+      }
+   public void startup( SystemEvent starting )
+      {
+      System.out.println( "Starting up" );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 34, Voyager Agent Basics Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+Command
+Line Arguments<A NAME="Index3"></A>
+</center></b>
+<BR>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="144">
+      <COL width="391">
+</COLGROUP>
+<TR>
+<TD WIDTH=144 >
+url<BR>
+</TD>
+<TD WIDTH=391 >
+the
+url, typically a port, on which to start server
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+-a
+&lt;file&gt;
+<BR>
+</TD>
+<TD WIDTH=391 >
+process
+lines in &lt;file&gt; as arguments
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+-b
+&lt;classname&gt; 
+<BR>
+</TD>
+<TD WIDTH=391 >
+load
+and start this application
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+-c
+&lt;url&gt;
+<BR>
+</TD>
+<TD WIDTH=391 >
+enable
+network classloading from specified url
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+-i
+&lt;interpreter&gt;
+<BR>
+</TD>
+<TD WIDTH=391 >
+use
+this interpreter instead of java
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+-l
+&lt;string&gt;
+<BR>
+</TD>
+<TD WIDTH=391 >
+log
+level (silent, exceptions, verbose)
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+-m
+&lt;idl&gt; &lt;java&gt;
+<BR>
+</TD>
+<TD WIDTH=391 >
+map
+idl entity to/from java class
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+-q<BR>
+</TD>
+<TD WIDTH=391 >
+quiet
+mode, do not display copyright on startup
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+-r<BR>
+</TD>
+<TD WIDTH=391 >
+enable
+resource (class file) serving
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+-s<BR>
+</TD>
+<TD WIDTH=391 >
+install
+voyager security manager
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+-t
+&lt;int&gt;
+<BR>
+</TD>
+<TD WIDTH=391 >
+the
+maximum thread pool size
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+-v<BR>
+</TD>
+<TD WIDTH=391 >
+print
+version information and exit
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=144 >
+-x<BR>
+</TD>
+<TD WIDTH=391 >
+pass
+remaining parameters to the java interpreter
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>voyager
+8989 -r
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 34, Voyager Agent Basics Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading3"></A><H1 ALIGN=CENTER>
+Naming
+Service<A NAME="Index4"></A></H1>
+<BR>
+Voyager
+has its own naming service and also supports RMI registry, CORBA naming
+service, and JNDI. The latter two are not available in the free version of
+Voyager.
+<BR>
+<BR>
+
+<b><center>
+com.objectspace.voyager.Namespace<A NAME="Index5"></A>
+</center></b>
+<BR>
+
+<b><center>
+Static
+Methods
+
+</center></b>
+
+<PRE>
+bind(java.lang.String name, java.lang.Object object) 
+lookup(java.lang.String name) 
+rebind(java.lang.String name, java.lang.Object object) 
+setServerURL(java.lang.Object obj)
+</PRE>
+
+<dl><dl>
+<dt>Used
+only in lightweight clients (applets) to be able to use the applet server
+machine as a proxy for a naming service on a different machine.
+</dl></dl>
+
+<PRE>
+unbind(java.lang.String name) 
+</PRE>
+<BR>
+<A NAME="Heading4"></A><H1 ALIGN=CENTER>
+RMI
+&amp; Voyager<A NAME="Index6"></A><A NAME="Index7"></A></H1>
+<BR>Voyager
+programs can be uses as RMI clients and RMI servers
+<BR><BR>
+
+<b><center>
+As
+RMI Client<A NAME="Index8"></A>
+</center></b>
+The
+following voyager code will access an RMI server registered with a RMI register
+running on port 5645 on eli.sdsu.edu
+<BR><BR>
+
+<PRE>
+Ifoo aFooStub = 
+   (Ifoo) Namespace.lookup( "rmi://eli.sdsu.edu:5645/myFoo" );
+</PRE>
+<BR><BR>
+
+<b><center>
+As
+RMI Server<A NAME="Index9"></A>
+</center></b>
+<BR>
+The
+following code will register a voyager server with rmiregistry running on eli
+on port 5645. The aBarObject&#8217;s class can not extend UnicasteRemote. See
+Voyager manual page 126 for details on classpath. See page 263 for an example.
+<BR><BR>
+
+<PRE>
+Namespace.bind( "rmi://eli.sdsu.edu:5645/myBar", aBarObject );
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 34, Voyager Agent Basics Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H1 ALIGN=CENTER>
+Modile
+Code<A NAME="Index10"></A></H1>
+<BR>
+The
+of() method in com.objectspace.voyager.mobility.Mobility returns the IMobility
+facet of an object. The object must be serializable in order to move the object
+to a different JVM. 
+<BR>
+<BR>
+
+<b><center>
+com.objectspace.voyager.mobility.Imobility<A NAME="Index11"></A>
+</center></b>
+<BR>moveTo(java.lang.Object
+destination) 
+<BR>
+
+<dl><dl>
+<dt>Move
+the receiver to the JVM containing the specified object
+</dl></dl>
+moveTo(java.lang.String
+destinationURL) 
+<BR>
+
+<dl><dl>
+<dt>Move
+the receiver to the JVM specified by the URL. 
+</dl></dl>
+
+<PRE>
+   public static void mobile() throws Exception
+      {
+      Voyager.startup();
+      String serverClass =  "whitney.voyager.examples.hello.HelloImpl";
+      Proxy aProxy =  Factory.create( serverClass);
+      Hello helloProxy = (Hello) aProxy;
+      System.out.println( helloProxy.sayHello());
+      IMobility mover = Mobility.of( helloProxy );
+      mover.moveTo( "//eli.sdsu.edu:8000" );
+      System.out.println( helloProxy.sayHello());
+      mover.moveTo( "//fargo.sdsu.edu:8000" );
+      System.out.println( helloProxy.sayHello());
+      Voyager.shutdown();
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 34, Voyager Agent Basics Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+moveTo()
+Explained
+</H2>
+This
+is taken from page 46-47 of Voyager ORB 3.0 Developer Guide.
+<BR>
+<BR>1
+Handling Messages
+<BR>
+
+<dl><dl>
+<dt>Current
+messages to the object are allowed to complete
+
+<dt>New
+messages to the object are suspended
+</dl></dl>
+
+<dl><dl>
+<dt>The
+code can only detect method calls that are 
+synchronized,
+so do not attempt to move an object that might be executing non-synchronized
+methods.
+</dl></dl>
+<BR>2.
+Moving the Object
+<BR>
+
+<dl><dl>
+<dt>The
+object is serialized and sent to the new location
+</dl></dl>
+
+<dl><dl>
+<dt>This
+means that if the object is not serializable an exception will be thrown. You
+may wish to consider using proxies in the objects fields to reduce serializable
+problems. It also means that all the fields of the object are serialized and
+sent also.
+</dl></dl>
+
+<dl><dl>
+<dt>java.rmi.Remote
+and
+com.objectspace.voyager.IRemote
+are ignored
+</dl></dl>
+
+<dl><dl>
+<dt>This
+means that a Voyager object that is also an RMI server can be moved.
+</dl></dl>
+<BR>3.
+Keep forwarding address
+<BR>
+
+<dl><dl>
+<dt>The
+new addresses of the object and all of its non-transient parts are cached at
+the old location.
+</dl></dl>
+<BR>4.
+The old object is destroyed.
+<BR><BR>5.
+Suspended messages sent to the old object are resumed.
+<BR><BR>6.
+Updating old proxies
+<BR>
+
+<dl><dl>
+<dt>When
+a message sent via a proxy arrives at the old address of a moved object, a
+special exception containing the object&#8217;s new address is thrown back to
+the stale proxy. The proxy traps this exception, rebinds to the new address,
+and then resends the message to the updated address. If the program at the old
+location crashes before a stale proxy is updated, the stale proxy is unable to
+successfully rebind and a message sent via the proxy generates an 
+ObjectNotFoundException.</dl></dl>
+<BR>7.
+moveTo()
+returns<BR>
+
+<dl><dl>
+<dt>If
+an exception occurs in this process, the old object is restored to its original
+condition, suspended messages are resumed, and the exception is rethrown
+wrapped in a 
+MobilityException.
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 34, Voyager Agent Basics Slide # 8</A><!firstVideo8></pre></DIV></dl></dl>
+<A NAME="Heading7"></A><H2 ALIGN=CENTER>
+Move
+Notification<A NAME="Index12"></A></H2>
+<BR>
+Some
+objects need to be notified when they are about to be moved. Some object may
+need special processing before moving or after arriving. Some object may need
+the ability to cancel a move request.
+<BR>
+<BR>
+
+<b><center>
+com.objectspace.voyager.mobility.IMobile<A NAME="Index13"></A>
+</center></b>
+<BR>An
+object that implements this interface will be informed when it is being moved
+with the following methods.
+<BR>
+Note
+I have not been able get this to work yet. I have not determined if this a bug
+or an error on my part.
+<BR>
+postArrival()
+<BR>
+
+<dl><dl>
+<dt>At
+this point, the copy of the object has become the real object, the object at
+the source has become the stale object, and the move is deemed successful and
+cannot be aborted.
+</dl></dl>
+<BR>postDeparture()
+<BR>
+
+<dl><dl>
+<dt>This
+method is executed on the original stale object at the source, and is typically
+defined to perform activities such as removing the stale object from
+persistence. Messages sent to the stale object via a proxy will be redirected
+to the new object, so postDeparture() should not utilize proxies to the
+original object or any of its facets. Note that because the user-supplied
+callback on the new object is executed using a fresh thread, it is possible for
+this postDeparture() to be executing concurrently with the user-supplied
+callback.
+</dl></dl>
+<BR>preArrival()throws
+MobilityException
+<BR>
+
+<dl><dl>
+<dt>This
+method is executed on the copy of the object at the destination. If the method
+throws a MobilityException, the move is aborted and no more IMobile callbacks
+occur
+</dl></dl>
+<BR>
+
+<PRE>
+preDeparture(String source, String destination) throws MobilityException
+</PRE>
+
+<dl><dl>
+<dt>This
+method is executed on the original object at the source. If the method throws a
+MobilityException, the move is aborted and no more IMobile callbacks occur.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 34, Voyager Agent Basics Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading8"></A><H1 ALIGN=CENTER>
+Mobile
+Agents<A NAME="Index14"></A><A NAME="Index15"></A></H1>
+<BR>Use
+the com.objectspace.voyager.agent.Agent class to turn an object into an agent.
+<BR><BR>
+
+<b><center>
+com.objectspace.voyager.agent.Agent<A NAME="Index16"></A><A NAME="Index17"></A>Methods
+</center></b>
+
+<PRE>
+static IAgent get(java.lang.Object object) 
+</PRE>
+
+<dl><dl>
+<dt>If
+the specified object implements IAgent, return the object.
+</dl></dl>
+
+<PRE>
+static IAgent of(java.lang.Object object) 
+</PRE>
+
+<dl><dl>
+<dt>If
+the specified object implements IAgent, return the object.
+</dl></dl>
+<BR>
+
+<b><center>
+com.objectspace.voyager.agent.IAgent<A NAME="Index18"></A><A NAME="Index19"></A>Methods
+</center></b>
+
+<PRE>
+getHome() 
+getResourceLoader() 
+isAutonomous() 
+moveTo(Object destination) 
+moveTo(Object destination,  String callback) 
+moveTo(Object destination, String callback, Object[] args) 
+moveTo(String destination) 
+moveTo(String destination, String callback) 
+moveTo(String destination, String callback, Object[] args) 
+setAutonomous(boolean flag) 
+setResourceLoader(IResourceLoader resourceLoader)
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 34, Voyager Agent Basics Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+<A NAME="Heading9"></A><H2 ALIGN=CENTER>
+Agent
+Example<A NAME="Index20"></A><A NAME="Index21"></A></H2>
+
+<PRE>
+package whitney.voyager.examples.agent;
+public interface IHello
+   {
+   String sayHello();
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 34, Voyager Agent Basics Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+HelloAgent<A NAME="Index22"></A></H3>
+
+<PRE>
+package whitney.voyager.examples.agent;
+import java.net.InetAddress;
+import com.objectspace.voyager.agent.*;
+import com.objectspace.voyager.mobility.*;
+import com.objectspace.voyager.*;
+public class HelloAgent implements IHello, java.io.Serializable
+   {
+   private int count = 0;
+   
+   public  String sayHello() 
+      {
+      return  "Hello World from " + getHostName() + " count " +  count++;
+      }
+   public void move( String newAddress ) throws MobilityException
+      {
+      System.out.println( "Start move" );
+      IAgent agentProxy = Agent.of( this );
+      agentProxy.moveTo( newAddress, "movedDone" );
+      }
+   
+   public void movedDone()
+      {
+      System.out.println( "I have moved" + sayHello() );
+      IAgent agentProxy = Agent.of( this );
+      
+      //rohan host name problem forced this odd check to see if we are home
+      if ( getHostName().startsWith( "local" );
+         System.out.println( "I am home" );
+      else
+         try
+            {
+            System.out.println( "Going home" );
+            move( agentProxy.getHome() );
+            }
+         catch (MobilityException moveProblem )
+            {
+            System.out.println( "Trouble moving" );
+            moveProblem.printStackTrace();
+            }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 34, Voyager Agent Basics Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+HelloAgent
+Continued
+
+</center></b>
+
+<PRE>
+   public static void main( String[] arguments)
+      {
+      try 
+         {
+         Voyager.startup( "8000" );
+         String serverClass =  "whitney.voyager.examples.agent.HelloAgent";
+         HelloAgent bond = new HelloAgent();
+         System.out.println( bond.sayHello());
+         bond.move( "tcp://fargo.sdsu.edu:8000" );
+         
+         // No shutdown to make sure the orb will get the return agent
+         } 
+      catch (Exception e) 
+         {
+         System.out.println("HelloServer err: ");
+         e.printStackTrace();
+         }
+      }
+   }
+</PRE>
+<BR>
+
+<PRE>
+   protected static String getHostName()
+      {
+      try
+         {
+         return InetAddress.getLocalHost().getHostName();
+         }
+      catch (java.net.UnknownHostException who)
+         {
+         return "Unknown";
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 34, Voyager Agent Basics Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+
+<b><center>
+Output
+on Rohan
+
+</center></b>
+
+<PRE>
+Hello World from localhost count 0
+Start move
+I have movedHello World from localhost count 2
+I am home
+</PRE>
+<BR><BR>
+
+<b><center>
+Output
+on Fargo
+
+</center></b>
+
+<PRE>
+I have movedHello World from fargo.sdsu.edu count 1
+Going home
+Start move
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 34, Voyager Agent Basics Slide # 14</A><!firstVideo14></pre></DIV>
+<A NAME="Heading11"></A><H1 ALIGN=CENTER>
+Voyager
+and Rohan<A NAME="Index23"></A></H1>
+<BR>Voyager
+is located in /opt/voyager3/ on rohan. 
+<BR><BR>You
+must add to your path /opt/voyager3/bin
+<BR><BR>You
+must add to your classpath /opt/voyager3/lib/voyager.jar to your classpath
+<BR><BR>
+
+<b><center>
+Voyager
+and Rohan&#8217;s local host Problems
+
+</center></b>
+Voyager
+has the same problem with rohan&#8217;s host file setting as RMI. To use
+voyager on rohan or moria you must always explicitly reference rohan&#8217;s
+name. To state a voyager process on rohan via the command line use:
+<BR>
+<BR>
+
+<PRE>
+voyager tcp://rohan.sdsu.edu
+</PRE>
+or<BR>
+
+<PRE>
+voyager tcp://rohan.sdsu.edu:portNumber
+</PRE>
+To
+start a voyager process on rohan from inside a program use:
+<BR><BR>
+
+<PRE>
+Voyager.startup( "tcp://rohan.sdsu.edu:6000" );
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../moreAct/moreAct.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/voyAgentBasics/voyAgentBasics.html&width=0&type=alt>
+	</SUB> visitors since 06-May-99
+	&nbsp&nbsp&nbsp<A HREF="../acl/acl.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

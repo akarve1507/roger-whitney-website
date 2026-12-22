@@ -1,0 +1,552 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS660: Amortized Analysis
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS660 Combinatorial Algorithms<br>
+<center>
+Fall Semester, 1996<br>
+Amortized Analysis
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated Thursday, 19 September, 1996</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Amortized Analysis </h3></center>
+ <!-- This document was created from RTF source by rtftohtml version
+2.7.5 --> 
+<ol>
+<li><a href="amortizedAnalysis.html#RTFToC1">Reference</a>
+<li><a href="amortizedAnalysis.html#RTFToC2">Amortized Analysis</a><ol>
+<li><a href="amortizedAnalysis.html#RTFToC3">Aggregate Method</a>
+<li><a href="amortizedAnalysis.html#RTFToC4">Accounting Method</a>
+<li><a href="amortizedAnalysis.html#RTFToC5">Potential Method</a></ol></ol>   <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<hr><DIV ALIGN=right><pre><A name="slide1">Amortized Analysis Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" ALT="RA"></A></pre></DIV>
+<center><h2>
+<a name="RTFToC1">Reference</a></h2></center>
+<i>Introduction to Algorithms </i>by Cormen, Leiserson, Rivest. Chapter 18
+
+<hr><DIV ALIGN=right><pre><A name="slide2">Amortized Analysis Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" ALT="RA"></A></pre></DIV>
+<b><center>
+Dynamic Array
+</center></b>
+<b></b><br>
+<b></b>When an array becomes full, just copy the array elements to a larger
+array<br>
+<b></b><br>
+<b></b>Array-&gt; pointer to an array<br>
+<br>
+Number -&gt; number of items in the array<br>
+<br>
+Size -&gt; size of the array<br>
+
+
+<pre>
+AddToTable(x)
+
+   if Number == Size then
+
+      allocate NewArray with size 2*Size
+
+      insert all items from Table to NewArray 
+
+      free Array
+
+      Array= NewArray 
+
+      Size = 2 * Size
+
+   end if
+
+   insert x into Array
+
+   Number = Number + 1
+
+   end insert
+</pre>
+
+
+<hr><DIV ALIGN=right><pre><A name="slide3">Amortized Analysis Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" ALT="RA"></A></pre></DIV>
+<center><h2>
+<a name="RTFToC2">Amortized
+Analysis
+</a></h2></center>
+<br>
+In a sequence of operations on a data structure often the worst case can not
+occur in each operation<br>
+<br>
+<br>
+The worst case cost of inserting an element in a dynamic array is N + 1<br>
+<br>
+N = size of the array before the insertion<br>
+<br>
+But you can't get two worst cases in a row!<br>
+<br>
+<br>
+<b>Amortized Analysis</b> gives the average performance of each operation in
+the worst case<br>
+<br>
+<br>
+Three methods used in amortized analysis<br>
+
+
+<dl><dl>
+<dt>Aggregate Method
+<dt>
+<dt>Accounting Method
+<dt>
+<dt>Potential Method</dl></dl>
+
+<hr><DIV ALIGN=right><pre><A name="slide4">Amortized Analysis Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" ALT="RA"></A></pre></DIV>
+<b><center>
+Example - Incrementing a k-bit binary counter
+</center></b>
+<br>
+Let  A[0..k-1] be an array of bits representing a number X<br>
+<br>
+A[0]  - low order bit,  so   
+<IMG SRC="amortizedAnalysis1.GIF"><br>
+length[A] = k<br>
+<br>
+Start with X = 0<br>
+
+
+<pre>
+Increment (A)
+
+   J = 0
+   while J &lt; length[A] and A[J] == 1  do 
+      A[J] = 0
+      J = J + 1
+   end while
+
+   if J &lt; length[A] then
+      A[J] = 1
+   end if
+end Increment
+</pre>
+<br>
+Count bits flipped <br>
+<br>
+Worst Case<br>
+
+
+<dl><dl>
+<dt>Increment flips k bits in worst case
+<dt>
+<dt>Sequence of n Increment operations takes O(nk)
+<dt></dl></dl>
+
+<hr><DIV ALIGN=right><pre><A name="slide5">Amortized Analysis Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" ALT="RA"></A></pre></DIV>
+<center><h3>
+<a name="RTFToC3">Aggregate
+Method
+</a></h3></center>
+<br>
+T(n) = all work done in worst case in sequence of n operations<br>
+<br>
+Amortized cost per operation is T(n)/n<br>
+
+<TABLE BORDER>
+   <TR>
+      <TD>X</TD><TD>A[4]</TD><TD>A[3]</TD><TD>A[2]</TD><TD>A[1]</TD><TD>A[0]</TD><TD>Total Cost</TD>
+   </TR>
+   <TR>
+      <TD>0</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD><b><em>0</em></b></TD><TD>0</TD>
+   </TR>
+   <TR>
+      <TD>1</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD><b><em>0</TD><TD>1</TD><TD></em></b>1</TD>
+   </TR>
+   <TR>
+      <TD>2</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>1</TD><TD><b><em>0</em></b></TD><TD>3</TD>
+   </TR>
+   <TR>
+      <TD>3</TD><TD>0</TD><TD>0</TD><TD><b><em>0</TD><TD>1</TD><TD>1</TD><TD></em></b>4</TD>
+   </TR>
+   <TR>
+      <TD>4</TD><TD>0</TD><TD>0</TD><TD>1</TD><TD>0</TD><TD><b><em>0</em></b></TD><TD>7</TD>
+   </TR>
+   <TR>
+      <TD>5</TD><TD>0</TD><TD>0</TD><TD>1</TD><TD><b><em>0</TD><TD>1</TD><TD></em></b>8</TD>
+   </TR>
+   <TR>
+      <TD>6</TD><TD>0</TD><TD>0</TD><TD>1</TD><TD>1</TD><TD><b><em>0</em></b></TD><TD>10</TD>
+   </TR>
+   <TR>
+      <TD>7</TD><TD>0</TD><TD><b><em>0</TD><TD>1</TD><TD>1</TD><TD>1</TD><TD></em></b>11</TD>
+   </TR>
+   <TR>
+      <TD>8</TD><TD>0</TD><TD>1</TD><TD>0</TD><TD>0</TD><TD><b><em>0</em></b></TD><TD>15</TD>
+   </TR>
+   <TR>
+      <TD>9</TD><TD>0</TD><TD>1</TD><TD>0</TD><TD><b><em>0</TD><TD>1</TD><TD></em></b>16</TABLE>
+
+<br>
+A[0] flips each time Increment is called     n<br>
+A[1] flips every other time     
+<IMG SRC="amortizedAnalysis2.GIF"><br>
+A[1] flips every fourth time   
+<IMG SRC="amortizedAnalysis3.GIF"><br>
+A[J] flips every 2<sup>J  </sup>time   
+<IMG SRC="amortizedAnalysis4.GIF"><br>
+Total number of flips is:  
+<IMG SRC="amortizedAnalysis5.GIF"><br>
+<br>
+So amortized cost of each operation is 2 = O(1)
+
+<hr><DIV ALIGN=right><pre><A name="slide6">Amortized Analysis Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" ALT="RA"></A></pre></DIV>
+<center><h3>
+<a name="RTFToC4">Accounting
+Method
+</a></h3></center>
+<br>
+Assign an <b>amortized cost</b> to each operation<br>
+<br>
+Amortized cost may be more or less than the actual cost<br>
+<br>
+If amortized cost is more than the actual cost of the operation assign the
+difference to part of the data structure as a credit<br>
+<br>
+No negative credit allowed<br>
+<br>
+Total amortized cost is &gt;= total worst case cost <br>
+<br>
+
+
+<b><center>
+Example - binary counter
+</center></b>
+<br>
+Amortized cost of setting bit to 1      2 units<br>
+
+
+<dl><dl>
+<dt>1 unit to pay for setting bit to 1
+<dt>
+<dt>1 unit stored with bit
+<dt></dl></dl>
+<br>
+Amortized cost of setting bit to 0      0 units<br>
+
+
+<dl><dl>
+<dt>Only a 1-bit is set to 0,  
+<dt>
+<dt>All 1-bits have credit of one unit
+<dt>
+<dt>This pays for setting bit to 0</dl></dl>
+
+<hr><DIV ALIGN=right><pre><A name="slide7">Amortized Analysis Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" ALT="RA"></A></pre></DIV>
+<b><center>
+Example Continued
+</center></b>
+
+<pre>
+Increment (A)
+
+   J = 0
+   while J &lt; length[A] and A[J] == 1  do 
+      A[J] = 0                     Cost 0
+      J = J + 1
+   end while
+
+   if J &lt; length[A] then
+      A[J] = 1                     Cost 2
+   end if
+end Increment
+</pre>
+<br>
+<br><br>
+<TABLE BORDER>
+   <TR>
+      <TD>X</TD><TD>A[4]</TD><TD>A[3]</TD><TD>A[2]</TD><TD>A[1]</TD><TD>A[0]</TD><TD>Amortized cost</TD>
+   </TR>
+   <TR>
+      <TD>0</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>0</TD>
+   </TR>
+   <TR>
+      <TD>1</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>1 (1)</TD><TD>2</TD>
+   </TR>
+   <TR>
+      <TD>2</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>1 (1)</TD><TD>0</TD><TD>4</TD>
+   </TR>
+   <TR>
+      <TD>3</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>1 (1)</TD><TD>1 (1)</TD><TD>6</TD>
+   </TR>
+   <TR>
+      <TD>4</TD><TD>0</TD><TD>0</TD><TD>1 (1)</TD><TD>0</TD><TD>0</TD><TD>8</TD>
+   </TR>
+   <TR>
+      <TD>5</TD><TD>0</TD><TD>0</TD><TD>1 (1)</TD><TD>0</TD><TD>1 (1)</TD><TD>10</TD>
+   </TR>
+   <TR>
+      <TD>6</TD><TD>0</TD><TD>0</TD><TD>1 (1)</TD><TD>1 (1)</TD><TD>0</TD><TD>12</TD>
+   </TR>
+   <TR>
+      <TD>7</TD><TD>0</TD><TD>0</TD><TD>1 (1)</TD><TD>1 (1)</TD><TD>1 (1)</TD><TD>14</TD>
+   </TR>
+   <TR>
+      <TD>8</TD><TD>0</TD><TD>1 (1)</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>16</TD>
+   </TR>
+   <TR>
+      <TD>9</TD><TD>0</TD><TD>1 (1)</TD><TD>0</TD><TD>0</TD><TD>1 (1)</TD><TD>18</TABLE>
+
+<hr><DIV ALIGN=right><pre><A name="slide8">Amortized Analysis Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" ALT="RA"></A></pre></DIV>
+<center><h3>
+<a name="RTFToC5">Potential
+Method
+</a></h3></center>
+<br>
+Assign an <b>amortized cost</b> to each operation<br>
+<br>
+Amortized cost may be more or less than the actual cost<br>
+<br>
+If amortized cost is more than the actual cost of the operation assign the
+difference the entire data structure as potential energy<br>
+<br>
+ck= actual cost of operation k<br>
+<br>
+<IMG SRC="amortizedAnalysis6.GIF">=
+amortized cost of operation k<br>
+<br>
+Dk = the state of the data structure after applying k'th operation to Dk<br>
+<br>
+<IMG SRC="amortizedAnalysis7.GIF">
+= potential associated with Dk<br>
+<br>
+<IMG SRC="amortizedAnalysis8.GIF"><br>
+<br>
+<IMG SRC="amortizedAnalysis9.GIF"><br>
+So if 
+<IMG SRC="amortizedAnalysis10.GIF">&gt;=0
+then 
+<IMG SRC="amortizedAnalysis11.GIF">
+is an upper bound on total cost of the algorithm
+
+<hr><DIV ALIGN=right><pre><A name="slide9">Amortized Analysis Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" ALT="RA"></A></pre></DIV>
+<b><center>
+Example - binary counter
+</center></b>
+<br>
+Potential = number of 1's in the counter<br>
+<br>
+if the k'th operation sets 
+<IMG SRC="amortizedAnalysis12.GIF">
+bits to 0 the actual cost is 
+<IMG SRC="amortizedAnalysis13.GIF">
+<br>
+<br>
+<IMG SRC="amortizedAnalysis14.GIF">
+<br>
+<br>
+so <br>
+<br>
+<IMG SRC="amortizedAnalysis15.GIF">
+<br>
+<br>
+<br>
+<br>
+How to find 
+<IMG SRC="amortizedAnalysis16.GIF">?
+
+<hr><DIV ALIGN=right><pre><A name="slide10">Amortized Analysis Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" ALT="RA"></A></pre></DIV>
+<b><center>
+Dynamic Tables
+</center></b>
+<b></b><br>
+<b></b>Table -&gt; pointer to a table<br>
+<br>
+Number -&gt; number of items in the table<br>
+<br>
+Size -&gt; size of the table<br>
+<br>
+<br>
+AddToTable(x)<br>
+
+
+<dl><dl>
+<dt>if Number == Size then<dl>
+<dt>
+<dt>allocate NewTable with size 2*Size
+<dt>
+<dt>insert all items from Table to newTable
+<dt>
+<dt>free Table
+<dt>
+<dt>Table = NewTable 
+<dt>
+<dt>Size = 2 * Size</dl></dl></dl>
+
+
+<dl><dl>
+<dt>end if
+<dt>
+<dt>insert x into Table
+<dt>
+<dt>Number = Number + 1
+<dt></dl></dl>
+end insert
+
+<hr><DIV ALIGN=right><pre><A name="slide11">Amortized Analysis Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" ALT="RA"></A></pre></DIV>
+<b><center>
+How many inserts are done by N AddToTable?
+</center></b>
+<br>
+<br>
+Amortized Cost per AddToTable   3 inserts<br>
+<br>
+<br>
+Table after moving from size 4 to size 8<br>
+<br>
+Perform 4 AddToTable operations<br>
+<br>
+
+<TABLE BORDER>
+   <TR>
+      <TD>X</TD><TD>X</TD><TD>X</TD><TD>X</TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD>
+   </TR>
+<u></u>   <TR>
+      <TD></TD>
+   </TR>
+   <TR>
+      <TD>X</TD><TD>X</TD><TD>X</TD><TD>X</TD><TD>Y(2)</TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD>
+   </TR>
+<u></u>   <TR>
+      <TD></TD>
+   </TR>
+   <TR>
+      <TD>X</TD><TD>X</TD><TD>X</TD><TD>X</TD><TD>Y(2)</TD><TD>Y(2)</TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD>
+   </TR>
+<u></u>   <TR>
+      <TD></TD>
+   </TR>
+   <TR>
+      <TD>X</TD><TD>X</TD><TD>X</TD><TD>X</TD><TD>Y(2)</TD><TD>Y(2)</TD><TD>Y(2)</TD><TD><u></TD><TD></u></TD>
+   </TR>
+<u></u>   <TR>
+      <TD></TD>
+   </TR>
+   <TR>
+      <TD>X</TD><TD>X</TD><TD>X</TD><TD>X</TD><TD>Y(2)</TD><TD>Y(2)</TD><TD>Y(2)</TD><TD>Y(2)</TABLE>
+<br>
+<br>
+<br>
+1/2 the table has 2 credits<br>
+<br>
+One credit per item to pay for the move to next size table<br>
+<br>
+
+<TABLE BORDER>
+   <TR>
+      <TD>X</TD><TD>X</TD><TD>X</TD><TD>X</TD><TD>Y</TD><TD>Y</TD><TD>Y</TD><TD>Y</TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TABLE>
+
+<hr><DIV ALIGN=right><pre><A name="slide12">Amortized Analysis Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" ALT="RA"></A></pre></DIV>
+<b><center>
+Table Expansion and Contraction
+</center></b>
+<br>
+Policy<br>
+
+
+<dl><dl>
+<dt>When table becomes full move to table twice the size
+<dt>
+<dt>When table contracts to 1/4 full, move to table 1/2 size</dl></dl>
+<br>
+<br>
+Let load = (Size of table) / (number of items in the table)<br>
+<br>
+<br>
+Amortized Cost<br>
+
+
+<dl><dl>
+<dt>Inserting when load &gt;= 1/2
+<dd>      3 units
+<dt>
+<dt>Inserting when load &lt; 1/2
+<dd>      0 units
+<dt>
+<dt>Deleting when load &gt; 1/2
+<dd>      0 units
+<dt>
+<dt>Deleting when load &lt;= 1/2
+<dd>      2 units</dl></dl>
+
+<TABLE BORDER>
+   <TR>
+      <TD>X</TD><TD>X</TD><TD>X</TD><TD>X</TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD>
+   </TR>
+   <TR>
+      <TD>X</TD><TD>X</TD><TD>X</TD><TD>X</TD><TD>Y(2)</TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD>
+   </TR>
+   <TR>
+      <TD>X</TD><TD>X</TD><TD>X</TD><TD>X</TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD>
+   </TR>
+   <TR>
+      <TD>X</TD><TD>X</TD><TD>X</TD><TD>(1)</TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD>
+   </TR>
+   <TR>
+      <TD>X</TD><TD>X</TD><TD>(1)</TD><TD>(1)</TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD>
+   </TR>
+</TD>
+   </TR>
+   <TR>
+      <TD>X</TD><TD>X</TD><TD><u></TD><TD></u></TD><TD><u></TD><TD></u></TD><TD></TD><TD></TD><TD></TD><TD></TABLE>
+
+<hr><DIV ALIGN=right><pre><A name="slide13">Amortized Analysis Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" ALT="RA"></A></pre></DIV>
+<b><center>
+Linked List vs. Dynamic Array
+</center></b>
+
+<b><center>
+Unordered List
+</center></b>
+<br>
+Amortized Costs per operation over n operations<br>
+
+<TABLE BORDER>
+   <TR>
+      <TD></TD><TD>linked List</TD><TD>Dynamic Array</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>Insertion</TD><TD>1 call to new</TD><TD>lg(n)/n call to new</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD></TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>set two links</TD><TD>3 data moves</TABLE>
+<br>
+<br><br><br>
+
+<TABLE BORDER>
+   <TR>
+      <TD>Deletion </TD><TD>two links</TD><TD>3 data moves</TD>
+   </TR>
+   <TR>
+      <TD>after find</TD><TD></TD><TD></TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>1 delete</TD><TD>lg(n)/n call to delete</TABLE>
+<br>
+</body></html><br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall96/cs660/notes/amortizedAnalysis/amortizedAnalysis.html&width=5>
+</center>
+

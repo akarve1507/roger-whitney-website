@@ -1,0 +1,399 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS635: Doc 16, Functor, Command, Command Processor
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 635: Advanced Object-Oriented Design & Programming</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Functor, Command, Command Processor</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 16, Functor, Command, Command Processor </h3></center>
+
+  
+ 
+  
+ 
+ 
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>References </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Functor </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Command </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>...Structure </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Command Processor </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>...Structure </TD><TD> slide #   13</TD></TR>
+<TR VALIGN=top><TD>...Dynamics </TD><TD> slide #   13</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #   14</TD></TR>
+</TABLE>
+ <A NAME="XXYXX"></A><P>
+<BR>
+<CENTER><B><H1>References</H1>
+</B></CENTER><BR>
+<I>Design Patterns: Elements of Resuable Object-Oriented Software</I>, Gamma, Helm,
+Johnson, Vlissides, Addison-Wesley, 1995, pp 233-242, Command Pattern<P>
+<I>Advanced C++: Programming Styles and Idioms</I>, James Coplien,  Addison
+Wesley, 1992, pp 165-170, Functor Pattern<P>
+<I>Pattern-Oriented Software: A System of Patterns</I>, Buschman, Meunier,
+Rohnert, Sommerlad, Stal, 1996, pp 277-290, Command Processor<P>
+Command Processor, Sommerlad in <I>Pattern Languages of Program Design</I>
+2, Eds Vlissides, Coplien, Kerth, Addison-Wesley, 1996, pp 63-74,<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 16, Functor, Command, Command Processor Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Functor<B></H1>
+Functions as Objects</B><BR>
+</CENTER><BR>
+Functors are functions that behave like objects<P>
+They serve the role of a function, but can be created, passed as
+parameters, and manipulated like objects<P>
+A functor is a class with a single member function<P>
+<BR>
+<CENTER><B>Example - Sorting</B><BR>
+</CENTER><BR>
+<PRE>class SortedList
+     {
+     private Object[] listElements;
+     
+     private void sortTheList()
+          {
+          // use fancy sort method like quicksort
+          blah
+          blah
+          
+          if ( listElement[k] &gt listElement[k+j] )
+               {
+               swap or something
+               }
+          }
+     }</PRE><BR>
+     <BR>
+     <hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 16, Functor, Command, Command Processor Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How do we compare Elements?</B><BR>
+</CENTER><BR>
+We don't know the type?<P>
+We may wish to sort the same objects in different ways<BR>
+<DL>
+<DD>by name <BR>
+<DD>by id<BR>
+<DD>by address<BR>
+     </DL>
+In C++ we could use function pointers, but not in Java<P>
+<BR>
+<CENTER><B>Functor Solution</B><BR>
+</CENTER><BR>
+<PRE>abstract class Compare
+     {
+     private static final int LESS_THAN = -1;
+     private static final int GREATER_THAN = 1;
+     private static final int EQUAL_TO = 0;
+     
+     public boolean greaterThan( Object a, Object b )
+          {
+          int result = compareTo( a, b );
+          if ( result == GREATER_THAN ) return true;
+          else return false;
+
+     public boolean lessThan( Object a, Object b )
+          {
+          int result = compareTo( a, b );
+          if ( result == LESS_THAN ) return true;
+          else return false;
+          }
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 16, Functor, Command, Command Processor Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+     <PRE>public boolean equals( Object a, Object b )
+          {
+          int result = compareTo(a,  b );
+          if ( result == EQUAL_TO ) return true;
+          else return false;
+          }
+
+     abstract public int compareTo( Object a, Object b );
+     }
+     
+class CompareInt extends Compare
+     {
+     public int compareTo( Object a, Object b )
+          {
+          if ( (int) a &lt (int) b )
+               return LESS_THAN;
+          else if  ( (int) a &gt (int) b )
+               return GREATER_THAN;
+          else
+               return EQUAL_TO;
+          }
+     }
+</PRE><BR>
+<PRE>class CompareString extends Compare
+     { blah }
+</PRE><BR>
+<PRE>class CompareStudentRecordByID extends Compare
+</PRE><PRE>     { blah }
+</PRE><BR>
+<PRE>class CompareStudentRecordByAddress extends Compare
+</PRE><PRE>     { blah }
+</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 16, Functor, Command, Command Processor Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<PRE>class SortedList
+     {
+     private Object[] listElements;
+     private Compare comparer;
+     
+     public SortedList( Compare function )
+          {
+          comparer = function;
+          }
+          
+     private void sortTheList()
+          {
+          // use fancy sort method like quicksort
+          blah
+          blah
+          
+          if ( comparer.lessThan(listElement[k], listElement[k+j] ) )
+               {
+               swap or something
+               }
+          }
+     }
+</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 16, Functor, Command, Command Processor Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How Does a Functor Compare to Function Pointers?</B><BR>
+</CENTER><BR>
+Using inheritance we can factor common code to a base class<P>
+Same run-time flexibility as function pointer<P>
+Lends it self to poor abstractions<P>
+Other?<P>
+<CENTER><B>When to use the Functor<BR>
+</B></CENTER><BR>
+Coplien states:<BR>
+<DL>
+<DD>Use functors when you would be tempted to use function
+pointers</DL>
+<P>
+Functors are good for callbacks<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 16, Functor, Command, Command Processor Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Command</H1>
+</CENTER><BR>
+Maintains a binding between a receiver and a function<P>
+Give much more power than functor<P>
+<CENTER><B><H2>Structure</H2>
+</B></CENTER><BR>
+<CENTER><IMG SRC="commandStructure.gif" ALT="Command Pattern Structure" WIDTH=478 HEIGHT=190 ALIGN=baseline><BR>
+</CENTER><BR>
+Example<P>
+Let <BR>
+<DL>
+<DD>Invoker be a menu<BR>
+<DD>Client be a word processing program<BR>
+<DD>Receiver a document<BR>
+<DD>action be save</DL>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 16, Functor, Command, Command Processor Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>When to Use the Command Pattern</B><BR>
+</CENTER><BR>
+When you need an action as a parameter<BR>
+<DL>
+<DD>Commands replace callback functions</DL>
+<BR>
+When you need to specify, queue, and execute requests at
+different times<P>
+When you need to support undo<P>
+When you need to support logging changes<P>
+When you structure a system around high-level operations
+built on primitive operations<P>
+<DL>
+<DD>A Transactions encapsulates a set of changes to data<P>
+<DD>Systems that use transaction often can use the command
+pattern</DL>
+<P>
+When you need to support a macro language<P>
+<CENTER><B>Consequences<BR>
+</B></CENTER>Command decouples the object that invokes the operation
+from the one that knows how to perform it<P>
+It is easy to add new commands, because you do not have to
+change existing classes <P>
+You can assemble commands into a composite object<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 16, Functor, Command, Command Processor Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Example - Menu Callbacks</B><BR>
+</CENTER><BR>
+<PRE>abstract class Command
+     {
+     abstract public void execute();
+     }
+     
+class OpenCommand extends Command
+     {
+     private Application opener;
+     
+     public OpenCommand( Application theOpener )
+          {
+          opener = theOpener;
+          }
+     
+     public void execute()
+          {
+          String documentName = AskUserSomeHow();
+          
+          if ( name != null )
+               {
+               Document toOpen = 
+                         new Document( documentName );
+               opener.add( toOpen );
+               opener.open();
+               }
+          }
+     }
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 16, Functor, Command, Command Processor Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Using Command</B><BR>
+</CENTER><BR>
+<PRE>class Menu
+     {
+     private Hashtable menuActions = new Hashtable();
+     
+     public void addMenuItem( String displayString, 
+                              Command itemAction )
+          {
+          menuActions.put( displayString, itemAction );
+          }
+
+     public void handleEvent( String itemSelected )
+          {
+          Command runMe;
+          runMe = (Command) menuActions.get( itemSelected );
+          runMe.execute();
+          }
+
+     // lots of stuff missing
+     }
+</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 16, Functor, Command, Command Processor Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>MacroCommand</B><BR>
+</CENTER><BR>
+<PRE>class MacroCommand extends Command
+     {
+     private Vector commands = new Vector();
+     
+     public void add( Command toAdd )
+          {
+          commands.addElement( toAdd );
+          }
+
+     public void remove( Command toRemove )
+          {
+          commands.removeElement( toAdd );
+          }
+     
+     public void execute()
+          {
+          Enumeration commandList = commands.elements();
+          
+          while ( commandList.hasMoreElements() )
+               {
+               Command nextCommand;
+               nextCommand = (Command)
+                                    commandList.nextElement();
+               nextCommand.execute();
+               }
+          }
+     }
+
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 16, Functor, Command, Command Processor Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H1>Command Processor</H1>
+</B></CENTER><BR>
+The Command Processor pattern is similar to the command
+pattern<P>
+Command Processor covers how the command objects are
+managed<P>
+In the Command Processor, a command processor object
+handles all command objects<P>
+The command processor:<P>
+<DL>
+<DD>contains all command objects<P>
+<DD>schedules the execution of commands<P>
+<DD>may store the commands for later undo<P>
+<DD>may log the sequence of commands for testing purposes<P>
+<DD>uses singleton to insure only one instance</DL>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 16, Functor, Command, Command Processor Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Structure</H2>
+</B></CENTER><CENTER><IMG SRC="cmdProcessorStructure.gif" ALT="Command Processor Structure" WIDTH=497 HEIGHT=200 ALIGN=baseline><BR>
+<B><H2>Dynamics</H2>
+</B><IMG SRC="cmdProcessorDynamics.gif" ALT="Command Processor Dynamics" WIDTH=521 HEIGHT=288 ALIGN=baseline><BR>
+</CENTER><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 16, Functor, Command, Command Processor Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Consequences</H2>
+</B></CENTER><CENTER><B>Benefits<BR>
+</B></CENTER><BR>
+Flexibility in the way requests are activated<P>
+<DL>
+<DD>Different user interface elements can generate the same
+kind of command object<P>
+<DD>Allows the user to configure commands performed by a
+user interface element</DL>
+<BR>
+Flexibility in the number and functionality of requests<P>
+ Adding new commands and providing for a macro
+language comes easy<P>
+Programming execution-related services<P>
+<DL>
+<DD>Commands can  be stored for later replay<BR>
+<DD>Commands can be logged<BR>
+<DD>Commands can be rolled back</DL>
+<BR>
+Testability at application level<P>
+Concurrency<P>
+<DL>
+<DD>Allows for the execution of commands in separate threads</DL>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 16, Functor, Command, Command Processor Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Liabilities<BR>
+</B></CENTER><BR>
+Efficiency loss<P>
+Potential for an excessive number of command classes<P>
+<DL>
+<DD>Try reducing the number of command classes by:<P>
+<DL>
+<DD>Grouping commands around abstractions<P>
+<DD>Unifying simple commands classes by passing the
+receiver object as a parameter</DL>
+</DL>
+<P>
+<BR>
+Complexity<P>
+<DL>
+<DD>How do commands get additional parameters they need?</DL>
+
+
+ 
+ 
+
+
+<hr size=1 noshade><center><sub><img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS635/notes/command/command.html&width=0&type=alt></sub> visitors since 17-Mar-98
+</center>
+

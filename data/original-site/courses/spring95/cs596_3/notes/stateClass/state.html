@@ -1,0 +1,641 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 596: State, Classes, Modularity
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client Server Programming<br>
+<center>
+State, Classes, Modularity
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated March 20, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" ALT="----------"><P>
+<center><h3>Contents of State, Classes, Modularity Lecture</h3></center>
+<ol>
+<li><a href="state.html#RTFToC1">State Machine Implementation</a><ol>
+<li><a href="state.html#RTFToC2">Switch</a>
+<li><a href="state.html#RTFToC3">Table</a>
+<li><a href="state.html#RTFToC4">State Classes</a><ol>
+<li><a href="state.html#RTFToC5">First Pass</a>
+<li><a href="state.html#RTFToC6">Storing Information</a>
+<li><a href="state.html#RTFToC7">Reducing Time Spent Creating State Objects</a>
+<li><a href="state.html#RTFToC8">Parsing the Input Part 1</a>
+<li><a href="state.html#RTFToC9">Parsing the Input Part 2 - Who reads input?</a></ol></ol>
+<li><a href="state.html#RTFToC10">Modularity</a><ol>
+<li><a href="state.html#RTFToC11">Sample Main Program</a></ol></ol>
+<hr><center><h2>
+<a name="RTFToC1">State
+Machine Implementation
+</a></h1></center>
+<br>
+Three general methods: <br>
+
+
+<dl><dl>
+<dt>Switch
+<dt>Table 
+<dt>State Classes</dl></dl>
+<br>
+<br>
+
+
+<b><center>
+Sample protocol: SPOP (Simple POP) 
+</center></b>
+<br>
+Commands allowed: <br>
+
+
+<dl><dl>
+<dt>USER 
+<dt>PASS 
+<dt>LIST 
+<dt>QUIT </dl></dl>
+<br>
+<br>
+
+
+<hr><center><h3>
+<a name="RTFToC2">Switch</a></h2></center>
+<br>
+<pre>
+switch (state)<br>
+	case 1:<br>
+		switch (input)<br>
+			case USER: state = 2; break;<br>
+			case QUIT: state = 4; break;<br>
+			default: state = 5; break;<br>
+	case 2:<br>
+		switch (input)<br>
+			case PASS: state = 3; break;<br>
+			case QUIT: state = 4; break;<br>
+			default: state = 5; break;<br>
+	case 3:<br>
+		switch (input)<br>
+			case LIST: state = 3; break;<br>
+			case QUIT: state = 4; break;<br>
+			default: state = 5; break;<br>
+	case 4:<br>
+		state = 4; break;<br>
+	case 5:<br>
+		switch (input)<br>
+			case QUIT: state = 4; break;<br>
+			default: state = 5; break;
+</pre>
+<hr><center><h3>
+<a name="RTFToC3">Table</a></h2></center>
+<br>
+Input	State
+
+<pre>
+	1	2	3	4	5	
+USER	2	5	5	4	5	
+PASS	5	3	5	4	5	
+LIST	5	5	3	4	5	
+QUIT	4	4	4	4	4	
+</pre>
+<br>
+<br><pre>
+typedef struct<br>
+{<br>
+	char *command;<br>
+	int (*function)();<br>
+	int valid_in;<br>
+	int win;<br>
+	int lose;<br>
+} vector;<br>
+<br>
+vector switchtable[] =<br>
+{<br>
+	{"user", user, AUTH1, AUTH2, AUTH1},<br>
+	{"pass", pass, AUTH2, TRANS, AUTH},<br>
+		.<br>
+		.<br>
+		.<br>
+	{NULL, NULL, 0, 0, 0}<br>
+}; <br>
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC4">State
+Classes
+</a></h2></center>
+
+<hr><center><h4>
+<a name="RTFToC5">First
+Pass
+</a></h3></center>
+
+
+<center>
+<IMG SRC="state1.gif">
+</center>
+
+
+<b><center>
+SPop Class
+</center></b>
+
+<pre>
+class SPop {
+public:
+	SPop();
+	void USER();	void PASS();	
+	char* LIST();	void QUIT();
+
+private:
+	friend class SPopState;
+	void ChangeState (SPopState* NewState)
+
+	SPopState*	CurrentState;
+};
+
+SPop :: SPop () {
+	CurrentState = new Start();
+}
+void SPop :: ChangeState (SPopState* NewState) {
+	CurrentState = NewState;
+}
+
+void SPop :: USER () {
+	CurrentState -&gt; USER( this )
+}
+
+void SPop :: PASS () {
+	CurrentState -&gt; PASS ( this )
+}
+
+char* SPop :: LIST () {
+	return CurrentState -&gt; LIST ( this )
+}
+
+void SPop :: QUIT () {
+	CurrentState -&gt; QUIT ( this )
+}
+
+</pre>
+
+<hr><b><center>
+SPopState
+</center></b>
+<br>
+Define the default operations for each input<br>
+
+
+<pre>
+class SPopState {
+public:
+	virtual void USER ( SPop* Context );
+	virtual void PASS ( SPop* Context );
+	virtual char* LIST ( SPop* Context );
+	virtual void QUIT ( SPop* Context );
+}
+
+void SPopState  :: USER ( SPop* Context )	{
+	Context -&gt; ChangeState( new Error() );
+}
+
+void SPopState  :: PASS ( SPop* Context )	{
+	Context -&gt; ChangeState( new Error() );
+}
+
+void SPopState  :: LIST ( SPop* Context )	{
+	Context -&gt; ChangeState( new Error() );
+}
+
+void SPopState  :: QUIT ( SPop* Context )	{
+	Context -&gt; ChangeState( new Quit() );
+}
+
+</pre>
+
+<hr><b><center>
+The Real State Classes
+</center></b>
+
+<b><center>
+Start
+</center></b>
+
+
+<pre>
+class Start : public SPopState {
+public:
+	virtual void USER ( SPop* Context );
+}
+
+void Start :: USER ( SPop* Context )	{
+	Context -&gt; ChangeState( new Authenticate() );
+}
+
+</pre>
+
+<b><center>
+Authenticate
+</center></b>
+
+
+<pre>
+class Authenticate : public SPopState {
+public:
+	virtual void PASS ( SPop* Context );
+}
+
+void Authenticate :: PASS ( SPop* Context )	{
+	Context -&gt; ChangeState( new List() );
+}
+
+</pre>
+
+<b><center>
+List
+</center></b>
+
+
+<pre>
+class List : public SPopState {
+public:
+	char* List ( SPop* Context );
+}
+
+char* List :: List ( SPop* Context )	{
+	Get and return list
+}
+</pre>
+
+<b><center>
+Error
+</center></b>
+
+<pre>
+
+class Error : public SPopState {
+	void QUIT ( SPop* Context );
+}
+
+void Error :: QUIT ( SPop* Context )	{
+	Context -&gt; ChangeState( new Quit() );
+}
+
+
+</pre>
+
+<b><center>
+Quit
+</center></b>
+
+
+<pre>
+class Error : public SPopState {
+	void QUIT ( SPop* Context );
+}
+</pre>
+
+<hr><b><center>
+Get Real This Doesn't Do Anything!
+</center></b>
+<br>
+How does this interface with the program?<br>
+Where does the input come from?<br>
+Who parses the input?<br>
+Where does the output go?<br>
+What if different states can accept different inputs? <br>
+How do the state classes store information (user name)?<br>
+How does one "end the protocol"?<br>
+Don't you create a lot of state objects needlessly?
+
+<hr><center><h4>
+<a name="RTFToC6">Storing
+Information
+</a></h3></center>
+
+<ul>
+<li>	Each SPop state class ( Start, Error, ...) can store data </ul>
+<ul>
+<li>	Or store data in SPop class</ul><br>
+Example: User name and password<br>
+
+
+<pre>
+class SPop { 
+public:
+	SPop();	void USER();	void PASS();	
+	char* LIST();	void QUIT();
+
+private:
+	char* User;
+	char* Password;
+
+	friend class SPopState;
+	void ChangeState (SPopState* NewState)
+
+	SPopState*	CurrentState;
+};
+</pre>
+
+
+<pre>
+class Start : public SPopState {
+public:
+	virtual void USER (char* UserName, SPop* Context );
+}
+
+void Start :: USER (char* UserName, SPop* Context )	{
+	Context -&gt; User = UserName;
+	Context -&gt; ChangeState( new Authenticate() );
+}
+</pre>
+
+<hr><center><h4>
+<a name="RTFToC7">Reducing
+Time Spent Creating State Objects
+</a></h3></center>
+
+<ul>
+<li>	SPop can create and store a copy of each state class</ul>When switching
+states, just access correct state<br>
+<br>
+
+<ul>
+<li>	If the state classes (Start, Error,...) have no instance variables
+</ul>then can use only one object per state class in a program<br>
+<br>
+
+
+<pre>
+class Start : public SPopState {
+public:
+	static SPopState* Instance();
+	void USER ( SPop* Context );
+
+protected:
+	Start();
+
+private:
+	static SPopState* _instance;
+}
+
+SPopState*  Start :: _instance = 0;
+
+SPopState*  Start :: Instance() {
+
+	if (_instance == 0) _instance = new Start();
+	return _instance;
+}
+</pre>
+
+<hr><center><h4>
+<a name="RTFToC8">Parsing
+the Input Part 1
+</a></h3></center>
+<br>
+In SPop, input is read from an external source <br>
+<br>
+<br>
+<br>
+Input must be translated from string to commands<br>
+
+
+<pre>
+if (Input == "USER")	x -&gt; USER()
+
+else if (Input == "PASS")	x -&gt; PASS()
+
+else if (Input == "LIST")	x -&gt; LIST()
+</pre>
+<br>
+<br>
+Who parses?<br>
+
+
+<dl><dl>
+<dt>Driver program
+<dt><dl>
+<dt>Not recommended, violates information hiding</dl>
+<dt>
+<dt>
+<dt>SPop
+<dt><dl>
+<dt>Perhaps the logical place </dl>
+<dt>
+<dt>
+<dt>SPopState, Start, Error, ...
+<dt><dl>
+<dt>If different states have lots of different commands
+<dt>
+<dt>If you are going to add lots of states
+<dt>
+<dt>Makes harder for SPop and state classes to interact</dl></dl></dl>
+
+<hr><b><center>
+Parsing using SPopState and Children
+</center></b>
+<br>
+
+
+<pre>
+class SPopState {
+public:
+	virtual void input( char* Message, SPop* Context) = 0;
+
+	// Common commands
+	virtual void QUIT ( SPop* Context );
+	virtual void Error ( SPop* Context );
+}
+
+
+void SPopState  :: LIST ( SPop* Context )	{
+	Context -&gt; ChangeState( new Error() );
+}
+
+
+void SPopState  :: QUIT ( SPop* Context )	{
+	Context -&gt; ChangeState( new Quit() );
+}
+</pre>
+
+<b><center>
+Start
+</center></b>
+
+
+<pre>
+class Start : public SPopState {
+public:
+	virtual void USER (char* Name, SPop* Context );
+	virtual void input( char* Message, SPop* Context);
+
+}
+
+
+void Start :: input( char* Message, SPop* Context) {
+
+	if (Message starts with "USER")
+		USER(last part of Message, Context)
+	else if (Message starts with "QUIT")
+		QUIT(Context)
+}
+	
+void Start :: USER (char* Name, SPop* Context )	{
+	Context -&gt; User = Name;
+	Context -&gt; ChangeState( Authenticate::Instance() );
+}
+
+</pre>
+
+<hr><b><center>
+Parsing without if statements
+</center></b>
+
+<center>
+Only for the C++ crazies
+</center>
+<br>
+One does not really want to parse commands of a protocol with if statements<br>
+<br>
+Use a Dictionary (an container that can index items on strings)<br>
+<br>
+<br>
+// Set up<br>
+
+
+<pre>
+Dictionary &lt; string, (SPopState ::*) ( *SPop ) &gt; Commands;
+
+Commands["USER"] = SPop :: User( *SPop );
+
+
+//Usage
+
+string Message 
+
+read( Message )
+
+Commands[ first part of message](second part of message)
+</pre>
+
+<hr><center><h4>
+<a name="RTFToC9">Parsing
+the Input Part 2 - Who reads input?
+</a></h3></center>
+<br>
+<br>
+Driver Program<br>
+
+
+<pre>
+SPop  Protocol;
+
+while ( SPop.state() =! "Quit" ) {
+	readn( ClientSocket , message ) ;
+	response = SPop.input ( message );
+	if ( response =! null ) writen( ClientSocket , response );
+}
+
+
+</pre>
+SPop<br>
+
+
+<pre>
+SPop  Protocol;
+
+Protocol.interactWithClient( ClientSocket );
+</pre>
+<br>
+<br>
+Problems<br>
+
+
+<dl><dl>
+<dt>inetd
+<dt><dl>
+<dt>IO is via standard in and standard out</dl>
+<dt>
+<dt>
+<dt>single-process, concurrent server
+<dt><dl>
+<dt>select must drive io</dl>
+<dt></dl></dl>
+
+
+<hr><center><h2>
+<a name="RTFToC10">Modularity</a></h1></center>
+<br>
+Modules (functions, classes, etc.) should <br>
+
+
+<dl><dl>
+<dt>do one conceptual thing
+<dt>
+<dt>be at the same level of detail
+<dt>
+<dt>hide information
+<dt></dl></dl>
+<br>
+Modules should be created around data not steps in the process<br>
+<br>
+<br>
+Each module should be characterized by design decisions that it hides from
+other modules<br>
+<br>
+<br>
+Some server code  / library issues:<br>
+
+
+<dl><dl>
+<dt>inetd vs. command line startup
+<dt>
+<dt>stateless verses stateful protocol
+<dt>
+<dt>single verses multiple process concurrency
+<dt>
+<dt>UDP verses TCP</dl></dl>
+
+<hr><center><h3>
+<a name="RTFToC11">Sample
+Main Program
+</a></h2></center>
+
+<pre>
+
+int main(int argc; char* argv[]) {
+
+	CommandLineOption	ServerOptions(argc, argv);
+	
+	if ( ServerOptions.containsOneOfFlags( "ip" ) =! TRUE) {
+		write error message;
+		exit();
+	};
+	
+	if ( ServerOptions.containsFlag( "i") == TRUE )	{// inetd
+	
+		respondToResquestOn(cin, cout);
+		}
+	
+	else {
+	
+		int PortNumber;
+		int ConvertError;
+		
+		ConvertError = stringToInt( ServerOptions.flagValue("p"), 
+										PortNumber);
+		
+		assert( ConvertError =! -1);
+		
+		runConcurrentServerOn(PortNumber);
+	}
+}
+</pre>
+<br>
+</body></html>

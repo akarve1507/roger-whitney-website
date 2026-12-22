@@ -1,0 +1,103 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS596: Doc 29 CGI - Server Example
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 29 CGI - Server Example
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Apr 29, 1997</I>
+</CENTER>
+<hr size=2 noshade><P>
+<center><h3>Contents of Doc 29 CGI - Server Example </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<PRE>import java.util.*;
+import sdsu.io.*;
+import java.io.*;
+
+class Echo
+     {
+     private ASCIIInputStream cin;
+     private PrintStream cout;
+
+     public Echo( InputStream in, OutputStream out )
+          {
+          cin = new ASCIIInputStream( new BufferedInputStream( in ) );
+          cout = new PrintStream( out );
+          }
+
+     public void run() throws IOException
+          {
+          String fromClient = cin.readLine().trim();
+          cout.println( "You entered: " + fromClient  );
+          }
+     }
+
+
+class CGIStreamExample 
+     {
+     public static void main( String args[] ) throws IOException {
+          try
+               {
+               preformTest();
+               }
+          catch ( Exception anError )     {
+               System.out.println( "Content-type: text/plain\n\n");
+               System.out.println( "A java exception occured. Here it is:");
+               System.out.println( anError.toString() );
+               }
+          }
+          
+     public static void preformTest() throws IOException
+          {
+          PipedInputStream myIn = new PipedInputStream();
+          PipedOutputStream myOut = new PipedOutputStream();
+          PipedInputStream echoIn = new PipedInputStream();
+          PipedOutputStream echoOut = new PipedOutputStream();
+
+          System.out.println( "Content-type: text/html\n\n");
+
+          echoIn.connect( myOut );
+          myIn.connect( echoOut );
+          
+          PrintStream cout = new PrintStream( myOut );
+          ASCIIInputStream cin = new ASCIIInputStream( 
+                                        new BufferedInputStream(myIn));
+
+          Echo repeater = new Echo( echoIn, echoOut );
+
+          cout.println("Hello World");
+          repeater.run();
+          String result = cin.readLine();
+
+          System.out.println( "The result is: " + result );
+          }
+     }
+
+</BODY>
+</HTML>
+<br>
+<hr size=2 noshade>
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/CGIandServer/CGIandServer.html&width=0&type=alt>
+</center>
+

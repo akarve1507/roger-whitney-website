@@ -1,0 +1,1107 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 596: Java Notes
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596 Client-Server Programming<br>
+<center>
+Java Inheritance
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated January 31, 1996</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Java Inheritance Lecture</h3></center>
+<ol><ol>
+<li><a href="inheritance.html#RTFToC1">Inheritance</a><ol>
+<li><a href="inheritance.html#RTFToC2">This and Super</a></ol>
+<li><a href="inheritance.html#RTFToC3">Static Method</a>
+<li><a href="inheritance.html#RTFToC4">Class Modifiers - abstract, final, public</a><ol>
+<li><a href="inheritance.html#RTFToC5">Constructors</a></ol>
+<li><a href="inheritance.html#RTFToC6">Interfaces</a>
+<li><a href="inheritance.html#RTFToC7">Exceptions and Methods</a><ol>
+<li><a href="inheritance.html#RTFToC8">Exceptional Exceptions</a></ol>
+<li><a href="inheritance.html#RTFToC9">Class Names, Packages and Import</a></ol></ol>
+<hr><center><h3>
+<a name="RTFToC1">Inheritance</a></h3></center>
+
+
+<pre>
+class  Parent  
+{
+	int  parentVariable;
+
+	public  void  parentFunction()  
+	{
+		System.out.println(  "Parent Function"  );
+	}
+
+	public  void  overRideMe()  
+	{
+		System.out.println(  "In Parent"  );
+	}
+}
+
+class  Child  extends  Parent  
+{
+	public  void  overRideMe()  
+	{
+		System.out.println(  "In Child"  );
+	}
+}
+
+class  Inheritance  
+{
+	public static void main( String args[] ) 
+	{
+		Parent  Polymorphism  =  new Child();
+		Polymorphism.overRideMe();
+		Polymorphism.parentFunction();
+	}
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+In Child<br>
+Parent Function
+
+<hr><center><h4>
+<a name="RTFToC2">This
+and Super
+</a></h3></center>
+<br>
+this
+
+<dl><dl>
+<dt>refers to the current object
+<dt>type is the class containing the currently executing method</dl></dl>
+<br>
+super
+
+<dl><dl>
+<dt>refers to the superclass
+<dt></dl></dl>
+
+<pre>
+class  Parent  {
+	String  name  =  "Parent";    }
+
+class  Child  extends  Parent  {
+	String  name  =  "Child";
+
+	public  void  print()  {
+		System.out.println(  name  );
+		System.out.println(  this.name  );
+		System.out.println(  super.name  );
+		System.out.println(  Parent.name  );
+		System.out.println(  ((Parent)this).name  );
+	}
+}
+
+class  SuperThis  {
+	public static void main( String args[] ) {
+
+		Child  whoAmI  =  new Child();
+		whoAmI.print();
+	}
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Child<br>
+Child<br>
+Parent<br>
+Parent<br>
+Parent
+
+<hr><b><center>
+More This
+</center></b>
+
+<pre>
+
+class  Parent  {
+	String  name  =  "Parent";
+
+	public  void  thisFunction()  {
+		System.out.println(  this.name  );
+	}
+}
+
+class  Child  extends  Parent  {
+	String  name  =  "Child";
+
+	public  void  thisFunction()  {
+		System.out.println(  this.name  );
+	}
+
+}
+
+class  SuperThis  {
+	public static void main( String args[] )   {
+		Parent  polymorphism  =  new Child();
+		polymorphism.thisFunction();
+
+		polymorphism  =  new Parent();
+		polymorphism.thisFunction();
+
+	}
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+Child<br>
+Parent
+
+<hr><b><center>
+This is static?
+</center></b>
+
+<pre>
+
+class  Parent  {
+	String  name  =  "Parent";
+
+	public  void  thisFunction()  {
+		System.out.println(  this.name  );
+	}
+}
+
+class  Child  extends  Parent  {
+
+	String  name  =  "Child";
+}
+
+class  StaticThis  {
+
+	public static void main( String args[] ) {
+
+		Parent  parentType  =  new Child();
+
+		parentType.thisFunction();
+
+		Child  childType  =  new Child();
+
+		childType.thisFunction();
+	}
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+Parent<br>
+Parent
+
+<hr><b><center>
+Real Polymorphism?
+</center></b>
+
+<pre>
+
+class  Parent  {
+
+	public  void  fancy()  {
+		whichOne();
+	}
+
+	public  void  whichOne()  {
+		System.out.println(  "Parent"  );
+	}
+}
+
+class  Child  extends  Parent  {
+	public  void  whichOne()  {
+		System.out.println(  "Child"  );
+	}
+}
+
+class  VirtualFunctionsByDefault  {
+
+	public static void main( String args[] )   {
+
+		Parent  polymorphism  =  new Child();
+
+		polymorphism.fancy();
+
+		polymorphism  =  new Parent();
+
+		polymorphism.fancy();
+	}
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Child<br>
+Parent
+
+<hr><b><center>
+Class Object
+</center></b>
+<br>
+All classes inherit from Object<br>
+
+
+<dl><dl>
+<dt>class  Parent  {
+<dt>
+<dd>int  size;
+<dt>}</dl></dl>
+
+<pre>
+
+</pre>
+Is
+short hand for <br>
+
+
+<dl><dl>
+<dt>class  Parent  extends  Object  {
+<dt>
+<dd>int  size;
+<dt>}</dl></dl>
+
+
+<pre>
+class  Parent  {
+	int  size;
+}
+
+class  TestObject  {
+
+	public static void main( String args[] ) {
+
+		Parent  watchThis  =  new Parent();
+
+		int  myHash  =  watchThis.hashCode();  
+
+		System.out.println(  myHash  );
+
+			// Where does hashCode come from?
+	}
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC3">Static
+Method
+</a></h3></center>
+<br>
+
+
+<pre>
+class  Parent  {
+
+	public  static  void  classFunction()  {
+		System.out.println(  "In Parent"  );
+	}
+}
+
+class  Child  extends  Parent  {
+
+	public  static  void  classFunction()  {
+		System.out.println(  "In Child"  );
+	}
+}
+
+class  StaticTest  {
+
+	public static void main( String args[] ) {
+
+		Parent  finalExam  =  new Child();
+
+		finalExam.classFunction();
+
+		Parent.classFunction();
+	}
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+In Parent<br>
+In Parent
+
+<pre>
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC4">Class
+Modifiers - abstract, final, public
+</a></h3></center>
+
+
+<pre>
+final  class  EndOfTheLine  {
+
+	int  noSubclassPossible;
+	public  void  aFunction()  {
+		System.out.println(  "Hi Mom"  );
+	}
+}
+
+abstract  class  NoObjects  {
+
+	int  noObjectPossible;
+	public  void  aFunction()  {
+		System.out.println(  "Hi Mom"  );
+	}
+
+	public  abstract  void  subClassMustImplement(  int  foo  );
+}
+
+public  class  Bar  	{	//  Must be in file called  Bar.java
+
+	int  canBeAccessedFromOtherPackages;
+	public  void  aFunction()  {
+		System.out.println(  "Hi Mom"  );
+	}
+}
+
+class  NoModifier  {	// Can be accessed from this package only
+
+	int  whatDoesThisMean;
+	public  void  aFunction()  {
+		System.out.println(  "Hi Mom"  );
+	}
+}
+</pre>
+
+<hr><b><center>
+Abstract Classes
+</center></b>
+
+
+<pre>
+abstract  class  NoObjects  {
+
+	int  noDirectObjectPossible  =  5;
+
+	public  void  aFunction()  {
+		System.out.println(  "Hi Mom"  );
+	}
+
+	public  abstract  void  subClassMustImplement(  int  foo  );
+}
+
+class Concrete  extends  NoObjects  {
+
+	public  void  subClassMustImplement(  int  foo  )  {
+		System.out.println(  "In Concrete"  );
+	}
+}
+
+class  AbstractClasses  {
+
+	public static void main( String args[] ) {
+		NoObjects  useful  =  new  Concrete();
+		Concrete  thisWorks  =  new  Concrete();
+
+		useful.subClassMustImplement( 10 );
+</pre>
+
+
+<pre>
+		System.out.println(  thisWorks.noDirectObjectPossible  );
+	}
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+In Concrete<br>
+5
+
+<hr><b><center>
+Inheritance and Final
+</center></b>
+<br>
+
+
+<pre>
+final  class  EndOfTheLine  {
+
+	int  noSubclassPossible;
+
+	public  void  aFunction()  {
+		System.out.println(  "Hi Mom"  );
+	}
+}
+</pre>
+
+
+<pre>
+class  ThisWillNotWork  extends  EndOfTheLine   {
+	int  ohNo;
+}
+
+</pre>
+Does
+not compile<br>
+
+
+<hr><b><center>
+Final Method
+</center></b>
+<br>
+A final can not be overwritten<br>
+
+
+<pre>
+class  Parent  {
+
+	public  final  void  theEnd()  {
+		System.out.println(  "This is it"  );
+	}
+
+	public  void  normal()  {
+		System.out.println(  "In parent"  );
+	}
+}
+
+class  Child  extends  Parent  {
+
+	public  void  theEnd()  	{			// Compile Error
+		System.out.println(  "Two Ends?"  );
+	}
+
+	public  void  normal()  {
+		System.out.println(  "In Child"  );
+	}
+}
+</pre>
+
+
+<hr><center><h4>
+<a name="RTFToC5">Constructors</a></h3></center>
+
+
+<pre>
+class  ConstructorExample  {
+
+	public  ConstructorExample( )  {
+		System.out.println(  "In constructor - no argument"  );
+	};
+
+	public  ConstructorExample( int  size)  {
+		System.out.println(  "In constructor - one argument" );
+	};
+
+	public  void  ConstructorExample( )  {
+		System.out.println(  " return type means it is ");
+			System.out.println(  "not a constructor "  );
+	};
+}
+
+class TestConstructor  {
+
+	public static void main( String args[] ) {
+		System.out.println( " Start main " );
+
+		ConstructorExample  test  =  new ConstructorExample( );
+		ConstructorExample  x  =  new ConstructorExample(5);
+
+		System.out.println( " Done with Constructors " );
+		test.ConstructorExample ();
+	}
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+ Start main<br>
+In constructor - no argument<br>
+In constructor - one argument<br>
+ Done with Constructors<br>
+ return type means it is<br>
+ not a constructor
+
+<hr><b><center>
+Constructors and Inheritance
+</center></b>
+
+
+<pre>
+class  Parent  {
+
+	public  Parent()  {
+		System.out.println(  "In Parent"  );
+	}
+}
+
+class  Child  extends  Parent  {
+
+	public  Child()  {
+		System.out.println(  "In Child"  );
+	}
+}
+
+class  Constructors  {
+
+	public static void main( String args[] ) {
+		System.out.println(  "Construct Parent"  );
+		Parent  polymorphism  =  new Parent();
+
+		System.out.println(  "Construct Child"  );
+		Child  care  =  new Child();
+	}
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+Construct Parent<br>
+In Parent<br>
+Construct Child<br>
+In Parent<br>
+In Child
+
+<hr><b><center>
+Implicit Constructors
+</center></b>
+<br>
+If a class has no constructor compiler generates an implicit constructor with
+no arguments<br>
+
+
+<pre>
+class  ImplicitConstructorOnly  {
+	int  size  =  5;
+}
+
+class  OneConstructor  {
+
+	OneConstructor(  String  message  )  {
+		System.out.println(  message  );
+	}
+}
+
+class  TwoConstructors  {
+	TwoConstructors  (  String  message  )  {
+		System.out.println(  message  );
+	}
+
+	TwoConstructors  (  )  {
+		System.out.println(  "No argument Constructor"  );
+	}
+}
+
+class  Constructors  {
+
+	public static void main( String args[] ) {
+	ImplicitConstructorOnly  ok  =  new  ImplicitConstructorOnly();
+
+	TwoConstructors  alsoOk  =  new  TwoConstructors();
+
+	OneConstructor  compileError  =  new  OneConstructor();
+	}
+}
+</pre>
+
+<hr><b><center>
+Calling Other Constructors
+</center></b>
+
+
+<pre>
+class  Parent  {
+
+	public  Parent(  )  {
+		System.out.println(  "In Parent, No Argument"  );
+	}
+
+	public  Parent(  String  message  )  {
+		System.out.println(  "In Parent"  +  message  );
+	}
+}
+
+class  Child  extends  Parent  {
+
+	public  Child( String  message,  int  value  )  {
+		this(  message  );                // if occurs must be first
+		System.out.println(  "In Child"  );
+	}
+
+	public  Child( String  message  )  {
+		super(  message  );		// if occurs must be first
+		System.out.println(  "In Child"  +  message  );
+	}
+}
+
+class  Constructors  {
+	public static void main( String args[] ) {
+		System.out.println(  "Construct Child"  );
+		Child  care  =  new Child( "Start from Child", 5 );
+	}
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Construct Child<br>
+In ParentStart from Child<br>
+In ChildStart from Child<br>
+In Child
+
+<hr><b><center>
+Implicit Call to Parent Constructor
+</center></b>
+
+
+<pre>
+class  Parent  {
+
+	public  Parent(  )  {
+		System.out.println(  "In Parent, No Argument"  );
+	}
+
+	public  Parent(  String  message  )  {
+		System.out.println(  "In Parent"  +  message  );
+	}
+}
+
+class  Child  extends  Parent  {
+
+	public  Child( String  message,  int  value  )  {
+		this(  message  );		// overrides implicit call
+		System.out.println(  "In Child"  );
+	}
+
+	public  Child( String  message  )  {
+		System.out.println(  "In Child"  +  message  );
+	}
+}
+
+class  Constructors  {
+
+	public static void main( String args[] ) {
+		System.out.println(  "Construct Child"  );
+		Child  care  =  new Child( "Start from Child", 5 );
+	}
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Construct Child<br>
+In Parent, No Argument<br>
+In ChildStart from Child<br>
+In Child
+
+<hr><b><center>
+Finalize  -  Destructor of Sorts
+</center></b>
+<br>
+Automatic storage management handles reclaiming objects and arrays that are no
+longer needed by a running program<br>
+<br>
+When an object is determined to no longer be needed it may be reclaimed, unless
+it has a finalize method<br>
+<br>
+If a class has a finalize method, the method is executed.  The object is
+reclaimed the next time it is determined the object is no longer needed<br>
+<br>
+The finalize method is never called more than once for an object
+
+<hr><b><center>
+Finalize Example
+</center></b>
+
+
+<pre>
+class  Death  {
+	int  myId;
+
+	public  Death  ( int  sequenceNumber)  {
+		myId  =  sequenceNumber;  }
+
+	public  void  finalize( )  {
+		System.out.println(  myId  );    }
+}
+
+class  Finalization  {
+	public static void main( String args[] ) {
+
+		Death  sampleObject;
+		for (  int  k = 0;  k &lt; 5;  k++ )
+			sampleObject  =  new Death(  k  );
+	}
+}
+</pre>
+
+<b><center>
+No Output
+</center></b>
+
+
+<pre>
+class  FinalizationForced  {
+	public static void main( String args[] ) {
+
+		Death  sampleObject;
+
+		for (  int  k = 0;  k &lt; 5;  k++ )
+			sampleObject  =  new Death(  k  );
+
+		System.gc();
+		System.runFinalization();  }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+0<br>
+1<br>
+2<br>
+3<br>
+4
+
+<hr><center><h3>
+<a name="RTFToC6">Interfaces</a></h3></center>
+<br>
+All interface variables are static and final<br>
+<br>
+In file Flyer.java:
+
+<pre>
+public  interface  Flyer  {
+		public  boolean  hasWings();
+}
+</pre>
+<br>
+<br>
+In file test.java:<br>
+
+
+<pre>
+interface  Mammal  {
+
+	static  boolean  hasLungs  =  true;
+	public  boolean  hasLegs();
+}
+
+interface  Noisy  extends  Mammal  {
+
+	public  boolean  hasBark();
+}
+
+class  Dog  implements  Noisy  {
+
+	public  boolean  hasLegs() {
+		return true;
+	}
+
+	public  boolean  hasBark()  {
+		return true;
+	}
+}
+</pre>
+//
+file test.java continued
+
+<pre>
+
+class  Bird  implements  Mammal,  Flyer  {
+
+	public  boolean  hasLegs(){
+		return true;
+	}
+
+	public  boolean  hasWings()  {
+		return true;
+	}
+}
+
+class  InterfaceExample  {
+
+	public static void main( String args[] )   {
+
+		Bird  robin  =  new  Bird();
+		Flyer  crow  =  new  Bird();
+		Noisy  fido  =  new  Dog();
+		Mammal  fifi  =  new  Noisy();		//Compiler Error
+
+		robin.hasLegs();
+		robin.hasWings();
+		boolean test  =  robin.hasLungs;
+		crow.hasLegs();		//Compile Error
+	}
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC7">Exceptions
+and Methods
+</a></h3></center>
+<br>
+If a method explicitly throws an exception, it must either have throws in the
+function interface or catch the exception<br>
+
+
+<pre>
+class  SimpleExceptionDoneWrong  {
+
+	public  void  compute(  )	{
+
+		throw  new  Exception(  "Bad programmer" ); //Compile error
+	}
+
+	public  void  politeCompute(  )  throws  Exception	{   //Ok
+
+		throw  new  Exception(  "Catch anyone?"  );
+	}
+
+	public  void  safeCompute(  )	{	// Ok
+
+		try  {
+			throw  new  Exception(  "Catch anyone?"  );
+
+		} catch  (Exception  e)  { 
+			 // Do the right thing here 
+		}
+	}
+}
+
+</pre>
+
+<hr><b><center>
+Exceptions and Methods - Continued
+</center></b>
+<br>
+If method A calls method B that throws an exception, then A must either catch
+the exception or have a throws in the function interface<br>
+
+
+<pre>
+class  SimpleException{
+
+	public  void  compute( ) throws Exception  {
+		throw  new  Exception(  "Bad programmer"  );
+	}
+
+	public  void  callCompute()  throws Exception	{	// OK
+		compute();
+	}
+
+	public  void  handleTheException()	{		// OK
+
+		try  {
+			compute();
+		} catch  (  Exception  e  )  {
+			System.err.println( " Math Error"  +  e.getMessage() );
+		}
+	}
+
+	public  void  thisDoesNotCompile()	{
+		compute();			// Compile Error
+	}
+}
+</pre>
+
+<hr><center><h4>
+<a name="RTFToC8">Exceptional
+Exceptions
+</a></h3></center>
+<br>
+ArithmeticException and ArrayIndexOutOfBoundsException do not follow the rules
+given above for exceptions<br>
+
+
+<pre>
+class  SimpleExceptionOK  {
+
+	public  void  compute(  )  {//OK
+
+		throw  new  ArithmeticException(  "this works"  );
+	}
+
+	public  void  moreCompute(  )  {//OK
+
+		throw new ArrayIndexOutOfBoundsException( "this works");
+	}
+}
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC9">Class
+Names, Packages and Import
+</a></h3></center>
+<br>
+Each class belongs to a "package"<br>
+<br>
+A package has a public name space<br>
+<br>
+A package defines the full name of a class<br>
+<br>
+
+
+<b><center>
+Standard packages
+</center></b>
+<TABLE BORDER>
+	<TR>
+		<TD>java.applet </TD><TD>java.awt.peer </TD><TD>java.net </TD>
+	</TR>
+	<TR>
+		<TD>java.awt </TD><TD>java.io </TD><TD>java.util </TD>
+	</TR>
+	<TR>
+		<TD>java.awt.image </TD><TD>java.lang </TD><TD>sun.tools.debug </TABLE>
+<br>
+
+
+<b><center>
+Example - PrintStream
+</center></b>
+<br>
+PrintStream is in the java.io package <br>
+<br>
+The full name of the class is java.io.PrintStream<br>
+
+
+<pre>
+class Output {
+
+	public static void main( String args[] ) {
+		java.io.PrintStream  out  =  System.out;
+		out.print(  "Look Mom, No System" );
+	}
+}
+</pre>
+
+
+<b><center>
+Import Statement
+</center></b>
+<br>
+The import statement allows you to shorten class names<br>
+
+
+<pre>
+import  java.io.PrintStream;
+
+class Output {
+
+	public static void main( String args[] ) {
+		PrintStream  out  =  System.out;
+		out.print(  "Look Mom, No System" );
+	}
+}
+</pre>
+<br>
+
+
+<pre>
+import  java.io.*;
+
+class Output {
+
+	public static void main( String args[] ) {
+		PrintStream  out  =  System.out;
+		out.print(  "Look Mom, No System" );
+	}
+}
+
+</pre>
+
+<b><center>
+Default Import
+</center></b>
+<br>
+All classes in the java.lang are imported in all programs by default
+
+<hr><b><center>
+Placing a class in a package
+</center></b>
+
+
+<pre>
+package  sdsu.roger;
+
+public  class  Sample  {
+	public  void  hello()  {
+		System.out.println( "Hello for package sdsu.roger" );
+	}
+}
+
+</pre>
+Place
+program in file named "Sample.java"<br>
+<br>
+Place file "Sample.java" in directory called  "roger"<br>
+<br>
+Place directory "roger" in directory called "sdsu"<br>
+<br>
+Place directory "sdsu" anywhere you like, "~whitney/java/classes"<br>
+<br>
+Make sure that "~whitney/myJava" in the CLASSPATH environment variable<br>
+
+
+<dl><dl>
+<dt>setenv CLASSPATH 
+<dt>
+<dd>'.:/opt/java/classes:/home/ma/whitney/java/classes'
+<dt></dl></dl>
+Place the following class anywhere you like and compile<br>
+
+
+<pre>
+import  sdsu.roger.Sample;
+
+class TestPackage {
+
+	public static void main( String args[] ) {
+		Sample  me  =  new  Sample();
+		me.hello();
+	}
+}
+</pre>
+
+<hr><b><center>
+Package Notes
+</center></b>
+<br>
+If a class has no declared package, it is in the unnamed package<br>
+<br>
+CLASSPATH needs to point to the root directory containing the binaries of
+packages<br>
+<br>
+The above example also put the source code there.  There is no need to have
+both binaries and source code in the same location.  In fact it might be a very
+bad idea.<br>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://cs.sdsu.edu:8080/~whitney/courses/spring96/cs596/notes/java/inheritance.html&width=5>
+</center>
+
+</body></html>

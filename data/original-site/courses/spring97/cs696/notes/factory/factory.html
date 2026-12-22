@@ -1,0 +1,375 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS696: Doc 12, Abstract Factory and Bridge
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 696: Advanced OO<br>
+<center>
+Spring Semester, 1997<br>
+Doc 12, Abstract Factory and Bridge
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Mar 20, 1997</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Doc 12, Abstract Factory and Bridge </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>Abstract Factory </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...How Do Factories create Widgets </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>......Method 1) My Factory Method </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>......Method 2) Their Factory Method </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>......Method 3) Prototype </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>...Applicability </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Bridge Pattern </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>...Applicability </TD><TD> slide #   14</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #   14</TD></TR>
+</TABLE>
+<A NAME="XXYXX"></A><hr><DIV ALIGN=right><pre><A name="slide1">Doc 12, Abstract Factory and Bridge Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Abstract Factory<B></H1>
+Example - Write a CrossPlatform Window Toolkit<BR>
+</CENTER></B><BR>
+Write a toolkit to allow applications with GUI interfaces to run
+on multiple platforms (Mac, PC, OS/2, Unix motif ) using the
+look and feel of each platform<P>
+We will look at widgets: Windows, Menu's and Buttons<P>
+Create an interface( or abstract class) for each widget and an
+concrete class for each platform:<P>
+<CENTER><IMG SRC="window.gif" WIDTH=401 HEIGHT=234 ALIGN=baseline><BR>
+<BR>
+<IMG SRC="menu.gif" WIDTH=402 HEIGHT=156 ALIGN=baseline><hr><DIV ALIGN=right><pre><A name="slide2">Doc 12, Abstract Factory and Bridge Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</CENTER>This allows the application to write to the widget interface<P>
+<PRE>public void installDisneyMenu()
+     {
+     Menu disney = create a menu somehow
+     disney.addItem( "Disney World" );
+     disney.addItem( "Donald Duck" );
+     disney.addItem( "Mickey Mouse" );
+     disney.addGrayBar( );
+     disney.addItem( "Minnie Mouse" );
+     disney.addItem( "Pluto" );
+     etc.
+     }</PRE><P>
+How to create the widget?<P>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 12, Abstract Factory and Bridge Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Use Abstract Factory</B><BR>
+</CENTER><BR>
+<PRE>abstract class WidgetFactory
+     {
+     public Window createWindow();
+     public Menu createMenu();
+     public Button createButton();
+     }
+     
+class MacWidgetFactory extends WidgetFactory
+     {
+     public Window createWindow() 
+          { code to create a mac window }
+          
+     public Menu createMenu() 
+          { code to create a mac Menu }
+          
+     public Button createButton() 
+          { code to create a mac button }
+     }     
+
+class Win95WidgetFactory extends WidgetFactory
+     {
+     public Window createWindow() 
+          { code to create a Win95 window }
+          
+     public Menu createMenu() 
+          { code to create a Win95 Menu }
+          
+     public Button createButton() 
+          { code to create a Win95 button }
+     }
+</PRE>Etc.<BR>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 12, Abstract Factory and Bridge Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Now to get code that works for all platforms we get:<P>
+<PRE>public void installDisneyMenu(WidgetFactory myFactory)
+     {
+     Menu disney = myFactory.createMenu();
+     disney.addItem( "Disnsey World" );
+     disney.addItem( "Donald Duck" );
+     disney.addItem( "Mickey Mouse" );
+     disney.addGrayBar( );
+     disney.addItem( "Minnie Mouse" );
+     disney.addItem( "Pluto" );
+     etc.
+     }
+</PRE><BR>
+We just need to make sure that the application for each
+platform creates the proper factory<BR>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 12, Abstract Factory and Bridge Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>How Do Factories create Widgets<B>?</H2>
+<H3></B>Method 1) My Factory Method<B></H3>
+</CENTER></B><BR>
+<PRE>abstract class WidgetFactory
+     {
+     public Window createWindow();
+     public Menu createMenu();
+     public Button createButton();
+     }
+     
+class MacWidgetFactory extends WidgetFactory
+     {
+     public Window createWindow() 
+          { return new MacWidow() }
+          
+     public Menu createMenu() 
+          { return new MacMenu() }
+          
+     public Button createButton() 
+          { return new MacButton()  }
+     }     
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 12, Abstract Factory and Bridge Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How Do Factories create Widgets?<BR>
+<H3></B>Method 2) Their Factory Method<B></H3>
+</CENTER></B><BR>
+<PRE>abstract class WidgetFactory
+     {
+     private Window windowFactory;
+     private Menu menuFactory;
+     private Button buttonFactory;
+
+     public Window createWindow()
+          { return windowFactory.createWindow() }
+
+     public Menu createMenu();
+          { return menuFactory.createWindow() }
+
+     public Button createButton()
+          { return buttonFactory.createWindow() }
+
+     }
+     
+class MacWidgetFactory extends WidgetFactory
+     {
+     public MacWidgetFactory()
+          {
+          windowFactory = new MacWindow();
+          menuFactory = new MacMenu();
+          buttonFactory = new MacButton();
+          }
+     }     
+</PRE><BR>
+<PRE>class MacWindow extends Window
+     {
+     public Window createWindow() { blah }
+     etc.
+</PRE><hr><DIV ALIGN=right><pre><A name="slide7">Doc 12, Abstract Factory and Bridge Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How Do Factories create Widgets?<BR>
+Method 2) Their Factory Method<BR>
+When does this make Sense?<BR>
+</CENTER></B><BR>
+There might be more than one way to create a widget<P>
+<PRE>abstract class WidgetFactory
+     {
+     private Window windowFactory;
+     private Menu menuFactory;
+     private Button buttonFactory;
+
+     public Window createWindow()
+          { return windowFactory.createWindow() }
+
+     public Window createWindow( Rectangle size)
+          { return windowFactory.createWindow( size ) }
+
+     public Window createWindow( Rectangle size, String title)
+          { return windowFactory.createWindow( size, title) }
+
+     public Window createFancyWindow()
+          { return windowFactory.createFancyWindow() }
+
+     public Window createPlainWindow()
+          { return windowFactory.createPlainWindow() }
+
+</PRE>Using factory method allows abstract class to do all the
+different ways to create a window. <P>
+Subclasses just provide the objects windowFactory,
+menuFactory, buttonFactory, etc.<BR>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 12, Abstract Factory and Bridge Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How Do Factories create Widgets?<BR>
+<H3></B>Method 3) Prototype<B></H3>
+</CENTER></B><BR>
+<PRE>class WidgetFactory
+     {
+     private Window windowPrototype;
+     private Menu menuPrototype;
+     private Button buttonPrototype;
+
+     public WidgetFactory( Window windowPrototype,
+                              Menu menuPrototype,
+                              Button buttonPrototype)
+          {
+          this.windowPrototype = windowPrototype;
+          this.menuPrototype = menuPrototype;
+          this.buttonPrototype = buttonPrototype;
+          }
+
+     public Window createWindow()
+          { return windowFactory.createWindow() }
+
+     public Window createWindow( Rectangle size)
+          { return windowFactory.createWindow( size ) }
+
+     public Window createWindow( Rectangle size, String title)
+          { return windowFactory.createWindow( size, title) }
+
+     public Window createFancyWindow()
+          { return windowFactory.createFancyWindow() }
+</PRE><BR>
+     etc.<BR>
+<BR>
+There is no need for subclasses of WidgetFactory.<BR>
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 12, Abstract Factory and Bridge Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Applicability</H2>
+</CENTER><BR>
+<UL>
+<LI> a system should be independent of how its products are
+created, composed and represented<P>
+<LI> a system should be configured with one of multiple families
+of products<P>
+<LI> a family of related product objects is designed to be used
+together, and you need to enforce this constraint<P>
+<LI> you want to provide a class library of products, and you
+want to reveal just their interfaces, not their implementation</UL>
+<BR>
+<H2><CENTER>Consequences</H2>
+</CENTER><BR>
+<UL>
+<LI> It isolates concrete classes<P>
+<LI> It makes exchanging product families easy<P>
+<LI> It promotes consistency among products<P>
+<LI> Supporting new kinds of products is difficult</UL>
+<P>
+<CENTER><B>Implementation</B><BR>
+</CENTER><BR>
+<UL>
+<LI> Factories as singletons<P>
+<LI> Defining extensible factories<BR>
+</UL>
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 12, Abstract Factory and Bridge Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Problem: Cheating Application Code</B><BR>
+</CENTER><BR>
+<PRE>public void installDisneyMenu(WidgetFactory myFactory)
+     {
+     // We ship next week, I can't get the stupid generic Menu to 
+     // do the fancy Mac menu stuff
+     // Windows version won't ship for 6 months
+     // Will fix this later
+
+     MacMenu disney = (MacMenu) myFactory.createMenu();
+     disney.addItem( "Disney World" );
+     disney.addItem( "Donald Duck" );
+     disney.addItem( "Mickey Mouse" );
+     disney.addMacGrayBar( );
+     disney.addItem( "Minnie Mouse" );
+     disney.addItem( "Pluto" );
+     etc.
+     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide11">Doc 12, Abstract Factory and Bridge Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER><B>Solution: </B>Bridge Pattern</H1>
+</CENTER><BR>
+<CENTER><IMG SRC="windowImp.gif" WIDTH=442 HEIGHT=234 ALIGN=baseline><BR>
+</CENTER><BR>
+<PRE>class Window
+     {
+     private WindowImp realWindow;
+     
+     public void hide()          { realWindow.hide(); }
+
+     public void show()          { realWindow.show();}
+</PRE><BR>
+     etc.<P>
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 12, Abstract Factory and Bridge Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Not all Window Methods need be one line</B><BR>
+</CENTER><BR>
+<PRE>public void drawRectangle(int upperLeftX, int upperLeftY, 
+                         int lowerRightX, int lowerRightY)
+     {
+     realWindow.drawLine( upperLeftX, upperLeftY,
+                               lowerRightX, upperLeftY);
+     realWindow.drawLine( lowerRightX, upperLeftY, 
+                              lowerRightX, lowerRightY);
+     realWindow.drawLine( lowerRightX, lowerRightY, 
+                              upperLeftX, lowerRightY);
+     realWindow.drawLine( upperLeftX, lowerRightY, 
+                              upperLeftX, upperLeftY);
+     }
+}
+
+
+<CENTER></PRE><B>Application Code can't Cheat</B><BR>
+</CENTER><BR>
+Client code (application) has access to Window objects<P>
+Window object can't be cast to another type!<P>
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 12, Abstract Factory and Bridge Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Applicability</H2>
+</CENTER><BR>
+Use the Bridge pattern when<P>
+<UL>
+<LI> you want to use a permanent binding between an
+abstraction and its implementation<P>
+<LI> both the abstractions and their implementations should be
+independently extensible by subclassing <P>
+<LI> changes in the implementation of an abstraction should
+have no impact on the clients; that is, their code should not
+have to be recompiled<P>
+<LI>in C++ you want to hide the implementation of an
+abstraction completely from clients (users)<P>
+<LI> you want to share an implementation among multiple
+objects (reference counting), and this fact should be hidden
+from the client<BR>
+</UL>
+<H2><CENTER>Consequences</H2>
+</CENTER><BR>
+<UL>
+<LI> Decoupling interface and implementation<P>
+<LI> Improved extensibility<P>
+<LI> Hiding Implementation details from Clients<hr><DIV ALIGN=right><pre><A name="slide14">Doc 12, Abstract Factory and Bridge Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Java, Abstract factory, Bridge and  AWT</B><BR>
+</CENTER></UL>
+ <BR>
+To create a button the Java source code in the Button class
+does:<P>
+<DL>
+<DD>peer = getToolkit().createButton();</DL>
+<BR>
+Java's AWT classes then have method like:<P>
+<PRE>public void setColor( Color newColor )
+     {
+     peer.setColor( newColor );
+     }
+
+</BODY>
+</HTML>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs696/notes/factory/factory.html&width=5>
+</center>
+

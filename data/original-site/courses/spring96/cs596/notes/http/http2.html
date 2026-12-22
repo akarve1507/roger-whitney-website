@@ -1,0 +1,555 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 -->
+<TITLE>
+CS 596: HTTP part 2
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596 Client-Server Programming<br>
+<center>
+HTTP part 2
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated May 2, 1996</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of HTTP part 2 Lecture</h3></center>
+<ol><ol>
+<li><a href="http2.html#RTFToC1">Review</a>
+<li><a href="http2.html#RTFToC2">Request Methods</a>
+<li><a href="http2.html#RTFToC3">General Message Header Fields</a>
+<li><a href="http2.html#RTFToC4">Request-Header</a>
+<li><a href="http2.html#RTFToC5">Response-Header</a>
+<li><a href="http2.html#RTFToC6">Entity Header Fields</a>
+<li><a href="http2.html#RTFToC7">Negotiation Algorithm </a></ol></ol>
+<hr><center><h3>
+<a name="RTFToC1">Review</a></h3></center>
+<br>
+Protocol Requirements<br>
+
+<ul>
+<li>	Well defined  ( Protocol can not be vague )</ul>
+<dl><dl>
+<dt>BNF
+<dt>HTTP Document is 44 pages long
+<dt>FTP RFC 959 is 65 pages long
+<dt>
+<dt>Are they understandable?
+<dt>
+<dt></dl></dl>
+<ul>
+<li>	Complete  ( All situation must be addressed )</ul>
+<dl><dl>
+<dt>HTTP Document is 44 pages long
+<dt>FTP RFC 959 is 65 pages long
+<dt>
+<dt>How to insure?
+<dt>
+<dt></dl></dl>
+<ul>
+<li>	Computer program must be able to parse protocol</ul>
+<dl><dl>
+<dt>State machines - three ways to implement
+<dt>BNF
+<dt>
+<dt></dl></dl>
+<ul>
+<li>	Extendible </ul>
+<dl><dl>
+<dt>Name-Value pairs help here</dl></dl>
+
+<b><center>
+Basic  HTTP Server-Client Interaction
+</center></b>
+<br>
+Client:	Open connection<br>
+<br>
+Server: 	Accept/Reject connection<br>
+<br>
+Client:	Send request<br>
+<br>
+Server:	Send response to request<br>
+<br>
+Connection closed<br>
+
+
+<pre>
+Full-Request   =	Request-Line 
+	*( General-Header   | Request-Header  | Entity-Header ) 
+	CRLF
+	[ Entity-Body ]
+
+
+Full-Response  = 	Status-Line      
+	*( General-Header   | Request-Header   | Entity-Header ) 
+	CRLF
+	[ Entity-Body ]
+</pre>
+
+
+<hr><center><h3>
+<a name="RTFToC2">Request
+Methods
+</a></h3></center>
+
+
+<pre>
+Method         = "GET" | "HEAD" | "PUT" | "POST"
+	| "DELETE" | "LINK" | "UNLINK"
+	| extension-method
+</pre>
+<br>
+<br>
+GET and HEAD must be supported by all HTTP/1.0 servers<br>
+<br>
+<br>
+Servers should return the Status-Code <br>
+
+
+<dl><dl>
+<dt>"501 Not Implemented" </dl></dl>
+<br>
+if the method is unknown.<br>
+
+
+<b><center>
+GET
+</center></b>
+<br>
+Retrieves whatever item is identified by the URI. <br>
+<br>
+The URI can refer to a data-producing process, or a script <br>
+<br>
+The produced data which shall be returned as the Entity-Body<br>
+<br>
+<br>
+
+
+<b><center>
+HEAD
+</center></b>
+<br>
+Identical to GET except that the server must not return any Entity-Body in the
+response
+
+<b><center>
+POST
+</center></b>
+<br>
+<br>
+Request that the origin server accept the item enclosed in the request as a new
+subordinate of the resource identified by the URI<br>
+<br>
+Allows a uniform function to:<br>
+
+
+<dl><dl>
+<dt>Annotation of existing documents;
+<dt>
+<dt>Posting a message to a bulletin board topic, newsgroup, mailing list, or
+similar group of articles;
+<dt>
+<dt>Providing a block of data (usually a form) to a data-handling process, or a
+script which can be run by such a process;
+<dt>
+<dt>Extending a document during authorship</dl></dl>
+<br>
+
+
+<hr><b><center>
+These are not always supported
+</center></b>
+<br>
+Why?<br>
+
+
+<b><center>
+PUT
+</center></b>
+<br>
+The enclosed item in the request is to be stored under the supplied URI
+
+<b><center>
+DELETE
+</center></b>
+<br>
+Requests that the server delete the resource identified by the given URI<br>
+<br>
+<br>
+
+
+<b><center>
+LINK
+</center></b>
+<br>
+Establishes one or more Link relationships between the existing resource
+identified by the URI and other existing resources<br>
+<br>
+<br>
+
+
+<b><center>
+UNLINK
+</center></b>
+<br>
+UNLINK method removes one or more Link relationships from the existing resource
+identified by the URI
+
+<hr><center><h3>
+<a name="RTFToC3">General
+Message Header Fields
+</a></h3></center>
+
+
+<pre>
+General-Header = Connection
+	| Date
+	| Forwarded
+	| Mandatory
+	| Message-ID
+	| MIME-Version
+</pre>
+
+
+<b><center>
+Connection
+</center></b>
+
+
+<pre>
+Connection     = "Connection" ":" 1#connect-option
+
+connect-option = token [ "=" word ]
+</pre>
+<br>
+<br>
+Example:  Connection: keep-alive<br>
+<br>
+
+
+<b><center>
+Date
+</center></b>
+<br>
+Formats accepted<br>
+Preferred:<br>
+
+
+<dl><dl>
+<dt>Sun, 06 Nov 1994 08:49:37 GMT
+<dt>
+<dt>RFC 822, updated by RFC 1123
+<dt></dl></dl>
+Others:<br>
+
+
+<dl><dl>
+<dt>Sunday, 06-Nov-94 08:49:37 GMT   
+<dt>Sun Nov  6 08:49:37 1994       </dl></dl>
+
+<b><center>
+Forwarded
+</center></b>
+<br>
+Used by proxies to indicate the intermediate steps between the user agent and
+the server <br>
+
+
+<pre>
+Forwarded      = "Forwarded" ":" "by" URI [ "(" product ")" ]
+				[ "for" FQDN ]
+
+FQDN           = &lt;Fully-Qualified Domain Name&gt;
+</pre>
+<br>
+<br>
+Example:<br>
+<br>
+Forwarded: by http://info.cern.ch:8000/ for ptsun00.cern.ch<br>
+
+
+<b><center>
+Proxy
+</center></b>
+<br>
+An intermediary program which acts as both a server and a client for the
+purpose of making requests on behalf of other clients. <br>
+<br>
+Uses:
+
+<dl><dl>
+<dt>
+<dt>client-side portals of through network fire walls
+<dt>
+<dt>Helper applications for handling requests via protocols not implemented by
+client</dl></dl>
+<br>
+
+
+<b><center>
+Mandatory
+</center></b>
+<br>
+The Mandatory header is used to indicate a list of other header field names
+which must be understood by the receiver <br>
+<br>
+This header is used to alert the receiver that, unlike the default behavior, it
+cannot safely ignore the semantics of the listed field-names if they are not
+understood. <br>
+<br>
+It is anticipated that the field names correspond to conditions that must be
+met by the receiver in order to abide by the sender's licensing, copyright,
+payment, or other fair-usage constraints.<br>
+<br>
+<br>
+Mandatory      = "Mandatory" ":" 1#field-name
+
+<b><center>
+Message-ID
+</center></b>
+<br>
+The Message-ID field in HTTP is identical to that used by Internet Mail and
+USENET messages   <br>
+<br>
+A single, unique identifier which can be used for identifying the message (not
+its contents) for "much longer" than the expected lifetime of that message.<br>
+
+
+<pre>
+Message-ID     = "Message-ID" ":" "&lt;" addr-spec "&gt;"
+addr-spec      = unique-string "@" FQDN
+unique-string  = &lt;1*CHAR, not including whitespace, "@", or "&gt;"&gt;
+</pre>
+<br>
+<br>
+Message-ID: &lt;9411151630.4256@info.cern.ch&gt;<br>
+
+
+<b><center>
+MIME-Version
+</center></b>
+<br>
+HTTP/1.0 messages may include a single MIME-Version header field to indicate
+what version of the MIME protocol was used to construct the message. <br>
+   <br>
+<br>
+Unfortunately, current versions of HTTP/1.0 clients and servers use this field
+indiscriminately, and thus receivers must not take it for granted that the
+message is indeed in full compliance with MIME. <br>
+
+
+<pre>
+MIME-Version   = "MIME-Version" ":" 1*DIGIT "." 1*DIGIT
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC4">Request-Header</a></h3></center>
+<br>
+
+
+<pre>
+Request    = Simple-Request | Full-Request
+
+Full-Request   =	Request-Line 
+	*General-Header 
+	*Request-Header 
+	*Entity-Header    
+	CRLF
+	[ Entity-Body ]
+</pre>
+<br>
+<br>
+<br>
+
+
+<pre>
+Request-Header = User-Agent
+	| If-Modified-Since
+	| Pragma
+	| Authorization
+	| Proxy-Authorization
+	| Referer
+	| From
+	| Accept
+	| Accept-Encoding
+	| Accept-Language
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC5">Response-Header</a></h3></center>
+
+
+<pre>
+Full-Response  = Status-Line
+	*General-Header         
+	*Response-Header      
+	*Entity-Header      
+	CRLF
+	[ Entity-Body ]        
+</pre>
+<br>
+<br>
+
+
+<pre>
+Response-Header= Server
+	| WWW-Authenticate
+	| Proxy-Authenticate
+	| Retry-After
+</pre>
+<br>
+<br>
+Unknown header fields should be considered Entity-Header fields.<br>
+
+
+<hr><center><h3>
+<a name="RTFToC6">Entity
+Header Fields
+</a></h3></center>
+<br>
+<br>
+Entity-Header  = Allow<br>
+	| Content-Length<br>
+	| Content-Type<br>
+	| Content-Encoding<br>
+	| Content-Transfer-Encoding<br>
+	| Content-Language<br>
+	| Expires<br>
+	| Last-Modified<br>
+	| URI-header<br>
+	| Location<br>
+	| Version<br>
+	| Derived-From<br>
+	| Title<br>
+	| Link<br>
+	| extension-header<br>
+<br>
+extension-header=HTTP-header<br>
+<br>
+
+
+<b><center>
+Content-Length
+</center></b>
+<br>
+Length of the entity to be sent to client<br>
+
+
+<hr><b><center>
+Big Issue:  In-line data
+</center></b>
+<br>
+If we send binary data or data of unknown format how does receiver knowwhen the
+data ends?<br>
+<br>
+
+
+<b><center>
+POP solution
+</center></b>
+<br>
+Use termination sequence<br>
+<br>
+Insure that termination sequence does not occur in data<br>
+<br>
+
+
+<b><center>
+HTTP Solution
+</center></b>
+
+
+<pre>
+Full-Response  = Status-Line
+	*General-Header         
+	*Response-Header      
+	*Entity-Header      
+	CRLF
+	[ Entity-Body ]        
+</pre>
+<br>
+<br>
+Send length of data to be sent
+
+<hr><center><h3>
+<a name="RTFToC7">Negotiation
+Algorithm 
+</a></h3></center>
+
+<b><center>
+(From Old Version of HTTP Doc)
+</center></b>
+<br>
+<br>
+q   (quality)<br>
+
+
+<dl><dl>
+<dt>Level of degradation when rendering in the client. 
+<dt>
+<dt>q [[propersubset]]E[0,1], the default value is q=1</dl></dl>
+<br>
+qs   (quality server)<br>
+
+
+<dl><dl>
+<dt>q factor for the server in when it performs media-type conversions 
+<dt>
+<dt>Default value is qs=1</dl></dl>
+<br>
+mxb  <br>
+
+
+<dl><dl>
+<dt>The maximum number of bytes  accepted by the client
+<dt>Default value is mxb=undefined (i.e. infinity)</dl></dl>
+<br>
+bs<br>
+	The actual number of bytes <br>
+
+
+<pre>
+	{ if mxb=undefined,	then (qs * q) }
+Q(q,qs,mxb,bs) = 	{ if mxb &gt;= bs,	then (qs * q) }
+	{ if mxb &lt;  bs,	then 0        }
+</pre>
+<br>
+The maximum of the Q function represents the preferred media-type
+
+<b><center>
+Examples of Using Accept
+</center></b>
+
+
+<pre>
+Telnet:	saturn 8080
+Server:	accepts connection
+Telnet:	GET /cs/cs596_3/ HTTP/1.0	
+	Accept: audio/*; q=0.2, 
+		audio/basic
+</pre>
+<br>
+<br>
+
+
+<pre>
+Accept: text/plain; q=0.5, 
+	text/html,
+	text/x-dvi; q=0.8; mxb=100000, 
+	text/x-c
+</pre>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://cs.sdsu.edu/~whitney/courses/spring96/cs596/notes/http/http2.html&width=5>
+</center>
+
+</body></html>

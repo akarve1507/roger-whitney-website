@@ -1,0 +1,612 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS596: Doc 10, Concurrent Java Server with Hinges
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 10, Concurrent Java Server with Hinges
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Feb 25, 1997</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Doc 10, Concurrent Java Server with Hinges </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>Concurrent Java Server  </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Issues </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>A New Hinge </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>Principle of Reusable Object
+Oriented Design </TD><TD> slide #   13</TD></TR>
+<TR VALIGN=top><TD>Protection from Sloppy
+ServerEngines </TD><TD> slide #   14</TD></TR>
+<TR VALIGN=top><TD>A Java Hinge - forName() </TD><TD> slide #   17</TD></TR>
+<TR VALIGN=top><TD>...JavaServer </TD><TD> slide #   19</TD></TR>
+<TR VALIGN=top><TD>...Using JavaServer </TD><TD> slide #   22</TD></TR>
+</TABLE>
+<A NAME="XXYXX"></A><hr><DIV ALIGN=right><pre><A name="slide1">Doc 10, Concurrent Java Server with Hinges Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>References</B><BR>
+</CENTER><BR>
+<I>Design Patterns</I>, Gamma, Helm, Johnson, Vlissides, Addison-Wesley, 1995<P>
+<I>The Java Programming Language</I>, Arnold and Gosling, Addison-Wesley,
+1996<hr><DIV ALIGN=right><pre><A name="slide2">Doc 10, Concurrent Java Server with Hinges Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Concurrent Java Server</H2>
+<B>First Example</B><BR>
+</CENTER><BR>
+<PRE>import java.net.*;
+import java.io.*;
+import java.util.*;
+
+class DateServer implements Runnable
+     {
+     DataInputStream     input;
+     PrintStream     output;
+     
+     public DateServer( InputStream in, OutputStream out )
+          {
+          input = new DataInputStream( in );
+          output = new PrintStream( out );
+          }
+     
+     public void run()  
+          {
+          try
+               {
+               String inputLine = input.readLine().toLowerCase();
+               if ( inputLine.startsWith("date") )
+                    {
+                    Date now = new Date();
+                    output.println(now.toString());
+                    }
+               input.close();
+               output.close();  
+               }
+          catch ( IOException howToHandleThis )
+               {// A topic to be covered later}
+          }     
+     }</PRE><hr><DIV ALIGN=right><pre><A name="slide3">Doc 10, Concurrent Java Server with Hinges Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Network Server Code</B><BR>
+</CENTER><PRE>class SimpleConcurrentServer
+     {
+     ServerSocket acceptor;
+     
+     public SimpleConcurrentServer()  throws IOException
+          {
+          this( 0 );
+          System.out.println("On port " + acceptor.getLocalPort());
+          }
+
+     public SimpleConcurrentServer( int portNumber) 
+                                        throws IOException
+          { acceptor = new ServerSocket( portNumber ); }
+
+     public void run()  throws IOException
+          {
+          while (true)
+               {
+               Socket client = acceptor.accept();
+               processClientRequest( client );
+               }
+          }
+
+     private void processClientRequest( Socket client )
+                                             throws IOException
+          {
+          DateServer  handler
+          handler = new DateServer( client.getInputStream(),
+                                         client.getOutputStream());
+          Thread serverThread = new Thread( handler );
+          serverThread.setPriority( 4 );
+          serverThread.start();
+          }
+     }
+</PRE><hr><DIV ALIGN=right><pre><A name="slide4">Doc 10, Concurrent Java Server with Hinges Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Running the Server</B><BR>
+</CENTER><BR>
+<PRE>class Test
+     {
+     public  static  void  main( String  args[] ) throws IOException
+          {
+          SimpleConcurrentServer test
+          test = new SimpleConcurrentServer();
+          test.run();
+          }
+     }</PRE><P>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 10, Concurrent Java Server with Hinges Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Issues</H3>
+</CENTER><BR>
+What to do with all those exceptions?<P>
+What priority to run different parts of the server?<P>
+How to use the server code to write more servers?<P>
+What if DateServer does not close streams?<P>
+What if to many clients connect to server?<P>
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 10, Concurrent Java Server with Hinges Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Extending Server Code<BR>
+Using Inheritance</B><BR>
+</CENTER><P>
+<PRE>class AirlineConcurrentServer extends SimpleConcurrentServer
+     {
+     public AirlineConcurrentServer() throws IOException
+          { super(); }
+
+     public SimpleConcurrentServer( int portNumber) 
+                                        throws IOException
+          { super( portNumber ); }
+
+     private void processClientRequest( Socket client )
+                                             throws IOException
+          {
+          <B>AirlineServer</B>  handler
+          handler = new <B>AirlineServer</B>( client.getInputStream(),
+                                         client.getOutputStream());
+          Thread serverThread = new Thread( handler );
+          serverThread.setPriority( 4 );
+          serverThread.start();
+          }
+     }
+</PRE><PRE>
+class AirlineServer
+     {
+     //blah
+     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 10, Concurrent Java Server with Hinges Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Extending Server Code<BR>
+Using Inheritance<BR>
+Outcome<BR>
+</CENTER></B><BR>
+<IMG SRC="sever.gif" WIDTH=485 HEIGHT=302 ALIGN=baseline><P>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 10, Concurrent Java Server with Hinges Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>A New Hinge</H2>
+</CENTER><BR>
+Use an Interface<P>
+<PRE>interface ServerEngine extends Runnable
+     {
+     public ServerEngine newInstance( InputStream in, 
+                                        OutputStream out );
+     }
+
+class DateServer implements ServerEngine 
+     {
+     DataInputStream     input;
+     PrintStream     output;
+     
+     public ServerEngine newInstance( InputStream in, 
+                                        OutputStream out )
+          {
+          <B>return new DateServer( in, out );</B>
+          }
+          
+     public DateServer() {}
+          
+     public DateServer( InputStream in, OutputStream out )
+          {
+          input = new DataInputStream(in);
+          output = new PrintStream(out);
+          }
+</PRE>     <P>
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 10, Concurrent Java Server with Hinges Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>DateServer Continued</B><BR>
+</CENTER><BR>
+<PRE>     public void run()
+          {
+          try
+               {
+               String inputLine = input.readLine().toLowerCase();
+               if ( inputLine.startsWith("date") )
+                    {
+                    Date now = new Date();
+                    output.println(now.toString());
+                    }
+               input.close();
+               output.close();
+               }
+          catch ( IOException howToHandleThis )
+               {
+               // A topic to be covered later
+               }
+          }     
+     }</PRE><P>
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 10, Concurrent Java Server with Hinges Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>HingedConcurrentServer</B><BR>
+</CENTER><BR>
+<PRE>class HingedConcurrentServer
+     {
+     ServerSocket acceptor;
+     ServerEngine engineFactory;
+     
+     public HingedConcurrentServer( ServerEngine factory)  
+                                             throws IOException
+          {
+          this( 0, factory );
+          System.out.println("On port " + acceptor.getLocalPort());
+          }
+
+     public HingedConcurrentServer( int portNumber, 
+                    ServerEngine factory ) throws IOException
+          {
+          acceptor = new ServerSocket( portNumber );
+          engineFactory = factory;
+          }
+
+     public void run()  throws IOException
+          {
+          while (true)
+               {
+               Socket client = acceptor.accept();
+               processClientRequest( client );
+               }
+          }
+</PRE><P>
+<CENTER><PRE><hr><DIV ALIGN=right><pre><A name="slide11">Doc 10, Concurrent Java Server with Hinges Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</PRE><B>HingedConcurrentServer Continued</B><BR>
+</CENTER><BR>
+<PRE>     private  void processClientRequest( Socket client )
+               throws IOException
+          {
+          InputStream in = client.getInputStream();
+          OutputStream out = client.getOutputStream();
+
+          ServerEngine handler
+          handler = <B>engineFactory.newInstance</B>( in , out );
+
+          Thread serverThread = new Thread( handler );
+          serverThread.setPriority( 4 );
+          serverThread.start();
+          }
+     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 10, Concurrent Java Server with Hinges Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Using the HingedConcurrentServer<BR>
+</CENTER></B><BR>
+<PRE>class Test
+     {
+     public  static  void  main( String  args[] ) throws IOException
+          {
+          ServerEngine aFactory = new DateServer();
+          SimpleConcurrentServer test;
+          test = new SimpleConcurrentServer( aFactory );
+          test.run();
+          }
+     }
+</PRE><P>
+<CENTER><B>Other Servers</B><BR>
+</CENTER><P>
+<PRE>class Test
+     {
+     public  static  void  main( String  args[] ) throws IOException
+          {
+          ServerEngine aFactory = new AirlineServer();
+          SimpleConcurrentServer test;
+          test = new SimpleConcurrentServer( aFactory );
+          test.run();
+          }
+     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 10, Concurrent Java Server with Hinges Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Principle of Reusable Object-Oriented Design</H2>
+</CENTER><BR>
+Program to an interface,
+not an implementation<BR>
+<P>
+Note in Java or C++ we could have used an abstract class to
+create the <PRE>ServerEngine</PRE> interface<P>
+<CENTER><B>Benefits of programming to an interface</B><BR>
+</CENTER><BR>
+<UL>
+<LI> Client classes/objects remain unaware of the classes of
+objects they use, as long as the objects adhere to the
+interface the client expects<P>
+<LI> Client classes/objects remain unaware of the classes that
+implement these objects. Clients only know about the
+abstract classes (or interfaces) that define the interface.<hr><DIV ALIGN=right><pre><A name="slide14">Doc 10, Concurrent Java Server with Hinges Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Protection from Sloppy ServerEngines</H2>
+</CENTER></UL>
+<PRE>class ServerThread extends Thread
+     {
+     ServerEngine handlerFactory;
+     Socket client;
+     
+     public ServerThread( ServerEngine handlerFactory, Socket client)
+          {
+          this.handlerFactory = handlerFactory;
+          this.client = client;
+          }
+          
+     public void run()
+          {
+          try
+               {
+               InputStream in = client.getInputStream();
+               OutputStream out = client.getOutputStream();
+
+               Runnable clientHandler;
+               clientHandler = handlerFactory.newInstance( in, out); 
+               clientHandler.run();
+
+               in.close();
+               out.close();
+               client.close();
+               }
+          catch ( Exception howToHandleThis )
+               {// A topic to be covered later }
+          }</PRE><BR>
+<PRE>     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide15">Doc 10, Concurrent Java Server with Hinges Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Using ServerThread</B><BR>
+</CENTER><BR>
+<PRE>class SaferConcurrentServer
+     {
+     ServerSocket acceptor;
+     ServerEngine engineFactory;
+     
+     public SaferConcurrentServer( ServerEngine factory)  
+                                             throws IOException
+          {
+          this( 0, factory );
+          System.out.println("On port " + acceptor.getLocalPort());
+          }
+
+     public SaferConcurrentServer( int portNumber, 
+                         ServerEngine factory ) throws IOException
+          {
+          acceptor = new ServerSocket( portNumber );
+          engineFactory = factory;
+          }
+
+     public void run()  throws IOException
+          {
+          while (true)
+               {
+               Socket client = acceptor.accept();
+
+               Thread serverThread;
+               serverThread = new ServerThread(engineFactory, client);
+
+               serverThread.setPriority( 4 );
+               serverThread.start();
+               }
+          }
+     }<hr><DIV ALIGN=right><pre><A name="slide16">Doc 10, Concurrent Java Server with Hinges Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</PRE><CENTER><B>Test Program<BR>
+</CENTER></B><P>
+<PRE>import java.net.*;
+import java.io.*;
+import java.util.*;
+
+class Test
+     {
+     public  static  void  main( String  args[] ) throws IOException
+          {
+          ServerEngine aFactory = new DateServer();
+          SaferConcurrentServer  test;
+          test = new SaferConcurrentServer( aFactory );
+          test.run();
+          }
+     }
+
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide17">Doc 10, Concurrent Java Server with Hinges Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>A Java Hinge - forName()</H2>
+</CENTER><BR>
+<PRE>class Example
+     {
+     public String toString()
+          {
+          return "This is a simple class";
+          }
+     }
+
+class Test
+     {
+     public  static  void  main( String  args[] ) throws Exception
+          {
+          Class which = Class.forName( "Example" );
+          Object whichOne = which.newInstance();
+          System.out.println( whichOne.toString() );
+          }
+     }
+</PRE><BR>
+<CENTER><B>Output</B><BR>
+</CENTER>This is a simple class<P>
+<hr><DIV ALIGN=right><pre><A name="slide18">Doc 10, Concurrent Java Server with Hinges Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>The Magic Methods in Class</B><BR>
+</CENTER> <BR>
+<PRE>public static Class <B>forName</B>(String className) 
+                         throws ClassNotFoundException
+</PRE><BR>
+<PRE><DL>
+<DD>Returns the runtime Class descriptor for the specified Class.
+
+<DD><B>Parameters</B>: 
+<DL>
+<DD>className - the <B>fully qualified name</B>
+of the desired Class 
+</DL><DD>
+<DD><B>Throws</B>: ClassNotFoundException 
+<DL>
+<DD>If the Class could not be found. </DL>
+</DL>
+
+
+
+public Object <B>newInstance</B>() throws InstantiationException,
+                                        IllegalAccessException
+
+<DL>
+<DD>Creates a new instance of this Class. 
+
+<DD><B>Returns</B>: 
+<DL>
+<DD>the new instance of this Class. 
+
+</DL><DD><B>Throws</B>: InstantiationException 
+<DL>
+<DD>If you try to instantiate an abstract class or an interface, or if
+the instantiation fails for some other reason. 
+
+</DL><DD><B>Throws</B>: IllegalAccessException 
+<DL>
+<DD>If the class or initializer is not accessible. 
+</PRE></DL>
+</DL>
+<hr><DIV ALIGN=right><pre><A name="slide19">Doc 10, Concurrent Java Server with Hinges Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>JavaServer</H3>
+</CENTER><BR>
+<PRE>class JavaServer
+     {
+     ServerSocket acceptor;
+     ServerEngine engineFactory;
+     
+     public static void main( String[] arguments ) throws Exception
+          {
+          LabeledData parameters = new LabeledData();
+          parameters.fromCommandLine( arguments );
+          
+          String serverClass = parameters.getData( "Server" );
+          ServerEngine factory = createFactory( serverClass);  
+          
+          Integer port =  new Integer(      parameters.getData( "Port", "0") );
+          JavaServer aServer = new JavaServer( port.intValue(), factory );
+          
+          if (  parameters.containsKey( "Local" ) )
+               {
+               aServer.runLocal( );
+               return;
+               }
+               
+          if ( ! parameters.containsKey( "Port" ) )     
+               System.out.println( "Using port " +  aServer.getPort() );
+
+</PRE><PRE>          if ( parameters.containsKey( "Iterative" ) )
+               aServer.runIterative();
+          else
+               aServer.runConcurrent();
+          }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide20">Doc 10, Concurrent Java Server with Hinges Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>JavaServer Continued</B><BR>
+</CENTER><BR>
+<PRE>     private static ServerEngine createFactory( String factoryClass )
+                                                                  throws Exception
+          {
+          Class aFactoryClass = Class.forName( factoryClass );
+          return (ServerEngine) aFactoryClass.newInstance();
+          }
+          
+     
+     public JavaServer( ServerEngine factory)  throws IOException
+          {
+          this( 0, factory );
+          }
+
+     public JavaServer( int portNumber, ServerEngine factory ) 
+                                                                 throws IOException
+          {
+          acceptor = new ServerSocket( portNumber );
+          engineFactory = factory;
+          }
+
+     public int getPort()
+          {
+          return acceptor.getLocalPort();
+          }
+          
+     public void runLocal(  )
+          {
+          ServerEngine engine = engineFactory.newInstance( System.in,
+                                                                            System.out );
+          engine.run();
+          }
+</PRE><hr><DIV ALIGN=right><pre><A name="slide21">Doc 10, Concurrent Java Server with Hinges Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>JavaServer Continued</B><BR>
+</CENTER><BR>
+<PRE>     public void runConcurrent()  throws IOException
+          {
+          while (true)
+               {
+               Socket client = acceptor.accept();
+               Thread serverThread = new ServerThread( engineFactory,
+                                                                            client );
+               serverThread.setPriority( 4 );
+               serverThread.start();
+               }
+          }
+
+     public void runIterative()  throws IOException
+          {
+          while (true)
+               {
+               Socket client = acceptor.accept();
+               Thread serverThread = new ServerThread( engineFactory,
+                                                                                 client );
+               serverThread.run();
+               }
+          }
+     } //JavaServer
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide22">Doc 10, Concurrent Java Server with Hinges Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Using JavaServer</H3>
+</CENTER><BR>
+java JaverServer -Server DateServer<P>
+<DL>
+<DD>Runs a concurrent DateServer on random port</DL>
+<BR>
+java JaverServer -Server DateServer -Port 8888<P>
+<DL>
+<DD>Runs a concurrent DateServer on port 8888</DL>
+<BR>
+java JaverServer -Server DateServer -Iterative<P>
+<DL>
+<DD>Runs an iterative DateServer on random port<BR>
+</DL>
+java JaverServer -Server DateServer -Local<P>
+<DL>
+<DD>Runs an DateServer locally with I/O connected to standard
+in and standard out</DL>
+<P>
+<CENTER><B>Adding New Servers</B><BR>
+</CENTER><BR>
+1) Write a new class, say FooBarServer, that implements
+ServerEngine<P>
+2) Compile FooBarServer<P>
+3) Run JavaServer<P>
+<DL>
+<DD>java JaverServer -Server FooBarServer -Local</DL>
+<hr><DIV ALIGN=right><pre><A name="slide23">Doc 10, Concurrent Java Server with Hinges Slide # 23</A><A href="slide23.ram"><!slide23 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>JavaServer - The Picture</B><BR>
+</CENTER><P>
+<CENTER><IMG SRC="javaServer.gif" WIDTH=337 HEIGHT=156 ALIGN=baseline><BR>
+</CENTER><P>
+<CENTER><B>Concurrent JavaServer</B><BR>
+<IMG SRC="concurrentJavaServer.gif" WIDTH=332 HEIGHT=310 ALIGN=baseline><BR>
+
+
+</BODY>
+</HTML>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/conJavaServer/conJavaServer.html&width=5>
+</center>
+

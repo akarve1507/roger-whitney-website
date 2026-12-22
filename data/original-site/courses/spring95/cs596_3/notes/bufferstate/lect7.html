@@ -1,0 +1,316 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<HTML>
+
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+
+<TITLE>I/O Buffering</TITLE>
+
+<META NAME="AUTHOR" CONTENT="Andrew Scherpbier">
+
+<META NAME="DOCCOMM" CONTENT="">
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+<META NAME="CREATIM" CONTENT="1995:3:15:20:34:">
+
+<META NAME="VERSION" CONTENT="1">
+
+</HEAD>
+
+<BODY>
+
+<H2>
+<IMG src="http://www.sdsu.edu/graphics/sdsu_logo_6.gif" alt=SDSU >
+CS 596: Client Server Programming<BR>
+<CENTER>  Buffering and State Machines</H2>
+
+<P>
+San Diego State University -- <I>This page last updated March
+8, 1995</CENTER>  
+<IMG src="http://www.sdsu.edu/graphics/divider_red.gif" width=100% height=6 >
+</I>
+<UL>
+<LI><A HREF="#a1" >I/O Buffering</A>
+<LI><A HREF="#a2" >Review of Return Values</A>
+<LI><A HREF="#a3" >Program Structure</A>
+<LI><A HREF="#a4" >Program Structure</A>
+<LI><A HREF="#a5" >Program Structure Overall</A>
+<LI><A HREF="#a6" >Input Buffering</A>
+<LI><A HREF="#a7" >Input Buffering API (example)</A>
+<LI><A HREF="#a8" >Output Buffering API (example)</A>
+<LI><A HREF="#a9" >State Machines</A>
+<LI><A HREF="#a10" >State Machine Implementation</A>
+<LI><A HREF="#a11" >Switch</A>
+<LI><A HREF="#a12" >Actions</A>
+<LI><A HREF="#a13" >Realistic implementation</A>
+</UL>
+<HR>
+
+<H1>I/O Buffering</H1>
+
+<P>
+Async I/O using select()
+<P>
+Basic rules:
+<UL>
+<LI>One read or write per connection per call to select()
+<LI>Each write produces at least one TCP packet
+<LI>Data comes in as a byte stream, not lines
+<LI>Flow of execution is controlled by I/O, not the protocol
+</UL>
+
+<P>
+Both input and output should be buffered.
+<P>
+Input needs to be split up into lines or records.
+<P>
+Output needs to be converted into a byte stream.<HR>
+
+<H2><A NAME="a2">Review of Return Values</A></H2>
+
+<P>
+Return values for read() and write()
+<P>
+read():
+<DL>
+<DT>&gt;0
+<DD># of bytes read
+<DT>0
+<DD>End of file. Connection closed
+<DT>&lt;0
+<DD>Error condition
+</DL>
+
+<P>
+
+<P>
+write():
+<DL>
+<DT>&gt;=0
+<DD># of bytes actually written
+<DT>&lt;0
+<DD>Error condition
+</DL>
+
+<P>
+
+<P>
+Error codes that need special handling:
+<UL>
+<LI>EINTR
+<LI>EWOULDBLOCK
+</UL>
+<HR>
+
+<H2><A NAME="a3">Program Structure</A></H2>
+
+<P>
+For input:
+<UL>
+<LI>A buffer needs to sit between the read() calls and the protocol
+parser.
+<LI>The buffer will need to know about &quot;records&quot; that
+are expected in the protocol.
+<LI>Internally it needs to read until a complete record is available.
+</UL>
+<HR>
+
+<H2><A NAME="a4">Program Structure</A></H2>
+
+<P>
+For output:
+<UL>
+<LI>A buffer needs to sit between the protocol output and the
+write calls.
+<LI>The buffer will combine small chunks of data into a larger
+stream.
+<LI>Each call to write will write as much of this larger stream
+as posible.
+</UL>
+<HR>
+
+<H2><A NAME="a5">Program Structure Overall</A></H2>
+
+<PRE>
+<TT>setup;
+for ever
+{
+    clear readfds and writefds;
+    for each client
+    {
+        set bits in readfds and writefds;
+    }
+    set readfds bit for passive socket;
+    result = select(...)
+    for each client
+    {
+        if bits set in readfds or writefs
+            deal with it;
+    }
+    if bit for passive socket is set,
+        accept new connection;
+}</TT>
+</PRE>
+<HR>
+
+<H2><A NAME="a6">Input Buffering</A></H2>
+
+<P>
+Two interfaces to the buffer:
+<UL>
+<LI>Calls caused by select() (I/O)
+<LI>Calls caused by the protocol engine
+</UL>
+
+<P>
+Select interface caused the buffer to call read() and fill its
+internal holding area.
+<P>
+Once a complete record is available, it needs to let the protocol
+engine know.
+<P>
+The protocol engine will then request records.<HR>
+
+<H2><A NAME="a7">Input Buffering API (example)</A></H2>
+
+<P>
+void DataAvailable(int fd)Tells the buffer that it needs to call
+read() on the given filedescriptor.
+<P>
+int HasRecord()Is TRUE if at least one complete record is available.
+<P>
+Record GetRecord()Returns one record.<HR>
+
+<H2><A NAME="a8">Output Buffering API (example)</A></H2>
+
+<P>
+FlushBuffer(int fd)Tells the buffer that it is allowed to write
+data to the file descriptor.
+<P>
+WriteToClient(Record someRecord)Writes a complete record into
+the buffer.
+<P>
+int IsEmpty()Returns TRUE if the output buffer is empty.<HR>
+
+<H1><A NAME="a9">State Machines</A></H1>
+
+<P>
+Use a state machine to process your protocol
+<P>
+You are NOT required to be fluent in Finite Automata theory to
+use state machines!
+<P>
+Sample protocol: SPOP (Simple POP)
+<P>
+Commands allowed:
+<UL>
+<LI>USER
+<LI>PASS
+<LI>LIST
+<LI>QUIT
+</UL>
+<HR>
+
+<H2><A NAME="a10">State Machine Implementation</A></H2>
+
+<P>
+Two general methods:
+<UL>
+<LI>Table
+<LI>Switch
+</UL>
+
+<P>
+Table:<HR>
+
+<PRE>
+              <B>1</B>          <B>2</B>         <B>3</B>         
+<B>4</B>        <B>5</B>    
+<B>USER</B>          2          5         5         4        5    
+<B>PASS</B>          5          3         5         4        5    
+<B>LIST</B>          5          5         3         4        5    
+<B>QUIT</B>          4          4         4         4        4    
+</PRE>
+<HR>
+
+<H2><A NAME="a11">Switch</A></H2>
+
+<PRE>
+switch (state)
+    case 1:
+        switch (input)
+            case USER: state = 2;
+            case QUIT: state = 4;
+            default: state = 5;
+    case 2:
+        switch (input)
+            case PASS: state = 3;
+            case QUIT: state = 4;
+            default: state = 5;
+    case 3:
+        switch (input)
+            case LIST: state = 3;
+            case QUIT: state = 4;
+            default: state = 5;
+    case 4:
+        state = 4;
+    case 5:
+        switch (input)
+            case QUIT: state = 4;
+            default: state = 5;
+</PRE>
+<HR>
+
+<H2><A NAME="a12">Actions</A></H2>
+
+<P>
+A state machine would do not good without some actions.
+<P>
+The default action for any given state and input is to go to the
+state specified by the machine.
+<P>
+Actions can determine which state to pick next:
+<P>
+In POP the username and password need to be verified:
+<UL>
+<LI>Valid password --&gt; Allow RETR, LIST, etc
+<LI>Invalid password --&gt; Go back to initial login state
+</UL>
+<HR>
+
+<H2><A NAME="a13">Realistic implementation</A></H2>
+
+<PRE>
+typedef struct
+{
+    char *command;
+    int (*function)();
+    int valid_in;
+    int win;
+    int lose;
+} vector;
+vector switchtable[] =
+{
+    {&quot;user&quot;, user, AUTH1, AUTH2, AUTH1},
+    {&quot;pass&quot;, pass, AUTH2, TRANS, AUTH},
+        .
+        .
+        .
+    {NULL, NULL, 0, 0, 0}
+}; 
+</PRE>
+
+</BODY>
+
+</HTML>

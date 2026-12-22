@@ -1,0 +1,455 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 660: Amortized Analysis
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 660: Combinatorial Algorithms<br>
+<center>
+Amortized Analysis
+</center>
+</H2>
+<CENTER>
+<A HREF="../../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated September 12, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Amortized Analysis Lecture</h3></center>
+<ol>
+<li><a href="Amortized.html#RTFToC1">Reference</a>
+<li><a href="Amortized.html#RTFToC2">Amortized Analysis</a><ol>
+<li><a href="Amortized.html#RTFToC3">Aggregate Method</a>
+<li><a href="Amortized.html#RTFToC4">Accounting Method</a>
+<li><a href="Amortized.html#RTFToC5">Potential Method</a></ol></ol>
+<hr><center><h2>
+<a name="RTFToC1">Reference</a></h2></center>
+<i>Introduction to Algorithms </i>by Cormen, Leiserson, Rivest. Chapter 18
+
+<hr><center><h2>
+<a name="RTFToC2">Amortized
+Analysis
+</a></h2></center>
+<br>
+In a sequence of operations on a data structure often the worst case can not
+occur in each operation<br>
+<br>
+
+
+<center>
+Example - Move-to-Front
+</center>
+<br>
+Assume we have a list of n = 2k items:  a1, a2, ..., an<br>
+<br>
+Will perform n accesses on the list<br>
+<br>
+Will access item a1 n/2 times<br>
+<br>
+<br>
+Worst case access requires n compares<br>
+<br>
+Thus worst case cost for n access is O(n*n)?????<br>
+<br>
+<br>
+At most 1 + n/2 accesses require n comparisons!<br>
+<br>
+<br>
+Once item a1 is accessed it will not make it to the end of the list<br>
+<br>
+<br>
+<br>
+<b>Amortized Analysis</b> gives the average performance of each operation in
+the worst case
+
+<hr><b><center>
+Example - Incrementing a k-bit binary counter
+</center></b>
+<br>
+Let  A[0..k-1] be an array of bits representing a number X<br>
+<br>
+A[0]  - low order bit,  so   
+<IMG SRC="Amortized1.GIF"><br>
+length[A] = k<br>
+<br>
+Start with X = 0<br>
+<br>
+Increment (A)<br>
+
+
+<dl><dl>
+<dt>J = 0
+<dt>while J &lt; length[A] and A[J] == 1  do <dl>
+<dt>A[J] = 0
+<dt>J = J + 1</dl>
+<dt>end while
+<dt>
+<dt>if J &lt; length[A] then<dl>
+<dt>A[J] = 1</dl>
+<dt>end if</dl></dl>
+end Increment<br>
+<br>
+Count bits flipped <br>
+<br>
+Worst Case<br>
+
+
+<dl><dl>
+<dt>Increment flips k bits in worst case
+<dt>
+<dt>Sequence of n Increment operations takes O(nk)
+<dt></dl></dl>
+
+<hr><center><h3>
+<a name="RTFToC3">Aggregate
+Method
+</a></h3></center>
+<br>
+T(n) = all work done in worst case in sequence of n operations<br>
+<br>
+Amortized cost per operation is T(n)/n<br>
+
+
+<pre>
+	X	A[4]	A[3]	A[2]	A[1]	A[0]	Total Cost
+	0	0	0	0	0	0	0
+	1	0	0	0	0	1	1
+	2	0	0	0	1	0	3
+	3	0	0	0	1	1	4
+	4	0	0	1	0	0	7
+	5	0	0	1	0	1	8
+	6	0	0	1	1	0	10
+	7	0	0	1	1	1	11
+	8	0	1	0	0	0	15
+	9	0	1	0	0	1	16
+</pre>
+
+<br>
+A[0] flips each time Increment is called  	n<br>
+A[1] flips every other time  	
+<IMG SRC="Amortized2.GIF"><br>
+A[1] flips every fourth time	
+<IMG SRC="Amortized3.GIF"><br>
+A[J] flips every 2**J  time	
+<IMG SRC="Amortized4.GIF"><br>
+Total number of flips is:  
+<IMG SRC="Amortized5.GIF"><br>
+<br>
+So amortized cost of each operation is 2 = O(1)
+
+<hr><center><h3>
+<a name="RTFToC4">Accounting
+Method
+</a></h3></center>
+<br>
+Assign an <b>amortized cost</b> to each operation<br>
+<br>
+Amortized cost may be more or less than the actual cost<br>
+<br>
+If amortized cost is more than the actual cost of the operation assign the
+difference to part of the data structure as a credit<br>
+<br>
+No negative credit allowed<br>
+<br>
+Total amortized cost is &gt;= total worst case cost <br>
+<br>
+
+
+<b><center>
+Example - binary counter
+</center></b>
+<br>
+Amortized cost of setting bit to 1		2 units<br>
+
+
+<dl><dl>
+<dt>1 unit to pay for setting bit to 1
+<dt>
+<dt>1 unit stored with bit
+<dt></dl></dl>
+<br>
+Amortized cost of setting bit to 0		0 units<br>
+
+
+<dl><dl>
+<dt>Only a 1-bit is set to 0,  
+<dt>
+<dt>All 1-bits have credit of one unit
+<dt>
+<dt>This pays for setting bit to 0</dl></dl>
+Increment (A)<br>
+
+
+<pre>
+	J = 0
+	while J &lt; length[A] and A[J] == 1  do 
+		A[J] = 0							Cost 0
+		J = J + 1
+	end while
+
+	if J &lt; length[A] then
+		A[J] = 1							Cost 2
+	end if
+</pre>
+end
+Increment<br>
+<br>
+
+
+<pre>
+	X	A[4]	A[3]	A[2]	A[1]	A[0]	Amortized cost
+	0	0	0	0	0	0	0
+	1	0	0	0	0	1 (1)	2
+	2	0	0	0	1 (1)	0	4
+	3	0	0	0	1 (1)	1 (1)	6
+	4	0	0	1 (1)	0	0	8
+	5	0	0	1 (1)	0	1 (1)	10
+	6	0	0	1 (1)	1 (1)	0	12
+	7	0	0	1 (1)	1 (1)	1 (1)	14
+	8	0	1 (1)	0	0	0	16
+	9	0	1 (1)	0	0	1 (1)	18
+</pre>
+
+<hr><b><center>
+Example - Move-to-Front
+</center></b>
+<br>
+Assume we have a list of n = 2k items:  a1, a2, ..., an<br>
+<br>
+Will perform n accesses on the list<br>
+<br>
+Will access item a1 n/2 times<br>
+<br>
+Amortized costs:<br>
+
+
+<dl><dl>
+<dt>First access of a
+<dd>		initial location of a  &lt;= n
+<dt>
+<dt>All other access of a
+<dd>	1
+<dt>
+<dt>Accessing a non-a item
+<dd>actual cost + 1 &lt;= n +1
+<dt>
+<dd>					assign credit to a
+<dt></dl></dl>
+
+<pre>
+a,	b,	c,	d,	e		Amortized cost
+b,	a(1),	c,	d,	e	accessed b 	2
+c,	b,	a(2),	d,	e	accessed c	4
+a,	c,	b,	d,	e	accessed a	1
+e	a(1),	c,	b,	d	accessed e	6
+a,	c,	b,	d,	e	accessed a	1
+a,	c,	b,	d,	e	accessed a	1
+</pre>
+<br>
+(Amortized cost of all accesses of a) &lt;= n + n/2 - 1 = 3n/2  - 1<br>
+<br>
+(Amortized cost of accessing all non-a items) &lt;= n*(n+1)/2<br>
+<br>
+(Total Cost) &lt;= (4n + n*n)/2 -1,  (Average Cost/access) &lt;= 4 + n/2
+
+<hr><center><h3>
+<a name="RTFToC5">Potential
+Method
+</a></h3></center>
+<br>
+Assign an <b>amortized cost</b> to each operation<br>
+<br>
+Amortized cost may be more or less than the actual cost<br>
+<br>
+If amortized cost is more than the actual cost of the operation assign the
+difference the entire data structure as potential energy<br>
+<br>
+ck= actual cost of operation k<br>
+<br>
+<IMG SRC="Amortized6.GIF">=
+amortized cost of operation k<br>
+<br>
+Dk = the state of the data structure after applying k'th operation to Dk<br>
+<br>
+<IMG SRC="Amortized7.GIF">
+= potential associated with Dk<br>
+<br>
+<IMG SRC="Amortized8.GIF"><br>
+<br>
+<IMG SRC="Amortized9.GIF"><br>
+So if 
+<IMG SRC="Amortized10.GIF">&gt;=0
+then 
+<IMG SRC="Amortized11.GIF">
+is an upper bound on total cost of the algorithm
+
+<hr><b><center>
+Example - binary counter
+</center></b>
+<br>
+Potential = number of 1's in the counter<br>
+<br>
+if the k'th operation sets tk bits to 0 the actual cost is tk + 1<br>
+<br>
+<IMG SRC="Amortized12.GIF">=1
+-  tk <br>
+<br>
+so <br>
+<br>
+<IMG SRC="Amortized13.GIF">
+= 2<br>
+<br>
+<br>
+<br>
+How to find 
+<IMG SRC="Amortized14.GIF">?
+
+<hr><b><center>
+Dynamic Tables
+</center></b>
+<b></b><br>
+<b></b>Table -&gt; pointer to a table<br>
+<br>
+Number -&gt; number of items in the table<br>
+<br>
+Size -&gt; size of the table<br>
+<br>
+<br>
+AddToTable(x)<br>
+
+
+<dl><dl>
+<dt>if Number == Size then<dl>
+<dt>
+<dt>allocate NewTable with size 2*Size
+<dt>
+<dt>insert all items from Table to newTable
+<dt>
+<dt>free Table
+<dt>
+<dt>Table = NewTable 
+<dt>
+<dt>Size = 2 * Size</dl></dl></dl>
+
+
+<dl><dl>
+<dt>end if
+<dt>
+<dt>insert x into Table
+<dt>
+<dt>Number = Number + 1
+<dt></dl></dl>
+end insert
+
+<hr><b><center>
+How many inserts are done by N AddToTable?
+</center></b>
+<br>
+<br>
+Amortized Cost per AddToTable	3 inserts<br>
+<br>
+<br>
+Table after moving from size 4 to size 8<br>
+<br>
+Perform 4 AddToTable operations<br>
+<br>
+
+
+<pre>
+	X	X	X	X								
+	
+	X	X	X	X	Y(2)						
+	
+	X	X	X	X	Y(2)	Y(2)				
+	
+	X	X	X	X	Y(2)	Y(2)	Y(2)		
+	
+	X	X	X	X	Y(2)	Y(2)	Y(2)	Y(2)
+</pre>
+<br>
+<br>
+<br>
+1/2 the table has 2 credits<br>
+<br>
+One credit per item to pay for the move to next size table<br>
+<br>
+
+
+<pre>
+X	X	X	X	Y	Y	Y	Y																
+</pre>
+
+<hr><b><center>
+Table Expansion and Contraction
+</center></b>
+<br>
+Policy<br>
+
+
+<dl><dl>
+<dt>When table becomes full move to table twice the size
+<dt>
+<dt>When table contracts to 1/4 full, move to table 1/2 size</dl></dl>
+<br>
+<br>
+Let load = (Size of table) / (number of items in the table)<br>
+<br>
+<br>
+Amortized Cost<br>
+
+
+<dl><dl>
+<dt>Inserting when load &gt;= 1/2
+
+<dd>	3 units<dt>
+<dt>Inserting when load &lt; 1/2
+<dd>	0 units
+<dt>
+<dt>Deleting when load &gt; 1/2
+<dd>	0 units
+<dt>
+<dt>Deleting when load &lt;= 1/2
+<dd>		2 units</dl></dl>
+
+
+<pre>
+	X	X	X	X								
+	X	X	X	X	Y(2)						
+	X	X	X	X								
+	X	X	X	(1)								
+	X	X	(1)	(1)								
+	X	X								
+</pre>
+
+<hr><b><center>
+Linked List vs. Dynamic Array
+</center></b>
+
+<b><center>
+Unordered List
+</center></b>
+<br>
+Amortized Costs per operation over n operations<br>
+
+
+<pre>
+			linked List	Dynamic Array
+	
+	Insertion	1 call to new	lg(n)/n call to new
+	
+			set two links	3 data moves
+	
+</pre>
+
+<pre>
+Deletion after find	two links	3 data moves
+	
+			1 delete	lg(n)/n call to new
+</pre>
+<br>
+</body></html>

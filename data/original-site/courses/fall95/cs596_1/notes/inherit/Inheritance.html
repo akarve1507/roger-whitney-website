@@ -1,0 +1,2241 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 596 OODP: Inheritance
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596 OODP<br>
+<center>
+Inheritance
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated Oct. 28, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of InheritanceLecture</h3></center>
+<ol>
+<li><a href="Inheritance.html#RTFToC1">Inheritance</a><ol>
+<li><a href="Inheritance.html#RTFToC2">Overriding Parent's Function</a>
+<li><a href="Inheritance.html#RTFToC3">Overriding Parent's Data</a>
+<li><a href="Inheritance.html#RTFToC4">Accessing Parents Private Data/Functions</a>
+<li><a href="Inheritance.html#RTFToC5">Base Class Initialization</a>
+<li><a href="Inheritance.html#RTFToC6">Public, Protected, Private Base Classes</a><ol>
+<li><a href="Inheritance.html#RTFToC7">Protected Inheritance</a>
+<li><a href="Inheritance.html#RTFToC8">Private Inheritance</a>
+<li><a href="Inheritance.html#RTFToC9">Exempting Individual Members</a></ol>
+<li><a href="Inheritance.html#RTFToC10">Inheritance is not Overloading</a>
+<li><a href="Inheritance.html#RTFToC11">Copy Constructors and Inheritance</a>
+<li><a href="Inheritance.html#RTFToC12">Multiple Inheritance</a><ol>
+<li><a href="Inheritance.html#RTFToC13">Name Ambiguity</a></ol>
+<li><a href="Inheritance.html#RTFToC14">Virtual Base Class</a>
+<li><a href="Inheritance.html#RTFToC15">Inheritance and Types</a></ol>
+<li><a href="Inheritance.html#RTFToC16">Virtual Functions</a><ol>
+<li><a href="Inheritance.html#RTFToC17">Virtual and Memory Leaks</a>
+<li><a href="Inheritance.html#RTFToC18">More Assignment Problems In C++</a></ol></ol>
+<hr><center><h2>
+<a name="RTFToC1">Inheritance</a></h2></center>
+
+
+<center>
+<IMG SRC="Inheritance1.GIF">
+</center>
+
+<hr><b><center>
+Inheritance
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class BankAccount 					// Base Class
+{	public :		
+		float balance;
+		transaction(float amount);                    };
+
+BankAccount::transaction(float amount)
+{	balance += amount;}
+
+
+class CheckingAccount : public BankAccount 	// Derived Class
+{
+	public:
+		check(float amount);
+};
+
+
+CheckingAccount::check(float amount)
+{
+	transaction(-amount);
+}
+
+main()
+{
+	CheckingAccount me;
+
+	me.balance = 100;
+	me.check(50);
+	cout &lt;&lt; me.balance &lt;&lt; "\n";
+}
+</pre>
+
+<hr><b><center>
+Inheritance Defined
+</center></b>
+
+<b><center>
+
+</center></b>
+
+<pre>
+class Top {};
+
+class Bottom : public Top {};
+
+
+
+</pre>
+<ul>
+<li>	Base (Parent, or Super) Class</ul>
+<dl><dl>
+<dt>Class which is inherited from</dl></dl>
+
+<pre>
+
+
+</pre>
+<ul>
+<li>	Derived (Child, or Sub) Class</ul>
+<dl><dl>
+<dt>Class which inherits from one or more Base classes</dl></dl>
+
+<pre>
+
+
+</pre>
+<ul>
+<li>	Inheritance</ul>
+<dl><dl>
+<dt>A derived class inherits all members of its base class except:</dl></dl>
+
+<pre>
+<dl>
+<dt>constructors
+<dt>
+<dt>destructors
+<dt>
+<dt>assignment operators</dl>
+
+
+
+</pre>
+
+<dl><dl>
+<dt>A derived class inherits but can not access private members of its base
+class</dl></dl>
+
+<hr><b><center>
+Access Parent's Members
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount 					// Base Class
+{	public :		
+		float balance;
+		void transaction(float amount) {	balance += amount;}
+};
+
+
+class CheckingAccount : public BankAccount 	// Derived Class
+{
+	public:
+		void check(float amount);
+		void addInterest();
+		
+};
+
+void CheckingAccount::check(float amount) {
+	transaction( -amount );
+}
+
+void CheckingAccount::addInterest() {
+	balance += balance * 0.23;
+}
+
+main()
+{
+	CheckingAccount me;
+
+	me.balance = 100;
+	me.check(50);
+	cout &lt;&lt; me.balance &lt;&lt; "\n";
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC2">Overriding
+Parent's Function
+</a></h3></center>
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount 					// Base Class
+{	public :		
+		float balance;
+		void transaction(float amount) {	balance += amount;}
+};
+
+
+class CheckingAccount : public BankAccount 	// Derived Class
+{
+	public:
+		void transaction(float amount);
+};
+
+void CheckingAccount::transaction(float amount) {
+	balance += amount - 0.1;
+}
+
+
+main()
+{
+	CheckingAccount me;
+
+	me.balance = 100;
+	me.transaction(50);
+	cout &lt;&lt; me.balance &lt;&lt; "\n";		// prints 149.9
+}
+</pre>
+
+<hr><b><center>
+Accessing Parent's Overridden Function
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount 					// Base Class
+{	public :		
+		float balance;
+		void print() {	cout &lt;&lt; "Parent\n";}
+};
+
+
+class CheckingAccount : public BankAccount 	// Derived Class
+{
+	public:
+		void print();
+		
+};
+
+void CheckingAccount::print() {
+	BankAccount::print();
+	cout &lt;&lt; " Child\n";
+}
+
+
+main()
+{
+	CheckingAccount me;
+	me.print();
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Parent
+ Child
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC3">Overriding
+Parent's Data
+</a></h3></center>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class BankAccount 					// Base Class
+{	public :		
+		float balance;
+		BankAccount() { balance = 0;}
+		void print() {	cout &lt;&lt; balance &lt;&lt; " Parent\n";}
+		void transaction(float amount) {	balance += amount;}
+};
+
+class CheckingAccount : public BankAccount 	// Derived Class
+{
+	public:
+		float balance;
+		CheckingAccount(int a = 0) { balance = a;}
+		void print();
+};
+
+void CheckingAccount::print() {
+	BankAccount::print();
+	cout &lt;&lt; balance &lt;&lt; " Child\n";
+}
+
+main(){
+	CheckingAccount me(200);
+	me.transaction(100);	
+	me.print();
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+100 Parent<br>
+200 Child
+
+<hr><b><center>
+More Inheritance
+</center></b>
+
+<pre>
+
+
+class Top
+{
+	public:
+		int SeeMe;
+	protected:
+		int HideAndSeek;
+	private:
+		int Hiden;
+};
+
+class Bottom :  public Top
+{
+	public:
+		void tryThisOut() 
+		{
+			SeeMe = 1;
+			HideAndSeek = 2;
+			Hiden = 3;			// illegal - private member
+		}
+};
+
+main()
+{
+	Bottom Barrel;
+
+	Barrel.SeeMe = 10;
+	Barrel.HideAndSeek = 20;		// illegal - protected member
+	Barrel.Hiden = 30;				// illegal
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC4">Accessing
+Parents Private Data/Functions
+</a></h3></center>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class Top{
+	public:
+		int SeeMe;
+
+		Top() 	{ Hiden = 10; }
+
+		void increaseHiden( int amount ) { Hiden += amount;}
+
+		void print ( ostream&amp; output ) {
+			output &lt;&lt; "SeeMe " &lt;&lt; SeeMe 
+				&lt;&lt; " Hiden " &lt;&lt; Hiden &lt;&lt; endl;
+		}
+
+	private:
+		int Hiden;
+};
+
+class Bottom :  public Top  {
+	public:
+		void tryThisOut() {
+			SeeMe = 1;
+			increaseHiden( 23 );
+		}
+};
+
+main()  {
+	Bottom Barrel;
+
+	Barrel.tryThisOut();
+	Barrel.print( cout );	// prints SeeMe 1 Hiden 33
+}
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC5">Base
+Class Initialization
+</a></h3></center>
+
+<b><center>
+Simple Base Only
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+class Top
+{	public:
+		int a, b;
+
+		Top()
+		{ 	a = 5;	b = 10;
+			cout &lt;&lt; "In Top\n";
+		}
+};
+
+class Bottom : public Top
+{	public:
+		float c;
+
+};
+
+
+void main()
+{	
+	Bottom rung;			// prints In Top
+}
+
+
+Top's constructor is not inherited by Bottom.
+Bottoms default constructor calls Top's constructor.
+</pre>
+
+<hr><b><center>
+Base Class Initialization
+</center></b>
+
+<b><center>
+Simple Both Classes
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+class Top
+{	public:
+		int a, b;
+
+		Top()
+		{ 	a = 5;	b = 10;
+			cout &lt;&lt; "In Top\n";
+		}
+};
+
+class Bottom : public Top
+{	public:
+		float c;
+		Bottom() { cout &lt;&lt; "In Bottom\n";}
+};
+
+
+
+void main()
+{	
+	Bottom rung;
+
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+
+In Top
+In Bottom
+</pre>
+
+<hr><b><center>
+Base Class Initialization
+</center></b>
+
+<b><center>
+Derived Class Only
+</center></b>
+
+<center>
+
+</center>
+
+<pre>
+#include &lt;iostream.h&gt;
+class Top
+{	public:
+		int a, b;
+};
+
+
+class Bottom : public Top
+{	public:
+		float c;
+		Bottom() { cout &lt;&lt; "In Bottom\n";}
+};
+
+
+void main()
+{	
+	Bottom rung;
+
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+
+In Bottom
+
+</pre>
+
+<hr><b><center>
+Base Class Initialization
+</center></b>
+
+<b><center>
+Be careful
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+class Top
+{	public:
+		int a, b;
+
+		Top(int x, int y)
+		{ 	a = x;	b = y;
+			cout &lt;&lt; "In Top\n";
+		}
+
+};
+
+class Bottom : public Top
+{	public:
+		float c;
+		Bottom() { cout &lt;&lt; "In Bottom\n";}	// Compile error
+};
+
+
+void main()
+{	
+	Bottom rung;			
+}
+</pre>
+
+<hr><b><center>
+Base Class Initialization
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+class Top
+{	public:
+		int a, b;
+
+		Top(int x, int y)
+		{ 	a = x;	b = y;	cout &lt;&lt; "In Top\n";}
+};
+
+class Bottom : public Top
+{	public:
+		float c;
+		Bottom(float w, int x, int y);
+};
+
+Bottom::Bottom(float w, int x, int y):  Top( x, y )
+{
+	cout &lt;&lt; "In Bottom\n";
+	c = w;
+	a = 10;				// Bad style
+}
+
+main()  {	
+	Bottom rung(1, 2, 3);
+	cout &lt;&lt; rung.c &lt;&lt; "\n" &lt;&lt; rung.a &lt;&lt; "\n";
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+In Top
+In Bottom
+1
+10
+</pre>
+
+<hr><b><center>
+Base Class Initialization
+</center></b>
+
+<b><center>
+Don't Initialize Parents Data in Initialization Phase
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+class Top
+{	public:
+		int a, b;
+
+		Top( int x = 0, int y =5 )
+		{ 	a = x;	b = y;	cout &lt;&lt; "In Top\n";}
+};
+
+class Bottom : public Top
+{	public:
+		float c;
+		Bottom(float w, int x, int y);
+};
+
+Bottom::Bottom(float w, int x, int y):   a(4)
+								// compile error
+{
+	cout &lt;&lt; "In Bottom\n";
+	c = w;
+}
+
+main()  {	
+	Bottom rung(1, 2, 3);
+	cout &lt;&lt; rung.c &lt;&lt; "\n" &lt;&lt; rung.a &lt;&lt; "\n";
+}
+</pre>
+
+
+<hr><b><center>
+Hiding Constructors - Why?
+</center></b>
+<br>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class Top {
+	public :
+		int Hi;
+
+	protected:
+		Top(int a = 0) { Hi = a;}
+};
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+		Bottom(int a = 5, int b = 10) : Top(a) { Bye = b;}
+
+		void print() { cout &lt;&lt; Hi &lt;&lt; " " &lt;&lt; Bye &lt;&lt; endl; }
+};
+
+main() {
+	//Top 	CanNotCreate;	compile error
+
+	Bottom 		OK( 10, 10 );
+
+	Copy.print();
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+10 10<br>
+
+
+<hr><b><center>
+Even More Inheritance
+</center></b>
+
+<hr><center><h3>
+<a name="RTFToC6">Public,
+Protected, Private Base Classes
+</a></h3></center>
+
+<pre>
+
+</pre>
+Public
+
+<dl><dl>
+<dt>inherited members of a public base class maintain access level in a derived
+class</dl></dl>
+
+<pre>
+
+
+</pre>
+Protected
+
+<dl><dl>
+<dt>inherited public and protected members of a protected base class become
+protected members in a derived class
+<dt>
+<dt>protected base classes are new to C++ version 3.0</dl></dl>
+
+<pre>
+
+</pre>
+Private
+
+<dl><dl>
+<dt>inherited public and protected members of a private base class become
+private members in a derived class</dl></dl>
+
+<hr><center><h4>
+<a name="RTFToC7">Protected
+Inheritance
+</a></h3></center>
+
+<pre>
+
+class Top
+{
+	public:
+		int SeeMe;
+	protected:
+		int HideAndSeek;
+	private:
+		int Hiden;
+};
+
+class Bottom :  protected Top
+{
+	public:
+		void tryThisOut() 
+		{
+			SeeMe = 1;
+			HideAndSeek = 2;
+			Hiden = 3;			// illegal - private member
+		}
+};
+
+main()
+{
+	Bottom Barrel;
+
+	Barrel.SeeMe = 10;			// illegal - protected member
+	Barrel.HideAndSeek = 20;		// illegal - protected member
+	Barrel.Hiden = 30;				// illegal - protected member
+}
+</pre>
+
+<hr><center><h4>
+<a name="RTFToC8">Private
+Inheritance
+</a></h3></center>
+
+<pre>
+
+class Top
+{
+	public:
+		int SeeMe;
+};
+
+class Middle : private Top
+{
+	public:
+		void WatchThis()
+		{
+			SeeMe = 10;}			// Ok is private member
+};
+
+class Bottom :  public Middle
+{
+	public:
+		void tryThisOut() 
+		{
+			SeeMe = 1;	// illegal - private member of base class
+		}
+};
+
+main()
+{
+	Bottom Barrel;
+
+	Barrel.SeeMe = 10;			// illegal - private member
+}
+</pre>
+
+<hr><center><h4>
+<a name="RTFToC9">Exempting
+Individual Members
+</a></h3></center>
+
+<pre>
+
+class Top
+{
+	public:
+		int SeeMe;
+		int HideMe;
+	protected:
+		int ProtectMe;
+};
+
+class Middle : private Top
+{	public:
+		Top::SeeMe;
+	protected:
+		Top::ProtectMe;
+};
+
+class Bottom :  public Middle
+{	public:
+		void tryThisOut() 
+		{
+			SeeMe = 1;				// Ok
+			HideMe= 1;	// illegal - private member of base class
+			ProtectMe= 1;			// Ok 
+		}
+};
+
+main()
+{	Bottom Barrel;
+	Barrel.SeeMe = 10;			// OK
+	Barrel.HideMe= 10;			// illegal - private member
+	Barrel.ProtectMe= 10;			// illegal - private member
+}
+</pre>
+
+<hr><b><center>
+Exempting Individual Members
+</center></b>
+
+<b><center>
+Can't Exempt Higher Than Original Access
+</center></b>
+
+
+<pre>
+class Top
+{
+	public:
+		int SeeMe;
+		int HideMe;
+	protected:
+		int ProtectMe;
+};
+
+class Middle : protected Top
+{	public:
+		Top::ProtectMe;		// error
+};
+
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC10">Inheritance
+is not Overloading
+</a></h3></center>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class Top
+{
+	public:
+		void WhatIsMyName(char *string) {	cout &lt;&lt; "Roger\n";};
+};
+
+class Bottom :  public Top
+{	
+	public:
+		void WhatIsMyName(int a) {	cout &lt;&lt; "Whitney\n";};
+
+		void WhereAmI(char *string)  {	cout &lt;&lt; "Here\n";}
+
+		void WhereAmI(int a)  	{	cout &lt;&lt; "There\n";}
+};
+
+main()
+{
+	Bottom Pit;
+	
+	Pit.WhereAmI(5);				// prints There
+	Pit.WhereAmI("Hi Mom");		// prints Here
+	Pit.WhatIsMyName(5);			// prints Whitney
+	Pit.WhatIsMyName("Hi Dad");	// illegal
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC11">Copy
+Constructors and Inheritance
+</a></h3></center>
+
+<b><center>
+Parent Has Copy, Child Does Not
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class Top {
+	public :
+		int Hi;
+		Top(int a = 0) { Hi = a;}
+
+		Top( const Top&amp; object ) { 
+			Hi = object.Hi + 5; 
+			cout &lt;&lt; " Parent Hi" &lt;&lt; Hi &lt;&lt; endl;
+		};
+};
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+		Bottom(int a = 5, int b = 10) : Top(a) { Bye = b;}
+
+		void print() { cout &lt;&lt; Hi &lt;&lt; " " &lt;&lt; Bye &lt;&lt; endl; }
+};
+
+main() {
+	Bottom 		Start( 10, 10 );
+	Bottom 		Copy = Start;
+
+	Copy.print();
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+ Parent Hi15<br>
+15 10<br>
+
+
+<hr><b><center>
+Copy Constructors and Inheritance
+</center></b>
+
+<b><center>
+Child Has Copy, Parent Does Not
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class Top {
+	public :
+		int Hi;
+		Top(int a = 0) { Hi = a;}
+};
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+		Bottom(int a = 5, int b = 10) : Top(a) { Bye = b;}
+
+		Bottom ( const Bottom&amp; object ) {
+			Bye = object.Bye + 10;
+			cout &lt;&lt; "In Child \n";
+		}
+		void print() { cout &lt;&lt; Hi &lt;&lt; " " &lt;&lt; Bye &lt;&lt; endl; }
+};
+
+main() {
+	Bottom 		Start( 10, 10 );
+	Bottom 		Copy = Start;
+
+	Copy.print();
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+In Child <br>
+0 20
+
+<hr><b><center>
+Copy Constructors and Inheritance
+</center></b>
+
+<b><center>
+Better Child Copy???
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class Top {
+	public :
+		int Hi;
+		Top(int a = 0) { Hi = a;}
+};
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+		Bottom(int a = 5, int b = 10) : Top(a) { Bye = b;}
+
+		Bottom ( const Bottom&amp; object ) {
+			Bye = object.Bye + 10;
+			Hi = object.Hi;
+			cout &lt;&lt; "In Child \n";
+		}
+		void print() { cout &lt;&lt; Hi &lt;&lt; " " &lt;&lt; Bye &lt;&lt; endl; }
+};
+
+main() {
+	Bottom 		Start( 10, 10 );
+	Bottom 		Copy = Start;
+
+	Copy.print();
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+In Child <br>
+10 20
+
+<hr><b><center>
+Copy Constructors and Inheritance
+</center></b>
+
+<b><center>
+Child Has Copy, Parent Has Copy
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class Top {
+	public :
+		int Hi;
+		Top(int a = 0) { Hi = a;}
+		Top( const Top&amp; object ) { 
+			Hi = object.Hi + 5; 
+			cout &lt;&lt; " Parent Hi" &lt;&lt; Hi &lt;&lt; endl;
+		};
+};
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+		Bottom(int a = 5, int b = 10) : Top(a) { Bye = b;}
+
+		Bottom ( const Bottom&amp; object ) : Top( object ) {
+			Bye = object.Bye + 10;
+			cout &lt;&lt; "In Child \n";
+		}
+		void print() { cout &lt;&lt; Hi &lt;&lt; " " &lt;&lt; Bye &lt;&lt; endl; }
+};
+
+main() {
+	Bottom 		Start( 10, 10 );
+	Bottom 		Copy = Start;
+	Copy.print();
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+ Parent Hi15<br>
+In Child <br>
+15 20
+
+<hr><center><h3>
+<a name="RTFToC12">Multiple
+Inheritance
+</a></h3></center>
+
+<pre>
+
+class Left 
+{	public :
+		int Sam;
+		void printLeft()  { cout &lt;&lt; "Sam" &lt;&lt; Sam &lt;&lt; endl;  };
+		Left()		{ Sam = 0;  cout &lt;&lt; "Start Left\n"; }
+};
+
+class Right 
+{	public:
+		float Pete;
+		void printRight()  { cout &lt;&lt; "Pete" &lt;&lt; Pete &lt;&lt; endl;  }
+		Right()		{ Pete = 0;  cout &lt;&lt; "Start Right\n"; }
+};
+
+class Bottom :  public Left,  public Right 
+{	public:
+		int Chen;
+		void print(); 
+		Bottom()		{ Chen = 0;  cout &lt;&lt; "Start Bottom\n"; }
+};
+
+void Bottom :: print() {
+	cout &lt;&lt; " Bottom \n";
+	printRight();
+	printLeft();			};
+</pre>
+
+<dl><dl>
+<dt></dl></dl>
+
+<pre>
+main() {
+	Bottom	ThreeInOne;
+	ThreeInOne.Pete = 10;
+	ThreeInOne.print();    }
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Start Left	Pete10
+Start Right	Sam0
+Start Bottom
+ Bottom 
+</pre>
+
+<hr><center><h4>
+<a name="RTFToC13">Name
+Ambiguity
+</a></h3></center>
+
+
+<center>
+<IMG SRC="Inheritance2.GIF">
+</center>
+
+<pre>
+
+
+Which method (getSam) and data (Sam) does Bottom inherit?
+
+
+redefinition	redefine the operation
+
+renaming	change the name by which a method is invoked
+</pre>
+
+<hr><b><center>
+Double Data Member Name
+</center></b>
+
+<pre>
+
+class Left 
+{	public :
+		int Sam;
+		Left()		{ Sam = 0;  cout &lt;&lt; "Start Left\n"; }
+};
+
+class Right 
+{	public:
+		int Sam;
+		Right()		{ Sam= 20;  cout &lt;&lt; "Start Right\n"; }
+};
+
+class Bottom :  public Left,  public Right 
+{	public:
+		int Sam;
+		void print(); 
+		Bottom()		{ Sam = 30;  cout &lt;&lt; "Start Bottom\n"; }
+};
+
+void Bottom :: print() {
+	cout &lt;&lt; "Sam Bottom " &lt;&lt; Sam &lt;&lt; endl;
+	cout &lt;&lt; "Sam Right " &lt;&lt; Right :: Sam&lt;&lt; endl; 
+	cout &lt;&lt; "Sam Left " &lt;&lt; Left :: Sam&lt;&lt; endl; 
+};
+</pre>
+
+<dl><dl>
+<dt></dl></dl>
+
+<pre>
+main() {
+	Bottom	ThreeInOne;
+	ThreeInOne.print();    }
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Start Left
+Start Right
+Start Bottom
+Sam Bottom 30
+Sam Right 20
+Sam Left 0
+</pre>
+
+<hr><b><center>
+Double Member Name Problems
+</center></b>
+
+<pre>
+
+class Left 
+{	public :
+		int Sam;
+		void print() { cout &lt;&lt; Left\n"; }
+		Left()		{ Sam = 0;  cout &lt;&lt; "Start Left\n"; }
+};
+
+class Right 
+{	public:
+		int Sam;
+		void print() { cout &lt;&lt; Right\n"; }
+		Right()		{ Sam= 20;  cout &lt;&lt; "Start Right\n"; }
+};
+
+class Bottom :  public Left,  public Right 
+{	public:
+		Bottom()		{ Sam = 30;  cout &lt;&lt; "Start Bottom\n"; }
+};
+
+</pre>
+
+<dl><dl>
+<dt></dl></dl>
+
+<pre>
+main() {
+	Bottom	ThreeInOne;
+	
+	ThreeInOne.Sam = 0; 		// Error
+	ThreeInOne.Left::Sam = 0; 
+	ThreeInOne.Right::Sam = 0; 
+
+	ThreeInOne.print(); 		// Error
+	ThreeInOne.Left::print(); 
+	ThreeInOne.Right::print(); 
+
+}
+</pre>
+
+
+<pre>
+
+</pre>
+If
+a class inherits two or more variables (functions) of the same name, then any
+reference to that name must be explicit as to which definition to use.
+
+<hr><b><center>
+Common Ancestors
+</center></b>
+
+<pre>
+
+</pre>
+
+<center>
+<IMG SRC="Inheritance3.GIF">
+</center>
+
+<pre>
+class Top
+{	public :		
+		int Sam;
+		int getSam();         };
+
+class Left : public Top					
+{                  };
+
+class Right : public Top	
+{	       };
+
+class Bottom :  public Left,  public Right 
+{	};
+
+</pre>
+Bottom
+inherits two copies of Sam and getSam().  So must specify which to use: <br>
+Bottom Bother;<br>
+Bother.Left::sam = 10;
+
+<hr><center><h3>
+<a name="RTFToC14">Virtual
+Base Class
+</a></h3></center>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class Top
+{	public :		
+		int Sam = 10;
+		int getSam() {return Sam;}                    
+};
+
+
+class Left : virtual  public Top			{	};
+
+class Right : public virtual Top			{	};
+
+class Bottom :  public Left,  public Right 	{	};
+
+
+main() {
+	Bottom OfTheClass;
+
+	OfTheClass.getSam();
+}
+	
+</pre>
+
+<hr><b><center>
+Virtual Bases, Constructors, Destructors
+</center></b>
+
+<pre>
+
+</pre>
+<ul>
+<li>	Virtual base class constructors are invoked first.</ul>
+<ul>
+<li>	Multiple Virtual base class constructors are invoked in the order they
+appear in the class definition.</ul>
+<ul>
+<li>	Nonvirtual base class constructors are invoked in the order they appear in
+the class definition.  </ul>
+<ul>
+<li>	Member class constructors are invoked in the order of member class objects
+are declared.</ul>
+<ul>
+<li>	Destructors are called in reverse order of the constructors.</ul>
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class A 				{ public : A() {cout &lt;&lt; "A\n" ;}	};
+
+class B : public A 		{ public : B() {cout &lt;&lt; "B\n" ;}	}; 
+
+class C : virtual public B { public : C() {cout &lt;&lt; "C\n" ;}  };
+
+class Confused { 
+	public : 
+		Confused() { cout &lt;&lt; "Confused\n" ;}  };
+
+class Right 	{
+	 public : 
+		Right() {cout &lt;&lt; "Right\n" ;}	};
+
+class Left 	{
+	 public : 
+		Left() {cout &lt;&lt; "Left\n" ;}		};
+
+class Test :	public Right,
+			public C,
+			public virtual Left   {
+	public: 
+		Confused State;
+		Test() { cout &lt;&lt; "Test\n"; }; };
+
+main () {
+	Test me;
+	cout &lt;&lt; "Done" &lt;&lt; endl;
+};
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+A	Test
+B	Done
+Left
+Right
+C
+Confused
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC15">Inheritance
+and Types
+</a></h3></center>
+
+<pre>
+
+If a class is a type then a subclass is a subtype
+
+
+
+class Top 	{
+	public :
+		int Hi;    
+};
+
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+}
+
+
+main() {
+	Top 		A;
+	Bottom 		Z;
+
+	A = Z;
+}
+
+</pre>
+
+<b><center>
+Space Requirements
+</center></b>
+
+<center>
+
+</center>
+
+<pre>
+
+</pre>
+
+<center>
+<IMG SRC="Inheritance4.GIF">
+</center>
+
+<hr><b><center>
+C++ Stack Based Memory Allocation
+</center></b>
+
+<center>
+
+</center>
+
+<pre>
+class Top {
+	public :
+		int Hi;    
+};
+
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+};
+
+
+main() {
+	Top 		A;
+	Bottom 		Z;
+
+	A = Z; 		// * Strip all extra data and methods from Z
+				//  A.Bye does not exist
+
+	Z = A;		// * Should this be allowed? Compile Error
+}
+
+</pre>
+
+<center>
+<IMG SRC="Inheritance5.GIF">
+</center>
+
+
+<hr><b><center>
+Inheritance and Type
+</center></b>
+
+<b><center>
+Implicit Conversion of Classes
+</center></b>
+
+<pre>
+
+</pre>
+<ul>
+<li>	 A derived class object, reference, or pointer is implicitly converted
+into its <b>public</b> base class type.</ul>
+
+<pre>
+
+</pre>
+<ul>
+<li>	 A pointer of any class type is implicitly converted into a pointer of
+type void*</ul>
+<hr><b><center>
+Implicit Conversion Up
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class Top {
+	public :
+		int Hi;
+		Top(int a = 0) { Hi = a;}    
+		void print() { cout &lt;&lt; Hi &lt;&lt; endl;}
+};
+
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+		Bottom(int a = 5, int b = 10) : Top(a) {
+			Bye = b;}
+};
+
+void ImplicitConvert( Top Converted) { Converted.print(); }
+
+main() {
+	Top 		A( 0 );
+	Bottom 		Z( 5, 10 );
+
+	ImplicitConvert( Z );
+	A = Z; 		
+	A.print();
+}
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+5<br>
+5
+
+<hr><b><center>
+Implicit Conversion Up, Wrong Base Type
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class Top {
+	public :
+		int Hi;
+		Top(int a = 0) { Hi = a;}    
+		void print() { cout &lt;&lt; Hi &lt;&lt; endl;}
+};
+
+
+class Bottom :  protected Top	 {
+	public: 
+		int Bye; 
+		Bottom(int a = 5, int b = 10) : Top(a) {
+			Bye = b;}
+};
+
+void ImplicitConvert( Top Converted) { Converted.print(); }
+	
+
+main() {
+	Top 		A( 0 );
+	Bottom 		Z( 5, 10 );
+
+	ImplicitConvert( Z );	// Compile Error
+	A = Z; 				// Compile Error
+	A.print();
+}
+</pre>
+
+<hr><b><center>
+Implicit Conversion Down
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class Top {
+	public :
+		int Hi;
+		Top(int a = 0) { Hi = a;}    
+		void print() { cout &lt;&lt; Hi &lt;&lt; endl;}
+};
+
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+		Bottom(int a = 5, int b = 10) : Top(a) {
+			Bye = b;}
+};
+
+void ImplicitConvert( Bottom Converted) { Converted.print(); }
+	
+
+main() {
+	Top 		A( 0 );
+	Bottom 		Z( 5, 10 );
+
+	ImplicitConvert( A );	// Compile Error
+	Z = A; 				// Compile Error
+	A.print();
+}
+</pre>
+
+<hr><b><center>
+Explicit Conversion Down
+</center></b>
+
+<b><center>
+Some Compilers Don't Do this (CC, g++)
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class Top {
+	public :
+		int Hi;
+		Top(int a = 0) { Hi = a;}    
+};
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+		Bottom(int a = 5, int b = 10) : Top(a) {
+			Bye = b;}
+
+		void print() { cout &lt;&lt; Hi &lt;&lt; " " &lt;&lt; Bye &lt;&lt; endl; }
+};
+
+void ImplicitConvert( Bottom Converted) { Converted.print(); }
+
+void main() {
+	Top 		A( 1 );
+	Bottom 		Z( 5, 10 );
+
+	ImplicitConvert( (Bottom)A );	
+	Z = (Bottom)A; 	
+	Z.print();
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+1 5
+1 1
+
+</pre>
+
+<hr><b><center>
+Convert Down via Constructor
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class Top {
+	public :
+		int Hi;
+		Top(int a = 0) { Hi = a;}    
+		void print() { cout &lt;&lt; Hi &lt;&lt; endl;}
+};
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+		Bottom(int a = 5, int b = 10) : Top(a) { Bye = b;}
+
+		Bottom( Top object ) {
+			Hi = object.Hi;
+			Bye = 0; }
+		void print() { cout &lt;&lt; Hi &lt;&lt; " " &lt;&lt; Bye &lt;&lt; endl; }
+};
+
+void ImplicitConvert( Bottom Converted) { Converted.print(); }
+
+main() {
+	Top 		A( 0 );
+	Bottom 		Z( 5, 10 );
+
+	ImplicitConvert( A );	
+	Z = A; 				
+	Z.print();
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+0 0<br>
+0 0
+
+<hr><b><center>
+Dynamic Memory Allocation
+</center></b>
+
+<pre>
+
+main() {
+	Top* 		A = new Top;
+	Bottom* 	Z = new Bottom;
+
+	
+</pre>
+
+<center>
+<IMG SRC="Inheritance6.GIF">
+</center>
+
+<pre>
+A = Z;		// A-&gt;Bye does exist
+</pre>
+
+<center>
+<IMG SRC="Inheritance7.GIF">
+</center>
+
+<pre>
+
+A and Z are now aliases for the same object!
+</pre>
+
+<hr><b><center>
+Can't Access Bye From Top Pointer
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+class Top {
+	public :
+		int Hi;    
+};
+
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+};
+
+
+main() {
+	Top* 		A = new Top;
+	Bottom* 	Z = new Bottom;
+	
+	Z-&gt;Bye = 5;
+	A = Z;
+
+	cout &lt;&lt; A-&gt;Bye &lt;&lt; endl;		// compile error
+}
+
+</pre>
+
+<hr><b><center>
+Inheritance and Type
+</center></b>
+
+<b><center>
+Continued
+</center></b>
+
+<pre>
+#include &lt;iostream.h&gt;
+class Top
+{
+	public:
+		void WhatIsMyName() { cout &lt;&lt; "Roger\n";}
+};
+
+class Bottom :  public Top
+{	
+	public:
+		void WhatIsMyName() {	cout &lt;&lt; "Whitney\n";}
+};
+
+main()
+{
+	Bottom pit, barrel;
+	Top tar, dog;
+	
+	pit.WhatIsMyName();			// prints Whitney
+	tar.WhatIsMyName();			// prints Roger
+
+	tar = pit;
+
+	tar.WhatIsMyName();			// prints Roger
+
+	dog = barrel;
+	dog.WhatIsMyName();			// prints Roger
+}
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC16">Virtual
+Functions
+</a></h2></center>
+
+<pre>
+
+class Top {
+	public:
+		virtual void WhatIsMyName() {	cout &lt;&lt; "Roger\n"; }
+};
+
+class Bottom :  public Top  {	
+	public:
+		void WhatIsMyName() {	cout &lt;&lt; "Whitney\n";}
+};
+
+main()
+{
+	Bottom* pit = new Bottom;
+	Top* tar  = new Top;
+	Top	Dog;
+	
+	pit-&gt;WhatIsMyName();			// prints Whitney
+	tar-&gt;WhatIsMyName();			// prints Roger
+
+	tar = pit;
+	Dog = *pit;
+
+	tar-&gt;WhatIsMyName();			// prints Whitney
+	Dog.WhatIsMyName();			// prints Roger
+}
+
+</pre>
+The
+redefinition of a virtual function in a derived class must match exactly the
+name, signature, and return type of the base class instance.  The use of the
+keyword in the derived class in not required.  In all subclasses the function
+will be virtual.  It does help indicate which functions are virtual.
+
+<hr><b><center>
+Can Access Bye From Top Pointer
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+class Top {
+	public :
+		int Hi;
+		Top(int a = 0) { Hi = a;}
+
+		virtual void  print(ostream&amp; out) {
+			out &lt;&lt; "Hi " &lt;&lt; Hi &lt;&lt; endl;}    
+};
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+		Bottom ( int a = 5) { Bye = a;}
+
+		virtual void  print(ostream&amp; out) {
+			out &lt;&lt; "Hi " &lt;&lt; Hi &lt;&lt; endl;
+			out &lt;&lt; "Bye " &lt;&lt; Bye &lt;&lt; endl;}    
+
+};
+
+main() {
+	Top* 		A = new Top;
+	Bottom* 	Z = new Bottom;
+	
+	A-&gt;print( cout );
+	A = Z;
+	A-&gt;print( cout );
+}
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Hi 0
+Hi 0
+Bye 5
+</pre>
+
+<hr><b><center>
+Parent Needs Virtual - Must have function
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+class Top {
+	public :
+		int Hi;
+		Top(int a = 0) { Hi = a;}
+};
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+		Bottom ( int a = 5) { Bye = a;}
+
+		virtual void  print(ostream&amp; out) {
+			out &lt;&lt; "Hi " &lt;&lt; Hi &lt;&lt; endl;
+			out &lt;&lt; "Bye " &lt;&lt; Bye &lt;&lt; endl;}    
+};
+
+main() {
+	Top* 		A = new Top;
+	Bottom* 	Z = new Bottom;
+	
+	A-&gt;print( cout );		// Compile Error
+	A = Z;
+	A-&gt;print( cout );		// Compile Error
+}
+</pre>
+
+<hr><b><center>
+Parent Needs Virtual 
+</center></b>
+
+<b><center>
+Must Declare Virtual in Parent
+</center></b>
+
+
+<pre>
+#include &lt;iostream.h&gt;
+class Top {
+	public :
+		int Hi;
+		Top(int a = 0) { Hi = a;}
+
+		void print(ostream&amp; out) {
+			out &lt;&lt; "Hi " &lt;&lt; Hi &lt;&lt; endl;}    
+};
+
+class Bottom :  public Top	 {
+	public: 
+		int Bye; 
+		Bottom ( int a = 5) { Bye = a;}
+
+		virtual void  print(ostream&amp; out) {
+			out &lt;&lt; "Hi " &lt;&lt; Hi &lt;&lt; endl;
+			out &lt;&lt; "Bye " &lt;&lt; Bye &lt;&lt; endl;}    
+};
+
+main() {
+	Top* 		A = new Top;
+	Bottom* 	Z = new Bottom;
+	
+	A-&gt;print( cout );
+	A = Z;
+	A-&gt;print( cout );
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+Hi 0<br>
+Hi 0
+
+<hr><b><center>
+Pure Virtual Functions
+</center></b>
+
+<pre>
+
+No objects can be made from a class containing pure virtual functions
+
+class Abstract {
+	public:
+		virtual void NotHere() = 0;
+		virtual void NotThere() = 0;
+		virtual void NoWhere() = 0;
+};
+
+
+class Concrete : public Abstract {
+	public:
+		virtual void NotHere();
+		virtual void NotThere();
+		virtual void NoWhere();
+};
+
+void Concrete::NotHere() { }		// null instance
+
+void Concrete::NotThere()  {
+	error("Calling undefined virtual NotThere in Concrete");
+}
+
+void Concrete::NoWhere() {
+	// put some reasonable code here
+}
+</pre>
+
+<hr><b><center>
+Virtual Functions and Protection Level
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class Top {
+	public:
+		virtual void DontDoThisToMe() {cout &lt;&lt; "Top\n";};
+};
+
+
+class Middle : public Top {
+	private:
+		virtual void DontDoThisToMe() {cout &lt;&lt; "Middle\n";};
+};
+
+main() {
+	Middle* WontWork = new Middle;
+	Top* Works;
+
+	WontWork-&gt;DontDoThisToMe();	// compile error
+
+	Works = WontWork;
+
+	Works -&gt;DontDoThisToMe();		// prints Middle
+
+}
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC17">Virtual
+and Memory Leaks
+</a></h3></center>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class Top {
+	public :
+		int* Hi;
+
+		Top(int a = 0) { Hi =  new int( a );}
+
+		~Top()  	{ delete Hi;  cout &lt;&lt; "destroy Hi\n"; }
+
+		virtual void print() { cout &lt;&lt; *Hi &lt;&lt; endl; }
+
+};
+
+class Bottom :  public Top	 {
+	public: 
+		int* Bye; 
+
+		Bottom(int a = 5, int b = 10) : Top(a) { Bye = new int( b );}
+
+		~Bottom()  	{ delete Bye;  cout &lt;&lt; "destroy Bye\n"; }
+
+		void print() { cout &lt;&lt; *Hi &lt;&lt; " " &lt;&lt; *Bye &lt;&lt; endl; }
+};
+
+main() {
+	Top* Problem = new Bottom( 1, 2 );
+
+	Problem-&gt;print();
+	delete Problem;
+	cout &lt;&lt; " Who deletes Bye?\n";
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+1 2
+destroy Hi
+ Who deletes Bye?
+</pre>
+
+<hr><b><center>
+Virtual and Memory Leaks - Use Virtual Destructors
+</center></b>
+
+<pre>
+
+#include &lt;iostream.h&gt;
+
+class Top {
+	public :
+		int* Hi;
+
+		Top(int a = 0) { Hi =  new int( a );}
+
+		virtual ~Top()  	{ delete Hi;  cout &lt;&lt; "destroy Hi\n"; }
+
+		virtual void print() { cout &lt;&lt; *Hi &lt;&lt; endl; }
+};
+
+class Bottom :  public Top	 {
+	public: 
+		int* Bye; 
+
+		Bottom(int a = 5, int b = 10) : Top(a) { Bye = new int( b );}
+
+		~Bottom()  	{ delete Bye;  cout &lt;&lt; "destroy Bye\n"; }
+
+		void print() { cout &lt;&lt; *Hi &lt;&lt; " " &lt;&lt; *Bye &lt;&lt; endl; }
+};
+
+main() {
+	Top* Problem = new Bottom( 1, 2 );
+
+	Problem-&gt;print();
+	delete Problem;
+	cout &lt;&lt; "Bye is gone\n";
+}
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+1 2
+destroy Bye
+destroy Hi
+Bye is gone
+</pre>
+
+<hr><b><center>
+When Virtual is Static
+</center></b>
+
+<pre>
+
+* Function is called through an object
+
+* Function is called using class scope operator
+
+* Function is called in constructor or destructor of base class
+
+#include &lt;iostream.h&gt;
+
+class ThisIsEasy {
+	public:
+		virtual void HappyTimes() {cout &lt;&lt; "are here ";}
+		ThisIsEasy() {HappyTimes();}
+};
+
+class DownHere : public ThisIsEasy {
+	public:
+		virtual void HappyTimes() {cout &lt;&lt; "again ";}
+		DownHere() {HappyTimes();}
+};
+
+main() {
+	ThisIsEasy	Really;			// prints "are here "	
+	ThisIsEasy*	SomeTimes 
+				= new DownHere;	// prints "are here again"
+
+	Really = *SomeTimes ;
+	Really.HappyTimes();			// prints "are here "
+
+	SomeTimes-&gt;ThisIsEasy::HappyTimes();  // prints "are here "
+}
+	
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC18">More
+Assignment Problems In C++
+</a></h3></center>
+
+<pre>
+
+class Top
+{       public :
+                virtual void see() ;      };
+
+class Bottom :  public Top
+{       public:
+                virtual void see() ;  };
+
+
+void Top::see()   {  printf("Hi Mom"); };
+
+void Bottom::see() {  printf("Hi Dad");  };
+
+
+void Why( Top   Gun)            // pass-by-value
+{ 	Gun.see();    };
+
+void Me(  Top&amp;   Gun )          // pass-by-reference
+{	Gun.see();	};
+
+
+main()
+{
+        Bottom  Trouble;
+
+        Why(Trouble);			// prints 'Hi Mom'
+
+        Me(Trouble);				// prints 'Hi Dad'
+}
+</pre>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://cs.sdsu.edu:8080/cs/coursesFall95/cs596_1/notes/inherit/Inheritance.html&width=5>
+</center>
+</body></html>

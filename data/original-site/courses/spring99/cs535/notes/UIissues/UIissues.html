@@ -1,0 +1,345 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 7, Some UI Issues
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming & Design<BR>
+		Spring Semester, 1999<BR>
+		Some UI Issues
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../basicH/basicH.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../explore/explore.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 18-Feb-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 7, Some UI Issues </H3></CENTER>
+<UL>
+<A HREF="UIissues.html#Heading1">Questions about Menus</A><BR>
+<A HREF="UIissues.html#Heading2">Different Ways to Operate UI Widgets</A><BR>
+<UL>
+<A HREF="UIissues.html#Heading3">Direct - Push</A><BR>
+<A HREF="UIissues.html#Heading4">Direct - Pull</A><BR>
+<A HREF="UIissues.html#Heading5">Callback</A><BR>
+<A HREF="UIissues.html#Heading6">Callback using Interface</A><BR>
+</UL>
+</UL>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 7, Some UI Issues Slide # 2</A><!firstVideo2></pre></DIV><A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Questions
+about Menus
+</H1>
+<BR>Doesn't
+the menu class need a switch statement?
+<BR><BR>
+
+<PRE>
+public class Menu {
+   ArrayList menusStrings = new ArrayList();
+   ArrayList executers = new ArrayList();
+   ArrayList methods = new ArrayList();
+   
+   public void add( String menuItem, 
+                  Object executee, Method aMethod ) {
+      menusStrings.add( menuItem);
+      executers.add( executee );
+      methods.add( aMethod );
+   }
+   
+   public void run(){
+      int selection = selectMenuItem();
+      
+      Object executee = executers.get( selection);
+      Method aMethod = (Method) methods.get( selection);
+      Object[] noArguments = {};
+      aMethod.invoke( executee, noArguments );   
+   }
+}
+</PRE>
+Why
+is this better than a switch statement?
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 7, Some UI Issues Slide # 3</A><!firstVideo3></pre></DIV>
+If
+so how is the switch statement better than what happens in Strawman 1 &amp; 2
+solutions?
+<BR><BR>Which
+is worst option A or Option B?
+<BR><BR>
+
+<b><center>
+Option
+A
+
+</center></b>
+
+<PRE>
+public class Menu {
+   public void displayMenuItems(){
+      blah
+   }
+   public int readUserResponse(){
+      return blah;
+   }
+   public void run(){
+      displayMenuItems();
+      int response = readUserResponse();
+      
+      switch ( response ) {
+         case 1:
+            blah;
+            break
+         case 2:
+            blah;
+      }
+   }
+</PRE>
+}<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 7, Some UI Issues Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Option
+B
+
+</center></b>
+
+<PRE>
+public class Menu {
+   private void displayMenuItems() { blah }
+   private int readUserResponse() { return blah; }
+   pubic int display() {
+      displayMenuItems();
+      return readUserResponse();
+      }
+}
+public class GUIClass {
+   Menu selectLangauge;
+   
+   pubilc void aMethod() {
+      int selection = selectLanguage.display();
+      switch ( response ) {
+         case 1:
+            blah;
+            break
+         case 2:
+            blah;
+      }
+   }
+}   
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 7, Some UI Issues Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Different
+Ways to Operate UI Widgets
+</H1>
+The
+goal here is to show conceptually different ways UI widgets operate, not the
+details of how a particular widget works. Some widgets use more than one method.
+<BR><BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Direct
+- Push<A NAME="Index1"></A></H2>
+
+<PRE>
+ public class UIWidget {
+   private void displayMenuItems() {blah }
+   pubic Value display() {
+      displayStuff();
+      return readUserResponse()
+   }
+   private Value readUserResponse() {
+      return blah;
+   }
+}
+public class GUIClass {
+   UIWidget selectLangauge;
+   
+   public void aMethod() {
+      Value selection = selectLanguage.display();
+   }
+}   
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 7, Some UI Issues Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Direct
+- Pull<A NAME="Index2"></A></H2>
+
+<PRE>
+public class UIWidget {
+   private Value userResponse;
+   private void displayMenuItems() {blah; }
+   private Value readUserResponse() {return blah; }
+   
+   pubic void display() {
+      displayStuff();
+      userResponse = readUserResponse();
+   }
+   public Value getValue() {
+      return userResponse;
+}
+public class GUIClass {
+   UIWidget selectLangauge;
+   public void aMethod() {
+      selectLanguage.display();
+   }
+   
+   public void anotherMethod() {
+      Value selection = selectLanguage.getValue();
+   }
+}   
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 7, Some UI Issues Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Callback<A NAME="Index3"></A></H2>
+<BR>
+
+<PRE>
+public class UIWidget {
+   Object executee;
+   Method toExecute;
+   
+   public UIWidget( Object executee, String methodName ) {
+      assign executee &amp; toExecute here;
+   }
+   
+   pubic void display() {
+      displayStuff();
+      userResponse = readUserResponse();
+      Object[] arguments = { userResponse };
+      toExecute.invoke( executee, arguments );
+   }
+}
+public class GUIClass {
+   public void aMethod() {
+      UIWidget selectLangauge = new UIWidget( this, "respond");
+      selectLanguage.display();
+   }
+   
+   public void respond( Value answer ) {
+      do it here
+   }
+}      
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 7, Some UI Issues Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Callback
+using Interface
+</H2>
+Java&#8217;s
+AWT uses listeners. A different listener interface is defined for each type of
+event. Interfaces can define more than on method. Event objects contain
+information about the event that occurred. Usually they contain a reference to
+the widget that generated the event. Some sample AWT listener interfaces.
+<BR>
+<BR>
+
+<PRE>
+interface ItemListener {
+   public abstract void itemStateChanged(ItemEvent e);
+}
+interface KeyListener {
+   public abstract void keyTyped(KeyEvent e);
+   public abstract void keyPressed(KeyEvent e);
+   public abstract void keyReleased(KeyEvent e);
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 7, Some UI Issues Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+Listener
+Example
+
+</center></b>
+
+<PRE>
+public class UIWidget {
+   ArrayList listeners = new ArrayList();
+   
+   public void addItemListener( ItemListener aListener) {
+      listeners.add( aListener );
+   }
+   
+   private void notifyListeners() {
+      ArrayList localCopy;
+      synchronized ( this ) {
+      localCopy = listeners.clone();
+      }
+      
+      ItemEvent thisEvent = new ItemEvent( this );//fake code
+      Iterator items = localCopy.iterator();
+      
+      while ( items.hasNext() ) {
+         ItemListener aListener = (ItemListener) items.next();
+         aListener.itemStateChanged( thisEvent );
+      }
+   }
+         
+   pubic void display() {
+      blah;
+      notifyListeners();
+   }
+}
+public class AClass implements ItemListener  {
+   public void aMethod() {
+      UIWidget selectLangauge = new UIWidget( );
+      selectLanguage.addItemListener();
+   }
+   
+   public void itemStateChanged(ItemEvent e) {
+      do it here
+   }
+}
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL">Copyright &copy; 1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> All rights reserved. </FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../basicH/basicH.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs535/notes/UIissues/UIissues.html&width=0&type=alt>
+	</SUB> visitors since 18-Feb-99
+	&nbsp&nbsp&nbsp<A HREF="../explore/explore.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

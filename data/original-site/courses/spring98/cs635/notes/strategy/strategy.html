@@ -1,0 +1,437 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS635: Doc 10, Strategy and Null Object
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 635: Advanced Object-Oriented Design & Programming</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Strategy and Null Object</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 10, Strategy and Null Object </h3></center>
+
+  
+ 
+  
+ 
+ 
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>References </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Strategy </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Intent </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Applicability </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>...Implementation </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>NullObject </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>...Applicability </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>...Implementation </TD><TD> slide #   11</TD></TR>
+<TR VALIGN=top><TD>...Smart Node - Ordered Linked List
+Example </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>...... Sample Node Code </TD><TD> slide #   15</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Logger Revisited </TD><TD> slide #   18</TD></TR>
+</TABLE>
+<A NAME="XXYXX"></A><P>
+<BR>
+<BR>
+<CENTER><B><H1>References</H1>
+</B></CENTER><I><BR>
+Design Patterns: Elements of Resuable Object-Oriented Software</I>, Gamma, Helm,
+Johnson, Vlissides, Addison-Wesley, 1995, pp 315-314<P>
+"Null Object", Woolf, in  <I>Pattern Languages of Program Design</I> <I>3</I>, Edited by
+Martin, Riehle, Buschmmann, Addison-Wesley, 1998, pp 5-18<BR>
+<CENTER><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 10, Strategy and Null Object Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<B><H1>Strategy</H1>
+</B></CENTER><BR>
+<H2><CENTER>Intent</H2>
+</CENTER>Define a family of algorithms, encapsulate each one, and
+make them interchangeable<P>
+Strategy lets the algorithm vary independently from clients
+that use it<P>
+<CENTER><IMG SRC="strategy.gif" WIDTH=502 HEIGHT=266 ALIGN=baseline><BR>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 10, Strategy and Null Object Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<B>Examples</B><BR>
+</CENTER><BR>
+<CENTER><B>Sorting<BR>
+</B></CENTER>Different types of sorts have different characteristics<P>
+Shellsort<BR>
+<DL>
+<DD>No extra space needed<BR>
+<DD>Fast but not O(n*log(n))<BR>
+<DD>Very fast on nearly sorted data<BR>
+<DD>Does comparatively well on small lists</DL>
+<BR>
+Quicksort<BR>
+<DL>
+<DD>Average case is O(n*log(n))<BR>
+<DD>Relatively poor performance on short lists<BR>
+<DD>Requires a stack of ~ log(n) in depth<BR>
+</DL>
+MergeSort<BR>
+<DL>
+<DD>Worst case is O(n*log(n))<BR>
+<DD>Requires O(n) extra space<BR>
+<DD>Stable</DL>
+<BR>
+Have a sorted list container, which one gives a sort algorithm<P>
+<PRE>SortedList studentRecords = new SortedList( new ShellSort() );
+studentRecords.add( "Sam" );
+</PRE>etc.<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 10, Strategy and Null Object Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Pattern Matching<BR>
+</B></CENTER><BR>
+Finding a pattern in text is a common operation<P>
+Find the first occurrence of the word "NullObject" in this set of
+notes after this line of text.<P>
+There are various algorithms one can use:<P>
+Brute Force<BR>
+<DL>
+<DD>Easy to implement<BR>
+<DD>Bad worst case, but good performance in practice</DL>
+<BR>
+KMP<BR>
+<DL>
+<DD>Good worst case</DL>
+<BR>
+Boyer-Moore<BR>
+<DL>
+<DD>Excellent worst case<BR>
+<DD>Very hard to implement</DL>
+<BR>
+QuickSearch<BR>
+<DL>
+<DD>Easy to implement<BR>
+<DD>Good performance<BR>
+<DD>Good worst case</DL>
+<BR>
+State Machines<BR>
+<DL>
+<DD>Very general</DL>
+<BR>
+Could use a text object, that has a pattern search object<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 10, Strategy and Null Object Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Applicability</H2>
+</CENTER><BR>
+Use the Strategy pattern when<P>
+<BR>
+&#128; you need different variants of an algorithm<P>
+&#128; an algorithm uses data that clients shouldn't know about<P>
+&#128; a class defines many behaviors, and these appear as
+multiple switch statement in the classes operations<P>
+&#128; many related classes differ only in their behavior<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 10, Strategy and Null Object Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Consequences</H2>
+</CENTER><BR>
+Families of related algorithms<P>
+Alternative to subclassing of Context<P>
+<DL>
+<DD>What is the big deal? You still subclass Strategy!</DL>
+<BR>
+Eliminates conditional statements<P>
+<DL>
+<DD>Replace in Context code like:</DL>
+<BR>
+<PRE>          switch  ( flag ) {
+               case A:     doA();     break;
+               case B:     doB();     break;
+               case C:     doC();     break;
+          }
+</PRE><BR>
+<DL>
+<DD>With code like:</DL>
+<BR>
+<PRE>          strategy.do();</PRE><BR>
+<BR>
+Gives a choice of implementations<P>
+Clients must be aware of different Strategies<P>
+<DL>
+<DD><PRE>SortedList studentRecords = 
+<DL>
+<DD>new SortedList( new ShellSort() );
+</PRE></DL>
+</DL>
+Communication overhead between Strategy and Context<P>
+Increase number of objects<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 10, Strategy and Null Object Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Implementation</H2>
+</CENTER><BR>
+Defining the Strategy and Context interfaces<P>
+<DL>
+<DD>How does data flow between them<P>
+<DD>Context pass data to Strategy<P>
+<DD>Strategy has point to Context, gets data from Context</DL>
+<P>
+Strategies as template parameters<P>
+<DL>
+<DD>Can be used if Strategy can be selected at compile-time
+and does not change at runtime</DL>
+<P>
+Making Strategy objects optional<P>
+<DL>
+<DD>Give Context default behavior<P>
+<DD>If default used no need to create Strategy object</DL>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 10, Strategy and Null Object Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H1>NullObject</H1>
+</B></CENTER><BR>
+<CENTER><IMG SRC="nullObject.gif" WIDTH=472 HEIGHT=187 ALIGN=baseline><BR>
+</CENTER><P>
+NullObject implements all the operations of the real object,
+but these operations do nothing<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 10, Strategy and Null Object Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Applicability</H2>
+</B></CENTER><BR>
+Use the Null Object pattern when:<P>
+<DL>
+<DD>Some collaborator instances should do nothing<P>
+<DD>You want clients to ignore the difference between a
+collaborator that does something and one that does
+nothing - so the client does not have to explicitly check for
+null or some other special value<P>
+<DD>You want to be able to reuse the do-nothing behavior so
+that various clients that need this behavior will
+consistently work in the same way</DL>
+<BR>
+Use a variable containing null or some other special value
+instead of the Null Object pattern when:<P>
+<DL>
+<DD>Very little code actually uses the variable directly<P>
+<DD>The code that does use the variable is well encapsulated -
+at least in one class <P>
+<DD>The code that uses the variable can easily decide how to
+handle the null case and will always handle it the same
+way </DL>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 10, Strategy and Null Object Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Consequences</H2>
+</B></CENTER><CENTER><B>Advantages<BR>
+</B></CENTER><BR>
+Uses polymorphic classes<P>
+Simplifies client code<P>
+Encapsulates do nothing behavior<P>
+Makes do nothing behavior reusable<P>
+<BR>
+<CENTER><B>Disadvantages<BR>
+</B></CENTER><BR>
+Forces encapsulation<BR>
+<DL>
+<DD>Makes it difficult to distribute or mix into the behavior of
+several collaborating objects </DL>
+<BR>
+May cause class explosion<P>
+Forces uniformity<BR>
+<DL>
+<DD>Different clients may have different idea of what "do
+nothing" means</DL>
+<BR>
+Is non-mutable<BR>
+<DL>
+<DD>NullObject objects can not transform themselves into a
+RealObject</DL>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 10, Strategy and Null Object Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Implementation</H2>
+</B></CENTER><BR>
+Too Many classes<P>
+<DL>
+<DD>Eliminate one class by making NullObject a subclass of
+RealObject </DL>
+<BR>
+Multiple Do-nothing meanings<P>
+<DL>
+<DD>If different clients expect do nothing to mean different
+things use Adapter pattern to provide different do
+nothing behavior to NullObject</DL>
+<BR>
+Transformation to RealObject<P>
+<DL>
+<DD>In some cases a message to NullObject should transform
+it to a real object<P>
+<DD>Use the proxy pattern</DL>
+<BR>
+3. Transformation to a RealObject<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 10, Strategy and Null Object Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Smart Node - Ordered Linked List Example</H2>
+Class Structure<BR>
+</B></CENTER><CENTER><IMG SRC="node.gif" WIDTH=220 HEIGHT=146 ALIGN=baseline><BR>
+</CENTER><BR>
+<CENTER><IMG SRC="orderedLinkedListClass.gif" WIDTH=158 HEIGHT=56 ALIGN=baseline><BR>
+</CENTER><BR>
+<CENTER><B>Object Structure<BR>
+</B></CENTER><CENTER><IMG SRC="orderedLinkedListObject.gif" WIDTH=480 HEIGHT=149 ALIGN=baseline><BR>
+</CENTER><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 10, Strategy and Null Object Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Node<BR>
+<DL>
+<DD>Node objects are used to create a linked list.  A Node
+contains an integer and a pointer to the next Node in the
+list. It also has add and print operations.</DL>
+<BR>
+StartNode<BR>
+<DL>
+<DD>StartNode object is used as a dummy first Node in a
+linked list.  EndNode and StartNode are used to make
+sure a list always has two elements, eliminating the need
+to deal with a list with one or zero Nodes.  StartNode
+passes all messages it receives on to the next Node in the
+list.</DL>
+<BR>
+EndNode<BR>
+<DL>
+<DD>EndNode object is used as a dummy Node at the end of a
+linked list.  EndNode and StartNode are used to make
+sure a list always has two elements, eliminating the need
+to deal with a list with one or zero Nodes.  EndNode does
+not pass any message on to the next Node, since it is at
+the end of the list.</DL>
+<BR>
+OrderedLinkedList<BR>
+<DL>
+<DD>OrderedLinkedList is the interface class for linked lists. 
+Main operations are create, add, and +.  Client program
+uses this class.  OrderedLinkedList uses Node, EndNode
+and StartNode to maintain the linked list.  Client code
+does not know about Node, EndNode and StartNode.</DL>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 10, Strategy and Null Object Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<CENTER><B>NullObject &amp LinkedList <BR>
+</B></CENTER><BR>
+EndNode is an example of a NullObject<P>
+The add operation would be cleaner if the EndNode could
+transform itself into a Node<P>
+Is StartNode a NullObject?<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 10, Strategy and Null Object Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H3> Sample Node Code</H3>
+</B></CENTER><CENTER><B>Node.h<BR>
+</B></CENTER><PRE>class Node {
+public:
+     int value;          /*content of Node*/
+     Node *next;     /*pointer to next Node*/
+
+     Node();
+     Node(int initialValue);
+
+     virtual void print();     
+     virtual int operator&lt(const Node &ampa);
+
+     virtual void add(Node &ampa);
+};
+
+/*Class Comment
+
+Requires subclasses: EndNode and StartNode 
+
+List containing a Node must start with StartNode and end with
+EndNode.
+ 
+Keep StartNode and EndNode in their proper locations by using
+the Node operator &lt to compare the contents of cells.  Do not
+access the contents of member variable value to determine
+where a Node belongs in a list.
+
+Print, and add, are recursive type calls.  Node processes the call,
+then passes it on to the next Node.  EndNode ends these
+recursive calls.
+*/
+</PRE><P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 10, Strategy and Null Object Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Node.cc<BR>
+</B></CENTER><PRE>#include &ltstream.h&gt
+#include "Node.h"
+
+
+//Effects: 
+//          Returns new Node with pointer set to null
+Node::Node() 
+{
+     next = 0;
+};
+
+//Effects:  
+//          Return new Node with contents = initialValue
+Node::Node(int initialValue)
+{
+     value = initialValue;
+     next =  0;
+};
+
+
+//Requires: 
+//          This is a Node in an ordered (ascending) linked list
+//          This Node &lt a
+//Effects:
+//          Inserts a in proper location in ordered linked list
+void Node::add(Node &ampa)
+{
+     if (*next &lt a )      
+          next-&gtadd(a);
+     else      
+          {a.next = next;   next = &ampa;};
+};
+
+</pre>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide17">Doc 10, Strategy and Null Object Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<pre>
+//Requires:
+//          Value has been set in this Node and a
+//Effects:
+//          Returns true if this Node &lt a
+int Node::operator&lt(const Node &ampa) 
+{
+     return value &lt a.value;
+};
+
+
+//Requires:
+//          This Node is in linked list terminated with EndNode
+//Effects:
+//          Prints, on standard output, value of this Node and all 
+//           cells after this
+void Node::print()                         
+{
+     cout &lt&lt value &lt&lt " " ;
+     next-&gtprint();
+};</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide18">Doc 10, Strategy and Null Object Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H1>Logger Revisited</H1>
+</B></CENTER><BR>
+What patterns are used here?<P>
+<IMG SRC="logger.gif" WIDTH=503 HEIGHT=479 ALIGN=baseline>
+
+ 
+ 
+
+
+<hr size=1 noshade><center><sub><img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS635/notes/strategy/strategy.html&width=0&type=alt></sub> visitors since 24-Feb-98
+</center>
+

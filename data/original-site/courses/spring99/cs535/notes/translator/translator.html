@@ -1,0 +1,565 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 4, Translator Example
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming & Design<BR>
+		Spring Semester, 1999<BR>
+		Translator Example
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../cohesion/cohesion.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../funpointers/funpointers.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 11-Feb-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 4, Translator Example </H3></CENTER>
+<UL>
+<A HREF="translator.html#Heading1">Translator Assignment</A><BR>
+<UL>
+<A HREF="translator.html#Heading2">Description</A><BR>
+<A HREF="translator.html#Heading3">Strawman Solutions</A><BR>
+<UL>
+<A HREF="translator.html#Heading4">Strawman Solution 1</A><BR>
+<A HREF="translator.html#Heading5">Strawman Solution 2</A><BR>
+</UL>
+</UL>
+</UL>
+
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 4, Translator Example Slide # 2</A><!firstVideo2></pre></DIV><A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Translator<A NAME="Index1"></A>
+Assignment</H1>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Description</H2>
+<BR>We
+are going to build a simple translator between languages. The translator will
+only translate single words. For example translate &#8220;cat&#8221; into
+Spanish (gato). Some words have different endings and forms depending on how
+they are used in a sentence. The past tense of &#8220;to have&#8221; is
+&#8220;had&#8221;. The translator will not handle checking for different forms
+of a word. The translations will be simple dictionary look-ups. Some words
+translate into more that one word. For example &#8220;house&#8221; can be
+translated into Spanish as &#8220;hogar&#8221; or &#8220;casa&#8221;,
+&#8220;homeless&#8221; translates into &#8220;sin hogar&#8221;. The translator
+will contain a database or dictionary of word translations for each language
+pair. Initially the structure of the database can be a sorted list of word
+pairs. For efficiency reason this might have to change in the future. The
+translator will start with the language pairs English-Spanish, and
+English-German. A user can ask for the translation of word in one language to
+another. Given the two language pairs above, a user has the option of
+translating a word from English to either Spanish or German, Spanish to either
+English or German, and German to either English of Spanish. A user can also add
+new words to the database of a language pair. A use can add words at a time, or
+by providing a file of words. A user can add additional translations for a
+given word, or modify an existing translation for a word (errors to occur and
+words can change meaning). The initial user interface to the translator will be
+ASCII based, but may change to a GUI later. Another possible future feature is
+the ability to link the translator to other program. For example, one may use
+the translator as a back end to a word processor.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 4, Translator Example Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Strawman
+Solutions
+</H2>
+Two
+partial implementations for the translator are given. These will be used to
+talk about coupling and cohesion issues. The implementations are not meant to
+be examples of good style. In fact, the goal of the strawman solutions was to
+do many things poorly. The question is what is done poorly and how to correct
+them.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 4, Translator Example Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Strawman
+Solution 1<A NAME="Index2"></A></H3>
+
+<PRE>
+import java.util.HashMap;
+import sdsu.io.Console;
+public class Translator
+   {
+   private HashMap englishToSpanish;
+   private HashMap spanishToEnglish;
+   private HashMap englishToGerman;
+   private HashMap germanToEnglish;
+   
+   public Translator()
+      {
+      //for testing only, replace with file access later
+      englishToSpanish = new HashMap();
+      spanishToEnglish = new HashMap();
+      englishToGerman = new HashMap();
+      germanToEnglish = new HashMap();
+      
+      englishToSpanish.put( "athlete",  "atleta" );
+      englishToSpanish.put( "budget",  "presupuesto" );
+      englishToSpanish.put(  "mother", "madre" ); 
+      spanishToEnglish.put( "atleta", "athlete"  );
+      spanishToEnglish.put( "presupuesto", "budget"  );
+      spanishToEnglish.put(  "madre",  "mother" ); 
+      englishToGerman.put( "athlete",  "athletik" );
+      englishToGerman.put( "budget",  "vorrat" );
+      englishToGerman.put(  "mother", "mutter" ); 
+      germanToEnglish.put( "athletik", "athlete"  );
+      germanToEnglish.put( "vorrat", "budget"  );
+      germanToEnglish.put(  "mutter",  "mother" ); 
+      }
+      
+   public String englishToGerman( String englishWord )
+      {
+      Object german = englishToGerman.get( englishWord );
+      if (german == null )
+         return "***" + englishWord + " Not Found***";
+      else
+         return (String) german;
+      }
+   public String englishToSpanish( String englishWord )
+      {
+      Object spanish = englishToSpanish.get( englishWord );
+      if (spanish == null )
+         return "***" + englishWord + " Not Found***";
+      else
+         return (String) spanish;
+      }
+   public String germanToEnglish( String germanWord )
+      {
+      Object english = germanToEnglish.get( germanWord );
+      if (english == null )
+         return "***" + germanWord + " Not Found***";
+      else
+         return (String) english;
+      }
+   public String spanishToEnglish( String spanishWord )
+      {
+      Object english = spanishToEnglish.get( spanishWord );
+      if (english == null )
+         return "***" + spanishWord + " Not Found***";
+      else
+         return (String) english;
+      }
+   public String germanToSpanish( String germanWord )
+      {
+      return englishToSpanish(germanToEnglish( germanWord ));
+      }
+   public String spanishToGerman( String spanishWord )
+      {
+      return englishToGerman(spanishToEnglish( spanishWord ));
+      }
+   public void run()
+      {
+      while (true)
+         {
+         int selection = -1;
+         while ( (selection &lt; 1) || (selection &gt; 5 ))
+            {
+            Console.println( "Select on of the following options" );
+            Console.println( "-----------------------------------------------" );
+            Console.println( " 1. Add new Language" );
+            Console.println( " 2. Add new words" );
+            Console.println( " 3. Modify existing words" );
+            Console.println( " 4. Translate a word" );
+            Console.println( " 5. Quit" );
+            selection = 
+               Console.readInt( "Type a integer 1 - 5 to select your option: " );
+            Console.flushLine();
+            Console.println();
+            }
+         
+         switch( selection )
+            {
+            case 1:
+            case 3:
+               Console.println( "Sorry, this feature not available" );
+               Console.println();
+               break;
+            case 2:
+               int language = -1;
+               while ( (language &lt; 1) || (language &gt; 4 ))
+                  {
+                  Console.println( "Select on of the following options" );
+                  Console.println( "-----------------------------------------------" );
+                  Console.println( " 1. English to Spanish" );
+                  Console.println( " 2. English to German" );
+                  Console.println( " 3. German to English" );
+                  Console.println( " 4. Spanish to English" );
+                  language = 
+                     Console.readInt( "Type a integer 1 - 4 to select your option: " );
+                  Console.flushLine();
+                  Console.println();
+                  }
+               String wordOne = Console.readWord( "Type the first word: " );
+               Console.flushLine();
+               String wordTwo = Console.readWord( "Type the second word: " );
+               Console.flushLine();
+               switch ( language )
+                  {
+                  case 1:
+                     englishToSpanish.put( wordOne, wordTwo );
+                     spanishToEnglish.put( wordTwo, wordOne );
+                     break;
+                  case 2:
+                     englishToGerman.put( wordOne, wordTwo );
+                     germanToEnglish.put( wordTwo, wordOne );
+                     break;
+                  case 3:
+                     germanToEnglish.put( wordOne, wordTwo );
+                     englishToGerman.put( wordTwo, wordOne );
+                     break;
+                  case 4:
+                     spanishToEnglish.put( wordOne, wordTwo );
+                     englishToSpanish.put( wordTwo, wordOne );
+                     break;
+                  }
+               Console.println();
+               break;
+            case 4:
+               language = -1;
+               while ( (language &lt; 1) || (language &gt; 6 ))
+                  {
+                  Console.println( "Select on of the following options" );
+                  Console.println( "-----------------------------------------------" );
+                  Console.println( " 1. English to Spanish" );
+                  Console.println( " 2. English to German" );
+                  Console.println( " 3. German to English" );
+                  Console.println( " 4. German to Spanish" );
+                  Console.println( " 5. Spanish to English" );
+                  Console.println( " 6. Spanish to German" );
+                  language = 
+                     Console.readInt( "Type a integer 1 - 6 to select your option: " );
+                  Console.flushLine();
+                  Console.println();
+                  }
+               String word = Console.readWord( "Type the word to translate: " );
+               Console.flushLine();
+               switch ( language )
+                  {
+                  case 1:
+                     String translation = englishToSpanish( word );
+                     Console.println( word + " in Spanish is " + translation );
+                     break;
+                  case 2:
+                     translation = englishToGerman( word );
+                     Console.println( word + " in German is " + translation );
+                     break;
+                  case 3:
+                     translation = germanToEnglish( word );
+                     Console.println( word + " in English is " + translation );
+                     break;
+                  case 4:
+                     translation = germanToSpanish( word );
+                     Console.println( word + " in Spanish is " + translation );
+                     break;
+                  case 5:
+                     translation = spanishToEnglish( word );
+                     Console.println( word + " in English is " + translation );
+                     break;
+                  case 6:
+                     translation = spanishToGerman( word );
+                     Console.println( word + " in German is " + translation );
+                     break;
+                  }
+               Console.println();
+               break;
+            case 5:
+               Console.println( "Goodbye" );
+               return;
+            }
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 4, Translator Example Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Strawman
+Solution 2<A NAME="Index3"></A></H3>
+
+<PRE>
+import java.util.HashMap;
+import sdsu.io.Console;
+public class Translator
+   {
+   private static final int ADD_LANUAGE = 1;
+   private static final int ADD_WORDS = 2;
+   private static final int MODIFY_WORDS = 3;
+   private static final int TRANSLATE = 4;
+   private static final int QUIT = 5;
+   private static final int ENGLISH_SPANISH = 1;
+   private static final int ENGLISH_GERMAN = 2;
+   private static final int GERMAN_ENGLISH = 3;
+   private static final int SPANISH_ENGLISH = 4;
+   private HashMap englishToSpanish;
+   private HashMap spanishToEnglish;
+   private HashMap englishToGerman;
+   private HashMap germanToEnglish;
+   
+   public Translator()
+      {
+      //for testing only, replace with file access later
+      englishToSpanish = new HashMap();
+      spanishToEnglish = new HashMap();
+      englishToGerman = new HashMap();
+      germanToEnglish = new HashMap();
+      
+      setEnglishSpanish( "athlete",  "atleta" );
+      setEnglishSpanish( "budget",  "presupuesto" );
+      setEnglishSpanish(  "mother", "madre" ); 
+      setEnglishGerman( "athlete",  "athletik" );
+      setEnglishGerman( "budget",  "vorrat" );
+      setEnglishGerman(  "mother", "mutter" ); 
+      }
+   
+   public void setEnglishSpanish( String englishWord, String spanishWord )
+      {
+      englishToSpanish.put( englishWord, spanishWord );
+      spanishToEnglish.put( spanishWord, englishWord );
+      }
+   public void setEnglishGerman( String englishWord, String germanWord )
+      {
+      englishToGerman.put( englishWord, germanWord );
+      germanToEnglish.put( germanWord, englishWord );
+      }
+         
+   public String englishToGerman( String englishWord )
+      {
+      Object german = englishToGerman.get( englishWord );
+      if (german == null )
+         return "***" + englishWord + " Not Found***";
+      else
+         return (String) german;
+      }
+   public String englishToSpanish( String englishWord )
+      {
+      Object spanish = englishToSpanish.get( englishWord );
+      if (spanish == null )
+         return "***" + englishWord + " Not Found***";
+      else
+         return (String) spanish;
+      }
+   public String germanToEnglish( String germanWord )
+      {
+      Object english = germanToEnglish.get( germanWord );
+      if (english == null )
+         return "***" + germanWord + " Not Found***";
+      else
+         return (String) english;
+      }
+   public String spanishToEnglish( String spanishWord )
+      {
+      Object english = spanishToEnglish.get( spanishWord );
+      if (english == null )
+         return "***" + spanishWord + " Not Found***";
+      else
+         return (String) english;
+      }
+   public String germanToSpanish( String germanWord )
+      {
+      return englishToSpanish(germanToEnglish( germanWord ));
+      }
+   public String spanishToGerman( String spanishWord )
+      {
+      return englishToGerman(spanishToEnglish( spanishWord ));
+      }
+   public void run()
+      {
+      Console.println( "Start" );
+      while (true)
+         {
+         int selection = selectFeature();
+         
+         switch( selection )
+            {
+            case ADD_LANUAGE:
+               addLanguage();
+               break;
+            case MODIFY_WORDS:
+               modifyWords();
+               break;
+            case ADD_WORDS:
+               addWords();
+               break;
+            case TRANSLATE:
+               translate();
+               break;
+            case QUIT:
+               Console.println( "Goodbye" );
+               return;
+            }
+         }
+      }
+   private int selectFeature()
+      {
+      int selection = -1;
+      while ( (selection &lt; 1) || (selection &gt; 5 ))
+         {
+         Console.println( "Select on of the following options" );
+         Console.println( "-----------------------------------------------" );
+         Console.println( " 1. Add new Language" );
+         Console.println( " 2. Add new words" );
+         Console.println( " 3. Modify existing words" );
+         Console.println( " 4. Translate a word" );
+         Console.println( " 5. Quit" );
+         selection = Console.readInt( "Type a integer 1 - 5 to select your option: " );
+         Console.flushLine();
+         Console.println();
+         }
+      return selection;
+      }
+   private void addLanguage()
+      {
+      Console.println( "Sorry, this feature not available" );
+      Console.println();
+      }
+   private void modifyWords()
+      {
+      Console.println( "Sorry, this feature not available" );
+      Console.println();
+      }
+   private void addWords()
+      {
+      int languagePair = selectLanguagePair();
+      
+      String wordOne = Console.readWord( "Type the first word: " );
+      Console.flushLine();
+      String wordTwo = Console.readWord( "Type the second word: " );
+      Console.flushLine();
+      
+      switch ( languagePair )
+         {
+         case ENGLISH_SPANISH:
+            setEnglishSpanish( wordOne, wordTwo );
+            break;
+         case ENGLISH_GERMAN:
+            setEnglishGerman( wordOne, wordTwo );
+            break;
+         case GERMAN_ENGLISH:
+            germanToEnglish.put( wordOne, wordTwo );
+            break;
+         case SPANISH_ENGLISH:
+            spanishToEnglish.put( wordOne, wordTwo );
+            break;
+         }
+      Console.println();
+      }
+   private int selectLanguagePair()
+      {
+      int language = -1;
+      while ( (language &lt; 1) || (language &gt; 4 ))
+         {
+         Console.println( "Select one of the following options" );
+         Console.println( "-----------------------------------------------" );
+         Console.println( " 1. English to Spanish" );
+         Console.println( " 2. English to German" );
+         Console.println( " 3. German to English" );
+         Console.println( " 4. Spanish to English" );
+         language = Console.readInt( "Type a integer 1 - 4 to select your option: " );
+         Console.flushLine();
+         Console.println();
+         }
+      return language;
+      }
+      
+   private void translate()
+      {
+      int language = -1;
+      while ( (language &lt; 1) || (language &gt; 6 ))
+         {
+         Console.println( "Select one of the following options" );
+         Console.println( "-----------------------------------------------" );
+         Console.println( " 1. English to Spanish" );
+         Console.println( " 2. English to German" );
+         Console.println( " 3. German to English" );
+         Console.println( " 4. German to Spanish" );
+         Console.println( " 5. Spanish to English" );
+         Console.println( " 6. Spanish to German" );
+         language = Console.readInt( "Type a integer 1 - 6 to select your option: " );
+         Console.flushLine();
+         Console.println();
+         }
+      String word = Console.readWord( "Type the word to translate: " );
+      Console.flushLine();
+      switch ( language )
+         {
+         case 1:
+            String translation = englishToSpanish( word );
+            Console.println( word + " in Spanish is " + translation );
+            break;
+         case 2:
+            translation = englishToGerman( word );
+            Console.println( word + " in German is " + translation );
+            break;
+         case 3:
+            translation = germanToEnglish( word );
+            Console.println( word + " in English is " + translation );
+            break;
+         case 4:
+            translation = germanToSpanish( word );
+            Console.println( word + " in Spanish is " + translation );
+            break;
+         case 5:
+            translation = spanishToEnglish( word );
+            Console.println( word + " in English is " + translation );
+            break;
+         case 6:
+            translation = spanishToGerman( word );
+            Console.println( word + " in German is " + translation );
+            break;
+         }
+      Console.println();
+      }
+   }
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL">Copyright &copy; 1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> All rights reserved. </FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../cohesion/cohesion.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs535/notes/translator/translator.html&width=0&type=alt>
+	</SUB> visitors since 11-Feb-99
+	&nbsp&nbsp&nbsp<A HREF="../funpointers/funpointers.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

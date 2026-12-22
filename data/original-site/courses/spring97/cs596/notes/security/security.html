@@ -1,0 +1,384 @@
+<HTML>
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<TITLE>CS596: Doc 23, Security</TITLE>
+</HEAD>
+<BODY LINK="#0000ff" VLINK="#800080">
+<H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 23, Security
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Apr  3, 1997</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+
+
+<H1>Security</H1>
+
+Table of contents:
+<table>
+<tr><th>1. </th><td>Security</td></tr>
+<tr><th>2. </th><td>&nbsp;&nbsp;What to secure</td></tr>
+<tr><th>3. </th><td>&nbsp;&nbsp;Types of security</td></tr>
+<tr><th>4. </th><td>&nbsp;&nbsp;Types of attacks</td></tr>
+<tr><th>5. </th><td>Authentication</td></tr>
+<tr><th>7. </th><td>&nbsp;&nbsp;Network Authentication</td></tr>
+<tr><th>8. </th><td>&nbsp;&nbsp;Authentication methods: Basic</td></tr>
+<tr><th>9. </th><td>&nbsp;&nbsp;Using security tokens, tickets, or cookies</td></tr>
+<tr><th>10. </th><td>&nbsp;&nbsp;&nbsp;&nbsp;Practical security token issues</td></tr>
+<tr><th>11. </th><td>&nbsp;&nbsp;&nbsp;&nbsp;Token issues (cont.)</td></tr>
+<tr><th>12. </th><td>Encryption</td></tr>
+<tr><th>13. </th><td>&nbsp;&nbsp;Public/Private Key Encryption</td></tr>
+<tr><th>14. </th><td>&nbsp;&nbsp;Public/Private Key Encryption Signatures</td></tr>
+<tr><th>15. </th><td>Kerberos</td></tr>
+<tr><th>16. </th><td>&nbsp;&nbsp;Kerberos Summary</td></tr>
+<tr><th>17. </th><td>Common Security Problems</td></tr>
+<tr><th>18. </th><td>&nbsp;&nbsp;Security through Obscurity</td></tr>
+<tr><th>19. </th><td>&nbsp;&nbsp;Security in the Wrong Place</td></tr>
+<tr><th>20. </th><td>&nbsp;&nbsp;"Back doors"</td></tr>
+<tr><th>21. </th><td>General Security Issues</td></tr>
+</table>
+<hr>
+<p align="right">Doc 23, Security, Slide #1</p>
+<h2>Security</h2>
+<P>What is security?</P>
+<P>From Websterís College Dictionary:</P>
+<B><P>security</B>, <I>n.</i></P>
+<OL>
+
+<LI>the state or quality of being secure; freedom from fear or danger</LI>
+<LI>defense or protection</LI>
+<LI>something given to secure the fulfillment of a contract; pledge</LI>
+<LI>one who becomes surety for another</LI>
+<LI><i>pl.</I> stock certificates or bonds</LI></OL>
+
+<B><P>secure,</B> <I>adj.</P>
+<OL>
+
+</I><LI>free from fear, worry</LI>
+<LI>free from danger; safe</LI>
+<LI>firm, stable, or dependable</LI></OL>
+
+<hr>
+<p align="right">Doc 23, Security, Slide #2</p>
+<H3>What to secure</H3>
+<P>Before we can talk about security related to computers and networks, we need to know what we are trying to secure:</P>
+
+<UL>
+<LI>Restricted data</LI>
+<LI>Computer access (resources)</LI>
+<LI>Algorithms</LI>
+<LI>Etc.</LI></UL>
+
+<hr>
+<p align="right">Doc 23, Security, Slide #3</p>
+<H3>Types of security</h3>
+<P>Some different types:</P>
+<b>Physical security:</b>
+<P>Prevent access to physical devices (network, computers, etc.) with:</P>
+
+<UL>
+<LI>locks and keys</LI>
+<LI>security guard</LI>
+<LI>guard dogs</LI>
+<LI>alarm system</LI>
+<LI>etc.</LI></UL>
+
+<b>Software security:</b>
+
+<UL>
+<LI>Authentication</LI>
+<LI>Encryption</LI>
+<LI>Audit trail</LI>
+<LI>Etc.</LI></UL>
+
+<hr>
+<p align="right">Doc 23, Security, Slide #4</p>
+<H3>Types of attacks</H3>
+<P>Some common methods of "attacks":</P>
+
+<UL>
+<LI>Impersonation</LI>
+<LI>Sniffing</LI>
+<LI>Replay</LI>
+<LI>Denial of service</LI></UL>
+
+<P>Network sniffing is the gathering of information on a network not designated for you.</P>
+<P>Ethernet is a broadcast network:  All machines on a segment can see all traffic on that segment.</P>
+<P>Some solutions:</P>
+
+<UL>
+<LI>Smaller segments</LI>
+<LI>"Smart" hubs (only send traffic designated for a particular host)</LI></UL>
+
+<hr>
+<p align="right">Doc 23, Security, Slide #5</p>
+<H2>Authentication</H2>
+<P>Authentication is performed to ensure that a user or program has specific access to a resource or data.</P>
+<P>Examples:</P>
+
+<UL>
+<LI>Unix login procedure</LI>
+<LI>SDSU modem pool login</LI>
+<LI>ATM card and PIN</LI>
+<LI>Finger printing</LI>
+<LI>"Smart" card</LI>
+<LI>etc.</LI></UL>
+
+<P>The authentication process normally relies on some sort of shared (between resource provider and resource seeker) secret or irreproducible attribute:</P>
+
+<UL>
+<LI>Password</LI>
+<LI>Retinal image</LI>
+<LI>Finger print</LI>
+<LI>Algorithm and key in "Smart" card</LI>
+<LI>Physical location (IP address)</LI></UL>
+
+<hr>
+<p align="right">Doc 23, Security, Slide #7</p>
+<H3>Network Authentication</H3>
+<P>How is authentication over a network different?</P>
+<P>Network packets can travel through many "unknown" (read untrusted) routers and computers.</P>
+<P>What are the added risks?</P>
+
+<UL>
+<LI>Network sniffing</LI>
+<LI>Traffic logging</LI>
+<LI>Etc.</LI></UL>
+
+<P>Some issues:</P>
+
+<UL>
+<LI>Passwords can be "sniffed" from the network</LI>
+<LI>Traffic patterns can be analyzed</LI></UL>
+
+<hr>
+<p align="right">Doc 23, Security, Slide #8</p>
+<H3>Authentication methods: Basic</H3>
+<B><P>Username and password</P>
+</B><P>Protocols we have seen that use this:</P>
+
+<UL>
+<LI>POP</LI>
+<LI>HTTP</LI></UL>
+
+<P>Problems?</P>
+
+<UL>
+<LI>POP clients check for new mail every once in a while.  To do this, they log in (Unless APOP is usedÖ)</LI>
+<LI>HTTP requests are made every time a page is requested.  Once a username and password have been requested, it is send with every request to that server</LI></UL>
+
+<P>The more frequent the authentication information is sent over a network, the higher the chance that it will be sniffed.</P>
+<B><P>However:</B> smart network sniffers analyze network traffic over extended periods of time.</P>
+<hr>
+<p align="right">Doc 23, Security, Slide #9</p>
+<H3>Using security tokens, tickets, or cookies</H3>
+<P>&nbsp;</P>
+<P>Applications built on top of stateless protocols like HTTP will need to authenticate with every request.</P>
+<P>A security token is given to a client by a server.  The client can then use this token to uniquely identify itself to the server in the future.</P>
+<P>The client only authenticates once and thereafter uses the cookie.</P>
+<P>The authentication may involve "expensive" encryption.</P>
+<P>Some requirements for security tokens:</P>
+
+<UL>
+<LI>Cannot be faked</LI>
+<LI>Need to expire after some time</LI></UL>
+
+<P>Why?</P>
+<hr>
+<p align="right">Doc 23, Security, Slide #10</p>
+<H4>Practical security token issues</H4>
+<P>How can a server identify a client with a token?</P>
+<P>Rely on a piece of information that is hard to change:  IP address of the client</P>
+<P>The server somehow needs to correlate the token with the address when the client uses it.</P>
+<P>How can this be done?</P>
+
+<UL>
+<LI>A random string which identifies the client</LI>
+<LI>A one-way scrambled string with client information</LI></UL>
+
+<P>Random string approach:</P>
+
+<UL>
+<LI>Server needs to keep a database that maps the tokens to the real client information</LI>
+<LI>Server needs to manage timeouts of tokens.</LI></UL>
+
+<hr>
+<p align="right">Doc 23, Security, Slide #11</p>
+<H4>Token issues (cont.)</H4>
+<P>One-way scrambling approach:</P>
+<OL>
+
+<LI>Create a string that contains information about the client</LI>
+<LI>Use an algorithm like md5 or unix crypt to create a scrambled string</LI></OL>
+
+<P>Weakness of this approach?</P>
+
+<UL>
+<LI>Time-sharing systems can run multiple clients</LI>
+<LI>Proxy servers</LI></UL>
+
+<P>Why are these problems?</P>
+<hr>
+<p align="right">Doc 23, Security, Slide #12</p>
+<H2>Encryption</H2>
+<P>After a client has been authenticated, the traffic on a network can still be sniffed.</P>
+<P>A solution is encryption of all traffic.</P>
+<P>This can be done at any layer of the protocol stack</P>
+<P>Two basic types of encryption:</P>
+
+<UL>
+<LI>Shared key encryption</LI>
+<LI>Public/Private key encryption</LI></UL>
+
+<B><P>Shared key encryption</B>:</P>
+<P>One key both encrypts and decrypts</P>
+<B><P>Public/Private key encryption</B>:</P>
+<P>One key encrypts, another decrypts</P>
+<hr>
+<p align="right">Doc 23, Security, Slide #13</p>
+<H3>Public/Private Key Encryption</H3>
+<P>A public key is something that is well known, i.e. published.</P>
+<P>A client can send authentication information by encrypting the info with the server's public key.</P>
+<P>The server will then use its own private key to decrypt the information.</P>
+<P>Advantages:</P>
+
+<UL>
+<LI>The information the client sends to the server cannot be decrypted by anyone except the server</LI>
+<LI>If the information contains the username/password of the client, the server knows who it is talking with.</LI></UL>
+
+<hr>
+<p align="right">Doc 23, Security, Slide #14</p>
+<H3>Public/Private Key Encryption Signatures</H3>
+<P>The same encryption method can be used to authenticate a message:</P>
+<P>A client encrypts information with its own private key.</P>
+<P>The server will lookup the client's public key and decrypt the information.</P>
+<P>Advantages:</P>
+
+<UL>
+<LI>The information can only be decrypted with the client's public key.</LI>
+<LI>If the public key distribution center can be trusted, the information is guaranteed to come from the client.</LI></UL>
+
+<P>This is a <B>digital signature</P>
+</B><P>A combination of the previous two methods allows for mutual authentication.</P>
+<hr>
+<p align="right">Doc 23, Security, Slide #15</p>
+<H2>Kerberos</H2>
+<P>Kerberos is an authentication and session encryption system.</P>
+<P>Three levels of security:</P>
+
+<UL>
+<LI>One time authentication</LI>
+<LI>Safe messages (authentication of each message)</LI>
+<LI>Private messages (authentication and encryption of each message)</LI></UL>
+
+<P>The actual algorithms used are complicated.</P>
+<P>Look in <A HREF="http://www.ov.com/misc/krb-faq.html">http://www.ov.com/misc/krb-faq.html</A> for more information about the workings.</P>
+<hr>
+<p align="right">Doc 23, Security, Slide #16</p>
+<H3>Kerberos Summary</H3>
+<P>Kerberos uses a separate ticket granting server that gives a ticket to a user or application.</P>
+<P>This ticket can then be used for any number of resources on the network.</P>
+<P>If a client wants to talk to a server, both the client and the server will talk to the authentication server to establish that the client is authorized to use that particular server.</P>
+<P>Advantages of kerberos:</P>
+
+<UL>
+<LI>Various levels of encryption</LI>
+<LI>Will prevent plain-text passwords from being sent over the network</LI>
+<LI>Can be used in what are considered "unsecure" environments</LI></UL>
+
+<P>Disadvantages:</P>
+
+<UL>
+<LI>Not all applications support kerberos</LI>
+<LI>Various versions of kerberos are incompatible</LI></UL>
+
+<hr>
+<p align="right">Doc 23, Security, Slide #17</p>
+<H2>Common Security Problems</H2>
+<P>These are some of the things that have been tried.  (Either knowingly or by accident)</P>
+
+<UL>
+<LI>Security by Obscurity</LI>
+<LI>Security in the wrong place</LI>
+<LI>Authentication without checking</LI>
+<LI>"Back doors"</LI></UL>
+
+<hr>
+<p align="right">Doc 23, Security, Slide #18</p>
+<H3>Security through Obscurity</H3>
+<P>This means that whatever security is in place is only difficult to break because the encryption/authentication methods are not obvious.</P>
+<P>Some examples:</P>
+
+<UL>
+<LI>Reverse the byte order of a message</LI>
+<LI>Swap bytes in some "secret" way</LI>
+<LI>Add garbage to data (my favorite!)</LI>
+<LI>Use some "secret" algorithm</LI></UL>
+
+<P>What's the problem?</P>
+<hr>
+<p align="right">Doc 23, Security, Slide #19</p>
+<H3>Security in the Wrong Place</H3>
+<P>Always think about what you're trying to accomplish with a security system.</P>
+<P>Examples:</P>
+
+<UL>
+<LI>Client performs authentication locally</LI></UL>
+
+<H3>Authentication without Checking</H3>
+<P>A server that has an authentication and authorization should precede actions that require authentication.</P>
+<P>Example:</P>
+
+<UL>
+<LI>POP server without the different states</LI></UL>
+
+<hr>
+<p align="right">Doc 23, Security, Slide #20</p>
+<H3>"Back doors"</H3>
+<P>Programmers have the tendency to add debug code to their servers to make testing easier.</P>
+<P>This debug code may circumvent any security features of the server.</P>
+<P>Famous example:</P>
+
+<UL>
+<LI>sendmail used to have a "WIZARD" command that gave full privileges to the user.  (Including the ability to start a root shell.)  The default distribution had this command enabled.  The "internet worm" used this to attack machines throughout the internet.</LI></UL>
+
+<hr>
+<p align="right">Doc 23, Security, Slide #21</p>
+<H2>General Security Issues</H2>
+<P>Points to keep in mind when dealing with security:</P>
+
+<UL>
+<LI>The security system is only as strong as its weakest link</LI>
+<LI>A flawed security system is worse than no security at all</LI>
+<LI>US government considers encryption algorithms munitions; hence they cannot be exported without consent of the government</LI>
+<LI>It is always better to use several security systems together than only one.</LI>
+<LI>Security by obscurity really doesn't work</LI></UL>
+
+<P>Some existing tools to look at:</P>
+
+<UL>
+<LI>PGP (Pretty Good Privacy)</LI>
+<LI>RCA</LI>
+<LI>Kerberos</LI>
+<LI>SSL (Secure Socket Layer)</LI></UL>
+
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/security/security.html&width=5>
+</center>
+
+</BODY>
+</HTML>

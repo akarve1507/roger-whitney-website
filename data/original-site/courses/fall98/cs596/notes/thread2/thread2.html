@@ -1,0 +1,961 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS596: Doc 20, Threads part 2
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 596 Java Programming<BR>
+		Fall Semester, 1998<BR>
+		Threads part 2
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../index.html">To Lecture Notes Index</a><BR>
+		&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 13-Nov-98
+</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 20, Threads part 2 </H3></CENTER>
+
+
+
+
+
+
+
+
+
+<UL>
+<A HREF="thread2.html#Heading1">References</A><BR>
+<UL>
+<A HREF="thread2.html#Heading2">Thread Control</A><BR>
+<UL>
+<A HREF="thread2.html#Heading3">Yield</A><BR>
+<A HREF="thread2.html#Heading4">Sleep</A><BR>
+<A HREF="thread2.html#Heading5"> Join - Waiting for Thread to end</A><BR>
+</UL>
+<A HREF="thread2.html#Heading6"> Ending Thread Execution</A><BR>
+<UL>
+<A HREF="thread2.html#Heading7">Suspend, Resume, Stop, destroy</A><BR>
+<A HREF="thread2.html#Heading8">Forcing a Thread to Quit - Using interrupt()</A><BR>
+<UL>
+<A HREF="thread2.html#Heading9">Interrupt and sleep, join &amp; wait</A><BR>
+<A HREF="thread2.html#Heading10">IO Blocks</A><BR>
+</UL>
+</UL>
+</UL>
+</UL>
+
+
+<HR size=1 noshade>
+
+
+
+
+<a name="_Toc434636091"></a><A NAME="Heading1"></A><H2 ALIGN=CENTER>
+References</H2>
+<BR>
+<DIV ALIGN=LEFT><I>The
+Java Programming Language
+</I>,
+2
+<SUP>nd</SUP>
+Ed. Arnold &amp; Gosling, Addison-Wesley, 1998
+<BR></DIV>
+<BR>
+<DIV ALIGN=LEFT><I>Concurrent
+Programming in Java: Design Principles and Patterns
+</I>,
+Doug Lea, Addison-Wesley, 1997
+<BR></DIV>
+<BR>
+<DIV ALIGN=LEFT>Cancellable
+Activities, Doug Lea, October 1998, 
+<A HREF="http://gee.cs.oswego.edu/dl/cpj/cancel.html">http://gee.cs.oswego.edu/dl/cpj/cancel.html</A><BR></DIV>
+<BR>
+Java
+1.2b4 on-line documentation
+ <BR>
+
+<PRE>
+
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="2nov2T01-04-28.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov2 2mins</A> <!audio2><A name="slide2">Doc 20, Threads part 2 Slide # 2</A><!firstVideo2></pre></DIV><a name="_Toc434636092"></a>
+</PRE>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Thread
+Control
+</H2>
+<BR>
+So
+far we have just started threads and let them run independently. Threads often
+have to work together. One thread may need the result of some computation of
+another thread. The first thread will have to wait until the second one has
+completed the computation. On a single processor, you need to make sure that
+one thread does not consume all the CPU cycles, leaving other threads waiting
+for their turn. 
+ <BR>
+<BR>
+A
+thread can be in one of three states: executing (running), runnable (but not
+executing), not runnable. On a multi-processor machine more than one thread may
+be executing at the same time. A thread that is waiting for another thread,
+suspended, or sleeping is not runnable.
+ <BR>
+<BR>
+
+<b><center>
+Methods
+of Interest
+
+</center></b>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="173">
+      <COL width="173">
+      <COL width="173">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+destroy()    <BR>
+</TD>
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+join() <BR>
+</TD>
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+stop()
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+interrupt() <BR>
+</TD>
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+join(long) <BR>
+</TD>
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+stop(Throwable)
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+interrupted() <BR>
+</TD>
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+join(long,
+int)
+ <BR>
+</TD>
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+suspend()
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+isInterrupted() <BR>
+</TD>
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+sleep(long)
+ <BR>
+</TD>
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+yield() <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<BR></TD>
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+sleep(long,
+int) 
+ <BR>
+</TD>
+<TD WIDTH=173 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<BR></TD>
+</TR>
+</TABLE></DIV>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="3nov2T01-06-36.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov2 1min</A> <!audio3><A name="slide3">Doc 20, Threads part 2 Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Threads
+Run Once
+
+</center></b>
+<BR>
+Once
+a thread's run method ends, the thread can not be restarted. You can call the
+thread's run method directly, but that just sequentially executes that method.
+ <BR>
+<BR>
+
+<PRE>
+class  SimpleThread  extends Thread {
+   public void run() {
+      System.out.println(  "I ran" );
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+public class Test  {
+   public static void main( String args[] ) throws Exception {
+      SimpleThread onceOnly = new SimpleThread();
+      onceOnly.setPriority( 6 );
+      onceOnly.start();
+      System.out.println( "Try restart");
+      onceOnly.start();
+      System.out.println( "The End");
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+I ran
+Try restart
+The End
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="4nov2T01-08-04.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov2 3mins</A>, <A href="4nov5T01-26-40.01.ram">Q-nov5 1min</A> <!audio4><A name="slide4">Doc 20, Threads part 2 Slide # 4</A><!firstVideo4></pre></DIV><a name="_Toc434636093"></a>
+</PRE>
+<A NAME="Heading3"></A><H3 ALIGN=CENTER>
+Yield</H3>
+Sending
+the "yield()" method to a thread moves it from the executing state to the
+runnable state. Often the executing thread sends the "yield()" method to
+itself. This allows other runnable threads of the same priority a chance to
+execute. 
+ <BR>
+<BR>
+
+<PRE>
+class  YieldThread  extends Thread {
+   public  void run() {
+      for  ( int  count = 0;  count &lt; 4; count++) {
+         System.out.println( count + "From: " + getName() );
+         yield();
+      }
+   }
+}
+class  TestThread {
+   public static void main( String[]  args )  {
+      YieldThread  first      = new YieldThread();
+      YieldThread  second  = new YieldThread();
+      first.start();
+      second.start();
+      System.out.println( "End" );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+- Single and Multiple Processors
+
+</center></b>
+
+<PRE>
+End
+0From: Thread-2
+0From: Thread-3
+1From: Thread-2
+1From: Thread-3
+2From: Thread-2
+2From: Thread-3
+3From: Thread-2
+3From: Thread-3
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="5nov2T01-10-36.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov2 1min</A> <!audio5><A name="slide5">Doc 20, Threads part 2 Slide # 5</A><!firstVideo5></pre></DIV><a name="_Toc434636094"></a>
+</PRE>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Sleep</H3>
+The
+sleep() method moves a thread to the not runnable state for specified length of
+time. At the end of that time, the thread is moved to the runnable state. If it
+has a higher priority than the current executing thread, the executing thread
+is moved to the runnable state and the just awakened thread becomes the
+executing thread. 
+ <BR>
+<BR>
+
+<PRE>
+class  SleepyThread  extends Thread
+   {
+   int maxCount = 4;
+   public  SleepyThread(  String  name, int count )
+      {
+      super( name );
+      maxCount = count;
+      }
+   public  void run()
+      {
+      for  ( int  count = 0;  count &lt; 4; count++)
+         {
+         System.out.println( count + " From: " + getName() );
+         try
+            {
+            sleep( 5 );   // in  milliseconds
+            }
+         catch  ( InterruptedException ignored )  {}
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="6nov4T00-02-45.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov4 4mins</A>, <A href="6nov2T01-11-45.01.ram">S-nov2 1min</A> <!audio6><A name="slide6">Doc 20, Threads part 2 Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+//
+Sleep Example Continued
+
+</center></b>
+<BR>
+
+<PRE>
+class  TestSleep
+   {
+   public static void main( String[]  args )
+      {
+      SimpleThread  alert    = new SimpleThread( "Alert", 32 );
+      SleepyThread  sleepy  = new SleepyThread( "Sleepy", 32 );
+      sleepy.setPriority( 8 );
+      alert.start();
+      sleepy.start();
+      System.out.println( "End" );
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+(read down first)
+
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>0  From: Sleepy</TD><TD>17  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>0  From: Alert</TD><TD>18  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>1  From: Alert</TD><TD>19  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>2  From: Alert</TD><TD>20  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>3  From: Alert</TD><TD>21  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>4  From: Alert</TD><TD>22  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>5  From: Alert</TD><TD>23  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>6  From: Alert</TD><TD>24  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>7  From: Alert</TD><TD>25  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>8  From: Alert</TD><TD>26  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>9  From: Alert</TD><TD>27  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>10  From: Alert</TD><TD>28  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>11  From: Alert</TD><TD>2  From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>12  From: Alert</TD><TD>29  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>13  From: Alert</TD><TD>30  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>14  From: Alert</TD><TD>31  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>1  From: Sleepy</TD><TD>3  From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>End</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>15  From: Alert</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>16  From: Alert</TD><TD></TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="7nov2T01-13-14.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov2 1min</A> <!audio7><A name="slide7">Doc 20, Threads part 2 Slide # 7</A><!firstVideo7></pre></DIV>
+<BR>
+
+<b><center>
+A
+Clock Example
+
+</center></b>
+Using
+the sleep method and a thread, we can make a clock. The following clock can be
+used in a simulation. It allows us to simulate a given number of days in an hour.
+ <BR>
+
+<PRE>
+import java.util.Date;
+class Clock extends Thread
+   {
+   static int millisecondsHour = 1000 * 60 * 60;
+   static long millisecondsPerDay = millisecondsHour * 24;
+   
+   int millSecondsPerSimDay;
+   Date simDate = new Date();
+   public Clock( int simDaysPerHour )
+      {
+      millSecondsPerSimDay  = millisecondsHour / simDaysPerHour;
+      setPriority( Thread.MAX_PRIORITY );
+      }
+   
+   public String toString() { return simDate.toString(); }
+      
+   public void run()
+      {
+      try
+         {
+         while (true)
+            {
+            // Advance one sim day
+            long simTime = simDate.getTime();
+            simDate.setTime( simTime + millisecondsPerDay);
+            // wait until next day
+            sleep( millSecondsPerSimDay );
+            }
+         }
+      catch ( InterruptedException simulationOver )
+         { return;}
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="8nov2T01-14-26.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov2 2mins</A> <!audio8><A name="slide8">Doc 20, Threads part 2 Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+
+<b><center>
+Using
+the Clock
+
+</center></b>
+
+<PRE>
+
+import sdsu.io.Console;
+class Test
+   {
+   public static void main(String  args[] ) throws Exception
+      {
+      Clock fast = new Clock( 7 * 52 * 60 );
+      fast.start();
+      for ( int k = 0; k &lt; 5; k++ )
+         {
+         System.out.println( fast.toString());
+         Console.readInt( "Type an int" );
+         }
+      fast.stop();
+      }   
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+rohan 24-&gt; java Test
+Tue Nov 03 09:37:55 PST 1998
+Type an int 12
+Sun Nov 29 09:37:55 PST 1998
+Type an int 32
+Fri Jan 29 09:37:55 PST 1999
+Type an int 12
+Sat Apr 17 10:37:55 PDT 1999
+Type an int 10
+Thu Jan 20 09:37:55 PST 2000
+Type an int 10
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="9nov4T00-06-17.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov4 2mins</A>, <A href="9nov2T01-16-04.01.ram">S-nov2 2mins</A> <!audio9><A name="slide9">Doc 20, Threads part 2 Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+
+<a name="_Toc434636095"></a>Join
+- Waiting for Thread to end
+</H3>
+<BR>
+If
+thread A sends the "join()" method to thread B, then thread A will be "not
+runnable" until thread B's run methods ends. At that time thread A becomes
+runnable.
+ <BR>
+<BR>
+
+<PRE>
+class  Godot
+   {
+   public static void main( String[]  args ) throws 
+      InterruptedException
+      {
+      SimpleThread  lowly      = new SimpleThread( "Lowly" );
+      lowly.setPriority( 1 );
+      lowly.start();
+      System.out.println( "now I can go" );
+      lowly.join();
+      System.out.println( "Done" );
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+(Read down first)
+
+</center></b>
+
+<PRE>
+
+</PRE>
+<TABLE BORDER>
+   <TR>
+      <TD>now I can go</TD><TD>11 From: Lowly</TD><TD>23 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>0 From: Lowly</TD><TD>12 From: Lowly</TD><TD>24 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>1 From: Lowly</TD><TD>13 From: Lowly</TD><TD>25 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>2 From: Lowly</TD><TD>14 From: Lowly</TD><TD>26 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>3 From: Lowly</TD><TD>15 From: Lowly</TD><TD>27 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>4 From: Lowly</TD><TD>16 From: Lowly</TD><TD>28 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>5 From: Lowly</TD><TD>17 From: Lowly</TD><TD>29 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>6 From: Lowly</TD><TD>18 From: Lowly</TD><TD>30 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>7 From: Lowly</TD><TD>19 From: Lowly</TD><TD>31 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>8 From: Lowly</TD><TD>20 From: Lowly</TD><TD>Done</TD>
+   </TR>
+   <TR>
+      <TD>9 From: Lowly</TD><TD>21 From: Lowly</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>10 From: Lowly</TD><TD>22 From: Lowly</TD><TD></TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="10nov4T00-08-40.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov4 5mins</A> <!audio10><A name="slide10">Doc 20, Threads part 2 Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+
+<a name="_Toc434636096"></a>Ending
+Thread Execution
+</H2>
+<BR>
+A
+thread ends when its run method ends. At times program needs to permanently
+stop a running thread. For example, when a user uses a browser to access a web
+page. The browser will open a new network connection in a separate thread. If
+the user then cancels the request, the browser may need to "kill" the thread
+doing the down load.
+ <BR>
+<DIV ALIGN=LEFT><a name="_Toc434636097"></a><BR></DIV>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Suspend,
+Resume, Stop, destroy
+</H3>
+Java
+has some thread methods that will stop threads. However, these methods are not
+safe! They could leave your program in an inconsistent state or cause deadlock.
+Suspend, resume and stop do exist, but are not safe. They are deprecated in JDK
+1.2. Destroy, while listed in the on-line API, was never implemented. It throws
+a NoSuchMethodError() in JDK 1.2. 
+ <BR>
+<BR>
+These
+methods are deprecated in JDK 1.2 because they are not thread safe
+ <BR>
+<BR>
+Start
+avoiding these methods now!
+ <BR>
+<BR>
+
+<b><center>
+What
+replaces Stop?
+
+</center></b>
+It
+turns out that there is no safe way to implement a method that will stop a
+thread in general. Doug Lea recommends a multiphase approach. First, use
+interrupt. If that fails, try starving the thread. If that also fails, giving
+the thread the minimum priority to reduce its impact. If these all fail and the
+situation calls for drastic action, then one can use stop(), perform clean up
+operations, then exit the program.
+ <BR>
+
+ <BR><DIV ALIGN=LEFT><pre><HR size=1 noshade><DIV ALIGN=right><A href="11nov4T00-13-46.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov4 9mins</A> <!audio11><A name="slide11">Doc 20, Threads part 2 Slide # 11</A><!firstVideo11></pre></DIV><a name="_Toc434636098"></a><BR></DIV>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Forcing
+a Thread to Quit - Using interrupt()
+</H3>
+A
+thread can perform a block of operations then check to see if it is
+interrupted. If it has been interrupted, then it can take "proper" action.
+Sometimes proper action is to clean up, then quit. Sometimes proper action may
+be to "reset itself" to be available to run again later. In the example below
+the sleep() method is throwing the InterruptedException.
+ <BR>
+<BR>
+
+<PRE>
+class  NiceThread  extends Thread {
+   public void run() {
+      while ( !isInterrupted() ) {
+         System.out.println(  "From: " + getName()  );
+      }
+      System.out.println( "Clean up operations" );
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+public class Test {
+   public static void main(String args[]) throws InterruptedException{
+      NiceThread  missManners  = new NiceThread( );
+      missManners.setPriority( 2 );
+      missManners.start();
+      Thread.currentThread().sleep( 5 ); // Let other thread run
+      missManners.interrupt();
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+From: Thread-3
+From: Thread-3
+From: Thread-3
+From: Thread-3
+From: Thread-3
+Clean up operations
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="12nov4T00-23-01.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov4 3mins</A> <!audio12><A name="slide12">Doc 20, Threads part 2 Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+Interrupt
+Methods in java.lang.Thread
+
+</center></b>
+<BR>
+void
+interrupt()
+ <BR>
+
+<dl><dl>
+<dt>Sent
+to a thread to interrupt it
+</dl></dl>
+<BR>
+boolean
+isInterrupted()
+ <BR>
+
+<dl><dl>
+<dt>Sent
+to a thread to see if it has been sent the interrupt() method
+
+<dt>Returns
+true if the thread has been sent the interrupt() method
+</dl></dl>
+<BR>
+static
+boolean interrupted()
+ <BR>
+
+<dl><dl>
+<dt>Sent
+to the current thread to see if it has been sent the interrupt() method
+
+<dt>Returns
+true if the thread has been sent the interrupt() method
+
+<dt>Clears
+the interrupt flag in the current thread
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="13nov4T00-25-41.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov4 1min</A>, <A href="13nov4T00-30-17.01.ram">S-nov4 3mins</A> <!audio13><A name="slide13">Doc 20, Threads part 2 Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+Using
+Thread.interrupted
+
+</center></b>
+<BR>
+This
+example uses the test Thread.interrupted() to allow the thread to be continue
+execution later. Note that thread uses suspend() after it has made sure that
+all data is safe. This is harder to do in real life than the simple example
+here indicates. Using wait would be better here, but we have not covered wait()
+yet.
+ <BR>
+<BR>
+
+<PRE>
+class  RepeatableNiceThread  extends Thread {
+   public void run() {
+      while ( true ) {
+         while ( !Thread.interrupted() )
+            System.out.println(  "From: " + getName()  );
+         System.out.println( "Clean up operations" );
+         suspend();
+      }
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+public class Test {
+   public static void main(String args[]) throws InterruptedException{
+      RepeatableNiceThread  missManners  = 
+            new RepeatableNiceThread( );
+      missManners.setPriority( 2 );
+      missManners.start();
+      Thread.currentThread().sleep( 5 );
+      missManners.interrupt();
+      missManners.resume();
+      Thread.currentThread().sleep( 5 );
+      missManners.interrupt();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="14nov4T00-27-00.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov4 3mins</A> <!audio14><A name="slide14">Doc 20, Threads part 2 Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+<A NAME="Heading9"></A><H4 ALIGN=CENTER>
+Interrupt
+and sleep, join &amp; wait
+</H4>
+<BR>
+Let
+thread A be in the not runnable state due to being sent either the sleep(),
+join() or wait() methods. Then if thread A is sent the interrupt() method, it
+is moved to the runnable state and InterruptedException is raised in thread A.
+ <BR>
+<BR>
+In
+the example below, NiceThread puts itself to sleep. While asleep it is sent the
+interrupt() method. The code then executes the catch block.
+ <BR>
+<BR>
+
+<PRE>
+class  NiceThread  extends Thread {
+   public void run() {
+      try {
+         while ( !isInterrupted() ) {
+            System.out.println(  "From: " + getName()  );
+            sleep( 5000 );
+         }
+         System.out.println( "Clean up operations" );
+      } catch ( InterruptedException interrupted ) {
+         System.out.println( "In catch" );
+      }      
+   }
+}
+public class Test {
+   public static void main( String args[] )  {
+      NiceThread  missManners  = new NiceThread( );
+      missManners.setPriority( 6 );
+      missManners.start();
+      missManners.interrupt();
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+From: Thread-1
+In catch
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="15nov4T00-33-05.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov4 3mins</A> <!audio15><A name="slide15">Doc 20, Threads part 2 Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+Who
+Sends sleep() is Important
+
+</center></b>
+<BR>
+Since
+main sends the sleep method, not the thread itself, the InterruptedException is
+not thrown.
+ <BR>
+<BR>
+
+<PRE>
+public class Test  {
+   public static void main( String args[] ) {
+      try {
+         NiceThread  missManners  = new NiceThread( );
+         missManners.setPriority( 1 );
+         missManners.start();
+         missManners.sleep( 5000);
+         missManners.interrupt();
+      } catch ( InterruptedException interrupted ) {
+         System.out.println( "Caught napping" );
+      }
+   }
+}
+class  NiceThread  extends Thread {
+   public void run() {
+      try {
+         while ( !isInterrupted() ) {
+            System.out.println(  "From: " + getName()  );
+         }
+         System.out.println( "Clean up operations" );
+      } catch ( Exception interrupted ) {
+         System.out.println( "In catch" );
+      }      
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+From: Thread-1
+From: Thread-1
+From: Thread-1
+From: Thread-1
+Clean up operations
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="16nov4T00-36-33.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov4 3mins</A> <!audio16><A name="slide16">Doc 20, Threads part 2 Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H4 ALIGN=CENTER>
+IO
+Blocks
+</H4>
+<BR>
+A
+read() on an inputstream or reader blocks. Once a thread calls read() it will
+not respond to interrupt() (or much else) until the read is completed. This is
+a problem when a read could take a long time: reading from a socket or the
+keyboard. If the input is not forth coming, the read() could block forever.
+NonBlockingInputStream on the next slide will timeout and respond to interrupt.
+ <BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="17nov4T00-39-35.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov4 4mins</A> <!audio17><A name="slide17">Doc 20, Threads part 2 Slide # 17</A><!firstVideo17></pre></DIV>
+
+<b><center>
+NonBlockingInputStream
+</center></b>
+
+<PRE>
+
+public class NonBlockingInputStream extends FilterInputStream {
+   private int pollDuration;
+   private long timeout;
+   public NonBlockingInputStream( InputStream input, int pollDelay, 
+                                       long timeout ){
+      super( input );
+      pollDuration = pollDelay;
+      this.timeout = timeout;
+   }
+   public int read() throws IOException {
+      pollInput();
+      return in.read();
+   }
+   public int read(byte inputBuffer[], int offset, int length) throws IOException {
+      pollInput();
+      return in.read( inputBuffer, offset, length);
+   }
+   private void pollInput() throws IOException {
+      long startTime = System.currentTimeMillis();
+      while (  in.available() &lt;= 0 ) 
+         try  {
+            if (  System.currentTimeMillis() - startTime &gt;= timeout )
+               throw new IOException( "Timeout on read");
+            Thread.sleep( pollDuration );
+         } catch ( InterruptedException stopReading ) {
+            throw new InterruptedIOException( "read() interrupted" );
+         }
+   }
+}
+</PRE>
+
+
+
+
+
+
+<BR>
+<CENTER>
+	<FONT size="SMALL">Copyright &copy; 1998 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> All rights reserved. </FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER>
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall98/cs596/notes/thread2/thread2.html&width=0&type=alt>
+	</SUB> visitors since 02-Nov-98
+</CENTER>
+

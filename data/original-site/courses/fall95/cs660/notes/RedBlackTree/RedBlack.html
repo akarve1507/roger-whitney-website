@@ -1,0 +1,553 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->
+<TITLE>
+CS 660: Red-Black
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 660: Combinatorial Algorithms<br>
+<center>
+Red-Black and B trees
+</center>
+</H2>
+<CENTER>
+<A HREF="../../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated October 21, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Red-Black and B trees Lecture</h3></center>
+<ol>
+<li><a href="RedBlack.html#RTFToC1">Balanced Trees</a><ol>
+<li><a href="RedBlack.html#RTFToC2">Red-Black Trees</a><ol>
+<li><a href="RedBlack.html#RTFToC3">Inserting in Red-Black Tree</a>
+<li><a href="RedBlack.html#RTFToC4">Deleting in a Red-Black Tree</a></ol>
+<li><a href="RedBlack.html#RTFToC5">B-Trees, (a,b)-Trees</a><ol>
+<li><a href="RedBlack.html#RTFToC6">Insertion in a B-Tree</a>
+<li><a href="RedBlack.html#RTFToC7">Deletion in a B-Tree</a>
+<li><a href="RedBlack.html#RTFToC8">B-Trees and Red-Black Trees</a></ol></ol></ol>
+<hr><center><h2>
+<a name="RTFToC1">Balanced
+Trees
+</a></h2></center>
+
+<hr><center><h3>
+<a name="RTFToC2">Red-Black
+Trees
+</a></h3></center>
+<br>
+A binary search tree is a red-black tree if:<br>
+
+
+<dl><dl>
+<dt>1. Every node is either red or black
+<dt>
+<dt>2. Every leaf (nil) is black
+<dt>
+<dt>3. If a node is red, then both its children are black
+<dt>
+<dt>4. Every simple path from a node to a descendant leaf contains the same
+number of black nodes</dl></dl>
+<br>
+Black-height of a node x, bh(x), is the number of black nodes on any path from
+x to a leaf, not counting x<br>
+<br>
+<IMG SRC="RedBlack1.GIF"><br>
+<br>
+Lemma
+
+<dl><dl>
+<dt>A red-black tree with n internal nodes has height at most 2lg(n+1)</dl></dl>
+<br>
+<br>
+proof
+
+<dl><dl>
+<dt>Show that subtree starting at x contains at least 2<sup>bh(x)</sup>-1
+internal nodes.  By induction on height of x:
+<dt><dl>
+<dt>if x is a leaf then bh(x) = 0,   2<sup>bh(x)</sup>-1
+<dt>
+<dt>Assume x has height h,  x's children have height h -1
+<dt>
+<dt>x's children black-height is either bh(x) or bh(x) -1
+<dt>
+<dt>By induction x's children subtree has 2<sup>bh(x)-1</sup>-1 internal nodes
+<dt>
+<dt>So subtree starting at x contains
+<dt><dl>
+<dt>2<sup>bh(x)-1</sup>-1 + 2<sup>bh(x)-1</sup>-1 + 1 = 2<sup>bh(x)</sup>-1
+internal nodes</dl></dl>
+<dt>
+<dt>let h = height of the tree rooted at x
+<dt>
+<dt>bh(x) &gt;= h/2
+<dt>
+<dt>So n &gt;= 2<sup>h/2</sup>-1   &lt;=&gt; n + 1 &gt;= 2<sup>h/2</sup>
+&lt;=&gt;  lg(n+1) &gt;= h/2 
+<dt>
+<dt>h &lt;= 2lg(n+1)
+<dt></dl></dl>
+
+<hr><center><h4>
+<a name="RTFToC3">Inserting
+in Red-Black Tree
+</a></h3></center>
+<br>
+Color the node Red<br>
+Insert as in a regular BST<br>
+If have parent is red <br>
+
+
+<center>
+<IMG SRC="RedBlack2.GIF">
+</center>
+
+
+<b><center>
+Case 1
+</center></b>
+<br>
+x is node of interest, x's uncle is Red<br>
+<br>
+<IMG SRC="RedBlack3.GIF"><br>
+<br>
+<IMG SRC="RedBlack4.GIF">Decrease
+x's black height by one
+
+<b><center>
+Case 2
+</center></b>
+<br>
+x's uncle is Black, x is a Right child<br>
+<br>
+<IMG SRC="RedBlack5.GIF"><br>
+<br>
+Transform to case 3<br>
+<br>
+
+
+<b><center>
+Case 3
+</center></b>
+<br>
+x's uncle is Black, x is a Left child<br>
+<br>
+<IMG SRC="RedBlack6.GIF"><br>
+Terminal case, tree is Red-Black tree<br>
+<br>
+<br>
+Insertion takes O(lg(n)) time<br>
+Requires at most two rotations
+
+<hr><center><h4>
+<a name="RTFToC4">Deleting
+in a Red-Black Tree
+</a></h3></center>
+<br>
+Find node to delete<br>
+Delete node as in a regular BST<br>
+Node to be deleted will have at most one child<br>
+<br>
+If we delete a Red node tree still is a Red-Black tree<br>
+Assume we delete a black node<br>
+<br>
+Let x be the child of deleted node<br>
+If x is red, color it black and stop<br>
+<br>
+If x is black mark it double black and apply the following:<br>
+
+
+<center>
+<IMG SRC="RedBlack7.GIF">
+</center>
+
+
+<b><center>
+Case 1
+</center></b>
+<br>
+x's sibling is red<br>
+<IMG SRC="RedBlack8.GIF"><br>
+<br>
+x stays at same black height<br>
+Transforms to case 2b then terminates
+
+<b><center>
+Case 2a
+</center></b>
+<br>
+x's sibling is black<br>
+x's parent is black<br>
+<br>
+<IMG SRC="RedBlack9.GIF"><br>
+<br>
+Decreases x black height by one<br>
+
+
+<b><center>
+Case 2b
+</center></b>
+<br>
+x's sibling is black<br>
+x's parent is red<br>
+<br>
+<IMG SRC="RedBlack10.GIF"><br>
+Terminal case, tree is Red-Black tree
+
+<b><center>
+<IMG SRC="RedBlack11.GIF">
+</center></b>
+
+
+<b><center>
+Case 3
+</center></b>
+<br>
+x's sibling is black<br>
+x's parent is either<br>
+x's sibling's left child is red<br>
+x's sibling's right child is black<br>
+<br>
+<IMG SRC="RedBlack12.GIF">x
+stays at same black height<br>
+Transforms to case 4<br>
+
+
+<b><center>
+Case 4
+</center></b>
+<br>
+x's sibling is black<br>
+x's parent is either<br>
+x's sibling's left child is either<br>
+x's sibling's right child is red<br>
+<br>
+<IMG SRC="RedBlack13.GIF"><br>
+<br>
+Terminal case, tree is Red-Black tree<br>
+<br>
+<br>
+<br>
+Delete time is O(lg(n))<br>
+At most three rotations are done
+
+<hr><center><h3>
+<a name="RTFToC5">B-Trees,
+(a,b)-Trees
+</a></h3></center>
+<br>
+
+
+<b><center>
+(a,b)-Trees
+</center></b>
+<br>
+Let a and b be integers with a &gt;= 2 and 2a-1 &lt;= b.  A tree T is an
+(a,b)-tree if<br>
+<br>
+a)	All leaves of T have the same depth<br>
+<br>
+b) 	All internal nodes v of T satisfy c(v) &lt;= b<br>
+<br>
+c)	All internal nodes v of T except the root satisfy c(v) &gt;= a<br>
+<br>
+d)	The root of T satisfies c(v) &gt;= 2<br>
+<br>
+c(v) = number of children of node v<br>
+<br>
+<br>
+<IMG SRC="RedBlack14.GIF">
+
+<hr><b><center>
+B-Trees of degree t
+</center></b>
+<br>
+A tree T is a B-Trees of degree t if<br>
+<br>
+a)	All leaves of T have the same depth<br>
+<br>
+b) 	All nodes of T except the root have at least t-1 keys<br>
+<br>
+c)	All nodes of T except the root have at most 2t-1 keys<br>
+<br>
+d)	The root of T at least one key<br>
+<br>
+e) 	A node with n keys has n+1 children<br>
+<br>
+c(v) = number of children of node v<br>
+<br>
+<IMG SRC="RedBlack15.GIF">
+
+<hr><b><center>
+
+</center></b>
+Theorem.  If n &gt;= 1, then for any n-key B-tree T of height <i>h</i>  and
+degree t &gt;= 2 then 
+<IMG SRC="RedBlack16.GIF"><br>
+<br>
+proof.
+
+<dl><dl>
+<dt>
+<IMG SRC="RedBlack17.GIF"></dl></dl>
+so
+
+<dl><dl>
+<dt>
+<IMG SRC="RedBlack18.GIF"></dl></dl>
+<br>
+take log of both sides.<br>
+<br>
+Theorem.  The worst case search time on a n-key B-tree T of  degree t is
+O(lg(n)).<br>
+
+
+<dl><dl>
+<dt>A node in T has t-1 &lt;= K &lt;= 2t-1 keys in sorted order.  
+<dt>
+<dt>Worst case:
+<dt><dl>
+<dt>K = t-1 for all nodes</dl>
+<dt><dl>
+<dt>searching for X not in the tree</dl>
+<dt>
+<dt>Given a node, W,  in T, how much work does it take to find the subtree of W
+that would contain X?
+<dt>
+<dt>
+<dt>Using binary search it takes 
+<dt>
+<IMG SRC="RedBlack19.GIF">
+ = 
+<IMG SRC="RedBlack20.GIF">=
+<IMG SRC="RedBlack21.GIF">
+comparisons 
+<dt>
+<dt>Since the height of the tree is in worst case 
+<IMG SRC="RedBlack22.GIF">
+the total amount of work is:
+<dt>
+<dt>
+<IMG SRC="RedBlack23.GIF"></dl></dl>
+
+<hr><center><h4>
+<a name="RTFToC6">Insertion
+in a B-Tree
+</a></h3></center>
+
+
+<center>
+Inserting X into B-tree T of  degree t
+</center>
+<br>
+A full node is one that contains 2t-1 keys<br>
+<br>
+1. Find the leaf that should contain X<br>
+<br>
+2. If the path from the root to the leaf contains a full node split the node
+when you first search it.
+
+<center>
+
+</center>
+
+<b><center>
+Example t = 2, Insert 25
+</center></b>
+
+<center>
+<IMG SRC="RedBlack24.GIF">
+</center>
+
+
+<center>
+Full Node is split, Then insert 25 into subtree b
+</center>
+
+
+<center>
+<IMG SRC="RedBlack25.GIF">
+</center>
+<br>
+ 3. Insert X into the proper leaf
+
+<hr><b><center>
+Example t = 2, Insert 25
+</center></b>
+
+
+<center>
+<IMG SRC="RedBlack26.GIF">
+</center>
+
+
+<center>
+<IMG SRC="RedBlack27.GIF">
+</center>
+
+
+<center>
+<IMG SRC="RedBlack28.GIF">
+</center>
+
+
+<center>
+<IMG SRC="RedBlack29.GIF">
+</center>
+
+<hr><center><h4>
+<a name="RTFToC7">Deletion
+in a B-Tree
+</a></h3></center>
+
+<b><center>
+Deleting X from B-tree T of  degree t
+</center></b>
+<br>
+A minimal node is one that contains t-1 keys and is not the root<br>
+<br>
+In the search path from the root to node containing X, if you come across a
+minimal node add a key to it.<br>
+<br>
+<br>
+Case 3.  Searching node W that does not contain X.  Let c be the child of W
+that would contain X.<br>
+<br>
+Case 3a. if c has t-1 keys and  a sibling has t or more keys, steal a key from
+the sibling<br>
+
+
+<b><center>
+Example t = 2, Delete 250
+</center></b>
+
+<center>
+<IMG SRC="RedBlack30.GIF">
+</center>
+
+
+<center>
+<IMG SRC="RedBlack31.GIF">
+</center>
+<br>
+Case 3b. if c has t-1 keys and all siblings have t-1  keys, merge c with a
+sibling<br>
+
+
+<b><center>
+Example 1. t = 2, Delete 250
+</center></b>
+
+<center>
+<IMG SRC="RedBlack32.GIF">
+</center>
+
+
+<center>
+<IMG SRC="RedBlack33.GIF">
+</center>
+
+
+<b><center>
+Example 2. t = 2, Delete 250
+</center></b>
+
+<center>
+<IMG SRC="RedBlack34.GIF">
+</center>
+
+
+<center>
+<IMG SRC="RedBlack35.GIF">
+</center>
+Case
+2.  Internal node W contains X.  <br>
+<br>
+Case 2a.  If the child y of W that precedes X in W has at least t keys, steal
+predecessor of W<br>
+
+
+<b><center>
+Example 1. t = 2, Delete 50
+</center></b>
+
+<center>
+<IMG SRC="RedBlack36.GIF">
+</center>
+
+
+<center>
+Now Delete 45w<br><IMG SRC="RedBlack37.GIF">
+</center>
+Case
+2b.  If the child z of W that succeed X in W has at least t keys, steal the
+successor of W<br>
+
+
+<b><center>
+Example 1. t = 2, Delete 30
+</center></b>
+
+<center>
+<IMG SRC="RedBlack38.GIF">
+</center>
+
+
+<center>
+Now Delete 40w<br><IMG SRC="RedBlack39.GIF">
+</center>
+Case
+2c.  If both children z and y of W that succeed (follow) X in W have only t-1
+keys, merge z and y<br>
+
+
+<b><center>
+Example t = 2, Delete 30
+</center></b>
+
+<center>
+<IMG SRC="RedBlack40.GIF">
+</center>
+
+
+<center>
+Now Delete 30w one lower level<br><IMG SRC="RedBlack41.GIF">
+</center>
+<br>
+Case 1.   X is in node W a leaf.  By case 3, W has at least t keys.  Remove X
+from W
+
+<hr><center><h4>
+<a name="RTFToC8">B-Trees
+and Red-Black Trees
+</a></h3></center>
+<br>
+Theorem.  A Red-Black tree is a B-Tree with degree 2<br>
+<br>
+proof:
+
+<center>
+<IMG SRC="RedBlack42.GIF"><IMG SRC="RedBlack43.GIF"><IMG SRC="RedBlack44.GIF">
+</center>
+<br>
+Must show:
+
+<dl><dl>
+<dt>
+<dt>1. If a node is red, then both its children are black
+<dt></dl></dl>
+2. Every simple path from a node to a descendant leaf contains the same number
+of black nodes
+
+<dl><dl>
+<dt></dl></dl>
+<br>
+</body></html>

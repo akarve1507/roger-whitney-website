@@ -1,0 +1,346 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<HTML>
+
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+
+<META NAME="AUTHOR" CONTENT="Andrew Scherpbier">
+
+<META NAME="DOCCOMM" CONTENT="r     ">
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+<META NAME="GENERATOR" CONTENT="Interne >
+<META NAME="CREATIM" CONTENT="1995:4:1:12:3:">
+
+<META NAME="VERSION" CONTENT="1">
+
+</HEAD>
+
+<BODY>
+
+<H2>
+<IMG src="http://www.sdsu.edu/graphics/sdsu_logo_6.gif" alt=SDSU >
+CS 596: Client Server Programming<BR>
+<CENTER>  Libc and Library APIs</H2>
+
+<P>
+San Diego State University -- <I>This page last updated March
+30, 1995</CENTER>  
+<IMG src="http://www.sdsu.edu/graphics/divider_red.gif" width=100% height=6 >
+</I>
+<H2>Table of Contents</H2>
+
+<UL>
+<LI><A HREF="#h1" >Hints for Assignments</A>
+<UL>
+<LI><A HREF="#h2" >Locating commands or functions</A>:
+<LI><A HREF="#h3" >Specifying a section</A>
+<LI><A HREF="#h4" >Using xinetd instead of inetd</A>
+<LI><A HREF="#h5" >Xinetd</A>
+</UL>
+
+<LI><A HREF="#l1" >Library APIs</A>
+<UL>
+<LI><A HREF="#l2" >Examples of existing APIs</A>
+<LI><A HREF="#l3" >Detailed example</A>
+<LI><A HREF="#l4" >rplayd -- rplay server</A>
+<LI><A HREF="#l5" >rplay protocol</A>
+<LI><A HREF="#l6" >rptp</A>
+<LI><A HREF="#l7" >rplay protocol API</A>
+<LI><A HREF="#l8" >Example code using librplay</A>
+<LI><A HREF="#l9" >Example code using librplay (continued)</A>
+<LI><A HREF="#l10" >Things to note about the design</A>
+</UL>
+
+</UL>
+<HR>
+
+<H1><B><A NAME="h1">Hints for Assigments</A></B></H1>
+
+<P>
+Standard C Library routines
+<UL>
+<LI>getopt
+<LI>hsearch
+<LI>strtok
+</UL>
+
+<P>
+Look at online man pages
+<H2><B><A NAME="h2">Locating commands or functions</A>:</B></H2>
+
+<P>
+<TT>apropos &lt;word&gt; </TT>
+<P>
+or<TT>man -k &lt;word&gt;</TT>
+<H2><B><A NAME="h3">Specifying a section</A></B></H2>
+
+<P>
+Example: write(2)
+<P>
+Saturn: <TT>man 2 write</TT>
+<P>
+Rohan: <TT>man -s 2 write</TT><HR>
+
+<H2><B><A NAME="h4">Using <TT><B>xinetd</B></TT><B> instead of
+</B><TT><B>inetd </B></TT></A></B></H2>
+
+<P>
+NOTE: xinetd is only installed on saturn.
+<P>
+inetd requires all services to be listed in /etc/services
+<P>
+xinetd allows unlisted services
+<P>
+Sample configuration file:
+<PRE>
+<TT>service fortune
+{
+    type = UNLISTED
+    port = <I>&lt;yourport&gt;</I>    socket_type = stream
+    protocol = tcp
+    wait = no
+    service = <I>&lt;server and args&gt;</I>}</TT>
+</PRE>
+
+<P>
+Replace <I>&lt;yourport&gt;</I> with your UID and replace <I>&lt;server
+and args&gt; </I>with the path to your fortuned program and any
+arguments.<HR>
+
+<H2><B><A NAME="h5">Xinetd</A></B></H2>
+
+<P>
+Start xinetd as follows:xinetd -d -f <I>&lt;configfile&gt;</I>
+<P>
+where <I>&lt;configfile&gt;</I> is the file which contains the
+xinetd configuration.
+<P>
+Reference the following man pages:
+<UL>
+<LI>xinetd
+<LI>xinetd.conf
+</UL>
+
+<P>
+Important: Always run xinetd with the <TT>-d</TT> flag.<HR>
+
+<H1><B><A NAME="l1">Library APIs</A></B></H1>
+
+<P>
+(API == Application Programming Interface)
+<P>
+What is an API?
+<UL>
+<LI>Library
+<LI>Documentation
+</UL>
+
+<P>
+Why do we need/want APIs?
+<UL>
+<LI>It gives programmers a reference point to work from.
+<LI>Details of the actual workings are hidden and can be changed.
+<LI>System dependence can be hidden inside the library.
+</UL>
+<HR>
+
+<H2><B><A NAME="l2">Examples of existing APIs</A></B></H2>
+
+<UL>
+<LI>Windowing systems
+<UL>
+<LI>X Windows (Xlib)
+<LI>Motif (Xm)
+<LI>Fresco
+<LI>Openlook (Xview, OLIT)
+<LI>MS-Windows (OWL, MFC)
+<LI>curses
+</UL>
+
+<LI>Database access
+<UL>
+<LI>SQL
+<LI>dbm, ndbm, gnudbm, newdb
+</UL>
+
+<LI>Audio systems
+<UL>
+<LI>NAS (NCD)
+<LI>AudioFile (DEC)
+<LI>rplay (Mark Boyns)
+</UL>
+
+</UL>
+<HR>
+
+<H2><B><A NAME="l3">Detailed example</A></B></H2>
+
+<P>
+Original purpose of rplay:
+<UL>
+<LI>Add sounds to games (xtank)
+</UL>
+
+<P>
+Requirements:
+<UL>
+<LI>Multiple sounds need to play concurrently (mixed)
+<LI>Minimal changes to existing clients (games)
+<LI>Low overhead
+<LI>Speed
+<LI>Portable to other hardware
+</UL>
+<HR>
+
+<H2><B><A NAME="l4">rplayd -- rplay server</A></B></H2>
+
+<P>
+rplay uses IPC.
+<P>
+The server, rplayd, can reside on any machine.
+<P>
+rplayd supports two protocols:
+<UL>
+<LI>rplay protocol (UDP)
+<LI>rptp (rplay transfer protocol) (TCP)
+</UL>
+
+<P>
+rplayd:
+<UL>
+<LI>Has a database of sounds
+<LI>Can convert difference sound formats
+<LI>Can play a fixed number of sounds concurrently
+<LI>Single process
+<LI>Deals with rplay protocol and rptp concurrently
+</UL>
+<HR>
+
+<H2><B><A NAME="l5">rplay protocol</A></B></H2>
+
+<P>
+Uses UDP
+<P>
+sounds are identified by name
+<P>
+rplay clients only need to send over the name of the sound in
+a rplay packet.
+<P>
+In a game situation there can potentially be thousands of sounds
+played.
+<P>
+Since the sounds are non-critical, UDP packet loss is not a major
+concern.<HR>
+
+<H2><B><A NAME="l6">rptp</A></B></H2>
+
+<P>
+Uses TCP
+<P>
+Designed to be used by intelligent clients but also humans.
+<P>
+Allows sending and receiving of actual sound files
+<P>
+Can asynchronously notify a client about a given set of events.
+<P>
+Everything that can be done with the rplay protocol can be done
+with rptp.<HR>
+
+<H2><B><A NAME="l7">rplay protocol API</A></B></H2>
+
+<P>
+rplay packets can have several sound names
+<P>
+Each sound name has attributes associated with it (name, volume,
+priority, spool id)
+<P>
+Sequence of calls for a client using rplay:
+<UL>
+<LI>rplay_open
+<LI>rplay_create
+<LI>rplay_set
+<LI>rplay
+<LI>rplay_close
+</UL>
+<HR>
+
+<H2><B><A NAME="l8">Example code using librplay</A></B></H2>
+
+<P>
+opening a &quot;connection&quot;
+<PRE>
+int rplay_fd = rplay_open(&quot;hercules&quot;);
+if (rplay_fd &lt; 0) {
+    rplay_perror(&quot;rplay_open&quot;);
+    exit(1);
+}
+</PRE>
+
+<P>
+Creating an rplay packet
+<PRE>
+RPLAY *rp = rplay_create(RPLAY_PLAY);
+if (rp == NULL) {
+    rplay_perror(&quot;rplay_create&quot;);
+    exit(1);
+}
+</PRE>
+
+<P>
+Setting attributes in a packet
+<PRE>
+rplay_set(rp, RPLAY_APPEND,
+          RPLAY_SOUND, &quot;bogus.au&quot;,
+          RPLAY_VOLUME, 200,
+          NULL);
+</PRE>
+<HR>
+
+<H2><B><A NAME="l9">Example code using librplay (continued)</A>
+</B></H2>
+
+<P>
+Playing a sound
+<PRE>
+if (rplay(rplay_fd, rp) &lt; 0) {
+    rplay_perror(&quot;rplay&quot;);
+    exit(1);
+}
+</PRE>
+<HR>
+
+<H2><B><A NAME="l10">Things to note about the design</A></B></H2>
+
+<P>
+a rplay packet only needs to be created once
+<P>
+rplay_set (and also rplay_get) use attribute lists
+<P>
+Other attributes are:
+<UL>
+<LI>RPLAY_COUNT
+<LI>RPLAY_PRIORITY
+<LI>RPLAY_SAMPLE_RATE
+<LI>RPLAY_VOLUME
+<LI>etc...
+</UL>
+
+<P>
+
+</BODY>
+
+</HTML>

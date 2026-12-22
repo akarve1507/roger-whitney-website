@@ -1,0 +1,459 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 34, Bean Property Editors & Persistence
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Bean Property Editors & Persistence</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 07-May-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 34, Bean Property Editors & Persistence </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="beanPersist.html#RTFToC1"> Property Editors</a><ol>
+<li><a href="beanPersist.html#RTFToC2">Finding Property Editors</a>
+<li><a href="beanPersist.html#RTFToC3"> Example - PropertyEditor for a Type</a>
+<li><a href="beanPersist.html#RTFToC4"> Example - Editor for individual Property</a></ol>
+<li><a href="beanPersist.html#RTFToC5"> Special Editors</a>
+<li><a href="beanPersist.html#RTFToC6">Customizers</a>
+<li><a href="beanPersist.html#RTFToC7"> Persistence</a></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<b><center>
+CS 696 Doc 34 Bean Property Editors &amp; Persistence
+</center></b>
+<br>
+<br>
+
+
+<b><center>
+References
+</center></b>
+<br>
+<i>Java in a Nutshell: A Desktop Quick Reference</i>, 2nd Ed. David Flanagan,
+O'Reilly, 1997, Chapter 10 Java Beans pp. 178-200<br>
+<br>
+<i>Developing Java Beans</i>, Englander, O'Reilly, 1997, chapters 9-10, pp.
+191-252<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 34, Bean Property Editors & Persistence Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC1">
+Property Editors
+</a></h2></center>
+
+<center><h3>
+<a name="RTFToC2">Finding
+Property Editors
+</a></h3></center>
+<br>
+The steps in order taken by a builder tool to find a property editor for a
+bean's property<br>
+<br>
+1. BeanInfo class<br>
+<br>
+In the BeanInfo class for the bean a PropertyDescriptor for the Property can
+specify the PropertyEditor for the property<br>
+<br>
+This is done on the property level<br>
+<br>
+2. java.beans.PropertyEditorManager.register<br>
+
+
+<pre>
+public static void registerEditor(Class targetType, Class editorClass)
+</pre>
+<br>
+You can use this method to register a PropertyEditor for all properties that
+return targetType objects<br>
+<br>
+3. Naming Convention<br>
+<br>
+The fully qualified class name is appended with Editor and look for that
+class<br>
+<br>
+For example beanExamples.School becomes beanExample.SchoolEditor<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 34, Bean Property Editors & Persistence Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV><br>
+ 4. Use the default packages<br>
+<br>
+Take the class name (without the package), append "Editor" and prepend the
+default package names and look for that class<br>
+<br>
+Use java.beans.PropertyEditorManager.setEditorSearchPath to change the
+packages<br>
+
+
+<pre>
+public static void setEditorSearchPath(String path[])
+</pre>
+<br>
+Change the list of package names that will be used for finding property
+editors<br>
+<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 34, Bean Property Editors & Persistence Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC3">
+Example - PropertyEditor for a Type
+</a></h3></center>
+
+<pre>
+package beanExamples;
+import java.beans.*;
+import java.io.Serializable;
+
+public class SchoolReporter implements TimeAdvancedListener,  Serializable
+   {
+   School name = new School( School.SDSU);
+   int count = 0;
+      
+   public void setName( School newName) 
+      {
+      School oldName = name;
+      name = newName;
+
+      //Just to show that property change
+      System.out.println( "Old: " + oldName +
+                        " New: " + name );
+      }
+   
+   public School getName() { return name; }
+      
+   public void timeAdvanced( TimeAdvancedEvent
+          timeEvent )
+      {
+      report();
+      }
+      
+   public void report()
+      {
+      System.out.println( "Report number: " + (count++)  + 
+         " from " + name );
+      }
+   }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 34, Bean Property Editors & Persistence Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+
+
+<pre>
+package beanExamples;
+import java.beans.*;
+import java.io.Serializable;
+
+public class School implements Serializable
+   {
+   public static final int SDSU = 1;
+   public static final int USD = 2;
+   public static final int UCSD = 3;
+   
+   private int aSchool;
+   
+   public School( int id )
+      {
+      aSchool = id;
+      }
+   
+   public int getType()
+      {
+      return aSchool;
+      }
+   public String getName()
+      {
+      switch ( aSchool )
+         {
+         case 1:   return "SDSU";
+         case 2:   return "USD";
+         case 3:   return "UCSD";
+         default:   return "Not Known";
+         }
+         
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 34, Bean Property Editors & Persistence Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<pre>
+ package beanExamples;
+import java.beans.*;
+
+public class SchoolEditor extends PropertyEditorSupport
+   {
+   
+   public String[] getTags()
+      {
+      return new String[] { "SDSU", "USD", "UCSD" };
+      }
+   
+   public void setAsText( String input )
+      {
+      if ( input.equals( "SDSU" ) )
+         setValue( new School( School.SDSU ));
+      else if ( input.equals( "USD" ) )
+         setValue( new School( School.USD ));
+      else if  ( input.equals( "UCSD" ) )
+         setValue( new School( School.UCSD ));
+      else 
+         throw new IllegalArgumentException( input );
+      }
+   
+   public String getJavaInitializationString()
+      {
+      School value =  (School) getValue();
+      int type = value.getType();
+      
+      switch ( type )
+         {
+         default:
+         case 1: return "new School( School.SDSU )";
+         case  2: return "new School( School.USD )";
+         case 3: return "new School( School.UCSD )";
+         }
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 34, Bean Property Editors & Persistence Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC4">
+Example - Editor for individual Property
+</a></h3></center>
+
+
+<pre>
+package beanExamples;
+import java.beans.*;
+import java.io.Serializable;
+
+public class SchoolReporter implements TimeAdvancedListener,  Serializable
+   {
+   String name = "SDSU";
+   int count = 0;
+      
+   public void setName( String newName) 
+      {
+      String oldName = name;
+      
+      name = newName;
+      System.out.println( "New name: " + name + " old " + oldName );
+      }
+   
+   public String getName()   { return name; }
+      
+   public void timeAdvanced( TimeAdvancedEvent timeEvent )
+      {
+      report();
+      }
+      
+   public void report()
+      {
+      System.out.println( "Report number: " + (count++)  + 
+         " from " + name );
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 34, Bean Property Editors & Persistence Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV><br>
+ 
+
+<pre>
+package beanExamples;
+import java.beans.*;
+
+public class SchoolEditor extends PropertyEditorSupport
+   {
+   
+   public String[] getTags()
+      {
+      return new String[] { "SDSU", "USD", "UCSD" };
+      }
+   
+   public void setAsText( String input )
+      {
+      setValue( input );
+      }
+   
+   public String getJavaInitializationString()
+      {
+      String school = (String) getValue();
+      
+      if (school.equals( "SDSU" ))   return "SDSU";
+      else if  (school.equals( "UCSD" ))   return "UCSD";
+      else return "USD";
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 34, Bean Property Editors & Persistence Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<pre>
+ package beanExamples;
+import java.beans.*;
+
+public class SchoolReporterBeanInfo extends SimpleBeanInfo
+   {
+   
+   public PropertyDescriptor[] getPropertyDescriptors()
+      {
+      try
+         {
+         PropertyDescriptor nameProperty = 
+            new PropertyDescriptor( "name", SchoolReporter.class );
+         nameProperty.setDisplayName( "Reporter's School");
+
+         nameProperty.setPropertyEditorClass( SchoolEditor.class );
+         nameProperty.setShortDescription(
+            "This is the name of your reporter");
+         
+         PropertyDescriptor[] allProperties = { nameProperty };
+         return allProperties;
+         }
+      catch ( IntrospectionException error )
+         {
+         return super.getPropertyDescriptors();
+         }
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 34, Bean Property Editors & Persistence Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC5">
+Special Editors
+</a></h2></center>
+<br>
+You can create your own AWT component to be used to edit a property<br>
+<br>
+Subclass java.beans.PropertyEditorSupport<br>
+<br>
+Have the method supportsCustomEditor() return true<br>
+<br>
+Have the method getCustomEditor() return a subclass of java.awt.Component that
+you want to edit the Property<br>
+<br>
+The Component uses the getValue and setValue of your subclass of
+PropertyEditorSupport to change the values of property<br>
+
+
+<center><h2>
+<a name="RTFToC6">Customizers</a></h2></center>
+<br>
+Customizers are used to customize the entire bean, not just a property<br>
+<br>
+Customizers are not limited to customizing properties<br>
+<br>
+You must use the BeanInfo to use a customizer<br>
+<br>
+There is no "design pattern" for Customizers<br>
+<br>
+You need to use the BeanDescriptor constructor to specify the customizer
+class<br>
+<br>
+public BeanDescriptor(Class beanClass, Class customizerClass)<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 34, Bean Property Editors & Persistence Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC7">
+Persistence
+</a></h2></center>
+<br>
+Persistence occurs at two levels in the bean world<br>
+
+
+<dl><dl>
+<dt>The contents of the BeanBox can be stored on disk for later reuse
+<dt>
+<dt>Individual objects can be stored on disk for use in the BeanBox</dl></dl>
+<br>
+<br>
+Builder tools have two possible ways to store the contents of the BeanBox<br>
+
+
+<dl><dl>
+<dt>Use Serialization
+<dt>
+<dt>Store code to regenerate the objects in the BeanBox</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 34, Bean Property Editors & Persistence Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Persistent Objects
+</center></b>
+<br>
+To use persistent objects in the BeanBox<br>
+<br>
+Save the object in a file (You can do this with the BeanBox)<br>
+<br>
+The file name should end in ".ser"<br>
+<br>
+Add the X.ser file to the Bean's jar file<br>
+<br>
+The persistent object can be instantiated in one of two ways:<br>
+<br>
+1. If the X.ser file is in the same directory as the X.class file then when the
+BeanBox needs to create a Bean of type X is will serialize the object from
+X.ser <br>
+
+
+<dl><dl>
+<dt>This means that X must be a name of a Class</dl></dl>
+<br>
+2. Use the method java.beans.Beans.instantiate<br>
+
+
+<pre>
+public static Object instantiate(ClassLoader cls, 
+   String beanName) throws IOException, ClassNotFoundException
+</pre>
+<br>
+If cls is null use the default class loader<br>
+<br>
+beanName - the name of the bean within the class-loader. For example
+"sun.beanbox.foobah" <br>
+<br>
+The ".ser" will be appended to the beanName <br>
+<br>
+If the ".ser" file can not be found, ".class" will be appended to the beanName
+and that class will be used to instantiate a bean<br>
+<br>
+Note the beanName does not have to be the name of a class<br>
+  
+
+<br>
+<CENTER>
+<FONT size="SMALL">Copyright &copy; 1998 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+<br> All rights reserved. </FONT>
+</CENTER>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/beanPersist/beanPersist.html&width=0&type=alt>
+</sub> visitors since 07-May-98
+</center>
+

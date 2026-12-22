@@ -1,0 +1,382 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->
+<TITLE>
+CS 662: Selection
+</TITLE>
+		<script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+
+</script>
+</HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 662 Theory of Parallel Algorithms<br>
+<center>
+Selection
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated March 12, 1996, 1996</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+
+<hr><b><center>
+Selection Problem
+</center></b>
+<br>
+Let S be a list of n items in random order<br>
+<br>
+Problem - Find the k'th smallest item in the list<br>
+
+
+<b><center>
+Sequential Select
+</center></b>
+<br>
+Sequential_Select( S, k ), Q is a constant<br>
+<br>
+Step 1
+
+<dl><dl>
+<dt>if | S| &lt; Q then sort S and return k'th element
+<dt>else<dl>
+<dt>subdivide S into |S |/Q sublists of Q elements each</dl>
+<dt></dl></dl>
+Step 2
+
+<dl><dl>
+<dt>Sort each sublist and determine its median</dl></dl>
+<br>
+Step 3
+
+<dl><dl>
+<dt>Call Sequential_Select to find m, median of the |S |/Q medians found in
+step 2</dl></dl>
+<br>
+Step 4
+
+<dl><dl>
+<dt>Let L = elements of S that are less than m
+<dt>Let E = elements of S that are equal to m
+<dt>Let G = elements of S that are greater than m</dl></dl>
+<br>
+Step 5
+
+<dl><dl>
+<dt>if | L | &gt;= k then return Sequential_Select( L, k )
+<dt>if | L |+| E | &gt;= k  then return m
+<dt>return Sequential_Select( G , k -| L |-| E |)</dl></dl>
+
+<hr><b><center>
+Is it worth all the Effort?
+</center></b>
+
+<b><center>
+Analysis
+</center></b>
+<br>
+Define  
+
+<dl><dl>
+<dt><b>t(n)</b> = time required in worst case to find the k'th smallest item in
+a list of n items</dl></dl>
+<br>
+Step 1
+
+<dl><dl>
+<dt>if | S| &lt; Q then sort S and return k'th element
+<dt>else<dl>
+<dt>subdivide S into |S |/Q sublists of Q elements each</dl>
+<dt></dl></dl>
+<b>Sorting takes constant time</b><br>
+<b>Subdividing takes c1*n</b>
+
+<dl><dl>
+<dt>
+<dt></dl></dl>
+Step 2
+
+<dl><dl>
+<dt>Sort each sublist and determine its median</dl></dl>
+<br>
+<b>Sorting one list takes constant time</b><br>
+<b>Sorting all lists takes c2*|S |/Q = c2* n</b><br>
+<b></b><br>
+<b></b><br>
+<b></b>Step 3
+
+<dl><dl>
+<dt>Call Sequential_Select to find m, median of the |S |/Q medians found in
+step 2</dl></dl>
+<br>
+This takes t( n / Q )<br>
+<br>
+Step 4
+
+<dl><dl>
+<dt>Let L = elements of S that are less than m
+<dt>Let E = elements of S that are equal to m
+<dt>Let G = elements of S that are greater than m</dl></dl>
+<br>
+<b>Requires one linear pass of S so takes c3* n</b><br>
+<b></b><br>
+<b></b><br>
+Step 5
+
+<dl><dl>
+<dt>if | L | &gt;= k then return Sequential_Select( L, k )
+<dt>if | L |+| E | &gt;= k  then return m
+<dt>return Sequential_Select( G , k -| L |-| E |)</dl></dl>
+<br>
+Claim:  |S|/4  items of S will be greater then or equal to m<br>
+<br>
+proof:
+
+<dl><dl>
+<dt>There are |S |/2Q medians larger then m
+<dt>
+<dt>Each median is the median of list of size Q
+<dt>
+<dt>Each median has Q/2 items larger or equal to it
+<dt>
+<dt>So  there are |S |/2Q  *  Q/2 = |S|/4 items of S will be greater then or
+equal to m
+<dt></dl></dl>
+<br>
+We have 
+
+<dl><dl>
+<dt>| L | &lt;= 3*|S|/4
+<dt>| G | &lt;= 3*|S|/4
+<dt></dl></dl>
+Hence a call to Sequential_Select takes  t( 3n/4) time<br>
+We have:<br>
+<br>
+t( n )  =  k* n + t( n / Q ) + t( 3n/4),  k = c1 + c2 + c3<br>
+<br>
+Need Q so that n / Q  +  3n/4  &lt; n<br>
+<br>
+Any  Q &gt;= 5 will work, pick 5<br>
+<br>
+t( n )  =  k* n + t( n / 5 ) + t( 3n/4)<br>
+<br>
+<br>
+Assume that T ( n )  &lt;= c*n<br>
+<br>
+We get:<br>
+<br>
+t( n )  =  k* n + c* n / 5  + c* 3n/4<br>
+
+
+<dl><dl>
+<dt>= k* n + c* 19*n/20,   let c = 20k
+<dt>
+<dt>= k* n +  19k*n  
+<dt>
+<dt>= 20k*n = c*n</dl></dl>
+
+
+<hr><center><h3>
+<a name="RTFToC1">Parallel
+Select
+</a></h3></center>
+<br>
+Let S be a list of n items in random order<br>
+<br>
+We have N processors ( I will use P = N )<br>
+<br>
+Determine x such that 
+<IMG SRC="selection1.GIF"><br>
+<br>
+Each processor will get n/N = 
+<IMG SRC="selection2.GIF">
+elements<br>
+<br>
+M is an array in shared memory<br>
+<br>
+Problem - Find the k'th smallest item in the list<br>
+<br>
+<br>
+Parallel_Select( S, k )<br>
+<br>
+Step 1
+
+<dl><dl>
+<dt>if | S| &lt; 5 then sort S and return k'th element
+<dt>else<dl>
+<dt>subdivide S into P sublists of |S|/P = 
+<IMG SRC="selection3.GIF">
+elements each
+<dt>Pi gets sublist Si </dl>
+<dt></dl></dl>
+Step 2  for i = 1 to P ( = 
+<IMG SRC="selection4.GIF">)
+do in parallel
+
+<dl><dl>
+<dt>Each processor determines mi the median of its sublist using
+Sequential_Select( Si, |Si|/2 )
+<dt>
+<dt>Set M[i] = mi</dl></dl>
+<br>
+Step 3 Find the median of M<br>
+
+
+<dl><dl>
+<dt>Parallel_Select( M, |M|/2 )</dl></dl>
+<br>
+Step 4a
+
+<dl><dl>
+<dt>Let Li = elements of Si that are less than m
+<dt>Let Ei = elements of Si that are equal to m
+<dt>Let Gi = elements of Si that are greater than m</dl></dl>
+<br>
+Step 4b  Construct L, E, G from Li, Ei, Gi, i = 1 to P<br>
+
+
+<dl><dl>
+<dt>Let L = elements of S that are less than m
+<dt>Let E = elements of S that are equal to m
+<dt>Let G = elements of S that are greater than m
+<dt>
+<dt>Perform a pre-scan on |L1|, |L2|, |L3|, ...  |LP|  to get 
+<dt><dl>
+<dt>0, |L1|, |L1| + |L2|, |L1| + |L2| + |L3|, etc.</dl>
+<dt>
+<dt>Now processor Pi places it list Li starting in location 
+<dt>|L1| + |L2| + |L3| + ... |Li-1| of array L (assuming L starts at location 0)
+<dt>
+<dt>Do the same for E and G</dl></dl>
+<br>
+Step 5
+
+<dl><dl>
+<dt>if | L | &gt;= k then return Parallel_Select( L, k )
+<dt>if | L |+| E | &gt;= k  then return m
+<dt>return Parallel_Select( G , k -| L |-| E |)</dl></dl>
+
+<hr><b><center>
+Analysis of Parallel_Select
+</center></b>
+<br>
+Define  
+
+<dl><dl>
+<dt><b>t(n)</b> = time required in worst case to find the k'th smallest item in
+a list of n items using Parallel_Select</dl></dl>
+<br>
+Step 1
+
+<dl><dl>
+<dt>if | S| &lt; 5 then sort S and return k'th element
+<dt>else<dl>
+<dt>subdivide S into P sublists of |S|/P = 
+<IMG SRC="selection5.GIF">
+elements each
+<dt>Pi gets sublist Si </dl>
+<dt></dl></dl>
+<b>Need to broadcast |S| and address of S	c1</b>*<b>log( P )</b><br>
+<b>Sorting when | S| &lt; 5 takes constant time</b><br>
+<b>Subdividing takes constant time</b>
+
+<dl><dl>
+<dt>
+<dt></dl></dl>
+Step 2
+
+<dl><dl>
+<dt>Each processor determines mi the median of its sublist using
+Sequential_Select( Si, |Si|/2 )</dl></dl>
+<br>
+<b>Takes c2 * |S|/P time</b><br>
+<b></b><br>
+<b></b>Step 3
+
+<dl><dl>
+<dt>Parallel_Select( M, |M|/2 )</dl></dl>
+<br>
+<b>This takes t( P )</b><br>
+<b></b><br>
+Step 4a
+
+<dl><dl>
+<dt>Let Li = elements of Si that are less than m
+<dt>Let Ei = elements of Si that are equal to m
+<dt>Let Gi = elements of Si that are greater than m</dl></dl>
+<br>
+<b>Requires one linear pass of Si so takes c3* n/P</b><br>
+<b></b><br>
+<b></b>Step 4b  Construct L, E, G from Li, Ei, Gi, i = 1 to P<br>
+<br>
+<b>Requires three scans (log( P )) and linear pass on Si</b><br>
+<br>
+<b>Takes c3 * |S|/P +  c4 * log(P) time</b><br>
+<b></b><br>
+Step 5
+
+<dl><dl>
+<dt>if | L | &gt;= k then return Parallel_Select( L, k )
+<dt>if | L |+| E | &gt;= k  then return m
+<dt>return Parallel_Select( G , k -| L |-| E |)</dl></dl>
+<br>
+<br>
+We have 
+
+<dl><dl>
+<dt>| L | &lt;= 3*|S|/4
+<dt>| G | &lt;= 3*|S|/4
+<dt></dl></dl>
+Hence a call to Sequential_Select takes  t( 3n/4) time<br>
+We have:<br>
+<br>
+t( n )  =  c1*log( P ) + c2 * |S|/P + t( P ) + c3 * |S|/P + 
+
+<dl><dl>
+<dt>c4 * log(P) + t( 3n/4) </dl></dl>
+<br>
+But:
+
+<dl><dl>
+<dt>
+<IMG SRC="selection6.GIF">
+<dt>
+<dt>
+<IMG SRC="selection7.GIF">
+<dt>
+<dt>
+<IMG SRC="selection8.GIF">
+<dt></dl></dl>
+<br>
+So<br>
+<br>
+t( n )  =  c1*log( n ) + c2 * 
+<IMG SRC="selection9.GIF">
++ t( 
+<IMG SRC="selection10.GIF">
+) + c3 * 
+<IMG SRC="selection11.GIF">
++ 
+
+<dl><dl>
+<dt>c4 * log( n ) + t( 3n/4) </dl></dl>
+<br>
+Which gives:<br>
+<br>
+t( n )  =  O( 
+<IMG SRC="selection12.GIF">
+) = O( |S|/P )<br>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://cs.sdsu.edu:8080/~whitney/courses/spring96/cs662/notes/selection/selection.html&width=5>
+</center>
+
+</body></html>

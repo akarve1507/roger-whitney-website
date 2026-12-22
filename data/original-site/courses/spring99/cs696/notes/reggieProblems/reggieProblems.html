@@ -1,0 +1,309 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 26, Reggie Problems Explained
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Reggie Problems Explained
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../jiniEvent/jiniEvent.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../moreReggie/moreReggie.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 17-Apr-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 26, Reggie Problems Explained </H3></CENTER>
+<UL>
+<A HREF="reggieProblems.html#Heading1">References</A><BR>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR>Java
+Remote Method Invocation Specification
+<BR><BR>
+
+<dl><dl>
+<dt>Local
+HTML Copy: 
+<A HREF="http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A>
+
+<dt>Sun
+HTML Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A></dl></dl>
+<BR>Jini
+API Documentation
+<BR><BR>
+
+<dl><dl>
+<dt>Local
+HTML Copy: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html">http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html</A>
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 26, Reggie Problems Explained Slide # 2</A><!firstVideo2></pre></DIV>
+
+<b><center>
+Starting
+Reggie Services<A NAME="Index1"></A>
+</center></b>
+<BR>
+When
+you start a reggie service, the class com.sun.jini.reggie.RegistrarImpl is
+registered with rmid and rmid will create an instance of that class. This
+instance is the reggie server. Hence who ever starts the rmid will own the
+reggie server process. If your rmid uses a nonstandard process then you must
+inform reggie of the rmid port number. Set the java.rmi.activation.port<A NAME="Index2"></A>
+property. See 
+<A HREF="http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmi-properties.doc2.html">http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmi-properties.doc2.html</A>
+for details. The following uses the rmid listening on port 5435.
+<BR>
+<BR>
+
+<PRE>
+java -Djava.rmi.activation.port=5435 -jar  /opt/jini1_0/lib/reggie.jar
+   http://fargo.sdsu.edu:8888/reggie-dl.jar
+   /opt/jini1_0/example/lookup/policy
+   /tmp/whitney/reggie_log
+   whitney.rohan.sdsu.edu
+</PRE>
+<BR>A
+slightly better version of this command is:
+<BR><BR>
+
+<PRE>
+java -Djava.rmi.activation.port=5435 -jar  /opt/jini1_0/lib/reggie.jar
+   http://fargo.sdsu.edu:8888/reggie-dl.jar
+   /opt/jini1_0/example/lookup/policy
+   $HOME/reggie_log
+   &#180;whoami&#180;"."&#180;hostname&#180;"."&#180;domainname&#180;
+</PRE>
+<BR>this
+will use your home directory for the reggie log file and your login name,
+machine host name and domain name for the group.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 26, Reggie Problems Explained Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+A
+Shell Script
+
+</center></b>
+Here
+is a modified version of the script that I use to start reggie
+<BR><BR>
+
+<PRE>
+#/bin/csh
+#Start jini services
+switch ($#) 
+   case 0:
+   case 1:
+      echo "Usage: reggie httpPort rmidPort"
+      exit 2
+endsw
+set httpPort=$1;
+set rmidPort=$2;
+set jiniDir=/opt/jini1_0/lib
+set jiniLog=~whitney/jini_data/jini_logs
+set jiniData=~whitney/jini_data
+rm -R $jiniLog/reggie 
+java -Djava.rmi.activation.port=$rmidPort -jar 
+  $jiniDir/reggie.jar http://eli.sdsu.edu:$httpPort/reggie-dl.jar 
+  $jiniData/policy $jiniLog/reggie 
+  &#180;whoami&#180;"."&#180;hostname&#180;"."&#180;domainname&#180; &amp;
+echo "reggie started"
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 26, Reggie Problems Explained Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+Some
+rmid Magic
+
+</center></b>
+<BR>Start
+rmid on port X
+<BR>"Start
+reggie" (i.e. register it with rmid on port X &amp; let rmid start reggie)
+<BR>Run
+ps to get a list of processes
+<BR><BR>Note
+the pid of the reggie process
+<BR><BR>Use
+the kill command to kill the reggie process
+<BR>Run
+ps again.
+<BR>Note
+that reggie is running, but has a new pid!
+<BR><BR>rmid
+restarts reggie
+<BR>
+
+<b><center>
+Example
+</center></b>
+
+<PRE>
+rohan 107-&gt; ps
+   PID TT       S  TIME COMMAND
+ 20590 pts/56   S  0:00 -tcsh
+ 24493 pts/56   S  0:02 /opt/java/bin/../rmid -port 23456
+ 25196 pts/56   S  0:12 /opt/../java -cp reggie
+ 22766 pts/112  S  0:00 -tcsh
+rohan 108-&gt; kill 25196
+rohan 109-&gt; ps
+   PID TT       S  TIME COMMAND
+ 20590 pts/56   S  0:00 -tcsh
+ 24493 pts/56   S  0:02 /opt/java/bin/../rmid -port 23456
+ 27255 pts/56   S  0:01 /opt/../java -cp reggie
+ 22766 pts/112  S  0:00 -tcsh
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 26, Reggie Problems Explained Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+More
+rmid Magic<A NAME="Index3"></A>
+</center></b>
+<BR>Stop
+rmid with the command:
+<BR>
+
+<PRE>
+
+   rmid -stop -port X
+</PRE>
+<BR>Use
+ps to verify that both rmid &amp; reggie are not running
+<BR><BR>Start
+rmid in the directory that contains the rmid log, that is from the same
+location you first started rmid
+<BR><BR>Use
+ps to verify that both rmid &amp; reggie are both running
+<BR><BR>Use
+the kill command to kill both rmid &amp; reggie
+<BR><BR>Start
+rmid in the directory that contains the rmid log, that is from the same
+location you first started rmid
+<BR><BR>Use
+ps to verify that both rmid &amp; reggie are both running
+<BR><BR>rmid
+is your friend
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 26, Reggie Problems Explained Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+Some
+Questions
+
+</center></b>
+<BR>
+<UL>
+<LI>   Why<A NAME="Index4"></A>
+does reggie complain about its log file existing when I restart reggie?
+</UL><BR>
+
+<dl><dl>
+<dt>reggie
+is activatable. It is meant to be started once and run from then on. When
+reggie/rmid/machine needs to be restarted, reggie is to be restarted by rmid.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Why
+is the reggie process<A NAME="Index5"></A>
+owned by someone else when I start reggie?
+</UL><BR>
+
+<dl><dl>
+<dt>You
+never start reggie. You register reggie with rmid and rmid starts reggie. If
+you contact am rmid started by another student, that student will own the
+reggie process. Make sure you start rmid and register your reggie with your
+rmid. 
+</dl></dl>
+<BR>
+<UL>
+<LI>   How
+do I know which port reggie is using?
+</UL><BR>
+
+<dl><dl>
+<dt>Why
+do you care which port reggie is using? Use the JoinManager to register a
+service with reggie with a particular group without knowing the port. See
+http://www-rohan.sdsu.edu/doc/jini/doc/api/com/sun/jini/lookup/JoinManager.html#JoinManager(java.lang.Object,
+net.jini.core.entry.Entry[], java.lang.String[],
+net.jini.core.discovery.LookupLocator[], com.sun.jini.lookup.ServiceIDListener,
+com.sun.jini.lease.LeaseRenewalManager)  and doc 18, slide 4 (
+<A HREF="http://www.eli.sdsu.edu/courses/spring99/cs696/notes/jiniHello/jiniHello.html)">http://www.eli.sdsu.edu/courses/spring99/cs696/notes/jiniHello/jiniHello.html)</A>.
+Use Discovery on the client side to find a reggie with a given group. See 
+<A HREF="http://www.eli.sdsu.edu/courses/spring99/cs696/notes/jiniDiscovery/jiniDiscovery.html#Heading10">http://www.eli.sdsu.edu/courses/spring99/cs696/notes/jiniDiscovery/jiniDiscovery.html#Heading10</A>
+</dl></dl>
+<BR>
+<UL>
+<LI>   When
+I start reggie it complains that it can not create log files.
+</UL><BR>
+
+<dl><dl>
+<dt>Make
+sure that the log directory and files do not already exists, that you own the
+reggie process, and that the parent directory for the reggie log exists and you
+have read/write privilege in that directory.
+</dl></dl>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../jiniEvent/jiniEvent.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/reggieProblems/reggieProblems.html&width=0&type=alt>
+	</SUB> visitors since 17-Apr-99
+	&nbsp&nbsp&nbsp<A HREF="../moreReggie/moreReggie.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

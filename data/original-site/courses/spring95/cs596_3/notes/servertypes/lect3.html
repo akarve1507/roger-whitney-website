@@ -1,0 +1,653 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+
+<HTML>
+
+
+
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+
+
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+
+
+
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+
+
+
+<TITLE>Server Algorithms</TITLE>
+
+
+
+<META NAME="AUTHOR" CONTENT="Andrew Scherpbier">
+
+
+
+<META NAME="DOCCOMM" CONTENT="r  ">
+
+
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+
+<META NAME="CREATIM" CONTENT="1995:3:23:16:28:">
+
+
+
+<META NAME="VERSION" CONTENT="1">
+
+
+
+</HEAD>
+
+
+
+<BODY>
+
+
+
+<H1>Server Algorithms</H1>
+
+
+
+<UL>
+
+<LI><A HREF="#a1" >References for Lecture </A>
+
+<LI><A HREF="#a2" >Server tasks </A>
+
+<LI><A HREF="#a3" >Concurrent vs. Iterative Servers </A>
+
+<LI><A HREF="#a4" >Connectionless vs. Conneciton-Oriented Servers  
+
+</A>
+
+<LI><A HREF="#a5" >Connectionless Servers </A>
+
+<LI><A HREF="#a6" >Connection-Oriented Servers </A>
+
+<LI><A HREF="#a7" >Stateful vs. Stateless Servers </A>
+
+<LI><A HREF="#a8" >Caching Stateless Servers </A>
+
+<LI><A HREF="#a9" >Basic Server Types </A>
+
+<LI><A HREF="#a10" >Iterative, Connectionless Server </A>
+
+<LI><A HREF="#a11" >Iterative, Connection-Oriented Server </A>
+
+<LI><A HREF="#a12" >Concurrent, Connectionless Server </A>
+
+<LI><A HREF="#a13" >Concurrent, Connection-Oriented Server </A>
+
+<LI><A HREF="#a14" >Server Startup </A>
+
+<UL>
+
+<LI><A HREF="#s1" >inetd </A>
+
+<LI><A HREF="#s2" >command line </A>
+
+<LI><A HREF="#s3" >rc.local </A>
+
+</UL>
+
+
+
+</UL>
+
+<HR>
+
+
+
+<H2><B>References for Lecture</B></H2>
+
+
+
+<P>
+
+Comer Text Chapter 8<HR>
+
+
+
+<H2>Server tasks</H2>
+
+
+
+<P>
+
+Provide a service Conformance to specified protocols Completion
+
+of requests Deal with concurrency problems
+
+<UL>
+
+<LI>Gather statistics
+
+<LI>Create log entries
+
+</UL>
+
+<HR>
+
+
+
+<H2>Concurrent vs. Iterative Servers</H2>
+
+
+
+<H3>Iterative:</H3>
+
+
+
+<UL>
+
+<LI>One request at a time
+
+</UL>
+
+
+
+<P>
+
+When to use:
+
+<UL>
+
+<LI>When requests are guaranteed to be completed within a small
+
+amount of time.
+
+</UL>
+
+
+
+<P>
+
+Advantage:
+
+<UL>
+
+<LI>Trivial to implement.
+
+<LI>Easy to serialize accesses to a central database.
+
+</UL>
+
+
+
+<P>
+
+Problems:
+
+<UL>
+
+<LI>Server is locked while dealing with a request. If the request
+
+<B>does</B> take longer than allowed, no other clients can get
+
+service.
+
+</UL>
+
+
+
+<H3>Concurrent:</H3>
+
+
+
+<UL>
+
+<LI>Many requests at the same time
+
+</UL>
+
+
+
+<P>
+
+When to use:
+
+<UL>
+
+<LI>Most cases where the time taken to complete a request cannot
+
+be limited.
+
+</UL>
+
+
+
+<P>
+
+Advantages:
+
+<UL>
+
+<LI>Individual client requests can be of any complexity and duration
+
+</UL>
+
+
+
+<P>
+
+Problems:
+
+<UL>
+
+<LI>Complexity inherent in concurrent processing.
+
+</UL>
+
+<HR>
+
+
+
+<H2>Connectionless vs. Connection-Oriented Servers </H2>
+
+
+
+<P>
+
+The protocol specifies underlying transport layer needs to be
+
+used.<HR>
+
+
+
+<H2>Connectionless Servers</H2>
+
+
+
+<P>
+
+Advantages:
+
+<UL>
+
+<LI>Low overhead
+
+<LI>Fewer system-imposed limits on the number of simultaneous
+
+clients
+
+</UL>
+
+
+
+<P>
+
+Disadvantages:
+
+<UL>
+
+<LI>Non-reliable transmission
+
+<LI>Complexity in retransmission (either in the client or server)
+
+</UL>
+
+<HR>
+
+
+
+<H2>Connection-Oriented Servers</H2>
+
+
+
+<P>
+
+Advantages:
+
+<UL>
+
+<LI>Reliable transmission of data
+
+</UL>
+
+
+
+<P>
+
+Disadvantages:
+
+<UL>
+
+<LI>Overhead in handshaking when setting up the connection
+
+<LI>Separate socket for each connection (limited resource)
+
+<LI>Overhead for protocols which do not require reliable transmission
+
+</UL>
+
+<HR>
+
+
+
+<H2>Stateful vs. Stateless Servers</H2>
+
+
+
+<P>
+
+Statefulness is determined by the Protocol
+
+<P>
+
+State requires resources
+
+<P>
+
+Stateful protocols make both clients and servers more complicated
+
+<P>
+
+<B>Why use state? Interactive protocols:</B>
+
+<UL>
+
+<LI>Client asks server &quot;can I do this?&quot; and the server
+
+may say &quot;yes&quot; or &quot;no&quot;. This response will
+
+then govern when the client will do next. Security:
+
+<LI>Once a connection has been authenticated, the server knows
+
+what rights the client has (POP, FTP, SMTP)
+
+</UL>
+
+
+
+<P>
+
+<B>Why not state? If either server the server of client needs
+
+to be restarted without ill effects (NFS, Gopher, HTTP)</B><HR>
+
+
+
+<H2>Caching Stateless Servers</H2>
+
+
+
+<P>
+
+Example: Reading a file (trivial)
+
+<P>
+
+The server gets a request to read a part of this file.
+
+<P>
+
+The server:
+
+<UL>
+
+<LI>opens the file
+
+<LI>seeks to the correct offset in the file
+
+<LI>reads the block
+
+<LI>closes the file.
+
+</UL>
+
+
+
+<P>
+
+The file could be kept open by the server and only closes it after
+
+a certain amount of idle time.
+
+<P>
+
+Each request to read a block in the file will then only involve:
+
+<UL>
+
+<LI>seek to the correct offset in the file
+
+<LI>read the block
+
+</UL>
+
+
+
+<P>
+
+Other things that can be cached:
+
+<UL>
+
+<LI>Login information
+
+<LI>Connections to other servers
+
+</UL>
+
+<HR>
+
+
+
+<H2>Basic Server Types</H2>
+
+
+
+<UL>
+
+<LI>Iterative, connectionless
+
+<LI>Iterative, connection-oriented
+
+<LI>Concurrent, connectionless
+
+<LI>Concurrent, connection-oriented
+
+</UL>
+
+<HR>
+
+
+
+<H2>Iterative, Connectionless Server</H2>
+
+
+
+<P>
+
+Good enough for non-critical servers
+
+<P>
+
+Trivial to implement:
+
+<UL>
+
+<LI>Create a socket and bind it.
+
+<LI>Repeatedly read requests from the socket
+
+</UL>
+
+<HR>
+
+
+
+<H2>Iterative, Connection-Oriented Server</H2>
+
+
+
+<P>
+
+Never use<HR>
+
+
+
+<H2>Concurrent, Connectionless Server</H2>
+
+
+
+<P>
+
+Use for heavily used services that need quick turnaround (DNS,
+
+NFS)<HR>
+
+
+
+<H2>Concurrent, Connection-Oriented Server</H2>
+
+
+
+<P>
+
+Everything else...
+
+<P>
+
+Most standard servers fall into this category<HR>
+
+
+
+<H2>Server Startup</H2>
+
+
+
+<H3><B><A NAME="s1">inetd (automatic on-demand)</A></B></H3>
+
+
+
+<P>
+
+When to use:
+
+<UL>
+
+<LI>Infrequent services
+
+<LI>Trivial services (implemented using limited languages such
+
+as sh or tcl)
+
+<LI>When system resources are too low to run as a daemon
+
+</UL>
+
+
+
+<P>
+
+When <B>NOT</B> to use:
+
+<UL>
+
+<LI>Heavily used services.
+
+<LI>Services that require state
+
+<LI>Services that cache
+
+</UL>
+
+<HR>
+
+
+
+<H3><B>command line (manual starting)</B></H3>
+
+
+
+<P>
+
+When to use:
+
+<UL>
+
+<LI>During development
+
+<LI>A use-once service
+
+<LI>When user interaction is required
+
+</UL>
+
+
+
+<P>
+
+When <B>NOT</B> to use:
+
+<UL>
+
+<LI>Critical services (remember power failures?)
+
+</UL>
+
+<HR>
+
+
+
+<H3><B>rc.<A NAME="s3">local (system startup</A>)</B></H3>
+
+
+
+<P>
+
+When to use:
+
+<UL>
+
+<LI>Permanent services
+
+<LI>Frequently used services
+
+<LI>Services that require fast request processing
+
+</UL>
+
+
+
+<P>
+
+When <B>NOT</B> to use:
+
+<UL>
+
+<LI>When user interaction is required
+
+<LI>When system resources are too low to support it
+
+</UL>
+
+
+
+<P>
+
+
+
+</BODY>
+
+
+
+</HTML>
+

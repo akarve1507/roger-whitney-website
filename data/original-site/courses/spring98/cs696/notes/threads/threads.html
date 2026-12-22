@@ -1,0 +1,2158 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 14, Java Threads
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Java Threads</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 14, Java Threads </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol><ol>
+<li><a href="threads.html#RTFToC1">References</a>
+<li><a href="threads.html#RTFToC2"> Threads</a><ol>
+<li><a href="threads.html#RTFToC3"> Creating Threads</a>
+<li><a href="threads.html#RTFToC4"> Thread Scheduling</a><ol>
+<li><a href="threads.html#RTFToC5">Preemptive</a>
+<li><a href="threads.html#RTFToC6">Single Processor -Time-slicing or not time-sliced</a>
+<li><a href="threads.html#RTFToC7"> Native Threads and Parallelism</a></ol>
+<li><a href="threads.html#RTFToC8"> Simple Yield Example</a>
+<li><a href="threads.html#RTFToC9"> Sleep Example</a></ol>
+<li><a href="threads.html#RTFToC10"> Suspend, Resume and Stop</a><ol>
+<li><a href="threads.html#RTFToC11"> Suspend and Resume</a>
+<li><a href="threads.html#RTFToC12"> Join - Waiting for Thread to end</a></ol>
+<li><a href="threads.html#RTFToC13"> Synchronize</a>
+<li><a href="threads.html#RTFToC14"> DeadLock</a>
+<li><a href="threads.html#RTFToC15"> Synchonized and Inheritance</a>
+<li><a href="threads.html#RTFToC16"> wait and notify</a><ol>
+<li><a href="threads.html#RTFToC17"> wait - How to use</a>
+<li><a href="threads.html#RTFToC18"> notify - How to Use</a></ol>
+<li><a href="threads.html#RTFToC19"> The End of an Application</a><ol>
+<li><a href="threads.html#RTFToC20">Types of Threads: user and daemon</a></ol></ol></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h3>
+<a name="RTFToC1">References</a></h3></center>
+<br>
+The Java Programming Language, Arnold &amp; Gosling, Addision-Wesley, 1996<br>
+<br>
+Java 1.2b2 on-line documentation<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 14, Java Threads Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC2">
+Threads
+</a></h3></center>
+<br>
+Thread is a separate process which shares the same name space as the program
+that created the thread<br>
+<br>
+
+
+<b><center>
+Difference from fork()
+</center></b>
+<br>
+fork()
+
+<dl><dl>
+<dt>Child process gets a copy of parents variables
+<dt>Relatively expensive to start 
+<dt>Don't have to worry about concurrent access to variables</dl></dl>
+<br>
+thread
+
+<dl><dl>
+<dt>Child process shares parents variables
+<dt>Relatively cheap to start
+<dt>Concurrent access to variables is an issue</dl></dl>
+<br>
+<br>
+
+
+<b><center>
+Thread Class Methods
+</center></b>
+
+<TABLE BORDER>
+   <TR>
+      <TD>activeCount()</TD><TD>interrupt() </TD><TD>setDaemon(boolean) </TD>
+   </TR>
+   <TR>
+      <TD>checkAccess()</TD><TD>interrupted() </TD><TD>setName(String) </TD>
+   </TR>
+   <TR>
+      <TD>countStackFrames()</TD><TD>isAlive() </TD><TD>setPriority(int) </TD>
+   </TR>
+   <TR>
+      <TD>currentThread()</TD><TD>isDaemon() </TD><TD>sleep(long) </TD>
+   </TR>
+   <TR>
+      <TD>destroy()</TD><TD>isInterrupted() </TD><TD>sleep(long, int) </TD>
+   </TR>
+   <TR>
+      <TD>dumpStack()</TD><TD>join() </TD><TD>start() </TD>
+   </TR>
+   <TR>
+      <TD>enumerate(Thread[])</TD><TD>join(long) </TD><TD>stop() </TD>
+   </TR>
+   <TR>
+      <TD>getName()</TD><TD>join(long, int) </TD><TD>stop(Throwable) </TD>
+   </TR>
+   <TR>
+      <TD>getPriority()</TD><TD>resume() </TD><TD>suspend() </TD>
+   </TR>
+   <TR>
+      <TD>getThreadGroup()</TD><TD>run() </TD><TD>toString() </TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD>yeild()</TABLE>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 14, Java Threads Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC3">
+Creating Threads
+</a></h3></center>
+<br>
+There are two different methods for creating a thread<br>
+
+
+<pre>
+class  SimpleThread  extends Thread
+   {
+   public  void run()
+      {
+      for  ( int  count = 0;  count &lt; 4; count++)
+         System.out.println( "Message " + count +
+                          "From: Mom" );
+      }
+   }
+
+class  TestThread
+   {
+   public static void main( String[]  args )
+      {
+      SimpleThread  parallel  = new SimpleThread();
+      System.out.println( "Create the thread");
+      parallel.start();
+      System.out.println( "Started the thread" );
+      System.out.println( "End" );
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+Create the thread<br>
+Started the thread<br>
+End<br>
+Message 0From:  Mom<br>
+Message 1From:  Mom<br>
+Message 2From:  Mom<br>
+Message 3From:  Mom<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 14, Java Threads Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Second Method for Creating a Thread
+</center></b>
+
+<pre>
+
+class  SecondMethod  implements  Runnable
+   {
+   public  void  run()
+      {
+      for  ( int  count = 0;  count &lt; 4; count++)
+         System.out.println( "Message " + count +  " From: Dad");
+      }
+   }
+
+class  TestThread
+   {
+   public static void main( String[]  args )
+      {
+      SecondMethod  notAThread  = new SecondMethod();
+      Thread  parallel  =  new Thread( notAThread );
+
+      System.out.println( "Create the thread");
+      parallel.start();
+      System.out.println( "Started the thread" );
+      System.out.println( "End" );
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+Create the thread<br>
+Started the thread<br>
+End<br>
+Message 0 From: Dad<br>
+Message 1 From: Dad<br>
+Message 2 From: Dad<br>
+Message 3 From: Dad<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 14, Java Threads Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Giving a Thread a Name 
+</center></b>
+
+<pre>
+
+class  SecondMethod  implements  Runnable
+   {
+   public  void  run()
+      {
+      for  ( int  count = 0;  count &lt; 4; count++)
+         System.out.println( "Message " + count +  " From: " + 
+                        Thread.currentThread().getName() );
+      }
+   }
+
+class  TestThread
+   {
+   public static void main( String[]  args )
+      {
+      SecondMethod  notAThread  = new SecondMethod();
+      Thread  parallel  =  new Thread( notAThread, "Mom" );
+
+      System.out.println( "Create the thread");
+      parallel.start();
+      System.out.println( "Started the thread" );
+      System.out.println( "End" );
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+Create the thread<br>
+Started the thread<br>
+End<br>
+Message 0 From: Mom<br>
+Message 1 From: Mom<br>
+Message 2 From: Mom<br>
+Message 3 From: Mom<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 14, Java Threads Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ SimpleThread for Use in Future Examples
+</center></b>
+
+
+<pre>
+class  SimpleThread  extends Thread
+   {
+   private  int  maxCount =  32;
+
+   public  SimpleThread(  String  name )
+      {
+      super( name );
+      }
+
+   public  SimpleThread(  String  name, int repetitions )
+      {
+      super( name );
+      maxCount  =  repetitions;
+      }
+
+   public  SimpleThread(  int repetitions )
+      {
+      maxCount  =  repetitions;
+      }
+
+
+   public  void run()
+      {
+      for  ( int  count = 0;  count &lt; maxCount; count++)
+         {
+         System.out.println( count + " From: " + getName() );
+         }
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 14, Java Threads Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Show Some Parallelism?
+</center></b>
+
+<pre>
+
+class  TestThread
+   {
+   public static void main( String[]  args )
+      {
+      SimpleThread  first      = new SimpleThread( 5 );
+      SimpleThread  second  = new SimpleThread( 5 );
+      first.start();
+      second.start();
+      System.out.println( "End" );
+      }
+   }
+
+
+</pre>
+
+<b><center>
+Output- Rohan Native Threads
+</center></b>
+
+<pre>
+End
+0 From: Thread-3
+0 From: Thread-2
+1 From: Thread-3
+2 From: Thread-3
+1 From: Thread-2
+3 From: Thread-3
+2 From: Thread-2
+4 From: Thread-3
+3 From: Thread-2
+4 From: Thread-2
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 14, Java Threads Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC4">
+Thread Scheduling
+</a></h3></center>
+
+<center><h4>
+<a name="RTFToC5">Preemptive</a></h4></center>
+
+<b><center>
+Priorities
+</center></b>
+<br>
+A thread is run before other threads with lower priorities<br>
+
+
+<dl><dl>
+<dt>public final static int MIN_PRIORITY  =  1</dl></dl>
+
+
+<dl><dl>
+<dt>public final static int NORM_PRIORITY  =  5</dl></dl>
+
+
+<dl><dl>
+<dt>public final static int MAX_PRIORITY  =  10</dl></dl>
+
+<pre>
+
+class  TestThread
+   {
+   public static void main( String[]  args )
+      {
+      SimpleThread  first      = new SimpleThread( 5 );
+      SimpleThread  second  = new SimpleThread( 5 );
+      second.setPriority( 8 );
+      first.start();
+      second.start();
+      System.out.println( "End" );
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>On Single Processor</TD><TD>On Multiple Processor Rohan</TD>
+   </TR>
+   <TR>
+      <TD>0 From: Thread-5</TD><TD>End</TD>
+   </TR>
+   <TR>
+      <TD>1 From: Thread-5</TD><TD>0 From: Thread-3</TD>
+   </TR>
+   <TR>
+      <TD>2 From: Thread-5</TD><TD>1 From: Thread-3</TD>
+   </TR>
+   <TR>
+      <TD>3 From: Thread-5</TD><TD>2 From: Thread-3</TD>
+   </TR>
+   <TR>
+      <TD>4 From: Thread-5</TD><TD>0 From: Thread-2</TD>
+   </TR>
+   <TR>
+      <TD>0 From: Thread-4</TD><TD>3 From: Thread-3</TD>
+   </TR>
+   <TR>
+      <TD>1 From: Thread-4</TD><TD>1 From: Thread-2</TD>
+   </TR>
+   <TR>
+      <TD>2 From: Thread-4</TD><TD>2 From: Thread-2</TD>
+   </TR>
+   <TR>
+      <TD>3 From: Thread-4</TD><TD>4 From: Thread-3</TD>
+   </TR>
+   <TR>
+      <TD>4 From: Thread-4</TD><TD>3 From: Thread-2</TD>
+   </TR>
+   <TR>
+      <TD>End</TD><TD>4 From: Thread-2</TABLE>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 14, Java Threads Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Thread Scheduling
+</center></b>
+
+<center><h4>
+<a name="RTFToC6">Single
+Processor -Time-slicing or not time-sliced
+</a></h4></center>
+<br>
+Time-slicing
+
+<dl><dl>
+<dt>a thread is run for a short time slice and suspended,
+<dt>resumes only when it gets its next "turn"
+<dt>
+<dt>threads of the same priority share turns
+<dt></dl></dl>
+Java does not specify if the scheduler does time-slicing<br>
+<br>
+Java running green-threads Solaris does not time-slice<br>
+<br>
+Non time-sliced threads run until:
+
+<dl><dl>
+<dt>they end
+<dt>they are terminated
+<dt>they are interrupted<dl>
+<dt>Higher priority threads interrupts lower priority threads</dl>
+<dt>they go to sleep
+<dt>they block on some call<dl>
+<dt>reading a socket
+<dt>waiting for another thread</dl>
+<dt>they yield</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 14, Java Threads Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC7">
+Native Threads and Parallelism
+</a></h4></center>
+<br>
+Starting with Solaris 2.6 (or Solaris 2.5 with proper patches) java supports
+the use of native Solaris threads<br>
+<br>
+On multiprocessor machines native Solaris threads may be scheduled on different
+processors - depends on load of each processor <br>
+<br>
+The default is for java to use green-threads<br>
+<br>
+To use native threads use:<br>
+
+
+<pre>
+java -native className
+
+</pre>
+The
+default version of java on rohan (1.1.3) is set up to run native threads
+only<br>
+
+
+<b><center>
+Methods of Interest
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>destroy()</TD><TD>sleep(long) </TD>
+   </TR>
+   <TR>
+      <TD>interrupt() </TD><TD>sleep(long, int) </TD>
+   </TR>
+   <TR>
+      <TD>join() </TD><TD>stop() </TD>
+   </TR>
+   <TR>
+      <TD>join(long) </TD><TD>stop(Throwable) </TD>
+   </TR>
+   <TR>
+      <TD>join(long, int) </TD><TD>suspend() </TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>yield()</TD>
+   </TR>
+</TABLE>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 14, Java Threads Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Testing for Time-slicing &amp; Parallelism
+</center></b>
+
+
+<pre>
+class  InfinityThread  extends Thread
+   {
+   public  void run()
+      {
+      while ( true )
+         System.out.println(  "From: " + getName() );
+      }
+   }
+
+class  TestThread
+   {
+   public static void main( String[]  args )
+      {
+      InfinityThread  first      = new InfinityThread( );
+      InfinityThread  second  = new InfinityThread( );
+      first.start();
+      second.start();
+      }
+   }
+
+</pre>
+
+<b><center>
+Output if Time-sliced
+</center></b>
+<br>
+A group of "From: Thread-5" will be followed by a group of "From: Thread-4" etc.
+
+<pre>
+
+</pre>
+
+<b><center>
+Output if not Time-sliced, Single Processor
+</center></b>
+<br>
+"From: Thread-4"  will repeat "forever"<br>
+
+
+<b><center>
+Multiple Processor
+</center></b>
+"From: Thread-5" and "From: Thread-4" will intermix "forever"<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 14, Java Threads Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC8">
+Simple Yield Example
+</a></h3></center>
+
+
+<pre>
+class  YieldThread  extends Thread
+   {
+   public  void run()
+      {
+      for  ( int  count = 0;  count &lt; 4; count++)
+         {
+         System.out.println( count + "From: " + getName() );
+         yield();
+         }
+      }
+   }
+
+class  TestThread
+   {
+   public static void main( String[]  args ) 
+      {
+      YieldThread  first      = new YieldThread();
+      YieldThread  second  = new YieldThread();
+
+      first.start();
+      second.start();
+      System.out.println( "End" );
+      }
+   }
+</pre>
+
+<b><center>
+Output - Single and Multiple Processors
+</center></b>
+
+<pre>
+End
+0From: Thread-2
+0From: Thread-3
+1From: Thread-2
+1From: Thread-3
+2From: Thread-2
+2From: Thread-3
+3From: Thread-2
+3From: Thread-3
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 14, Java Threads Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC9">
+Sleep Example
+</a></h3></center>
+<br>
+
+
+<pre>
+class  SleepyThread  extends Thread
+   {
+   int maxCount = 4;
+   public  SleepyThread(  String  name, int count )
+      {
+      super( name );
+      maxCount = count;
+      }
+
+   public  void run()
+      {
+      for  ( int  count = 0;  count &lt; 4; count++)
+         {
+         System.out.println( count + " From: " + getName() );
+
+         try
+            {
+            sleep( 5 );   // in  milliseconds
+            }
+
+         catch  ( InterruptedException ignored )  {}
+         }
+      }
+   }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 14, Java Threads Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ // Sleep Example Continued
+</center></b>
+
+
+<pre>
+class  TestSleep
+   {
+   public static void main( String[]  args )
+      {
+      SimpleThread  alert    = new SimpleThread( "Alert", 32 );
+      SleepyThread  sleepy  = new SleepyThread( "Sleepy", 32 );
+      sleepy.setPriority( 8 );
+      alert.start();
+      sleepy.start();
+      System.out.println( "End" );
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>0  From: Sleepy</TD><TD>17  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>0  From: Alert</TD><TD>18  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>1  From: Alert</TD><TD>19  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>2  From: Alert</TD><TD>20  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>3  From: Alert</TD><TD>21  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>4  From: Alert</TD><TD>22  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>5  From: Alert</TD><TD>23  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>6  From: Alert</TD><TD>24  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>7  From: Alert</TD><TD>25  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>8  From: Alert</TD><TD>26  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>9  From: Alert</TD><TD>27  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>10  From: Alert</TD><TD>28  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>11  From: Alert</TD><TD>2  From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>12  From: Alert</TD><TD>29  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>13  From: Alert</TD><TD>30  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>14  From: Alert</TD><TD>31  From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>1  From: Sleepy</TD><TD>3  From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>End</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>15  From: Alert</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>16  From: Alert</TD><TD></TABLE>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 14, Java Threads Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV><br>
+ 
+
+<b><center>
+A Clock Example
+</center></b>
+
+
+<pre>
+class Clock extends Thread
+   {
+   static int millisecondsHour = 1000 * 60 * 60;
+   static long millisecondsPerDay = millisecondsHour * 24;
+   
+   int millSecondsPerSimDay;
+   Date simDate = new Date();
+
+   public Clock( int simDaysPerHour )
+      {
+      millSecondsPerSimDay  = millisecondsHour / simDaysPerHour;
+      setPriority( Thread.MAX_PRIORITY );
+      }
+   
+   public String toString() { return simDate.toString(); }
+      
+   public void run()
+      {
+      try
+         {
+         while (true)
+            {
+            // Advance one sim day
+            long simTime = simDate.getTime();
+            simDate.setTime( simTime + millisecondsPerDay);
+            // wait until next day
+            sleep( millSecondsPerSimDay );
+            }
+         }
+      catch ( InterruptedException simulationOver )
+         { return;}
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 14, Java Threads Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Using Clock
+</center></b>
+
+<pre>
+
+import sdsu.io.Console;
+import java.util.Date;
+
+class Test
+   {
+   public static void main(String  args[] ) throws Exception
+      {
+      Clock fast = new Clock( 60 * 60 * 10 );
+      fast.start();
+      for ( int k = 0; k &lt; 5; k++ )
+         {
+         System.out.println( fast.toString());
+         Console.readInt( "Type an int" );
+         }
+      fast.stop();
+      }   
+   
+   }
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+rohan 24-&gt; java Test<br>
+Thu Feb 13 17:19:11 PST 1997<br>
+Type an int 12<br>
+Fri Feb 28 17:19:11 PST 1997<br>
+Type an int 21<br>
+Mon Mar 24 17:19:11 PST 1997<br>
+Type an int 12<br>
+Thu Apr 10 18:19:11 PDT 1997<br>
+Type an int 12<br>
+Fri May 02 18:19:11 PDT 1997<br>
+Type an int 12<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide17">Doc 14, Java Threads Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Setting Priorities
+</center></b>
+<br>
+Continuously running parts of the program should have lower-priority than rarer
+events<br>
+<br>
+User input should have very high priority<br>
+<br>
+A thread that continually updates some data is often set to run at
+MIN_PRIORITY<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide18">Doc 14, Java Threads Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC10">
+Suspend, Resume and Stop
+</a></h3></center>
+<br>
+These methods are deprecated in JDK 1.2 because they are not thread safe<br>
+<br>
+Start avoiding these methods now!<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide19">Doc 14, Java Threads Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Ending Thread Execution
+</center></b>
+<br>
+A thread ends when its run method returns<br>
+
+
+<b><center>
+Forcing a Thread to Quit<BR>
+The Preferred Way
+</center></b>
+<br>
+Running thread checks to see if it is time to stop <br>
+
+
+<pre>
+class Test {
+   public  static  void  main( String  args[] ) throws Exception{
+      NiceThread  missManners  = new NiceThread( );
+      missManners.setPriority( 2 );
+      missManners.start();
+      Thread.currentThread().sleep( 5 );
+      missManners.pleaseStop();
+   }
+}
+
+class  NiceThread  extends Thread {
+   protected boolean stopRequested = false;
+   
+   public void pleaseStop() { stopRequested = true; }
+
+   public void run() {
+      while (!stopRequested)
+         System.out.println(  "From: " + getName()  );
+      System.out.println( "The End" );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+From: Thread-2
+From: Thread-2
+From: Thread-2
+From: Thread-2
+From: Thread-2
+The End
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide20">Doc 14, Java Threads Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ What if the Thread is waiting?
+</center></b>
+<br>
+If a thread is waiting for other event it will not respond to the pleaseStop
+method until after the event<br>
+<br>
+If the other event never happens or occurs after a long time, then the
+pleaseStop is not useful<br>
+<br>
+In these cases use interrupt<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide21">Doc 14, Java Threads Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<pre>
+ class Test {
+   public  static  void  main( String  args[] ) throws Exception{
+      OccupiedThread  missManners  = new OccupiedThread ( );
+      missManners.setPriority( 2 );
+      missManners.start();
+      Thread.currentThread().sleep( 5 );
+      missManners.interrupt();
+   }
+}
+</pre>
+
+
+<pre>
+class  OccupiedThread  extends Thread {
+   protected boolean stopRequested = false;
+   
+   public void pleaseStop() { stopRequested = true; }
+
+   public void run() {
+      try {
+         while (!stopRequested) {
+            read();
+            System.out.println(  "From: " + getName()  );
+         }
+         System.out.println( "The End" );
+      }
+      catch (InterruptedException threadInterrupted) {
+         System.out.println( "Good bye" );
+      }
+      catch (IllegalMonitorStateException threadInterrupted) {
+      System.out.println( "Dear me" );
+      }
+   }
+   
+   public void read() throws InterruptedException {
+      System.out.println( "In read" );
+      wait();
+   }
+}
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide22">Doc 14, Java Threads Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Trouble In thread Land
+</center></b>
+
+<pre>
+class Test {
+   public  static  void  main( String  args[] ) throws Exception{
+      TroubleThread  missManners  = new TroubleThread( );
+      missManners.setPriority( 2 );
+      missManners.start();
+      Thread.currentThread().sleep( 5 );
+      missManners.interrupt(); //Does not work
+   }
+}
+
+class  TroubleThread  extends Thread {
+   protected boolean stopRequested = false;
+   public void pleaseStop() { stopRequested = true; }
+
+   public void run() {
+      try{
+         while (!stopRequested) {
+            read();
+         }
+      }
+      catch (InterruptedException threadInterrupted){
+         System.out.println( "Good bye" );
+      }
+      catch (IllegalMonitorStateException threadInterrupted) {
+         System.out.println( "Dear me" );
+      }
+   }
+   
+   public void read() throws InterruptedException {
+      try{
+         System.out.println( "In read" );
+         int input = System.in.read();   //Don't type anything
+      }
+      catch (IOException readError){}
+   }
+}
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide23">Doc 14, Java Threads Slide # 23</A><A href="slide23.ram"><!slide23 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Forcing a Thread to QuitStop<BR>
+ DO NOT USE THIS METHOD
+</center></b>
+
+
+<pre>
+class Test {
+   public  static  void  main( String  args[] ) throws Exception{
+      TroubleThread  missManners  = new TroubleThread( );
+      missManners.setPriority( 2 );
+      missManners.start();
+      Thread.currentThread().sleep( 5 );
+      missManners.stop();          //This works
+   }
+}
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide24">Doc 14, Java Threads Slide # 24</A><A href="slide24.ram"><!slide24 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Forcing a Thread to Quit<BR>The Rambo Way<BR>destroy
+</center></b>
+<br>
+destroy method was never implemented and will not be.<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide25">Doc 14, Java Threads Slide # 25</A><A href="slide25.ram"><!slide25 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC11">
+Suspend and Resume
+</a></h3></center>
+
+<pre>
+class  Suspended
+   {
+   public static void main( String[]  args ) throws 
+      InterruptedException
+      {
+      SimpleThread  alert      = new SimpleThread( "Alert" );
+      SleepyThread  sleepy  = new SleepyThread( "Sleepy" );
+      sleepy.setPriority( 8 );
+      alert.start();
+      sleepy.start();
+
+      sleepy.suspend();
+      System.out.println( "now I can go" );
+      Thread.sleep( 4 );
+      sleepy.resume();
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>0 From: Sleepy</TD><TD>12 From: Alert</TD><TD>26 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>0 From: Alert</TD><TD>13 From: Alert</TD><TD>27 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>1 From: Alert</TD><TD>14 From: Alert</TD><TD>28 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>2 From: Alert</TD><TD>15 From: Alert</TD><TD>29 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>3 From: Alert</TD><TD>16 From: Alert</TD><TD>30 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>4 From: Alert</TD><TD>17 From: Alert</TD><TD>31 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>5 From: Alert</TD><TD>18 From: Alert</TD><TD>3 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>6 From: Alert</TD><TD>19 From: Alert</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>7 From: Alert</TD><TD>20 From: Alert</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>8 From: Alert</TD><TD>21 From: Alert</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>9 From: Alert</TD><TD>22 From: Alert</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>1 From: Sleepy</TD><TD>23 From: Alert</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>now I can go</TD><TD>24 From: Alert</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>10 From: Alert</TD><TD>2 From: Sleepy</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>11 From: Alert</TD><TD>25 From: Alert</TD><TD></TABLE>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide26">Doc 14, Java Threads Slide # 26</A><A href="slide26.ram"><!slide26 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC12">
+Join - Waiting for Thread to end
+</a></h3></center>
+
+
+<pre>
+class  Godot
+   {
+   public static void main( String[]  args ) throws 
+      InterruptedException
+      {
+      SimpleThread  lowly      = new SimpleThread( "Lowly" );
+      lowly.setPriority( 1 );
+      lowly.start();
+
+      System.out.println( "now I can go" );
+
+      lowly.join();
+
+      System.out.println( "Done" );
+      }
+   }
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+
+</pre>
+<TABLE BORDER>
+   <TR>
+      <TD>now I can go</TD><TD>11 From: Lowly</TD><TD>23 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>0 From: Lowly</TD><TD>12 From: Lowly</TD><TD>24 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>1 From: Lowly</TD><TD>13 From: Lowly</TD><TD>25 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>2 From: Lowly</TD><TD>14 From: Lowly</TD><TD>26 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>3 From: Lowly</TD><TD>15 From: Lowly</TD><TD>27 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>4 From: Lowly</TD><TD>16 From: Lowly</TD><TD>28 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>5 From: Lowly</TD><TD>17 From: Lowly</TD><TD>29 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>6 From: Lowly</TD><TD>18 From: Lowly</TD><TD>30 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>7 From: Lowly</TD><TD>19 From: Lowly</TD><TD>31 From: Lowly</TD>
+   </TR>
+   <TR>
+      <TD>8 From: Lowly</TD><TD>20 From: Lowly</TD><TD>Done</TD>
+   </TR>
+   <TR>
+      <TD>9 From: Lowly</TD><TD>21 From: Lowly</TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>10 From: Lowly</TD><TD>22 From: Lowly</TD><TD></TABLE>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide27">Doc 14, Java Threads Slide # 27</A><A href="slide27.ram"><!slide27 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC13">
+Synchronize
+</a></h3></center>
+<br>
+With multiprocessing we need to address mutual exclusion<br>
+<br>
+What happens when two threads access the same:<br>
+
+
+<dl><dl>
+<dt>method?
+<dt>
+<dt>data?</dl></dl>
+<br>
+
+
+<pre>
+class  AccessExample
+   {
+   public  int[]  data  =  new  int[10];
+
+   public  safeCode( int Size,  int  startValue)
+      {
+      int[]  verySafe  =  new  int[ Size ]; 
+
+      for  ( int  index  = 0; index &lt; Size;  index++ )
+         verySafe[ index ]  =  (int ) Math.sin( index * startValue );
+      }
+
+   public  dangerousCode( int Size,  int  startValue)
+      {
+      for  ( int  index  = 0; index &lt; Size;  index++ )
+         data[ index ]  =  (int ) Math.sin( index * startValue );
+      }
+   }
+</pre>
+<br>
+Java uses "Synchronized" code to insure that only one thread at a time will use
+a section of critical code <br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide28">Doc 14, Java Threads Slide # 28</A><A href="slide28.ram"><!slide28 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Synchronize Syntax
+</center></b>
+
+
+<pre>
+class  SynchronizeSyntax
+   {
+   protected  int myValue;
+   public  static  int  globalStuff;
+
+   public  synchronized  void  synchronizedMethod()
+      {
+      myValue++;
+      }
+
+   public  ShowSynchronizedBlock(  Vector  criticalData  )
+      {
+      // Some non-critical code can go here
+
+      synchronized (  criticalData  )
+         {
+         // put critical code here
+         }
+
+      // More non-critical code can go here
+      }
+
+   public  SynchronizedClass(  )
+      {
+      // Some non-critical code can go here
+
+      synchronized (  getClass()  )
+         {
+         // put critical code here
+         }
+
+      // More non-critical code can go here
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide29">Doc 14, Java Threads Slide # 29</A><A href="slide29.ram"><!slide29 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Synchronized Example
+</center></b>
+
+
+<pre>
+class  Loop   {
+   public  void  doLoop( int size, String name )  {
+      for  ( int  count = 0;  count &lt; size; count++) {
+         System.out.println( count + " From: " + name );
+         double wasteTime  =  Math.sin( Math.cos ( count ) );
+      }
+   }
+}
+
+class  SyncLoop  extends  Loop {
+   public  synchronized  void  doLoop( int size, String name )  {
+      for  ( int  count = 0;  count &lt; size; count++) {
+         System.out.println( count + " From: " + name );
+         double wasteTime  =  Math.sin( Math.cos( count ) );
+      }
+   }
+   public void unprotected()
+      { System.out.println( "From unprotected" ); }
+   }
+
+class Cheat extends Loop   {
+   SyncLoop myReference;
+
+   public Cheat( SyncLoop aReference ) {
+      myReference = aReference;
+   }
+   public  void  doLoop( int size, String name )  {
+      for  ( int  count = 0;  count &lt; size; count++) 
+         myReference.unprotected();
+   }
+}
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide30">Doc 14, Java Threads Slide # 30</A><A href="slide30.ram"><!slide30 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ // Synchronized Example Continued
+</center></b>
+
+<pre>
+
+class  SimpleThread  extends Thread
+   {
+   private  int  maxCount;
+   private  Loop  myCopyOfLoop;
+
+
+   public  SimpleThread(  String  name, int count, Loop  copy )
+      {
+      super( name );
+      maxCount  =  count;
+      myCopyOfLoop  =  copy;
+      }
+
+
+   public  void  run()
+      {
+      myCopyOfLoop.doLoop( maxCount, getName() );
+      }
+   }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide31">Doc 14, Java Threads Slide # 31</A><A href="slide31.ram"><!slide31 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ // Synchronized Example Continued
+</center></b>
+
+<pre>
+
+class  SleepyThread  extends Thread
+   {
+   private  Loop  myCopyOfLoop;
+   private  int  maxCount;
+
+   public  SleepyThread(  String  name, int count,  Loop  copy )
+      {
+      super( name );
+      maxCount  =  count;
+      myCopyOfLoop  =  copy;
+      }
+
+
+   public  void run()
+      {
+      for  ( int  count = 0;  count &lt; 4; count++)
+         {
+         try
+            {
+            sleep( 5 );   // in  milliseconds
+            myCopyOfLoop.doLoop( maxCount, getName() );
+            }
+         catch  ( InterruptedException ignored )  {}
+         }
+      }
+   }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide32">Doc 14, Java Threads Slide # 32</A><A href="slide32.ram"><!slide32 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ // Synchronized Example Continued
+</center></b>
+
+<pre>
+
+
+class  TestNoSynch
+   {
+   public static void main( String[]  args ) throws Exception
+      {
+      Loop  notSafe  =  new Loop();
+      SimpleThread  alert;
+      SleepyThread  sleepy;
+
+      alert  = new SimpleThread( "Alert", 8, notSafe );
+      sleepy  = new SleepyThread( "Sleepy", 2, notSafe );
+
+      sleepy.setPriority( 8 );
+      alert.start();
+      sleepy.start();
+      System.out.println( "End" );
+      }
+   }
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>0 From: Alert</TD><TD>6 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>1 From: Alert</TD><TD>7 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>2 From: Alert</TD><TD>0 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>0 From: Sleepy</TD><TD>1 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>1 From: Sleepy</TD><TD>0 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>End</TD><TD>1 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>3 From: Alert</TD><TD>0 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>4 From: Alert</TD><TD>1 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>5 From: Alert</TD><TD></TABLE>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide33">Doc 14, Java Threads Slide # 33</A><A href="slide33.ram"><!slide33 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ // Synchronized Example Continued
+</center></b>
+
+<pre>
+
+class  TestSynch
+   {
+   public static void main( String[]  args ) throws Exception
+      {
+      Loop  safe  =  new SyncLoop();
+      SimpleThread  alert;
+      SleepyThread  sleepy;
+
+      alert  = new SimpleThread( "Alert", 8, safe  );
+      sleepy  = new SleepyThread( "Sleepy", 2, safe  );
+
+      sleepy.setPriority( 8 );
+      alert.start();
+      sleepy.start();
+      System.out.println( "End" );
+      }
+   }
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>0 From: Alert</TD><TD>1 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>1 From: Alert</TD><TD>End</TD>
+   </TR>
+   <TR>
+      <TD>2 From: Alert</TD><TD>0 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>3 From: Alert</TD><TD>1 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>4 From: Alert</TD><TD>0 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>5 From: Alert</TD><TD>1 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>6 From: Alert</TD><TD>0 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>7 From: Alert</TD><TD>1 From: Sleepy</TD>
+   </TR>
+   <TR>
+      <TD>0 From: Sleepy</TD><TD></TABLE>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide34">Doc 14, Java Threads Slide # 34</A><A href="slide34.ram"><!slide34 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ // Synchronized Example Continued
+</center></b>
+
+<pre>
+
+class  TestUnsynchedMethod
+   {
+   public static void main( String[]  args ) throws Exception
+      {
+      SyncLoop  safe  =  new SyncLoop();
+      Cheat  ohNo = new Cheat( safe);
+      SimpleThread  alert;
+      SleepyThread  sleepy;
+
+      alert  = new SimpleThread( "Alert", 16, safe  );
+      sleepy  = new SleepyThread( "Sleepy", 2, ohNo );
+
+      sleepy.setPriority( 8 );
+      alert.start();
+      sleepy.start();
+      System.out.println( "End" );
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>End</TD><TD>7 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>From unprotected</TD><TD>8 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>From unprotected</TD><TD>9 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>0 From: Alert</TD><TD>10 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>From unprotected</TD><TD>11 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>From unprotected</TD><TD>From unprotected</TD>
+   </TR>
+   <TR>
+      <TD>1 From: Alert</TD><TD>From unprotected</TD>
+   </TR>
+   <TR>
+      <TD>2 From: Alert</TD><TD>12 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>3 From: Alert</TD><TD>13 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>4 From: Alert</TD><TD>14 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>5 From: Alert</TD><TD>15 From: Alert</TD>
+   </TR>
+   <TR>
+      <TD>6 From: Alert</TD><TD>16 From: Alert</TABLE>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide35">Doc 14, Java Threads Slide # 35</A><A href="slide35.ram"><!slide35 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC14">
+DeadLock
+</a></h3></center>
+
+<pre>
+class  Friendly  extends Thread {
+   private  Friendly  aFriend;
+
+   public  Friendly(  String  name ) {   super( name ); }
+
+   public void setFriend( Friendly myFriend )
+      { aFriend = myFriend;}
+      
+   public synchronized void hug() {
+      try {
+         System.out.println(  "I " + getName() + " am hugged ");
+         sleep( 5 );
+         aFriend.rehug();
+      } catch ( InterruptedException notInThisExample ){}
+   }
+
+   public synchronized void rehug() {
+      System.out.println( "I " + getName() + " am rehugged ");
+   }
+      
+   public  void  run()   {aFriend.hug(); }
+}
+
+public class Test {
+   public static void main( String args[] )  {
+      Friendly  fred  =  new Friendly("Fred");
+      Friendly  sam = new Friendly( "Sam");
+      fred.setFriend( sam );
+      sam.setFriend( fred );
+      fred.start();
+      sam.start();
+      System.out.println( "End" );
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+End
+I Fred am hugged
+I Sam am hugged
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide36">Doc 14, Java Threads Slide # 36</A><A href="slide36.ram"><!slide36 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Deadlock Avoided
+</center></b>
+
+<pre>
+
+class  Friendly  extends Thread   {
+   private  Friendly  aFriend;
+   private Object lock;
+
+   public  Friendly(  String  name, Object lock )   {
+      super( name );
+      this.lock = lock;
+   }
+
+   public void setFriend( Friendly myFriend )   {
+      aFriend = myFriend;
+   }
+      
+   public synchronized void hug()    {
+      try {
+         System.out.println(  "I " + getName() + " am hugged ");
+         sleep( 5 );
+         aFriend.rehug();
+      }
+      catch ( InterruptedException notInThisExample ) {}
+   }
+
+   public synchronized void rehug()   {
+      System.out.println( "I " + getName() + " am rehugged ");
+   }
+      
+   public  void  run()    {
+      synchronized ( lock)   {
+         aFriend.hug();
+      }
+   }
+}
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide37">Doc 14, Java Threads Slide # 37</A><A href="slide37.ram"><!slide37 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ //Deadlock Avoided Continued
+</center></b>
+
+<pre>
+
+public class Test
+   {
+
+   public static void main( String args[] ) //throws Exception
+      {
+      Object aLock = "Schalage";
+      Friendly  fred  =  new Friendly("Fred", aLock);
+      Friendly  sam = new Friendly( "Sam", aLock);
+      fred.setFriend( sam );
+      sam.setFriend( fred );
+      fred.start();
+      sam.start();
+      System.out.println( "End" );
+      }
+   }
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+End<br>
+I Sam am hugged<br>
+I Fred am rehugged<br>
+I Fred am hugged<br>
+I Sam am rehugged<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide38">Doc 14, Java Threads Slide # 38</A><A href="slide38.ram"><!slide38 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC15">
+Synchonized and Inheritance
+</a></h3></center>
+
+
+<pre>
+class Top
+   {
+   public void synchronized left()
+      {
+      // do stuff
+      }
+
+   public void synchronized right()
+      {
+      // do stuff
+      }
+   }
+
+class Bottom extends Top
+   {
+   public void left()
+      {
+      // not synchronized 
+      }
+
+   public void right()
+      {
+      // do stuff not synchronized
+      super.right();   // synchronized here
+      // do stuff not synchronized
+      }
+
+If you want a method in a subclass to be synchronized you must declare it to be synchronized.
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide39">Doc 14, Java Threads Slide # 39</A><A href="slide39.ram"><!slide39 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Synchonized and Static Methods
+</center></b>
+<br>
+Two threads can not execute synchronized static methods on the same class at
+the same time.<br>
+<br>
+The lock for a static method has no effect on any of the objects of that
+class.<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide40">Doc 14, Java Threads Slide # 40</A><A href="slide40.ram"><!slide40 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC16">
+wait and notify
+</a></h3></center>
+
+
+<pre>
+class Queue
+   {
+   LinkedCell head;
+   LinkedCell tail;
+   
+   public synchronized void append( Object item )
+      {
+      LinkedCell  newItem = new LinkedCell( item );
+
+      if ( head == null )
+         head = newItem;
+      else
+         tail.append( newItem );
+
+      tail = newItem;
+      notify();
+      }
+
+   public synchronized Object get( )
+      {
+      try
+         {
+         while ( head == null )
+            wait();
+         }
+      catch (InterruptedException threadIsDone )
+         {
+         return null;
+         }
+      
+      Object returnMe = head.element();
+      head = head.next();
+      return returnMe;
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide41">Doc 14, Java Threads Slide # 41</A><A href="slide41.ram"><!slide41 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ wait and notify - Helper
+</center></b>
+
+
+<pre>
+class LinkedCell
+   {
+   Object cellItem;
+   LinkedCell next;
+
+   public LinkedCell( Object value )
+      {
+      cellItem= value;
+      }
+
+   public Object element()
+      { 
+      return cellItem;
+      }
+
+   public void append( LinkedCell nextCell )
+      {
+      next = nextCell;
+      }
+
+   public LinkedCell next()
+      { 
+      return next; 
+      }
+   }
+
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide42">Doc 14, Java Threads Slide # 42</A><A href="slide42.ram"><!slide42 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ wait and notify - Producer
+</center></b>
+
+<pre>
+
+class Producer extends Thread
+   {
+   Queue factory;
+   int workSpeed;
+   
+   public Producer( String name, Queue output, int speed )
+      {
+      setName(name);
+      factory = output;
+      workSpeed = speed;
+      }
+   
+   public void run()
+      {
+      try
+         {
+         int product = 0;
+         while (true) // work forever
+            {
+            System.out.println( getName() + " produced " + product);
+            factory.append( getName() + String.valueOf( product) );
+            product++;
+            sleep( workSpeed);
+            }
+         }
+      catch ( InterruptedException WorkedToDeath )
+         { 
+         return;
+         }
+      }
+   }
+   
+   
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide43">Doc 14, Java Threads Slide # 43</A><A href="slide43.ram"><!slide43 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ wait and notify - Consumer
+</center></b>
+
+<pre>
+
+class Consumer extends Thread
+   {
+   Queue localMall;
+   int sleepDuration;
+   
+   public Consumer( String name, Queue input, int speed )
+      {
+      setName(name);
+      localMall = input;
+      sleepDuration = speed;
+      }
+   
+   public void run()
+      {
+      try
+         {
+         while (true) // Shop until you drop
+            {
+            System.out.println( getName() + " got " + 
+                              localMall.get());
+            sleep( sleepDuration );
+            }
+         }
+      catch ( InterruptedException endOfCreditCard )
+         { 
+         return;
+         }
+      }
+   }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide44">Doc 14, Java Threads Slide # 44</A><A href="slide44.ram"><!slide44 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ wait and notify - Driver Program
+</center></b>
+
+<pre>
+
+class Test
+   {
+   public  static  void  main( String  args[] ) throws Exception
+      {
+      Queue wallmart = new Queue();
+      Producer nike = new Producer( "Nike", wallmart, 500 );
+      Producer honda = new Producer( "Honda", wallmart, 1200 );
+      Consumer valleyGirl = new Consumer( "Sue", wallmart, 400);
+      Consumer valleyBoy = new Consumer( "Bob", wallmart, 900);
+      Consumer dink = new Consumer( "Sam", wallmart, 2200);
+      nike.start();
+      honda.start();
+      valleyGirl.start();
+      valleyBoy.start();
+      dink.start();
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<TABLE BORDER>
+   <TR>
+      <TD>Nike produced 0</TD><TD>Sue got Nike3</TD><TD>Honda produced 3</TD>
+   </TR>
+   <TR>
+      <TD>Honda produced 0</TD><TD>Nike produced 4</TD><TD>Bob got Honda3</TD>
+   </TR>
+   <TR>
+      <TD>Sue got Nike0</TD><TD>Sue got Nike4</TD><TD>Nike produced 8</TD>
+   </TR>
+   <TR>
+      <TD>Bob got Honda0</TD><TD>Honda produced </TD><TD>Sue got Nike8</TD>
+   </TR>
+   <TR>
+      <TD>Nike produced 1</TD><TD>Bob got Honda2</TD><TD>Nike produced 9</TD>
+   </TR>
+   <TR>
+      <TD>Sam got Nike1</TD><TD>Nike produced 5</TD><TD>Sue got Nike9</TD>
+   </TR>
+   <TR>
+      <TD>Nike produced 2</TD><TD>Sue got Nike5</TD><TD>Honda produced 4</TD>
+   </TR>
+   <TR>
+      <TD>Sue got Nike2</TD><TD>Nike produced 6</TD><TD>Bob got Honda4</TD>
+   </TR>
+   <TR>
+      <TD>Honda produced 1</TD><TD>Sam got Nike6</TD><TD>Nike produced 10</TD>
+   </TR>
+   <TR>
+      <TD>Bob got Honda1</TD><TD>Nike produced 7</TD><TD>Sue got Nike10</TD>
+   </TR>
+   <TR>
+      <TD>Nike produced 3</TD><TD>Sue got Nike7</TD><TD>Nike produced 11</TABLE>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide45">Doc 14, Java Threads Slide # 45</A><A href="slide45.ram"><!slide45 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC17">
+wait - How to use
+</a></h3></center>
+<br>
+The thread waiting for a condition should look like:<br>
+
+
+<pre>
+synchronized void waitingMethod()
+   {
+   while ( ! condition )
+      wait();
+
+   Now do what you need to do when condition is true
+   }
+</pre>
+
+
+<b><center>
+Note
+</center></b>
+<br>
+Everything is executed in a synchronized method<br>
+<br>
+The test condition is in loop not in an if statement<br>
+<br>
+The wait suspends the thread it atomically releases the lock on the object<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide46">Doc 14, Java Threads Slide # 46</A><A href="slide46.ram"><!slide46 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC18">
+notify - How to Use
+</a></h3></center>
+
+
+<pre>
+synchronized void changeMethod()
+   {
+   Change some value used in a condition test
+
+   notify();
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide47">Doc 14, Java Threads Slide # 47</A><A href="slide47.ram"><!slide47 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ wait and notify Methodsin Object
+</center></b>
+<br>
+public final void <b>wait</b>(timeout) throws InterruptedException<br>
+
+
+<dl><dl>
+<dt>Causes a thread to wait until it is notified or the specified timeout
+expires. </dl></dl>
+
+
+<dl><dl>
+<dt><b>Parameters</b>: <dl>
+<dt>timeout - the maximum time to wait in milliseconds </dl>
+<dt>
+<dt><b>Throws</b>: IllegalMonitorStateException <dl>
+<dt>If the current thread is not the owner of the Object's monitor. 
+<dt></dl>
+<dt><b>Throws</b>: InterruptedException <dl>
+<dt>Another thread has interrupted this thread. </dl></dl></dl>
+<br>
+public final void <b>wait</b>(timeout, nanos) throws InterruptedException<br>
+public final void <b>wait</b>() throws InterruptedException<br>
+<br>
+public final void <b>notify</b>()<br>
+public final void <b>notifyAll</b>()<br>
+
+
+<dl><dl>
+<dt>Notifies all of the threads waiting for a condition to change. Threads that
+are waiting are generally waiting for another thread to change some condition.
+Thus, the thread effecting a change that more than one thread is waiting for
+notifies all the waiting threads using the method notifyAll(). Threads that
+want to wait for a condition to change before proceeding can call wait(). The
+method notifyAll() can only be called from within a synchronized method.
+</dl></dl>
+
+<pre>
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide48">Doc 14, Java Threads Slide # 48</A><A href="slide48.ram"><!slide48 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC19">
+The End of an Application
+</a></h3></center>
+<br>
+When an program creates threads, what happens when the main ends before the
+other threads?<br>
+
+
+<pre>
+
+</pre>
+
+<center><h4>
+<a name="RTFToC20">Types
+of Threads: user and daemon
+</a></h3></center>
+<br>
+A program ends when the last user thread is finished<br>
+<br>
+All daemon threads running when the program ends are stopped<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide49">Doc 14, Java Threads Slide # 49</A><A href="slide49.ram"><!slide49 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Daemon example
+</center></b>
+
+
+<pre>
+class Test
+   {
+   public  static  void  main( String  args[] ) throws Exception{
+      InfinityThread  shortLived      = new InfinityThread( );
+      shortLived.setDaemon( true );
+      shortLived.start();
+      Thread.currentThread().sleep( 10 );
+      System.out.println( "Bye");
+      }
+   }
+
+class  InfinityThread  extends Thread
+   {
+   public  void run()
+      {
+      while (true)
+         {
+         System.out.println(  "From: " + getName()  );
+         System.out.flush();
+         yield();
+         }
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+From: Thread-4
+From: Thread-4
+From: Thread-4
+From: Thread-4
+From: Thread-4
+From: Thread-4
+From: Thread-4
+From: Thread-4
+From: Thread-4
+Bye
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide50">Doc 14, Java Threads Slide # 50</A><A href="slide50.ram"><!slide50 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Debugging Threads
+</center></b>
+<br>
+Some useful methods in Thread for debugging<br>
+<br>
+<br>
+public static void <b>dumpStack</b>()<br>
+
+
+<dl><dl>
+<dt>Prints a stack trace for the current thread on System.out</dl></dl>
+<br>
+<br>
+public String <b>toString</b>()<br>
+
+
+<dl><dl>
+<dt>Returns a String representation of the Thread, including the thread's name,
+priority and thread group. </dl></dl>
+<br>
+<br>
+public int <b>countStackFrames</b>()<br>
+
+
+<dl><dl>
+<dt>Returns the number of stack frames in this Thread. The Thread must be
+suspended when this method is called. </dl></dl>
+  
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/threads/threads.html&width=0&type=alt>
+</sub> visitors since 24-Feb-98
+</center>
+

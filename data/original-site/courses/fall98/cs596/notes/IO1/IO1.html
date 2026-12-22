@@ -1,0 +1,2041 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS596: Doc 15, Java IO part 1
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 596 Java Programming<BR>
+		Fall Semester, 1998<BR>
+		Java IO part 1
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../index.html">To Lecture Notes Index</a><BR>
+		&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 21-Dec-98
+</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 15, Java IO part 1 </H3></CENTER>
+
+
+
+
+
+
+
+
+
+<UL>
+<A HREF="IO1.html#Heading1">References</A><BR>
+<UL>
+<A HREF="IO1.html#Heading2">Java I/O Introduction</A><BR>
+<A HREF="IO1.html#Heading3">Readers/Writers</A><BR>
+<UL>
+<A HREF="IO1.html#Heading4">Reader</A><BR>
+<A HREF="IO1.html#Heading5">Writer</A><BR>
+<A HREF="IO1.html#Heading6">PrintWriter</A><BR>
+<A HREF="IO1.html#Heading7">Buffering IO</A><BR>
+<A HREF="IO1.html#Heading8">PrintStream</A><BR>
+<A HREF="IO1.html#Heading9">Easy Input - UnicodeReader (ASCIIInputStream)</A><BR>
+<A HREF="IO1.html#Heading10">Using UnicodeReader</A><BR>
+</UL>
+<A HREF="IO1.html#Heading11">Reading/Writing Binary Data</A><BR>
+<A HREF="IO1.html#Heading12">Unicode IO</A><BR>
+<A HREF="IO1.html#Heading13">Creating New Streams</A><BR>
+<A HREF="IO1.html#Heading14">Compressed Streams</A><BR>
+<A HREF="IO1.html#Heading15">Input/Output Streams</A><BR>
+<UL>
+<A HREF="IO1.html#Heading16">OutputStream</A><BR>
+</UL>
+</UL>
+</UL>
+
+
+<HR size=1 noshade>
+
+
+
+
+<A NAME="Heading1"></A><H2 ALIGN=CENTER>
+References</H2>
+<BR>
+<DIV ALIGN=LEFT><I>The
+Java Programming Language
+</I>,
+2
+<SUP>nd</SUP>
+Ed., Arnold and Gosling, Chapter 12
+<BR></DIV>
+<BR>
+On-line
+Java Documentation
+ <BR>
+<BR>
+Java
+source code
+ <BR>
+<BR>
+<DIV ALIGN=LEFT><I>From
+a programmer's point of view, the user is a peripheral that types when you
+issue a read request
+</I><BR></DIV>
+<BR>
+
+<dl><dl>
+<dt>Peter
+Williams
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 15, Java IO part 1 Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Java
+I/O Introduction
+</H2>
+<BR>
+Java
+I/O is defined in terms of streams
+ <BR>
+<BR>
+Streams
+are ordered sequences of data that have:
+ <BR>
+<BR>
+
+<dl><dl>
+<dt>A
+source (input streams) or 
+
+<dt>A
+destination (output stream)
+</dl></dl>
+<BR>
+<BR>
+Streams
+as "Pipes"
+ <BR>
+<BR>
+
+<dl><dl>
+<dt>InputStream<DL>
+<DT><IMG HEIGHT=25 WIDTH=185 SRC="IO1000.gif"></DL>
+<dt>
+<dt>OutputStream<DL>
+<DT><IMG HEIGHT=25 WIDTH=236 SRC="IO1001.gif"></DL></dl></dl>
+<BR>
+<BR>
+Streams
+are designed to be combined
+ <BR>
+<BR>
+
+<dl><dl>
+<dt><IMG HEIGHT=80 WIDTH=327 SRC="IO1002.gif"></dl></dl>
+<BR>
+The
+hardest part for beginners is to understand how to combine Streams. You need to
+realize is that each stream does one thing. This leads to a long list of
+streams, which can be overwhelming.
+ <BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="3oct19T00-23-33.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 3mins</A> <!audio3><A name="slide3">Doc 15, Java IO part 1 Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+The
+Four Fold Way
+
+</center></b>
+There
+is some symmetry in the different streams. This makes it easier to deal with
+the large number of different Streams
+ <BR>
+<BR>
+Byte
+based streams
+ <BR>
+<BR>
+
+<dl><dl>
+<dt>Streams
+uses to read/write raw bytes
+
+<dt>Initially
+used to read/write text
+
+<dt>Do
+not handle Unicode well
+
+<dt>java.io
+classes ending in Stream
+</dl></dl>
+<BR>
+Character
+based streams
+ <BR>
+<BR>
+
+<dl><dl>
+<dt>Use
+for all text IO
+
+<dt>Handles
+Unicode and local encodings properly
+
+<dt>More
+efficient than byte based streams
+
+<dt>java.io
+classes ending in Reader or Writer
+</dl></dl>
+<BR>
+Input
+Streams
+ <BR>
+<BR>
+
+<dl><dl>
+<dt>Used
+for input - reading
+
+<dt>Byte
+based input stream classes end in InputStream
+
+<dt>Character
+based input stream classes end in Reader
+</dl></dl>
+<BR>
+Output
+Streams
+ <BR>
+<BR>
+
+<dl><dl>
+<dt>Used
+for output - writing
+
+<dt>Byte
+based input stream classes end in OutputStream
+
+<dt>Character
+based input stream classes end in Writer
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="4oct19T00-26-35.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 1min</A>, <A href="4oct22T00-01-50.01.ram">Q-oct22 4mins</A> <!audio4><A name="slide4">Doc 15, Java IO part 1 Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+The
+Four Fold Way - The Streams
+
+</center></b>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="261">
+      <COL width="261">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=523 COLSPAN=2 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER><B>Byte
+Based
+</B><BR></DIV>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER><B>Input</B><BR></DIV>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER><B>Output</B><BR></DIV>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+BufferedInputStream <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+BufferedOutputStream <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+ByteArrayInputStream <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+ByteArrayOutputStream <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+DataInputStream <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+DataOutputStream <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+FileInputStream <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+FileOutputStream <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+FilterInputStream <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+FilterOutputStream <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+InputStream <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+OutputStream <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+LineNumberInputStream <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<BR></TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+ObjectInputStream <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+ObjectOutputStream <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+PipedInputStream <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+PipedOutputStream <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<BR></TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+PrintStream <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+PushbackInputStream <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<BR></TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+SequenceInputStream <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<BR></TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+StringBufferInputStream <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<BR></TD>
+</TR>
+</TABLE></DIV>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="261">
+      <COL width="261">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=523 COLSPAN=2 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER><B>Character
+Based
+</B><BR></DIV>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER><B>Input</B><BR></DIV>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<DIV ALIGN=CENTER><B>Output</B><BR></DIV>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+BufferedReader <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+BufferedWriter <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+CharArrayReader <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+CharArrayWriter <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+FileReader <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+FileWriter <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+FilterReader <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+FilterWriter <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+InputStreamReader <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+OutputStreamWriter <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+LineNumberReader <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<BR></TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+PipedReader <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+PipedWriter <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<BR></TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+PrintWriter <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+PushbackReader <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+<BR></TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Reader <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Writer <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+StringReader <BR>
+</TD>
+<TD WIDTH=261 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+StringWriter <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 15, Java IO part 1 Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Stream
+Functionality
+
+</center></b>
+<BR>
+Each
+type of stream results in four actual streams:
+ <BR>
+
+<dl><dl>
+<dt>Byte
+based input
+
+<dt>Byte
+based output
+
+<dt>Character
+based input (Reader)
+
+<dt>Character
+based output (Writer)
+</dl></dl>
+<BR>
+Piped
+Streams 
+ <BR>
+
+<dl><dl>
+<dt>Useful
+in communications between threads
+</dl></dl>
+<BR>
+ByteArray
+Streams
+ <BR>
+
+<dl><dl>
+<dt>Read/write
+byte arrays
+</dl></dl>
+<BR>
+Filter
+Streams
+ <BR>
+
+<dl><dl>
+<dt>Abstract
+classes that filter bytes from another stream
+
+<dt>Can
+be chained together
+</dl></dl>
+<BR>
+Buffered
+Streams
+ <BR>
+
+<dl><dl>
+<dt>Adds
+buffering
+</dl></dl>
+<BR>
+Data
+Streams
+ <BR>
+
+<dl><dl>
+<dt>Reads/writes
+built-in types (int, float, etc)
+
+<dt>Steam
+stores types in binary not ASCII or Unicode
+</dl></dl>
+<BR>
+File
+Streams
+ <BR>
+
+<dl><dl>
+<dt>Used
+for file IO
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="6oct19T00-27-56.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 3mins</A>, <A href="6oct22T00-05-58.01.ram">Q-oct22 4mins</A> <!audio6><A name="slide6">Doc 15, Java IO part 1 Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Readers/Writers</H2>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Reader</H3>
+<BR>
+An
+abstract class representing an input stream of characters. All Readers are
+based on this class. Note the low level of operations. Readers read a character
+at a time. 
+ <BR>
+<BR>
+
+<b><center>
+Methods
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>close()</TD><TD>read(char[], int, int)  </TD>
+   </TR>
+   <TR>
+      <TD>mark(int)</TD><TD>ready()</TD>
+   </TR>
+   <TR>
+      <TD>markSupported()</TD><TD>reset()</TD>
+   </TR>
+   <TR>
+      <TD>read()</TD><TD>skip(long) </TD>
+   </TR>
+   <TR>
+      <TD>read( char[] )</TD><TD> </TABLE>
+<BR>
+
+<b><center>
+Subclasses
+</center></b>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="174">
+      <COL width="174">
+      <COL width="174">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=174 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+BufferedReader <BR>
+</TD>
+<TD WIDTH=174 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+FilterReader <BR>
+</TD>
+<TD WIDTH=174 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+PipedReader <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=174 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+CharArrayReader <BR>
+</TD>
+<TD WIDTH=174 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+InputStreamReader <BR>
+</TD>
+<TD WIDTH=174 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+PushbackReader <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=174 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+FileReader <BR>
+</TD>
+<TD WIDTH=174 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+LineNumberReader <BR>
+</TD>
+<TD WIDTH=174 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+StringReader <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 15, Java IO part 1 Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Description
+of Methods for Reader
+
+</center></b>
+<BR>
+close()
+ <BR>
+
+<dl><dl>
+<dt>Close
+the stream. 
+</dl></dl>
+mark(int)
+ <BR>
+
+<dl><dl>
+<dt>Mark
+the present position in the stream. 
+</dl></dl>
+markSupported()
+ <BR>
+
+<dl><dl>
+<dt>Tell
+whether this stream supports the mark() operation. 
+</dl></dl>
+read()
+ <BR>
+
+<dl><dl>
+<dt>Read
+a single character. 
+</dl></dl>
+read(char[])
+ <BR>
+
+<dl><dl>
+<dt>Read
+characters into an array. 
+</dl></dl>
+read(char[],
+int, int) 
+ <BR>
+
+<dl><dl>
+<dt>Read
+characters into a portion of an array. 
+</dl></dl>
+ready()
+ <BR>
+
+<dl><dl>
+<dt>Tell
+whether this stream is ready to be read. 
+</dl></dl>
+reset()
+ <BR>
+
+<dl><dl>
+<dt>Repositions
+the stream to the last marked position. 
+</dl></dl>
+skip(long)
+ <BR>
+
+<dl><dl>
+<dt>Skip
+n characters. 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="8oct19T00-31-15.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 2mins</A> <!audio8><A name="slide8">Doc 15, Java IO part 1 Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Reader
+Example
+
+</center></b>
+A
+simple example of using a Reader. In this case, it is a FileReader.
+ <BR>
+
+<center>
+<IMG HEIGHT=70 WIDTH=174 SRC="IO1003.gif">
+</center>
+
+<PRE>
+class  CountSize  
+   {
+   public static void main( String args[] ) throws IOException, 
+                              FileNotFoundException
+      {
+      try
+         {
+         Reader in = new FileReader( "Exam" );
+         
+         int total;
+         
+         for ( total = 0; in.read() != -1; total++)
+            ;
+         System.out.println( total );
+         }
+      catch ( FileNotFoundException fileProblem )
+         {
+         System.err.println( "File not found" );
+         throw fileProblem;
+         }
+      catch ( IOException ioProblem )
+         {
+         System.err.println( "IO problem" );
+         throw ioProblem;
+         }
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+7428
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="9oct19T00-33-02.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 1min</A> <!audio9><A name="slide9">Doc 15, Java IO part 1 Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+Read,
+int and Char
+
+</center></b>
+
+<PRE>
+
+</PRE>
+read()
+returns -1 if end of stream is reached, else returns the next byte. The byte
+must be caste to a char in order to be treated as character, rather than an
+integer type.
+ <BR>
+
+<PRE>
+
+</PRE>
+
+<center>
+<IMG HEIGHT=70 WIDTH=160 SRC="IO1004.gif">
+</center>
+<BR>
+
+<PRE>
+class  Read  
+   {
+   public static void main( String args[] ) throws IOException
+      {
+      Reader in = new StringReader( "abcdefghij" );
+      
+      System.out.println( in.read() + " raw read, ascii value " );
+      System.out.println( (char) in.read() + " cast read to char " );
+      
+      }
+   }
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+97 raw read, ascii value 
+b cast read to char 
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="10oct19T00-34-22.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 2mins</A>, <A href="10oct22T00-10-11.01.ram">Q-oct22 2mins</A> <!audio10><A name="slide10">Doc 15, Java IO part 1 Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Writer</H3>
+<BR>
+Abstract
+class representing an output stream of chars. All Writers are based on this
+class. This is the output equivalent of Reader.
+ <BR>
+<BR>
+
+<b><center>
+Methods
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>close()</TD><TD>write(char[], int, int) </TD>
+   </TR>
+   <TR>
+      <TD>flush()</TD><TD>write(int) </TD>
+   </TR>
+   <TR>
+      <TD>write(char[])</TD><TD>write(String)</TD>
+   </TR>
+   <TR>
+      <TD>write(String, int, int)</TABLE>
+<BR>
+<BR>
+
+<b><center>
+Description
+of Methods
+
+</center></b>
+close()
+ <BR>
+
+<dl><dl>
+<dt>Closes
+the stream
+</dl></dl>
+flush()
+ <BR>
+
+<dl><dl>
+<dt>Flushes
+the stream
+</dl></dl>
+write(char[])
+ <BR>
+
+<dl><dl>
+<dt>Writes
+an array of chars
+</dl></dl>
+write(chars[],
+int, int) 
+ <BR>
+
+<dl><dl>
+<dt>Writes
+a sub array of chars
+</dl></dl>
+write(int)
+ <BR>
+
+<dl><dl>
+<dt>Writes
+a single character
+</dl></dl>
+<BR>
+write(String) <BR>
+
+<dl><dl>
+<dt>Write
+a string
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="11oct19T00-36-06.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 1min</A>, <A href="11oct22T00-11-54.01.ram">Q-oct22 5mins</A> <!audio11><A name="slide11">Doc 15, Java IO part 1 Slide # 11</A><!firstVideo11></pre></DIV>
+
+<b><center>
+FileWriter
+Example
+
+</center></b>
+<BR>
+A
+simple example of using a FileWriter.
+ <BR>
+<BR>
+
+<center>
+<IMG HEIGHT=69 WIDTH=423 SRC="IO1005.gif">
+</center>
+<BR>
+
+<PRE>
+class  Capitalize  
+   {
+   public static void main( String args[] ) throws IOException
+      {
+      Reader in  = new StringReader( "abcdefghij" );
+      Writer out = new FileWriter( "Example");
+      
+      int nextChar;
+      
+      while ( ( nextChar = in.read() ) != -1  )
+         out.write(  Character.toUpperCase( (char) nextChar ) );
+      out.write( '\n' );
+      out.flush();      // not needed before a close
+      out.close();      // exiting program closes the Writer
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+ABCDEFGHIJ
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="12oct19T00-37-27.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 4mins</A>, <A href="12oct22T00-17-00.01.ram">Q-oct22 5mins</A> <!audio12><A name="slide12">Doc 15, Java IO part 1 Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+PrintWriter</H3>
+<BR>
+PrintWriter
+contains higher level output methods to write data. Print() and println() send
+the toString() method to objects. 
+ <BR>
+<BR>
+
+<b><center>
+Constructors
+</center></b>
+PrintWriter(Writer)
+ <BR>
+
+<dl><dl>
+<dt>Creates
+a new PrintWriter. 
+</dl></dl>
+PrintWriter(Writer,
+boolean) 
+ <BR>
+
+<dl><dl>
+<dt>Creates
+a new PrintWriter, with auto flushing. 
+</dl></dl>
+<BR>
+
+<b><center>
+Some
+PrintWriter Methods
+
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>checkError()</TD><TD>print(int) </TD><TD>println(double) </TD>
+   </TR>
+   <TR>
+      <TD>close()</TD><TD>print(long) </TD><TD>println(float) </TD>
+   </TR>
+   <TR>
+      <TD>flush()</TD><TD>print(Object) </TD><TD>println(int) </TD>
+   </TR>
+   <TR>
+      <TD>print(boolean)</TD><TD>print(String) </TD><TD>println(long) </TD>
+   </TR>
+   <TR>
+      <TD>print(char)</TD><TD>println() </TD><TD>println(Object) </TD>
+   </TR>
+   <TR>
+      <TD>print(char[])</TD><TD>println(boolean) </TD><TD>println(String) </TD>
+   </TR>
+   <TR>
+      <TD>print(double)</TD><TD>println(char) </TD><TD>setError()</TD>
+   </TR>
+   <TR>
+      <TD>print(float)</TD><TD>println(char[]) </TD><TD>write(int) </TABLE>
+<BR>
+checkError()
+ <BR>
+
+<dl><dl>
+<dt>Flushes
+the print writer and returns whether or not there was an error on the writer.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="13oct19T00-40-59.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 4mins</A> <!audio13><A name="slide13">Doc 15, Java IO part 1 Slide # 13</A><!firstVideo13></pre></DIV>
+
+<b><center>
+PrintWriter
+Example
+
+</center></b>
+An
+example of combining writers. Each writer has two "ends": the writing end, and
+the output end. The output end of the writer is connected to an output source
+when the writer is created. The FileWriter, out, has its output end connected
+to the file named "LetterHome". The statement "new PrintWriter( out );"
+connects the output end of the PrintWriter, easyOut, to the writing end "out".
+When we write to easyOut, the result of that operation is sent to the writing
+end of the writer "out". This then sends the result to the file "LetterHome".
+It is very important that you understand how to connect writers together. 
+ <BR>
+<BR>
+
+<b><center>
+<IMG HEIGHT=66 WIDTH=317 SRC="IO1006.gif">
+</center></b>
+
+<PRE>
+class EasyPrint
+   {
+   public static void main( String args[] ) throws IOException
+      {
+      Writer out = new FileWriter( "LetterHome");
+      PrintWriter easyOut = new PrintWriter( out );
+      easyOut.println( "Hi Mom" );
+      easyOut.println( 5 );
+      easyOut.println( true );
+      easyOut.close();
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+File
+
+</center></b>
+
+<PRE>
+Hi Mom
+5
+true
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 15, Java IO part 1 Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+
+<b><center>
+In
+Slow Motion
+
+</center></b>
+Some
+visuals to help explain combing writers.
+ <BR>
+<BR>
+
+<PRE>
+      Writer out = new FileWriter( "LetterHome");
+</PRE>
+<BR>
+
+<center>
+<IMG HEIGHT=66 WIDTH=227 SRC="IO1007.gif">
+</center>
+<BR>
+<BR>
+
+<PRE>
+      PrintWriter easyOut = new PrintWriter( out );
+</PRE>
+<BR>
+
+<center>
+<IMG HEIGHT=66 WIDTH=315 SRC="IO1008.gif">
+</center>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="15oct19T00-45-16.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 4mins</A> <!audio15><A name="slide15">Doc 15, Java IO part 1 Slide # 15</A><!firstVideo15></pre></DIV>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Buffering
+IO
+</H3>
+Readers
+and Writers are not buffered. If you want them to be buffered you need to
+explicitly buffer them. BufferedWriter has a constructor that allows you to set
+the buffer size. The underlying OS may or may not buffer IO. This example also
+illustrates the combining of three writers. Please make sure you understand how
+it works.
+ <BR>
+
+<center>
+<IMG HEIGHT=84 WIDTH=396 SRC="IO1009.gif">
+</center>
+<BR>
+Buffer
+any IO operations that might be expensive
+ <BR>
+<BR>
+
+<PRE>
+class BufferExample
+   {
+   public static void main( String args[] ) throws IOException
+      {
+      Writer out = new FileWriter( "LetterHome");
+      BufferedWriter buffered = new BufferedWriter( out);
+      PrintWriter easyOut = new PrintWriter( buffered );
+      easyOut.println( "Hi Mom and Dad" );
+      easyOut.println( "Please send " );
+      easyOut.println( 5.03 );
+      easyOut.println( "dollars");
+      easyOut.println( true );
+      easyOut.close();
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 15, Java IO part 1 Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+
+<b><center>
+In
+Slow Motion
+
+</center></b>
+<BR>
+
+<PRE>
+      Writer out = new FileWriter( "LetterHome");
+</PRE>
+<BR>
+
+<center>
+<IMG HEIGHT=66 WIDTH=227 SRC="IO1007.gif">
+</center>
+<BR>
+<BR>
+
+<PRE>
+      BufferedWriter buffered = new BufferedWriter( out);
+</PRE>
+<BR>
+
+<center>
+<IMG HEIGHT=84 WIDTH=312 SRC="IO1010.gif">
+</center>
+<BR>
+<BR>
+
+<PRE>
+      PrintWriter easyOut = new PrintWriter( buffered );
+</PRE>
+<BR>
+
+<center>
+<IMG HEIGHT=84 WIDTH=396 SRC="IO1009.gif"><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 15, Java IO part 1 Slide # 17</A><!firstVideo17></pre></DIV>
+</center>
+
+<b><center>
+Shorthand
+Notation
+
+</center></b>
+Chaining
+streams together becomes tiresome after a while. Here is a shorter way to
+combine streams/readers/writers.
+ <BR>
+
+<PRE>
+
+class Test
+   {
+   public static void main( String args[] ) throws IOException
+      {
+      PrintWriter easyOut = 
+                        new PrintWriter( 
+                           new BufferedWriter( 
+                              new FileWriter( "Example")
+                              ) 
+                           );
+      easyOut.println( " Hi Mom" );
+      easyOut.println( 5 );
+      easyOut.println( true );
+      easyOut.close();
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="18oct19T00-49-40.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 2mins</A> <!audio18><A name="slide18">Doc 15, Java IO part 1 Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+PrintStream</H3>
+<BR>
+Used
+for "ASCII" output
+ <BR>
+<BR>
+System.out
+is a PrintStream
+ <BR>
+<BR>
+PrintWriter
+is preferred over PrintStream since PrintWriter handles Unicode better.
+System.out is a PrintStream for several reasons. First, PrintWriter did not
+exist in JDK 1.0.x, so System.out started as a PrintStream. Second, Sysem.out
+is connected to an ASCII display device, so Unicode characters can not be
+displayed. To display Unicode characters one needs the use of fonts, which
+requires using AWT in Java. Third, System.out is not meant to be the primary
+output mechanism in Java. Programs in Java are meant to use GUI interfaces
+using AWT components.
+ <BR>
+<BR>
+
+<PRE>
+class  PrintStreamExample{
+   public  static  void  main( String  args[] ){
+      System.out.println(  "Hi Mom"  );
+   }
+}
+</PRE>
+
+<b><center>
+Constructors
+</center></b>
+Constructors
+were deprecated in JDK 1.1, to discourage use of PrintStream. JDK 1.2
+undeprecates them.
+ <BR>
+<BR>
+
+<b><center>
+PrintStream
+Methods
+
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>checkError()</TD><TD>print(int) </TD><TD>println(double) </TD>
+   </TR>
+   <TR>
+      <TD>close()</TD><TD>print(long) </TD><TD>println(float) </TD>
+   </TR>
+   <TR>
+      <TD>flush()</TD><TD>print(Object) </TD><TD>println(int) </TD>
+   </TR>
+   <TR>
+      <TD>print(boolean)</TD><TD>print(String) </TD><TD>println(long) </TD>
+   </TR>
+   <TR>
+      <TD>print(char)</TD><TD>println() </TD><TD>println(Object) </TD>
+   </TR>
+   <TR>
+      <TD>print(char[])</TD><TD>println(boolean) </TD><TD>println(String) </TD>
+   </TR>
+   <TR>
+      <TD>print(double)</TD><TD>println(char) </TD><TD>write(byte[], int, int) </TD>
+   </TR>
+   <TR>
+      <TD>print(float)</TD><TD>println(char[]) </TD><TD>write(int) </TABLE>
+<BR>
+checkError()
+ <BR>
+
+<dl><dl>
+<dt>Flushes
+the print stream and returns whether or not there was an error on the output
+stream.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="19oct19T00-51-36.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 3mins</A> <!audio19><A name="slide19">Doc 15, Java IO part 1 Slide # 19</A><!firstVideo19></pre></DIV>
+
+<b><center>
+PrintStream,
+'\n' and auto flush
+
+</center></b>
+<BR>
+If
+auto flushing is on (default) then printing a '\n' flushes the buffer in a
+PrintStream.
+ <BR>
+<BR>
+The
+PrintStream should look for the platform's newline character(s) rather than the
+'\n', but does not. It does use the platform's newline character when you use
+println();
+ <BR>
+<BR>
+
+<b><center>
+What
+is a newline?
+
+</center></b>
+<BR>
+Different
+platforms (Unix, PC, and Mac) use different characters to represent a newline.
+PrintStream, PrintWriter use platform specific newline. BufferedWriter has a
+newLine() method which uses platform specific newline.
+ <BR>
+<BR>
+System.getProperty(
+"line.separator") will return the line separator or newline character(s) for
+the platform the program is running on.
+ <BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="20oct19T00-54-20.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 2mins</A> <!audio20><A name="slide20">Doc 15, Java IO part 1 Slide # 20</A><!firstVideo20></pre></DIV>
+
+<b><center>
+The
+toString() Standard
+
+</center></b>
+We
+are now in a position to remove the magic of the toString() standard. First,
+note the behavior difference between printing a PoorPrint object and a
+FancyPrint object.
+ <BR>
+<BR>
+
+<PRE>
+class  PoorPrint
+   {
+   String  name  =  "sam";
+   }
+class  FancyPrint
+   {
+   String  name  =  "pete";
+   public  String  toString()
+      {
+      return  "FancyPrint( "  +  name  +  " )";
+      }
+   }
+class  TestPrint
+   {
+   public  static  void  main( String  args[]  )
+      {
+      PoorPrint  outOfIt  =  new  PoorPrint();
+      FancyPrint  cool  =  new FancyPrint();
+      System.out.println(  outOfIt  );
+      System.out.println( cool  );
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+PoorPrint@5e300848
+FancyPrint( pete )
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="21oct19T00-55-58.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 4mins</A> <!audio21><A name="slide21">Doc 15, Java IO part 1 Slide # 21</A><!firstVideo21></pre></DIV>
+</PRE>
+
+<b><center>
+The
+toString() StandardHow Does it Work?
+
+</center></b>
+The
+three methods below show how the toString() works when printing objects. The
+print() method calls a method in the String class, which sends the toString()
+method to the object. If the class does not implement the toString() method,
+the one in the Object class is used. The toString() method in object prints the
+name of the object's class and the object's hashCode, which currently is its
+location in memory.
+ <BR>
+<BR>
+
+<b><center>
+Print
+in PrintStream
+
+</center></b>
+<BR>
+
+<PRE>
+public void print( Object obj ) {
+   write(  String.valueOf( obj ) );
+}
+</PRE>
+<BR>
+
+<b><center>
+String.valueOf
+</center></b>
+<BR>
+
+<PRE>
+public static String valueOf(Object obj) {
+   return (obj == null) ? "null" : obj.toString();
+}
+</PRE>
+<BR>
+
+<b><center>
+Object.toString()
+</center></b>
+<BR>
+
+<PRE>
+public String toString() {
+   return getClass().getName() + "@" + 
+         Integer.toHexString(hashCode());
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 15, Java IO part 1 Slide # 22</A><!firstVideo22></pre></DIV>
+</PRE>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Easy
+Input - UnicodeReader (ASCIIInputStream)
+</H3>
+It
+is hard to explain why Java does not have a Reader or InputStream to perform
+high level IO. Nevertheless, they do not exist in Java's API. The
+sdsu.io.UnicodeReader and sdsu.io.ASCIIInputStream provide some high level IO
+methods.
+ <BR>
+<BR>
+
+<b><center>
+Constructors
+</center></b>
+<BR>
+UnicodeReader
+(Reader) 
+ <BR>
+
+<dl><dl>
+<dt>Creates
+a new UnicodeReader. 
+</dl></dl>
+<BR>
+<BR>
+
+<b><center>
+Unicode
+Methods
+
+</center></b>
+<BR>
+<TABLE BORDER>
+   <TR>
+      <TD>eof()</TD><TD>readDouble()</TD><TD>readLong() </TD>
+   </TR>
+   <TR>
+      <TD>flushLine()</TD><TD>readFloat() </TD><TD>readShort() </TD>
+   </TR>
+   <TR>
+      <TD>read(char[])</TD><TD>readFully(char[]) </TD><TD>readUnsignedByte() </TD>
+   </TR>
+   <TR>
+      <TD>read(char[], int, int)</TD><TD>readFully(char[], int, int) </TD><TD>readUnsignedShort() </TD>
+   </TR>
+   <TR>
+      <TD>readBoolean()</TD><TD>readInt()  </TD><TD>readWord() </TD>
+   </TR>
+   <TR>
+      <TD>readChar()</TD><TD>readLine()</TD><TD>skipChars(int)</TABLE>
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="23oct19T00-59-40.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 3mins</A> <!audio23><A name="slide23">Doc 15, Java IO part 1 Slide # 23</A><!firstVideo23></pre></DIV>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Using
+UnicodeReader
+</H3>
+<BR>
+
+<b><center>
+<IMG HEIGHT=98 WIDTH=382 SRC="IO1011.gif">
+</center></b>
+<BR>
+
+<PRE>
+import java.io.*;
+import sdsu.io.*;
+class  ReadingFileExample
+   {
+   public  static  void  main( String  args[]  ) throws Exception
+      {
+      FileReader inputFile;
+      BufferedReader bufferedFile;
+      UnicodeReader cin;
+      
+      inputFile = new FileReader( "ReadingFileExample.java" );
+      bufferedFile = new BufferedReader( inputFile );
+      cin = new UnicodeReader( bufferedFile );
+      System.out.println(  cin.readWord()  );
+      for  ( int  k = 1 ;  k  &lt;  4;  k++ )
+         System.out.println(  cin.readLine()  );
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+import
+ java.io.*;
+import sdsu.io.*;
+class  ReadingFileExample
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="24oct19T01-02-27.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 6mins</A> <!audio24><A name="slide24">Doc 15, Java IO part 1 Slide # 24</A><!firstVideo24></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Reading/Writing
+Binary Data
+</H2>
+DataOutputStream
+and DataInputStream write and read binary data. Using DataOutputStream's
+writeFloat() method will write a float in binary format. Beginners often try to
+read primitive Java types from an ASCII file using DataInputStreams. This does
+not work. If you need to read/write primitive types to a file in ASCII format,
+use UnicodeReader or ASCIIOutputStream. If you want to read/write data in
+binary format use DataOutputStream and DataInputStream. 
+ <BR>
+<BR>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Unicode
+IO
+</H2>
+Writers
+and OutputStreams do not write Unicode strings to a file or to the screen. They
+both convert to Unicode strings to ASCII strings. The method used to convert
+differs between Writers and OutputStreams. 
+ <BR>
+<BR>
+OutputStreams
+just drop the high-order byte. This works only if the original string contains
+only ASCII characters. Thus, OutputStreams and InputStreams do not properly
+handle any characters outside of the ASCII range in any country. This is why
+OutputStreams and InputStreams should not be used for text IO.
+ <BR>
+<BR>
+Writers
+use special encodings to translate Unicode characters to ASCII characters.
+Since there are 38,887 Unicode characters and 255 ASCII characters, only 255
+Unicode characters can be properly converted. However, in many cases a language
+does not need to use more than 255 Unicode characters. Different encodings
+exist for different languages to handle the different Unicode characters needed
+in the language. For example the 8859_5 encoding is the ISO Latin/Cyrillic
+encoding. The Unicode range for the Cyrillic alphabet is \u0400-\u04FF, which
+is 255 characters. In Russia, the default encoding for Writers &amp; Readers
+might be 8859_5. Thus, Russian users of Java programs can store Cyrillic
+characters in files. The following program on the next slide prints 16 Cyrillic
+characters to a file. It then reads the file and compares them to the Unicode
+characters.
+ <BR>
+<BR>
+There
+are several ways to write Unicode strings to a file and not lose any Unicode
+information. First, use the UTF8 encoding in OutputStreamWriter and
+InputStreamReader. UTF8 uses a variable length byte-encoding scheme that maps
+ASCII characters to one byte and other Unicode characters to multi-byte
+representations. Second, use DataOutputStream.writeUTF() and
+DataInputStream.readUTF() methods. These two methods use the UTF8 encoding
+without you having to specify it. Third, use ObjectInputStream and
+ObjectOutputStream. The first two ways are demonstrated on slides 26 &amp; 27.
+ <BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="25oct19T01-08-16.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 1min</A> <!audio25><A name="slide25">Doc 15, Java IO part 1 Slide # 25</A><!firstVideo25></pre></DIV>
+
+<b><center>
+Specifying
+the Unicode Encoding
+
+</center></b>
+
+<PRE>
+public class Cyrillic 
+   public static void main( String args[] ) throws IOException
+      {
+      //Output streams
+      FileOutputStream fileOut = 
+         new FileOutputStream( "UnicodeTest");
+      BufferedOutputStream bufferedOut = 
+         new BufferedOutputStream( fileOut);
+      PrintWriter out = 
+         new PrintWriter( 
+            new OutputStreamWriter( bufferedOut, "MacCyrillic" ));
+      
+      //Cyrillic is \u0400 to \u04FF, prints some out
+      for ( char k = 0x0410; k &lt; 0x0420; k++)
+         out.print( k );
+      out.close();
+      // Input streams
+      FileInputStream fileIn = new FileInputStream( "UnicodeTest" );
+      BufferedInputStream bufferedIn = 
+            new BufferedInputStream( fileIn );
+      InputStreamReader in = 
+         new InputStreamReader( bufferedIn, "MacCyrillic"  );
+      
+      char firstCyrillicChar = 0x0410;
+      for ( char index = 0; index &lt; 0x0010; index++) 
+         {
+         char input = (char) in.read();
+         if ( input == (firstCyrillicChar + index ))
+            System.out.println( "OK on char " + (int) index);
+         else
+            System.out.println( "Bad news " + (int) index);
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="26oct19T01-09-31.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct19 6mins</A>, <A href="26oct21T00-24-30.01.ram">S-oct21 2mins</A>, <A href="26oct21T00-32-11.01.ram">S-oct21 2mins</A> <!audio26><A name="slide26">Doc 15, Java IO part 1 Slide # 26</A><!firstVideo26></pre></DIV>
+</PRE>
+
+<b><center>
+UTF8
+with Readers/Writers
+
+</center></b>
+This
+example shows using UTF8 encoding. To show that the encoding works some Unicode
+characters are saved in a file and read back in.
+ <BR>
+
+<PRE>
+public class UTF8
+   {
+   public static void main( String args[] ) throws IOException
+      {
+      FileOutputStream fileOut = new FileOutputStream( "UnicodeTest");
+      BufferedOutputStream bufferedOut = new BufferedOutputStream( fileOut);
+      PrintWriter out = 
+         new PrintWriter( new OutputStreamWriter( bufferedOut, "UTF8" ));
+      
+      for ( char k = 0x0E01; k &lt; 0x0E7F; k =(char)  (k + 0x0005))
+         out.print( k );
+      out.close();
+      FileInputStream fileIn = new FileInputStream( "UnicodeTest" );
+      BufferedInputStream bufferedIn = new BufferedInputStream( fileIn );
+      InputStreamReader in = new InputStreamReader( bufferedIn, "UTF8"  );
+      
+      char firstThaiChar = 0x0E01;
+      for ( char index = 0; index &lt; 0x007F; index =(char) (index + 0x0005)) 
+         {
+         char input = (char) in.read();
+         if ( input == (firstCyrillicChar + index ))
+            System.out.println( "OK on char " + (int) index);
+         else
+            System.out.println( "Bad news " + (int) index);
+         }
+      }
+   }
+</PRE>
+
+ <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 15, Java IO part 1 Slide # 27</A><!firstVideo27></pre></DIV>
+
+<b><center>
+DataOutputStream/InputStream
+&amp; Unicode
+
+</center></b>
+This
+example shows writing Unicode strings using DataOutputStream/InputStreams.
+Recall that DataOutputStream/InputStream write all data ( Strings, ints,
+floats, etc. ) in binary. Using InputStreamReader and OutputStreamWriter one
+can read/write ints, floats, etc in ASCII. (One can not do this directly, but
+it can be done).
+ <BR>
+<BR>
+
+<PRE>
+public class UnicodeIO
+   {
+   public static void UnicodeFile() throws IOException
+      {      
+      FileOutputStream fileOut = new FileOutputStream( "UnicodeTest");
+      BufferedOutputStream bufferedOut = new BufferedOutputStream( fileOut);
+      DataOutputStream out = new DataOutputStream( bufferedOut );
+      out.writeUTF( "\u0E50 is zero in Thai" );
+      out.close();
+      
+      FileInputStream fileIn = new FileInputStream( "UnicodeTest" );
+      BufferedInputStream bufferedIn = new BufferedInputStream( fileIn );
+      DataInputStream in = new DataInputStream( bufferedIn );
+      String fileContents = in.readUTF();
+      
+      if ( fileContents.charAt( 0 ) == '\u0E50' ) 
+         System.out.println( "Can write/read unicode");
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 15, Java IO part 1 Slide # 28</A><!firstVideo28></pre></DIV>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+Creating
+New Streams
+</H2>
+
+<b><center>
+UpperCaseReader
+Example
+
+</center></b>
+This
+slide and the next contain an example of creating a new Reader class.
+ <BR>
+<BR>
+
+<center>
+<IMG HEIGHT=72 WIDTH=326 SRC="IO1012.gif">
+</center>
+<BR>
+
+<PRE>
+public  static  void  main( String  args[]  ) throws Exception
+   {
+   Reader input = new StringReader( "hi mom how is dad?" );
+   // UpperCaseReader is define on next slide
+   input = new UpperCaseReader( input );
+   UnicodeReader cin = new UnicodeReader( input );
+   System.out.println(  cin.readWord()  );
+   System.out.println(  cin.readLine()  );
+   } 
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+HI
+ MOM HOW IS DAD?
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 15, Java IO part 1 Slide # 29</A><!firstVideo29></pre></DIV>
+</PRE>
+
+<b><center>
+UpperCaseReader
+Example - Continued
+
+</center></b>
+Extending
+from FilterReader reduces the number of methods we need to implement. The
+abstract class FilterReader contains some methods that we do not have to
+implement. You can extend the Reader class, but then will have to implement the
+methods that FilterReader does for you.
+ <BR>
+<BR>
+
+<PRE>
+class  UpperCaseReader extends FilterReader {
+   public static final int EOF = -1;
+   
+   public UpperCaseReader( Reader input ) {
+      super( input );
+   }
+      
+   public int read() throws IOException {
+      int nextChar = super.read();
+      if ( nextChar == EOF )
+         return EOF;
+      else
+         return toUpperCase( (char) nextChar );
+   }
+   
+   public int read(char chars[], int offset, int length) throws 
+                                    IOException  {
+      int charsRead = super.read(chars, offset, length);
+      
+      if ( charsRead == EOF )
+         return EOF;
+         
+      for ( int k = offset; k &lt; offset + charsRead; k++)
+         chars[ k ] = toUpperCase( chars[ k ] ) ;
+      
+      return charsRead;
+   }
+   private char toUpperCase( char convertMe ) {
+      return Character.toUpperCase(  convertMe );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="30oct21T00-26-51.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct21 1min</A> <!audio30><A name="slide30">Doc 15, Java IO part 1 Slide # 30</A><!firstVideo30></pre></DIV>
+</PRE>
+
+<b><center>
+Useful
+StringWriter
+
+</center></b>
+<BR>
+The
+StringWriter writes to a string. We can use any Writer with a StringWriter to
+write to a string. This can be very useful. The following example shows how to
+use the StringWriter. The example uses UpperCaseWriter defined on the next slide.
+ <BR>
+<BR>
+
+<PRE>
+class StringWriterExample
+   {
+   public static void main( String args[] ) throws Exception
+      {
+      StringWriter outputString = new StringWriter();
+      // see next slide for UpperCaseWriter
+      UpperCaseWriter upperCaseOutput = 
+                  new UpperCaseWriter( outputString);
+      PrintWriter cout = new PrintWriter( upperCaseOutput );
+      
+      cout.println( "Hi Mom" );
+      cout.println( 3.14);
+      System.out.println( outputString.toString() );
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+HI MOM
+3.14
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 15, Java IO part 1 Slide # 31</A><!firstVideo31></pre></DIV>
+</PRE>
+
+<b><center>
+Example
+of a FilterWriter
+
+</center></b>
+<BR>
+
+<PRE>
+class  UpperCaseWriter extends FilterWriter {
+   public static final int EOF = -1;
+   
+   public UpperCaseWriter( Writer output ) {
+      super( output );  // input is stored in field "out"
+   }
+      
+   public void write(int c) throws IOException {
+      if ( c == EOF)
+         super.write( c );
+      else
+         super.write( Character.toUpperCase( (char) c ));
+   }
+   
+   public void write(char cbuf[], int off,  int len) throws    IOException  {
+      write( new String( cbuf), off, len);
+   }
+   public void write(String str, int off,  int len) throws    IOException  {
+      if ( len &lt;= 0 )
+         super.write( str, off, len);
+      else
+         super.write( str.toUpperCase(), off, len);
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="32oct21T00-28-12.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct21 1min</A>, <A href="32oct22T01-20-10.01.ram">Q-oct22 2mins</A> <!audio32><A name="slide32">Doc 15, Java IO part 1 Slide # 32</A><!firstVideo32></pre></DIV>
+</PRE>
+<A NAME="Heading14"></A><H2 ALIGN=CENTER>
+Compressed
+Streams
+</H2>
+Java
+1.1 introduced streams to compress data: GZIPOutputStream and GZIPInputStream.
+An example is given below.
+ <BR>
+<BR>
+java.util.zip.GZIPOutputStream <BR>
+
+<dl><dl>
+<dt>compressed
+output using gzip format
+</dl></dl>
+<BR>
+java.util.zip.GZIPInputStream <BR>
+
+<dl><dl>
+<dt>decompressed
+gzip data
+</dl></dl>
+<BR>
+
+<b><center>
+Sample
+Use of GZIP classes
+
+</center></b>
+
+<PRE>
+import java.io.*;
+import sdsu.io.ASCIIInputStream;
+import java.util.zip.GZIPOutputStream;
+import java.util.zip.GZIPInputStream;
+class Compressed{
+   public static void main( String args[] ) throws IOException {
+      OutputStream outputFile = 
+         new FileOutputStream( "Compressed" );
+      PrintWriter cout = 
+         new PrintWriter (new GZIPOutputStream( outputFile ));
+      cout.println("Hi Mom");
+      cout.close();
+      // the file "Compressed" now contains compress version of 
+      // the string "Hi Mom"
+      FileInputStream inputFile = 
+            new FileInputStream( "Compressed" );
+      ASCIIInputStream cin = 
+         new ASCIIInputStream (
+            new GZIPInputStream( inputFile ));
+      System.out.println( cin.readLine());
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="33oct21T00-29-29.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-oct21 3mins</A> <!audio33><A name="slide33">Doc 15, Java IO part 1 Slide # 33</A><!firstVideo33></pre></DIV>
+</PRE>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+Input/Output
+Streams
+</H2>
+input/output
+Streams are used in the same way as Readers/Writers. We will go through one
+example of using a Stream.
+ <BR>
+<A NAME="Heading16"></A><H3 ALIGN=CENTER>
+OutputStream</H3>
+<BR>
+Abstract
+class representing an output stream of bytes. All OutputStreams are based on
+this class. Note byte oriented IO works on ASCII only, not Unicode
+ <BR>
+<BR>
+
+<b><center>
+Methods
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>close()</TD><TD>write(byte[], int, int) </TD>
+   </TR>
+   <TR>
+      <TD>flush()</TD><TD>write(int) </TD>
+   </TR>
+   <TR>
+      <TD>write(byte[])</TD><TD></TABLE>
+<BR>
+<BR>
+
+<b><center>
+Description
+of Methods
+
+</center></b>
+close()
+ <BR>
+
+<dl><dl>
+<dt>Closes
+the stream
+</dl></dl>
+flush()
+ <BR>
+
+<dl><dl>
+<dt>Flushes
+the stream
+</dl></dl>
+write(byte[])
+ <BR>
+
+<dl><dl>
+<dt>Writes
+an array of bytes
+</dl></dl>
+write(byte[],
+int, int) 
+ <BR>
+
+<dl><dl>
+<dt>Writes
+a sub array of bytes
+</dl></dl>
+write(int)
+ <BR>
+
+<dl><dl>
+<dt>Writes
+a byte
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio34><A name="slide34">Doc 15, Java IO part 1 Slide # 34</A><!firstVideo34></pre></DIV>
+
+<b><center>
+OutputStream
+Example
+
+</center></b>
+<BR>
+
+<center>
+<IMG HEIGHT=69 WIDTH=459 SRC="IO1013.gif">
+</center>
+<BR>
+
+<PRE>
+class  CountSize  
+   {
+   public static void main( String args[] ) throws IOException
+      {
+      InputStream in;
+      in = new StringBufferInputStream( "abcdefghij" );
+      OutputStream out = System.out;
+      
+      int nextChar;
+      
+      while ( ( nextChar = in.read() ) != -1  )
+         out.write(  Character.toUpperCase( (char) nextChar ) );
+      out.write( '\n' );
+      out.flush();
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+ABCDEFGHIJ
+</PRE>
+
+
+
+
+
+
+<BR>
+<CENTER>
+	<FONT size="SMALL">Copyright &copy; 1998 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> All rights reserved. </FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER>
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall98/cs596/notes/IO1/IO1.html&width=0&type=alt>
+	</SUB> visitors since 19-Oct-98
+</CENTER>
+

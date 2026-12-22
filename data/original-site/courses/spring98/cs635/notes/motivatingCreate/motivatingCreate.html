@@ -1,0 +1,250 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS635: Doc 11, Motivating Creational Patterns
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 635: Advanced Object-Oriented Design & Programming</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Motivating Creational Patterns</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 11, Motivating Creational Patterns </h3></center>
+
+  
+ 
+  
+ 
+ 
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>References </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Motivating Creational Patterns </TD><TD> slide #    2</TD></TR>
+</TABLE>
+<A NAME="XXYXX"></A><BR>
+<CENTER><B><H1>References</H1>
+</B></CENTER><BR>
+Design Patterns: Elements of Reusable Object-Oriented
+Software, Gamma, Helm, Johnson, Vlissides, Addison
+Wesley, 1995,  chapter 3<BR>
+<CENTER><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 11, Motivating Creational Patterns Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<B><H1>Motivating Creational Patterns</H1>
+</B><BR>
+<IMG SRC="singleWidget.gif" WIDTH=338 HEIGHT=111 ALIGN=baseline><BR>
+</CENTER><BR>
+Assume that the ApplicationClass uses the Widget class
+in many places<P>
+<PRE>class ApplicationClass   {
+   Widget a;
+   Widget b;
+   
+   public appMethod1()   {
+      Widget d = new Widget();
+      d.widgetMethod1();
+      blah;
+      Widget e = new Widget();
+      blah;
+   }
+
+   public appMethod2()   {
+      blah;
+      Widget f = new Widget();
+      f.widgetMethod1();
+      more blah;
+      Widget g = new Widget();
+      blah;
+   }
+   etc.<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 11, Motivating Creational Patterns Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Variation
+</B></CENTER>
+We can modify the internal Widget code without modifying
+the ApplicationClass<P>
+<P>
+What happens when we discover a new widget and would
+like to use in the ApplicationClass?<P>
+<P>
+Note this is a hokey professor example, in a reality
+variations of a Widget may be handled by parameters to a
+single Widget class, not by subclassing it.<P>
+<P>
+
+Widget and ApplicationClass are coupled in several ways<P>
+<P>
+<DL>
+<DD>ApplicationClass knows the Widget interface
+
+<DD>ApplicationClass explicitly uses the Widget Type
+
+<DD>ApplicationClass explicitly creates new Widgets in
+many locations</DL>
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 11, Motivating Creational Patterns Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Apply "Program to an Interface"
+</B></CENTER>
+<CENTER><IMG SRC="abstractWidget.gif" WIDTH=318 HEIGHT=263 ALIGN=baseline>
+</CENTER>
+<PRE>
+class ApplicationClass   {
+   AbstractWidget a;
+   AbstractWidget b;
+   
+   public appMethod1()   {
+      AbstractWidget d = new Widget();
+      d.widgetMethod1();
+      blah;
+      AbstractWidget e = new Widget();
+      blah;
+  }
+
+ etc.
+}
+
+</PRE>But we still have hard coded which widget to create!<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 11, Motivating Creational Patterns Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Solution 1 - Use a (Virtual ) Factory Method<BR>
+</B></CENTER><BR>
+<PRE>class ApplicationClass   {
+   AbstractWidget a;
+   AbstractWidget b;
+   
+   // If C+ make this a virtual function and use pointers
+   // to ApplicationClass object
+   <B>public AbstractWidget createWidget() {
+      return new Widget();
+   }</B>
+      
+   public appMethod1()   {
+      AbstractWidget d = createWidget();
+      d.widgetMethod1();
+      blah;
+      AbstractWidget e = createWidget();
+      blah;
+   }
+   etc.
+}</PRE><P>
+<PRE>class ApplicationClassB   extends ApplicationClass{
+
+   public AbstractWidget createWidget() {
+      return new WidgetB();
+   }
+}
+
+</PRE>Elsewhere:<P>
+<PRE>ApplicationClass test = new ApplicationClassB();
+test.appMethod1();</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 11, Motivating Creational Patterns Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Solution 2 - Clone a Prototype<BR>
+</B></CENTER><BR>
+Provide the Widgets with a clone method that will make
+a copy of an existing Widget object<BR>
+<BR>
+<CENTER><IMG SRC="clone.gif" WIDTH=318 HEIGHT=269 ALIGN=baseline><BR>
+</CENTER><BR>
+<PRE>class Widget {
+   int data;
+   
+   public Widget clone() {
+      Widget aCopy = new Widget();
+      aCopy.data = data;
+      return aCopy;
+   }
+}
+
+</PRE>Using Clone method<BR>
+<BR>
+<PRE>Widget  original = new Widget();
+Widget anIndependentCopy = original.clone();</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 11, Motivating Creational Patterns Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Using the clone in ApplicationClass<BR>
+<BR>
+</B></CENTER><PRE>class ApplicationClass   {
+   AbstractWidget a;
+   AbstractWidget b;
+   AbstractWidget prototype;
+   
+   public ApplicationClass(AbstractWidget cloneMe ) {
+      prototype = cloneMe;
+   }
+      
+   public appMethod1()   {
+      AbstractWidget d = prototype.clone();
+      d.widgetMethod1();
+      blah;
+      AbstractWidget e = prototype.clone();
+      blah;
+   }
+
+   etc.
+}
+
+</PRE>Elsewhere:<P>
+<PRE>ApplicationClass test = 
+   new ApplicationClass( new Widget() );
+
+ApplicationClass testB = 
+   new ApplicationClass( new WidgetB() );
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 11, Motivating Creational Patterns Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B></PRE>More Variation<BR>
+</B></CENTER><BR>
+What if ApplicationClass uses Widgets, Cogs, Wheels,
+Gaskets, Gears, Gismos, ThingABobs, and Gadgets<P>
+Each one of theses are separate classes and each one
+has subclasses<P>
+Further assume that there are restrictions on what type
+of Widget can be used with which type of Cog, etc.<P>
+<BR>
+Factory methods or Prototypes can handle Widgets,
+Cogs, Wheels, Gaskets, Gears, Gismos, ThingABobs, and
+Gadgets, but it get hard to insure the wrong types of
+items are not used together<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 11, Motivating Creational Patterns Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>A Solution: <BR>
+Put all factory methods in a Factory class<BR>
+</B></CENTER><BR>
+<CENTER><IMG SRC="factoryClass.gif" ALT="Abstract Factory" WIDTH=305 HEIGHT=269 ALIGN=baseline><BR>
+</CENTER><BR>
+<PRE>class ApplicationClass   {
+   AbstractWidget a;
+   AbstractCog b;
+   AbstractFactory partFactory;
+   
+   public ApplicationClass(AbstractFactory aFactory) {
+      partFactory = aFactory;
+   }
+      
+   public appMethod1()   {
+      AbstractWidget d = partFactory.makeWidget();
+      d.widgetMethod1();
+      blah;
+      AbstractCog e = partFactory.makeCog();
+   } etc.</PRE>
+
+ 
+ 
+
+
+<hr size=1 noshade><center><sub><img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS635/notes/motivatingCreate/motivatingCreate.html&width=0&type=alt></sub> visitors since 26-Feb-98
+</center>
+

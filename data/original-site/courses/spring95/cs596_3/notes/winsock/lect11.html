@@ -1,0 +1,213 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<HTML>
+
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+
+<TITLE>Databases</TITLE>
+
+<META NAME="AUTHOR" CONTENT="Andrew Scherpbier">
+
+<META NAME="DOCCOMM" CONTENT="">
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+<META NAME="CREATIM" CONTENT="1995:5:1:14:38:">
+
+<META NAME="VERSION" CONTENT="1">
+
+</HEAD>
+
+<BODY>
+
+<H1>Windows Sockets</H1>
+
+<P>
+Windows Sockets == winsock
+<P>
+Documentation available at
+<UL>
+<LI>http://papa.indstate.edu:8888/winsock-spec.html
+<LI>alt.winsock
+</UL>
+<HR>
+
+<H2>What is winsock</H2>
+
+<P>
+Windows Sockets spec. defines a network programming interface
+to Microsoft Windows which is based on the &quot;socket&quot;
+paradigm.
+<P>
+Winsock was designed by a committee.
+<P>
+A standard API for all Windows TCP/IP programs.<HR>
+
+<H2>How?</H2>
+
+<P>
+Windows DLL
+<P>
+Each vendor supplies its own WINSOCK.DLL
+<P>
+The DLL has to provide only the interface.
+<P>
+Actual network code can reside elsewhere.
+<P>
+Trumpet uses a windows program which is started by WINSOCK.DLL
+<P>
+PCTCP uses a network stack which is loaded at boot time.<HR>
+
+<H2>What?</H2>
+
+<P>
+Winsock provides all of the &quot;standard&quot; Berkeley socket
+calls.
+<P>
+Additional functions were added for effiency reasons.
+<P>
+Only new mandatory calls:
+<UL>
+<LI>WSAStartup()
+<LI>WSACleanup()
+</UL>
+<HR>
+
+<H2><B>MS Windows (tm)</B></H2>
+
+<P>
+Problems with Berkeley sockets under Windows:
+<UL>
+<LI>Windows is non-preemptive
+<LI>A call to a blocking function will freeze Windows
+<LI>Windows is message based. Does not translate well to Berkeley
+Sockets.
+<LI>sockets cannot be the same as file descriptors
+</UL>
+<HR>
+
+<H2><B>Winsock differences</B></H2>
+
+<P>
+Asynchornous versions of blocking Berkeley socket calls:
+<P>
+Database lookup calls:
+<PRE>
+<B>Berkeley</B>                       <B>Windows</B>                                        
+gethostbyaddr()                WSAAsyncGetHostByAddr()                        
+gethostbyname()                WSAAsyncGetHostByName()                        
+getprotobyname()               WSAAsyncGetProtoByName()                       
+getprotobynumber()             WSAAsyncGetProtoByNumber()                     
+getservbyname()                WSAAsyncGetServByName()                        
+getservbyport()                WSAAsyncGetServByPort()                        
+</PRE>
+
+<P>
+Other Windows-specific calls:
+<UL>
+<LI>WSAAsyncSelect()
+<LI>WSACancelAsyncRequest()
+<LI>WSACancelBlockingCall()
+<LI>WSACleanup()
+<LI>WSAGetLastError()
+<LI>WSAIsBlocking()
+<LI>WSASetBlockingHook()
+<LI>WSASetLastError()
+<LI>WSAStartup()
+<LI>WSAUnhookBlockingHook()
+</UL>
+<HR>
+
+<H2><B>Winsock Data structures/types</B></H2>
+
+<P>
+SOCKET type
+<P>
+Typical BSD:
+<PRE>
+    s = socket(...);
+    if (s == -1)
+        { ... }
+</PRE>
+
+<P>
+Winsock:
+<PRE>
+    s = socket(...);
+    if (s == INVALID_SOCKET)
+        { ... }
+</PRE>
+
+<P>
+fd_set is NOT a bit-array under winsock.
+<P>
+MUST use FD_XXX calls (not macros...)<HR>
+
+<H2><B>Errors</B></H2>
+
+<P>
+errno can lie!
+<P>
+Typical BSD:
+<PRE>
+    r = recv(...);
+    if (r == -1 &amp;&amp; errno == EWOULDBLOCK)
+        {...}
+</PRE>
+
+<P>
+Winsock:
+<PRE>
+    r = recv(...);
+    if (r == -1 &amp;&amp;
+            WSAGetLastError() == EWOULDBLOCK)
+        {...}
+</PRE>
+<HR>
+
+<H2><B>Example WSA call</B></H2>
+
+<PRE>
+<B>HANDLE</B> <B>PASCAL</B> <B>FAR</B> WSAAsyncGetHostByAddr(
+<B>    HWND</B> <I>hWnd</I>,
+<B>    unsigned int</B> <I>wMsg</I>,
+<B>    const char FAR</B> *<I>addr</I>,
+<B>    int</B> <I>len</I>,
+<B>    int</B> <I>type</I>,
+<B>    char</B> <B>FAR</B> *<I>buf</I>,
+<B>    int</B> <I>buflen</I>);
+</PRE>
+
+<DL>
+<DT><I>hWnd</I>
+<DD>The handle of the window which should receive a message when
+the asynchronous request completes.
+<DT><I>wMsg</I>
+<DD>The message to be received when the asynchronous request completes.
+<DT><I>addr</I>
+<DD>A pointer to the network address for the host. (network byte
+order!)
+<DT><I>len</I>
+<DD>The length of the address
+<DT><I>type</I>
+<DD>The type of the address (must be PF_INET) A pointer to the
+data area to receive the hostent data.
+<DT><I>buf</I>
+<DD>Most be at least MAXGETHOSTSTRUCT bytes.
+<DT><I>buflen</I>
+<DD>The size of data area <I>buf</I> above.
+</DL>
+
+</BODY>
+
+</HTML>

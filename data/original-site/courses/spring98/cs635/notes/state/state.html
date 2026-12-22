@@ -1,0 +1,433 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS635: Doc 19, State
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 635: Advanced Object-Oriented Design & Programming</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+State</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 19, State </h3></center>
+
+  
+ 
+  
+ 
+ 
+
+<BR>
+
+<TABLE BORDER WIDTH=353>
+<TR VALIGN=top><TD>State </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Intent </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Applicability </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Example - SPOP </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>......Outline of the State Pattern
+Implementation </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>...Issue: Who defines the state
+transitions? </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>...Issue: Sharing State Objects </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>......Storing Instance Variables
+Elsewhere </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>...Issue: Creating and Destroying State
+Objects </TD><TD> slide #   14</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #   14</TD></TR>
+</TABLE>
+<BR>
+<A NAME="XXYXX"></A><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 19, State Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER><B>State</B></H1>
+<H2>Intent</H2>
+</CENTER>Allow an object to alter its behavior when its internal state
+changes. The object will appear to change it class.<P>
+<CENTER><IMG SRC="statePattern.gif" ALT="State Pattern Structure" WIDTH=409 HEIGHT=152 ALIGN=baseline><BR>
+</CENTER><P>
+<H2><CENTER>Applicability</H2>
+</CENTER><BR>
+Use the State pattern in either of the following cases:<P>
+An object's behavior depends on its state, and it must change
+its behavior at run-time depending on that state.<P>
+Operations have large, multipart conditional statements that
+depend on the object's state. Often, several operations will
+contain this same conditional structure.<P>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 19, State Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Example - SPOP<B> </H2>
+Simple Post Office Protocol<BR>
+</CENTER></B><BR>
+SPOP is used to download e-mail from a server<P>
+SPOP supports the following command:<P>
+<UL>
+<LI> USER &ltusername&gt <BR>
+<LI> PASS &ltpassword&gt <BR>
+<LI> LIST <BR>
+<LI> RETR &ltmessage number&gt <BR>
+<LI> QUIT</UL>
+<BR>
+<CENTER><B>USER PASS Commands<BR>
+</CENTER></B><P>
+USER with a username must come first<BR>
+PASS with a password or QUIT must come after USER<P>
+If the username and password are valid, then the user can use
+other commands<P>
+<CENTER><B>LIST Command<BR>
+</CENTER></B><BR>
+Arguments: a message-number ( optional )<P>
+Returns: size of message in octets<P>
+If it contains an optional message number then returns the
+size of that message<P>
+Otherwise return size of all mail messages in the mail box<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 19, State Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>RETR Command<BR>
+</CENTER></B><BR>
+Arguments: a message-number <P>
+Returns: the mail message indicated by the number<P>
+<BR>
+<BR>
+<CENTER><B>QUIT Command<BR>
+</CENTER></B><BR>
+Arguments: none<P>
+Updates mail box to reflect transactions taken during the
+transaction state, then logs user out<P>
+If session ends by any method except the QUIT command, the
+updates are not done<P>
+<CENTER><IMG SRC="spopfsm.gif" ALT="SPOP Finite State Machine" WIDTH=268 HEIGHT=240 ALIGN=baseline><BR>
+</CENTER><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 19, State Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Table Driven Representation<BR>
+</B></CENTER><BR>
+<CENTER><B>State-Command Table<BR>
+</B>
+<TABLE BORDER WIDTH=511>
+<TR VALIGN=top><TD ALIGN=left><B></B></TD><TD>USER</TD><TD>PASS</TD><TD>LIST</TD><TD>RETR</TD><TD>QUIT</TD></TR>
+<TR VALIGN=top><TD>Start</TD><TD>&nbsp;</TD><TD>&nbsp;</TD><TD>&nbsp;</TD><TD>&nbsp;</TD><TD>&nbsp;</TD></TR>
+<TR VALIGN=top><TD>HaveUserName</TD><TD>&nbsp;</TD><TD>&nbsp;</TD><TD>&nbsp;</TD><TD>&nbsp;</TD><TD>&nbsp;</TD></TR>
+<TR VALIGN=top><TD>Authorized</TD><TD>&nbsp;</TD><TD>&nbsp;</TD><TD>&nbsp;</TD><TD>&nbsp;</TD><TD>&nbsp;</TD></TR>
+</TABLE>
+</CENTER><BR>
+<BR>
+Each state/command cell needs to contain:<P>
+<DL>
+<DD>Method to use when command occurs in that state<BR>
+<DD>Next state on success of command<BR>
+<DD>Next state on failure of command<BR>
+</DL>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 19, State Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>The Switch Statement</B><BR>
+</CENTER><BR>
+<PRE>class SPop
+     {
+     static final int QUIT = 1;
+     static final int HAVE_USER_NAME = 2;
+     static final int START = 3;
+     static final int AUTHORIZED = 4;
+
+     private int state = START;
+     
+     String userName;
+     String password;
+     
+     public void user( String userName )
+          {
+          switch (state)
+               {
+               case START: 
+                    {
+                    this.userName = userName;
+                    state = HAVE_USER_NAME;
+                    break;
+                    } 
+               default:
+                    {
+                    // invalid command
+                    sendErrorMessageOrWhatEver();
+                    endLastSessionWithoutUpdate();
+                    userName = null;
+                    password = null;
+                    state = START;
+                    }
+               }
+          }</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 19, State Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Implementation With Switch Statement Cont.</B><BR>
+</CENTER><BR>
+     <PRE>public void pass( String password )
+          {
+          switch (state)
+               {
+               case HAVE_USER_NAME: 
+                    {
+                    this.password = password;
+                    if ( validateUser() )
+                         state = AUTHORIZED;
+                    else
+                         {
+                         sendErrorMessageOrWhatEver();
+                         userName = null;
+                         password = null;
+                         state = START;
+                         }
+                    }
+                    
+               default:
+                    {
+                    // invalid command
+                    sendErrorMessageOrWhatEver();
+                    endLastSessionWithoutUpdate();
+                    state = START;
+                    }
+               }
+          }
+     etc.     
+     }
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 19, State Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Outline of the State Pattern Implementation</H3>
+</CENTER><BR>
+<CENTER><IMG SRC="spopState.gif" ALT="SPOP State Classes" WIDTH=365 HEIGHT=198 ALIGN=baseline><BR>
+</CENTER><BR>
+<PRE>class SPop
+     {
+     private SPopState state = new Start();
+          
+     public void user( String userName )
+          {
+          state = state.user( userName );
+          }
+
+     public void pass( String password )
+          {
+          state = state.pass( password );
+          }
+
+     public void list( int messageNumber )
+          {
+          state = state.list( massageNumber );
+          }
+
+     etc.
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 19, State Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>SPopState</B><BR>
+</CENTER><BR>
+<PRE>abstract class SPopState
+     {
+     public SPopState user( String userName )
+          {
+          put default action here 
+          }
+
+     public SPopState pass( String password )
+          {
+          put default action here 
+          }
+
+     public SPopState list( int massageNumber )
+          {
+          put default action here 
+          }
+
+     public SPopState retr( int massageNumber )
+          {
+          put default action here 
+          }
+
+     public SPopState quit(  )
+          {
+          put default action here 
+          }
+     }</PRE><P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 19, State Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<PRE>class Start extends SPopState
+     {
+     public SPopState user( String userName )
+          {
+          return new HaveUserName( userName );
+          }
+     }
+     
+class HaveUserName extends SPopState
+     {
+     String userName;
+     
+     public HaveUserName( String userName )
+          {
+          this.userName = userName;
+          }
+          
+     public SPopState pass( String password )
+          {
+          if ( validateUser( userName, password )
+               return new Authorized( userName );
+          else
+               return new Start();
+          }
+     }</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 19, State Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Issue: Who defines the state transitions?</H2>
+</B></CENTER><CENTER><B>The Context<BR>
+</B></CENTER><BR>
+<UL>
+<LI> If the states will be used in different state machines with
+different transitions<BR>
+<P>
+<LI> If the criteria changing states is fixed<BR>
+</UL>
+<PRE>class SPop
+     {
+     private SPopState state = new Start();
+          
+     public void user( String userName )
+          {
+          state.user( userName );
+          state = new HaveUserName( userName );
+          }
+
+     public void pass( String password )
+          {
+          if ( state.pass( password ) )
+               state = new Authorized( );
+          else
+               state = new Start();
+          }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 19, State Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B></PRE>Issue: Who defines the state transitions?</B><BR>
+<B>The State<BR>
+<BR>
+</B></CENTER><UL>
+<LI> It is more flexible to let State subclasses specify the next
+state</UL>
+<BR>
+<PRE>class SPop
+     {
+     private SPopState state = new Start();
+     
+     protected changeState( SPopState nextState )
+          {
+          state = nextState;
+          }
+          
+     public void user( String userName )
+          {state.user( userName, this ); }
+     etc
+     }
+
+class Start extends SPopState
+     {
+     public SPopState user( String userName, SPop mailServer )
+          {
+          mailServer.changeState( HaveUserName( userName ) );
+          }
+     }
+
+</PRE>Note: Text places a changeState operation in SPopState, and
+subclasses call it <BR>
+<BR>
+This is done because of C++ protect levels. The SPop
+changeState method should not be public<BR>
+<BR>
+They make SPopState a friend of SPop<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 19, State Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Issue: Sharing State Objects</H2>
+</B></CENTER><BR>
+Multiple contexts ( SPops) can use the same state object if the
+state object has no instance variables<P>
+A state object can have no instance variables if:<P>
+<UL>
+<LI> the object has no need for instance variables or<P>
+<LI> the object stores its instance variables elsewhere</UL>
+<P>
+<H3><CENTER>Storing Instance Variables Elsewhere<B></H3>
+Variant 1<BR>
+<BR>
+</CENTER></B><BR>
+SPop stores them and passes them to states<P>
+<PRE>class SPop
+     {
+     private SPopState state = new Start();
+     
+     String userName;
+     String password;
+          
+     public void user( String newName )
+          {
+          this.userName = newName;
+          state.user( newName );
+          }
+
+     public void pass( String password )
+          {
+          state.pass( userName , password );
+          }<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 19, State Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER></PRE><B>Storing Instance Variables Elsewhere<BR>
+Variant 2<BR>
+</CENTER></B><BR>
+SPop stores them and states get data from SPop<P>
+<PRE>class SPop
+     {
+     private SPopState state = new Start();
+     
+     String userName;
+     String password;
+          
+     public String userName() { return userName; }
+
+     public String password() { return password; }
+
+     public void user( String newName )
+          {
+          this.userName = newName ;
+          state.user( this );
+          }
+
+     etc.
+
+</PRE><PRE>class HaveUserName extends SPopState
+     {
+     public SPopState pass( SPop mailServer )
+          {
+          String useName = mailServer.userName();
+          etc.
+          }
+     }</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 19, State Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Issue: Creating and Destroying State Objects</H2>
+</CENTER><BR>
+Options:<P>
+1. Create state object when needed, destroy it when it is no
+longer needed<P>
+2. Create states once, never destroy them, use as needed
+(singleton) <P>
+<BR>
+<BR>
+<H2><CENTER>Consequences</H2>
+</CENTER><BR>
+1. It localize state-specific behavior and partitions for different
+states<P>
+2. It makes state transitions explicit<P>
+3. State objects can be shared
+
+ 
+ 
+
+
+<hr size=1 noshade><center><sub><img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS635/notes/state/state.html&width=0&type=alt></sub> visitors since 24-Mar-98
+</center>
+

@@ -1,0 +1,507 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 596: Gopher Protocol
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client Server Programming<br>
+<center>
+Gopher Protocol
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated February 20, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" ALT="----------"><P>
+<center><h3>Contents of Gopher Protocol Lecture</h3></center>
+<ol>
+<li><a href="gopher.html#RTFToC2">References</a>
+<li><a href="gopher.html#RTFToC3">Gopher</a>
+<li><a href="gopher.html#RTFToC4">Gopher+</a></ol>
+<a name="RTFToC2">References</a></h1></center>
+The Internet Gopher Protocol by Anklesaria, McCahill, Linder, Johnson, Torry,
+Alberti, RFC 1436, March 1993<p>
+<p>
+Gopher+ Upward Compatible Enhancements to the Internet Gopher Protocol
+Anklesaria, Lindner, McCahill, Torry, Johnson, Alberti, July 1993
+
+<hr><center><h2>
+<a name="RTFToC3">Gopher</a></h1></center>
+<p>
+Motivation: Provide easy anonymous access to information<p>
+<p>
+Port: 70<p>
+<p>
+Stateless<p>
+
+
+<b><center>
+Interaction
+</center></b>
+<p>
+Client:	open connection<p>
+<p>
+Server:	accept connection<p>
+<p>
+Client:	&lt;selector&gt;&lt;CRLF&gt;<p>
+<p>
+Server:	&lt;Stuff1&gt;&lt;CRLF&gt;<p>
+<p>
+		&lt;Stuff2&gt;&lt;CRLF&gt;<p>
+<p>
+		&lt;StuffN&gt;&lt;CRLF&gt;<p>
+<p>
+		.&lt;CRLF&gt;<p>
+<p>
+		close connection
+
+<hr><b><center>
+Using Empty Selector String
+</center></b>
+
+
+<dl><dl>
+<dt>Client:
+<dd>open connection
+<dt>
+<dt>Server:
+<dd>accept connection
+<dt>
+<dt>Client:
+<dd>&lt;&gt;&lt;CRLF&gt;</dl></dl>
+<p>
+<p>
+	Tells server to send list of what it has<p>
+<p>
+Server responds with DirEntity (item list)<p>
+<p>
+<p>
+<p>
+DirEntity Format<p>
+
+
+<dl><dl>
+<dt>&lt;Type&gt;&lt;DisplayString&gt;&lt;TAB&gt;
+<dt>&lt;Selector&gt;&lt;TAB&gt;
+<dt>&lt;Host&gt;&lt;TAB&gt;
+<dt>&lt;PortNumber&gt;
+<dt>[&lt;TAB&gt;&lt;Stuff&gt;]
+<dt>&lt;CRLF&gt;</dl></dl>
+<p>
+DirEntity Example<p>
+
+
+<dl><dl>
+<dt>0About this gopher server&lt;TAB&gt;
+<dt>0/About this gopher server&lt;TAB&gt;
+<dt>Saturn.SDSU.Edu&lt;TAB&gt;
+<dt>70
+<dt></dl></dl>
+0About this gopher server	0/About this gopher server	Saturn.SDSU.Edu	70
+
+<hr>
+<b><center>
+Example of Using Empty Selector
+</center></b>
+<p>
+Telnet:	open connection on saturn port 70<p>
+Server: 	accept connection<p>
+Telnet:	&lt;CRLF&gt;<p>
+Server:<p>
+<p>
+
+<pre>
+0About this gopher server	0/About this gopher 	Saturn.SDSU.Edu	70
+1Fall1994 Course Schedule	viewcourse CS		gopher.sdsu.edu	91
+1Undergraduate CS Major		1/major 		Saturn.SDSU.Edu	70
+1CS Master's Exam Info		1/mastersExam		Saturn.SDSU.Edu	70
+1CS 596 OOP Fall 94		1/CS596 OOP		Saturn.SDSU.Edu	70
+1CS 660 Comb Alg Fall 94	1/CS660			Saturn.SDSU.Edu	70
+.
+</pre>
+<p>
+
+
+<center>
+<IMG SRC="gopher1.GIF">
+</center>
+
+<hr><b><center>
+Values for &lt;Type&gt;
+</center></b>
+<p>
+0	Item is a file<p>
+1	Item is a directory<p>
+2	Item is a CSO phone-book server<p>
+3	Error<p>
+4	Item is a BinHexed Macintosh file.<p>
+5	Item is DOS binary archive of some sort.<p>
+		Client must read until the TCP connection closes.  <p>
+<p>
+6	Item is a UNIX uuencoded file.<p>
+7	Item is an Index-Search server.<p>
+8	Item points to a text-based telnet session.<p>
+9	Item is a binary file!<p>
+		Client must read until the TCP connection closes.  <p>
+<p>
++	Item is a redundant server<p>
+T	Item points to a text-based tn3270 session.<p>
+g	Item is a GIF format graphics file.<p>
+I	Item is some kind of image file.  <p>
+		Client decides how to display.<p>
+<p>
+Characters '0' through 'Z' are reserved.
+
+<hr><b><center>
+Using Selector String
+</center></b>
+<p>
+Telnet:	open connection on saturn port 70<p>
+Server: 	accept connection<p>
+Telnet:	1/major&lt;CRLF&gt;<p>
+Server:<p>
+<p>
+<p>
+<pre>
+0Undergraduate Advisors			0/major/advising	Saturn.SDSU.Edu	70
+0Required courses for a CS major	0/major/required	Saturn.SDSU.Edu	70
+0Elective courses for a CS major	0/major/electives	Saturn.SDSU.Edu	70
+0CS499 as an elective 			0/major/499		Saturn.SDSU.Edu	70
+1Articulation agreements 		1/major/artic		Saturn.SDSU.Edu	70
+.
+</pre>
+
+<hr><b><center>
+Fun with Selectors
+</center></b>
+<p>
+Telnet:	open connection on gopher.sdsu.edu port 91<p>
+Server: 	accept connection<p>
+Telnet:	&lt;CRLF&gt;<p>
+Server:<p>
+<p>
+<p>
+<p>
+&lt;Type&gt;&lt;DisplayString&gt;	&lt;Selector&gt;	&lt;Host&gt;	<p>
+<pre>
+&lt;Type&gt;&lt;DisplayString&gt;		&lt;Selector&gt;	&lt;Host&gt;
+0About this Gopher		about	gopher.sdsu.edu	91
+0Help				help	gopher.sdsu.edu	91
+7Class title search		class	gopher.sdsu.edu	91
+7Instructor search		instr	gopher.sdsu.edu	91
+7Sound alike instructor search	xinstr	gopher.sdsu.edu	91
+7Schedule number search		sched	gopher.sdsu.edu	91
+7Search entire schedule		all	gopher.sdsu.edu	91
+7Search open classes by title 	avail	gopher.sdsu.edu	91
+.
+
+</pre>
+
+
+<hr><center><h2>
+<a name="RTFToC4">Gopher+</a></h1></center>
+<p>
+Extend Gopher protocol to support:<p>
+
+
+<dl><dl>
+<dt>Pictures
+<dt>Sounds
+<dt>Movies
+<dt>
+<dt>Allow server to <dl>
+<dt>send error messages 
+<dt>improve data transmission </dl>
+<dt>
+<dt>Support Item attribute information</dl></dl>
+<p>
+Gopher+ DirEntity Format<p>
+
+
+<dl><dl>
+<dt>&lt;Type&gt;&lt;DisplayString&gt;&lt;TAB&gt;
+<dt>&lt;Selector&gt;&lt;TAB&gt;
+<dt>&lt;Host&gt;&lt;TAB&gt;
+<dt>&lt;PortNumber&gt;&lt;TAB&gt;
+<dt>+
+<dt>&lt;CRLF&gt;</dl></dl>
+<p>
+DirEntity Example<p>
+
+
+<dl><dl>
+<dt>0About this gopher server&lt;TAB&gt;
+<dt>0/About this gopher server&lt;TAB&gt;
+<dt>Saturn.SDSU.Edu&lt;TAB&gt;
+<dt>70
+<dt>+
+<dt></dl></dl>
+0About this gopher server	0/About this gopher server	Saturn.SDSU.Edu	70	+
+
+<hr><b><center>
+Gopher+ Selector String
+</center></b>
+<p>
+Client:	open connection<p>
+<p>
+Server:	accept connection<p>
+<p>
+Client:	&lt;selector&gt;&lt;TAB&gt;+&lt;CRLF&gt;<p>
+<p>
+<p>
+<p>
+Possible Server Responses
+
+<dl><dl>
+<dt><ul>
+<li>	+&lt;NumberOfBytes&gt;&lt;CRLF&gt;&lt;data&gt; close connection
+<li>	+-1&lt;CRLF&gt;&lt;data&gt;&lt;CRLF&gt;.&lt;CRLF&gt; close connection
+<li>	+-2&lt;CRLF&gt;&lt;data&gt; close connection
+<li>	--1&lt;CRLF&gt;&lt;error message&gt;&lt;CRLF&gt;.&lt;CRLF&gt;</ul>
+<dt>
+<dt></dl></dl>
+Server Error Messages<p>
+
+
+<dl><dl>
+<dt>1
+<dd>Item Not available
+<dt>2
+<dd>Try again later
+<dt>3
+<dd>Item has been moved, use XXX</dl></dl>
+
+
+<hr><b><center>
+Gopher+ Selector String Example
+</center></b>
+<p>
+<p>
+Telnet:	open connection on saturn port 70<p>
+<p>
+Server: 	accept connection<p>
+<p>
+Telnet:	1/major&lt;TAB&gt;+&lt;CRLF&gt;<p>
+<p>
+Server:<p>
+<p>
+<pre>
++-1<p>
+0Undergraduate Advisors		0/major/advising	Saturn.SDSU.Edu	70	+
+0Required courses for a CS major	0/major/required	Saturn.SDSU.Edu	70	+
+0Elective courses for a CS major	0/major/electives	Saturn.SDSU.Edu	70	+
+0CS499 as an elective 		0/major/499	Saturn.SDSU.Edu	70	+
+1Articulation agreements 	1/major/artic	Saturn.SDSU.Edu	70	+
+.
+</pre>
+<hr><b><center>
+Attribute Information
+</center></b>
+<p>
+Client:	open connection<p>
+Server:	accept connection<p>
+<p>
+Client:	&lt;selector&gt;&lt;TAB&gt;!&lt;CRLF&gt;<p>
+<p>
+Server:	returns the attribute information for the item indicated in the
+selector <p>
+<p>
+<p>
+Attribute Format<p>
+
+
+<dl><dl>
+<dt>+&lt;AttributeName&gt;:&lt;data&gt;
+<dt></dl></dl>
+<p>
+Required Attributes<p>
+
+
+<dl><dl>
+<dt>+INFO: &lt;selector&gt;
+<dt>
+<dt>+ADMIN:
+<dt> Admin: [comment]  &lt;administrator e-mail address&gt;
+<dt> Mod-Date: [comment] &lt;YYYYMMDDhhmmss&gt;
+<dt> [Optional stuff]
+<dt>
+<dt>+VIEWS: [gopher descriptor]
+<dt> Content-Type[ viewLanguage]: [&lt;size&gt;]</dl></dl>
+<p>
+Content-Type	Text/plain	application/postscript<p>
+				image/gif	etc<p>
+<p>
+Content-Type	En_US	De_DE,	
+
+<hr><b><center>
+Attribute Information Example
+</center></b>
+<p>
+<p>
+Telnet:	open connection on saturn port 70<p>
+Server: 	accept connection<p>
+Telnet:	1/major&lt;TAB&gt;!&lt;CRLF&gt;<p>
+Server:<p>
+<p>
++-1<p>
++INFO: 1Undergraduate CS Major  1/major Saturn.SDSU.Edu 70      +<p>
++ADMIN:<p>
+ Admin: Computer Science &lt;whitney@saturn.sdsu.edu&gt;<p>
+ Mod-Date: Fri Sep 16 09:44:18 1994 &lt;19940916094418&gt;<p>
+ Access: read<p>
++VIEWS:<p>
+ application/gopher-menu En_US: &lt;.5k&gt;<p>
+ application/gopher+-menu En_US: &lt;.5k&gt;<p>
++PROTOCOLS:<p>
+ gopher<p>
+ gopher+<p>
+ gopher+/meta<p>
+.
+
+<hr><b><center>
+Attributes for all items in a Directory
+</center></b>
+<p>
+Client:	open connection<p>
+Server:	accept connection<p>
+<p>
+Client:	&lt;selector&gt;&lt;TAB&gt;$&lt;CRLF&gt;<p>
+<p>
+<p>
+
+
+<b><center>
+Specifying the Attributes of Interest
+</center></b>
+<p>
+Client:	open connection<p>
+Server:	accept connection<p>
+<p>
+Client:	&lt;selector&gt;&lt;TAB&gt;$+VIEWS+ABSTRACT&lt;CRLF&gt;
+
+<hr><b><center>
+"Interactive Query Items"
+</center></b>
+<p>
+DirEntity format for query<p>
+
+
+<dl><dl>
+<dt>&lt;Type&gt;&lt;DisplayString&gt;&lt;TAB&gt;
+<dt>&lt;Selector&gt;&lt;TAB&gt;
+<dt>&lt;Host&gt;&lt;TAB&gt;
+<dt>&lt;PortNumber&gt;&lt;TAB&gt;
+<dt>?
+<dt>&lt;CRLF&gt;</dl></dl>
+<p>
+DirEntity Example<p>
+
+
+<dl><dl>
+<dt>0Registration
+<dd>0/facstaff/Rosters/Reg	admissions.sdsu.edu	70	?</dl></dl>
+<p>
+<p>
+ASK attribute contains questions for client to show user<p>
+<p>
++ASK:<p>
+ Note:                        Electronic Roster Registration<p>
+ Note: <p>
+ Ask: Last Name:<p>
+ Note: <p>
+ Ask: First Name:<p>
+ Note: <p>
+ Ask: Fac/Staff ID# (SS#):<p>
+ Note: <p>
+ Ask: Phone Number:<p>
+ Note: <p>
+ Ask: E-mail Address:<p>
+ Note: <p>
+ Ask: Department(s):<p>
+ Note: <p>
+ Choose: Type:	Faculty	Staff
+
+<hr><b><center>
+Some Query Options
+</center></b>
+<p>
+AskL
+
+<dl><dl>
+<dt>presents the user with a question, and ideally should allow the user to
+enter several lines of response. </dl></dl>
+<p>
+AskF" 
+
+<dl><dl>
+<dt>requests the user for a new local filename</dl></dl>
+<p>
+AskP 
+
+<dl><dl>
+<dt>presents the user with a question, and bullets out the response typed in by
+the user </dl></dl>
+<p>
+Select
+
+<dl><dl>
+<dt>presents the user with a set of options from which the use can select one
+or many </dl></dl>
+<p>
+Choose 
+
+<dl><dl>
+<dt>presents the user with a set of options from which the use can select one
+</dl></dl>
+
+<hr><b><center>
+How Queries work
+</center></b>
+<p>
+User selects item in Client that has ? extension<p>
+<p>
+Client gets ask attribute for item from server<p>
+<p>
+Server disconnects<p>
+<p>
+Client displays questions to user, gets answers<p>
+<p>
+Client relays answers to server!!!!<p>
+<p>
+
+
+<hr><b><center>
+Full Gopher+ Client Request
+</center></b>
+<p>
+&lt;selector&gt;&lt;TAB&gt;<p>
++[representation]<p>
+[&lt;TAB&gt;&lt;dataFlag&gt;]&lt;CRLF&gt;<p>
+[dataBlock]<p>
+<p>
+<p>
+<p>
+OCTET		= $00 -&gt; $ff<p>
+UNASCII	= OCTET - [TAB, CRLF, NUL ]<p>
+<p>
+representation = 'Text' | 'List' | 'Postscript' | 'MacWriteII |<p>
+				'RTF | {UNASCII}<p>
+<p>
+<p>
+dataFlag = 0		means no data block<p>
+<p>
+		= 1		means has data block<p>
+<p>
+<p>
+Success 	= '+'   | '-'<p>
+Transfer ::= DigitSeq  | '-1'  | '-2'<p>
+DataHead	::= Success Transfer CRLF<p>
+DataBlock	::= DataHead {OCTET}<p>
+</body></html>

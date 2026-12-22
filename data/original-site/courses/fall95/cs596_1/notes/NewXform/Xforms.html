@@ -1,0 +1,1524 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 596 OODP: XForms
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596 OODP<br>
+<center>
+XForms - Corrected
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated Oct. 28, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of XForms - Corrected Lecture</h3></center>
+<ol>
+<li><a href="Xforms.html#RTFToC1">References</a>
+<li><a href="Xforms.html#RTFToC2">Misc.</a>
+<li><a href="Xforms.html#RTFToC3">Form Designer -GUI builder</a>
+<li><a href="Xforms.html#RTFToC4">First Example</a>
+<li><a href="Xforms.html#RTFToC5">The Basic Steps</a><ol>
+<li><a href="Xforms.html#RTFToC6">Initialize Form</a>
+<li><a href="Xforms.html#RTFToC7">Defining Forms</a>
+<li><a href="Xforms.html#RTFToC8">Showing Forms</a>
+<li><a href="Xforms.html#RTFToC9">Main Loop</a></ol>
+<li><a href="Xforms.html#RTFToC10">Things that can go on a Form</a><ol>
+<li><a href="Xforms.html#RTFToC11">Boxes</a>
+<li><a href="Xforms.html#RTFToC12">Text</a>
+<li><a href="Xforms.html#RTFToC13">Buttons</a>
+<li><a href="Xforms.html#RTFToC14">Sliders</a>
+<li><a href="Xforms.html#RTFToC15">Input fields</a>
+<li><a href="Xforms.html#RTFToC16">Grouping Objects</a>
+<li><a href="Xforms.html#RTFToC17">Hiding and Showing Objects</a>
+<li><a href="Xforms.html#RTFToC18">Deactivating and reactivating Objects</a></ol>
+<li><a href="Xforms.html#RTFToC19">Changing Attributes</a><ol>
+<li><a href="Xforms.html#RTFToC20">Color</a>
+<li><a href="Xforms.html#RTFToC21">Bounding Boxes</a>
+<li><a href="Xforms.html#RTFToC22">Label (Text) Attributes</a>
+<li><a href="Xforms.html#RTFToC23">Some Goodies</a></ol>
+<li><a href="Xforms.html#RTFToC24">Interaction - Callbacks</a><ol>
+<li><a href="Xforms.html#RTFToC25">Callback with Objects</a></ol></ol>
+<hr><center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+Forms Library: A Graphical User Interface Toolkit for X by T. C. Zhao and Mark
+Overmars., 1995<br>
+
+
+<hr><center><h2>
+<a name="RTFToC2">Misc.</a></h2></center>
+
+
+<b><center>
+More information
+</center></b>
+<br>
+http://bragg.phys.uwm.edu/xforms<br>
+
+
+<b><center>
+Examples
+</center></b>
+<br>
+/opt/xforms/DEMOS<br>
+<br>
+
+
+<b><center>
+Manual
+</center></b>
+<br>
+ftp://bragg.phys.uwm.edu/xforms/DOC<br>
+<br>
+Cal Copy<br>
+
+
+<b><center>
+Compiling
+</center></b>
+<br>
+g++ -I/opt/xforms/FORMS  -I/opt/X11R5/lib  <br>
+	fileName.c <br>
+	-L/opt/xforms/FORMS -lforms  <br>
+	-L/opt/X11R5/lib -lX11  -lnsl -lsocket -lm <br>
+
+
+<b><center>
+Options
+</center></b>
+
+
+<pre>
+-I	(uppercase i) location to find include files
+-L	(uppercase L) location to find libraries
+-l	(lowercase L) names of the libraries program needs to be linked to
+
+</pre>
+
+<b><center>
+Two Line Compilation
+</center></b>
+<br>
+g++ -O  -I/opt/xforms/FORMS  -I/opt/X11R5/lib <br>
+	-c fileName.c<br>
+<br>
+g++ -O  -o fileName fileName.o <br>
+	-L/opt/xforms/FORMS -lforms  <br>
+	-L/opt/X11R5/lib  -lX11  -lnsl  -lsocket  -lm<br>
+
+
+<hr><b><center>
+Magic Makefile
+</center></b>
+
+
+<pre>
+CFLAGS	= -O
+
+LIB		= -L/opt/xforms/FORMS -lforms  \
+			-L/opt/X11R5/lib -lX11         \ 
+			-lnsl -lsocket -lm
+
+INCL	= -I/opt/xforms/FORMS  -I/opt/X11R5/lib
+
+CC		= g++
+
+.c.o:
+	$(CC) $(CFLAGS) $(INCL) -c $*.c
+
+.o:
+	$(CC) $(CFLAGS) -o $* $*.o $(LIB)
+
+.c:
+	$(CC) $(CFLAGS) $(INCL) -c $*.c
+	$(CC) $(CFLAGS) -o $* $*.o $(LIB)
+
+clean:
+	rm *.o
+</pre>
+<br>
+<br>
+
+
+<b><center>
+Sample Use
+</center></b>
+<br>
+Put program in file named Bank.c<br>
+<br>
+Then following command compiles program<br>
+<br>
+make  Bank
+
+<hr><b><center>
+Warning
+</center></b>
+<br>
+Xforms library works with C and C++<br>
+<br>
+Xforms library uses object/class concepts but does not use C++ classes<br>
+<br>
+Programs compiled with C++ must have the following header.<br>
+
+
+<dl><dl>
+<dt>#include &lt;string.h&gt;
+<dt>#include "forms.h"</dl></dl>
+<br>
+<br>
+#include &lt;string.h&gt; must come first<br>
+<br>
+<br>
+string.h for CC is sick, Do not use CC until string.h is fixed<br>
+<br>
+Use g++ for now
+
+<hr><center><h2>
+<a name="RTFToC3">Form
+Designer -GUI builder
+</a></h2></center>
+<br>
+<br>
+<br>
+<IMG SRC="Xforms1.GIF"><br>
+
+
+<hr><center><h2>
+<a name="RTFToC4">First
+Example
+</a></h2></center>
+
+<pre>
+#include &lt;string.h&gt;
+#include "forms.h"
+
+int main( int argc,  char *argv[] )
+{
+	FL_FORM *simpleform;
+
+	fl_initialize( argv[0], "FormDemo", 0, 0, &amp;argc, argv );
+
+	simpleform = fl_bgn_form( FL_UP_BOX, 230, 160 );
+		fl_add_button( FL_NORMAL_BUTTON, 
+						40, 50, 150, 60, 
+						"Push Me" );
+	fl_end_form(  );
+
+	fl_show_form( simpleform,  FL_PLACE_MOUSE,  
+				FL_NOBORDER,  NULL );
+
+	fl_do_forms(  );
+	fl_hide_form( simpleform );
+	return 1;
+}
+</pre>
+
+<center>
+<IMG SRC="Xforms2.GIF">
+</center>
+
+<hr><center><h2>
+<a name="RTFToC5">The
+Basic Steps
+</a></h2></center>
+<br>
+Initialize the Forms Library<br>
+<br>
+Defining Forms<br>
+<br>
+Showing Forms<br>
+<br>
+Main Loop<br>
+
+
+<hr><center><h3>
+<a name="RTFToC6">Initialize
+Form
+</a></h3></center>
+<br>
+fl_initialize( argv[0], "FormDemo", 0, 0, &amp;argc, argv );<br>
+
+
+<hr><center><h3>
+<a name="RTFToC7">Defining
+Forms
+</a></h3></center>
+<br>
+FL_FORM*	fl_bgn_form( FormType, width , height );<br>
+<br>
+	// Define form here<br>
+<br>
+fl_end_form(  );<br>
+<br>
+<br>
+FormType	type of background of form<br>
+
+
+<dl><dl>
+<dt>FL_UP_BOX
+<dd>Comes out of the screen
+<dt>FL_DOWN_BOX
+<dd>Goes down into the screen
+<dt>FL_FLAT_BOX
+<dd>Flat box with no border
+<dt>FL_BORDER_BOX
+<dd>Flat box with border
+<dt>FL_FRAME_BOX
+<dd>Flat box with engraved border
+<dt>FL_SHADOW_BOX
+<dd>Flat box with a shadow
+<dt>FL_ROUNDED_BOX
+<dd>Rounded box
+<dt>FL_RFLAT_BOX
+<dd>Rounded box without border<b></b>
+<dt><b></b>FL_RSHADOW_BOX
+<dd>Rounded box with shadow
+<dt>FL_OVAL_BOX
+<dd>Box shaped like an ellipse
+<dt>FL_NO_BOX
+<dd>No box at all</dl></dl>
+<br>
+<br>
+width 	Width of form in pixels<br>
+<br>
+height	Height of form in pixels<br>
+<br>
+<br>
+simpleform = fl_bgn_form( FL_UP_BOX, 230, 160 );<br>
+<br>
+	fl_add_button( FL_NORMAL_BUTTON, <br>
+					40, 50, 150, 60, <br>
+					"Push Me" );<br>
+fl_end_form(  );<br>
+<br>
+
+
+<center>
+<IMG SRC="Xforms3.GIF">
+</center>
+
+<hr><center><h3>
+<a name="RTFToC8">Showing
+Forms
+</a></h3></center>
+<br>
+long fl_show_form( FormPointer,  InitialLocation,  <br>
+				BorderType,  const char* Title );<br>
+<br>
+Show form on the screen<br>
+<br>
+
+
+<b><center>
+InitialLocation
+</center></b>
+<br>
+FL_PLACE_SIZE	User can control location, not size<br>
+FL_PLACE_MOUSE	Place below mouse<br>
+FL_PLACE_CENTER	Centered in the screen<br>
+FL_PLACE_FULLSCREEN	Cover the entire screen<br>
+FL_PLACE_FREE	Position and size are free<br>
+<br>
+See page 29-30 of manual for more options<br>
+<br>
+Option can be combined<br>
+
+
+<dl><dl>
+<dt>FL_PLACE_MOUSE | FL_PLACE_FREE
+<dt></dl></dl>
+
+
+<b><center>
+BorderType
+</center></b>
+<br>
+FL_FULLBORDER	Full border with title<br>
+FL_TRANSIENT	Less decoration<br>
+FL_NOBORDER	no border at all<br>
+<br>
+fl_show_form( simpleform,  FL_PLACE_MOUSE,  <br>
+				FL_NOBORDER,  NULL );<br>
+
+
+<hr><center><h3>
+<a name="RTFToC9">Main
+Loop
+</a></h3></center>
+<br>
+fl_do_forms(  );<br>
+<br>
+returns when user changes state of the form
+
+<hr><b><center>
+First Example Again
+</center></b>
+
+<pre>
+#include &lt;string.h&gt;
+#include "forms.h"
+
+int main( int argc,  char *argv[] )
+{
+	FL_FORM *simpleform;
+
+	fl_initialize( argv[0], "FormDemo", 0, 0, &amp;argc, argv );
+
+	simpleform = fl_bgn_form( FL_UP_BOX, 230, 160 );
+		fl_add_button( FL_NORMAL_BUTTON, 
+						40, 50, 150, 60, 
+						"Push Me" );
+	fl_end_form(  );
+
+	fl_show_form( simpleform,  FL_PLACE_MOUSE,  
+				FL_NOBORDER,  NULL );
+
+	fl_do_forms(  );
+	fl_hide_form( simpleform );
+	return 1;
+}
+</pre>
+
+<center>
+<IMG SRC="Xforms4.GIF">
+</center>
+
+<hr><b><center>
+Multiple Forms
+</center></b>
+
+<pre>
+#include &lt;iostream.h&gt;
+#include &lt;string.h&gt;
+#include "forms.h"
+
+int main( int argc,  char *argv[] )
+{
+	FL_FORM* niceForm;
+	FL_FORM* meanForm;
+
+	fl_initialize( argv[0], "FormDemo", 0, 0, &amp;argc, argv );
+
+	niceForm = fl_bgn_form( FL_UP_BOX, 150, 100 );
+		fl_add_button( FL_NORMAL_BUTTON, 
+					40, 50, 100, 60, "Please Push Me" );
+	fl_end_form(  );
+
+	meanForm = fl_bgn_form( FL_UP_BOX, 150, 100 );
+		fl_add_button( FL_NORMAL_BUTTON, 
+					40, 50, 100, 60,  "Push Me or Else!" );
+	fl_end_form(  );
+
+	fl_show_form( niceForm,  FL_PLACE_MOUSE,  
+				FL_TRANSIENT,  "Nice" );
+	fl_show_form( meanForm,  FL_PLACE_CENTER,  
+				FL_FULLBORDER,  "Watch Out!" );
+
+	cout &lt;&lt; "Get ready to Start" &lt;&lt; endl;
+	fl_do_forms(  );
+
+	cout &lt;&lt; "User selected something" &lt;&lt; endl;
+	fl_hide_form( niceForm);
+	fl_do_forms(  );
+
+	cout &lt;&lt; "The End " &lt;&lt; endl;
+	return 1;
+}
+</pre>
+
+<hr><b><center>
+Keeping Track of Buttons
+</center></b>
+
+
+<center>
+<IMG SRC="Xforms5.GIF">
+</center>
+
+
+<pre>
+int main( int argc,  char *argv[] )
+{
+	 FL_FORM *form;
+	 FL_OBJECT *yes,  *no,  *button;
+	
+	fl_initialize( argv[0],  "FormDemo",  0,  0 , &amp;argc,  argv );
+
+	form = fl_bgn_form( FL_UP_BOX, 320, 120 );
+
+		fl_add_box( FL_NO_BOX, 160, 80, 0, 0, 
+					"Do you want to Quit?" );
+		yes = fl_add_button( FL_NORMAL_BUTTON, 
+						40, 20, 80, 30, "Yes" );
+		no	= fl_add_button( FL_NORMAL_BUTTON, 
+						200, 20, 80, 30, "No" );
+	fl_end_form(	);
+
+	fl_show_form( form, FL_PLACE_MOUSE, 
+				FL_NOBORDER, NULL );
+
+	do  
+		button= fl_do_forms(  ); 
+	while ( button != yes );
+
+	fl_hide_form( form );
+	return 0;
+}
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC10">Things
+that can go on a Form
+</a></h2></center>
+
+<hr><center><h3>
+<a name="RTFToC11">Boxes</a></h3></center>
+<br>
+FL_OBJECT*  fl_add_box(boxType, XCoordinate, YCoordinate,<br>
+							width, height, label );<br>
+
+
+<center>
+<IMG SRC="Xforms6.GIF">
+</center>
+
+
+<dl><dl>
+<dt>FL_UP_BOX
+<dd>Comes out of the screen
+<dt>FL_DOWN_BOX
+<dd>Goes down into the screen
+<dt>FL_FLAT_BOX
+<dd>Flat box with no border
+<dt>FL_BORDER_BOX
+<dd>Flat box with border
+<dt>FL_FRAME_BOX
+<dd>Flat box with engraved border
+<dt>FL_SHADOW_BOX
+<dd>Flat box with a shadow
+<dt>FL_ROUNDED_BOX
+<dd>Rounded box
+<dt>FL_RFLAT_BOX
+<dd>Rounded box without border<b></b>
+<dt><b></b>FL_RSHADOW_BOX
+<dd>Rounded box with shadow
+<dt>FL_OVAL_BOX
+<dd>Box shaped like an ellipse
+<dt>FL_NO_BOX
+<dd>No box at all</dl></dl>
+
+<b><center>
+Box Example
+</center></b>
+
+<pre>
+
+#include &lt;string.h&gt;
+#include "forms.h"
+
+int main( int argc,  char *argv[] )
+{
+	FL_FORM *boxExample;
+	FL_OBJECT  plainBox;
+	FL_OBJECT  fancyBox;
+
+	fl_initialize( argv[0], "FormDemo", 0, 0, &amp;argc, argv );
+
+	boxExample = fl_bgn_form( FL_UP_BOX, 150, 150 );
+		myBox = fl_add_box( FL_BORDER_BOX, 
+						10, 10, 100, 50, "Plain Jane" );
+		fancyBox = fl_add_box( FL_FRAME_BOX, 
+						10, 70, 100, 50, "\010Look Out" );
+
+		// set box color
+		fl_set_object_color( fancyBox, FL_RED, 0 );
+
+		// set label color
+		fl_set_object_lcol( fancyBox, FL_GREEN );
+
+		// set label font size
+		fl_set_object_lsize( fancyBox, FL_LARGE_SIZE );
+
+	fl_end_form(  );
+
+	fl_show_form( boxExample,  FL_PLACE_MOUSE,  
+				FL_FULLBORDER,  "Boxes" );
+
+	fl_do_forms(  );
+	fl_hide_form( boxExample);
+	return 1;
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC12">Text</a></h3></center>
+<br>
+FL_OBJECT*  fl_add_text( textType, XCoordinate, YCoordinate,<br>
+							width, height, label );<br>
+<br>
+<br>
+textType = FL_NORMAL_TEXT<br>
+
+
+<b><center>
+Fancy Stuff?
+</center></b>
+<br>
+\010	in front of text underlines all text<br>
+
+
+<dl><dl>
+<dt>"\010Hi Mom"
+<dd>	<u>Hi Mom</u></dl></dl>
+<br>
+\010	in side of text, underlines next character<br>
+<br>
+	"Hi \010Mom"		Hi <u>M</u>om<br>
+<br>
+\n	in text gives newline
+
+<hr><center><h3>
+<a name="RTFToC13">Buttons</a></h3></center>
+<br>
+FL_OBJECT*  fl_add_button( buttonType, XCoordinate, <br>
+					YCoordinate, width, height, label );<br>
+<br>
+FL_OBJECT*  fl_add_lightbutton( buttonType, XCoordinate, <br>
+					YCoordinate, width, height, label );<br>
+<br>
+FL_OBJECT*  fl_add_roundbutton( buttonType, XCoordinate, <br>
+					YCoordinate, width, height, label );<br>
+<br>
+FL_OBJECT*  fl_add_checkbutton( buttonType, XCoordinate, <br>
+					YCoordinate, width, height, label );<br>
+<br>
+FL_OBJECT*  fl_add_bitmapbutton( buttonType, XCoordinate, <br>
+					YCoordinate, width, height, label );<br>
+<br>
+FL_OBJECT*  fl_add_pixmapbutton( buttonType, XCoordinate, <br>
+					YCoordinate, width, height, label );<br>
+<br>
+
+
+<center>
+<IMG SRC="Xforms7.GIF">
+</center>
+
+<b><center>
+Some Button Types
+</center></b>
+
+
+<pre>
+FL_NORMAL_BUTTON	Returns value when released
+
+FL_PUSH_BUTTON	Stays pushed until pushed again
+
+FL_TOUCH_BUTTON	Returns value as long as it is pushed
+
+FL_RADIO_BUTTON	Switches off other radio buttons
+
+FL_INOUT_BUTTON	Returns value when pushed and released
+
+FL_RETURN_BUTTON	Like normal button but reacts on return
+</pre>
+
+<hr><b><center>
+Pushbutton.c - An Example of Buttons
+</center></b>
+<pre>
+#include &lt;string.h&gt;<br>
+#include "forms.h"<br>
+<br>
+FL_FORM *form;<br>
+FL_OBJECT *button[8],  *box[8],  *exitButton;<br>
+<br>
+void makeform( void )<br>
+{<br>
+	int i;<br>
+	form = fl_bgn_form( FL_UP_BOX, 400, 400 );<br>
+	for ( i=0; i&lt;8; i++ )<br>
+	{<br>
+		button[i] = fl_add_button( FL_PUSH_BUTTON,<br>
+							 40, 60+40*i, 80, 30, "" );<br>
+		fl_set_object_color( button[i], FL_BLACK+i+1, <br>
+								FL_BLACK+i+1 );<br>
+		box[i] = fl_add_box( FL_DOWN_BOX, 150+30*i, <br>
+								40, 25, 320, "" );<br>
+		fl_set_object_color( box[i], FL_BLACK+i+1, <br>
+								FL_BLACK+i+1 );<br>
+		fl_hide_object( box[i] );<br>
+	}<br>
+	exitButton = fl_add_button( FL_NORMAL_BUTTON, <br>
+							40, 20, 80, 30, "Exit" );<br>
+	fl_end_form(	);<br>
+}<br>
+<br>
+int<br>
+main( int argc,  char *argv[] )<br>
+{ <br>
+	FL_OBJECT *obj;<br>
+	int i;<br>
+<br>
+	fl_initialize( argv[0],  "FormDemo",  0,  0 , &amp;argc,  argv );<br>
+<br>
+	makeform(	);<br>
+	fl_show_form( form, FL_PLACE_CENTER, <br>
+						FL_NOBORDER, NULL );<br>
+	do<br>
+	{<br>
+		obj = fl_do_forms(	);<br>
+		for ( i=0; i&lt;8; i++ )<br>
+			if ( obj == button[i] )<br>
+				if ( box[i]-&gt;visible ) <br>
+					fl_hide_object( box[i] );<br>
+				else <br>
+					fl_show_object( box[i] );<br>
+	} while ( obj != exitButton );<br>
+<br>
+	fl_hide_form( form );<br>
+	return 0;<br>
+}
+</pre>
+<hr><b><center>
+Demo 04 In case you ask
+</center></b>
+
+<center>
+<IMG SRC="Xforms8.GIF">
+</center>
+
+<pre>
+
+</pre>
+The
+following code, demo04.c, creates the above window.<br>
+Note this is created with a GUI builder
+
+<pre>
+
+#include "forms.h"
+
+FL_FORM *buttons;
+FL_OBJECT *readyobj;
+
+#include "nomail.xbm"
+#include "newmail.xbm"
+#include "crab.xpm"
+#include "crab45.xpm"
+
+static void bitmapbutton( FL_OBJECT *ob,  long q )
+{
+	int set = fl_get_button( ob );
+	fl_set_bitmapbutton_data( ob,  newmail_width,  
+		newmail_height, 
+		 set ? nomail_bits:newmail_bits ); 
+}
+
+static void pixmapbutton( FL_OBJECT *ob,  long q )
+{
+	 int set = fl_get_button( ob );
+	 fl_set_pixmapbutton_data( ob,  set ? crab45:crab );
+}
+
+
+void create_form_buttons( void )
+{
+	FL_OBJECT *obj;
+
+	if ( buttons )
+		 return;
+
+	buttons = fl_bgn_form( FL_NO_BOX, 320, 380 );
+		obj = fl_add_box( FL_UP_BOX, 0, 0, 320, 380, "" );
+
+		readyobj = obj = fl_add_button( FL_NORMAL_BUTTON, 
+					190, 15, 110, 30, "READY" );
+
+		obj = fl_add_button( FL_NORMAL_BUTTON, 
+					125, 315, 150, 35, "Button" );
+		fl_set_object_boxtype( obj, FL_SHADOW_BOX );
+		fl_set_object_color( obj, FL_GREEN, FL_RED );
+
+		obj = fl_add_bitmapbutton( FL_PUSH_BUTTON, 
+								180, 100, 80, 70, "" );
+		fl_set_object_boxtype( obj, FL_NO_BOX );
+		fl_set_object_callback( obj,  bitmapbutton, 0 );
+		fl_set_bitmapbutton_data( obj, newmail_width,
+						  newmail_height,  newmail_bits );
+
+		obj = fl_add_pixmapbutton( FL_PUSH_BUTTON, 
+								200, 60, 45, 40, "" );
+		fl_set_object_callback( obj,  pixmapbutton, 0 );
+		fl_set_pixmapbutton_data( obj, crab );
+
+		fl_bgn_group(	);
+			obj = fl_add_roundbutton( FL_RADIO_BUTTON, 
+								25, 300, 40, 50, "" );
+			fl_set_object_boxtype( obj, FL_BORDER_BOX );
+			fl_set_object_color( obj, FL_MCOL, FL_RED );
+
+			obj = fl_add_roundbutton( FL_RADIO_BUTTON, 
+									25, 255, 40, 50, "" );
+			fl_set_object_boxtype( obj, FL_BORDER_BOX );
+			fl_set_object_color( obj, FL_MCOL, FL_GREEN );
+
+			obj = fl_add_roundbutton( FL_RADIO_BUTTON, 
+									25, 205, 40, 50, "" );
+			fl_set_object_boxtype( obj, FL_BORDER_BOX );
+			fl_set_object_color( obj, FL_MCOL, FL_BLUE );
+		fl_end_group(	);
+
+		fl_bgn_group(	);
+			obj = fl_add_frame( FL_ENGRAVED_FRAME, 
+									115, 205, 75, 95, "" ); 
+			obj = fl_add_box( FL_FLAT_BOX, 
+							125, 295, 40, 10, "CheckB" );
+			obj = fl_add_checkbutton( FL_RADIO_BUTTON,
+							 120, 265, 55, 30, "Red" );
+			fl_set_object_color( obj, FL_MCOL, FL_RED );
+			obj = fl_add_checkbutton( FL_RADIO_BUTTON,
+							 120, 235, 55, 30, "Green" );
+			fl_set_object_color( obj, FL_MCOL, FL_GREEN );
+			obj = fl_add_checkbutton( FL_RADIO_BUTTON, 
+								120, 205, 55, 30, "Blue" );
+			fl_set_object_color( obj, FL_MCOL, FL_BLUE );
+		fl_end_group(	);
+
+		fl_bgn_group(	);
+
+			obj = fl_add_lightbutton( FL_RADIO_BUTTON, 
+							20, 130, 125, 35, "	Red" );
+			fl_set_object_color( obj, FL_COL1, FL_RED );
+
+			obj = fl_add_lightbutton( FL_RADIO_BUTTON, 
+								20, 95, 125, 35, "	Green" );
+			fl_set_object_color( obj, FL_COL1, FL_GREEN );
+
+			obj = fl_add_lightbutton( FL_RADIO_BUTTON, 
+								20, 60, 125, 35, "	Blue" );
+			fl_set_object_color( obj, FL_COL1, FL_BLUE );
+
+		fl_end_group(	);
+		fl_bgn_group(	);
+
+			obj = fl_add_roundbutton( FL_RADIO_BUTTON,
+								 230, 265, 55, 30, "Red" );
+			fl_set_object_color( obj, FL_MCOL, FL_RED );
+
+			obj = fl_add_frame( FL_SHADOW_FRAME, 
+								225, 205, 70, 95, "" );
+
+			obj = fl_add_roundbutton( FL_RADIO_BUTTON,
+							 230, 205, 55, 30, "Blue" );
+			fl_set_object_color( obj, FL_MCOL, FL_BLUE );
+
+			obj = fl_add_roundbutton( FL_RADIO_BUTTON, 
+								230, 235, 55, 30, "Green" );
+			fl_set_object_color( obj, FL_MCOL, FL_GREEN );
+
+			obj = fl_add_roundbutton( FL_RADIO_BUTTON, 
+								230, 265, 55, 30, "Red" );
+			fl_set_object_color( obj, FL_MCOL, FL_RED );
+		fl_end_group(	);
+	fl_end_form(	);
+}
+
+int
+main( int argc,  char *argv[] )
+{
+		fl_initialize( argv[0], "FormDemo", 0, 0, &amp;argc,  argv );
+
+		create_form_buttons(	);
+
+		fl_show_form( buttons,  FL_PLACE_CENTER,  
+								FL_NOBORDER,  0 );
+
+		while ( fl_do_forms(	) != readyobj );
+			;
+		return 0;
+}
+</pre>
+
+
+<hr><center><h3>
+<a name="RTFToC14">Sliders</a></h3></center>
+
+
+<pre>
+FL_OBJECT*  fl_add_slider( sliderType, XCoordinate, 
+						YCoordinate, width, height, label );
+
+void fl_set_slider_value( FL_OBJECT* aSlider, double value );
+
+void fl_set_slider_bounds( FL_OBJECT* aSlider, 
+				double minValue, double maxValue );
+
+double fl_get_slider_value( FL_OBJECT* aSlider  );
+</pre>
+
+
+<b><center>
+sliderType
+</center></b>
+FL_VERT_SLIDER<br>
+FL_HOR_SLIDER<br>
+<br>
+<IMG SRC="Xforms9.GIF">
+
+<pre>
+#include &lt;iostream.h&gt;
+#include &lt;string.h&gt;
+#include "forms.h"
+
+int main( int argc,  char *argv[] )
+{
+	FL_FORM*  form;
+	FL_OBJECT* slider;
+
+	fl_initialize( argv[0], "FormDemo", 0, 0, &amp;argc, argv );
+
+	form = fl_bgn_form( FL_UP_BOX, 150, 190 );
+		slider = fl_add_slider( FL_VERT_SLIDER, 30, 30, 60,
+							 120, "" );
+		 fl_set_slider_bounds( slider, -1, 1 );
+		 fl_set_slider_value( slider, 0 );
+	fl_end_form(  );
+
+	fl_show_form( form,  FL_PLACE_CENTER,  
+				FL_FULLBORDER,  "Slide" );
+
+	cout &lt;&lt; "Get ready to Start" &lt;&lt; endl;
+	fl_do_forms(  );
+
+	cout &lt;&lt; "The value is" &lt;&lt; fl_get_slider_value( slider )  &lt;&lt; endl;
+	fl_hide_form( form);
+	return 1;
+</pre>
+}
+
+<hr><center><h3>
+<a name="RTFToC15">Input
+fields
+</a></h3></center>
+<br>
+Input fields supports full emacs style editing<br>
+
+
+<pre>
+FL_OBJECT*  fl_add_input( inputType, XCoordinate, 
+						YCoordinate, width, height, label );
+</pre>
+
+
+<pre>
+void fl_set_input( FL_OBJECT* input, char* default text );
+
+void fl_set_input_color( FL_OBJECT* input, textColor, cursorColor );
+
+[const] char* fl_get_input(  FL_OBJECT* input );
+</pre>
+
+
+<pre>
+void fl_set_object_focus( FL_FORM* aForm, FL_OBJECT* input );
+
+
+</pre>
+
+<b><center>
+inputType
+</center></b>
+
+
+<pre>
+FL_NORMAL_INPUT	Any text can be typed
+FL_FLOAT_INPUT	Only float values can be typed
+FL_INT_INPUT	Only int values can be typed
+FL_MULTILINE_INPUT	Allows for multiple lines
+FL_SECRET_INPUT	Does not show text typed
+FL_HIDDEN_INPUT	Input field is invisible
+</pre>
+<br>
+<br>
+<IMG SRC="Xforms10.GIF"><br>
+
+
+<hr><center><h3>
+<a name="RTFToC16">Grouping
+Objects
+</a></h3></center>
+<br>
+FL_OBJECT*	fl_bgn_group(void)<br>
+<br>
+void 	fl_end_group(void)<br>
+
+
+<pre>
+#include &lt;string.h&gt;
+#include "forms.h"
+
+int main( int argc,  char *argv[] )
+
+	FL_FORM *buttons;
+
+	buttons = fl_bgn_form( FL_NO_BOX, 320, 380 );
+		fl_bgn_group(	);
+			fl_add_roundbutton( FL_RADIO_BUTTON, 
+								25, 300, 40, 50, "First" );
+
+			fl_add_roundbutton( FL_RADIO_BUTTON, 
+								25, 255, 40, 50, "Second" );
+
+			fl_add_roundbutton( FL_RADIO_BUTTON, 
+								25, 205, 40, 50, "Third" );
+		fl_end_group(	);
+	fl_end_form(  );
+
+	fl_show_form( buttons ,  FL_PLACE_MOUSE,  
+				FL_FULLBORDER,  "buttons " );
+
+	fl_do_forms(  );
+	fl_hide_form( buttons );
+	return 1;
+}
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC17">Hiding
+and Showing Objects
+</a></h3></center>
+<br>
+void fl_hide_object( FL_OBJECT* aThing )<br>
+<br>
+void fl_show_object( FL_OBJECT* aThing )<br>
+
+
+<pre>
+int main( int argc,  char *argv[] )
+{
+	 FL_FORM *form;
+	 FL_OBJECT *yes,  *no,  *button;
+	
+	fl_initialize( argv[0],  "FormDemo",  0,  0 , &amp;argc,  argv );
+
+	form = fl_bgn_form( FL_UP_BOX, 320, 120 );
+
+		fl_add_box( FL_NO_BOX, 160, 80, 0, 0, 
+					"Do you want to Quit?" );
+		yes = fl_add_button( FL_NORMAL_BUTTON, 
+						40, 20, 80, 30, "Yes" );
+		no	= fl_add_button( FL_NORMAL_BUTTON, 
+						200, 20, 80, 30, "No" );
+	fl_end_form(	);
+
+	fl_hide_object( yes  )
+	fl_show_form( form, FL_PLACE_MOUSE, 
+				FL_NOBORDER, NULL );
+
+	fl_do_forms(  );
+	fl_show_object( yes  );
+ 
+	do  
+		button= fl_do_forms(  ); 
+	while ( button != yes );
+
+	fl_hide_form( form );
+	return 0;
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC18">Deactivating
+and reactivating Objects
+</a></h3></center>
+<br>
+void fl_deactivate_object( FL_OBJECT* aThing )<br>
+<br>
+void fl_activate_object( FL_OBJECT* aThing )<br>
+
+
+<pre>
+int main( int argc,  char *argv[] )
+{
+	 FL_FORM *form;
+	 FL_OBJECT *yes,  *no,  *button;
+	
+	fl_initialize( argv[0],  "FormDemo",  0,  0 , &amp;argc,  argv );
+
+	form = fl_bgn_form( FL_UP_BOX, 320, 120 );
+
+		fl_add_box( FL_NO_BOX, 160, 80, 0, 0, 
+					"Do you want to Quit?" );
+		yes = fl_add_button( FL_NORMAL_BUTTON, 
+						40, 20, 80, 30, "Yes" );
+		no	= fl_add_button( FL_NORMAL_BUTTON, 
+						200, 20, 80, 30, "No" );
+	fl_end_form(	);
+
+	fl_deactivate_object( yes  )
+	fl_set_object_color( yes, FL_INACTIVE_COL );
+	fl_show_form( form, FL_PLACE_MOUSE, 
+				FL_NOBORDER, NULL );
+
+	fl_do_forms(  );
+	fl_activate_object( yes );
+	fl_set_object_color( yes, FL_TOMATO );
+
+	fl_do_forms(  );
+	return 0;
+}
+
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC19">Changing
+Attributes
+</a></h2></center>
+
+<hr><center><h3>
+<a name="RTFToC20">Color</a></h3></center>
+
+
+<pre>
+void fl_set_object_color( FL_OBJECT* aThing, color1, color2 );
+
+</pre>
+<TABLE BORDER>
+	<TR>
+		<TD><b>Item</b></TD><TD><b>Color1</b></TD><TD><b>Color2</b></TD>
+	</TR>
+	<TR>
+		<TD>box</TD><TD>Box color</TD><TD>not used</TD>
+	</TR>
+	<TR>
+		<TD>text</TD><TD>Text color</TD><TD>not used</TD>
+	</TR>
+	<TR>
+		<TD>buttons</TD><TD>color when released</TD><TD>color when pushed</TD>
+	</TR>
+	<TR>
+		<TD>light buttons</TD><TD>light off</TD><TD>light on</TD>
+	</TR>
+	<TR>
+		<TD>bitmap button</TD><TD>box color</TD><TD>bitmap color</TD>
+	</TR>
+	<TR>
+		<TD>slider</TD><TD>background color</TD><TD>slider color</TD>
+	</TR>
+	<TR>
+		<TD>input </TD><TD>not selected</TD><TD>when selected</TD>
+	</TR>
+</TABLE>
+
+<b><center>
+Some Colors
+</center></b>
+
+
+<pre>
+	FL_BLACK, 
+	FL_RED, 
+	FL_GREEN, 
+	FL_YELLOW, 
+	FL_BLUE, 
+	FL_MAGENTA, 
+	FL_CYAN, 
+	FL_WHITE, 
+
+	FL_TOMATO, 
+	FL_INDIANRED, 
+	FL_SLATEBLUE, 
+
+	FL_COL1, 
+	FL_RIGHT_BCOL, 
+	FL_BOTTOM_BCOL, 
+	FL_TOP_BCOL, 
+	FL_LEFT_BCOL, 
+	FL_MCOL, 
+
+	FL_INACTIVE, 
+	FL_PALEGREEN, 
+	FL_DARKGOLD, 
+
+	FL_ORCHID, 
+	FL_DARKCYAN, 
+	FL_DARKTOMATO, 
+	FL_DARKORANGE, 
+	FL_DEEPPINK, 
+	FL_CHARTREUSE, 
+	FL_DARKVIOLET, 
+	FL_SPRINGGREEN, 
+	FL_DOGERBLUE, 
+</pre>
+
+
+<hr><center><h3>
+<a name="RTFToC21">Bounding
+Boxes
+</a></h3></center>
+
+
+<pre>
+void fl_set_object_bottype( FL_OBJECT* aThing, int boxtype );
+
+
+</pre>
+
+<b><center>
+boxtype 
+</center></b>
+
+
+<dl><dl>
+<dt>FL_UP_BOX
+<dd>Comes out of the screen
+<dt>FL_DOWN_BOX
+<dd>Goes down into the screen
+<dt>FL_FLAT_BOX
+<dd>Flat box with no border
+<dt>FL_BORDER_BOX
+<dd>Flat box with border
+<dt>FL_FRAME_BOX
+<dd>Flat box with engraved border
+<dt>FL_SHADOW_BOX
+<dd>Flat box with a shadow
+<dt>FL_ROUNDED_BOX
+<dd>Rounded box
+<dt>FL_RFLAT_BOX
+<dd>Rounded box without border<b></b>
+<dt><b></b>FL_RSHADOW_BOX
+<dd>Rounded box with shadow
+<dt>FL_OVAL_BOX
+<dd>Box shaped like an ellipse
+<dt>FL_NO_BOX
+<dd>No box at all</dl></dl>
+
+<pre>
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC22">Label
+(Text) Attributes
+</a></h3></center>
+
+<b><center>
+Label Color
+</center></b>
+
+
+<pre>
+void fl_set_object_lcol( FL_OBJECT* aThing, FL_COLOR color );
+
+
+
+
+</pre>
+
+<b><center>
+Label Size
+</center></b>
+
+
+<pre>
+void fl_set_object_lsize( FL_OBJECT* aThing, int LabelSize );
+
+
+</pre>
+<TABLE BORDER>
+	<TR>
+		<TD>FL_TINY_SIZE</TD><TD>8pt</TD>
+	</TR>
+	<TR>
+		<TD>FL_SMALL_SIZE</TD><TD>10pt</TD>
+	</TR>
+	<TR>
+		<TD>FL_NORMAL_SIZE</TD><TD>12pt</TD>
+	</TR>
+	<TR>
+		<TD>FL_MEDUIM_SIZE</TD><TD>14pt</TD>
+	</TR>
+	<TR>
+		<TD>FL_LARGE_SIZE</TD><TD>18pt</TD>
+	</TR>
+	<TR>
+		<TD>FL_HUGE_SIZE</TD><TD>24pt</TD>
+	</TR>
+</TD>
+	</TR>
+</TABLE>
+
+<b><center>
+Font Style
+</center></b>
+
+
+<pre>
+void fl_set_object_lstyle( FL_OBJECT* aThing, int FontStyle );
+
+
+</pre>
+<TABLE BORDER>
+	<TR>
+		<TD>FL_NORMAL_STYLE</TD><TD>Normal text</TD>
+	</TR>
+	<TR>
+		<TD>FL_BOLD_STYLE</TD><TD><b>Boldface</b></TD>
+	</TR>
+	<TR>
+		<TD>FL_ITALIC_STYLE</TD><TD><i>Italic</i></TD>
+	</TR>
+	<TR>
+		<TD>FL_BOLDITALIC_STYLE</TD><TD><b><i>Bold Italic</i></b></TD>
+	</TR>
+<b><i></i></b></TD>
+	</TR>
+	<TR>
+		<TD>FL_FIXED_STYLE</TD><TD>Fixed width</TD>
+	</TR>
+	<TR>
+		<TD>FL_FIXEDBOLD_STYLE</TD>
+	</TR>
+	<TR>
+		<TD>FL_FIXEDITALIC_STYLE</TD>
+	</TR>
+	<TR>
+		<TD>FL_FIXEDBOLDITALIC_STYLE</TD>
+	</TR>
+<b><i></i></b></TD>
+	</TR>
+<b><i></i></b>	<TR>
+		<TD>FL_TIMES_STYLE</TD><TD>Times-Roman</TD>
+	</TR>
+	<TR>
+		<TD>FL_TIMESBOLD_STYLE</TD>
+	</TR>
+	<TR>
+		<TD>FL_TIMESITALIC_STYLE</TD>
+	</TR>
+	<TR>
+		<TD>FL_TIMESBOLDITALIC_STYLE<b><i></i></b></TD>
+	</TR>
+<b><i></i></b></TD>
+	</TR>
+	<TR>
+		<TD>FL_SHADOW_STYLE</TD>
+	</TR>
+	<TR>
+		<TD>FL_ENGRAVED_STYLE</TD>
+	</TR>
+	<TR>
+		<TD>FL_EMBOSSED_STYLE</TD>
+	</TR>
+</TABLE>
+
+<hr><center><h3>
+<a name="RTFToC23">Some
+Goodies
+</a></h3></center>
+
+<pre>
+#include "forms.h"
+
+int main( int argc,  char *argv[] )
+{
+	int answer;
+	int NumberOfButtons;	// range 1, 2, 3
+	char* UserText ;
+
+	fl_show_message("Line one of messge", "Line two of messge", 
+					"Line 3 of messge");
+
+</pre>
+
+<center>
+<IMG SRC="Xforms11.GIF">
+</center>
+<br>
+
+
+<pre>
+	const int CENTERED = 1;
+	const int NOTCENTERED = 0;
+	fl_show_alert("Line one of messge", "Line two of messge", 
+					"Line 3 of messge", CENTERED );
+
+</pre>
+
+<center>
+<IMG SRC="Xforms12.GIF">
+</center>
+
+
+<pre>
+	answer = fl_show_question("Answer = 1 if user selects yes", 
+				"Answer = 0 if user selects no", "");
+
+</pre>
+
+<center>
+<IMG SRC="Xforms13.GIF">
+</center>
+
+
+<pre>
+	NumberOfButtons = 2;	
+	answer = fl_show_question("Line 1", "Line 2", "Line3",
+			NumberOfButtons , "Button label 1", 
+			"Button label 2", "" );
+
+</pre>
+
+<center>
+<IMG SRC="Xforms14.GIF">
+</center>
+
+
+<pre>
+	UserText = fl_show_input("The question", "Default Answer" );
+
+</pre>
+
+<center>
+<IMG SRC="Xforms15.GIF">
+</center>
+
+<pre>
+	return 1;
+}
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC24">Interaction
+- Callbacks
+</a></h2></center>
+
+<pre>
+
+void yesButtonPressed( FL_OBJECT*  theButton, long NotUsed) {
+	cout &lt;&lt; "The yes button was pressed" &lt;&lt; endl;
+	exit(0);
+};
+
+void noButtonPressed( FL_OBJECT*  theButton, long color) {
+	cout &lt;&lt; "The no button was pressed" &lt;&lt; endl;
+	fl_set_object_color( theButton,  color, 	color); 
+};
+
+int main( int argc,  char *argv[] )
+{
+	 FL_FORM *form;
+	 FL_OBJECT *yes,  *no,  *button;
+	
+	fl_initialize( argv[0],  "FormDemo",  0,  0 , &amp;argc,  argv );
+
+	form = fl_bgn_form( FL_UP_BOX, 320, 120 );
+
+		fl_add_box( FL_NO_BOX, 160, 80, 0, 0, "Quit?" );
+		yes = fl_add_button(FL_NORMAL_BUTTON, 
+								40, 20, 80, 30, "Yes" );
+
+		fl_set_object_callback( yes, yesButtonPressed, 0 );
+
+		no	= fl_add_button( FL_NORMAL_BUTTON, 
+									200, 20, 80, 30, "No" );
+		fl_set_object_callback( no, noButtonPressed, 
+								(long) FL_RED);
+	fl_end_form(	);
+
+	fl_show_form( form, FL_PLACE_MOUSE, 
+				FL_NOBORDER, NULL );
+
+	fl_do_forms(  ); 
+	return 0;
+}
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC25">Callback
+with Objects
+</a></h3></center>
+
+<pre>
+#include &lt;iostream.h&gt;
+#include &lt;string.h&gt;
+#include "forms.h"
+
+class Counter {
+	public:
+		void increase() { count++;};
+		void decrease() { count--;};
+		Counter() {count = 0;};
+		int getCount() { return count;};
+	private:
+		int count;
+
+};
+
+void decreaseButtonPressed( FL_OBJECT* bttn, long counterPointer) {
+
+	Counter* CurrentCount = (Counter*) counterPointer;
+
+	CurrentCount -&gt;decrease();
+
+	cout &lt;&lt; "The count is"  &lt;&lt; CurrentCount -&gt;getCount() &lt;&lt; endl;
+};
+
+void increaseButtonPressed( FL_OBJECT* bttn, long counterPointer) {
+
+	Counter* CurrentCount = (Counter*) counterPointer;
+
+	CurrentCount -&gt;increase();
+
+	cout &lt;&lt; "The count is"  &lt;&lt; CurrentCount -&gt;getCount() &lt;&lt; endl;
+};
+int main( int argc,  char *argv[] )
+{
+	 FL_FORM *form;
+	 FL_OBJECT *increase,  *decrease;
+	Counter TheCount;
+	
+	fl_initialize( argv[0],  "FormDemo",  0,  0 , &amp;argc,  argv );
+
+	form = fl_bgn_form( FL_UP_BOX, 320, 120 );
+
+		fl_add_box( FL_NO_BOX, 160, 80, 0, 0, 
+					"Do you want to Quit?" );
+		increase = fl_add_button( FL_NORMAL_BUTTON, 
+						40, 20, 80, 30, "Increase" );
+
+		fl_set_object_callback( increase, increaseButtonPressed, 
+							(long) &amp;TheCount );
+
+		decrease = fl_add_button( FL_NORMAL_BUTTON, 
+						200, 20, 80, 30, "Decrease" );
+
+		fl_set_object_callback( decrease, decreaseButtonPressed, 
+							(long) &amp;TheCount );
+		fl_end_form(	);
+
+	fl_show_form( form, FL_PLACE_MOUSE, 
+				FL_FULLBORDER, NULL );
+
+	fl_do_forms(  ); 
+	return 0;
+}
+</pre>
+<br>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://cs.sdsu.edu:8080/cs/coursesFall95/cs596_1/notes/NewXform/Xforms.html&width=5>
+</center>
+</body></html>

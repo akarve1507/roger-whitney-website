@@ -1,0 +1,841 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 21, CORBA IDL part 2
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+CORBA IDL part 2</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 21, CORBA IDL part 2 </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="CORBAidl2.html#RTFToC1">References</a><ol>
+<li><a href="CORBAidl2.html#RTFToC2"> Operations</a><ol>
+<li><a href="CORBAidl2.html#RTFToC3"> Java Mapping to Parameters</a>
+<li><a href="CORBAidl2.html#RTFToC4"> Oneway Operation</a>
+<li><a href="CORBAidl2.html#RTFToC5"> Attributes</a>
+<li><a href="CORBAidl2.html#RTFToC6"> Exceptions</a>
+<li><a href="CORBAidl2.html#RTFToC7"> Standard CORBA Exceptions</a></ol>
+<li><a href="CORBAidl2.html#RTFToC8"> Constructed Types</a><ol>
+<li><a href="CORBAidl2.html#RTFToC9"> Structures</a>
+<li><a href="CORBAidl2.html#RTFToC10"> Typedef</a>
+<li><a href="CORBAidl2.html#RTFToC11"> Enumerations</a></ol>
+<li><a href="CORBAidl2.html#RTFToC12"> Template Types</a><ol>
+<li><a href="CORBAidl2.html#RTFToC13">Strings</a>
+<li><a href="CORBAidl2.html#RTFToC14"> Sequence</a>
+<li><a href="CORBAidl2.html#RTFToC15"> Fixed Point Types</a></ol>
+<li><a href="CORBAidl2.html#RTFToC16"> Arrays</a></ol></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+CORBA Specification V2.1 Chapter 3 OMG IDL Syntax and Semantics, August 1997<br>
+ <br>
+CORBA Specification V2.2 Chapter 24, Mapping of OMG IDL to Java, February
+1998<br>
+<br>
+<i>OrbixWeb Programmer's Guide</i>, IONA Technologies PLC, November 1997,
+chapter 5 Introduction to CORBA IDL, chapter 6 IDL to Java Mapping pp 79 -
+140<br>
+<br>
+Iona's IDL compiler<br>
+ <br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 21, CORBA IDL part 2 Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC2">
+Operations
+</a></h3></center>
+<br>
+CORBA supports three type of parameter passing<br>
+<br>
+in
+
+<dl><dl>
+<dt>parameter is passed into the operation from the caller
+<dt></dl></dl>
+out
+
+<dl><dl>
+<dt>parameter is passed out of the operation to the caller, but no value is
+passed in</dl></dl>
+<br>
+inout
+
+<dl><dl>
+<dt>parameter is passed into the operation and returned to the caller
+<dt></dl></dl>
+<br>
+An implementation should not attempt to modify an in parameter<br>
+<br>
+The ability to even attempt to change an in parameter is language specific, the
+effect  is undefined<br>
+<br>
+If an exception is raised in the operation the values of the return, an any out
+and inout parameters is not defined<br>
+<br>
+When an unbounded string or sequence is passed as an inout parameter, the
+returned value cannot be longer than the input value<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 21, CORBA IDL part 2 Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC3">
+Java Mapping to Parameters
+</a></h3></center>
+<br>
+Java uses a Holder class to implement out and inout parameters<br>
+
+
+<b><center>
+The IDL
+</center></b>
+
+<pre>
+interface In_Out_Examples
+   {
+   void just_out( out short a);
+   void in_out( inout string b);
+   void just_in( in char c);
+   };
+</pre>
+
+
+<b><center>
+The Java generated interface
+</center></b>
+
+<pre>
+public interface In_Out_Examples
+    extends org.omg.CORBA.Object
+{
+    public void just_out(org.omg.CORBA.ShortHolder a) ;
+    public void in_out(org.omg.CORBA.StringHolder b) ;
+    public void just_in(char c) ;
+    public java.lang.Object _deref() ;
+}
+</pre>
+
+
+<b><center>
+Holder class for built-in types
+</center></b>
+
+<pre>
+package org.omg.CORBA
+final public class ShortHolder
+   {
+   public short value;
+   public ShortHolder() {}
+   public ShortHolder(short initial)
+      {
+      value = initial;
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 21, CORBA IDL part 2 Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Using the Holder
+</center></b>
+
+
+<pre>
+class SampleUse
+   {
+   public void aMethod()
+      {
+      In_Out_Examples sample = get_A_real_object();
+      ShortHolder out = new ShortHolder();
+      sample.just_out( out);
+      short theRealValue = out.value;
+      }
+   }
+</pre>
+
+
+<pre>
+class In_Out_Examples extends _In_Out_ExamplesImplBase
+   {
+   public void just_out(org.omg.CORBA.ShortHolder a)
+      {
+      a.value = (short) 3;
+      }
+
+   etc.
+   }
+</pre>
+
+
+<b><center>
+Template for all Holder classes of built-in types
+</center></b>
+
+
+<pre>
+final public class &lt;Type&gt;Holder
+   {
+   public &lt;type&gt; value;
+   public &lt;Type&gt;Holder() {}
+   public &lt;Type&gt;Holder(&lt;type&gt; intial)
+      {
+      value = initial;
+      }
+   }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 21, CORBA IDL part 2 Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Holders and User Defined Types
+</center></b>
+<br>
+All user defined types also need holders for when they are passed as parameters
+or return types<br>
+<br>
+
+
+<b><center>
+Example of Holder for user defined types
+</center></b>
+
+
+<pre>
+// Generated by IDL compiler
+
+import IE.Iona.OrbixWeb._OrbixWeb;
+
+public final class In_Out_ExamplesHolder
+     implements org.omg.CORBA.portable.Streamable
+{
+    public In_Out_Examples value;
+
+    public In_Out_ExamplesHolder() {}
+
+    public In_Out_ExamplesHolder(In_Out_Examples value) {
+        this.value = value;
+    }
+    public void _read (org.omg.CORBA.portable.InputStream _stream) {
+        value = In_Out_ExamplesHelper.read(_stream);
+    }
+    public void _write (org.omg.CORBA.portable.OutputStream _stream) {
+        In_Out_ExamplesHelper.write(_stream, value);
+    }
+    public org.omg.CORBA.TypeCode _type () {
+        return In_Out_ExamplesHelper.type();
+    }
+}
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 21, CORBA IDL part 2 Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC4">
+Oneway Operation
+</a></h3></center>
+<br>
+A oneway method does not block on a response from the server object<br>
+<br>
+The method is not guaranteed to be delivered<br>
+<br>
+The invocation semantics are "best-effort", which implies the method will
+invoked at most once<br>
+<br>
+A oneway operation can not return a value or contain out or inout parameters or
+explicitly raise an exception<br>
+<br>
+
+
+<pre>
+interface No_Blocking_Here
+   {
+   oneway void no_reply( in string message);
+   };
+
+
+</pre>
+
+<b><center>
+Java Mapping
+</center></b>
+
+<pre>
+// Java generated by the OrbixWeb IDL compiler
+
+public interface No_Blocking_Here
+    extends org.omg.CORBA.Object
+{
+    public void no_reply(String message) ;
+
+    public java.lang.Object _deref() ;
+}
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 21, CORBA IDL part 2 Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC5">
+Attributes
+</a></h3></center>
+<br>
+Attributes are logically equivalent to a pair of accessor functions<br>
+<br>
+A readonly attribute means just produce the get accessor methods<br>
+
+
+<pre>
+interface Account
+   {
+   readonly attribute float balance;
+   attribute string name;
+   };
+</pre>
+
+
+<b><center>
+Java Mapping
+</center></b>
+
+
+<pre>
+// Java generated by the OrbixWeb IDL compiler
+
+public interface Account
+    extends org.omg.CORBA.Object
+{
+    public float balance();
+
+    public String name();
+    public void name(String value);
+
+    public java.lang.Object _deref() ;
+}
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 21, CORBA IDL part 2 Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC6">
+Exceptions
+</a></h3></center>
+<br>
+User defined exceptions are checked<br>
+
+
+<pre>
+module University
+   {
+   exception party_time { string event; };
+   exception break { short term; short year; };
+   interface partyAnimal
+      {
+      void study( in string man) raises (party_time, break);
+      };
+   };
+
+</pre>
+
+<b><center>
+Java Mapping
+</center></b>
+
+
+<pre>
+// Java generated by the OrbixWeb IDL compiler
+
+package University;
+
+public interface partyAnimal
+    extends org.omg.CORBA.Object
+{
+    public void study(String man)
+        throws University.party_time, University._break;
+
+    public java.lang.Object _deref() ;
+}</pre>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 21, CORBA IDL part 2 Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<pre> // Java generated by the OrbixWeb IDL compiler
+package University;
+
+public final class party_time
+    extends org.omg.CORBA.UserException
+    implements java.lang.Cloneable
+{
+    public String event;
+
+    public party_time() {
+        super();
+    }
+
+    public party_time(String event) {
+        super();
+        this.event = event;
+    }
+
+    public java.lang.Object clone() { code removed }
+}
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 21, CORBA IDL part 2 Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC7">
+Standard CORBA Exceptions
+</a></h3></center>
+<br>
+<IMG SRC="CORBAidl21.gif"><br>
+<br>
+All predefined (standard) CORBA exceptions are unchecked<br>
+<br>
+A standard CORBA exception may not be listed in a raises <br>
+<br>
+All standard CORBA includes a completion_status code which takes on one of the
+following values:<br>
+<br>
+COMPLETED_YES
+
+<dl><dl>
+<dt>Object implementation completed processing prior to exception being raised
+<dt></dl></dl>
+COMPLETED_NO
+
+<dl><dl>
+<dt>Object implementation was never initiated prior to exception being
+raised</dl></dl>
+<br>
+COMPLETED_MAYBE
+
+<dl><dl>
+<dt>Status of the implementation is indeterminate</dl></dl>
+<br>
+Each standard exception includes a minor code to designate the subcategory of
+the exception<br>
+<br>
+The values used for the minor code are left to each ORB implementation
+
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 21, CORBA IDL part 2 Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<pre>package org.omg.CORBA;
+
+abstract public class SystemException extends 
+      java.lang.RunTimeException {
+   public int minor;
+   public CompletionStatus completed;
+
+   protected SystemException( String reason,
+                                 int minor,
+                                 CompletionStatus status) {
+      super( reason );
+      this.minor = minor;
+      this.status = status;
+   }
+}
+
+</pre>
+CompletionStatus
+is defined by the IDL:<br>
+
+
+<pre>
+enum CompletionStatus { COMPLETED_YES,
+                  COMPLETED_NO,
+                  COMPLETED_MAYBE};
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 21, CORBA IDL part 2 Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC8">
+Constructed Types
+</a></h3></center>
+<br>
+There are three constructed types:
+
+<dl><dl>
+<dt>Structures
+<dt>Enumerations
+<dt>Discriminated Unions</dl></dl>
+
+
+<pre>
+module ConstructedTypes {
+   struct Time {
+      short hour;
+      short minute;
+      short second;
+   };
+   
+   typedef Time CORBA_Time;
+
+   enum Grades {A, B, Forget_it};
+
+};
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 21, CORBA IDL part 2 Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC9">
+Structures
+</a></h3></center>
+
+
+<pre>
+module ConstructedTypes {
+   struct Time {
+      short hour;
+      short minute;
+      short second;
+   };
+   
+   typedef Time CORBA_Time;
+};
+</pre>
+
+<b><center>
+The Java Mapping
+</center></b>
+
+<pre>
+// Java generated by the OrbixWeb IDL compiler
+
+package ConstructedTypes;
+
+public final class Time
+    implements java.lang.Cloneable  {
+    public short hour;
+    public short minute;
+    public short second;
+
+    public Time () {}
+
+    public Time (short hour,short minute,short second) {
+        this.hour = hour;
+        this.minute = minute;
+        this.second = second;
+    }
+
+    public java.lang.Object clone() { code removed    }
+}
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 21, CORBA IDL part 2 Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC10">
+Typedef
+</a></h3></center>
+
+
+<pre>
+module ConstructedTypes {
+   struct Time {
+      short hour;
+      short minute;
+      short second;
+   };
+   
+   typedef Time CORBA_Time;
+
+   interface test {
+      CORBA_Time when();
+   };
+};
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 21, CORBA IDL part 2 Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC11">
+Enumerations
+</a></h3></center>
+<br>
+A maximum of 2<sup>32</sup> items can defined in an enumeration<br>
+
+
+<pre>
+module ConstructedTypes
+   {
+   enum Grades {A, B, Forget_it};
+    };
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 21, CORBA IDL part 2 Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ The Java Mapping
+</center></b>
+
+<pre>
+// Java generated by the OrbixWeb IDL compiler
+
+package ConstructedTypes;
+
+public final class Grades
+    implements java.lang.Cloneable
+{
+    public static final int _A = 0;
+    public static final Grades A = new Grades(_A);
+    public static final int _B = 1;
+    public static final Grades B = new Grades(_B);
+    public static final int _Forget_it = 2;
+    public static final Grades Forget_it = new Grades(_Forget_it);
+
+    public static final Grades IT_ENUM_MAX = new Grades(Integer.MAX_VALUE);
+
+    public int value () {
+        return ___value;
+    }
+
+   public static Grades from_int (int value) {
+        switch (value) {
+            case _A : return A;
+            case _B : return B;
+            case _Forget_it : return Forget_it;
+            default :
+               throw new org.omg.CORBA.BAD_PARAM("Enum out of range");
+        }
+    }
+
+    private Grades (int value) {
+        ___value = value;
+    }
+
+    private int ___value;
+
+    public java.lang.Object clone(){
+        return from_int(___value);
+    }
+}
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide17">Doc 21, CORBA IDL part 2 Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC12">
+Template Types
+</a></h3></center>
+<br>
+There are three template types:<br>
+
+
+<dl><dl>
+<dt>Sequences
+<dt>Strings
+<dt>Fixed point </dl></dl>
+
+<center><h4>
+<a name="RTFToC13">Strings</a></h3></center>
+
+
+<pre>
+interface Bank {
+   // unbonded string
+   readonly attribute string address;
+
+   // bounded size string
+   readonly attribute string first_name&lt;10&gt;;
+
+   // string using wchars
+   readonly attribute wstring last_name&lt;5&gt;;
+};
+</pre>
+<br>
+<br>
+OMG IDL strings are mapped to java.lang.String<br>
+<br>
+Since java strings do not have bounds, IDL strings passed to/from operations
+are check for size<br>
+<br>
+If the actual size is larger than the OMG IDL string allows, a run time
+exception is thrown<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide18">Doc 21, CORBA IDL part 2 Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC14">
+Sequence
+</a></h3></center>
+<br>
+A sequence is one-dimensional array with a maximum size and length<br>
+<br>
+A sequence must be named by an IDL typedef declaration before it can be used as
+the type of an IDL attribute or operation parameter<br>
+<br>
+OMG IDL sequences are mapped to java arrays<br>
+<br>
+Since java arrays do not have bounds, IDL arrays passed to/from operations are
+check for size<br>
+<br>
+If the actual size is larger than the OMG IDL arrays allows, a run time
+exception is thrown<br>
+
+
+<pre>
+interface Account {
+   readonly attribute string name;
+};
+
+struct Accounts {
+   // bounded
+   sequence&lt;Account, 10&gt; acountList;
+   // unbounded
+   sequence&lt;short&gt; ID;
+};
+
+typedef sequence&lt;long&gt; accountNmbers;
+
+interface Bank {
+   void accountList( out accountNmbers list);
+};
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide19">Doc 21, CORBA IDL part 2 Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Java Mappings
+</center></b>
+
+
+<pre>
+// Java generated by the OrbixWeb IDL compiler
+//
+
+import Account;
+import AccountHelper;
+import AccountHolder;
+import _AccountOperations;
+import _AccountStub;
+
+public final class Accounts
+    implements java.lang.Cloneable
+{
+    public Account[] acountList;
+    public short[] ID;
+
+    public Accounts () {}
+
+    public Accounts (Account[] acountList,short[] ID) {
+        this.acountList = acountList;
+        this.ID = ID;
+    }
+
+    public java.lang.Object clone() { code removed    }
+}
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide20">Doc 21, CORBA IDL part 2 Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC15">
+Fixed Point Types
+</a></h3></center>
+<br>
+Not supported by Java mappings at this time<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide21">Doc 21, CORBA IDL part 2 Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC16">
+Arrays
+</a></h3></center>
+<br>
+Array can be multi-dimensional and have fixed size<br>
+<br>
+An array must be named by an IDL typedef declaration before it can be used as
+the type of an IDL attribute or operation parameter<br>
+<br>
+Arrays are mapped to java arrays<br>
+
+
+<pre>
+typedef short BankCode[4];
+
+typedef long multi[2, 4];
+
+interface Sample {
+   readonly attribute BankCode code;
+};
+
+</pre>
+
+<b><center>
+Java Mapping for Sample
+</center></b>
+
+<pre>
+// Java generated by the OrbixWeb IDL compiler
+
+import BankCodeHelper;
+import BankCodeHolder;
+
+public interface Sample
+    extends org.omg.CORBA.Object
+{
+    public short[] code();
+    public java.lang.Object _deref() ;
+}
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide22">Doc 21, CORBA IDL part 2 Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Java Holder for BankCode
+</center></b>
+<br>
+Since each OMG IDL type needs a Holder and a Helper, they are generated for the
+type BankCode, even though it is mapped to an array<br>
+<br>
+
+
+<pre>
+// Java generated by the OrbixWeb IDL compiler
+
+import IE.Iona.OrbixWeb._OrbixWeb;
+
+public final class BankCodeHolder
+     implements org.omg.CORBA.portable.Streamable
+{
+    public short[] value;
+    public BankCodeHolder() {}
+
+    public BankCodeHolder(short[] value) {
+        this.value = value;
+    }
+    public void _read ( blah) { code removed }
+    public void _write (blah) { code removed }
+    public org.omg.CORBA.TypeCode _type ()
+      { code removed }
+}
+
+</pre>
+  
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/CORBAidl2/CORBAidl2.html&width=0&type=alt>
+</sub> visitors since 19-Mar-98
+</center>
+

@@ -1,0 +1,298 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 18, Some RMI Patterns
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Some RMI Patterns</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 18, Some RMI Patterns </h3></center>
+
+  
+ 
+<TITLE></TITLE>
+ 
+ 
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>References </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Client-Dispatcher-Server </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Context </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Structure </TD><TD> slide #    3</TD></TR>
+<TR VALIGN=top><TD>...Dynamics </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>...Variants </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>...Know Uses </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Proxy </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>...Structure </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>...Dynamics </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>...Reasons for Object Proxies </TD><TD> slide #   11</TD></TR>
+</TABLE>
+<A NAME="XXYXX"></A><P>
+<CENTER><B><H1>References</H1>
+</B></CENTER><BR>
+<I>Pattern-Oriented Software: A System of Patterns</I>, Buschman, Meunier,
+Rohnert, Sommerlad, Stal, 1996, pp 323-338 (Client-Dispacther-Server),
+pp 263-275 (Proxy)<P>
+<I>Design Patterns: Elements of Reusable Object-Oriented Software</I>, Gamma,
+Helm, Johnson, Vlissides, 1995, pp 207-218<P>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 18, Some RMI Patterns Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H1> Client-Dispatcher-Server</H1>
+</B></CENTER><CENTER><B><H2>Context</H2>
+</B></CENTER><BR>
+A software system integrating a client with a set of
+distributed servers, with the servers running locally or
+distributed over a network<P>
+<CENTER><B>Problem<BR>
+</B></CENTER>How to find the servers?<P>
+A  client should be able to use a  service independent of
+the location of the service provider (server)<P>
+The  code implementing the functional core of a client
+should be separate from the code use to establish a
+connection with the server<P>
+<CENTER><B>Solution<BR>
+</B></CENTER>Provide a dispatcher components to act as an
+intermediate layer between clients and servers<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 18, Some RMI Patterns Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Structure</H2>
+</B></CENTER><BR>
+<CENTER><IMG SRC="cdsStructure.gif" ALT="Client-Dispatcher-Server Structure" WIDTH=466 HEIGHT=271 ALIGN=baseline><BR>
+</CENTER><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 18, Some RMI Patterns Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Dynamics</H2>
+</B></CENTER><CENTER><IMG SRC="cdsDynamics.gif" ALT="client-dispacther-server dynamics" WIDTH=505 HEIGHT=350 ALIGN=baseline><BR>
+</CENTER><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 18, Some RMI Patterns Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Variants</H2>
+</B></CENTER><CENTER><B>Distributed Dispatchers<BR>
+</B></CENTER><BR>
+Each machine has its own dispatcher<P>
+When a client needs to connection to a server on a
+remote machine:<BR>
+<DL>
+<DD>The client connections to its local dispatcher<P>
+<DD>The local dispatcher connects to the remote
+dispatcher<P>
+<DD>The remote dispatcher returns the server
+communication channel to the local dispatcher<P>
+<DD>The local dispatcher returns to server
+communication channel to the client<P>
+<DD>The client now uses the communication channel to
+interact with the remote server</DL>
+<BR>
+<CENTER><B>Communication Managed by clients<BR>
+</B></CENTER><BR>
+The dispatcher returns the physical server location to the
+client<P>
+The client manages all the communication with the
+server including opening the communication channel<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 18, Some RMI Patterns Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Variants Continued<BR>
+</B></CENTER><CENTER><B>Heterogeneous Communication<BR>
+</B></CENTER><BR>
+Different servers use different communication
+mechanisms<P>
+<DL>
+<DD>Sockets<BR>
+<DD>Pipes</DL>
+<BR>
+When a server registers itself with the dispatcher it
+specifies the communication mechanism it supports<P>
+<BR>
+<CENTER><B>Client-Dispatcher-Service<BR>
+</B></CENTER><BR>
+Clients request a service from the dispatcher<P>
+The dispatcher looks up all servers that provide that
+service and opens a communication channel to one of
+those servers<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 18, Some RMI Patterns Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Consequences</H2>
+</B></CENTER><CENTER><B>Benefits<BR>
+</B></CENTER><BR>
+<UL>
+<LI> Exchangeability of servers<P>
+</UL><DL>
+<DD>Servers can be added or modified without
+modifications to the dispatcher or clients<P>
+</DL><UL>
+<LI> Location and migration transparency<P>
+</UL><DL>
+<DD>Servers can be dynamically migrated to other
+machines as long as a client is not connected to the
+server<P>
+</DL><UL>
+<LI> Re-configuration<P>
+</UL><DL>
+<DD>Decisions about where and which servers are part of
+the system can be decided have start-up time or
+later<P>
+</DL><UL>
+<LI> Fault Tolerance<P>
+</UL><DL>
+<DD>A new server can be activated on a different
+machine when there is a network or server failure</DL>
+<BR>
+<CENTER><B>Liabilities<BR>
+</B></CENTER><BR>
+<UL>
+<LI> Dispatcher overhead<P>
+<LI> Sensitivity to change in the interfaces of the
+dispatcher<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 18, Some RMI Patterns Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Know Uses</H2>
+</B></CENTER></UL>
+Sun's  implementation of remote procedure calls (RPC)<P>
+Java's RMI<P>
+OMG Corba<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 18, Some RMI Patterns Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H1>Proxy</H1>
+</B></CENTER><BR>
+proxy <I>n.</I> pl <B>prox-ies</B> The agency for a person who acts as
+a substitute for another person, authority to act for
+another<P>
+<CENTER><B><H2>Structure</H2>
+</B></CENTER><CENTER><IMG SRC="proxyStructure.gif" ALT="Proxy Structure" WIDTH=508 HEIGHT=169 ALIGN=baseline><BR>
+</CENTER><BR>
+<CENTER><B>The Pattern<BR>
+</B></CENTER><BR>
+The proxy has the same interface as the original object<P>
+Use common interface (or abstract class) for both the
+proxy and original object<P>
+Proxy contains a reference to original object, so proxy
+can forward requests to the original object<P>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 18, Some RMI Patterns Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Dynamics</H2>
+</B></CENTER><CENTER><BR>
+<IMG SRC="proxyDynamics.gif" ALT="Proxy Dynamics" WIDTH=465 HEIGHT=211 ALIGN=baseline><BR>
+</CENTER><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 18, Some RMI Patterns Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B><H2>Reasons for Object Proxies</H2>
+</B></CENTER><BR>
+<B>Remote Proxy <BR>
+</B><DL>
+<DD>The actual object is on a remote machine (remote
+address space)<BR>
+<BR>
+<DD>Hide real details of accessing the object<BR>
+<BR>
+<DD>Used in CORBA, Java RMI</DL>
+<BR>
+<CENTER><IMG SRC="rmiProxy.gif" ALT="RMI Proxy" WIDTH=408 HEIGHT=170 ALIGN=baseline><BR>
+</CENTER><BR>
+<PRE>public class HelloClient  {
+     public static void main(String args[]) {
+          try {
+               String server = getHelloHostAddress( args);
+               Hello proxy = (Hello) Naming.lookup( server );
+               <B>String message = proxy.sayHello();</B>
+               System.out.println( message );
+          } 
+          catch ( Exception error) 
+               {  error.printStackTrace(); }
+     }
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 18, Some RMI Patterns Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Reasons for Object Proxies Continued<BR>
+</CENTER><BR>
+Virtual Proxy</B><BR>
+<DL>
+<DD>Creates/accesses expensive objects on demand<P>
+<DD>You may wish to delay creating an expensive object
+until it is really accessed<P>
+<DD>It may be too expensive to keep entire state of the
+object in memory at one time<BR>
+</DL>
+<B>Protection Proxy</B><BR>
+<DL>
+<DD>Provides different objects different level of access to
+original object</DL>
+<BR>
+<B>Cache Proxy (Server Proxy)<BR>
+<DL>
+<DD></B>Multiple local clients can share results from
+expensive operations: remote accesses or long
+computations<B></DL>
+<BR>
+Firewall Proxy</B><BR>
+<DL>
+<DD>Protect local clients from outside world</DL>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 18, Some RMI Patterns Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<B>Synchronization Proxy<BR>
+<DL>
+<DD></B>Synchronize multiple accesses to real subject<B><BR>
+</B><PRE></DL>
+</PRE><PRE>public class Table {     
+     public Object elementAt( int row, int column )
+          { blah     }
+
+     public void setElementAt(Object element, int row, int column )
+          { blah}
+}
+     
+public class RowLockTable {
+     Table realTable;
+     Integer[] locks;
+     
+     public RowLockTable( Table toLock) {
+          realTable = toLock;
+          locks = new String[ toLock.numberOfRows() ];
+          for (int row = 0; row&lt toLock.numberOfRows(); row++ )
+               locks[row] = new Integer(row);
+          }
+     
+     public Object elementAt( int row, int column ) {
+          synchronized ( locks[row] ) {
+               return realTable.elementAt( row, column);
+          }
+     }
+
+     public void setElementAt(Object element, int row,
+                                              int column ){
+          synchronized ( locks[row] )     {
+               return realTable.setElementAt(element, row,
+                                                   column);
+          }
+     }
+}
+</PRE><B><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 18, Some RMI Patterns Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Counting Proxy</B><BR>
+<DL>
+<DD>Delete original object when there are no references to it<P>
+<DD>Prevent accidental deletion of real subject<P>
+<DD>Collect usage statistics<P>
+<DD>Sample use is making C++ pointer safe</DL>
+<CENTER><B></B></CENTER>
+
+ 
+ 
+
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/rmiPatterns/rmiPatterns.html&width=0&type=alt>
+</sub> visitors since 11-Mar-98
+</center>
+

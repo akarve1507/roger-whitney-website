@@ -1,0 +1,662 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 16, Dynamically Downloading Classes
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Dynamically Downloading Classes
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../jiniIntro/jiniIntro.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../StartingJini/StartingJini.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 16-Mar-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 16, Dynamically Downloading Classes </H3></CENTER>
+<UL>
+<A HREF="ddc.html#Heading1">References</A><BR>
+<A HREF="ddc.html#Heading2">RMI, http and Downloading Class files</A><BR>
+<UL>
+<A HREF="ddc.html#Heading3">Client Side java.rmi.server.codebase</A><BR>
+<A HREF="ddc.html#Heading4">Server Side java.rmi.server.codebase</A><BR>
+<A HREF="ddc.html#Heading5">http Server for Examples</A><BR>
+<A HREF="ddc.html#Heading6">Example &#8211; Download Stub</A><BR>
+<UL>
+<A HREF="ddc.html#Heading7">Client Side codebase</A><BR>
+<A HREF="ddc.html#Heading8">Server Side codebase</A><BR>
+<A HREF="ddc.html#Heading9">Classes</A><BR>
+<UL>
+<A HREF="ddc.html#Heading10">Roger</A><BR>
+<A HREF="ddc.html#Heading11">GetRoger</A><BR>
+<A HREF="ddc.html#Heading12">RogerClient</A><BR>
+<A HREF="ddc.html#Heading13">GetRogerServer</A><BR>
+</UL>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR>Java
+Remote Method Invocation Specification, pp. 16-17, 34-35
+<BR>
+
+<dl><dl>
+<dt>Local
+HTML Copy: 
+<A HREF="http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://www-rohan.sdsu.edu/java/jdk1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A>
+<dt>Sun
+HTML Site: 
+<A HREF="http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html">http://java.sun.com/products/jdk/1.2/docs/guide/rmi/spec/rmiTOC.doc.html</A>
+</dl></dl>
+<BR>RMI
+mailing list (
+<A HREF="mailto:RMI-USERS@JAVA.SUN.COM">mailto:RMI-USERS@JAVA.SUN.COM</A>)<BR><BR>Archives
+of 
+<A HREF="mailto:RMI-USERS@JAVA.SUN.COM">mailto:RMI-USERS@JAVA.SUN.COM</A>,
+<A HREF="http://archives.java.sun.com/archives/rmi-users.html">http://archives.java.sun.com/archives/rmi-users.html</A>
+<BR><BR>Private
+communications
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 16, Dynamically Downloading Classes Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+RMI,
+http and Downloading Class files
+</H1>
+<BR>Classes
+can be automatically downloaded at runtime to an RMI client. Following
+conditions must be met for a class to be dynamically downloaded:
+<BR><BR>
+<UL>
+<LI>   The
+client must use the class
+</UL><BR>
+<UL>
+<LI>   No
+explicit reference to the class occurs in the client
+</UL>
+<dl><dl>
+<dt>For
+example the stub class is not explicitly referenced in the client, but is used
+in the client. If the class is explicitly referenced, then the classloader
+throws an exception if the class is can not be found in the classpath of the
+client. There are a number of ways a client can use a class, call it classA,
+but not directly reference the class. First, the classA can be a field in
+another class that the client directly references. Second classA can implement
+an interface, abstract class or normal class and the client can directly
+reference the interface, abstract class or parent class of classA. Third, the
+client can receive a reference to a classA object, but place it in a variable
+of type Object. The client can use reflection to invoke methods on the classA
+object.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Class
+is available to the client via a URL
+</UL>
+<dl><dl>
+<dt>Currently
+the URL must be either for http protocol or file (for access on the local
+machine.) The class can be available on a remote machine via http. However, the
+client needs the proper permission to contact that machine. In Java 2 (JDK 1.2)
+this means even client applications need permissions in a policy file set to
+allow opening a connection.
+</dl></dl>
+<BR>
+<UL>
+<LI>   The
+java.rmi.server.codebase property has been set
+</UL>
+<dl><dl>
+<dt>The
+java.rmi.server.codebase property must be set to the URL at which the class is
+available. This property can be set either on the client side or the server
+side. The details are different between setting it on the client side and
+setting it on the server side.
+
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 16, Dynamically Downloading Classes Slide # 3</A><!firstVideo3></pre></DIV></dl></dl>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Client
+Side java.rmi.server.codebase<A NAME="Index1"></A></H2>
+<BR>
+There
+are three things you must do in setting the codebase property on the client side.
+<BR>
+<UL>
+<LI>   Set
+java.rmi.server.codebase in client JVM
+</UL><BR>
+<UL>
+<LI>   Set
+the java.rmi.server.useCodebaseOnly in client JVM
+</UL>
+<dl><dl>
+<dt>Normally,
+if client finds any of the classes it needs in its classpath, it will only
+search for the classes in its classpath. This setting tells the client to
+search for classes in the URL given by the codebase property.
+</dl></dl>
+<UL>
+<LI>   Install
+the RMISecurityManager() before accessing the class
+</UL>
+<dl><dl>
+<dt>Without
+the RMISecurityManager, the client will not download classes. 
+</dl></dl>
+<BR>
+The
+following is an example of setting the codebase on the client side.
+<BR>
+
+<PRE>
+java -Djava.rmi.server.useCodebaseOnly=true -Djava.rmi.server.codebase=http://eli.sdsu.edu:8888/ whitney.rmi.examples.codebase.RogerClient
+</PRE>
+The
+URL must end in a "/" and must be to the directory containing the full package
+directory structure of the classes that the client will down load. See the
+examples later for more details.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 16, Dynamically Downloading Classes Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Server
+Side java.rmi.server.codebase<A NAME="Index2"></A></H2>
+<BR>
+Setting
+the java.rmi.server.codebase property on the server side is more involved. If
+you set the property on the server side correctly, then the property need not
+be set on the client side.
+<BR>
+<BR>
+<UL>
+<LI>   The
+class to download can not be in the rmiregistry&#8217;s classpath
+</UL>
+<dl><dl>
+<dt>This
+applies to the stub class(es) and classes that the stub class depends on. If
+the rmiregistry can not find the stub class &amp; related classes in its
+classpath, it will download them via http and include the url in the stub. The
+client will use this url to download the class.
+</dl></dl>
+<UL>
+<LI>   Set
+the java.rmi.server.codebase property in the JVM that registers the server object
+</UL>
+<dl><dl>
+<dt>When
+the server is registered with the rmiregistry, the url indicated by the
+codebase property is passed to the rmiregistry.
+</dl></dl>
+<UL>
+<LI>   Install
+the RMISecurityManager() in the client
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 16, Dynamically Downloading Classes Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+http
+Server for Examples
+</H2>
+<BR>Any
+Web server can be used to download class files to a client. JavaSoft provides a
+small http server (ClassFileServer) written in java for downloading classes.
+The source code can be found at: "
+<A HREF="ftp://ftp.javasoft.com/pub/jdk1.1/rmi/class-server.zip">ftp://ftp.javasoft.com/pub/jdk1.1/rmi/class-server.zip</A>".
+The examples will use ClassFileServer as the web server. Jini comes with a web
+server written in Java. Jrun (
+<A HREF="http://www.jrun.com/">http://www.jrun.com/</A>)
+is another java web server you can download.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 16, Dynamically Downloading Classes Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Example
+&#8211; Download Stub
+</H2>
+<BR>The
+first example involves three classes and one interface:
+<BR><BR>Roger<BR>
+
+<dl><dl>
+<dt>A
+serializable class
+
+<dt>An
+instance is passed from GetRogerServer to GetRogerClient
+</dl></dl>
+GetRoger<BR>
+
+<dl><dl>
+<dt>Remote
+interface that the GetRogerServer implements
+</dl></dl>
+GetRogerClient
+- The client
+<BR>GetRogerServer
+- The server
+<BR><BR><BR>GetRogerClient
+references Roger &amp; GetRoger explicitly, so we can only dynamically download
+the class GetRogerServer_Stub to the client.
+<BR><BR>
+The
+instructions that follow are for Java 2 (jdk1.2) on a Unix machine.
+Instructions for Windows/NT are not given.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 16, Dynamically Downloading Classes Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Starting
+the Web Server
+
+</center></b>
+<BR>The
+command line arguments for ClassFileServer are:
+<BR><BR>
+
+<PRE>
+java ClassFileServer &lt;port&gt; &lt;classpath&gt;
+</PRE>
+where
+<BR>
+
+<dl><dl>
+<dt><B>port</B>
+is the port number the ClassFileServer uses
+
+<dt><B>classpath</B>
+is the root of the classpath for the classes to be dynamically downloaded
+</dl></dl>
+<BR>
+Since
+the classes in the example are in the package whitney.rmi.examples.codebase and
+the root of the package is in the directory /export/home/whitney/java the
+following command line was used to test the example:
+<BR>
+<BR>
+
+<PRE>
+java ClassFileServer  8888  /export/home/whitney/java
+</PRE>
+Note:
+The files ClassFileServer and  from Sun are in the package
+examples.classServer. To simplify the presentation, I removed them from the
+package. Otherwise the command line would be: java
+examples.classServer.ClassFileServer  8888  /export/home/whitney/java
+<BR>
+<BR>The
+ClassFileServer, the rmiregistry, and the server object in this example will
+all run on the machine eli.sdsu.edu
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 16, Dynamically Downloading Classes Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Client
+Side codebase
+</H3>
+
+<b><center>
+Server
+Side
+
+</center></b>
+The
+source files on the server side are:
+<BR>
+
+<dl><dl>
+<dt>Roger.java
+<dt>GetRoger.java
+<dt>GetRogerServer.java</dl></dl>
+<BR>
+Note:
+GetRogerServer uses the class sdsu.io.ProgramProperties. This class is on my
+classpath on both the server and client side. This class can be downloaded at: 
+<A HREF="http://www.eli.sdsu.edu/java-SDSU/index.html">http://www.eli.sdsu.edu/java-SDSU/index.html</A>
+<BR><BR>All
+classes on the server side are in the package:
+<BR>
+whitney.rmi.examples.codebase. 
+<BR><BR>I
+placed all the source files in the directory:
+<BR>/export/home/whitney/java/whitney/rmi/examples/codebase
+<BR>on
+eli.sdsu.edu. Since the ClassFileServer points to the directory
+/export/home/whitney/java, it will read all .class files generated on the
+server side.
+<BR>
+<BR>Compile
+the server classes with
+<BR>
+
+<PRE>
+   javac *.java
+</PRE>
+Generate
+the stub class via rmic
+<BR>
+
+<PRE>
+   rmic whitney.rmi.examples.codebase.GetRogerServer
+</PRE>
+<BR>Start
+rmiregistry with
+<BR>
+
+<PRE>
+   rmiregistry &amp;
+</PRE>
+<BR>Create
+and register the server object via the command:
+<BR>
+
+<PRE>
+java whitney.rmi.examples.codebase.GetRogerServer -label=ClientTest
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 16, Dynamically Downloading Classes Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+Client
+</center></b>
+The
+source files on the client side are:
+<BR>
+
+<dl><dl>
+<dt>Roger.java
+<dt>GetRoger.java
+<dt>GetRogerClient.java</dl></dl>
+<BR>
+Note:
+GetRogerServer uses the class sdsu.io.ProgramProperties. This class is on my
+classpath on both the server and client side. This class can be downloaded at: 
+<A HREF="http://www.eli.sdsu.edu/java-SDSU/index.html">http://www.eli.sdsu.edu/java-SDSU/index.html</A>
+<BR>
+<BR>Compile
+the server classes with
+<BR>
+
+<PRE>
+   javac *.java
+</PRE>
+<BR>Run
+the client with the command:
+<BR><BR>
+
+<PRE>
+java -Djava.rmi.server.useCodebaseOnly=true 
+      -Djava.rmi.server.codebase=http://eli.sdsu.edu:8888/ 
+      whitney.rmi.examples.codebase.RogerClient 
+         -host=eli.sdsu.edu -label=ClientTest
+</PRE>
+The
+stub class for the server will be downloaded to the client via http when the
+client needs the stub.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 16, Dynamically Downloading Classes Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Server
+Side codebase
+</H3>
+
+<b><center>
+Server
+Side
+
+</center></b>
+The
+source files on the server side are:
+<BR>
+
+<dl><dl>
+<dt>Roger.java
+<dt>GetRoger.java
+<dt>GetRogerServer.java</dl></dl>
+<BR>
+Note:
+GetRogerServer uses the class sdsu.io.ProgramProperties. This class is on my
+classpath on both the server and client side. This class can be downloaded at: 
+<A HREF="http://www.eli.sdsu.edu/java-SDSU/index.html">http://www.eli.sdsu.edu/java-SDSU/index.html</A>
+<BR><BR>All
+classes on the server side are in the package:
+<BR>
+whitney.rmi.examples.codebase. 
+<BR><BR>I
+placed all the source files in the directory:
+<BR>/export/home/whitney/java/whitney/rmi/examples/codebase
+<BR>on
+eli.sdsu.edu. Since the ClassFileServer points to the directory
+/export/home/whitney/java, it will read all .class files generated on the
+server side.
+<BR>
+<BR>Compile
+the server classes with
+<BR>
+
+<PRE>
+   javac *.java
+</PRE>
+Generate
+the stub class via rmic
+<BR>
+
+<PRE>
+   rmic whitney.rmi.examples.codebase.GetRogerServer
+</PRE>
+<BR>Start
+rmiregistry making sure that classes generated above are not in its classpath
+<BR><BR>
+
+<PRE>
+   rmiregistry &amp;
+</PRE>
+<BR>Create
+and register the server object via the command:
+<BR>
+
+<PRE>
+java -Djava.rmi.server.codebase=http://eli.sdsu.edu:8888/  
+   whitney.rmi.examples.codebase.GetRogerServer -label=ServerTest &amp;
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 16, Dynamically Downloading Classes Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+
+<b><center>
+Client
+</center></b>
+The
+source files on the client side are:
+<BR>
+
+<dl><dl>
+<dt>Roger.java
+<dt>GetRoger.java
+<dt>GetRogerClient.java</dl></dl>
+<BR>
+Note:
+GetRogerServer uses the class sdsu.io.ProgramProperties. This class is on my
+classpath on both the server and client side. This class can be downloaded at: 
+<A HREF="http://www.eli.sdsu.edu/java-SDSU/index.html">http://www.eli.sdsu.edu/java-SDSU/index.html</A>
+<BR>
+<BR>Compile
+the server classes with
+<BR>
+
+<PRE>
+   javac *.java
+</PRE>
+<BR>Run
+the client with the command:
+<BR><BR>
+
+<PRE>
+java whitney.rmi.examples.codebase.RogerClient 
+         -host=eli.sdsu.edu -label=ClientTest
+</PRE>
+The
+stub class for the server will be downloaded to the client via http when the
+client needs the stub.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 16, Dynamically Downloading Classes Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Classes</H3>
+<A NAME="Heading10"></A><H4 ALIGN=CENTER>
+Roger</H4>
+
+<PRE>
+package whitney.rmi.examples.codebase;
+import java.io.Serializable;
+public class Roger implements Serializable {
+   private String data;
+   
+   public Roger( String message) { data = message; } 
+   
+   public String toString() { return "Roger( " + data + ")"; }
+}
+</PRE>
+<A NAME="Heading11"></A><H4 ALIGN=CENTER>
+GetRoger</H4>
+
+<PRE>
+package whitney.rmi.examples.codebase;
+import java.rmi.RemoteException;
+import java.rmi.Remote;
+public interface GetRoger extends Remote {
+   public abstract Roger get() throws RemoteException;
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 16, Dynamically Downloading Classes Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+<A NAME="Heading12"></A><H4 ALIGN=CENTER>
+RogerClient</H4>
+
+<PRE>
+package whitney.rmi.examples.codebase;
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.rmi.*;
+import java.rmi.registry.Registry;
+import sdsu.util.ProgramProperties;
+public class RogerClient  {
+   public static void main(String args[]) throws Exception  {
+         System.setSecurityManager(new RMISecurityManager());
+         String server = getHelloHostAddress( args);
+         GetRoger remote = (GetRoger) Naming.lookup( server );
+         Roger message = remote.get();
+         System.out.println( message.toString() );
+   }
+   private static String getHelloHostAddress( String args[] ) 
+      throws IOException {
+      ProgramProperties flags = 
+         new ProgramProperties( args );
+      String host = flags.getString( "host" );
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( "port", defaultPort );
+      
+      String serverLabel = flags.getString( "label" );
+      return "rmi://" + host + ":" + port + "/" + serverLabel;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 16, Dynamically Downloading Classes Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+<A NAME="Heading13"></A><H4 ALIGN=CENTER>
+GetRogerServer</H4>
+
+<PRE>
+package whitney.rmi.examples.codebase;
+import java.io.IOException;
+import java.rmi.Naming;
+import java.rmi.registry.Registry;      // for port number
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import java.rmi.server.UnicastRemoteObject;
+import java.text.DateFormat;
+import java.util.Date;
+import sdsu.util.ProgramProperties;
+public class GetRogerServer 
+   extends UnicastRemoteObject  implements GetRoger {
+   public GetRogerServer() throws RemoteException {};
+   
+   public Roger get() { return new Roger( date() ); }
+   
+   private String date() {
+      Date today = new Date();
+      return DateFormat.getDateTimeInstance().format( today);
+   }
+   private static String getRegistration( String args[] ) 
+      throws IOException {
+      ProgramProperties flags = 
+         new ProgramProperties( args );
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( "port", defaultPort );
+      String serverLabel = flags.getString( "label" );
+      return "rmi://" + ":" + port + "/" + serverLabel ;
+   }
+ </PRE>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 16, Dynamically Downloading Classes Slide # 15</A><!firstVideo15></pre></DIV>
+<PRE>
+   /**
+    * The commandline is of the form:
+    *  java GetRogerServer  -label=objectlabel  -port=rmiregistryPort
+    *   rmiregistryPort is the port used by the rmiregistry and is optional
+    *      if the registry uses the standard port
+    *   objectlabel is the label that the server object is stored under in the 
+    *      rmiregistry
+    * (You need to add the package name to the class above)
+    */
+   public static void main(String args[]) throws Exception {
+      System.setSecurityManager(new RMISecurityManager());
+      String serverAddress = getRegistration( args );
+      GetRogerServer serverObject = new GetRogerServer();
+      
+      Naming.rebind( serverAddress, serverObject);
+      System.out.println("Server bound in registry");
+      }
+   }
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../jiniIntro/jiniIntro.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/ddc/ddc.html&width=0&type=alt>
+	</SUB> visitors since 16-Mar-99
+	&nbsp&nbsp&nbsp<A HREF="../StartingJini/StartingJini.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

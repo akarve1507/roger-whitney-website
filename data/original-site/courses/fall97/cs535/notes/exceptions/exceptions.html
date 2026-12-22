@@ -1,0 +1,1696 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS535: Doc 16, Exceptions
+</TITLE></HEAD>
+<BODY>
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU">
+</A>
+</TD><TH>CS 535: Object-Oriented Programming & Design</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Fall Semester, 1997
+<BR>
+Doc 16, Exceptions</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated 09-Oct-97</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 16, Exceptions </h3></center>
+
+ <!-- This document was created from RTF source by rtftohtml version
+2.7.5 --> 
+<ol>
+<li><a href="exceptions.html#RTFToC1">References</a>
+<li><a href="exceptions.html#RTFToC2"> Exceptions</a><ol>
+<li><a href="exceptions.html#RTFToC3"> Issues</a>
+<li><a href="exceptions.html#RTFToC4"> How is the exception raised?</a>
+<li><a href="exceptions.html#RTFToC5"> Where can the Handler be placed?</a>
+<li><a href="exceptions.html#RTFToC6"> How is the handler for the exception found?</a><ol>
+<li><a href="exceptions.html#RTFToC7"> Finding the handler for Unchecked exception</a>
+<li><a href="exceptions.html#RTFToC8"> Finding the handler for Checked exceptions</a></ol>
+<li><a href="exceptions.html#RTFToC9"> Multiple Exceptions</a>
+<li><a href="exceptions.html#RTFToC10"> What is executed after the handler has finished?</a>
+<li><a href="exceptions.html#RTFToC11"> Final Block - For Clean Up</a>
+<li><a href="exceptions.html#RTFToC12"> What information is passed to the handler?</a>
+<li><a href="exceptions.html#RTFToC13"> User Defined Exceptions</a>
+<li><a href="exceptions.html#RTFToC14"> Tips on Using Exceptions</a>
+<li><a href="exceptions.html#RTFToC15"> List of All Java 1.0 Built-in Exceptions</a></ol></ol>   <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+<br>
+<i>The Java Programming Language</i>, Arnold and Gosling, Chapter 7<br>
+<br>
+<br><br><br>
+<br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide1">Doc 16, Exceptions Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+Exceptions
+</a></h2></center>
+
+<b><center>
+Out-of Bounds
+</center></b>
+<br>
+Java checks the bounds of arrays <br>
+<br>
+
+
+<pre>
+class  ArrayOutOfBounds 
+   {
+
+   public static void main( String args[] ) 
+      {
+      int  students[] = new int[5];
+
+      students[  10  ]  =  1;
+      System.out.println( " The End" );
+      }
+   }
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+<br>
+java.lang.ArrayIndexOutOfBoundsException: 10<br>
+        at ArrayOutofBounds.main(All.java:8)<br>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 16, Exceptions Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Exception Handling
+</center></b>
+<br>
+In a program there are events which may be considered exceptional or unusual<br>
+
+
+<dl><dl>
+<dt>Error conditions
+<dt><dl>
+<dt>On zero divide have the program do some recovery process or give some
+debugging information
+<dt>
+<dt></dl>
+<dt>Special conditions <dl>
+<dt>
+<dt>If a plane is about to collide midair the navigation program should perform
+some special operation</dl></dl></dl>
+<br>
+<br>
+Exceptional cases can be handled by explicit tests<br>
+
+
+<pre>
+   Boolean computeFoobar( ) {
+      Boolean  zeroDivideFlag = false;
+
+      if  ( A * A - 2 * B = 0 )
+         zeroDivideFlag = true;
+      else 
+         result = sqrt( C )/ ( A * A - 2 * B )
+      return zeroDivideFlag 
+   }
+
+   // in main
+
+   flag  =  computeFoobar( )
+   if ( flag == true )
+      // now what?
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 16, Exceptions Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Definitions
+</center></b>
+Exception
+
+<dl><dl>
+<dt>
+<dt>A condition that is detected by an operation, that cannot be resolved
+within the local context of the operation, and must be brought to the attention
+of the operation's invoker
+<dt>
+<dt></dl></dl>
+Exception handler or handler<br>
+
+
+<dl><dl>
+<dt>The procedure or code that deals with the exception 
+<dt>
+<dt></dl></dl>
+Raising the exception<br>
+
+
+<dl><dl>
+<dt>The process of noticing the exception, interrupting the program and calling
+the exception handler 
+<dt>
+<dt></dl></dl>
+Propagating the exception<br>
+
+
+<dl><dl>
+<dt>Reporting the problem to a higher authority (the calling program)
+<dt>
+<dt></dl></dl>
+Handling the exception<br>
+
+
+<dl><dl>
+<dt>Taking appropriate corrective actions 
+<dt><b><u></u></b>
+<dt><b><u></u></b></dl></dl>
+
+<b><center>
+Languages with Exception Handling
+</center></b>
+<br>
+PL1,  Clu,  ADA,  Mesa,  C++,  Smalltalk,  Java<br>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 16, Exceptions Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC3">
+Issues
+</a></h3></center>
+<br>
+How is the exception raised?<br>
+<br>
+<br>
+<br>
+Where can the Handler be placed - Scope of handler<br>
+<br>
+<br>
+<br>
+How is the handler for the exception found?<br>
+
+
+<dl><dl>
+<dt>All languages find the handler dynamically</dl></dl>
+<br>
+<br>
+What is executed after the handler has finished?<br>
+<br>
+<br>
+<b></b><br>
+<b></b>What information is passed to the handler?<br>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 16, Exceptions Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC4">
+How is the exception raised?
+</a></h3></center>
+
+
+<b><center>
+Implicitly by some error condition 
+</center></b>
+
+<pre>
+
+class  ImplicitlyRaisedException
+   {
+   public static void main( String[] arguments )
+      {
+      int  students[] = new int[5];
+      students[  10  ]  =  1;         // Exception occurs here
+      }
+   }
+</pre>
+<br>
+
+
+<b><center>
+Explicitly by the Programmer
+</center></b>
+
+
+<pre>
+class  ExplicitlyRaisedException
+   {
+   public static void main( String[] arguments )
+      {
+      throw  new  ArrayIndexOutOfBoundsException()
+      }
+   }
+</pre>
+<br>
+<br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 16, Exceptions Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC5">
+Where can the Handler be placed?
+</a></h3></center>
+
+<b><center>
+Out-of Bounds - With try
+</center></b>
+
+<pre>
+
+class  ArrayOutOfBounds 
+   {
+
+   public static void main( String args[] ) 
+      {
+      int  students[] = new int[5];
+
+      try  
+         {
+         System.out.println(  "Start Try"  );
+         students[  10  ]  =  1;
+         System.out.println(  "After assignment statement"  );
+         }
+
+      //  catch is the handler
+      catch (ArrayIndexOutOfBoundsException e) 
+         {
+         System.err.println( "OutOfBounds: "  +  e.getMessage());
+         };
+
+      System.out.println(  " After try " );
+      }
+   }
+</pre>
+<br>
+
+
+<b><center>
+Output
+</center></b>
+<br>
+Start Try<br>
+OutOfBounds: 10<br>
+ After try<br>
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 16, Exceptions Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ try and catch must be together
+</center></b>
+
+<pre>
+
+</pre>
+try
+and catch are not separate blocks <br>
+try and catch are one construct<br>
+<br>
+
+
+<pre>
+class  NeedCatchWithTryBlock 
+   {
+
+   public static void main( String args[] ) 
+      {
+      int  students[] = new int[5];
+
+      try  
+         {
+         System.out.println(  "Start Try"  );
+         students[  10  ]  =  1;
+         System.out.println(  "After assignment statement"  );
+         }
+
+      System.out.println(  " After try " );      // Compile error
+      }
+   }
+</pre>
+<br>
+
+
+<b><center>
+Compile Error
+</center></b>
+<br>
+<br>
+All.java:15: 'try' without 'catch' or 'finally'.<br>
+                System.out.println(  " After try " );<br>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 16, Exceptions Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ try and catch must be together
+</center></b>
+
+<pre>
+
+</pre>
+try
+and catch are not separate blocks <br>
+try and catch are one construct
+
+<pre>
+
+class  NeedTryWithCatch 
+   {
+
+   public static void main( String args[] ) 
+      {
+      int  students[] = new int[5];
+
+      System.out.println(  "Start Try"  );
+      students[  10  ]  =  1;
+      System.out.println(  "After assignment statement"  );
+
+      //  catch is the handler
+      catch (ArrayIndexOutOfBoundsException e) 
+         {
+         System.err.println( "OutOfBounds: "  +  e.getMessage());
+         };
+
+      System.out.println(  " After try " );
+      }
+   }
+</pre>
+<br>
+
+
+<b><center>
+Compile Error
+</center></b>
+<br>
+ 'catch' without 'try'.<br>
+                catch (ArrayIndexOutOfBoundsException e)<br>
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 16, Exceptions Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ try and catch must be together
+</center></b>
+
+<pre>
+
+</pre>
+try
+and catch are not separate blocks <br>
+try and catch are one construct
+
+<pre>
+
+class  CanNotHaveCodeBetweenTryAndCatch 
+   {
+   public static void main( String args[] ) 
+      {
+      int  students[] = new int[5];
+
+      try  
+         {
+         System.out.println(  "Start Try"  );
+         students[  10  ]  =  1;
+         System.out.println(  "After assignment statement"  );
+         }
+
+      int  DontHaveCodeHere  =  5 / 32;      // Error here
+
+      //  catch is the handler
+      catch (ArrayIndexOutOfBoundsException e) 
+         {
+         System.err.println( "OutOfBounds: "  +  e.getMessage());
+         };
+
+      System.out.println(  " After try " );
+      }
+   }
+</pre>
+
+
+<b><center>
+Compile Error
+</center></b>
+<br>
+'try' without 'catch' or 'finally'.<br>
+                int  DontHaveCodeHere  =  5 / 32;<br>
+'catch' without 'try'.
+
+<pre>
+                catch (ArrayIndexOutOfBoundsException e)
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 16, Exceptions Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC6">
+How is the handler for the exception found?
+</a></h3></center>
+<br>
+The rules are slightly different for the two types of exceptions: Checked and
+Unchecked<br>
+<br>
+<br>
+Checked
+
+<dl><dl>
+<dt>Methods are required to state if they throw these exceptions</dl></dl>
+<br>
+Unchecked
+
+<dl><dl>
+<dt>Standard runtime exceptions and errors
+<dt>Methods are not required to state if they throw these exceptions
+<dt>
+<dt>Subclasses of RuntimeException and Error are unchecked</dl></dl>
+
+<TABLE BORDER>
+   <TR>
+      <TD>AWTError</TD><TD>ArithmeticException </TD>
+   </TR>
+   <TR>
+      <TD>LinkageError</TD><TD>ArrayStoreException </TD>
+   </TR>
+   <TR>
+      <TD>ClassCircularityError</TD><TD>ClassCastException </TD>
+   </TR>
+   <TR>
+      <TD>ClassFormatError</TD><TD>EmptyStackException </TD>
+   </TR>
+   <TR>
+      <TD>IncompatibleClassChangeError</TD><TD>IllegalArgumentException </TD>
+   </TR>
+   <TR>
+      <TD>AbstractMethodError</TD><TD>IllegalThreadStateException </TD>
+   </TR>
+   <TR>
+      <TD>IllegalAccessError</TD><TD>NumberFormatException </TD>
+   </TR>
+   <TR>
+      <TD>InstantiationError</TD><TD>IllegalMonitorStateException </TD>
+   </TR>
+   <TR>
+      <TD>NoSuchFieldError</TD><TD>IndexOutOfBoundsException </TD>
+   </TR>
+   <TR>
+      <TD>NoSuchMethodError</TD><TD>ArrayIndexOutOfBoundsException </TD>
+   </TR>
+   <TR>
+      <TD>NoClassDefFoundError</TD><TD>StringIndexOutOfBoundsException </TD>
+   </TR>
+   <TR>
+      <TD>UnsatisfiedLinkError</TD><TD>NegativeArraySizeException </TD>
+   </TR>
+   <TR>
+      <TD>VerifyError</TD><TD>NoSuchElementException</TD>
+   </TR>
+   <TR>
+      <TD>ThreadDeath</TD><TD>NullPointerException </TD>
+   </TR>
+   <TR>
+      <TD>VirtualMachineError</TD><TD>SecurityException </TD>
+   </TR>
+   <TR>
+      <TD>InternalError</TD><TD>StackOverflowError</TD>
+   </TR>
+   <TR>
+      <TD>OutOfMemoryError</TD><TD>UnknownError</TABLE>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide11">Doc 16, Exceptions Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC7">
+Finding the handler for Unchecked exception
+</a></h3></center>
+<br>
+Unchecked Exceptions: Search the stack for the first enclosing try block<br>
+
+
+<pre>
+class  FindHandlerSimpleExample  
+{
+   public  static  void  change(  int[]  course  )  
+   {
+      System.out.println( "Start Change"  );
+      course[ 10 ]  =  1;
+      System.out.println( "End Change"  );
+   };
+
+   public  static  void  main( String args[] ) 
+   {
+      int  students[] = new int[5];
+      try  
+      {
+         System.out.println( "Start Try"  );
+         change( students );
+         System.out.println(  "After change"  );
+      }  
+      catch  (ArrayIndexOutOfBoundsException e) 
+      {
+         System.err.println( "OutOfBounds: "  +  e.getMessage());
+      }   
+      System.out.println(  "After try "  );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Start Try<br>
+Start Change<br>
+OutOfBounds: 10<br>
+After try<br>
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 16, Exceptions Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Finding handler for Unchecked Exceptions
+</center></b>
+
+
+<pre>
+class  FindHandlerDoubleExample  {
+   public  static  void  doubleChange(  int[]  course  )  {
+      System.out.println( "Start Double Change"  );
+      course[ 10 ]  =  1;
+      System.out.println( "End Double Change"  );
+   };
+
+   public  static  void  change(  int[]  course  )  {
+      System.out.println( "Start Change"  );
+      doubleChange( course );
+      System.out.println( "End Change"  );
+   };
+
+   public  static  void  main( String args[] ) {
+      int  students[] = new int[5];
+      try  
+      {
+         System.out.println( "Start Try"  );
+         change( students );
+         System.out.println(  "After change"  );
+      }  
+      catch  (ArrayIndexOutOfBoundsException e) 
+      {
+         System.err.println( "OutOfBounds: "  +  e.getMessage());
+      }   
+      System.out.println(  "After try "  );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Start Try<br>
+Start Change<br>
+Start Double Change<br>
+OutOfBounds: 10<br>
+After try<br>
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 16, Exceptions Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Finding handler for Unchecked Exceptions
+</center></b>
+
+
+<pre>
+class  FindHandlerTwoTryBlocks  {
+   public  static  void  change(  int[]  course  )  {
+      try
+      {
+         System.out.println( "Start Change"  );
+         course[ 10 ]  =  1;
+         System.out.println( "End Change"  );
+      }
+      catch  (ArrayIndexOutOfBoundsException e) 
+      {
+         System.err.println( "Change Catch: "  +  e.getMessage());
+      }
+   };
+
+   public  static  void  main( String args[] )  {
+      int  students[] = new int[5];
+      try  
+      {
+         System.out.println( "Start Try"  );
+         change( students );
+         System.out.println(  "After change"  );
+      }
+      catch  (ArrayIndexOutOfBoundsException e) 
+      {
+         System.err.println( "Main Catch: "  +  e.getMessage());
+      }
+      System.out.println(  "After try "  );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Start Try<br>
+Start Change<br>
+Change Catch: 10<br>
+After change<br>
+After try<br>
+<hr><DIV ALIGN=right><pre><A name="slide14">Doc 16, Exceptions Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Finding handler for Unchecked Exceptions
+</center></b>
+<br>
+What happens if there is no try block?<br>
+
+
+<pre>
+class  NoHandler  
+{
+   public  static  void  change(  int[]  course  )  
+   {
+      System.out.println( "Start Change"  );
+      course[ 10 ]  =  1;
+      System.out.println( "End Change"  );
+   };
+
+   public  static  void  main( String args[] ) 
+   {
+      int  students[] = new int[5];
+      System.out.println( "Start Try"  );
+      change( students );
+      System.out.println(  "After change"  );
+   }
+}
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+<br>
+Start Try<br>
+Start Change<br>
+java.lang.ArrayIndexOutOfBoundsException: 10<br>
+   at test.main(classNotes.java)<br>
+<hr><DIV ALIGN=right><pre><A name="slide15">Doc 16, Exceptions Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC8">
+Finding the handler for Checked exceptions
+</a></h3></center>
+<br>
+Check Exceptions must be either:<br>
+
+
+<dl><dl>
+<dt>handled in the method they are thrown or
+<dt>
+<dt>the method in which they are thrown must state they will throw the
+exception</dl></dl>
+
+
+<pre>
+import sdsu.io.ASCIIInputStream;
+import java.io.*;
+
+class  CheckedExceptionDeclaredInMethod  {
+   public  static  void  readSomething() throws IOException
+   {
+      System.out.println( "Please type an integer: " );
+      int  youTyped;
+      ASCIIInputStream  input = new ASCIIInputStream(System.in);
+
+      youTyped = input.readInt();   // throws IOException
+   };
+
+   public  static  void  main( String args[] ) {
+      try  
+      {
+         System.out.println( "Start Try"  );
+         readSomething();
+         System.out.println(  "After readSomething"  );
+      }  
+      catch  (IOException e) 
+      {
+         System.err.println( "IO error: "  +  e.getMessage());
+      }   
+      System.out.println(  "After try "  );
+   }
+}
+<hr><DIV ALIGN=right><pre><A name="slide16">Doc 16, Exceptions Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Finding the handler for Checked exceptions
+</center></b>
+
+
+<pre>
+class  CheckedExceptionHandledInMethod  
+{
+   public  static  void  readSomething()
+   {
+      try
+      {
+         System.out.println( "Please type an integer: " );
+         int  youTyped;
+         ASCIIInputStream  input;
+         input = new ASCIIInputStream(System.in);
+
+         youTyped = input.readInt();   // throws IOException
+      }
+      catch  (IOException e) 
+      {
+         System.err.println( "IO error: "  +  e.getMessage());
+      }   
+   };
+
+   public  static  void  main( String args[] ) 
+{
+      System.out.println( "Start Try"  );
+      readSomething();
+      System.out.println(  "After readSomething"  );
+   }
+}
+<hr><DIV ALIGN=right><pre><A name="slide17">Doc 16, Exceptions Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Finding the handler for Checked exceptions
+</center></b>
+
+
+<pre>
+class  IfYouDontDeclaredInMethod  
+{
+   public  static  void  readSomething() 
+   {
+      System.out.println( "Please type an integer: " );
+      int  youTyped;
+      ASCIIInputStream  input = new ASCIIInputStream(System.in);
+
+      youTyped = input.readInt();   // throws IOException
+   };
+
+   public  static  void  main( String args[] ) {
+      try  
+      {
+         System.out.println( "Start Try"  );
+         readSomething();
+         System.out.println(  "After readSomething"  );
+      }  
+      catch  (IOException e) 
+      {
+         System.err.println( "IO error: "  +  e.getMessage());
+      }   
+      System.out.println(  "After try "  );
+   }
+}
+</pre>
+
+<b><center>
+Compile Error
+</center></b>
+
+<pre>
+Error   : Exception java.io.IOException must be caught, or it must be declared in the throws clause of this method.
+line 12         youTyped = input.readInt();
+
+Error   : Exception java.io.IOException is never thrown in the body of the corresponding try statement.
+line 22         catch  (IOException e) 
+</pre>
+<br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide18">Doc 16, Exceptions Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Finding the handler for Checked exceptions
+</center></b>
+
+
+<pre>
+class  SometimesItMakesSenseToDoBoth  
+{
+   public  static  void  readSomething() throws
+   {
+      try
+      {
+         System.out.println( "Please type an integer: " );
+         int  youTyped;
+         ASCIIInputStream  input;
+         input = new ASCIIInputStream(System.in);
+
+         youTyped = input.readInt();   // throws IOException
+      }
+      catch  (IOException e) 
+      {
+         System.err.println( "IO error: "  +  e.getMessage());
+         throw e;
+      }   
+   };
+
+   public  static  void  main( String args[] ) {
+      try  
+      {
+         readSomething();
+      }  
+      catch  (IOException e) 
+      {
+         System.err.println( "Error: "  +  e.getMessage());
+      }   
+      System.out.println(  "After try "  );
+   }
+}
+<hr><DIV ALIGN=right><pre><A name="slide19">Doc 16, Exceptions Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC9">
+Multiple Exceptions
+</a></h3></center>
+
+<pre>
+
+class  MultipleExceptions  
+   {
+
+   public static void main( String args[] ) 
+      {
+      int  students[] = new int[5];
+      int  classSize  =  0;
+
+      try  
+         {
+         System.out.println( "Start Try"  );
+         int  classAverage  =  10 / classSize;
+         System.out.println( "After class average"  );
+         students[  10  ]  =  1;
+         System.out.println(  "After array statement"  );
+         } 
+
+      catch  (ArrayIndexOutOfBoundsException e) 
+         {
+         System.err.println( "OutOfBounds: "  +  e.getMessage());
+         }
+
+      catch  (  ArithmeticException  e  )  
+         {
+         System.err.println( " Math Error"  +  e.getMessage() );
+         }
+      System.out.println(  " After try " );
+      }
+   }
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+Start Try<br>
+Math Error/ by zero<br>
+ After try<br>
+<hr><DIV ALIGN=right><pre><A name="slide20">Doc 16, Exceptions Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ One Size Fits All Exception
+</center></b>
+
+<pre>
+
+class  MultipleExceptions  
+   {
+   public static void main( String args[] ) 
+      {
+      int  students[] = new int[5];
+      int  classSize  =  0;
+
+      try  
+         {
+         System.out.println( "Start Try"  );
+         students[  10  ]  =  1;
+         System.out.println(  "After array statement"  );
+         
+         int  classAverage  =  10 / classSize;
+         } 
+
+      catch  ( Exception  e )    // Not a good idea
+         {
+         System.err.println( "Exception:"  +  e.getMessage());
+         e.printStackTrace();
+         }
+ 
+      System.out.println(  " After try " );
+      }
+   }
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+<br>
+Start Try<br>
+Exception:10<br>
+java.lang.ArrayIndexOutOfBoundsException: 10<br>
+        at MultipleExceptions.main(All.java:11)<br>
+After try<br>
+<hr><DIV ALIGN=right><pre><A name="slide21">Doc 16, Exceptions Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Beware of Order
+</center></b>
+
+
+<pre>
+class  MultipleExceptions  
+{
+   public static void main( String args[] ) 
+      {
+      int  students[] = new int[5];
+      int  classSize  =  0;
+
+      try  
+      {
+         System.out.println( "Start Try"  );
+         students[  10  ]  =  1;
+         System.out.println(  "After array statement"  );
+         
+         int  classAverage  =  10 / classSize;
+      }  
+      catch  ( Exception  e ) 
+      {
+         System.err.println( "Exception:"  +  e.getMessage());
+         e.printStackTrace();
+      }  
+      catch  (ArrayIndexOutOfBoundsException e) 
+      {
+         System.err.println( "OutOfBounds: "  +  e.getMessage());
+      }
+      System.out.println(  " After try " );
+   }
+}
+</pre>
+
+
+<b><center>
+Compile Error
+</center></b>
+All.java:21: catch not reached.<br>
+                }  catch  (ArrayIndexOutOfBoundsException e) {<br>
+                   ^<br>
+1 error<br>
+<hr><DIV ALIGN=right><pre><A name="slide22">Doc 16, Exceptions Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Select the First Exception That Applies
+</center></b>
+
+
+<pre>
+class  MultipleExceptions  
+{
+   public static void main( String args[] ) 
+      {
+      int  students[] = new int[5];
+      int  classSize  =  0;
+
+      try  
+      {
+         System.out.println( "Start Try"  );
+         students[  10  ]  =  1;
+         System.out.println(  "After array statement"  );
+         
+         int  classAverage  =  10 / classSize;
+      }  
+
+      catch  (ArrayIndexOutOfBoundsException e) 
+      {
+         System.err.println( "OutOfBounds: "  +  
+                                 e.getMessage());
+      }   
+
+      catch  ( Exception  e ) 
+      {
+         System.err.println( "Exception:"  +  e.getMessage());
+         e.printStackTrace();
+      }
+      System.out.println(  " After try " );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Start Try<br>
+OutOfBounds: 10<br>
+After try<br>
+<hr><DIV ALIGN=right><pre><A name="slide23">Doc 16, Exceptions Slide # 23</A><A href="slide23.ram"><!slide23 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC10">
+What is executed after the handler has finished?
+</a></h3></center>
+<br>
+The line of code after the try block<br>
+<br>
+Finally blocks change this slightly<br>
+
+
+<pre>
+class  ArrayOutOfBounds 
+   {
+
+   public static void main( String args[] ) 
+      {
+      int  students[] = new int[5];
+
+      try  
+         {
+         System.out.println(  "Start Try"  );
+         students[  10  ]  =  1;
+         System.out.println(  "After assignment statement"  );
+         }
+
+      //  catch is the handler
+      catch (ArrayIndexOutOfBoundsException e) 
+         {
+         System.err.println( "OutOfBounds: "  +  e.getMessage());
+         };
+
+      System.out.println(  " After try " );
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+<br>
+Start Try<br>
+OutOfBounds: 10<br>
+ After try<br>
+<hr><DIV ALIGN=right><pre><A name="slide24">Doc 16, Exceptions Slide # 24</A><A href="slide24.ram"><!slide24 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC11">
+Final Block - For Clean Up
+</a></h3></center>
+
+<pre>
+
+class  FinalBlockWithExceptionCalled  
+{
+   public static void main( String args[] ) 
+   {
+      int  students[] = new int[5];
+
+      try  
+      {
+         System.out.println( "Start Try"  );
+         students[  10  ]  =  1;
+         System.out.println(  "After array statement"  );
+      }
+
+      catch  (ArrayIndexOutOfBoundsException e) 
+      {
+         System.err.println( "OutOfBounds: "  +  e.getMessage());
+      }
+
+      finally
+      {
+         System.out.println(  "In Final Block"  );
+      }
+
+      System.out.println(  " After try " );
+   }
+}
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+OutOfBounds: 10<br>
+In Final Block<br>
+ After try<br>
+<hr><DIV ALIGN=right><pre><A name="slide25">Doc 16, Exceptions Slide # 25</A><A href="slide25.ram"><!slide25 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Final Block - Always Called
+</center></b>
+
+<pre>
+
+class  FinalBlockExceptionNotCalled  
+{
+   public static void main( String args[] ) 
+   {
+      int  students[] = new int[5];
+
+      try  
+      {
+         System.out.println( "Start Try"  );
+         students[  2  ]  =  1;
+         System.out.println(  "After array statement"  );
+      }  
+
+      catch  (ArrayIndexOutOfBoundsException e) 
+      {
+         System.err.println( "OutOfBounds: "  +  e.getMessage());
+      }   
+
+      finally   
+      {
+         System.out.println(  "In Final Block"  );
+      }
+
+      System.out.println(  " After try "  );
+   }
+}
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+Start Try<br>
+After array statement<br>
+In Final Block<br>
+After try<br>
+<hr><DIV ALIGN=right><pre><A name="slide26">Doc 16, Exceptions Slide # 26</A><A href="slide26.ram"><!slide26 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Can't Escape Finally
+</center></b>
+
+<pre>
+
+class  ExceptionFunction  
+{
+   public  static  boolean  change(  int[]  course  )  
+   {
+      try  
+      {
+         System.out.println( "Start change"  );
+         course[ 10 ]  =  1;
+         System.out.println( "End Change"  );
+      }  
+      catch  (ArrayIndexOutOfBoundsException e) 
+      {
+         System.err.println( "OutOfBounds: " );
+         return  true;
+      }   
+      finally   
+      {
+         System.out.println(  "In Final Block"  );
+      }
+      return  false;
+   };
+
+   public  static  void  main( String args[] ) 
+   {
+      int  students[] = new int[5];
+      System.out.println( "Main"  );
+      System.out.println(  change( students )  );
+      System.out.println(  "After Change"  );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Main   In Final Block
+Start Change   true
+OutOfBounds:   After Change
+<hr><DIV ALIGN=right><pre><A name="slide27">Doc 16, Exceptions Slide # 27</A><A href="slide27.ram"><!slide27 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Finally is Master
+</center></b>
+<br>
+A finally block is entered with a reason, such as end of the method, an
+exception was thrown<br>
+<br>
+If the finally block creates it own reason to leave ( throws an exception,
+executes a return or break) then the original reason is forgotten<br>
+
+
+<pre>
+class  FinalExample
+   {
+   public static void explainThis()
+      {
+      int  students[] = new int[5];
+      try  
+         {
+         System.out.println( "Start Try"  );
+         students[  10  ]  =  1;
+         }  
+      finally   
+         {
+         System.out.println(  "In Final Block"  );
+         return;
+         }
+      }
+      
+   public  static  void  main( String  args[]  )
+      {
+      try
+         {
+         explainThis();
+         }
+      catch  (ArrayIndexOutOfBoundsException missed) 
+         {
+         System.out.println(  "In ArrayIndexOutOfBoundsException"  );
+         }
+      System.out.println(  "After try in main"  );
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Start Try
+In Final Block
+After try in main
+<hr><DIV ALIGN=right><pre><A name="slide28">Doc 16, Exceptions Slide # 28</A><A href="slide28.ram"><!slide28 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Exceptions inside Exceptions
+</center></b>
+
+
+<pre>
+class  ExceptionFunction  {
+   public  static  boolean  change(  int[]  course  )  {
+      try  {
+         System.out.println( "Start change"  );
+         course[ 10 ]  =  1;
+      }  
+      catch  (ArrayIndexOutOfBoundsException e) {
+         course[ 10 ]  =  1;
+         System.err.println( "OutOfBounds: " );
+         return  true;
+      }   
+      finally   {
+         System.out.println(  "In Final Block"  );
+      }
+      return  false;
+   };
+
+   public  static  void  main( String args[] ) {
+      try  {
+         int  students[] = new int[5];
+         System.out.println( "Main"  );
+         System.out.println(  change( students )  );
+         System.out.println(  "After Change"  );
+      }
+      catch  (ArrayIndexOutOfBoundsException e) {
+         System.out.println( "Over Here" );
+      }
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Main
+Start change
+In Final Block
+Over Here
+
+<hr><DIV ALIGN=right><pre><A name="slide29">Doc 16, Exceptions Slide # 29</A><A href="slide29.ram"><!slide29 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC12">
+What information is passed to the handler?
+</a></h3></center>
+<br>
+Two pieces of information are standard<br>
+
+
+<dl><dl>
+<dt>Message
+<dt>
+<dt>Stack Info
+<dt></dl></dl>
+<br>
+When you define your own exceptions you can add more data if needed<br>
+
+
+<pre>
+class  FindHandlerSimpleExample  {
+   public  static  void  change(  int[]  course  )  {
+      course[ 10 ]  =  1;
+   };
+
+   public  static  void  main( String args[] ) {
+      int  students[] = new int[5];
+      try  {
+         change( students );
+      }  
+      catch  (ArrayIndexOutOfBoundsException e)  {
+         System.err.println( "Message: "  +  e.getMessage()  );
+         System.err.println( "Stack: "  +  e.printStackTrace()  );
+      }   
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Message: 10<br>
+java.lang.ArrayIndexOutOfBoundsException: 10<br>
+        at test.change(All.java:7)<br>
+        at test.main(All.java:13)<br>
+<hr><DIV ALIGN=right><pre><A name="slide30">Doc 16, Exceptions Slide # 30</A><A href="slide30.ram"><!slide30 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Exceptions and Inheritance
+</center></b>
+
+
+<b><center>
+The rule
+</center></b>
+A method that overrides another method may not be declared to throw more
+checked exceptions than the overridden method<br>
+
+
+<b><center>
+The Details
+</center></b>
+Let class Child be a subclass of class Parent<br>
+<br>
+Let foo be a method of Parent that is overridden by child<br>
+<br>
+If Child.foo has a throws clause that mentions any checked exceptions, then
+Parent.foo must have a throws clause.<br>
+<br>
+For every checked exception listed in Child.foo, that same exception class or
+one of its superclasses must occur in the throws clause of Parent.foo<br>
+
+
+<pre>
+class Parent
+   {
+   public void foo() throws IOException {};
+
+   public void bar() {};
+   }
+
+class Child extends Parent
+   {
+   public void foo() {};         // OK
+
+   public void bar() throws IOException{};   // Compile Error
+   }
+</pre>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide31">Doc 16, Exceptions Slide # 31</A><A href="slide31.ram"><!slide31 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC13">
+User Defined Exceptions
+</a></h3></center>
+
+
+<pre>
+class  BoringLectureException  extends  Exception  {
+
+   public  BoringLectureException()  {
+      super();
+   }
+
+   public  BoringLectureException( String  errorMessage )  {
+      super(  errorMessage  );
+   }
+}
+
+
+class  NewExceptionTest  {
+
+   public static void dullSpeaker() throws BoringLectureException {
+      // Code can go here
+      throw  new  BoringLectureException(  "Change Topics"  );
+   }
+
+   public  static  void  main(  String  args[]  )   {
+
+      try  {
+         dullSpeaker();
+
+      } catch  (  BoringLectureException  e  )  {
+
+         System.err.println( "Error: Time to "  +  e.getMessage() );
+      }
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Error: Time to Change Topics<br>
+<hr><DIV ALIGN=right><pre><A name="slide32">Doc 16, Exceptions Slide # 32</A><A href="slide32.ram"><!slide32 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC14">
+Tips on Using Exceptions
+</a></h3></center>
+<br>
+<b>1.</b> Use exceptions for exceptional conditions, not simple tests<br>
+
+
+<b><center>
+Good
+</center></b>
+
+
+<pre>
+Stack accountHistory;
+
+if ( accountHistory.isEmpty() == false )
+   accountHistory.pop();
+
+
+</pre>
+
+<b><center>
+Not so Good
+</center></b>
+
+
+<pre>
+try
+   {
+   accountHistory.pop();
+   }
+catch ( EmptyStackException doNothing )
+   {
+   }
+</pre>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide33">Doc 16, Exceptions Slide # 33</A><A href="slide33.ram"><!slide33 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ A try for every line, and every line for a Try?
+</center></b>
+<br>
+<b>2.</b> Don't Micro manage Exceptions <br>
+
+
+<b><center>
+bad
+</center></b>
+
+<pre>
+try
+   {
+   amount = accountHistory.pop();
+   }
+catch ( EmptyStackException doNothing )
+   {
+   amount = -1;
+   }
+try
+   {
+   out.writeFloat( amount );
+   }
+catch ( IOException ioError )
+   {
+   System.err.out( "problem writing to file" );
+   }
+</pre>
+
+
+<b><center>
+Better
+</center></b>
+
+<pre>
+try
+   {
+   amount = accountHistory.pop();
+   out.writeFloat( amount );
+   }
+catch ( EmptyStackException doNothing )
+   {
+   }
+catch ( IOException ioError )
+   {
+   System.err.out( "problem writing to file" );
+   }
+<hr><DIV ALIGN=right><pre><A name="slide34">Doc 16, Exceptions Slide # 34</A><A href="slide34.ram"><!slide34 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Free Speech for Exceptions!
+</center></b>
+<br>
+<b>3.</b> Don't Squelch Exceptions<br>
+
+
+<b><center>
+Bad
+</center></b>
+
+
+<pre>
+try
+   {
+   amount = accountHistory.pop();
+   out.writeFloat( amount );
+   
+   // a bunch more code that can throw various exceptions
+
+   }
+catch ( Exception dontBotherMeWithExceptions )
+   {
+   }
+</pre>
+<br>
+<br>
+<br>
+<b>4.</b> Catch Exceptions<br>
+
+
+<pre>
+public static void main( String[] args ) throws Exception
+   {
+   // Lots of stuff here
+   }
+<hr><DIV ALIGN=right><pre><A name="slide35">Doc 16, Exceptions Slide # 35</A><A href="slide35.ram"><!slide35 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC15">
+List of All Java 1.0 Built-in Exceptions
+</a></h3></center>
+
+<TABLE BORDER>
+   <TR>
+      <TD>AWTException</TD><TD>InstantiationException</TD>
+   </TR>
+   <TR>
+      <TD>ArithmeticException</TD><TD>InterruptedException</TD>
+   </TR>
+   <TR>
+      <TD>ArrayIndexOutOfBoundsException</TD><TD>InterruptedIOException</TD>
+   </TR>
+   <TR>
+      <TD>ArrayStoreException</TD><TD>MalformedURLException</TD>
+   </TR>
+   <TR>
+      <TD>ClassCastException</TD><TD>NegativeArraysizeException</TD>
+   </TR>
+   <TR>
+      <TD>ClassNotFoundException</TD><TD>NoSuchElementException</TD>
+   </TR>
+   <TR>
+      <TD>CloneNotSupportedException</TD><TD>NoSuchMethodException</TD>
+   </TR>
+   <TR>
+      <TD>EOFException</TD><TD>NullPointerException</TD>
+   </TR>
+   <TR>
+      <TD>EmptyStackException</TD><TD>NumberFormatException</TD>
+   </TR>
+   <TR>
+      <TD>Exception</TD><TD>ProtocolException</TD>
+   </TR>
+   <TR>
+      <TD>FileNotFoundException</TD><TD>RuntimeException</TD>
+   </TR>
+   <TR>
+      <TD>IOException</TD><TD>SecurityException</TD>
+   </TR>
+   <TR>
+      <TD>IllegalAccessException</TD><TD>SocketException</TD>
+   </TR>
+   <TR>
+      <TD>IllegalArgumentException</TD><TD>StringIndexOutOfBoundsException</TD>
+   </TR>
+   <TR>
+      <TD>IllegalMonitorStateException</TD><TD>UTFDataFormatException</TD>
+   </TR>
+   <TR>
+      <TD>IllegalThreadStateException</TD><TD>UnknownHostException</TD>
+   </TR>
+   <TR>
+      <TD>IndexOutOfBoundsException</TD><TD>UnknownServiceException</TABLE>
+
+
+<b><center>
+Errors
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>AWTError</TD><TD>LinkageErrorNoClassDefFoundError</TD>
+   </TR>
+   <TR>
+      <TD>AbstractMethodError</TD><TD>NoSuchFieldErrorNoSuchMethodError</TD>
+   </TR>
+   <TR>
+      <TD>ClassCircularityError</TD><TD>OutOfMemoryError</TD>
+   </TR>
+   <TR>
+      <TD>ClassFormatErrorError</TD><TD>StackOverflowError</TD>
+   </TR>
+   <TR>
+      <TD>IllegalAccessError</TD><TD>UnknownError</TD>
+   </TR>
+   <TR>
+      <TD>IncompatibleClassChangeError</TD><TD>UnsatisfiedLinkErrorVerifyError</TD>
+   </TR>
+   <TR>
+      <TD>InstantiationErrorInternalError</TD><TD>VirtualMachineError</TABLE>
+</body></html><br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall97/cs535/notes/exceptions/exceptions.html&width=0&type=alt>
+</sub> visitors since 09-Oct-97
+</center>
+

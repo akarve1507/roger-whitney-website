@@ -1,0 +1,645 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 30, An Activatable Jini Service
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		An Activatable Jini Service
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../auction/auction.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../agent/agent.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 25-Apr-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 30, An Activatable Jini Service </H3></CENTER>
+<UL>
+<A HREF="jiniActivate.html#Heading1">An Activatable Jini Service</A><BR>
+<A HREF="jiniActivate.html#Heading2">The Example</A><BR>
+<UL>
+<A HREF="jiniActivate.html#Heading3">HelloInterface</A><BR>
+<A HREF="jiniActivate.html#Heading4">HelloClient</A><BR>
+<A HREF="jiniActivate.html#Heading5">HelloServer</A><BR>
+<UL>
+<A HREF="jiniActivate.html#Heading6">Constructor</A><BR>
+<A HREF="jiniActivate.html#Heading7">HelloServer Public Methods</A><BR>
+<A HREF="jiniActivate.html#Heading8">HelloServer Joining a Lookup Service</A><BR>
+<UL>
+<A HREF="jiniActivate.html#Heading9">RandomPause</A><BR>
+</UL>
+<A HREF="jiniActivate.html#Heading10">Saving/Reading ServiceID</A><BR>
+<UL>
+<A HREF="jiniActivate.html#Heading11">saveServiceID</A><BR>
+<A HREF="jiniActivate.html#Heading12">getServiceID</A><BR>
+</UL>
+<A HREF="jiniActivate.html#Heading13">The logging System</A><BR>
+<UL>
+<A HREF="jiniActivate.html#Heading14">getLogProperties</A><BR>
+</UL>
+</UL>
+<A HREF="jiniActivate.html#Heading15">RegisterHelloServer</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+Sdsu.logging
+classes
+<BR>
+
+<dl><dl>
+<dt>Documentation
+at: 
+<A HREF="http://www.eli.sdsu.edu/java-SDSU/Package-sdsu.logging.html">http://www.eli.sdsu.edu/java-SDSU/Package-sdsu.logging.html</A></dl></dl>
+<BR>Jini
+API, Local on-line version at: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html">http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 30, An Activatable Jini Service Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+An
+Activatable Jini Service<A NAME="Index1"></A></H1>
+<BR>
+This
+example will demonstrate a simple activatable Jini service. In other examples
+done in these notes, the goal has been to illustrate a Jini feature, not to
+implement a realistic server. In this example the goal was to illustrate a
+reasonable Jini server. The client code and the registration code still needs
+work. The HelloServer does not do much, so some issues are not demonstrated. 
+<BR><BR>
+<BR>
+
+<b><center>
+Activation
+</center></b>
+<BR>
+Making
+the server activatable helps insure that the server will be available for
+clients. The rmid daemon will keep the server active. Since rmid will restart
+the server process, this means that the server will have to register itself
+with Jini lookup service (reggie). There are two complicating issues that must
+be addressed. 
+<BR><BR>First,
+If the server registers itself with the lookup service, the server must be
+activated to make this happen. The server is not activated until a client
+references the server. Clients use the lookup service to access the server!
+When you register the server with the activation system, you receive a stub
+object for the server. Use this stub to access the server, which will activate
+the server and cause it to be registered with the Jini lookup service. See the
+RegisterHelloServer class below for details.
+<BR><BR>Second,
+since the server is registered with the lookup service there is a lease to
+maintain. If the server is maintaining the lease, then the server must always
+be running. This can be done by setting the restart parameter in the
+java.rmi.activation.ActivationDesc class. See the RegisterHelloServer class
+below for details. (The Jini transaction manager appears to have a way around
+this issue.) If the server does not maintain its lease with the lookup service,
+then some other process must maintain the lease. The server must register with
+that process. If one has a number of lightly used Jini servers (services) you
+could let the servers be activated on demand. Use a persistent lease service to
+maintain the leases for these lightly-used servers.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 30, An Activatable Jini Service Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Saving
+ServiceID<A NAME="Index2"></A>
+</center></b>
+<BR>
+Each
+Jini service (or server) is assigned a unique service id the first time it
+registers with a Jini lookup service. This service id is to be used in all
+subsequent registrations with any Jini lookup service. The example shows one
+way of saving this service id and using it in later registrations. See the
+HelloServer class for details.
+<BR>
+<BR>
+
+<b><center>
+Delayed
+Registration
+
+</center></b>
+<BR>
+Bringing
+up a Jini aware machine/network after begin down could cause a packet storm
+when all the Jini services/servers join with the lookup services, which are
+also just coming up and joining other lookup services. This example has a
+random length delay between 0 and 15 seconds to mitigate this problem. See the
+HelloServer class for details.
+<BR>
+<BR>
+
+<b><center>
+Logging
+</center></b>
+<BR>
+If
+your server/client code is bug free, you never have network problems, no one
+ever tries to break your server/client system, your machines never crash or go
+down, or there is no need to know how often the system is used, then you do not
+need to using logging. The HelloServer uses the logging system available in the
+SDSU Java Library. Log results can be sent to a file or to the screen. There
+are different types of log messages. Debug statements can be turned off so they
+can be left in the code. The debug statements in HelloServer can be turned
+on/off by changing a value in a configuration file. The change only takes place
+after the server is restarted. The configuration file is in
+java.util.Propterties format. All key-value pairs are optional. Default values
+are type=file, debug=on, file= ServerLog {set in
+HelloServer.initializeLogging()}.The configuration file format is:
+<BR><BR>type=file
+| screen
+<BR>debug=on
+| off
+<BR>file=fileName<BR><BR>So
+a sample file is:
+<BR>type=file<BR>debug=off<BR><BR>The
+example assumes that the file is named "log.properties&#8221; located in path
+in the variable serverDataDir of the RegisterHelloServer program. See the
+RegisterHelloServer class for more details. 
+<BR>
+
+<b><center>
+Admin
+Interface
+
+</center></b>
+<BR>
+I
+did not provide an administration interface for the service. It would be useful
+to turn debugging on and off dynamically via an administration interface. The
+current Jini Admin interfaces have no security. 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 30, An Activatable Jini Service Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+The
+Example</H1>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+HelloInterface</H2>
+<BR>The
+standard HelloInterface.
+<BR><BR>
+
+<PRE>
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+public interface HelloInterface extends Remote 
+   {
+   public String sayHello() throws RemoteException;
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 30, An Activatable Jini Service Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+HelloClient<A NAME="Index3"></A></H2>
+<BR>
+Should
+use discovery here, but did not have time. This is the standard hello client.
+<BR>
+<BR>
+
+<PRE>
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.discovery.LookupLocator;
+import net.jini.lookup.entry.Name; 
+import java.rmi.RMISecurityManager;
+public class HelloClient
+   {
+   private static final REGGIE_URL = "jini://eli.sdsu.edu";
+   private static final SERVER_LABEL = "HelloServer";
+   public static void main (String[] args) throws Exception
+      {
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator(REGGIE_URL); 
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name( SERVER_LABEL );
+      ServiceTemplate template = 
+         new ServiceTemplate (null, null, serverAttributes);
+      HelloInterface myServerInterface = 
+         (HelloInterface) registrar.lookup (template);
+      System.out.println ( myServerInterface.sayHello () );
+      }
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 30, An Activatable Jini Service Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+HelloServer<A NAME="Index4"></A></H2>
+
+<PRE>
+
+</PRE>
+Click
+<A HREF="HelloServer.java">here for the source code</A>.
+<BR>
+
+<PRE>
+
+public class HelloServer extends Activatable  
+   implements HelloInterface, ServiceIDListener
+   {
+   //MarshalledObject hash keys
+   // In passing data to the HelloServer in the constructor
+   public static final String    GROUP_KEY = "reggieGroups";
+   public static final String    DATA_DIR_KEY = "dataStore";
+   public static final String SERVICE_LABEL_KEY = "name";
+   // File used to store the service id.
+   private static final String SERVICE_ID_FILE = "serviceID";
+   
+   // Logging keys and default values
+   private static final String LOG_SETTING_FILE = "log.properties";
+   private static final String LOG_FILE = "ServerLog";
+   private static final String LOG_FILE_KEY = "file";
+   private static final String LOG_TYPE_KEY = "type";
+   private static final String LOG_TYPE_FILE = "file";
+   private static final String LOG_TYPE_SCREEN = "screen";
+   private static final String DEBUG_KEY = "debug";
+   private static final String DEBUG_ON = "on";
+   // Directory containing log file, log configuration file and 
+   //  service ID file, value comes from marshalledObject
+   private File storageLocation;
+   // the server is registered under this name with lookup service
+   // value is obtained from marshalledObject passed to server
+   private String serviceName;
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 30, An Activatable Jini Service Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Constructor<A NAME="Index5"></A></H3>
+
+<PRE>
+   public HelloServer( ActivationID id, MarshalledObject data) 
+      throws RemoteException 
+      {
+      super(id, 0);
+      try
+         {
+         // Get the data from the MarshalledObject
+         HashMap initialData = (HashMap) data.get();
+            
+         String[] groups = (String[]) initialData.get( GROUP_KEY );
+         String dataLocation = 
+            (String )initialData.get( DATA_DIR_KEY );
+         serviceName = 
+            (String )initialData.get( SERVICE_LABEL_KEY );
+         storageLocation = new File( dataLocation );
+         initializeLogging();
+         Logger.log( "HelloServer Started" );
+         
+         joinReggie( groups);
+         }
+      catch (Exception startupError)
+         {
+         Logger.error( "Start up error" );
+         Logger.error( startupError );
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 30, An Activatable Jini Service Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+HelloServer
+Public Methods
+</H3>
+<BR>
+
+<PRE>
+   public void serviceIDNotify (ServiceID uniqueID)
+      {
+      Logger.log( "Obtained serviceID " + uniqueID );
+      saveServiceID( uniqueID );
+      }
+   public String sayHello () throws RemoteException
+      {
+      try
+         {
+         Logger.log( "Connection from " + getClientHost() );
+         }
+      catch (java.rmi.server.ServerNotActiveException error)
+         {
+         Logger.log( "Connection, client data not available" );
+         }
+      return ("Hello World from Jini Hello server!");
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 30, An Activatable Jini Service Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+HelloServer<A NAME="Index6"></A>
+Joining a Lookup Service
+</H3>
+
+<PRE>
+
+   private void joinReggie( String[] groups ) throws IOException
+      {
+      Logger.debug( "Join" );
+      ServiceID helloID = getServiceID();
+      Entry[] labels = getServiceLabels();
+   
+      // Avoid all Jini services registering at same time when 
+      // machine is brought up - use random delay
+      randomPause( 1000 * 15 );
+      
+      if (helloID == null )
+         {
+         Logger.debug( "Join, no ID" );
+         new JoinManager(this, labels, groups, null, this, 
+            new LeaseRenewalManager () );
+         }
+      else
+         {
+         Logger.debug( "Join with ID" );
+         new JoinManager( helloID, this,labels, groups, null, 
+            new LeaseRenewalManager () );
+         }
+      }
+   private Entry[] getServiceLabels()
+      {
+      Entry[] labels = new Entry[1];
+      labels[0] = new Name(serviceName);
+      return labels;
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 30, An Activatable Jini Service Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+<A NAME="Heading9"></A><H4 ALIGN=CENTER>
+RandomPause</H4>
+
+<PRE>
+   /**
+    * Delay execution for random time between 0 and maxDelay
+    * milliseconds
+    */
+   private void randomPause(int maxDelay)
+      {
+      try
+         {
+         Random delayGenerator = new Random();
+         long delay = delayGenerator.nextInt( maxDelay );
+         Logger.debug( "Pause for " + delay + " milliseconds" );
+         Thread.sleep( delay );
+         }
+      catch (InterruptedException interuptedError )
+         {//just proceed, as this is just a pause method
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 30, An Activatable Jini Service Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Saving/Reading
+ServiceID<A NAME="Index7"></A></H3>
+<A NAME="Heading11"></A><H4 ALIGN=CENTER>
+saveServiceID</H4>
+
+<PRE>
+   /**
+    * Save the service id in a file. If save does not succeed, no file 
+    * will be created.
+    */
+   private void saveServiceID( ServiceID uniqueID )
+      {
+      File serviceIDFile = 
+         new File( storageLocation, SERVICE_ID_FILE );
+      try
+         {
+         FileOutputStream out = new FileOutputStream( serviceIDFile );
+         BufferedOutputStream buffered = 
+            new BufferedOutputStream( out);
+         DataOutputStream cout = new DataOutputStream( buffered);
+         uniqueID.writeBytes( cout );
+         cout.close();
+         }
+      catch (IOException writeProblem)
+         {
+         Logger.error( "Error in writing service id file" );
+         Logger.error( writeProblem );
+         serviceIDFile.delete();
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 30, An Activatable Jini Service Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+<A NAME="Heading12"></A><H4 ALIGN=CENTER>
+getServiceID</H4>
+<BR>
+
+<PRE>
+   /**
+    * Recover ServiceID from file. Return null if ServiceID 
+    * does not exist or can not be recovered
+    */
+   private ServiceID getServiceID()
+      {
+      File serviceIDFile = 
+         new File( storageLocation, SERVICE_ID_FILE );
+      if ( !serviceIDFile.exists() )
+         return null;
+         
+      try
+         {
+         FileInputStream in = new FileInputStream( serviceIDFile );
+         BufferedInputStream buffered = new BufferedInputStream( in);
+         DataInputStream cin = new DataInputStream( buffered);
+         ServiceID id = new ServiceID( cin );
+         cin.close();
+         return id;
+         }
+      catch (IOException readProblem)
+         {
+         Logger.error( "Error in reading service id file" );
+         Logger.error( readProblem );
+         return null;
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 30, An Activatable Jini Service Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+The
+logging System
+</H3>
+
+<PRE>
+
+   private void initializeLogging( )
+      {
+      Properties logSettings = getLogProperties( );
+      String logType = 
+         logSettings.getProperty(LOG_TYPE_KEY,LOG_TYPE_FILE );
+      String debug = 
+         logSettings.getProperty( DEBUG_KEY, DEBUG_ON );
+      String logFileName = 
+         logSettings.getProperty( LOG_FILE_KEY, LOG_FILE );
+      
+      SelectiveLogger serverLogger;
+      try
+         {
+         if ( logType.equals( LOG_TYPE_SCREEN ) )
+            serverLogger = (SelectiveLogger) ScreenLogger.register(  );
+         else
+            {
+            File logFile = new File( storageLocation, logFileName );
+            serverLogger =  (SelectiveLogger) FileLogger.register( logFile.getPath()  );
+            }
+         
+         if (debug.equals(DEBUG_ON) )
+            serverLogger.debugOn();
+         else
+            serverLogger.debugOff();
+         }
+      catch (LoggerCreationException logFileProblem )
+         {
+         // Can't create Filelogger so use screenlogger.
+         ScreenLogger.register(  );
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 30, An Activatable Jini Service Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+<A NAME="Heading14"></A><H4 ALIGN=CENTER>
+getLogProperties</H4>
+<BR>
+
+<PRE>
+   private Properties getLogProperties()
+      {
+      Properties logSettings = new Properties();
+      File logSettingFile = 
+         new File( storageLocation, LOG_SETTING_FILE);
+      try
+         {
+         if ( logSettingFile.exists() )
+            {
+            FileInputStream in = new FileInputStream( logSettingFile );
+            BufferedInputStream buffered = new BufferedInputStream( in);
+            logSettings.load( buffered );
+            }
+         return logSettings;
+         }
+      catch (Exception readLoadError)
+         {
+         return new Properties();
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 30, An Activatable Jini Service Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+<A NAME="Heading15"></A><H2 ALIGN=CENTER>
+RegisterHelloServer<A NAME="Index8"></A><A NAME="Index9"></A></H2>
+Click
+<A HREF="RegisterHelloServer.java">here for the source code</A>
+<BR><BR>You
+must change the values of serverClassLocation, serverDataDir,
+policyFileLocation, and reggieGroups if you wish to run this example.
+ServerClassLocation is the path to your copy of the HelloServer class.
+ServerDataDir is directory you wish the the HelloServer to place its log files,
+store the service id , and where the log.properties file is placed.
+<BR><BR>
+
+<PRE>
+public class RegisterHelloServer
+   {
+   // Place important constants in one place
+   static String serviceLabel = "HelloServer";
+   static String serverClass = "HelloServer";
+   static String serverClassLocation = 
+      "file:/export/home/whitney/java/whitney/jini/examples/activatable/";
+   
+   static String serverDataDir = 
+   "/export/home/whitney/java/whitney/jini/examples/activatable/ServerData";
+   
+   static String policyFileLocation = "/export/home/whitney/jini_data";
+   static String[] reggieGroups = { "whitney" };
+   public static void  main( String[] args ) throws Exception
+      {
+      System.setSecurityManager(new RMISecurityManager());
+      System.out.println("Start main");
+      Properties policyFileLocation = new Properties(); 
+      policyFileLocation.put("policy", policyFileLocation);
+      ActivationGroupDesc.CommandEnvironment ace = null; 
+      ActivationGroupDesc exampleGroup = 
+         new ActivationGroupDesc(policyFileLocation, ace);
+ 
+      ActivationGroupID agi = 
+         ActivationGroup.getSystem().registerGroup(exampleGroup);
+      ActivationGroup.createGroup(agi, exampleGroup, 0);
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 30, An Activatable Jini Service Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+
+<b><center>
+RegisterHelloServer
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+      HashMap initializationData = new HashMap();
+      initializationData.put( HelloServer.GROUP_KEY, reggieGroups );
+      initializationData.put( HelloServer.DATA_DIR_KEY, serverDataDir );
+      initializationData.put( HelloServer.SERVICE_LABEL_KEY, serviceLabel );
+      
+      MarshalledObject data = new MarshalledObject( initializationData );
+      ActivationDesc desc = 
+         new ActivationDesc(serverClass, serverClassLocation, data, true);
+      System.out.println("Register with rmid");
+      
+      HelloInterface server = (HelloInterface) Activatable.register(desc);
+      System.out.println("Class registered with rmid");
+      
+      //Force object to be activated by accessing it.
+      System.out.println( server.sayHello() );
+      System.out.println("Class activated");
+      }
+   }
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../auction/auction.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/jiniActivate/jiniActivate.html&width=0&type=alt>
+	</SUB> visitors since 25-Apr-99
+	&nbsp&nbsp&nbsp<A HREF="../agent/agent.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

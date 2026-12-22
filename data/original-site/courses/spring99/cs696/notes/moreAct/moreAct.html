@@ -1,0 +1,293 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 33, More RMI Activation
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		More RMI Activation
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../simpleTrans/simpleTrans.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../voyAgentBasics/voyAgentBasics.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 04-May-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 33, More RMI Activation </H3></CENTER>
+<UL>
+<A HREF="moreAct.html#Heading1">References</A><BR>
+<A HREF="moreAct.html#Heading2">Activation and JVMs</A><BR>
+<UL>
+<A HREF="moreAct.html#Heading3">Activation in Current JVM - Example</A><BR>
+<A HREF="moreAct.html#Heading4">Activation in New JVM - Example</A><BR>
+<A HREF="moreAct.html#Heading5">HelloServer</A><BR>
+<A HREF="moreAct.html#Heading6">Hello</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+Re:
+RMID and Activation FAQ questions, Bob Scheifler  email message, May 3 1999, 
+JINI-USERS@JAVA.SUN.COM,
+list server for JINI
+<BR>
+
+<dl><dl>
+<dt>List
+server archives: <A HREF="http://archives.java.sun.com/archives/jini-users.html">http://archives.java.sun.com/archives/jini-users.html</A>
+
+<dt>Scheifler's
+mail message: 
+<A HREF="http://archives.java.sun.com/cgi-bin/wa?A2=ind9905&amp;L=jini-users&amp;F=&amp;S=&amp;P=2040">http://archives.java.sun.com/cgi-bin/wa?A2=ind9905&amp;L=jini-users&amp;F=&amp;S=&amp;P=2040</A></dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 33, More RMI Activation Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Activation
+and JVMs
+</H1>
+<BR>In
+activation one has some control over which JVM is used to run the activatable
+object upon activation. The options are the JVM used to register the object
+with rmid or a new JVM. 
+<BR><BR>
+
+<b><center>
+Activation
+in the Current JVM<A NAME="Index1"></A>
+</center></b>
+<BR>You
+must create an activation group in current JVM with 
+ActivationGroup.createGroup<BR><BR>When
+you create an ActivationDesc to use to register the activatable object, have
+that use the activation group in the current JVM
+<BR><BR>
+
+<b><center>
+Activation
+in a New JVM<A NAME="Index2"></A>
+</center></b>
+<BR>No
+not create an activation group with 
+ActivationGroup.createGroup.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 33, More RMI Activation Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Activation
+in Current JVM - Example
+</H2>
+
+<PRE>
+package whitney.rmi.examples.activation;
+import java.rmi.*;
+import java.rmi.activation.*;
+import java.util.Properties;
+public class RegisterHelloServer 
+   {
+      public static void main(String[] args) throws Exception 
+      {
+      Properties policyFileLocation = new Properties(); 
+      policyFileLocation.put("java.security.policy", 
+         "/export/home/whitney/.java.policy");
+      ActivationGroupDesc.CommandEnvironment ace = null; 
+      ActivationGroupDesc exampleGroup = new 
+         ActivationGroupDesc(policyFileLocation, ace);
+ 
+       ActivationSystem localActivationSystem = 
+         ActivationGroup.getSystem();
+      ActivationGroupID agi = 
+         localActivationSystem.registerGroup(exampleGroup);
+      //The activation group is what creates the activatible object in a JVM
+      // Sets the activation group for the current JVM
+      ActivationGroup.createGroup(agi, exampleGroup, 0);
+      String classLocation = "file:/export/home/whitney/java/classes/";
+      String serverClass = 
+         "whitney.rmi.examples.activation.HelloServer";
+      MarshalledObject data = null;
+      // Since the ActivationGroupID is not given in the constructor of desc, the 
+      // current JVM&#8217;s activation group is used
+      boolean restart = true;
+      ActivationDesc desc = 
+         new ActivationDesc(serverClass, classLocation, data, restart);
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 33, More RMI Activation Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+Activation
+in Current JVM - Example Continued
+
+</center></b>
+<BR>
+
+<PRE>
+      Hello stub = (Hello)Activatable.register(desc);
+         
+      Naming.rebind("HelloServer", stub);
+      //Access the server to force activation. Object is created in 
+      // current JVM
+      System.out.println( stub.sayHello());
+      //This is bad news, exit here kills the JVM that the server is using.
+      // 
+      System.exit(0);
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 33, More RMI Activation Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Activation
+in New JVM - Example
+</H2>
+
+<PRE>
+package whitney.rmi.examples.activation;
+import java.rmi.*;
+import java.rmi.activation.*;
+import java.util.Properties;
+public class RegisterHelloServer 
+   {
+      public static void main(String[] args) throws Exception 
+      {
+      Properties policyFileLocation = new Properties(); 
+      policyFileLocation.put("java.security.policy", 
+         "/export/home/whitney/.java.policy");
+      ActivationGroupDesc.CommandEnvironment ace = null; 
+      ActivationGroupDesc exampleGroup = 
+         new ActivationGroupDesc(policyFileLocation, ace);
+ 
+       ActivationSystem localActivationSystem = ActivationGroup.getSystem();
+      ActivationGroupID agi = 
+         localActivationSystem.registerGroup(exampleGroup);
+      String classLocation = "file:/export/home/whitney/java/classes/";
+      String serverClass = "whitney.rmi.examples.activation.HelloServer";
+      MarshalledObject data = null;
+      // Note that the ActivationGroupID is an argument in the constructor. rmid
+      //  will create a new JVM and an activationGroup in the JVM
+      // to activate this object.
+      boolean restart = true;
+      ActivationDesc desc = 
+         new ActivationDesc(agi, serverClass, classLocation, data, restart);
+      
+      Hello stub = (Hello)Activatable.register(desc);
+         
+      Naming.rebind("HelloServer", stub);
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 33, More RMI Activation Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+Activation
+in New JVM &#8211; Example Continued
+
+</center></b>
+
+<PRE>
+
+      //Access the server to force activation. Object is created in 
+      // current JVM
+      System.out.println( stub.sayHello());
+      //This exit is ok here. The server is running in a different JVM
+      System.exit(0);
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 33, More RMI Activation Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+HelloServer</H2>
+For
+completeness of the example here is the HelloServer code
+<BR>
+
+<PRE>
+package whitney.rmi.examples.activation;
+import java.net.InetAddress;
+import java.rmi.*;
+import java.rmi.activation.*;
+public class HelloServer  extends Activatable implements Hello 
+   {
+   public HelloServer(ActivationID id, MarshalledObject data) 
+      throws RemoteException 
+      {
+      super( id, 0 );
+      }
+   public String sayHello() 
+      {
+      return  "Hello World from " + getHostName();
+      }
+   protected static String getHostName() 
+      {
+      try 
+         {
+         return InetAddress.getLocalHost().getHostName();
+         }
+      catch (java.net.UnknownHostException who) 
+         {
+         return "Unknown";
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 33, More RMI Activation Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Hello</H2>
+
+<PRE>
+package whitney.rmi.examples.activation;
+public interface Hello extends java.rmi.Remote 
+   {
+   String sayHello() throws java.rmi.RemoteException;
+   }
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../simpleTrans/simpleTrans.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/moreAct/moreAct.html&width=0&type=alt>
+	</SUB> visitors since 04-May-99
+	&nbsp&nbsp&nbsp<A HREF="../voyAgentBasics/voyAgentBasics.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

@@ -1,0 +1,1834 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS596: Doc 10, Some JDK 1.1 API
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 596 Java Programming<BR>
+		Fall Semester, 1998<BR>
+		Some JDK 1.1 API
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../index.html">To Lecture Notes Index</a><BR>
+		&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 05-Oct-98
+</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 10, Some JDK 1.1 API </H3></CENTER>
+
+<UL>
+<A HREF="api1.html#Heading1">References</A><BR>
+<UL>
+<A HREF="api1.html#Heading2">Containers</A><BR>
+<UL>
+<A HREF="api1.html#Heading3">Numeric Classes</A><BR>
+<A HREF="api1.html#Heading4">java.util.Vector</A><BR>
+<A HREF="api1.html#Heading5">java.util.Enumeration</A><BR>
+<UL>
+<A HREF="api1.html#Heading6">Implementing an Enumeration</A><BR>
+</UL>
+<A HREF="api1.html#Heading7">java.util.Stack</A><BR>
+<A HREF="api1.html#Heading8">java.util.Hashtable</A><BR>
+<A HREF="api1.html#Heading9">java.util.Properties</A><BR>
+<UL>
+<A HREF="api1.html#Heading10">System Properties</A><BR>
+<A HREF="api1.html#Heading11">Standard System Properties</A><BR>
+<A HREF="api1.html#Heading12">sdsu.util.ProgramProperties</A><BR>
+</UL>
+</UL>
+<A HREF="api1.html#Heading13">Some Useful Classes</A><BR>
+<UL>
+<A HREF="api1.html#Heading14">java.util.Random</A><BR>
+<A HREF="api1.html#Heading15">java.util.BitSet</A><BR>
+</UL>
+<A HREF="api1.html#Heading16">Some Useful SDSU Library Classes</A><BR>
+<UL>
+<A HREF="api1.html#Heading17">Table - a two dimensional array</A><BR>
+<A HREF="api1.html#Heading18">sdsu.util.SortedList</A><BR>
+<A HREF="api1.html#Heading19">sdsu.compare.Comparer</A><BR>
+</UL>
+</UL>
+</UL>
+
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H2 ALIGN=CENTER>
+References</H2>
+<BR>
+<DIV ALIGN=LEFT><I>The
+Java Programming Language
+</I>,
+2
+<SUP>nd</SUP>
+Ed.
+<I>
+</I>Chapter
+12
+<BR></DIV>
+<BR>
+<DIV ALIGN=LEFT><I>Java
+in a Nutshell
+</I>,
+2
+<SUP>nd</SUP>
+Edition, Flanagan, page 236
+<BR></DIV>
+<BR>
+On-Line
+Java API documentation
+ <BR>
+<BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="2sept30T00-31-36.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-sept30 4mins</A> <!audio2><A name="slide2">Doc 10, Some JDK 1.1 API Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Containers</H2>
+
+<b><center>
+The
+Container Problem
+
+</center></b>
+<BR>
+Containers,
+like linked list, are independent of the data type they contain.
+ <BR>
+<BR>
+How
+to build a container class that holds any type?
+ <BR>
+<BR>
+<BR>
+
+<b><center>
+C++/Ada
+Solution - Templates (Generic)
+
+</center></b>
+<BR>
+The
+C++/Ada solution to uses compile time type variables. In the example below the
+&lt;class DataType&gt; is a special type of parameter.  You provide, at compile
+time, a type in place of "DataType" as is shown below.
+ <BR>
+<BR>
+
+<PRE>
+template &lt;class DataType&gt;
+class LinkedListNode
+{
+   DataType   theData;
+   LinkedListNode* link;
+   // more code here
+}
+void main( //blah)
+{
+   LinkedListNode&lt;int&gt; SampleNode;
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="3sept30T00-35-20.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-sept30 1min</A> <!audio3><A name="slide3">Doc 10, Some JDK 1.1 API Slide # 3</A><!firstVideo3></pre></DIV>
+</PRE>
+
+<b><center>
+Java/Smalltalk
+Solution
+
+</center></b>
+Make
+class "Object" the ancestor of all classes. This means all classes are a
+subtype of Object. Therefore, a field of type "Object" can hold a reference to
+any object. There are two important results of using a reference of type
+object. First, when one removes an object from a reference of type "Object",
+one has to cast the object to its actual type, as is done below with the
+Student object. Second, a container (like a linked list) can hold many
+different types of objects in the same container at the same time. Depending on
+your point of view this is either "very good" or "very bad".
+ <BR>
+<BR>
+
+<PRE>
+class LinkedListNode
+{
+   Object   theData;
+   LinkedListNode link;
+}
+</PRE>
+<BR>
+
+<PRE>
+class Student
+{
+   String  name;
+}
+</PRE>
+<BR>
+
+<PRE>
+class UseLinkedListNode 
+{
+   public static void main( String args[] ) 
+   {
+      LinkedListNode  aNode  = new LinkedListNode();
+      Student  junior  =  new Student();
+      aNode.theData  =  junior;
+      Student senior  =  (Student) aNode.theData;
+      LinkedListNode  aNumNode  = new LinkedListNode();
+      aNumNode.theData  =  5;  //compile error, 
+                            // 5 not an object
+      aNode.link  =  aNumNode;
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="4sept30T00-36-30.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-sept30 2mins</A> <!audio4><A name="slide4">Doc 10, Some JDK 1.1 API Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+<A NAME="Heading3"></A><H3 ALIGN=CENTER>
+Numeric
+Classes
+</H3>
+<BR>
+
+<center>
+<IMG HEIGHT=114 WIDTH=325 SRC="api1000.gif">
+</center>
+<BR>
+Why
+Numeric Classes?
+ <BR>
+<BR>
+
+<dl><dl>
+<dt>&#8220;The
+numeric classes provide an object wrapper for numeric data values and serves as
+a place for numeric-oriented operations. A wrapper is useful because most of
+Java's utility classes require the use of objects. Since int, long, float and
+double are not objects in Java, they need to be wrapped in a class
+instance.&#8221;
+</dl></dl>
+Smalltalk
+avoids the need for wrapper classes by making numbers objects. Java did not go
+this route for several reasons. First, to maintain consistency with C. Second,
+for performance reasons. Third, there are some problems with precedence in
+Smalltalk's solution.
+ <BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="5sept30T00-38-33.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-sept30 6mins</A>, <A href="5oct1T00-26-35.01.ram">Q-oct1 6mins</A> <!audio5><A name="slide5">Doc 10, Some JDK 1.1 API Slide # 5</A><!firstVideo5></pre></DIV>
+
+<b><center>
+Numeric
+Classes Example
+
+</center></b>
+<BR>
+
+<PRE>
+class NumericClassesExample 
+{
+   public static void main( String args[] ) 
+   {
+      Integer  height  =  new Integer( 10 );
+      Integer  width  =  new Integer( 25 );
+      Integer  depth  =  25;            // Compile error
+      Integer area;
+      area =  height * width;            // Compile error
+      area =  new Integer(height.intValue() * width.intValue() );
+      System.out.println(  area  );
+      String  areaAsString  =  area.toString();
+      int areaAsInt  =  area.intValue();
+      long areaAsLong  =  area.longValue();
+      System.out.println(  Integer.MAX_VALUE  );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 10, Some JDK 1.1 API Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+Some
+(not all) Numeric Operations
+
+</center></b>
+<BR>
+<TABLE BORDER>
+   <TR>
+      <TD>Class</TD><TD>Integer</TD><TD>Long</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>Variables</TD><TD>MAX_VALUE</TD><TD>MAX_VALUE</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>MIN_VALUE</TD><TD>MIN_VALUE</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>Constructors</TD><TD>Integer(int)</TD><TD>Long(long)</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>Integer(String)</TD><TD>Long(String)</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>Methods</TD><TD>doubleValue()</TD><TD>doubleValue()</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>equals(Object)</TD><TD>equals(Object)</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>floatValue()</TD><TD>floatValue()</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>intValue()</TD><TD>intValue()</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>longValue()</TD><TD>longValue()</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>toString()</TD><TD>toString()</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>valueOf(String)</TD><TD>valueOf(String)</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="7sept30T00-44-11.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-sept30 2mins</A> <!audio7><A name="slide7">Doc 10, Some JDK 1.1 API Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Some
+Translation of Numbers
+
+</center></b>
+This
+example shows how to convert ints and floats to binary bits and hex
+representation. The method floatToIntBits returns an int representation of the
+float according to the IEEE 754 floating-point "single precision" bit layout.
+Bit 31 (numbered from right to left - so the left most bit is bit 31)
+represents the sign of the floating-point number. Bits 30-23 represent the
+exponent. Bits 22-0 represent the significand (sometimes called the mantissa)
+of the floating-point number.
+ <BR>
+<BR>
+
+<PRE>
+public class Test {
+   public static void main( String args[] ) throws Exception {
+   
+      int intSample = 4;
+      String intSampleBits = Integer.toBinaryString( intSample );
+      String intSampleHex = Integer.toHexString( intSample );
+      System.out.println("" + intSample + " in bits " + intSampleBits );
+      System.out.println("" + intSample + " in Hex " + intSampleHex);
+      floatSample = 4.4F;
+      floatSampleBits = 
+         Integer.toBinaryString( Float.floatToIntBits( floatSample ));
+      floatSampleHex = 
+         Integer.toHexString( Float.floatToIntBits( floatSample ));
+      System.out.println("" + floatSample + " in bits " + 
+                                    floatSampleBits);
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+4 in bits 100
+4 in Hex 4
+4.4 in bits 1000000100011001100110011001101
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="8sept30T00-46-00.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-sept30 7mins</A>, <A href="8oct1T00-32-20.01.ram">Q-oct1 4mins</A> <!audio8><A name="slide8">Doc 10, Some JDK 1.1 API Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+java.util.Vector</H3>
+Vector
+is an array that grows larger when needed. Since a vector is an object, we can
+not use the standard array "[index]" to access an element in the vector. Use
+"elementAt(index)" to access an existing element in the vector. This does not
+remove the element. Use "setElementAt (object, index)" to replace an existing
+element at the index with the given object. Indexing starts at zero. "new
+Vector()" creates vector with default capacity. "new Vector( K )" creates
+vector with capacity K. A vector's capacity refers to the number of elements
+the vector can hold, not the number of elements in the vector.
+"addElement(objectReference)",when sent to a vector object, adds the given
+object after the last element in the vector. Since the vector stores elements
+as object references: 1) you must wrap numbers in an object 2) when you remove
+the item from the vector need to cast it to its actual type. Both are shown
+below.
+ <BR>
+
+ <BR>
+
+<PRE>
+import java.util.Vector;
+class SampleVector 
+{
+   public static void main( String args[] ) 
+   {
+      Vector  growableList  =  new Vector( 2 );
+      String  myName  =  "Roger";
+      growableList.addElement(  myName   );
+      growableList.addElement(  new Float( 12.3F) );
+      System.out.println(  growableList.toString()  );
+      for ( int k = 0;  k &lt; 500;  k++ )
+         growableList.addElement(  new Integer( k )  );
+      growableList.setElementAt(  "Hi",  2  );
+      String  convert  = (String) growableList.elementAt( 2 );
+      growableList.removeElementAt(  5  );
+      System.out.println(  growableList.indexOf(  myName  )  );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+[Roger, 12.3]
+0
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="9sept30T00-53-00.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-sept30 3mins</A>, <A href="9oct1T00-36-28.01.ram">Q-oct1 7mins</A> <!audio9><A name="slide9">Doc 10, Some JDK 1.1 API Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+Beware!
+Vector setElementAt may not Mean What You Think!
+
+</center></b>
+You
+can only use setElementAt( object, index) to change an existing element of the
+vector. In the first example below, although we create a vector with the space
+or capacity for 200 elements, it does not contain any elements.
+"empty.setElementAt( "No one home", 2 );" then tries to access an element of
+the vector that has not been assigned to yet. This causes a runtime error. 
+ <BR>
+<BR>
+
+<PRE>
+import java.util.Vector;
+class DoesNotWork  {
+   public static void main( String args[] )  {
+      Vector  empty  =  new Vector( 200 );
+      empty.setElementAt( "No one home", 2 );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+java.lang.ArrayIndexOutOfBoundsException: 2 &gt;= 0
+        at java.util.Vector.setElementAt(Vector.java)
+        at DoesNotWork.main(All.java:8)
+</PRE>
+
+<b><center>
+This
+Works with no Runtime Error
+
+</center></b>
+"setSize(
+K ) makes sure that the vector has K elements. If the vector does not have K
+elements already, it adds null elements until the vector has K elements.
+ <BR>
+
+ <BR>
+
+<PRE>
+import java.util.Vector;
+class ThisWorks  {
+   public static void main( String args[] )  {
+      Vector  fillFirst  =  new Vector( );
+      fillFirst.setSize( 200 );
+      fillFirst.setElementAt( "Ok", 199 );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="10sept30T00-56-17.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-sept30 6mins</A> <!audio10><A name="slide10">Doc 10, Some JDK 1.1 API Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+java.util.Enumeration</H3>
+<BR>
+The
+Enumeration interface contains two methods that may be used to enumerate, or go
+through, a set of values. The enumeration is consumed by use; its values may
+only be counted once. The goal of an enumeration is to reduce the information
+one needs to go through a collection of items. Enumerations also give a uniform
+way to go through a collection. Enumerations have limitations; one can not
+traverse backwards. We will see later that JDK 1.2 iterators have more
+functionality than enumerations. 
+ <BR>
+<BR>
+<BR>
+
+<b><center>
+Enumeration
+Methods
+
+</center></b>
+<BR>
+hasMoreElements()
+ <BR>
+
+<dl><dl>
+<dt>Returns
+true if the enumeration contains more elements; false if it's empty. 
+</dl></dl>
+nextElement()
+ <BR>
+
+<dl><dl>
+<dt>Returns
+the next element of the enumeration. 
+</dl></dl>
+<TABLE BORDER>
+</TD>
+   </TR>
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="11sept30T01-02-21.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-sept30 10mins</A>, <A href="11oct1T00-43-42.01.ram">Q-oct1 4mins</A> <!audio11><A name="slide11">Doc 10, Some JDK 1.1 API Slide # 11</A><!firstVideo11></pre></DIV></TABLE>
+
+<b><center>
+Vectors
+and Enumeration 
+
+</center></b>
+<BR>
+This
+example shows how to get an enumeration from vector (with the elements()
+method). It shows how to use the enumeration. Note that the vector is changed
+after getting the enumeration. The change is reflected in elements from the
+enumeration.
+ <BR>
+<BR>
+
+<PRE>
+import java.util.*;
+class SampleVector 
+{
+   public static void main( String args[] ) 
+   {
+      Vector  monthyOutput  =  new Vector( );
+      Random  dailyOutput  =  new Random();
+      for ( int k = 0;  k &lt; 4;  k++ )
+         monthyOutput.addElement(  
+                        new Integer(  dailyOutput.nextInt() ) );
+      Enumeration  output  =  monthyOutput.elements();
+      monthyOutput.setElementAt( "Hi Mom", 0);
+      while ( output.hasMoreElements()   ) 
+         System.out.print(  output.nextElement() + ", " );
+      System.out.println(   );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Hi Mom, -2074956641, 593569866, 1475532102,
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="12sept30T01-12-26.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-sept30 6mins</A>, <A href="12oct1T00-47-40.01.ram">Q-oct1 7mins</A> <!audio12><A name="slide12">Doc 10, Some JDK 1.1 API Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H4 ALIGN=CENTER>
+Implementing
+an Enumeration
+</H4>
+This
+example shows how to implement an enumeration. The enumeration needs to keep
+track of the collection of elements it enumerates over and a reference to the
+current (or next) location in the collection. How this is done depends on the
+collection. In a tree structure one might keep a reference to the current node
+and information about how many times you have visited each node. 
+ <BR>
+
+<PRE>
+package whitney;
+import java.util.Enumeration;
+public class SimpleVector {
+   Object[] elements = new Object[100];
+   int elementCount = 0;
+   
+   public void addElement( Object element )    {
+      elements[elementCount++] = element;
+   }
+   public Object elementAt( int index ) { return elements[ index ]; }
+   
+   public int size() {  return elementCount; }
+   public Enumeration elements() {
+      return new SimpleVectorEnumeration( this );
+   }
+}
+class SimpleVectorEnumeration implements Enumeration {
+   SimpleVector myVector;
+   int nextElementIndex = 0;
+   
+   public SimpleVectorEnumeration( SimpleVector aVector ) {
+      myVector = aVector;
+   }
+   
+   public boolean hasMoreElements() {
+      return nextElementIndex &lt; myVector.size();
+   }
+   public Object nextElement() {
+      return myVector.elementAt( nextElementIndex++ );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 10, Some JDK 1.1 API Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+
+<b><center>
+Using
+the Enumeration
+
+</center></b>
+<BR>
+This
+is just to show you that the enumeration, defined on the last page, works. Note
+that a user of the SimpleVector does not know about SimpleVectorEnumeration,
+just Enumeration.
+ <BR>
+<BR>
+
+<PRE>
+import java.util.Enumeration;
+import whitney.SimpleVector;
+public class Test {
+   public static void main( String args[] ) throws Exception {
+      SimpleVector  test  =  new SimpleVector( );
+      test.addElement( "Hi" );
+      test.addElement( "Dad" );
+      test.addElement( new Integer( 5));
+      Enumeration aList = test.elements();
+      while ( aList.hasMoreElements() )
+         System.out.println( aList.nextElement() );
+      }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Hi
+Dad
+5
+</PRE>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 10, Some JDK 1.1 API Slide # 14</A><!firstVideo14></pre></DIV>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+java.util.Stack</H3>
+<BR>
+Java
+has it own stack class. A Java stack holds references to objects. The
+operations on the stack are standard.
+ <BR>
+<BR>
+
+<PRE>
+import  java.util.Stack;
+class SampleStack 
+{
+   public static void main( String args[] ) 
+   {
+      Stack  test  =  new  Stack();
+      test.push( new Integer( 5 ) );
+      test.push( 5 );      //compile error - objects only
+      test.push( new Student() );
+      System.out.println( test.pop() );
+      Student  fromStack  = (Student) test.pop();
+   }
+}
+</PRE>
+<BR>
+
+<PRE>
+class Student
+{
+   public  String name;
+}
+</PRE>
+<BR>
+
+<b><center>
+Some
+Stack Methods
+
+</center></b>
+
+<PRE>
+empty() 
+peek() 
+pop() 
+push(Object) 
+search(Object) 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 10, Some JDK 1.1 API Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+java.util.Hashtable</H3>
+<BR>
+One
+of the nice features of Java is that it has a Hashtable class. Sun violated its
+naming convention by calling the class Hashtable rather than HashTable. To
+place an item in a hash table one needs a key and a hash function to determine
+where the key belongs in the table. Any object can be used as a key in a
+Hashtable object. All objects inherit from the class "Object" the method
+hashCode(), which computes the hash function for that object. If the default
+hash function is not good enough for your application, override the hashCode().
+In most cases the default hash function work well enough. If you do override
+the hashCode() you normally need to override the equals() method. 
+ <BR>
+<BR>
+The
+example on the next slide shows how to perform some basic operations on a hash
+table.
+ <BR>
+<BR>
+Hashtable
+is your friend. Get to know it, and it will treat you very well. 
+ <BR>
+<BR>
+
+<b><center>
+Some
+Hashtable Methods
+
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>clear()</TD><TD>get(Object)</TD><TD>rehash()</TD>
+   </TR>
+   <TR>
+      <TD>clone()</TD><TD>isEmpty()</TD><TD>remove(Object)</TD>
+   </TR>
+   <TR>
+      <TD>contains(Object)</TD><TD>keys()</TD><TD>size()</TD>
+   </TR>
+   <TR>
+      <TD>containsKey(Object)</TD><TD>put(Object, Object)</TD><TD>toString()</TD>
+   </TR>
+   <TR>
+      <TD>elements()</TD><TD></TD><TD></TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="16oct1T00-54-50.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">Q-oct1 4mins</A> <!audio16><A name="slide16">Doc 10, Some JDK 1.1 API Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Hashtable
+Example
+
+</center></b>
+This
+example shows adding items (use the put method), accessing the elements (use
+the get method), and getting the enumerations for the keys and the values in
+the hash table.
+ <BR>
+
+<PRE>
+
+import  java.util.*;
+</PRE>
+<BR>
+
+<PRE>
+class  Student {  String[]  courses;   }
+class  SampleHash {
+   public static void main( String args[] )  {
+      Student  csPerson  =  new  Student();
+      Hashtable sample = new Hashtable();
+      sample.put( "Roger", "Good Job" );
+      sample.put( "Mary", "Better Job" );
+      sample.put( csPerson,  new Integer( 12 ) );
+      String  myPerformance  = (String) sample.get( "Roger" );
+      Enumeration  keys  =  sample.keys();
+      while  ( keys.hasMoreElements()  ) {
+         System.out.print(  keys.nextElement()  +  "\t" );
+      }
+      System.out.println();
+      Enumeration  elements  =  sample.elements();
+      while  ( elements.hasMoreElements()  ) {
+         System.out.print(  elements.nextElement()  +  "\t" );
+      }
+      System.out.println();
+      System.out.println( sample.containsKey( "Roger" ) );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Roger   Mary   Student@c4677b   
+Good Job   Better Job   12   
+true
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 10, Some JDK 1.1 API Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+java.util.Properties</H3>
+<BR>
+The
+Properties class is a subclass of Hashtable. Properties are used to
+store/retrieve key-value (also called name-value pairs) pairs, where the keys
+and the values are strings. This class is heavily used to read/write
+configuration files in Java applications. This class is also used to store
+important system constants and pass key-value pairs from the command line to
+Java programs.
+ <BR>
+<BR>
+The
+next several slides will show some uses of the Properties class. Until we cover
+Java IO we can not show how to read/write configuration files.
+ <BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="18oct1T00-59-10.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">Q-oct1 2mins</A> <!audio18><A name="slide18">Doc 10, Some JDK 1.1 API Slide # 18</A><!firstVideo18></pre></DIV>
+
+<b><center>
+Simple
+Property Example
+
+</center></b>
+<BR>
+getProperty(
+stringKey ) returns the string value stored at the given key or null if the key
+is not in the table.
+ <BR>
+getProperty(
+stringKey, defaultValue ) returns the string value stored at the given key, or
+defaultValue if the key is not in the table
+ <BR>
+<BR>
+
+<PRE>
+import java.util.Properties;
+public class Translate {
+   public static void main( String args[] ) {
+      Properties englishToGerman = new Properties();
+      
+      englishToGerman.put( "cat", "Katze" );
+      englishToGerman.put( "dog", "Hund" );
+      englishToGerman.put( "bird", "Vogel" );
+      
+      String noteNoCast = englishToGerman.getProperty( "dog" );
+   
+      String defaultValues = 
+         englishToGerman.getProperty( "dog", "duh" );
+      
+      System.out.println( 
+         englishToGerman.getProperty( "dog", "duh" ) );
+      System.out.println( 
+         englishToGerman.getProperty( "child", "duh" ) );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Hund
+duh
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 10, Some JDK 1.1 API Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+
+<b><center>
+More
+Default Options
+
+</center></b>
+<BR>
+You
+can provide a Properties object (englishToSpanish below) in the constructor of
+another Properties object (translator). This provides a set of default values
+for the new Properties object. Therefore, englishToSpanish contains the default
+values for the translator object. That means that when you ask for a value with
+getProperty( stringKey), if the translator object does not contain the key,
+then it will search the englishToSpanish object for the key. If
+englishToSpanish has the key, then its value is returned. If neither objects
+have the key, then null is returned. With getProperty( stringKey, defaultValue
+), first the translator object is searched, then the englishToSpanish. If the
+key is not found then return the given defaultValue.
+ <BR>
+<BR>
+
+<PRE>
+import java.util.Properties;
+public class Test {
+   public static void main( String args[] ) {
+      Properties englishToSpanish = new Properties();
+      
+      englishToSpanish.put( "cat", "gato" );
+      englishToSpanish.put( "mouse", "raton" );
+      Properties translator = new Properties( englishToSpanish );
+      
+      translator.put( "cat", "Katze" );
+      translator.put( "dog", "Hund" );
+      translator.put( "bird", "Vogel" );
+            
+      System.out.println( translator.getProperty( "dog", "duh" ) );
+      System.out.println( translator.getProperty( "mouse" ) );
+      System.out.println( translator.getProperty( "child", "duh" ) );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Hund
+raton
+duh
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="20oct1T01-01-18.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">Q-oct1 2mins</A> <!audio20><A name="slide20">Doc 10, Some JDK 1.1 API Slide # 20</A><!firstVideo20></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H4 ALIGN=CENTER>
+System
+Properties
+</H4>
+<BR>
+Java
+keeps important named resources in a special properties object. These named
+resources take the place of environment variables. Properties are used to
+provide a platform independent way to access this information. Each Java VM
+should support a standard list of system properties. However, a JVM can add
+more properties. Your program can also add to the system properties.
+ <BR>
+<BR>
+
+<b><center>
+Accessing
+Some System Properties
+
+</center></b>
+
+<PRE>
+public class SomeSystemProperties {
+   public static void main( String args[] ) {
+      System.out.println(  System.getProperty( "user.name") );
+      System.out.println(  System.getProperty( "os.arch") );
+      System.out.println(  System.getProperty( "user.language") );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Roger Whitney
+PowerPC
+en
+</PRE>
+<BR>
+
+<b><center>
+Printing
+out all Your System Properties
+
+</center></b>
+
+<PRE>
+import java.util.*;
+public class AllSystemProperties {
+   public static void main( String args[] ) {
+      Properties mySystem = System.getProperties();
+      
+      Enumeration keys = mySystem.propertyNames();
+      
+      while ( keys.hasMoreElements() ){
+         String aKey = (String)  keys.nextElement();
+         System.out.println( aKey + " value: " + 
+            mySystem.getProperty( aKey));
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="21oct1T01-03-08.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">Q-oct1 26secs</A> <!audio21><A name="slide21">Doc 10, Some JDK 1.1 API Slide # 21</A><!firstVideo21></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H4 ALIGN=CENTER>
+Standard
+System Properties
+</H4>
+<BR>
+<DIV ALIGN=LEFT>This
+list is from Java in a Nutshell, 2
+<SUP>nd</SUP>
+Edition, Flanagan, page 236. Similar lists are in the Java API documentation in
+the java.lang.System class under the getProperties method and the Java
+Programming Language text. All JVM should contain all of the following
+properties.
+<BR></DIV>
+<BR>
+<DIV ALIGN=LEFT><TABLE BORDER>
+<COLGROUP>
+      <COL width="144">
+      <COL width="374">
+</COLGROUP>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+file.encoding <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Character
+encoding for default locale
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+file.encoding.pkg <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Package
+for converters from local encoding to Unicode
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+file.separator <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+usual
+"/" or "\"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+java.class.path <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+The
+classpath used by the JVM
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+java.class.version <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Version
+of the Java API
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+java.compiler <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+The
+JIT compiler to use
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+java.home <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+The
+directory Java is installed in
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+java.vendor <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Vender
+of the JVM
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+java.vendor.url <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Vendor's
+URL
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+java.version <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Version
+of the JDK 1.1.5
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+line.separator <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Platform-dependent
+line separator, "\n", "\r\n", "\r", etc.
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+os.arch <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Host
+hardware
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+os.name <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Host
+OS
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+os.version <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Host
+OS version
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+path.separator <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Platform-dependent
+path separator, ":", ";"
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+user.dir <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Current
+working directory
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+user.home <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Home
+directory of user
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+user.language <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+2-letter
+language code of the default locale
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+user.name <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+Username
+of the current user
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+user.timezone <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+The
+default time zone
+ <BR>
+</TD>
+</TR>
+<TR VALIGN="TOP">
+<TD WIDTH=144 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+user.region <BR>
+</TD>
+<TD WIDTH=374 COLSPAN=1 ROWSPAN=1 VALIGN=TOP>
+2-letter
+country code of the default locale
+ <BR>
+</TD>
+</TR>
+</TABLE></DIV>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="22oct1T01-03-34.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">Q-oct1 6mins</A> <!audio22><A name="slide22">Doc 10, Some JDK 1.1 API Slide # 22</A><!firstVideo22></pre></DIV>
+
+<b><center>
+Specifying
+System Properties
+
+</center></b>
+<BR>
+You
+can specify system properties on the command line. Details of how to do this
+may be vary between different JVMs and platforms. For example, Macintosh
+computers do not have command lines. I will show how it works on UNIX using
+Sun's JVM. On the command line between the command "java" and before the name
+of the class you can place name-value pairs. This is done using the syntax
+"-Dname-value". These name-value pairs are added to the system properties. All
+text after the name of the class is passed to the string array parameter in the
+main of the class. If you place your name-value pairs after the name of the
+class, it will not be added to the system.properites.
+ <BR>
+<BR>
+
+<PRE>
+public class SpecifyProperties {
+   public static void main( String args[] ) {
+      System.out.println(  System.getProperty( "user.name") );
+      System.out.println(  System.getProperty( "courseGrade") );
+      System.out.println(  "Now Print command line arguments" );
+      
+      for (int k = 0; k &lt; args.length; k++ )
+         System.out.println(  args[k] );
+   }
+}
+</PRE>
+
+<b><center>
+Command
+Line
+
+</center></b>
+
+<PRE>
+rohan 17-&gt; java -Duser.name=Gates -DcourseGrade=A SpecifyProperties -DNotAProperty=notHere
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Gates
+A
+Now Print command line arguments
+-DNotAProperty=notHere
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 10, Some JDK 1.1 API Slide # 23</A><!firstVideo23></pre></DIV>
+</PRE>
+<A NAME="Heading12"></A><H4 ALIGN=CENTER>
+sdsu.util.ProgramProperties</H4>
+ProgramProperties
+provides a way to read and parse configuration files, command line arguments
+and default values in a program. The precedence order is command line
+arguments, configuration file, and then default values. 
+ <BR>
+<BR>
+In
+a file called "config.labeledData" place:
+ <BR>
+<BR>
+
+<PRE>
+# This is a sample config file, with a comment
+remoteHost = fargo.sdsu.edu;
+'key with spaces' = 'hi mom';  # a comment
+port =    3245   ;  #note extra spaces/tabs
+</PRE>
+
+<b><center>
+Program
+</center></b>
+
+<PRE>
+import sdsu.util.ProgramProperties;
+public class ConfigExample {
+   public static void main( String args[] ) throws java.io.IOException {
+      ProgramProperties configData = 
+         new ProgramProperties( args, "config" );
+      
+      int portNumber = configData.getInt( "port" );
+      int withDefault = configData.getInt( "port", 8080 );
+      
+      System.out.println( "port " + portNumber );
+      System.out.println( "host " + configData.getString( "remoteHost" ) );
+      System.out.println( "contains foo " + configData.containsKey( "foo" ) );
+      System.out.println( "contains y " + configData.containsKey( "y" ) );
+      System.out.println( "bar " + configData.getFloat( "bar", 0.0F ) );
+   }
+}
+</PRE>
+
+<b><center>
+Command
+Line
+
+</center></b>
+
+<PRE>
+java ConfigExample -port=6543   -bar  3.14  --xyz
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+port 6543
+host fargo.sdsu.edu
+contains foo false
+contains y true
+bar 3.14
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 10, Some JDK 1.1 API Slide # 24</A><!firstVideo24></pre></DIV>
+</PRE>
+<A NAME="Heading13"></A><H2 ALIGN=CENTER>
+Some
+Useful Classes
+</H2>
+<BR>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+java.util.Random</H3>
+<BR>
+
+<b><center>
+Random
+Constructors
+
+</center></b>
+Random()
+ <BR>
+   Creates
+a new random number generator. 
+ <BR>
+Random(long)
+ <BR>
+   Creates
+a random number generator using a long as a seed.
+ <BR>
+<BR>
+
+<PRE>
+import java.util.Random;
+class  SampleRandom
+{
+   public  static  void  main( String  args[]  )
+   {
+      Random  data   =  new Random();
+      System.out.println(  data.nextDouble()  );
+      System.out.println(  data.nextFloat()  );
+      System.out.println(  data.nextGaussian()  );
+      System.out.println(  data.nextLong()  );
+      System.out.println(  data.nextDouble()  );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+0.941441
+0.476748
+-0.894882
+-2651647369108839684
+0.626033
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 10, Some JDK 1.1 API Slide # 25</A><!firstVideo25></pre></DIV>
+</PRE>
+
+<b><center>
+java.util.StringTokenizer
+</center></b>
+The
+Stringtokenizer is useful in parsing strings into tokens. 
+ <BR>
+
+<PRE>
+
+import java.util.*;
+class  Parse {
+   public  static  void  main( String  args[]  ) {
+      String  message  =  "this is a test";
+      StringTokenizer  parser  =  
+            new  StringTokenizer( message );
+      
+      System.out.println(  parser.countTokens()  ); 
+      printTokens(  parser  );
+      message  =  "Hi,Mom;this.is a funny, message";
+      parser  =  new  StringTokenizer( message, ",;." );
+      printTokens(  parser  );
+      parser  =  new  StringTokenizer( message, ",;.", true );
+      printTokens(  parser  );
+   }
+   static void printTokens(  StringTokenizer  input) {
+      while (input.hasMoreTokens())  {
+         System.out.println(  input.nextToken()  );
+      }
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+Read
+the below output down the columns first, then read the colums from left to right
+ <BR>
+<BR>
+<TABLE BORDER>
+   <TR>
+      <TD>4</TD><TD>Hi</TD><TD>Hi</TD>
+   </TR>
+   <TR>
+      <TD>this</TD><TD>Mom</TD><TD>,</TD>
+   </TR>
+   <TR>
+      <TD>is</TD><TD>this</TD><TD>Mom</TD>
+   </TR>
+   <TR>
+      <TD>a</TD><TD>is a funny</TD><TD>;</TD>
+   </TR>
+   <TR>
+      <TD>test</TD><TD> message</TD><TD>this</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD>.</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD>is a funny</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD>,</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD> message</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 10, Some JDK 1.1 API Slide # 26</A><!firstVideo26></pre></DIV>
+
+<b><center>
+StringTokenizer
+Constructors
+
+</center></b>
+<BR>
+StringTokenizer(String,
+String, boolean) 
+ <BR>
+
+<dl><dl>
+<dt>Constructs
+a StringTokenizer on the specified String, using the specified delimiter set.
+If boolean is true, return delimiters with tokens.
+</dl></dl>
+StringTokenizer(String,
+String) 
+ <BR>
+
+<dl><dl>
+<dt>Constructs
+a StringTokenizer on the specified String, using the specified delimiter set. 
+</dl></dl>
+StringTokenizer(String)
+ <BR>
+
+<dl><dl>
+<dt>Constructs
+a StringTokenizer on the specified String, using the default delimiter set
+(which is " \t\n\r"). 
+</dl></dl>
+<BR>
+
+<b><center>
+StringTokenizer
+Methods
+
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>countTokens() </TD><TD>nextElement() </TD>
+   </TR>
+   <TR>
+      <TD>hasMoreElements() </TD><TD>nextToken() </TD>
+   </TR>
+   <TR>
+      <TD>hasMoreTokens() </TD><TD>nextToken(String) </TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 10, Some JDK 1.1 API Slide # 27</A><!firstVideo27></pre></DIV>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+java.util.BitSet</H3>
+<BR>
+If
+you really miss working with bits, this class is for you
+ <BR>
+<BR>
+<BR>
+
+<b><center>
+BitSet
+Constructors
+
+</center></b>
+<BR>
+BitSet()
+ <BR>
+
+<dl><dl>
+<dt>Creates
+an empty set. 
+</dl></dl>
+BitSet(int)
+ <BR>
+
+<dl><dl>
+<dt>Creates
+an empty set with the specified size. 
+</dl></dl>
+<BR>
+<BR>
+
+<b><center>
+BitSet
+Methods
+
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>and(BitSet)</TD><TD>or(BitSet) </TD>
+   </TR>
+   <TR>
+      <TD>clear(int)</TD><TD>set(int) </TD>
+   </TR>
+   <TR>
+      <TD>clone()</TD><TD>size() </TD>
+   </TR>
+   <TR>
+      <TD>equals(Object)</TD><TD>toString() </TD>
+   </TR>
+   <TR>
+      <TD>get(int)</TD><TD>xor(BitSet) </TD>
+   </TR>
+   <TR>
+      <TD>hashCode()</TD><TD></TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio28><A name="slide28">Doc 10, Some JDK 1.1 API Slide # 28</A><!firstVideo28></pre></DIV>
+<A NAME="Heading16"></A><H2 ALIGN=CENTER>
+Some
+Useful SDSU Library Classes</H2>
+<A NAME="Heading17"></A><H3 ALIGN=CENTER>
+Table
+- a two dimensional array
+</H3>
+<BR>
+
+<PRE>
+import sdsu.util.Table;
+class TableExample
+   {
+   public static void main( String args[] ) throws 
+                                    ConversionException
+      {
+      int rows = 2;
+      int columns = 2;
+      Table chart = new Table( rows, columns );
+      
+      chart.setElementAt( "Sandra", 0, 0 );
+      chart.setElementAt( "John", 0, 1 );
+      chart.setElementAt( "Jose", 1, 0 );
+      chart.setElementAt( "Roger", 1, 1 );
+      
+      System.out.println( chart.rowAt( 0 ) );
+      System.out.println( chart.columnAt( 0 ) );
+      System.out.println( chart.elementAt( 0, 0 ) );
+      
+      String flattened =  chart.toString();
+      
+      Table recoveredChart = new Table();
+      recoveredChart.fromString( flattened );
+      System.out.println( recoveredChart );
+      } 
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+[Sandra,
+John]
+ <BR>
+[Sandra,
+Jose]
+ <BR>
+Sandra <BR>
+Sandra,John; <BR>
+Jose,Roger <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio29><A name="slide29">Doc 10, Some JDK 1.1 API Slide # 29</A><!firstVideo29></pre></DIV>
+<A NAME="Heading18"></A><H3 ALIGN=CENTER>
+sdsu.util.SortedList</H3>
+<BR>
+JDK
+1.1.x did not include classes that would sort. sdsu.util.SortedList was added
+to the SDSU java library to correct that oversight. JDK 1.2 includes a sort
+method. We will cover that later. The following shows how to sort strings. 
+ <BR>
+<BR>
+
+<PRE>
+import  sdsu.util.SortedList;
+class Sorting
+   {
+   public static void main( String args[] ) 
+      {
+      SortedList names = SortedList.stringSorter();
+      names.addElement( "Roger");
+      names.addElement( "Leopoldo");
+      names.addElement( "Adam");
+      System.out.println( names.elementAt( 1 ) );
+      System.out.println( names );
+      
+      names = (SortedList) names.reversed();
+      System.out.println( names );
+      } 
+   }
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+Leopoldo <BR>
+Adam,Leopoldo,Roger <BR>
+Roger,Leopoldo,Adam <BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="30oct1T01-09-38.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">Q-oct1 3mins</A> <!audio30><A name="slide30">Doc 10, Some JDK 1.1 API Slide # 30</A><!firstVideo30></pre></DIV>
+
+<b><center>
+
+More Sorting
+
+</center></b>
+<BR>
+This
+example shows how to sort using different sorting criteria. Giving the
+SortedList a different comparer will resort the list.
+ <BR>
+<BR>
+
+<PRE>
+import sdsu.util.SortedList;
+import sdsu.compare.*;
+public class MoreSorting {
+   public static void main( String args[] ) {
+      Comparer gradeComparer = LetterGradeComparer.getInstance();
+      SortedList grades = new SortedList( gradeComparer );
+      grades.addElement( "C-");
+      grades.addElement( "B+");
+      grades.addElement( "a");
+      grades.addElement( "F");
+      grades.addElement( "B");
+      grades.addElement( "CR");
+      System.out.println( "As grades:" + grades );
+      grades.resort( StringComparer.getInstance() );
+      System.out.println( "As strings:" + grades );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+As
+grades:a,B+,B,CR,C-,F
+ <BR>
+As
+strings:B,B+,C-,CR,F,a
+ <BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio31><A name="slide31">Doc 10, Some JDK 1.1 API Slide # 31</A><!firstVideo31></pre></DIV>
+
+<b><center>
+What
+Happens when Sorting Different Types?
+
+</center></b>
+<BR>
+The
+addElement method accepts any object. This means one can add incomparable types
+to the same SortedList object. What happens when this is done? What could
+happen? If the types are incomparable, then there is no way to sort them in the
+same list. A runtime exception is thrown.
+ <BR>
+<BR>
+
+<PRE>
+import sdsu.util.SortedList;
+public class TroubleHere {
+   public static void main( String args[] ) {
+      SortedList names = SortedList.stringSorter();
+      names.addElement( "Roger");
+      names.addElement( new Integer( 5 ) );
+      System.out.println( names );
+   }
+}
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+java.lang.ClassCastException: java.lang.Integer: cannot cast to java/lang/String
+   at sdsu.compare.StringComparer.lessThan(StringComparer.java)
+   at sdsu.util.SortedList.insertionIndexOf(SortedList.java)
+   at sdsu.util.SortedList.addElement(SortedList.java)
+   at TroubleHere.main(TroubleHere.java:14)
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="32oct1T01-12-40.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">Q-oct1 7mins</A> <!audio32><A name="slide32">Doc 10, Some JDK 1.1 API Slide # 32</A><!firstVideo32></pre></DIV>
+<A NAME="Heading19"></A><H3 ALIGN=CENTER>
+sdsu.compare.Comparer</H3>
+<BR>
+In
+sorting its elements a SortedList object at sometime has to compare two
+elements in the list. It needs to know which element is smaller. To do this the
+SortedList object uses a Comparer object. The methods of a comparer object are
+listed below. By giving the SortedList object a different comparer, we can sort
+the list by different criteria. In C we would use a pointer to a function to do
+this. The comparer objects the object-oriented equivalent of a function
+pointer. In C++ and Java, there are language specific ways of creating function
+pointers. The comparer objects are language independent.
+ <BR>
+<BR>
+equals(Object,
+Object) 
+ <BR>
+
+<dl><dl>
+<dt>Returns
+true if the leftOperand is equal to the rightOperand.
+</dl></dl>
+greaterThan(Object,
+Object) 
+ <BR>
+<BR>
+greaterThanOrEqual(Object,
+Object) 
+ <BR>
+<BR>
+lessThan(Object,
+Object) 
+ <BR>
+<BR>
+lessThanOrEqual(Object,
+Object) 
+ <BR>
+<BR>
+
+<b><center>
+Why
+StringComparer.getInstance() ?
+
+</center></b>
+<BR>
+Comparers
+doe not have any fields. This means there is no need to create more than one of
+them. Comparers use what is called the singleton. A unique single instance of a
+comparer is stored in a class field. See the next slide.
+ <BR>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio33><A name="slide33">Doc 10, Some JDK 1.1 API Slide # 33</A><!firstVideo33></pre></DIV>
+
+<b><center>
+Some
+Comparer Code
+
+</center></b>
+Here
+is some of the source code for the StringComparer. It might be useful in
+talking about comparers. Note there is a better way to create the single
+instance. Note also how the lessThan insures that it deals with two object of
+type String.
+ <BR>
+<BR>
+
+<PRE>
+public class StringComparer extends Comparer
+   {
+   private static Comparer singleInstance;
+   
+   private StringComparer() {};   
+   
+   public static Comparer getInstance()
+      {
+      if ( singleInstance == null)
+         singleInstance = new StringComparer();
+      
+      return singleInstance;
+      }
+      
+   public final boolean lessThan( Object leftOperand, 
+                                    Object rightOperand ) 
+      throws ClassCastException
+      {      
+      String left =  (String) leftOperand;
+      if ( left.compareTo( (String) rightOperand ) &lt; 0 )
+         return true;
+      else
+         return false;
+      }
+</PRE>
+
+
+
+
+
+
+<BR>
+<CENTER>
+	<FONT size="SMALL">Copyright &copy; 1998 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> All rights reserved. </FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER>
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall98/cs596/notes/api1/api1.html&width=0&type=alt>
+	</SUB> visitors since 30-Sep-98
+</CENTER>
+

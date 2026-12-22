@@ -1,0 +1,197 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS635: Doc 23, Decorator
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 635: Advanced Object-Oriented Design & Programming</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Decorator</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 23, Decorator </h3></center>
+
+  
+ 
+  
+ 
+ 
+
+<CENTER><B>CS 635 Doc 23 Decorator<BR>
+</B></CENTER><BR>
+
+<TABLE BORDER WIDTH=398>
+<TR VALIGN=top><TD>References </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Decorator </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Solution 2 - Use Decorator </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>...Applicability </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>...Implementation Issues </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>...Java Example of Decorator -
+Streams </TD><TD> slide #    8</TD></TR>
+</TABLE>
+<A NAME="XXYXX"></A><BR>
+<H1>References</H1>
+Design Patterns: Elements of Reusable Object-Oriented
+Software, Gamma, Helm, Johnson, Vlissides, Addison
+Wesley, 1995,  pp 175-184<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 23, Decorator Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Decorator</H1>
+<B>Changing the Skin of an Object<BR>
+<BR>
+Class Structure<BR>
+</B><IMG SRC="decoratorClass.gif" ALT="Decorator Class Structure" WIDTH=509 HEIGHT=348 ALIGN=baseline><BR>
+</CENTER><P>
+<CENTER><B>Runtime Structure<BR>
+</B></CENTER><CENTER><IMG SRC="decoratorObject.gif" ALT="Decorator Runtime Structure" WIDTH=374 HEIGHT=70 ALIGN=baseline><BR>
+</CENTER><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 23, Decorator Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Motivation - Text Views<BR>
+</B></CENTER><BR>
+A text view has the following features:<P>
+<DL>
+<DD>side scroll bar<BR>
+<DD>bottom scroll bar<BR>
+<DD>3D border<BR>
+<DD>Flat border</DL>
+<BR>
+This gives 12 different options:<P>
+<DL>
+<DD>TextView<BR>
+<DD>TextViewWithNoBorder&ampSideScrollbar<BR>
+<DD>TextViewWithNoBorder&ampBottomScrollbar<BR>
+<DD>TextViewWithNoBorder&ampBottom&ampSideScrollbar<BR>
+<DD>TextViewWith3DBorder<BR>
+<DD>TextViewWith3DBorder&ampSideScrollbar<BR>
+<DD>TextViewWith3DBorder&ampBottomScrollbar<BR>
+<DD>TextViewWith3DBorder&ampBottom&ampSideScrollbar<BR>
+<DD>TextViewWithFlatBorder<BR>
+<DD>TextViewWithFlatBorder&ampSideScrollbar<BR>
+<DD>TextViewWithFlatBorder&ampBottomScrollbar<BR>
+<DD>TextViewWithFlatBorder&ampBottom&ampSideScrollbar</DL>
+<BR>
+How to implement?<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 23, Decorator Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Solution 1 - Use Object Composition</H2>
+</CENTER><BR>
+<CENTER><IMG SRC="textViewComposition.gif" ALT="Text View classes using Strategy like Composition" WIDTH=482 HEIGHT=209 ALIGN=baseline><BR>
+</CENTER><BR>
+<PRE>class TextView
+     {
+     Border myBorder;
+     ScrollBar verticalBar;
+     ScrollBar horizontalBar;
+     
+     public  void draw()
+          {
+          myBorder.draw();
+          verticalBar.draw();
+          horizontalBar.draw();
+          code to draw self
+          }     
+     etc.
+     }</PRE><BR>
+<BR>
+But TextView know about all the variations!<BR>
+New type of variations require changing TextView<BR>
+ (and any other type of view we have)<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 23, Decorator Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Solution 2 - Use Decorator</H2>
+<B>Object Composition Inside out<BR>
+Change the skin of an object not it guts<BR>
+</B></CENTER><BR>
+TextView has no borders or scrollbars!<BR>
+Add borders and scrollbars on top of a TextView<BR>
+<BR>
+<CENTER><IMG SRC="textViewDecorator.gif" ALT="Text View using Decorator Pattern" WIDTH=445 HEIGHT=287 ALIGN=baseline><BR>
+</CENTER><P>
+<CENTER><B>Runtime Structure<BR>
+</B></CENTER><CENTER><IMG SRC="textViewObjects.gif" ALT="Text View Decorator Objects" WIDTH=447 HEIGHT=72 ALIGN=baseline><BR>
+</CENTER><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 23, Decorator Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Applicability</H2>
+</CENTER><BR>
+Use Decorator:<P>
+<UL>
+<LI> to add responsibilities to individual objects dynamically and
+transparently<P>
+<LI> for responsibilities that can be withdrawn<P>
+<LI> when subclassing is impractical - may lead to too many
+subclasses</UL>
+<BR>
+<H2><CENTER>Consequences</H2>
+</CENTER><BR>
+More flexible than static inheritance<P>
+Avoids feature laden classes high up in hierarchy<P>
+Lots of little objects<P>
+A decorator and its components are not identical <P>
+<DL>
+<DD>so checking object identification can cause problems</DL>
+<BR>
+<PRE>     if ( aComponent instanceof TextView ) blah
+</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 23, Decorator Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Implementation Issues</H2>
+</CENTER><BR>
+Keep Decorators lightweight<P>
+Don't put data members in VisualComponent<P>
+<BR>
+<CENTER><IMG SRC="textViewDecorator.gif" WIDTH=445 HEIGHT=287 ALIGN=baseline><BR>
+</CENTER><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 23, Decorator Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Java Example of Decorator - Streams</H2>
+</CENTER><BR>
+<CENTER><IMG SRC="javaStream.gif" WIDTH=405 HEIGHT=103 ALIGN=baseline><BR>
+<BR>
+</CENTER><PRE>import java.io.*;
+import sdsu.io.*;
+class  ReadingFileExample
+     {
+     public  static  void  main( String  args[]  ) throws Exception
+          {
+          FileInputStream inputFile;
+          BufferedInputStream bufferedFile;
+          ASCIIInputStream  cin;
+          
+          inputFile = new FileInputStream( "ReadingFileExample.java" );
+          bufferedFile = new BufferedInputStream( inputFile );
+          cin = new ASCIIInputStream( bufferedFile );
+
+          System.out.println(  cin.readWord()  );
+
+          for  ( int  k = 1 ;  k  &lt  4;  k++ )
+               System.out.println(  cin.readLine()  );
+          }
+     }
+</PRE>
+
+ 
+ 
+
+<CENTER>
+<FONT size="SMALL">&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney</FONT>
+</CENTER>
+<hr size=1 noshade><center><sub><img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS635/notes/decorator/decorator.html&width=0&type=alt></sub> visitors since 21-Apr-98
+</center>
+

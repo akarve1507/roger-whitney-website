@@ -1,0 +1,900 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 17, Starting Jini Services
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Starting Jini Services
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../ddc/ddc.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../jiniHello/jiniHello.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 16-Mar-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 17, Starting Jini Services </H3></CENTER>
+<UL>
+<A HREF="StartingJini.html#Heading1">References</A><BR>
+<A HREF="StartingJini.html#Heading2">Basics of Jini Services</A><BR>
+<A HREF="StartingJini.html#Heading3">Starting Jini Services</A><BR>
+<UL>
+<A HREF="StartingJini.html#Heading4">Starting an HTTP Server</A><BR>
+<A HREF="StartingJini.html#Heading5">rmid</A><BR>
+<A HREF="StartingJini.html#Heading6">Jini Lookup Service (reggie)</A><BR>
+<UL>
+<A HREF="StartingJini.html#Heading7">Lookup Service related Properties</A><BR>
+</UL>
+<A HREF="StartingJini.html#Heading8">Jini Transaction Manager (mahalo)</A><BR>
+<UL>
+<A HREF="StartingJini.html#Heading9">Mahalo's System Properties</A><BR>
+</UL>
+<A HREF="StartingJini.html#Heading10">JavaSpaces</A><BR>
+<UL>
+<A HREF="StartingJini.html#Heading11">What is a JavaSpace</A><BR>
+<A HREF="StartingJini.html#Heading12">JavaSpace Implementations (outrigger)</A><BR>
+<A HREF="StartingJini.html#Heading13">JavaSpaces Properties</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR><I>How
+to Write Parallel Programs: A Guide to the Perplexed
+</I>,
+Nicholas Carriero and David Gelernter, ACM Computing Surveys, Sept., 1989
+<BR><BR><BR>JavaSpaces<SUP>TM</SUP>
+Technology Kit (JSTK) 1.0 Eval Release Notes
+<BR>
+
+<dl><dl>
+<dt>Local
+Web Location: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/release-notes/jstk.html">http://www-rohan.sdsu.edu/doc/jini/doc/release-notes/jstk.html</A></dl></dl>
+<BR><BR>
+
+<dl><dl>
+<dt>Local
+Web Location: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/release-notes/jxp.html">http://www-rohan.sdsu.edu/doc/jini/doc/release-notes/jxp.html</A>
+</dl></dl>
+<BR><I>Starting
+Jini
+</I><SUP><I>TM</I></SUP><I>
+Technology Services from the Command Line
+</I><BR>
+
+<dl><dl>
+<dt>Local
+Web Location: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/example/StartingService.html">http://www-rohan.sdsu.edu/doc/jini/doc/example/StartingService.html</A></dl></dl>
+<BR><I>Using
+the "Start Services" GUI
+</I><BR>
+
+<dl><dl>
+<dt>Local
+Web Location: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/example/StartingServiceGUI.html">http://www-rohan.sdsu.edu/doc/jini/doc/example/StartingServiceGUI.html</A></dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 17, Starting Jini Services Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Basics
+of Jini Services
+</H1>
+
+<b><center>
+Jini
+1.0 Service Application Names
+
+</center></b>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="176">
+      <COL width="180">
+</COLGROUP>
+<TR>
+<TD WIDTH=176 >
+<B>Service</B><BR>
+</TD>
+<TD WIDTH=180 >
+<B>Application</B>
+Name
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+<BR></TD>
+<TD WIDTH=180 >
+reggie<A NAME="Index1"></A>
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+Transaction
+<BR>
+</TD>
+<TD WIDTH=180 >
+mahalo<A NAME="Index2"></A>
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=176 >
+JavaSpaces<BR>
+</TD>
+<TD WIDTH=180 >
+outrigger<A NAME="Index3"></A>
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+
+<b><center>
+Rohan
+and Jini
+
+</center></b>
+<BR>Jini
+is installed on rohan at /opt/jini1_0
+<BR>The
+Jini jar files are at /opt/jini1_0/lib
+<BR><BR>On-line
+Jini documentation is at: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini">http://www-rohan.sdsu.edu/doc/jini</A><BR><BR>
+
+<b><center>
+Files
+distributed With Jini
+
+</center></b>
+<TABLE BORDER>
+<COLGROUP>
+      <COL width="162">
+      <COL width="166">
+      <COL width="207">
+</COLGROUP>
+<TR>
+<TD WIDTH=162 >
+<B>Server
+Side
+</B><BR>
+</TD>
+<TD WIDTH=166 >
+<B>Client
+Side
+</B><BR>
+</TD>
+<TD WIDTH=207 >
+<B>Description</B><BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=162 >
+jini-core.jar<BR>
+</TD>
+<TD WIDTH=166 >
+none<BR>
+</TD>
+<TD WIDTH=207 >
+Core
+Jini platform interfaces and classes 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=162 >
+jini-ext.jar<BR>
+</TD>
+<TD WIDTH=166 >
+none<BR>
+</TD>
+<TD WIDTH=207 >
+Jini
+platform extension interfaces and classes 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=162 >
+reggie.jar<BR>
+</TD>
+<TD WIDTH=166 >
+reggie-dl.jar<BR>
+</TD>
+<TD WIDTH=207 >
+Jini
+Lookup service implementation 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=162 >
+mahalo.jar<BR>
+</TD>
+<TD WIDTH=166 >
+mahalo-dl.jar<BR>
+</TD>
+<TD WIDTH=207 >
+Jini
+Transaction implementation
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=162 >
+outrigger.jar,<BR>transient-outrigger.jar<BR>
+</TD>
+<TD WIDTH=166 >
+outrigger-dl.jar
+<BR>
+</TD>
+<TD WIDTH=207 >
+JavaSpaces
+technology implementation 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=162 >
+jini-examples.jar<BR>
+</TD>
+<TD WIDTH=166 >
+jini-examples-dl.jar
+<BR>
+</TD>
+<TD WIDTH=207 >
+Lookup
+Browser and Service GUI examples
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=162 >
+space-examples.jar<BR>
+</TD>
+<TD WIDTH=166 >
+space-examples-dl.jar
+<BR>
+</TD>
+<TD WIDTH=207 >
+JavaSpaces
+technology examples 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=162 >
+tools.jar
+<BR>
+</TD>
+<TD WIDTH=166 >
+none<BR>
+</TD>
+<TD WIDTH=207 >
+ClassServer,
+DepencyChecker, SerializationChecker
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=162 >
+sun-util.jar
+<BR>
+</TD>
+<TD WIDTH=166 >
+none
+<BR>
+</TD>
+<TD WIDTH=207 >
+Development
+utilities 
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=162 >
+pro.zip
+<BR>
+</TD>
+<TD WIDTH=166 >
+none
+<BR>
+</TD>
+<TD WIDTH=207 >
+ODI
+classes needed by Outrigger 
+<BR>
+</TD>
+</TR>
+</TABLE>
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 17, Starting Jini Services Slide # 3</A><!firstVideo3></pre></DIV><A NAME="Heading3"></A><H1 ALIGN=CENTER>
+Starting
+Jini Services
+</H1>
+<BR>Jini
+services can be started via command line or via a GUI.
+<BR>
+This
+document will cover starting via command line.
+<BR><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Starting
+an HTTP Server
+</H2>
+<BR>
+The
+*-dl.jar files for clients can be downloaded dynamically. These files need to
+be accessed via http. Any HTTP server can be used for this. Jini comes with an
+HTTP server. This allows you to run your own server on any port you wish and
+log the activity of the server.
+<BR>
+<BR>The
+following will start the HTTP server on rohan running on port 8888. The default
+port is 8080
+<BR><BR>
+
+<PRE>
+java  -jar  /opt/jini1_0/lib/tools.jar  -port 8888  -dir  /opt/jini1_0/lib/
+</PRE>
+
+<b><center>
+Option
+flags
+
+</center></b>
+-trees<BR>
+
+<dl><dl>
+<dt>Cause
+the HTTP server to search all the jar files in its document root and download
+the class it finds
+</dl></dl>
+-verbose
+<BR>
+
+<dl><dl>
+<dt>log
+downloading
+</dl></dl>
+<BR>For
+examples in the rest of this document I will assume that the http server is
+running on fargo.sdsu.edu on port 8888
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 17, Starting Jini Services Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+rmid<A NAME="Index4"></A></H2>
+<BR>The
+Jini services use rmid. 
+<BR><BR>Services
+register with rmid. 
+<BR><BR>The
+standard services (reggie, mahalo outrigger) support activation. 
+<BR><BR>Once
+these services have been registered, one can restart all the services by
+restarting rmid.
+<BR><BR>If
+rmid is not using the standard port you will have to set the system property
+java.rmi.activation.port when you start each service
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 17, Starting Jini Services Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Jini
+Lookup Service<A NAME="Index5"></A>
+(reggie)
+</H2>
+<BR>Jini
+1.0 allows you to use the rmiregistry instead of reggie
+<BR>
+This
+is to allow existing rmi code to work with Jini. Don&#8217;t plan on using
+rmiregistry instead of the lookup service forever.
+<BR><BR>
+LookupDiscovery
+used by Reggie employs three protocols: 
+<BR>
+<UL>
+<LI>   unicast
+request
+</UL><BR>
+<UL>
+<LI>   multicast
+request
+</UL>
+<dl><dl>
+<dt>The
+multicast request protocol is used by objects that need to find nearby Jini
+Lookup services in a LAN environment. 
+</dl></dl>
+
+<dl><dl>
+<dt></dl></dl>
+<UL>
+<LI>   multicast
+announcement protocols
+</UL>
+<dl><dl>
+<dt>The
+multicast announcement protocol is used by Jini Lookup services to periodically
+announce their presence to nearby listeners. 
+</dl></dl>
+<BR>
+
+<PRE>
+java -jar &lt;lookup-server-jarfile&gt; &lt;lookup-client-codebase&gt; 
+   &lt;lookup-policy-file&gt;  &lt;output-log-dir&gt;  &lt;lookup-service-group&gt; 
+</PRE>
+<BR>
+
+<PRE>
+java   -jar  /opt/jini1_0/lib/reggie.jar 
+   http://fargo.sdsu.edu:8888/reggie-dl.jar 
+   /opt/jini1_0/example/lookup/policy 
+   /tmp/reggie_log 
+   public 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 17, Starting Jini Services Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Lookup
+Service related Properties
+</H3>
+net.jini.discovery.announce<A NAME="Index6"></A>
+<BR>
+
+<dl><dl>
+<dt>A
+Jini Lookup service will send out multicast packets announcing its existence
+every N milliseconds, where N is defined by this property. Currently, the
+default value of this property is 120,000 milliseconds (2 minutes). 
+</dl></dl>
+<BR>
+com.sun.jini.reggie.unicastTimeout<A NAME="Index7"></A>
+<BR>
+
+<dl><dl>
+<dt>When
+an instance of the current implementation of the Jini Lookup service uses the
+unicast request protocol to communicate with a client or service attempting to
+discover that lookup service, the socket connection used by the protocol will
+time out after N milliseconds, where N is defined by this property. Currently,
+the default value of this property is 60,000 milliseconds (1 minute). 
+</dl></dl>
+<BR>
+com.sun.jini.reggie.proxy.debug<A NAME="Index8"></A>
+<BR>
+
+<dl><dl>
+<dt>If
+set to any value, this property indicates that debugging information related to
+the execution of the lookup service's proxy should be printed to System.err.
+Set this property on clients if calls to the lookup service are unexpectedly
+returning null values for service objects, service types, attribute set
+classes, attribute sets, or attribute values. 
+</dl></dl>
+<BR>net.jini.discovery.debug<A NAME="Index9"></A>
+<BR>
+
+<dl><dl>
+<dt>If
+set to any value, this property indicates that debugging information related to
+the execution of the Jini Discovery and Join protocols should be printed to
+System.err. 
+</dl></dl>
+<BR>net.jini.discovery.mtu<A NAME="Index10"></A>
+<BR>
+
+<dl><dl>
+<dt>If
+set, this property must be an integer between 512 and the maximum MTU allowed
+by your system. The value of this property specifies the maximum permissible
+size of multicast request and announcement packets. The default value is 512. 
+</dl></dl>
+<BR>net.jini.discovery.ttl<A NAME="Index11"></A>
+<BR>
+
+<dl><dl>
+<dt>If
+set, this property must be an integer between 1 and 255. This property
+specifies the time-to-live parameter used by both the multicast announcement
+and multicast request protocol implementations. The default value is 15. 
+</dl></dl>
+<BR>net.jini.discovery.timeout<A NAME="Index12"></A>
+<BR>
+
+<dl><dl>
+<dt>When
+a client or service uses the unicast request protocol to communicate with a
+particular lookup service, the socket connection used by the protocol will time
+out after N milliseconds, where N is defined by this property. The default
+value is 60,000 milliseconds (1 minute). 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 17, Starting Jini Services Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Jini
+Transaction Manager<A NAME="Index13"></A>
+(mahalo<A NAME="Index14"></A>)</H2>
+<BR>Mahalo
+<BR>
+<UL>
+<LI>   does
+not actually run until clients use references to it
+<LI>   uses
+a thread-pool model, so transactions are handled efficiently
+<LI>   transactions
+are leased resources 
+<LI>   begins
+settling transactions aggressively and backs off after successive failed attempts
+</UL><BR>
+
+<PRE>
+java -jar &lt;policy-property&gt; 
+   &lt;use-rmi-registry-property&gt; [rmi-registry-port-property] 
+   &lt;txn-manager-name-property&gt; &lt;txn-manager-server-jarfile&gt; 
+   &lt;txn-manager-client-codebase&gt; &lt;security-policy-file&gt; 
+   &lt;absolute-path-to-txn-log-dir&gt;  [lookup-service-group] 
+</PRE>
+<BR>
+
+<PRE>
+java   -jar   -Djava.security.policy=/opt/jini1_0/example/txn/policy.all
+   -Dcom.sun.jini.mahalo.managerName=TransactionManager 
+   /opt/jini1_0/lib/mahalo.jar
+   http://'hostname':8080/mahalo-dl.jar 
+   /opt/jini1_0/example/txn/policy.all
+   /tmp/txn_log 
+   public 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 17, Starting Jini Services Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Mahalo's
+System Properties
+</H3>
+<BR>com.sun.jini.use.registry<A NAME="Index15"></A>
+<BR>
+
+<dl><dl>
+<dt>If
+the com.sun.jini.use.registry property is set to a non-null value, the service
+will bind itself into the RMI registry. This property must be set on the VM
+that is creating the service. It is only used when creating a service from the
+command line. This property has no effect on how the service binds itself into
+Jini Lookup servers. 
+</dl></dl>
+<BR>com.sun.jini.rmiRegistryPort<A NAME="Index16"></A>
+<BR>
+
+<dl><dl>
+<dt>If
+the RMI registry is being used, this property can be used to set the port on
+which the service will look for the registry. This property must be set on the
+VM that is creating the Mahalo service. It is only used when creating a service
+from the command line. 
+</dl></dl>
+<BR>com.sun.jini.mahalo.managerName<A NAME="Index17"></A>
+<BR>
+
+<dl><dl>
+<dt>The
+com.sun.jini.mahalo.managerName property defines the name associated with the
+transaction manager. If the transaction manager is bound to the RMI registry,
+then the value of the managerName property is the name to which it is bound. If
+the transaction manager is bound to the Jini Lookup service, this name is used
+to create an attribute of type net.jini.lookup.entry.Name which is associated
+with the transaction manager's ServiceItem. This property must be set on the VM
+that is creating the service. It is only used when creating a Mahalo service
+from the command line. 
+</dl></dl>
+<BR>java.security.policy<A NAME="Index18"></A>
+<BR>
+
+<dl><dl>
+<dt>When
+using Mahalo, the java.security.policy property defines the path to the
+security policy file for the program that sets up the transaction manager. The
+security policy for transaction manager's VM should be specified by the second
+command-line argument to Mahalo. 
+</dl></dl>
+<BR>java.rmi.server.codebase<A NAME="Index19"></A>
+<BR>
+
+<dl><dl>
+<dt>When
+using Mahalo, the java.rmi.server.codebase property determines the URL that
+clients will use to load the classes of objects they get from the transaction
+manager. This URL is set by the first required command-line argument. 
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 17, Starting Jini Services Slide # 9</A><!firstVideo9></pre></DIV>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+JavaSpaces<A NAME="Index20"></A></H2>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+What
+is a JavaSpace
+</H3>
+<BR>JavaSpace
+is based on Linda<A NAME="Index21"></A>,
+developed at Yale
+<BR><BR>Linda
+is a communication model of distributed computing
+<BR><BR>JavaSpace
+contains data
+<BR><BR>Programs
+accessing a JavaSpace can be on different machines
+<BR><BR>Operations
+programs can perform on a JavaSpace
+<BR><BR>
+<UL>
+<LI>   Write</UL>
+<dl><dl>
+<dt>Write
+an entry into a JavaSpace
+</dl></dl>
+<UL>
+<LI>   Read</UL>
+<dl><dl>
+<dt>Read
+an entry from a JavaSpace that matches a template
+</dl></dl>
+<UL>
+<LI>   Take</UL>
+<dl><dl>
+<dt>Read
+an entry from a JavaSpace that matches a template 
+
+<dt>Removing
+the entry from the space.
+</dl></dl>
+<UL>
+<LI>   Notify</UL>
+<dl><dl>
+<dt>Notify
+a specified object when entries that match a template are written into the
+JavaSpace
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 17, Starting Jini Services Slide # 10</A><!firstVideo10></pre></DIV>
+
+<b><center>
+JavaSpace
+API
+
+</center></b>
+
+<PRE>
+public interface JavaSpace {
+   public final long NO_WAIT = 0; // don&#8217;t wait at all
+   Lease write(Entry e, Transaction txn, long lease)
+      throws RemoteException, TransactionException;
+   Entry read(Entry tmpl, Transaction txn, long timeout)
+      throws TransactionException, UnusableEntryException, 
+         RemoteException, InterruptedException;
+   Entry readIfExists(Entry tmpl, Transaction txn, long timeout)
+   throws TransactionException, UnusableEntryException,
+      RemoteException, InterruptedException;
+   Entry take(Entry tmpl, Transaction txn, long timeout)
+      throws TransactionException, UnusableEntryException,
+         RemoteException, InterruptedException;
+   Entry takeIfExists(Entry tmpl, Transaction txn, long timeout)
+      throws TransactionException, UnusableEntryException,
+         RemoteException, InterruptedException;
+   EventRegistration notify(Entry tmpl, Transaction txn,
+      RemoteEventListener listener, long lease,
+      MarshalledObject handback)
+      throws RemoteException, TransactionException;
+   Entry snapshot(Entry e) throws RemoteException;
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 17, Starting Jini Services Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+JavaSpace
+Implementations (outrigger<A NAME="Index22"></A>)</H3>
+<BR>Outrigger
+has two major variants:
+<BR><BR>
+<UL>
+<LI>   com.sun.jini.outrigger.TransientSpace</UL>
+<dl><dl>
+<dt>
+<dt>Data
+does not persist after TransientSpace ends
+
+<dt>Slightly
+faster than FrontEndSpace
+</dl></dl>
+<UL>
+<LI>   com.sun.jini.outrigger.FrontEndSpace</UL><BR>
+
+<dl><dl>
+<dt>Data
+persists after FrontEndSpace ends
+</dl></dl>
+<BR>TransientSpace
+JavaSpaces service command-line usage is: 
+<BR><BR>
+
+<PRE>
+java -jar &lt;security-policy-property&gt; &lt;use-rmi-registry-property&gt;
+    [rmi-registry-port-property] &lt;javaspace-client-codebase-property&gt;
+   &lt;javaspace-name-property&gt; &lt;javaspace-server-jarfile&gt; 
+   [lookup-service-group] 
+</PRE>
+<BR>
+
+<PRE>
+java   -jar   -Djava.security.policy=/opt/jini1_0/example/books/policy.all
+   -Djava.rmi.server.codebase=http://fargo.sdsu.edu:8888/outrigger-dl.jar 
+   -Dcom.sun.jini.outrigger.spaceName=JavaSpaces
+   /opt/jini1_0/lib/transient-outrigger.jar
+   public 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 17, Starting Jini Services Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+FrontEndSpace
+JavaSpaces service command-line usage is: 
+<BR><BR>
+
+<PRE>
+java -jar &lt;security-policy-property&gt; &lt;use-rmi-registry-property&gt; 
+   [rmi-registry-port-property] &lt;javaspace-name-property&gt; 
+   &lt;javaspace-server-jarfile&gt; &lt;javaspace-client-codebase&gt; 
+   &lt;security-policy-file&gt; &lt;persistent-log-dir&gt; [lookup-service-group] 
+java  -jar  -Djava.security.policy=/opt/jini1_0/example/books/policy.all 
+   -Dcom.sun.jini.outrigger.spaceName=JavaSpaces    /opt/jini1_0/lib/outrigger.jar
+   http://fargo.sdsu.edu:8888/outrigger-dl.jar
+   /opt/jini1_0/example/books/policy.all
+   /tmp/persistentlogdir
+   public 
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 17, Starting Jini Services Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+JavaSpaces
+Properties
+</H3>
+java.security.policy<A NAME="Index23"></A>
+<BR>
+
+<dl><dl>
+<dt>When
+using a TransientSpace, the java.security.policy property defines the path to
+the security policy file for the server. When using FrontEndSpace, the
+java.security.policy property defines the path to the security policy file for
+the program that sets up the server. In the case of FrontEndSpace, the security
+policy file for the VM in which the service is actually running is specified by
+the second required command-line argument. 
+</dl></dl>
+<BR>java.rmi.server.codebase<A NAME="Index24"></A>
+<BR>
+
+<dl><dl>
+<dt>When
+using TransientSpace, the java.rmi.server.codebase property determines the URL
+that clients will use to load the classes of objects they get from the space.
+When using FrontEndSpace, the codebase of the VM in which the service is
+running is set by the first required command-line argument. 
+</dl></dl>
+<BR>com.sun.jini.use.registry<A NAME="Index25"></A>
+<BR>
+
+<dl><dl>
+<dt>If
+the com.sun.jini.use.registry property is set to a non-null value, the service
+will bind itself to RMI registry. This property must be set on the VM that is
+creating the service. It is used only when creating a service from the command
+line, as opposed to creating the service programmatically. This property has no
+effect on how the service binds itself to Jini Lookup services. 
+</dl></dl>
+<BR>com.sun.jini.rmiRegistryPort<A NAME="Index26"></A>
+<BR>
+
+<dl><dl>
+<dt>If
+the RMI registry is being used, this property can assign the port on which the
+service will look for the registry (1099 is used if this property is not set).
+It is used only when creating a service from the command line, as opposed to
+creating the service programmatically. 
+</dl></dl>
+<BR>com.sun.jini.outrigger.spaceName<A NAME="Index27"></A>
+<BR>
+
+<dl><dl>
+<dt>The
+com.sun.jini.outrigger.spaceName property defines the name associated with the
+space. If the space is bound to the RMI registry, then the value of the
+spaceName property is the name to which it is bound. If the space is bound to
+the Jini Lookup service, this name is used to create an attribute of type
+net.jini.lookup.entry.Name that is associated with the space's ServiceItem. It
+is used only when creating a service from the command line, as opposed to
+creating the service programmatically. 
+</dl></dl>
+<BR>com.sun.jini.outrigger.backend.vm.options<A NAME="Index28"></A>
+<BR>
+
+<dl><dl>
+<dt>This
+property allows extra VM command line arguments to be passed to the back-end
+process associated with a FrontEndSpace. It must be set on the VM in which the
+FrontEndSpace is running. The value of this property should be a string that
+can be passed as an argument to the VM in which the back-end is running. 
+</dl></dl>
+<BR>com.sun.jini.outrigger.java<A NAME="Index29"></A>
+<BR>
+
+<dl><dl>
+<dt>This
+property specifies which java executable is used to spawn the VM in which the
+back-end process runs. The value of this property must be the name of a java
+executable, including its full path. The named program must be able to accept
+multiple -Dpropname=value options and the -Xbootclasspath: option. If this
+property is not set, a default value of "java" is used. 
+</dl></dl>
+<BR>com.sun.jini.outrigger.backend.gcInterval<A NAME="Index30"></A>
+<BR>
+
+<dl><dl>
+<dt>This
+property controls how aggressive the FrontEndSpace will be when garbage
+collecting the persistent store. The FrontEndSpace writes directives into logs
+that are consumed by a back end. This property is set to an integer which
+represents how many logs must be consumed before the persistent store is
+garbage collected. Once set to an integer, N, the persistent store is garbage
+collected by the back end every N logs. If not specified, a default value of 5
+is used. This property must be set on the VM in which the back-end process is
+running 
+</dl></dl>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../ddc/ddc.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/StartingJini/StartingJini.html&width=0&type=alt>
+	</SUB> visitors since 16-Mar-99
+	&nbsp&nbsp&nbsp<A HREF="../jiniHello/jiniHello.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

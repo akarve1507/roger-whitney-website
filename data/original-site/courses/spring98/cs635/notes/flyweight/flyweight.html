@@ -1,0 +1,646 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS635: Doc 29, Flyweight & Memento
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 635: Advanced Object-Oriented Design & Programming</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Flyweight & Memento</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 05-May-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 29, Flyweight & Memento </h3></center>
+
+  
+ 
+  
+ 
+ 
+
+<CENTER><B>CS 635 Doc 29 Flyweight &amp Memento<BR>
+</B>
+<TABLE BORDER WIDTH=504>
+<TR VALIGN=top><TD ALIGN=left><B></B>Flyweight </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Motivation </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...Structure </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>......Applicability </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>...Implementation </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Memento </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>...Motivation </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>...Structure </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>...Applicability </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>...An Example </TD><TD> slide #   11</TD></TR>
+<TR VALIGN=top><TD>...Consequences/ Implementation </TD><TD> slide #   14</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Iterators, Mementos </TD><TD> slide #   15</TD></TR>
+<TR VALIGN=top><TD>...Momentos &amp Internal Iterators </TD><TD> slide #   16</TD></TR>
+<TR VALIGN=top><TD>...Trees &amp Iteration </TD><TD> slide #   17</TD></TR>
+<TR VALIGN=top><TD>...Composite Structures &amp 
+Iteration </TD><TD> slide #   20</TD></TR>
+</TABLE>
+</CENTER><A NAME="XXYXX"></A><BR>
+<CENTER><B>References<BR>
+</B></CENTER><I>Design Patterns: Elements of Reusable Object-Oriented
+Software</I>, Gamma, Helm, Johnson, Vlissides, Addison Wesley,
+1995,  pp 195-206, 283-293<BR>
+<CENTER><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 29, Flyweight & Memento Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1>Flyweight</H1>
+<H2>Motivation</H2>
+</CENTER><BR>
+When a program needs a large number of objects, the space
+requirements can be come too large<BR>
+<BR>
+The example in the text uses objects to represent individual
+characters of the alphabet <P>
+Using objects allows the program to treat characters like any
+other part of the document - as an object<P>
+A character, like "G", may require a fair amount of information:<P>
+<DL>
+<DD>The character type - G not h or y<BR>
+<DD>Its font<BR>
+<DD>Its width, height, ascenders, descenders, etc.<BR>
+<DD>How to display/print the character</DL>
+Where it is in the document<P>
+Most of this information is the same for all instances of the
+same letter<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 29, Flyweight & Memento Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<B>Intrinsic State</B><P>
+<DL>
+<DD>Information that is independent from the objects context<P>
+<DD>The information that can be shared among many objects</DL>
+<BR>
+<B>Extrinsic State</B><P>
+<DL>
+<DD>Information that is dependent on the objects context<P>
+<DD>The information that can not be shared among objects</DL>
+<BR>
+So create one instance of the object and use the same object
+wherever you need an instance<P>
+The one object can store the intrinsic state, but someone else
+needs to store the extrinsic state for each context of the object<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 29, Flyweight & Memento Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Structure</H2>
+<IMG SRC="flyweight.gif" ALT="Flyweight Structure" WIDTH=525 HEIGHT=406 ALIGN=baseline><BR>
+</CENTER><P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 29, Flyweight & Memento Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Applicability</H3>
+</CENTER><BR>
+The pattern can be used when all the following are true<P>
+<UL>
+<LI> The program uses a large number  of objects<P>
+<LI> Storage cost are high because of the sheer quantity of
+objects<P>
+<LI> The program does not use object identity<P>
+<PRE><DL>
+<DD>MyClass* objectPtrA;
+<DD>MyClass* objectPtrB;
+
+<DD>if ( objectPtrA == objectPtrB ) //testing object identity
+
+</PRE></DL><LI> Most object state can be made <B>extrinsic</B><P>
+<DL>
+<DD>Extrinsic state is data that is stored outside the object<P>
+<DD>The extrinsic state is passed to the object as an argument
+in each method<P>
+</DL><LI> Many objects can be replaced by a relatively few shared
+objects, once the extrinsic state is removed</UL>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 29, Flyweight & Memento Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Example</B><BR>
+</CENTER><BR>
+<CENTER><IMG SRC="Spop.gif" WIDTH=417 HEIGHT=199 ALIGN=baseline><BR>
+</CENTER><BR>
+State transitions<P>
+<DL>
+<DD>Start state comes first<BR>
+<DD>When get user name transfer to HaveUserName state<BR>
+<DD>When get correct password transfer to Authorized state</DL>
+<BR>
+HaveUserName and Authorized states need the user name<P>
+In concurrent server we may have many (100's ) different users
+connected at the same time.<P>
+State creation can become expensive, so create each state
+once<P>
+Each time use the state pass the user name to the state<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 29, Flyweight & Memento Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<PRE>class HaveUserName extends SPopState
+     {
+     private HaveUserName() {};
+     private static HaveUserName instance;
+          
+     public getInstance( )
+          {
+          if ( instance == null ) 
+               instance = new HaveUserName();
+          return instance;
+          }
+          
+     public SPopState pass( String userName, String password )
+          {
+          if ( validateUser( userName, password )
+               return Authorized.getInstance();
+          else
+               return Start.getInstance();
+          }
+     }</PRE><P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 29, Flyweight & Memento Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Implementation</H2>
+</CENTER><BR>
+<CENTER><B>Separating state from the flyweight<BR>
+</B></CENTER><BR>
+This is the hard part<P>
+Must remove the extrinsic state from the object<P>
+Store the extrinsic state elsewhere <B>taking up less space</B><P>
+Each time you use the flyweight you must give it the proper
+extrinsic state<P>
+<CENTER><B>Managing Flyweights<BR>
+</B></CENTER><BR>
+Cannot use object identity on flyweights<P>
+Need factory to create flyweights, cannot create directly<P>
+How do we know when we are done with a flyweight? <BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 29, Flyweight & Memento Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Memento</H1>
+</CENTER><BR>
+Store an object's internal state, so the object can be restored to
+this state later<P>
+<H2><CENTER>Motivation</H2>
+</CENTER><BR>
+Allow undos, rollbacks, etc.<P>
+But we have Command and Clone, why do we need another
+pattern for undo?<P>
+Clone can be more expensive than we need<P>
+<DL>
+<DD>Only part of the state of an object may change, cloning will
+copy all the state<P>
+<DD>Cloning can be hard to implement<P>
+<DD>Replacing an object with a clone does not work when other
+objects have references to the object to rollback</DL>
+<BR>
+Command can apply an inverse function to undo an operation,
+but an inverse function may not exist or be hard to compute<BR>
+ <BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 29, Flyweight & Memento Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Structure</H2>
+<IMG SRC="memento.gif" ALT="Memento Structure" WIDTH=513 HEIGHT=171 ALIGN=baseline><BR>
+</CENTER><BR>
+Only originator:<P>
+<DL>
+<DD>can access Memento's get/set state methods<P>
+<DD>create Memento</DL>
+<BR>
+<H2><CENTER>Applicability</H2>
+</CENTER><BR>
+Use when you:<P>
+<DL>
+<DD>need to save all or part of the state of an object and<P>
+<DD>do not wish to expose the saved state to the outside world</DL>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 29, Flyweight & Memento Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>An Example</H2>
+</CENTER><BR>
+<PRE><B>package Examples;</B></PRE><BR>
+<PRE>class Memento
+     {
+     <B>private</B> Hashtable savedState = new Hashtable();
+     
+     <B>protected</B> Memento() {}; //Give some protection
+     
+     <B>protected</B> void setState( String stateName, Object stateValue )
+          { 
+          savedState.put( stateName, stateValue );
+          } 
+
+     <B>protected</B> Object getState( String stateName)
+          {
+          return savedState.get( stateName);
+          } 
+          
+     <B>protected</B> Object getState(String stateName, Object defaultValue )
+          {
+          if ( savedState.containsKey( stateName ) )
+               return savedState.get( stateName);
+          else
+               return defaultValue;
+          } 
+     }</PRE><BR>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 29, Flyweight & Memento Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>A Class Whose state is Saved<BR>
+</B></CENTER><BR>
+<PRE><B>package Examples;</B>
+class ComplexObject
+     {
+     private String name;
+     private int someData;
+     private Vector objectAsState = new Vector();
+     
+     public Memento createMemento()
+          {
+          Memento currentState = new Memento();
+          currentState.setState( "name", name );
+          currentState.setState( "someData", new Integer(someData) );
+          currentState.setState( "objectAsState", objectAsState.clone() );
+          return currentState;
+          }
+     
+     public void restoreState( Memento oldState)
+          {
+          name = (String) oldState.getState( "name", name );
+          objectAsState = (Vector) oldState.getState( "objectAsState" );
+          Integer data = (Integer) oldState.getState( "someData");
+          someData = data.intValue();
+          }
+
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 29, Flyweight & Memento Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<PRE>     // Show a way to do incremental saves
+     public Memento setName( String aName )
+          {
+          Memento deltaState = saveAState( "name", name);
+          name = aName;
+          return deltaState;
+          }
+     
+     
+public void setSomeData( int value )
+          {
+          someData = value;
+          }
+
+private Memento saveAState( String stateName, Object stateValue )
+          {
+          Memento currentState = new Memento();
+          currentState.setState( stateName, stateValue );
+          return currentState;
+          }     
+     }</PRE><BR>
+<P>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 29, Flyweight & Memento Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Consequences/ Implementation</H2>
+</CENTER><BR>
+Preserve encapsulation boundaries<BR>
+<BR>
+<DL>
+<DD>Give Memento two interfaces: wide and narrow<BR>
+<BR>
+<DD>Let originator have access to all set/get/state of Memento<BR>
+<BR>
+<DD>Let others only hold Mementos and destroy them<BR>
+<BR>
+<DD>C++ has good support for Memento</DL>
+<BR>
+Simplifies Originator<BR>
+<BR>
+<DL>
+<DD>You may be tempted to let the originator manage its state
+history<BR>
+<BR>
+<DD>This adds to the complexity of the Originator<BR>
+<BR>
+<DL>
+<DD>how to store state history and for how long?</DL>
+</DL>
+<BR>
+Using Mementos might be expensive<BR>
+<BR>
+<DL>
+<DD>Copying state takes time and space<BR>
+<BR>
+<DD>If this takes too much time/space pattern may not be
+appropriate</DL>
+<BR>
+Some languages make Memento easy to implement (C++)
+others do not (Java)<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 29, Flyweight & Memento Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Iterators, Mementos, Trees, Polymorphism</H1>
+</CENTER><BR>
+We have seen that there are different types of iterators<BR>
+<BR>
+<DL>
+<DD>Internal (passive)<BR>
+<DD>External (active)</DL>
+<BR>
+<CENTER><B>Internal<BR>
+</B></CENTER><BR>
+The object we are iterating over is also the iterator<BR>
+<BR>
+The object contains the code to iterate and maintains a pointer
+to the current location<BR>
+<BR>
+This means only one iterator on the structure at a time<P>
+<PRE>class Vector  {
+     protected Object elementData[];
+     protected int elementCount;
+     protected int currentPosition;
+     
+     public boolean hasMoreElements() {
+          return currentPosition &lt elementCount;
+     }
+
+     public Object nextElement() {
+          if (currentPosition &lt elementCount) 
+               return elementData[currentPosition++];
+     throw new NoSuchElementException("VectorIterator");
+     }
+     
+     // all vector methods not shown
+}
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 29, Flyweight & Memento Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Momentos &amp Internal Iterators</H2>
+</CENTER><BR>
+Using a Momento we can allow multiple concurrent iterations
+with an internal iterator<BR>
+<BR>
+<PRE>class IteratorState {
+     int currentPosition = 0;
+     
+     protected IteratorState() {}
+     
+     protected int getPosition() {     return currentPosition;     }
+     
+     protected void advancePosition() { currentPosition++; }
+     // Other methods?
+     }
+     
+class Vector {
+     protected Object elementData[];
+     protected int elementCount;
+     
+     public IteratorState newIteration() { return new IteratorState(); }
+     
+     public boolean hasMoreElements(IteratorState aState) {
+          return aState.getPosition() &lt elementCount;
+     }
+     
+     public Object nextElement( IteratorState aState ) {          
+          if (hasMoreElements( aState ) ) {
+               int currentPosition = aState.getPosition();
+               aState.advancePosition();
+               return elementData[currentPosition];
+               }
+     throw new NoSuchElementException("VectorIterator");
+     }
+     // all vector methods not shown
+}</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide17">Doc 29, Flyweight & Memento Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Trees &amp Iteration</H2>
+</CENTER><BR>
+Iteration with trees is more interesting as one needs to store
+more than the current position<P>
+In a given location there may be three directions to go<P>
+An iteration may go through the same node three times, may
+need to store the which visit this is to a particular node<P>
+If the tree does not support parent pointers one needs to store
+the stack of node from the current node to the root<P>
+<CENTER><IMG SRC="tree.gif" ALT="Tree Traversal" WIDTH=178 HEIGHT=112 ALIGN=baseline><BR>
+</CENTER><BR>
+<PRE>public class TraversalStorage
+     {
+     BinaryNode storedNode;
+     int visitNumber = 1;
+     
+     public TraversalStorage( BinaryNode aNode, int visitNumber )
+          {
+          storedNode = aNode;
+          this.visitNumber = visitNumber;
+          }
+     }</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide18">Doc 29, Flyweight & Memento Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>A Traversal Algorithm<BR>
+</B></CENTER><PRE>
+</PRE>The following code does visit each node, but does nothing at
+each node<BR>
+<BR>
+<PRE>import java.util.Stack;
+
+public class TreeTraversal {
+     Stack history = new Stack();
+     
+     BinaryNode currentNode;
+     int visitNumber;
+     
+     public TreeTraversal( BinaryNode startNode ) {
+          currentNode = startNode;
+          visitNumber = 1;
+     }
+     
+     public void VisitAllNodes() {
+          while ( ( ! history.empty() ) &amp&amp ( visitNumber != 3)) {
+               switch ( visitNumber ) {
+                    case 1: 
+                         processFirstVisit( currentNode );
+                         break;
+                    case 2:
+                         processSecondVisit( currentNode );
+                         break;
+                    case 3:
+                         processThirdVisit( currentNode );
+                         break;
+               }
+          }
+     }</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide19">Doc 29, Flyweight & Memento Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<PRE>private void processFirstVisit( BinaryNode currentNode) {
+          if ( currentNode.getLeftChild() != null )  {
+               history.push( new TraversalStorage( currentNode, 2));
+               currentNode = (BinaryNode )currentNode.getLeftChild();
+               visitNumber = 1;
+          }
+          else
+               processSecondVisit( currentNode );
+     }
+     
+     private void processSecondVisit( BinaryNode currentNode) {
+          if ( currentNode.getRightChild() != null )  {
+               history.push( new TraversalStorage( currentNode, 3));
+               currentNode = (BinaryNode) currentNode.getRightChild();
+               visitNumber = 1;
+          }
+          else
+               processThirdVisit( currentNode );
+     }
+
+     private void processThirdVisit( BinaryNode currentNode) {
+          if ( ! history.empty() ){
+               TraversalStorage nextNode = 
+                    (TraversalStorage) history.pop();
+               currentNode = nextNode.storedNode;
+               visitNumber = nextNode.visitNumber;
+          }
+     }
+}
+</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide20">Doc 29, Flyweight & Memento Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<H3><CENTER>Composite Structures &amp  Iteration</H3>
+</CENTER><BR>
+The above code assumes that all nodes in the structure are the
+same type!<P>
+If the tree is contains BinaryNodes, UnaryNodes, and
+ExternalNodes, the above code will not work<P>
+We could add a selection for the type of the node to get code
+that looks something like:<P>
+<PRE>private void processFirstVisit( Node currentNode) {
+          if ( Node.type() == BINARY )
+               processFirstBinaryVisit( (BinaryNode) currentNode);
+
+          else if ( Node.type() == UNARY )
+               processFirstUnaryVisit( (UnaryNode) currentNode);
+
+          else if ( Node.type() == EXTERNAL )
+               processFirstExternalVisit( (ExternalNode) currentNode);
+     }
+</PRE><BR>
+How to avoid checking the type of each node?<P>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide21">Doc 29, Flyweight & Memento Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Use the Visitor Pattern!<BR>
+</B></CENTER><BR>
+The following code can be modified to perform inorder,
+preorder and post order<P>
+If we were just doing binary trees this code is overly complex<P>
+The design patterns are not "needed" for small programming
+assignments done at school<P>
+ <BR>
+In BinaryNode:<P>
+<PRE>     public void accept( Visitor aVisitor) {
+          aVisitor.visitBinaryNode( this );
+     }
+</PRE><BR>
+In ExternalNode:<P>
+<PRE>     public void accept( Visitor aVisitor){
+          aVisitor.visitExternalNode( this );
+     }
+</PRE><BR>
+In UnaryNode:<P>
+<PRE>     public void accept( Visitor aVisitor){
+          aVisitor.visitUnaryNode( this );
+     }
+
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide22">Doc 29, Flyweight & Memento Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<PRE>import java.util.Stack;
+
+public class TraversalVisitor implements Visitor {
+     Node currentNode;
+     int visitNumber;
+     int traversalType;
+     
+     Stack traversalPath = new Stack();
+     
+     public TraversalVisitor( Node startNode ) {
+          currentNode = startNode;
+          visitNumber = 1;
+     }
+     
+     public boolean hasMoreElements() {
+          if ( ( traversalPath.empty() ) &amp&amp ( visitNumber &gt= 3
+))
+               return false;
+          else
+               return true;
+     }
+          
+     public Node nextElement() {
+          currentNode.accept( this );
+          return currentNode;
+     }</PRE><BR>
+          <BR>
+     <hr size=1 noshade><DIV ALIGN=right><pre><A name="slide23">Doc 29, Flyweight & Memento Slide # 23</A><A href="slide23.ram"><!slide23 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<PRE>public void visitBinaryNode( BinaryNode aNode) {
+          switch ( visitNumber ) {
+               case 1:
+                    pushNode( aNode, 2);
+                    currentNode = aNode.getLeftChild();
+                    visitNumber = 1;
+                    break;
+               case 2:
+                    pushNode( aNode, 3);
+                    currentNode = aNode.getRightChild();
+                    visitNumber = 1;
+                    break;
+               case 3:
+                    popNode();
+          }
+     }
+</PRE>     <BR>
+<PRE>     public void visitUnaryNode( UnaryNode aNode) {
+          switch ( visitNumber ) {
+               case 1:
+                    visitNumber = 2;
+                    break;
+               case 2:
+                    pushNode( aNode, 3);
+                    currentNode = aNode.getChild();
+                    visitNumber = 1;
+                    break;
+               case 3:     
+                    popNode();
+          }
+     }</PRE><BR>
+     <hr size=1 noshade><DIV ALIGN=right><pre><A name="slide24">Doc 29, Flyweight & Memento Slide # 24</A><A href="slide24.ram"><!slide24 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<PRE>public void visitExternalNode( ExternalNode aNode) {
+          switch ( visitNumber ) {
+               case 1:
+                    visitNumber = 2;
+                    break;
+               case 2:
+                    visitNumber = 3;
+                    break;
+               case 3:     
+                    popNode();
+          }
+     } 
+
+     private void pushNode( Node aNode, int visitNumber ) {
+          traversalPath.push( 
+               new TraversalStorage( aNode, visitNumber) );
+     }
+
+     private void popNode( ) {
+          if ( ! traversalPath.empty() ) {
+               TraversalStorage nextNode = 
+                    (TraversalStorage) traversalPath.pop();
+               currentNode = nextNode.getNode();
+               visitNumber = nextNode.getVisitNumber();
+          }
+          else
+               visitNumber = 3;
+     }
+}
+</PRE>
+
+ 
+ 
+
+<CENTER>
+<FONT size="SMALL">Copyright &copy; 1998 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA
+<br> All rights reserved. </FONT>
+</CENTER>
+<hr size=1 noshade><center><sub><img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS635/notes/flyweight/flyweight.html&width=0&type=alt></sub> visitors since 05-May-98
+</center>
+

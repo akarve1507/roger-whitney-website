@@ -1,0 +1,435 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 35, Agent Communication
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Agent Communication
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../voyAgentBasics/voyAgentBasics.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 11-May-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 35, Agent Communication </H3></CENTER>
+<UL>
+<A HREF="acl.html#Heading1">References</A><BR>
+<A HREF="acl.html#Heading2">Agents and Their Executables</A><BR>
+<A HREF="acl.html#Heading3">Agent Communication Languages (ACL)</A><BR>
+<UL>
+<A HREF="acl.html#Heading4">KQML</A><BR>
+<UL>
+<A HREF="acl.html#Heading5">Performatives </A><BR>
+<A HREF="acl.html#Heading6">Sample Communications between Agents</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR>An
+Overview of KQML, 
+<I>Yi
+Luo
+</I>
+<B>
+</B><A HREF="http://www.seas.upenn.edu/~yiluo/kqml.html">http://www.seas.upenn.edu/~yiluo/kqml.html</A><BR><BR>Voyager
+Documentation
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 35, Agent Communication Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Agents
+and Their Executables
+</H1>
+<BR>
+One
+issue with agents is how to insure that the code needed to execute them exists
+on the sites they visit. Interpreted languages make it easier to allow agents
+to execute on different hardware platforms. As we have seen, in Java the class
+files need to be made available on each site an agent visits. In Voyager there
+are three options for doing this.
+<BR>
+<BR>1
+Install the class files on all machines the agent might visit 
+<BR><BR>
+
+<dl><dl>
+<dt>This
+will produce the most efficient run time results of the three options
+</dl></dl>
+<BR>2
+Configure the orbs to dynamically download classes.
+<BR><BR>On
+the orb that an agent is to visit one can use the command line:
+<BR><BR>voyager
+port -c URL_For_Classes 
+<BR><BR>
+
+<dl><dl>
+<dt>So
+the following run on rohan will start a voyager orb on rohan running on port
+8000, that dynamically downloads classes from eli.sdsu.edu port 8888
+</dl></dl>
+voyager
+//rohan.sdsu.edu:8000 &#8211;c 
+<A HREF="http://eli.sdsu.edu:8888">http://eli.sdsu.edu:8888</A><BR><BR>3
+Configure the agents to "carry" its class files around
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 35, Agent Communication Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Configuring
+an Agent&#8217;s Codebase
+
+</center></b>
+<BR>
+
+<PRE>
+   public static void main( String[] arguments)
+      {
+      try 
+         {
+         Voyager.startup( "8000" );
+         String serverClass = 
+            "whitney.voyager.examples.agent.HelloAgent";
+         HelloAgent bond = new HelloAgent();
+         System.out.println(    bond.sayHello());
+         IAgent agentProxy = Agent.of( bond );
+         agentProxy.setResourceLoader( 
+            new URLResourceLoader(
+                new URL("http://eli.sdsu.edu:8000")));
+         bond.move( "tcp://fargo.sdsu.edu:8000" );
+         } 
+      catch (Exception e) 
+         {
+         System.out.println("HelloServer err: ");
+         e.printStackTrace();
+         }
+      }
+   }
+</PRE>
+<BR>Voyager
+supports two types of resource loaders for agents:
+<BR>URLResourceLoader
+<BR>
+
+<dl><dl>
+<dt>loads
+resources from a specific URL.
+</dl></dl>
+ArchiveResourceLoader<BR>
+
+<dl><dl>
+<dt>Loads
+resources from a jar file over the network
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 35, Agent Communication Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Remaining
+Agent Issues To Cover
+
+</center></b>
+<BR>Where
+is the Party?
+<BR>
+
+<dl><dl>
+<dt>That
+is how does an agent know were to go and how to find other agents and code to
+interact with
+</dl></dl>
+<BR>What
+does an agent say at the party?
+<BR>
+
+<dl><dl>
+<dt>How
+does an agent interact with other agents? In particular how does an agent
+interact with agents written by other people?
+</dl></dl>
+<BR>
+<A NAME="Heading3"></A><H1 ALIGN=CENTER>
+Agent
+Communication Languages<A NAME="Index1"></A>
+(ACL<A NAME="Index2"></A>)</H1>
+<BR>KQML<A NAME="Index3"></A>
+(Knowledge Query &amp; Manipulation Language)
+<BR><BR>FIPA
+ACL<A NAME="Index4"></A>
+(Foundation for Intelligent Physical Agents ACL)
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 35, Agent Communication Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+KQML</H2>
+The
+information about KQML is taken from An Overview of KQML, 
+<I>Yi
+Luo
+</I>
+<BR>
+<BR>Basic
+syntax
+<BR>
+
+<dl><dl>
+<dt>(
+&lt;performative<A NAME="Index5"></A>&gt;
+{ :&lt; keyword&gt; &lt;parameter&gt; } )
+</dl></dl>
+<BR>
+
+<b><center>
+Example
+</center></b>
+<BR>
+
+<PRE>
+( ask-one
+:sender joe 
+:content (PRICE IBM ?price) 
+:receiver stock-server 
+:reply-with ibm-stock 
+:language LPROLOG 
+:ontoloty NYSE-TICKS )
+</PRE>
+<BR>
+
+<b><center>
+Layers
+of message
+
+</center></b>
+<BR>Content:
+Information Format
+<BR>
+
+<dl><dl>
+<dt>Communicates
+"content" expressed in a certain "language" and "ontology
+</dl></dl>
+Message:
+Communication Scene
+<BR>
+
+<dl><dl>
+<dt>Message
+Layer tells the receiver what actions should be executed.
+</dl></dl>
+Transport:
+Data Availability
+<BR>
+
+<dl><dl>
+<dt>Contains
+information about the transport of data. Contains "
+<B><I>sender</I></B>"
+and "
+<B><I>receiver</I></B>"
+of a message and the message ID ("
+<B><I>reply-with</I></B>"
+and "
+<B><I>in-reply-to</I></B>").
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 35, Agent Communication Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Performatives
+</H3>
+<BR>The
+performatives are categorized into the follow types in the first specification
+draft:
+
+<BR><BR><BR>
+<UL>
+<LI>   Basic
+informative performatives
+<LI>   Database
+performatives
+<LI>   Basic
+responses
+<LI>   Basic
+query performatives
+<LI>   Multi-response
+query performatives
+<LI>   Basic
+effector performatives
+<LI>   Generator
+performatives
+<LI>   Capability-definition
+performatives
+<LI>   Notification
+performatives
+<LI>   Networking
+performatives
+<LI>   Facilitation
+performatives
+</UL><BR>
+
+<b><center>
+Basic
+informative performatives
+
+</center></b>
+<BR><B>tell</B>:
+indicates that the :content sentence is in the :sender's virtual knowledge base. 
+<BR><BR><B>deny</B>:
+it has a performative in its content and indicates that the meaning of the
+embedded &lt;performative&gt; is not true of the sender. A deny of a deny
+cancels out.
+<BR><BR><B>Untell</B>:
+equivalent to a deny of a tell. 
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 35, Agent Communication Slide # 7</A><!firstVideo7></pre></DIV>
+
+<b><center>
+Database
+performatives
+
+</center></b>
+<BR><B>insert</B>:
+requests the receiver to add a sentence to its VKB (Virtual knowledge base)
+<BR><BR><B>delete</B>:
+requests the receiver to delete a sentence from its VKB. 
+<BR><BR><B>delete-one</B>:
+requests the receiver to delete one sentence from its VKB, which matches
+:content and return with the deleted sentence. 
+<BR><BR><B>delete-all</B>:
+requests the receiver to delete all sentences matching the :content, and return
+the set of deleted sentences. 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 35, Agent Communication Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+Basic
+query performatives
+
+</center></b>
+<BR><B>evaluate</B>:
+requests the recipient to simplify the expression in the :content parameter,
+and reply with the result. 
+<BR><BR><B>reply</B>:
+indicates that the sender believes that :content is an appropriate reply to the
+query in the :in-reply-to message. 
+<BR><BR><B>ask-if</B>:
+same as evaluate, except that the :content must be a sentence schema in the
+:language. In other words, the sender wishes to know if the :content matches
+any sentence in the recipient's VKB. 
+<BR><BR><B>ask-about</B>:
+is like ask-if, except that the reply should be the collection of all sentences
+in the recipient's VKB that contain a sentence or term that matches the
+sentence or term schema in the :content. 
+<BR><BR><B>ask-one</B>:
+is like an ask-if, except that the :aspect parameter describes the form of the
+desired reply; for some match of the :content in the recipient's VKB, the reply
+will be the :aspect with all of its schema variables replaced by the values
+bound to the corresponding schema variables in :content. 
+<BR><BR><B>ask-all</B>:
+is like ask-one, except that the reply should be a collection of instantiated
+aspects corresponding to all matches of the :content sentences on the
+recipient's VKB.
+<BR><BR>
+
+<b><center>
+.<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 35, Agent Communication Slide # 9</A><!firstVideo9></pre></DIV>Networking
+performatives
+
+</center></b>
+<BR><B>register</B>:
+indicates that the sender can deliver performatives to the agent named by the
+:name parameter (this subsumes the case when the sender calls itself by this
+name).
+
+<BR><BR><B>rnregister</B>:
+same as a deny of a register.
+
+<BR><BR><B>forward</B>:
+indicates that the sender wants the :to agent to process the performative in
+the :content parameter as if it came from the :from agent directly. 
+<BR><BR><B>broadcast</B>:
+indicates that the sender would like the recipient to route the broadcast
+performative to each of its outgoing connections, unless the recipient has
+already received a broadcast performative with this :reply-with (for cycle
+detection).
+
+<BR><BR><B>pipe</B>:
+indicates that future traffic on this channel should be routed to the :to
+agent, as if :to and :from were directly connected. 
+<BR><BR><B>break</B>:
+breaks a pipe.
+<BR>
+<BR><B>transport-address</B>:
+defines an association between a symbolic name for a KQML agent and a transport
+address.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 35, Agent Communication Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Sample
+Communications between Agents
+</H3>
+<BR>
+
+<PRE>
+A to B: (perform (print "Hello, the world!" t)) 
+B to A: (reply done) 
+A to B: (ask-if ( &gt; (size chip1) (size chip2))) 
+B to A: (reply true) 
+A to B: (subscribe (position ?x ?r ?c)) 
+B to A: (tell (position chip1 8 10)) 
+B to A: (tell (position chip2 8 46)) 
+B to A: (tell (position chip3 8 64)) 
+A to B: (unsubscribe (position ?x ?r ?c))
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../voyAgentBasics/voyAgentBasics.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/acl/acl.html&width=0&type=alt>
+	</SUB> visitors since 11-May-99
+	&nbsp&nbsp&nbsp<!NextDoc>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

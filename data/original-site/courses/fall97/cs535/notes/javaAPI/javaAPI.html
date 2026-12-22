@@ -1,0 +1,1008 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS535: Doc 7, Some Basic Java API
+</TITLE></HEAD>
+<BODY>
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU">
+</A>
+</TD><TH>CS 535: Object-Oriented Programming & Design</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Fall Semester, 1997
+<BR>
+Doc 7, Some Basic Java API</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated 23-Sep-97</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 7, Some Basic Java API </h3></center>
+
+ <!-- This document was created from RTF source by rtftohtml version
+2.7.5 --> 
+<ol><ol>
+<li><a href="javaAPI.html#RTFToC1">References</a>
+<li><a href="javaAPI.html#RTFToC2"> Containers</a><ol>
+<li><a href="javaAPI.html#RTFToC3"> Numeric Classes</a>
+<li><a href="javaAPI.html#RTFToC4"> Vector</a>
+<li><a href="javaAPI.html#RTFToC5"> Enumeration</a>
+<li><a href="javaAPI.html#RTFToC6"> Vectors and Enumeration </a>
+<li><a href="javaAPI.html#RTFToC7"> Stack</a>
+<li><a href="javaAPI.html#RTFToC8"> Hashtable</a></ol>
+<li><a href="javaAPI.html#RTFToC9"> Some Useful Classes</a><ol>
+<li><a href="javaAPI.html#RTFToC10">Random</a>
+<li><a href="javaAPI.html#RTFToC11"> StringTokenizer</a>
+<li><a href="javaAPI.html#RTFToC12"> BitSet</a></ol>
+<li><a href="javaAPI.html#RTFToC13"> Object</a>
+<li><a href="javaAPI.html#RTFToC14"> Some Useful SDSU Library Classes</a></ol></ol>   <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h3>
+<a name="RTFToC1">References</a></h3></center>
+<br>
+<i>The Java Programming Language, </i> Chapter 12<br>
+<br>
+On-Line Java API documentation<br>
+<br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide1">Doc 7, Some Basic Java API Slide # 1</A><A href="slide1.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC2">
+Containers
+</a></h3></center>
+
+<b><center>
+The Container Problem
+</center></b>
+<br>
+Containers, like linked list, are independent of the data type the contain.<br>
+<br>
+How to build a container class that holds any type?<br>
+
+
+<b><center>
+Pascal Like Solution
+</center></b>
+<br>
+class IntLinkedListNode   { //some code here }<br>
+<br>
+class FloatLinkedListNode      { //some code here }<br>
+<br>
+etc.<br>
+<br>
+
+
+<b><center>
+C++/Ada Solution - Templates (Generic)
+</center></b>
+
+
+<pre>
+template &lt;class DataType&gt;
+class LinkedListNode
+{
+   DataType   theData;
+   LinkedListNode* link;
+
+   // more code here
+}
+
+
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 7, Some Basic Java API Slide # 2</A><A href="slide2.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Java/Smalltalk Solution
+</center></b>
+<br>
+Make class "Object" the ancestor of all classes <br>
+<br>
+All classes are a subtype of Object<br>
+
+
+<pre>
+class LinkedListNode
+{
+   Object   theData;
+   LinkedListNode link;
+}
+</pre>
+
+
+<pre>
+class Student
+{
+   String  name;
+}
+</pre>
+
+
+<pre>
+class UseLinkedListNode 
+{
+   public static void main( String args[] ) 
+   {
+      LinkedListNode  aNode  = new LinkedListNode();
+
+      Student  junior  =  new Student();
+
+      aNode.theData  =  junior;
+
+      Student senior  =  (Student) aNode.theData;
+
+      LinkedListNode  aNumNode  = new LinkedListNode();
+
+      aNumNode.theData  =  5;  //compile error, 
+                            // 5 not an object
+
+      aNode.link  =  aNumNode;
+
+   }
+}
+
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 7, Some Basic Java API Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Java/Smalltalk Solution
+</center></b>
+<br>
+Smalltalk solution:  numbers are objects<br>
+<br>
+Java solution
+
+<dl><dl>
+<dt>int, float, long, etc. are not objects 
+<dt>
+<dt>Classes Integer, Float, Double, Long are used to hold numbers </dl></dl>
+
+
+<pre>
+class UseLinkedListNode 
+{
+   public static void main( String args[] ) 
+   {
+
+      LinkedListNode  aNumNode  = new LinkedListNode();
+
+      aNumNode.theData  = new Integer( 5 );
+
+      int result  =  ((Integer) aNumNode.theData).intValue();
+
+   }
+}
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 7, Some Basic Java API Slide # 4</A><A href="slide4.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC3">
+Numeric Classes
+</a></h3></center>
+
+
+<center>
+<IMG SRC="javaAPI1.gif">
+</center>
+<br>
+Why Numeric Classes?<br>
+
+
+<dl><dl>
+<dt>"The numeric classes provide an object wrapper for numeric data values and
+serves as a place for numeric-oriented operations. A wrapper is useful because
+most of Java's utility classes require the use of objects. Since int, long,
+float and double are not objects in Java, they need to be wrapped in a class
+instance."
+<dt></dl></dl>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 7, Some Basic Java API Slide # 5</A><A href="slide5.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Numeric Classes Example
+</center></b>
+
+
+<pre>
+class NumericClassesExample 
+{
+   public static void main( String args[] ) 
+   {
+      Integer  height  =  new Integer( 10 );
+      Integer  width  =  new Integer( 25 );
+      Integer  depth  =  25;            // Compile error
+
+      Integer area;
+      area =  height * width;            // Compile error
+      area =  new Integer(height.intValue() * width.intValue() );
+
+      System.out.println(  area  );
+
+      String  areaAsString  =  area.toString();
+
+      int areaAsInt  =  area.intValue();
+      long areaAsLong  =  area.longValue();
+
+      System.out.println(  Integer.MAX_VALUE  );
+   }
+}
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 7, Some Basic Java API Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Some (not all) Numeric Operations
+</center></b>
+
+<TABLE BORDER>
+   <TR>
+      <TD>Class</TD><TD>Integer</TD><TD>Long</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>Variables</TD><TD>MAX_VALUE</TD><TD>MAX_VALUE</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>MIN_VALUE</TD><TD>MIN_VALUE</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>Constructors</TD><TD>Integer(int)</TD><TD>Long(long)</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>Integer(String)</TD><TD>Long(String)</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD></TD>
+   </TR>
+   <TR>
+      <TD>Methods</TD><TD>doubleValue()</TD><TD>doubleValue()</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>equals(Object)</TD><TD>equals(Object)</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>floatValue()</TD><TD>floatValue()</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>intValue()</TD><TD>intValue()</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>longValue()</TD><TD>longValue()</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>toString()</TD><TD>toString()</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD>valueOf(String)</TD><TD>valueOf(String)</TABLE>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 7, Some Basic Java API Slide # 7</A><A href="slide7.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC4">
+Vector
+</a></h3></center>
+
+
+<pre>
+import java.util.Vector;
+
+class SampleVector 
+{
+   public static void main( String args[] ) 
+   {
+      Vector  growableList  =  new Vector( 2 );
+      String  myName  =  "Roger";
+
+      for ( int k = 0;  k &lt; 5;  k++ )
+         growableList.addElement(  new Integer( k )  );
+
+      growableList.addElement(  myName   );
+      growableList.addElement(  new SampleVector()  );
+
+      growableList.setElementAt(  "Hi",  2  );
+      System.out.println(  growableList.toString()  );
+
+      String  convert  = (String) growableList.elementAt( 2 );
+
+      growableList.removeElementAt(  5  );
+      System.out.println(  growableList.indexOf(  myName  )  );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+[0, 1, Hi, 3, 4, Roger, SampleVector@5e3008a8]
+
+<pre>
+-1
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 7, Some Basic Java API Slide # 8</A><A href="slide8.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Beware! Vector Size May Not Mean What You Think!
+</center></b>
+<br>
+
+
+<pre>
+import java.util.Vector;
+
+class DoesNotWork 
+{
+   public static void main( String args[] ) 
+   {
+      Vector  empty  =  new Vector( 200 );
+      empty.setElementAt( "No one home", 2 );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+java.lang.ArrayIndexOutOfBoundsException: 2 &gt;= 0<br>
+        at java.util.Vector.setElementAt(Vector.java)
+
+<pre>
+        at DoesNotWork.main(All.java:8)
+
+
+</pre>
+
+<b><center>
+This Works with no Runtime Error
+</center></b>
+
+
+<pre>
+import java.util.Vector;
+
+class ThisWorks 
+{
+   public static void main( String args[] ) 
+   {
+      Vector  fillFirst  =  new Vector( 200 );
+      for ( int k = 0; k &lt; 200; k++ )
+         fillFirst.addElement( null );
+
+      fillFirst.setElementAt( "Ok", 2 );
+   }
+}
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 7, Some Basic Java API Slide # 9</A><A href="slide9.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Arrays and Objects
+</center></b>
+<br>
+Arrays are not objects<br>
+<br>
+Objects can refer to arrays<br>
+<br>
+
+
+<pre>
+import java.util.Vector;
+
+class ArrayAndObject 
+{
+   public static void main( String args[] ) 
+   {
+      Vector  test  =  new Vector( );
+
+      int[]  grades  =  new  int[25];
+      grades[10]  =  4;
+
+      test.addElement( grades );
+
+      int[]  recoveredGrades  =  ( int[] ) test.elementAt( 0 );
+
+      System.out.println( recoveredGrades[ 10 ]  );
+
+      recoveredGrades[ 2 ]  =  12;
+
+      System.out.println( grades[ 2 ]  );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+4<br>
+12<br>
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 7, Some Basic Java API Slide # 10</A><A href="slide10.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC5">
+Enumeration
+</a></h3></center>
+<br>
+"The Enumeration interface specifies a set of methods that may be used to
+enumerate, or count through, a set of values. The enumeration is consumed by
+use; its values may only be counted once.<br>
+<br>
+For example, to print all elements of a Vector v: "<br>
+
+
+<pre>
+for (Enumeration e = v.elements() ; e.hasMoreElements() ;) 
+{
+   System.out.println(e.nextElement());
+}
+</pre>
+<br>
+
+
+<b><center>
+Enumeration Methods
+</center></b>
+hasMoreElements() 
+
+<dl><dl>
+<dt>Returns true if the enumeration contains more elements; false if its empty. 
+<dt></dl></dl>
+nextElement() 
+
+<dl><dl>
+<dt>Returns the next element of the enumeration. </dl></dl>
+<br>
+
+<TABLE BORDER>
+</TD>
+   </TR>
+<hr><DIV ALIGN=right><pre><A name="slide11">Doc 7, Some Basic Java API Slide # 11</A><A href="slide11.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></TABLE>
+
+<center><h4>
+<a name="RTFToC6">
+Vectors and Enumeration 
+</a></h3></center>
+
+
+<pre>
+import java.util.*;
+
+class SampleVector 
+{
+   public static void main( String args[] ) 
+   {
+      Vector  monthyOutput  =  new Vector( 2 );
+      Random  dailyOutput  =  new Random();
+
+      for ( int k = 0;  k &lt; 5;  k++ )
+         monthyOutput.addElement(  
+                        new Integer(  dailyOutput.nextInt() ) );
+
+      Enumeration  output  =  monthyOutput.elements();
+      while ( output.hasMoreElements()   ) 
+         System.out.print(  output.nextElement() + "\t" );
+      System.out.println(   );
+
+      output  =  monthyOutput.elements();
+      int  totalOutput  =  0;
+      while ( output.hasMoreElements() ) 
+      {
+         Integer  storedOutput =  (Integer) output.nextElement();
+         totalOutput  +=  storedOutput.intValue();
+      }
+
+      System.out.println(  totalOutput   );
+   }
+}
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 7, Some Basic Java API Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC7">
+Stack
+</a></h3></center>
+
+
+<pre>
+import  java.util.*;
+
+class SampleStack 
+{
+   public static void main( String args[] ) 
+   {
+      Stack  test  =  new  Stack();
+
+      test.push( new Integer( 5 ) );
+      test.push( 5 );      //compile error
+      test.push( new Student() );
+
+      System.out.println( test.pop() );
+
+      Student  fromStack  = (Student) test.pop();
+   }
+}
+</pre>
+
+
+<pre>
+class Student
+{
+   public  String name;
+}
+</pre>
+
+
+<b><center>
+Some Stack Methods
+</center></b>
+
+<pre>
+empty() 
+peek() 
+pop() 
+push(Object) 
+search(Object) 
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 7, Some Basic Java API Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC8">
+Hashtable
+</a></h3></center>
+<br>
+Maps keys to values. <br>
+<br>
+Any object can be used as a key and/or value.<br>
+<br>
+The object used as a key must implement hashCode() &amp; equals()<br>
+<br>
+All objects have default hashCode() &amp; equals() methods<br>
+<br>
+
+
+<b><center>
+Some Hashtable Methods
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>clear()</TD><TD>get(Object)</TD><TD>rehash()</TD>
+   </TR>
+   <TR>
+      <TD>clone()</TD><TD>isEmpty()</TD><TD>remove(Object)</TD>
+   </TR>
+   <TR>
+      <TD>contains(Object)</TD><TD>keys()</TD><TD>size()</TD>
+   </TR>
+   <TR>
+      <TD>containsKey(Object)</TD><TD>put(Object, Object)</TD><TD>toString()</TD>
+   </TR>
+   <TR>
+      <TD>elements()</TD><TD></TD><TD></TABLE>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide14">Doc 7, Some Basic Java API Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Hashtable Example
+</center></b>
+
+<pre>
+import  java.util.*;
+</pre>
+
+
+<pre>
+class  Student {  String[]  courses;   }
+
+class  SampleHash
+{
+   public static void main( String args[] )  {
+      Student  csPerson  =  new  Student();
+      Hashtable sample = new Hashtable();
+
+      sample.put( "Roger", "Good Job" );
+      sample.put( "Andrew", "Better Job" );
+      sample.put( csPerson,  new Integer( 12 ) );
+
+      Stack  ofCards  =  new  Stack();
+      sample.put(  "Deck",  ofCards );
+
+      String  myPerformance  = (String) sample.get( "Roger" );
+      Enumeration  keys  =  sample.keys();
+
+      while  ( keys.hasMoreElements()  )
+      {
+         System.out.print(  keys.nextElement()  +  "\t" );
+      }
+      System.out.println();
+
+      Enumeration  elements  =  sample.elements();
+
+      while  ( elements.hasMoreElements()  )
+      {
+         System.out.print(  elements.nextElement()  +  "\t" );
+      }
+      System.out.println();
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Student@3bb6e2   Andrew   Roger   Deck   
+12   Better Job   Good Job   []
+<hr><DIV ALIGN=right><pre><A name="slide15">Doc 7, Some Basic Java API Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC9">
+Some Useful Classes
+</a></h3></center>
+
+<center><h4>
+<br>
+<a name="RTFToC10">Random</a></h3></center>
+
+
+<b><center>
+Random Constructors
+</center></b>
+Random() <br>
+   Creates a new random number generator. <br>
+Random(long) <br>
+   Creates a random number generator using a long as a seed.<br>
+
+
+<pre>
+import java.util.Random;
+
+class  SampleRandom
+{
+   public  static  void  main( String  args[]  )
+   {
+      Random  data   =  new Random();
+      System.out.println(  data.nextDouble()  );
+      System.out.println(  data.nextFloat()  );
+      System.out.println(  data.nextGaussian()  );
+      System.out.println(  data.nextLong()  );
+      System.out.println(  data.nextDouble()  );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+0.941441<br>
+0.476748<br>
+-0.894882<br>
+-2651647369108839684<br>
+0.626033<br>
+<hr><DIV ALIGN=right><pre><A name="slide16">Doc 7, Some Basic Java API Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC11">
+StringTokenizer
+</a></h3></center>
+
+<pre>
+import java.util.*;
+class  Parse
+{
+   public  static  void  main( String  args[]  )
+   {
+      String  message  =  "this is a test";
+      StringTokenizer  parser  =  
+            new  StringTokenizer( message );
+      
+      System.out.println(  parser.countTokens()  ); 
+      printTokens(  parser  );
+
+      message  =  "Hi,Mom;this.is a funny, message";
+      parser  =  new  StringTokenizer( message, ",;." );
+      printTokens(  parser  );
+
+      parser  =  new  StringTokenizer( message, ",;.", true );
+      printTokens(  parser  );
+   }
+
+   static void printTokens(  StringTokenizer  input)
+   {
+      while (input.hasMoreTokens()) 
+      {
+         System.out.println(  input.nextToken()  );
+      }
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>4</TD><TD>Hi</TD><TD>Hi</TD>
+   </TR>
+   <TR>
+      <TD>this</TD><TD>Mom</TD><TD>,</TD>
+   </TR>
+   <TR>
+      <TD>is</TD><TD>this</TD><TD>Mom</TD>
+   </TR>
+   <TR>
+      <TD>a</TD><TD>is a funny</TD><TD>;</TD>
+   </TR>
+   <TR>
+      <TD>test</TD><TD> message</TD><TD>this</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD>.</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD>is a funny</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD>,</TD>
+   </TR>
+   <TR>
+      <TD></TD><TD></TD><TD> message</TABLE>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide17">Doc 7, Some Basic Java API Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ StringTokenizer Constructors
+</center></b>
+<br>
+StringTokenizer(String, String, boolean) 
+
+<dl><dl>
+<dt>Constructs a StringTokenizer on the specified String, using the specified
+delimiter set. If boolean is true, return delimiters with tokens.
+<dt></dl></dl>
+StringTokenizer(String, String) 
+
+<dl><dl>
+<dt>Constructs a StringTokenizer on the specified String, using the specified
+delimiter set. 
+<dt></dl></dl>
+StringTokenizer(String) 
+
+<dl><dl>
+<dt>Constructs a StringTokenizer on the specified String, using the default
+delimiter set (which is " \t\n\r"). </dl></dl>
+
+
+<b><center>
+StringTokenizer Methods
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>countTokens() </TD><TD>nextElement() </TD>
+   </TR>
+   <TR>
+      <TD>hasMoreElements() </TD><TD>nextToken() </TD>
+   </TR>
+   <TR>
+      <TD>hasMoreTokens() </TD><TD>nextToken(String) </TABLE>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide18">Doc 7, Some Basic Java API Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC12">
+BitSet
+</a></h3></center>
+<br>
+If you really miss working with bits, this class is for you<br>
+<br>
+
+
+<b><center>
+BitSet Constructors
+</center></b>
+<br>
+BitSet() 
+
+<dl><dl>
+<dt>Creates an empty set. </dl></dl>
+BitSet(int) 
+
+<dl><dl>
+<dt>Creates an empty set with the specified size. </dl></dl>
+<br>
+
+
+<b><center>
+BitSet Methods
+</center></b>
+<TABLE BORDER>
+   <TR>
+      <TD>and(BitSet)</TD><TD>or(BitSet) </TD>
+   </TR>
+   <TR>
+      <TD>clear(int)</TD><TD>set(int) </TD>
+   </TR>
+   <TR>
+      <TD>clone()</TD><TD>size() </TD>
+   </TR>
+   <TR>
+      <TD>equals(Object)</TD><TD>toString() </TD>
+   </TR>
+   <TR>
+      <TD>get(int)</TD><TD>xor(BitSet) </TD>
+   </TR>
+   <TR>
+      <TD>hashCode()</TD><TD></TABLE>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide19">Doc 7, Some Basic Java API Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC13">
+Object
+</a></h3></center>
+<br>
+All classes have the class Object as an ancestor <br>
+<br>
+clone() 
+
+<dl><dl>
+<dt>Creates a clone of the object. 
+<dt></dl></dl>
+equals(Object) 
+
+<dl><dl>
+<dt>Compares two Objects for equality. 
+<dt></dl></dl>
+finalize() 
+
+<dl><dl>
+<dt>Code to perform when this object is garbage collected. 
+<dt></dl></dl>
+getClass() 
+
+<dl><dl>
+<dt>Returns the Class of this Object. 
+<dt></dl></dl>
+hashCode() 
+
+<dl><dl>
+<dt>Returns a hashcode for this Object. 
+<dt></dl></dl>
+notify() 
+
+<dl><dl>
+<dt>Notifies a single waiting thread on a change in condition of another
+thread. 
+<dt></dl></dl>
+notifyAll() 
+
+<dl><dl>
+<dt>Notifies all of the threads waiting for a condition to change. 
+<dt></dl></dl>
+toString() 
+
+<dl><dl>
+<dt>Returns a String that represents the value of this Object. 
+<dt></dl></dl>
+wait(long) 
+
+<dl><dl>
+<dt>Causes a thread to wait until it is notified or the specified timeout
+expires. 
+<dt></dl></dl>
+wait() 
+
+<dl><dl>
+<dt>Causes a thread to wait forever until it is notified. </dl></dl>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide20">Doc 7, Some Basic Java API Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC14">
+Some Useful SDSU Library Classes
+</a></h3></center>
+
+<b><center>
+Table - a two dimensional array
+</center></b>
+
+
+<pre>
+import sdsu.util.Table;
+
+class TableExample
+   {
+   public static void main( String args[] ) throws 
+                                    ConversionException
+      {
+      int rows = 2;
+      int columns = 2;
+      Table chart = new Table( rows, columns );
+      
+      chart.setElementAt( "Sandra", 0, 0 );
+      chart.setElementAt( "John", 0, 1 );
+      chart.setElementAt( "Jose", 1, 0 );
+      chart.setElementAt( "Roger", 1, 1 );
+      
+      System.out.println( chart.rowAt( 0 ) );
+      System.out.println( chart.columnAt( 0 ) );
+      System.out.println( chart.elementAt( 0, 0 ) );
+      
+      String flattened =  chart.toString();
+      
+      Table recoveredChart = new Table();
+      recoveredChart.fromString( flattened );
+      System.out.println( recoveredChart );
+      } 
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+[Sandra, John]<br>
+[Sandra, Jose]<br>
+Sandra<br>
+Sandra,John;<br>
+Jose,Roger<br>
+<hr><DIV ALIGN=right><pre><A name="slide21">Doc 7, Some Basic Java API Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ SortedList
+</center></b>
+
+
+<pre>
+import  sdsu.util.SortedList;
+
+class Sorting
+   {
+   public static void main( String args[] ) 
+      {
+      SortedList names = SortedList.stringSorter();
+
+      names.addElement( "Roger");
+      names.addElement( "Leopoldo");
+      names.addElement( "Adam");
+
+      System.out.println( names.elementAt( 1 ) );
+
+      System.out.println( names );
+      
+      names = (SortedList) names.reversed();
+      System.out.println( names );
+      } 
+   }
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+Leopoldo<br>
+Adam,Leopoldo,Roger<br>
+Roger,Leopoldo,Adam<br>
+</body></html><br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall97/cs535/notes/javaAPI/javaAPI.html&width=0&type=alt>
+</sub> visitors since 23-Sep-97
+</center>
+

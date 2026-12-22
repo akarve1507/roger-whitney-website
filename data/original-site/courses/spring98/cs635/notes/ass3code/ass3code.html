@@ -1,0 +1,454 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS635: Doc 28, Code for Assignment 3
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 635: Advanced Object-Oriented Design & Programming</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Code for Assignment 3</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 01-May-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 28, Code for Assignment 3 </h3></center>
+
+  
+ 
+  
+ 
+ 
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>Code For Assignment 3 </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...//Test Program </TD><TD> slide #    3</TD></TR>
+<TR VALIGN=top><TD>...//ExpressionParser</TD><TD></TD></TR>
+<TR VALIGN=top><TD> </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>...//Visitor </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>...//Node </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>...//External Node </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>...//UnaryNode </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>...//BinaryNode </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD>...//NullNode </TD><TD> slide #   10</TD></TR>
+</TABLE>
+<A NAME="XXYXX"></A><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 28, Code for Assignment 3 Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Code For  Assignment 3</H1>
+</CENTER><BR>
+The following classes can be used  produce an expression tree
+given postfix notation. Most of the code here should translate easily
+into C++. Some of the items that will not be found directly in C++:<P>
+<CENTER><B>Writer<BR>
+</B></CENTER>Convert Writer in the print method to cout.<P>
+<CENTER><B>Stack<BR>
+</B></CENTER>STL has a stack, or you could write your own<P>
+<CENTER><B>Strings<BR>
+</B></CENTER>I use Java's String indexOf operator to avoid using a case
+statement in the ExpressionParser class. Use the case statement.
+That is:<P>
+<PRE>if ( token == "+" ) 
+     process the +
+else if ( token == "*" )
+     process the *
+etc.
+
+<CENTER><B></PRE>StringTokenizer<BR>
+</B></CENTER>I use this to parse a string that has tokens which are separated with
+spaces. A sample string would be "1 2 -3 + *" The StringTokenizer
+just breaks this into the strings "1", "2", "-3", "*". If reproducing this
+functionality is a problem, then use an array of strings as your input.
+This will remove the need for the StringTokenizer.<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 28, Code for Assignment 3 Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>//Test Program</H2>
+</CENTER><PRE>
+// Simple Test program
+public class Test
+     {
+     public static void main( String[] args ) throws IOException
+          {
+          String[] expressions = { "1 2 +" , "3 a", "1 2 3 + * ", 
+                    " 1 2 + 3 a 4 5 * - +"};
+          testParsing( expressions);
+          }
+     
+     
+     public static void  testParsing( String[] expressions   ) 
+               throws IOException
+          {
+          ExpressionParser parser = new ExpressionParser();
+          Node expressionTree;
+          Writer out =  new OutputStreamWriter (System.out );
+          
+          for (int k = 0; k &lt expressions.length; k++ )
+               {
+               expressionTree = parser.parsePostfix( expressions[k] );
+               expressionTree.print( out );
+               }
+          }</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 28, Code for Assignment 3 Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>//ExpressionParser</H2>
+</CENTER><PRE>import java.util.*;
+
+// This class converts postfix notation into a tree structure
+// An example of postfix notation is "1 2 3 + *" which is the expression
+//  (1 * ( 2  + 3 )
+public class ExpressionParser
+     {
+     //the space character separates tokens
+     String tokenSeparators = " "; 
+     
+     //the space character separates operators in the string
+     String binaryOperators = "+ - *";
+     String unaryOperators = "a";
+     
+     //Pass this method your postFixExpression 
+     // It will return your tree
+     public Node parsePostfix( String postFixExpression )
+          {
+          Stack treeNodes = new Stack();
+          StringTokenizer parser = 
+               new StringTokenizer( postFixExpression, 
+                    tokenSeparators );
+          
+          while ( parser.hasMoreTokens() )
+               {
+               String token = parser.nextToken();
+               
+               if ( isUnaryOperator( token ) )
+                    processUnaryOperator( token, treeNodes  );
+               else if (  isBinaryOperator( token ) )
+                    processBinaryOperator( token, treeNodes );
+               else
+                    processOperand( token, treeNodes );
+                    
+               }
+          return (Node) treeNodes.pop();
+          }
+
+     private void processOperand( String operand, Stack treeNodes)
+          {
+          int intOperand = Integer.parseInt( operand );
+          ExternalNode leaf = new ExternalNode( intOperand );
+          treeNodes.push( leaf );
+          }
+
+     private void processBinaryOperator( String operator, Stack treeNodes)
+          {
+          BinaryNode nodeOperator = new BinaryNode( operator );
+          Node rightOperand = (Node) treeNodes.pop();
+          Node leftOperand = (Node) treeNodes.pop();
+          nodeOperator.setRightChild( rightOperand );
+          nodeOperator.setLeftChild( leftOperand );
+          treeNodes.push( nodeOperator );
+          }
+
+     private void processUnaryOperator( String operator, Stack treeNodes)
+          {
+          UnaryNode nodeOperator = new UnaryNode( operator );
+          Node operand = (Node) treeNodes.pop();
+          nodeOperator.setChild( operand );
+          treeNodes.push( nodeOperator );
+          }
+
+     private boolean isBinaryOperator( String operator)
+          {
+          return contains( binaryOperators, operator );
+          }
+     
+     private boolean isUnaryOperator( String operator)
+          {
+          return contains( unaryOperators, operator );
+          }
+     private boolean contains( String text, String pattern )
+          {
+          if ( text.indexOf( pattern )  &gt -1 )
+               return true;
+          else
+               return false;
+          }
+     }
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 28, Code for Assignment 3 Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>//Visitor</H2>
+</CENTER><BR>
+<PRE>public interface Visitor
+     {
+     public void visitBinaryNode( BinaryNode aNode);
+     public void visitUnaryNode( UnaryNode aNode);
+     public void visitExternalNode( ExternalNode aNode);
+     }
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 28, Code for Assignment 3 Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>//Node</H2>
+</CENTER><PRE>import java.io.Writer;
+import java.io.IOException;
+
+// this class is the parent class of all the tree nodes
+public abstract class Node
+     {
+     private Node parentNode;
+     
+     // Print out the tree rooted at current node
+     // For testing only. Does not satisfy problem 1
+     public abstract void print( Writer ouput) throws IOException;
+     
+     public abstract void accept( Visitor aVistor);
+          
+     // Useful in traversing trees
+     public Node getParent()
+          {
+          return parentNode;
+          }
+     
+     protected void setParent( Node myParent )
+          {
+          parentNode = myParent;
+          }
+     }</PRE><BR>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 28, Code for Assignment 3 Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>//External Node</H2>
+</CENTER><PRE>import java.io.Writer;
+import java.io.IOException;
+
+// this class is used to store the operands (ints) in the
+// leaves of the tree
+public class ExternalNode extends Node
+     {
+     private int data;
+
+     public ExternalNode( int data )
+          {
+          setData( data );
+          }
+          
+     public int getData()
+          {
+          return data;
+          }
+
+     public void setData( int newData)
+          {
+          data = newData;
+          }
+     
+     public void print( Writer output) throws IOException
+          {
+          // The Writer's write statement only works with 
+          // strings, so convert 
+          output.write( String.valueOf( data ) );
+          output.flush();
+          }
+          
+     public void accept( Visitor aVisitor)
+          {
+          aVisitor.visitExternalNode( this );
+          }
+     
+     }</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 28, Code for Assignment 3 Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>//UnaryNode</H2>
+</CENTER><PRE>import java.io.Writer;
+import java.io.IOException;
+
+// this class is used to store unary operators
+// In our assignment we only have one unary operator
+
+public class UnaryNode extends Node
+     {
+     private Node child = NullNode.getInstance();
+     String data;
+
+     public UnaryNode( String data )
+          {
+          setData( data );
+          }
+
+     public String getData()
+          {
+          return data;
+          }
+
+     public void setData( String newData)
+          {
+          data = newData;
+          }
+
+     public Node getChild()
+          {
+          return child;
+          }
+
+     public void setChild( Node newChild)
+          {
+          child = newChild;
+          newChild.setParent( this );
+          }
+     
+     /**
+      * Print out the tree rooted at this node as a fully
+      * parenthesised expression. This is for testing the 
+      * construction of  the tree. This print statement does
+      * not satisfy the requirements of the assignment
+      */     
+     public void print( Writer output) throws IOException
+          {
+          output.write( " (" );
+          output.write( data );
+          child.print( output );
+          output.write( ") " );
+          output.flush();
+          }
+
+
+     /**
+      * This accept assumes that the nodes are doing the 
+      * traversal through the structure. You will need to change this
+      * for problem 2
+      */     
+     public void accept( Visitor aVisitor)
+          {
+          child.accept( aVisitor );
+          aVisitor.visitUnaryNode( this );
+          }
+     
+     }</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 28, Code for Assignment 3 Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>//BinaryNode</H2>
+</CENTER><PRE>import java.io.Writer;
+import java.io.IOException;
+
+// This class in used for binary operators
+public class BinaryNode extends Node
+     {
+     private Node leftChild = NullNode.getInstance();
+     private Node rightChild = NullNode.getInstance();
+     private String data;
+     
+     public BinaryNode( String data )
+          {
+          setData( data );
+          }
+     
+     public String getData()
+          {
+          return data;
+          }
+
+     public void setData( String newData)
+          {
+          data = newData;
+          }
+          
+     public Node getLeftChild()
+          {
+          return leftChild;
+          }
+
+     public Node getRightChild()
+          {
+          return rightChild;
+          }
+
+     public void setLeftChild( Node newChild)
+          {
+          leftChild = newChild;
+          newChild.setParent( this );
+          }
+
+     public void setRightChild( Node newChild)
+          {
+          rightChild = newChild;
+          newChild.setParent( this );
+          }
+     
+     /**
+      * Print out the tree rooted at this node as a fully
+      * parenthesised expression. This is for testing the 
+      * construction of  the tree. This print statement does
+      * not satisfy the requirements of the assignment
+      */     
+     public void print( Writer output) throws IOException
+          {
+          output.write( " (" );
+          leftChild.print( output );
+          output.write( data );
+          rightChild.print( output );
+          output.write( ") " );
+          output.flush();
+          }
+     
+     /**
+      * This accept assumes that the nodes are doing the 
+      * traversal through the structure. You will need to change this
+      * for problem 2
+      */     
+     public void accept( Visitor aVisitor)
+          {
+          leftChild.accept( aVisitor );
+          aVisitor.visitBinaryNode( this );
+          rightChild.accept( aVisitor );
+          }
+
+     }
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 28, Code for Assignment 3 Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>//NullNode</H2>
+</CENTER><PRE>import java.io.Writer;
+
+
+/**
+ * NullNode does nothing. Used to replace null reference
+ * to childern in Binary and Unary nodes. Does the 
+ * NullObject pattern make sense in this context?
+ */
+public class NullNode extends Node
+     {
+     // Java's static initilizers make the singleton's slightly
+     // easier than in C++,
+     private static NullNode singleton = new NullNode();
+     
+     private NullNode() {};
+
+     public static Node getInstance()
+          {
+          return singleton;
+          }
+
+     public void print( Writer output)
+          {
+          }
+          
+     public void accept( Visitor aVisitor)
+          {
+          }
+     }
+
+ 
+ 
+
+<CENTER>
+<FONT size="SMALL">Copyright &copy; 1998 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA
+<br> All rights reserved. </FONT>
+</CENTER>
+<hr size=1 noshade><center><sub><img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS635/notes/ass3code/ass3code.html&width=0&type=alt></sub> visitors since 01-May-98
+</center>
+

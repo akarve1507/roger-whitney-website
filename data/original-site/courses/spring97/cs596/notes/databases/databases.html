@@ -1,0 +1,495 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS596: Doc 28 Databases
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 28 Databases
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Apr 29, 1997</I>
+</CENTER>
+<hr size=2 noshade><P>
+<center><h3>Contents of Doc 28 Databases </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE>Databases</TITLE>
+<!-- This document was created from RTF source by rtftohtml version 2.7.5 --></HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=514>
+<TR VALIGN=top><TD>Database </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Fixed vs. Variable length records </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD>...Indexing </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>...Roll your own vs. using existing </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>...Concurrency </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Interacting with a database - SQL </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>...SQL: CREATE  </TD><TD> slide #   13</TD></TR>
+<TR VALIGN=top><TD>...SQL: DROP </TD><TD> slide #   14</TD></TR>
+<TR VALIGN=top><TD>...SQL: INSERT  </TD><TD> slide #   15</TD></TR>
+<TR VALIGN=top><TD>...SQL: DELETE  </TD><TD> slide #   16</TD></TR>
+<TR VALIGN=top><TD>...SQL: SELECT </TD><TD> slide #   17</TD></TR>
+<TR VALIGN=top><TD>...SQL: UPDATE  </TD><TD> slide #   20</TD></TR>
+</TABLE>
+<BR>
+<A NAME="XXYXX"></A><hr><DIV ALIGN=right><pre><A name="slide1">Doc 28 Databases Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Database</H1>
+</CENTER><P>
+Why databases in a client-server course?<P>
+95% or more of all servers will use some sort of database.<P>
+Examples we have looked at so far:<BR>
+<UL>
+<LI> POP -- Mail files <BR>
+<LI> HTTP -- Directories and files <BR>
+<LI> FTP -- Directories and files</UL>
+<P>
+Services which do <B>not</B> use a database include:<BR>
+<UL>
+<LI> Time of day service <BR>
+<LI> Computational services</UL>
+<P>
+<H2><CENTER><A NAME="RTFToC2">Jargon Watch - 3-tier</H2>
+<BR>
+<IMG SRC="twoTier.gif" WIDTH=190 HEIGHT=61 ALIGN=baseline><BR>
+<BR>
+<IMG SRC="threeTier.gif" WIDTH=311 HEIGHT=57 ALIGN=baseline><BR>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 28 Databases Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<B>What is a database?</B> </A><BR>
+</CENTER><P>
+Andrew's definitions:<BR>
+<BLOCKQUOTE><BLOCKQUOTE>A database holds information and provides
+for a mechanism to access this information.</BLOCKQUOTE>
+</BLOCKQUOTE>
+<P>
+Examples of some common (electronic) databases:<BR>
+<UL>
+<LI> Unix password file <BR>
+<LI> IRS records system <BR>
+<LI> Rolodex(TM) <BR>
+<LI> Computer file system <BR>
+<LI> Library (object files) <BR>
+<LI> Student grades <BR>
+<LI> Telephone directory</UL>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 28 Databases Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><A NAME="RTFToC3"><B>Database terms </B></A><BR>
+</CENTER><P>
+Table: <P>
+<BLOCKQUOTE><BLOCKQUOTE>A collection of records</BLOCKQUOTE>
+</BLOCKQUOTE>
+<P>
+Record: <P>
+<BLOCKQUOTE><BLOCKQUOTE>A collection of fields which belong together</BLOCKQUOTE>
+</BLOCKQUOTE>
+<P>
+Field: <P>
+<BLOCKQUOTE><BLOCKQUOTE>A piece of data (datum)</BLOCKQUOTE>
+</BLOCKQUOTE>
+<P>
+<BR>
+Example record:<BR>
+<PRE>
+Lastname   Firstname  MI  ID  Phone Email
+</PRE><P>
+Example table of these records:<BR>
+<PRE>
+</PRE>
+<TABLE BORDER WIDTH=415>
+<TR VALIGN=top><TD><PRE></PRE>Scherpbier</TD><TD>Andrew</TD><TD>W</TD><TD>42</TD><TD>45026</TD><TD>none</TD></TR>
+<TR VALIGN=top><TD>Over</TD><TD>Ben</TD><TD>D</TD><TD>57</TD><TD>411</TD><TD>a@b</TD></TR>
+</TABLE>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 28 Databases Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER><A NAME="RTFToC4">Fixed vs. Variable length records </A></H2>
+</CENTER><P>
+Records can be fixed-length or variable length.<P>
+Variable length records:<BR>
+<UL>
+<LI> Number of fields is variable, or <BR>
+<LI> Fields themselves are variable length.</UL>
+<P>
+Examples:<BR>
+<UL>
+<LI> /etc/group has a variable number of usernames with
+each group <BR>
+<LI> /etc/passwd has variable length fields</UL>
+<P>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 28 Databases Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER><A NAME="RTFToC5">Variable length records </A></H3>
+</CENTER><P>
+<BR>
+Advantages:<BR>
+<UL>
+<LI> Use only as much storage as is needed <BR>
+<LI> Can accomodate unusual data not originally planned <BR>
+<LI> Most natural way for humans.</UL>
+<P>
+<BR>
+Disadvantages:<BR>
+<UL>
+<LI> Difficult to insert or delete <BR>
+<LI> Hard to search through <BR>
+<LI> Cannot simply map a structure to a record. <BR>
+<LI> Fragmentation</UL>
+<P>
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 28 Databases Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER><A NAME="RTFToC6">Fixed length records </A></H3>
+</CENTER><P>
+Advantages:<BR>
+<UL>
+<LI> Easy allocation/deallocation <BR>
+<LI> Easy searching <BR>
+<LI> Easy management</UL>
+<P>
+Disadvantages:<BR>
+<UL>
+<LI> Not flexible <BR>
+<LI> Hard to change field lengths (change structure) <BR>
+<LI> Waste space in fields if the data in the fields is
+shorter than the field length</UL>
+<P>
+Example of wasted space:<P>
+PC with 1.2GB disk: <P>
+<BLOCKQUOTE><BLOCKQUOTE>512 bytes per sector</BLOCKQUOTE>
+</BLOCKQUOTE>
+64 sectors per cluster<BR>
+minimum of one cluster per file.<P>
+<BR>
+Result: A 10 byte file takes up 32K on disk. <P>
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 28 Databases Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER><A NAME="RTFToC7">Indexing</A></H2>
+</CENTER><P>
+Once we store data, we need a way to get at the data.<P>
+Indexing provides a method to find records.<P>
+An index maps <I>keys</I> to records<P>
+Keys can be:<BR>
+<UL>
+<LI> One or more fields of a record <BR>
+<LI> Independent from a record</UL>
+<P>
+Keys are normally stored in a separate data structure.<BR>
+Some common data structures used:<BR>
+<UL>
+<LI> Sorted for binary search <BR>
+<LI> Tree (btree or some other efficient tree structure) <BR>
+<LI> Hash table</UL>
+<P>
+Multiple indexes can be created on a single table <P>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 28 Databases Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER><A NAME="RTFToC8">Indexing issues </A></H3>
+</CENTER><P>
+Issues to consider when using indexes:<BR>
+<UL>
+<LI> Speed/cost of update of the table and index(es) <BR>
+<LI> Duplicate keys</UL>
+<P>
+The decision of what to use depends on what needs to be
+accomplished and what resources are available.<P>
+(Some data structures do not (easily) allow for duplicate keys.)<P>
+<BR>
+<BR>
+<H2><CENTER><A NAME="RTFToC9">Roll your own vs. using existing </A></H2>
+</CENTER><P>
+There are many database management systems available.<P>
+Most of them commercial but others are free or come with the
+OS.<P>
+In many cases it is quite possible to design and implement
+your own database.<P>
+For a concurrent server, you have to worry about concurrency.<P>
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 28 Databases Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER><A NAME="RTFToC10">Concurrency</A></H2>
+</CENTER><P>
+Goal:<P>
+The table and its indexes must always be in sync.<P>
+Some solutions:<BR>
+<UL>
+<LI> Record locking (complex) <BR>
+<LI> Table locking (easier...) <BR>
+<LI> Access serialization (frequently not possible) <BR>
+<LI> Allow only one "updater" per table (One writer, Many
+readers)</UL>
+<P>
+<BR>
+Other problems:<BR>
+<UL>
+<LI> Caching (for efficiency) <BR>
+<LI> Permission (user rights)</UL>
+<P>
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 28 Databases Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER><A NAME="RTFToC11">Existing database systems </A></H2>
+</CENTER><BR>
+We will look at several databases. Each has its own advantages
+and disadvantages. <BR>
+<UL>
+<LI> Oracle <BR>
+<LI> ndbm <BR>
+<LI> mSQL (Mini SQL)</UL>
+<P>
+Oracle: <BR>
+<UL>
+<LI> Professional database system <BR>
+<LI> Expensive <BR>
+<LI> Uses SQL (Structured Query Language) </UL>
+<P>
+ndbm: <BR>
+<UL>
+<LI> Standard Unix library <BR>
+<LI> Only hashed indexing <BR>
+<LI> Simple to use from C, C++, Perl, etc. <BR>
+<LI> No direct java interface</UL>
+<P>
+mSQL: <BR>
+<UL>
+<LI> Free (for education) database system <BR>
+<LI> Uses SQL <BR>
+<LI> Has java interface (MsqlJava)</UL>
+<P>
+<hr><DIV ALIGN=right><pre><A name="slide11">Doc 28 Databases Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Jargon Watch - Database</B><BR>
+</CENTER><BR>
+Sometimes <B>database</B> means a program for managing data<P>
+<DL>
+<DD>Oracle Corporation is a database company. <BR>
+<DD>MS Access is database.</DL>
+<P>
+Sometimes <B>database</B> means a collection of data<P>
+<DL>
+<DD>I keep a database of my CD collection on 3 by 5 cards</DL>
+<P>
+Sometimes <B>database</B> means a set of tables, indexes, and
+views<P>
+<DL>
+<DD>My program needs to connect to the Airline Reservation
+database, which uses Oracle<hr><DIV ALIGN=right><pre><A name="slide12">Doc 28 Databases Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER><A NAME="RTFToC12">Interacting with a database - SQL  </A></H1>
+</CENTER></DL>
+Structure Query Language (SQL) is the standard language for
+handling data in a relational database<P>
+Database programs tend to extend SQL to produce an
+"improved" version<P>
+Oracle has <B>sqlplus</B>,  mSQL has <B>msql</B><P>
+
+<TABLE BORDER WIDTH=514>
+<TR VALIGN=top><TD COLSPAN=2 ALIGN=center>Data Manipulations</TD></TR>
+<TR VALIGN=top><TD ALIGN=left>SELECT</TD><TD>Retrieves data from table(s)</TD></TR>
+<TR VALIGN=top><TD>INSERT</TD><TD>Adds row(s) to a table</TD></TR>
+<TR VALIGN=top><TD>UPDATE</TD><TD>Changes field(s) in record(s)</TD></TR>
+<TR VALIGN=top><TD>DELETE</TD><TD>Removes row(s) from a table</TD></TR>
+<TR VALIGN=top><TD COLSPAN=2 ALIGN=center>Data Definition</TD></TR>
+<TR VALIGN=top><TD ALIGN=left>CREATE TABLE</TD><TD>Define a table and its columns(fields)</TD></TR>
+<TR VALIGN=top><TD>DROP TABLE</TD><TD>Deletes a table</TD></TR>
+<TR VALIGN=top><TD>ALTER TABLE</TD><TD>Adds a new column, add/drop primary key</TD></TR>
+<TR VALIGN=top><TD>CREATE INDEX</TD><TD>Create an index </TD></TR>
+<TR VALIGN=top><TD>DROP INDEX</TD><TD>Deletes an index</TD></TR>
+<TR VALIGN=top><TD>CREATE VIEW</TD><TD>Define a logical table from other
+table(s)/view(s)</TD></TR>
+<TR VALIGN=top><TD>DROP VIEW</TD><TD>Deletes a view</TD></TR>
+</TABLE>
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 28 Databases Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER><A NAME="RTFToC13">SQL: CREATE </A></H2>
+</CENTER><P>
+The create clause is used to create a table.<BR>
+<PRE>
+</PRE><PRE>CREATE TABLE table_name (
+    col_name    col_type [ NOT NULL | PRIMARY KEY]
+    [, col_name col_type [ NOT NULL | PRIMARY KEY]]*
+</PRE>)<P>
+Example:<BR>
+<PRE>
+</PRE><PRE>CREATE TABLE students
+(
+     firstname  CHAR(20) NOT NULL,
+     lastname   CHAR(20),
+     phone      CHAR(10),
+     code       INTEGER
+)
+CREATE TABLE codes
+(
+     code       INTEGER,
+     name       CHAR(20)
+)
+</PRE><BR>
+
+<TABLE BORDER WIDTH=514>
+<TR VALIGN=top><TD>firstname</TD><TD>lastname</TD><TD>phone</TD><TD>code</TD></TR>
+</TABLE>
+<BR>
+
+<TABLE BORDER WIDTH=165>
+<TR VALIGN=top><TD>code</TD><TD>name</TD></TR>
+</TABLE>
+<hr><DIV ALIGN=right><pre><A name="slide14">Doc 28 Databases Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER><A NAME="RTFToC14">SQL: DROP </A></H2>
+</CENTER><P>
+Drop is used to remove a table definition from the database.<BR>
+<PRE>
+DROP TABLE table_name
+</PRE><BR>
+Example:<BR>
+<PRE>
+DROP TABLE students
+</PRE><P>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide15">Doc 28 Databases Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER><A NAME="RTFToC15">SQL: INSERT </A></H2>
+</CENTER><P>
+Putting data into a table is done with the INSERT clause:<BR>
+<PRE>
+</PRE><PRE>INSERT INTO table_name [(column [, column ]*)]
+VALUES (value [, value]*)
+</PRE><BR>
+example:<BR>
+<PRE>
+</PRE><PRE>INSERT INTO students VALUES (`John', `Smith', `555-9876', 1516)
+
+INSERT INTO students VALUES (`Ben', `Over', `555-1212', 9500)
+
+INSERT INTO codes VALUES (1516, `Good guy')
+
+INSERT INTO codes VALUES (9500, `Bad guy')</PRE><P>
+<BR>
+
+<TABLE BORDER WIDTH=512>
+<TR VALIGN=top><TD><B>firstname</B></TD><TD><B>lastname</B></TD><TD><B>phone</B></TD><TD><B>code</B></TD></TR>
+<TR VALIGN=top><TD><B></B>John</TD><TD>Smith</TD><TD>555-9876</TD><TD>1516</TD></TR>
+<TR VALIGN=top><TD>Ben</TD><TD>Over</TD><TD>555-1212</TD><TD>9500</TD></TR>
+</TABLE>
+<BR>
+
+<TABLE BORDER WIDTH=165>
+<TR VALIGN=top><TD><B>code</B></TD><TD><B>name</B></TD></TR>
+<TR VALIGN=top><TD><B></B>1516</TD><TD>Good guy</TD></TR>
+<TR VALIGN=top><TD>9500</TD><TD>Bad guy</TD></TR>
+</TABLE>
+<hr><DIV ALIGN=right><pre><A name="slide16">Doc 28 Databases Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER><A NAME="RTFToC16">SQL: DELETE </A></H2>
+</CENTER><P>
+Records can be deleted from a table using the DELETE clause.
+Note that we need to specify which record or records need to
+be deleted:<BR>
+<PRE>
+DELETE FROM table_name
+WHERE column OPERATOR value
+    [ AND | OR column OPERATOR value ]*
+</PRE><BR>
+<B>OPERATOR</B> can be &lt, &gt, =, &lt=, &gt=, &lt&gt, or <B>LIKE</B><P>
+Example:<BR>
+<PRE>
+DELETE FROM students WHERE firstname = `Ben'
+</PRE><P>
+
+<TABLE BORDER WIDTH=512>
+<TR VALIGN=top><TD><B>firstname</B></TD><TD><B>lastname</B></TD><TD><B>phone</B></TD><TD><B>code</B></TD></TR>
+<TR VALIGN=top><TD><B></B>John</TD><TD>Smith</TD><TD>555-9876</TD><TD>1516</TD></TR>
+</TABLE>
+<hr><DIV ALIGN=right><pre><A name="slide17">Doc 28 Databases Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER><A NAME="RTFToC17">SQL: SELECT </A></H2>
+</CENTER><P>
+Accessing data with SQL is done using a <B>query</B>.<P>
+A query always starts with <B>SELECT</B>:<BR>
+<PRE>
+SELECT [table.]column [, [table.]column]*
+FROM table [=alias][, table [= alias]]*
+[ WHERE [table.]column OPERATOR VALUE
+    [ AND | OR [table.]column OPERATOR VALUE]*]
+[ ORDER BY [table.]column [DESC][, [table.]column [DESC]]
+</PRE><BR>
+<B>OPERATOR</B> can be &lt, &gt, =, &lt=, &gt=, &lt&gt, or <B>LIKE</B><BR>
+<B>VALUE</B> can be a literal value or a column name<P>
+The expression syntax supported by the LIKE clause can have
+the following special characters: <BR>
+<UL>
+<LI> `_' matches any single character <BR>
+<LI> `%' matches 0 or more characters of any value <BR>
+<LI> `\' escapes special characters (e.g. `\%' matches %
+and `\\' matches \ ) <BR>
+<LI> all other characters match themselves</UL>
+<P>
+<hr><DIV ALIGN=right><pre><A name="slide18">Doc 28 Databases Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER><A NAME="RTFToC18">SQL: SELECT examples </A></H3>
+</CENTER><P>
+Simple example:<BR>
+<PRE>
+SELECT firstname, lastname FROM students
+</PRE><BR>
+will produce the following : <PRE>
+</PRE><BR>
+
+<TABLE BORDER WIDTH=256>
+<TR VALIGN=top><TD><B>firstname</B></TD><TD><B>lastname</B></TD></TR>
+<TR VALIGN=top><TD><B></B>John</TD><TD>Smith</TD></TR>
+<TR VALIGN=top><TD>Ben</TD><TD>Over</TD></TR>
+</TABLE>
+<P>
+Queries can be more complex by adding keywords:<P>
+SELECT * FROM students WHERE code &lt 5000<BR>
+<PRE>
+</PRE>
+<TABLE BORDER WIDTH=352>
+<TR VALIGN=top><TD><PRE></PRE><B>firstname</B><PRE></PRE></TD><TD><PRE><B></PRE>lastname</B><PRE></PRE></TD><TD><PRE><B></PRE>phone</B><PRE></PRE></TD><TD><PRE><B></PRE>code</B><PRE></PRE></TD></TR>
+<TR VALIGN=top><TD><PRE></PRE>John<PRE></PRE></TD><TD><PRE></PRE>Smith<PRE></PRE></TD><TD><PRE></PRE>555-9876<PRE></PRE></TD><TD><PRE></PRE>1516<PRE></PRE></TD></TR>
+</TABLE>
+<PRE>
+
+<hr><DIV ALIGN=right><pre><A name="slide19">Doc 28 Databases Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<H3><CENTER><A NAME="RTFToC19">SQL: SELECT examples (cont.) </A></H3>
+</CENTER>
+
+Relations can be made between tables:
+
+SELECT students.firstname, codes.name FROM students, codes
+WHERE students.code = codes.code
+</PRE><PRE>
+</PRE>
+<TABLE BORDER WIDTH=352>
+<TR VALIGN=top><TD><PRE><B></PRE>firstname</B></TD><TD><B>name</B></TD></TR>
+<TR VALIGN=top><TD><B></B>John</TD><TD>Good guy</TD></TR>
+<TR VALIGN=top><TD>Ben</TD><TD>Bad guy</TD></TR>
+</TABLE>
+<P>
+<hr><DIV ALIGN=right><pre><A name="slide20">Doc 28 Databases Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER><A NAME="RTFToC20">SQL: UPDATE </A></H2>
+</CENTER><P>
+Modifying a record is done with the UPDATE clause:<BR>
+<PRE>
+UPDATE table_name SET column=value
+    [,column=value]*
+WHERE column OPERATOR value
+    [ AND | OR column OPERATOR value]*
+</PRE><BR>
+<B>OPERATOR</B> can be &lt, &gt, =, &lt=, &gt=, &lt&gt, or <B>LIKE</B><BR>
+<PRE>
+UPDATE students SET firstname=`Johnny' WHERE code=1516
+</PRE><BR>
+
+<TABLE BORDER WIDTH=512>
+<TR VALIGN=top><TD><B>firstname</B></TD><TD><B>lastname</B></TD><TD><B>phone</B></TD><TD><B>code</B></TD></TR>
+<TR VALIGN=top><TD><B></B>Johnny</TD><TD>Smith</TD><TD>555-9876</TD><TD>1516</TD></TR>
+<TR VALIGN=top><TD>Ben</TD><TD>Over</TD><TD>555-1212</TD><TD>9500</TD></TR>
+</TABLE>
+
+
+</BODY>
+</HTML>
+<br>
+<hr size=2 noshade>
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/databases/databases.html&width=0&type=alt>
+</center>
+

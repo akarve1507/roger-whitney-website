@@ -1,0 +1,570 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 7, RMI Parameters
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+RMI Parameters</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 7, RMI Parameters </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="rmiParameters.html#RTFToC1">References</a>
+<li><a href="rmiParameters.html#RTFToC2"> Parameters</a><ol>
+<li><a href="rmiParameters.html#RTFToC3">Pass-by-Value (copy) verse Pass-by-Reference</a>
+<li><a href="rmiParameters.html#RTFToC4"> Parameters and Remote Objects</a>
+<li><a href="rmiParameters.html#RTFToC5"> Parameters and RMI</a><ol>
+<li><a href="rmiParameters.html#RTFToC6">A Simple Example</a>
+<li><a href="rmiParameters.html#RTFToC7"> Trouble in RMI Land - Passing Foo</a>
+<li><a href="rmiParameters.html#RTFToC8"> Parameter Passing in Remote Method Invocation</a></ol></ol></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+Java Remote Method Invocation Specification, section 2.6<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 7, RMI Parameters Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+Parameters
+</a></h2></center>
+
+<center><h3>
+<a name="RTFToC3">Pass-by-Value
+(copy) verse Pass-by-Reference
+</a></h3></center>
+
+
+<pre>
+public class Foo
+   {
+   public void method( Object parameter )
+      {
+      result = parameter.someMethod( echo );
+      }
+   }
+
+
+</pre>
+Pass-by-Value
+(Copy)<br>
+
+
+<dl><dl>
+<dt>A copy of the parameter is made 
+<dt>
+<dt>The method receives and acts on the copy
+<dt></dl></dl>
+<br>
+Pass-by-Reference<br>
+
+
+<dl><dl>
+<dt>The method receives a reference to the parameter
+<dt>
+<dt>The method uses the reference to access the parameter, which is held by the
+caller</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 7, RMI Parameters Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC4">
+Parameters and Remote Objects
+</a></h3></center>
+
+
+<pre>
+public class Foo
+      extends UnicastRemoteObject
+      implements FooRemote
+   {
+   public void remoteMethod( Object parameter )
+      {
+      result = parameter.someMethod( echo );
+      }
+   }
+</pre>
+<br>
+If Foo is a server (remote) object on machine A and<br>
+<br>
+If a client object on machine B calls Foo's remoteMethod<br>
+<br>
+How to handle passing the parameter to the method?<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 7, RMI Parameters Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Option 1 Pass-by-value
+</center></b>
+<br>
+Send a copy of the parameter to machine A<br>
+<br>
+This requires sending all of the parameters fields, and the fields of the
+fields, etc. to machine A<br>
+<br>
+<br>
+<IMG SRC="rmiParameters1.gif"><br>
+<br>
+<IMG SRC="rmiParameters2.gif"><br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 7, RMI Parameters Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Option 2 Pass-by-reference
+</center></b>
+<br>
+Send a reference of the parameter to machine A<br>
+<br>
+This means that "parameter.someMethod( echo )" results in sending a request to
+machine B over the network to perform "someMethod" on the parameter<br>
+<br>
+If someMethod( echo ) access "echo" then that results in a request over the
+network to perform a method call on echo<br>
+
+
+<center>
+<IMG SRC="rmiParameters3.gif">
+</center>
+
+
+<center>
+<IMG SRC="rmiParameters4.gif">
+</center>
+
+
+<center>
+<IMG SRC="rmiParameters5.gif"><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 7, RMI Parameters Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</center>
+
+<center><h3>
+<a name="RTFToC5">
+Parameters and RMI
+</a></h3></center>
+<br>
+In RMI objects that implement the Remote interface are passed by reference<br>
+<br>
+All other parameters are passed by copy<br>
+
+
+<center><h4>
+<a name="RTFToC6">A
+Simple Example
+</a></h3></center>
+<br>
+Client passes a vector to the server, <br>
+Server adds a string to the vector<br>
+Server returns the vector<br>
+
+
+<pre>
+package whitney.rmi.examples.basic;
+
+import java.util.Vector;
+
+public interface VectorParameter extends java.rmi.Remote 
+   {
+   public Vector modify( Vector input ) 
+      throws java.rmi.RemoteException;
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 7, RMI Parameters Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ The Server
+</center></b>
+
+
+<pre>
+package whitney.rmi.examples.basic;
+
+import java.rmi.*;
+import java.rmi.server.UnicastRemoteObject;
+import java.rmi.registry.Registry;
+import java.util.Vector;
+import sdsu.rmi.registry.Registrar;
+import sdsu.util.ProgramProperties;
+import java.io.IOException;
+
+public class VectorParameterServer 
+      extends UnicastRemoteObject
+      implements VectorParameter
+   {
+   public VectorParameterServer() throws RemoteException {}
+
+   public Vector modify( Vector input ) throws RemoteException 
+      {
+      input.addElement( "Hi Mom");
+      return  input;
+      }
+
+
+   public static String RMI_NAME = "cs696/VectorParameter";
+   static String serverClass =
+       "whitney.rmi.examples.basic.VectorParameterServer";
+   
+   public static void main(String args[]) throws 
+      RemoteException, IOException
+      {
+      int port = getPort( args );
+
+      String nameList = 
+         Registrar.verboseRebind( port, 
+                              RMI_NAME, serverClass);
+      System.out.println( nameList );
+      }
+      
+   private static int getPort( String args[] ) throws IOException
+      {
+      ProgramProperties flags = new ProgramProperties( args );
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( "p", defaultPort );
+
+      return port; 
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 7, RMI Parameters Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ The Client
+</center></b>
+
+<pre>
+package whitney.rmi.examples.basic;
+
+import java.rmi.*;
+import java.rmi.registry.Registry;
+import java.net.MalformedURLException;
+import java.io.IOException;
+import java.util.Vector;
+import sdsu.util.ProgramProperties;
+
+public class VectorParameterClient 
+   {
+   public static void main(String args[]) 
+      {
+      try 
+         {
+         String serverLabel = 
+            VectorParameterServer.RMI_NAME;
+         String server = getServerURL( args, serverLabel );
+         
+         VectorParameter remote = 
+            (VectorParameter) Naming.lookup( server );
+            
+         Vector data = new Vector();
+         Vector remoteData = remote.modify( data );
+         System.out.println( "remote " + remoteData);
+         System.out.println( "local " + data);
+         
+         if ( data == remoteData )
+            System.out.println( "equal" );
+         else
+            System.out.println( "not equal" );
+         
+         } 
+      catch ( Exception error) 
+         {  error.printStackTrace(); }
+      }
+
+   private static String getServerURL( String args[], 
+                                    String serverLabel ) 
+                                    throws IOException
+      {
+      String hostKey = "h";
+      String portKey = "p";
+      
+      ProgramProperties flags = new ProgramProperties( args );
+      
+      String host = null;
+      if ( flags.containsKey( hostKey ) )
+         host = flags.getString( hostKey );
+      else
+         {
+         System.out.println( "Missing flag " + hostKey );
+         System.exit( 0 );
+         }
+      
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( portKey, defaultPort );
+      
+      return "rmi://" + host + ":" + port + "/" + serverLabel;
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 7, RMI Parameters Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ The Output of the Client
+</center></b>
+<br>
+remote [Hi Mom]<br>
+local []<br>
+not equal<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 7, RMI Parameters Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC7">
+Trouble in RMI Land - Passing Foo
+</a></h3></center>
+
+
+<b><center>
+Foo
+</center></b>
+
+<pre>
+package whitney.rmi.examples.basic;
+
+public class Foo
+   {
+   String name = "Roger";
+   }
+</pre>
+
+
+<b><center>
+Remote Interface
+</center></b>
+
+<pre>
+package whitney.rmi.examples.basic;
+
+public interface ParameterTrouble extends java.rmi.Remote 
+   {
+   public void tryMe( Foo input ) throws 
+      java.rmi.RemoteException;
+   }
+
+</pre>
+
+<b><center>
+Server
+</center></b>
+
+<pre>
+package whitney.rmi.examples.basic;
+
+import java.rmi.*;
+import java.rmi.server.UnicastRemoteObject;
+import java.rmi.registry.Registry;
+import sdsu.rmi.registry.Registrar;
+import sdsu.util.ProgramProperties;
+import java.io.IOException;
+
+public class ParameterTroubleServer 
+      extends UnicastRemoteObject
+      implements ParameterTrouble
+   {
+   public ParameterTroubleServer() throws RemoteException {}
+
+   public void tryMe( Foo input ) throws RemoteException 
+      {}
+
+   public static String RMI_NAME = "cs696/ParameterTrouble";
+   static String serverClass =
+       "whitney.rmi.examples.basic.ParameterTroubleServer";
+   
+   public static void main(String args[]) throws RemoteException, IOException
+      {
+      int port = getPort( args );
+
+      String nameList = Registrar.verboseRebind( port, RMI_NAME, serverClass);
+      System.out.println( nameList );
+      }
+      
+   private static int getPort( String args[] ) throws IOException
+      {
+      ProgramProperties flags = new ProgramProperties( args );
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( "p", defaultPort );
+
+      return port; 
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 7, RMI Parameters Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Passing Foo Client
+</center></b>
+
+
+<pre>
+package whitney.rmi.examples.basic;
+
+import java.rmi.*;
+import java.rmi.registry.Registry;
+import java.net.MalformedURLException;
+import java.io.IOException;
+import sdsu.util.ProgramProperties;
+
+public class ParameterTroubleClient 
+   {
+   public static void main(String args[]) 
+      {
+      try 
+         {
+         String serverLabel = 
+               ParameterTroubleServer.RMI_NAME;
+         String server = getServerURL( args, serverLabel );
+         
+         ParameterTrouble remote = 
+            (ParameterTrouble) Naming.lookup( server );
+            
+         remote.tryMe( new Foo() );
+            } 
+      catch ( Exception error) 
+         {
+         error.printStackTrace();
+         }
+      }
+   
+   private static String getServerURL( String args[], String serverLabel ) throws IOException
+      {
+      String hostKey = "h";
+      String portKey = "p";
+      
+      ProgramProperties flags = new ProgramProperties( args );
+      
+      String host = null;
+      if ( flags.containsKey( hostKey ) )
+         host = flags.getString( hostKey );
+      else
+         {
+         System.out.println( "Missing flag " + hostKey );
+         System.exit( 0 );
+         }
+      
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( portKey, defaultPort );
+      
+      return "rmi://" + host + ":" + port + "/" + serverLabel;
+      }
+   }
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+java.rmi.MarshalException: Error marshaling arguments; nested exception is:
+        java.io.NotSerializableException: whitney.rmi.examples.basic.Foo
+        at java.lang.Throwable.&lt;init&gt;(Compiled Code)
+        at java.lang.Exception.&lt;init&gt;(Compiled Code)
+        at java.io.IOException.&lt;init&gt;(Compiled Code)
+        at java.rmi.RemoteException.&lt;init&gt;(Compiled Code)
+        at java.rmi.MarshalException.&lt;init&gt;(Compiled Code)
+        at whitney.rmi.examples.basic.ParameterTroubleServer_Stub.tryMe(Compiled
+ Code)
+        at whitney.rmi.examples.basic.ParameterTroubleClient.main(Compiled Code)
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 7, RMI Parameters Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC8">
+Parameter Passing in Remote Method Invocation
+</a></h3></center>
+<br>
+An argument to, or a return value from, a remote object can be any Java type
+that is <b>serializable</b><br>
+<b></b><br>
+An argument to, or a return value, a remote object can also be a remote object,
+<b>but</b> the declared type must be a Remote interface<br>
+<br>
+Note, the remote object may return an implementation of a remote object, but
+only stub is received<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 7, RMI Parameters Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Remote Example
+</center></b>
+
+
+<b><center>
+The Interface
+</center></b>
+
+<pre>
+public interface RemoteParameter extends java.rmi.Remote 
+   {
+   public RemoteParameter itWorks( ) throws
+       java.rmi.RemoteException;
+   }
+
+</pre>
+
+<b><center>
+The Client (parts missing)
+</center></b>
+
+<pre>
+public class RemoteParameterClient 
+   {
+   public static void main(String args[]) 
+      {
+      try 
+         {
+         String serverLabel = 
+            RemoteParameterServer.RMI_NAME;
+         String server = getServerURL( args, serverLabel );
+         
+         RemoteParameter remote = 
+            (RemoteParameter) Naming.lookup( server );
+            
+         RemoteParameter   aReference = remote.itWorks( );
+         System.out.println( "It Works");
+         } catch ( Exception error) {}
+      }
+
+</pre>
+
+<b><center>
+The Server (parts missing)
+</center></b>
+
+<pre>
+public class RemoteParameterServer 
+      extends UnicastRemoteObject
+      implements RemoteParameter
+   {
+   public RemoteParameter itWorks( ) throws RemoteException 
+      {
+      return this;
+      }
+
+</pre>
+  
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/rmiParameters/rmiParameters.html&width=0&type=alt>
+</sub> visitors since 05-Feb-98
+</center>
+

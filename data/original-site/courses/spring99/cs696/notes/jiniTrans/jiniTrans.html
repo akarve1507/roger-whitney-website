@@ -1,0 +1,834 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 28, Jini Transactions
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Jini Transactions
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../moreReggie/moreReggie.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../auction/auction.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 20-Apr-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 28, Jini Transactions </H3></CENTER>
+<UL>
+<A HREF="jiniTrans.html#Heading1">References</A><BR>
+<A HREF="jiniTrans.html#Heading2">Some Transaction Classes</A><BR>
+<UL>
+<A HREF="jiniTrans.html#Heading3">TransactionManager Interface</A><BR>
+<A HREF="jiniTrans.html#Heading4">TransactionManager.Created </A><BR>
+<A HREF="jiniTrans.html#Heading5">TransactionConstants </A><BR>
+<A HREF="jiniTrans.html#Heading6">TransactionParticipant Interface</A><BR>
+</UL>
+<A HREF="jiniTrans.html#Heading7">A Simple Example</A><BR>
+<UL>
+<A HREF="jiniTrans.html#Heading8">Source Code</A><BR>
+<UL>
+<A HREF="jiniTrans.html#Heading9">Count</A><BR>
+<A HREF="jiniTrans.html#Heading10">CountServer</A><BR>
+<A HREF="jiniTrans.html#Heading11">TransactionClient</A><BR>
+</UL>
+<A HREF="jiniTrans.html#Heading12">Running the Example</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+Jini
+Transaction Specification 
+1.0
+January 25, 1999
+<BR>
+
+<dl><dl>
+<dt>This
+document is available at: 
+<A HREF="http://www.sun.com/jini/specs/index.html">http://www.sun.com/jini/specs/index.html</A></dl></dl>
+<BR>Jini
+API, Local on-line version at: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html">http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html</A><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 28, Jini Transactions Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Some
+Transaction Classes</H1>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+TransactionManager<A NAME="Index1"></A>
+Interface
+</H2>
+Package:
+net.jini.core.transaction.server<A NAME="Index2"></A><BR><BR>
+The
+interface used for managers of the two-phase commit protocol for top-level
+transactions. Extends remote. Mahalo implements this interface. 
+<BR>
+<BR>
+
+<b><center>
+Methods
+</center></b>
+
+<PRE>
+abort(long id) 
+abort(long id, long waitFor) 
+commit(long id) 
+commit(long id, long waitFor) 
+create(long lease) 
+getState(long id) 
+join(long id, TransactionParticipant part,  long crashCount) 
+</PRE>
+<BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+TransactionManager.Created<A NAME="Index3"></A>
+</H2>
+Package
+net.jini.core.transaction.server<A NAME="Index4"></A>
+<BR><BR>Class
+that holds return values from TransactionManager create method.
+<BR><BR>
+
+<b><center>
+Fields
+</center></b>
+<TABLE >
+<COLGROUP>
+      <COL width="95">
+      <COL width="76">
+      <COL width="193">
+</COLGROUP>
+<TR>
+<TD WIDTH=95 >
+long<BR>
+</TD>
+<TD WIDTH=76 >
+id<BR>
+</TD>
+<TD WIDTH=193 >
+The
+transaction id.
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=95 >
+Lease<BR>
+</TD>
+<TD WIDTH=76 >
+lease<BR>
+</TD>
+<TD WIDTH=193 >
+The
+lease.
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 28, Jini Transactions Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+TransactionConstants<A NAME="Index5"></A>
+</H2>
+Package
+net.jini.core.transaction.server<A NAME="Index6"></A><BR><BR>
+
+<b><center>
+Fields-
+all ints
+
+</center></b>
+<TABLE >
+<COLGROUP>
+      <COL width="149">
+      <COL width="387">
+</COLGROUP>
+<TR>
+<TD WIDTH=149 >
+ABORTED
+<BR>
+</TD>
+<TD WIDTH=387 >
+Transaction
+has been aborted
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+ACTIVE
+<BR>
+</TD>
+<TD WIDTH=387 >
+Transaction
+is currently active
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+COMMITTED
+<BR>
+</TD>
+<TD WIDTH=387 >
+Transaction
+has been committed
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+NOTCHANGED<BR>
+</TD>
+<TD WIDTH=387 >
+Transaction
+has been prepared with nothing to commit
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+PREPARED
+<BR>
+</TD>
+<TD WIDTH=387 >
+Transaction
+has been prepared but not yet committed
+<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=149 >
+VOTING
+<BR>
+</TD>
+<TD WIDTH=387 >
+Transaction
+is determining if it can be committed
+<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+TransactionParticipant<A NAME="Index7"></A>
+Interface
+</H2>
+<BR>Package
+net.jini.core.transaction.server<A NAME="Index8"></A><BR>Extends
+Remote, TransactionConstants
+<BR><BR>
+
+<b><center>
+Methods
+</center></b>
+
+<PRE>
+void abort(TransactionManager mgr, long id) 
+</PRE>
+
+<dl><dl>
+<dt>Requests
+that the participant rolls back any changes for the specified transaction and
+unlock any resources locked by the transaction.
+</dl></dl>
+
+<PRE>
+void commit(TransactionManager mgr, long id) 
+</PRE>
+
+<dl><dl>
+<dt>Requests
+that the participant makes all of its PREPARED changes for the specified
+transaction visible outside of the transaction and unlocks any resources locked
+by the transaction.
+</dl></dl>
+
+<PRE>
+int prepare(TransactionManager mgr, long id) 
+</PRE>
+
+<dl><dl>
+<dt>Requests
+that the participant prepare itself to commit the  transaction, and to vote on
+the outcome of the transaction.
+</dl></dl>
+
+<PRE>
+int prepareAndCommit(TransactionManager mgr, long id) 
+</PRE>
+
+<dl><dl>
+<dt>A
+combination of prepare and commit, which can be used by the  manager when there
+is just one participant left to prepare and all other participants (if any)
+have responded with NOTCHANGED.
+
+<dt><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 28, Jini Transactions Slide # 4</A><!firstVideo4></pre></DIV></dl></dl>
+<A NAME="Heading7"></A><H1 ALIGN=CENTER>
+A
+Simple Example<A NAME="Index9"></A></H1>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Source
+Code</H2>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Count<A NAME="Index10"></A></H3>
+
+<PRE>
+package whitney.jini.examples.transaction;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import net.jini.core.transaction.CannotJoinException;
+import net.jini.core.transaction.server.CrashCountException;
+import net.jini.core.transaction.server.TransactionManager;
+import net.jini.core.transaction.UnknownTransactionException;
+public interface Count extends Remote  {
+   public void increase( int amount, TransactionManager manager, 
+            long transactionID) throws RemoteException, 
+               UnknownTransactionException, CannotJoinException, 
+               CrashCountException;
+   public int count( ) throws RemoteException;
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 28, Jini Transactions Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+CountServer<A NAME="Index11"></A></H3>
+
+<PRE>
+package whitney.jini.examples.transaction;
+import com.sun.jini.lease.LeaseRenewalManager;
+import com.sun.jini.lookup.JoinManager;
+import com.sun.jini.lookup.ServiceIDListener;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import java.rmi.server.UnicastRemoteObject;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.StringTokenizer;
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceID;
+import net.jini.core.transaction.CannotJoinException;
+import net.jini.core.transaction.server.CrashCountException;
+import net.jini.core.transaction.server.TransactionConstants;
+import net.jini.core.transaction.server.TransactionManager;
+import net.jini.core.transaction.server.TransactionParticipant;
+import net.jini.core.transaction.UnknownTransactionException;
+import net.jini.discovery.LookupDiscovery;
+import net.jini.lookup.entry.Name;
+import sdsu.util.ProgramProperties;
+public class CountServer extends UnicastRemoteObject 
+   implements Count, ServiceIDListener, TransactionParticipant {
+   private ServiceID myID;
+   private int count = 0;
+   
+   Map pendingBids = Collections.synchronizedMap( new HashMap());
+   public CountServer() throws RemoteException  { }
+   public int count() { return count; }
+      
+   public void increase( int amount, TransactionManager manager, 
+               long transactionID) throws RemoteException, 
+                  UnknownTransactionException, CannotJoinException, 
+                  CrashCountException {
+      System.out.println( "Increase: " + amount );
+      manager.join( transactionID, this, 0 );
+      System.out.println( "Increase joined" );
+      pendingBids.put( new Long( transactionID ), new Integer( amount ) );
+      }
+      
+   public void abort(TransactionManager mgr, long transactionID) 
+      throws UnknownTransactionException, RemoteException {
+      System.out.println( "Abort" );
+      pendingBids.remove( new Long( transactionID ) );
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 28, Jini Transactions Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+
+<b><center>
+CountServer
+Continued
+
+</center></b>
+
+<PRE>
+   public void commit(TransactionManager mgr, long transactionID) 
+      throws UnknownTransactionException, RemoteException {
+      System.out.println( "commit" );
+      int bid = getBid( transactionID );
+      count = count +  bid;
+      System.out.println( "commit: bid " + bid + " count " + count );
+      pendingBids.remove( new Long( transactionID ) );
+   }
+      
+   public int prepare(TransactionManager mgr, long transactionID) 
+      throws UnknownTransactionException, RemoteException {
+      System.out.println( "prepare" );
+      
+      if ( !pendingBids.containsKey( new Long( transactionID ) ) )
+         throw new UnknownTransactionException();
+         
+      int bidValue = getBid( transactionID );
+      System.out.println( "prepare bidValue: " + bidValue );
+      
+      if ( bidValue == 0 )
+         return NOTCHANGED;
+      System.out.println( "prepare maxBid: " + getMaxBid()  );
+      
+      if ( bidValue &lt; getMaxBid() ) {
+         abort( mgr, transactionID );
+         return ABORTED;
+      }
+         
+      return PREPARED;
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 28, Jini Transactions Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+
+<b><center>
+CountServer
+Continued
+
+</center></b>
+
+<PRE>
+   public int prepareAndCommit(TransactionManager mgr, long transactionID) 
+      throws UnknownTransactionException, RemoteException {
+      System.out.println( "prepare &amp; commit" );
+      int result = prepare( mgr, transactionID );
+      if ( result == PREPARED ) {
+         commit(  mgr, transactionID );
+         result = COMMITTED;
+      }
+      return result;
+   }
+   private int getBid(long bidID) {
+      Integer bid =(Integer) pendingBids.get( new Long( bidID ) );
+      return bid.intValue();
+   }
+      
+   private int getMaxBid() {
+      Integer maxBid;
+      synchronized (pendingBids) {
+         Collection values = pendingBids.values();
+         maxBid = (Integer) Collections.max( values );
+      }
+      return maxBid.intValue();
+   }
+   public void serviceIDNotify (ServiceID uniqueID) {
+      myID = uniqueID;
+      System.out.println("server: ID set: " + myID );
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 28, Jini Transactions Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+
+<b><center>
+CountServer
+Continued
+
+</center></b>
+
+<PRE>
+   public static void main (String[] args) throws Exception {
+      System.setSecurityManager (new RMISecurityManager ());
+      CountServer myServer = new CountServer();
+      ProgramProperties flags = new ProgramProperties( args);
+      String groupsString = flags.getString( "groups", "ALL" );
+      String[] groups = formateGroupList( groupsString );
+      Entry[] identityingAttributes = new Entry[1];
+      identityingAttributes[0] = new Name("CountServer");
+      JoinManager myManager = new JoinManager 
+            (
+            myServer, 
+            identityingAttributes,
+            groups,
+            null, 
+            myServer, 
+            new LeaseRenewalManager ()
+            );
+      System.out.println ("Server has been Joined!");
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 28, Jini Transactions Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+CountServer
+Continued
+
+</center></b>
+
+<PRE>
+   private static String[] formateGroupList( String groupList ) {
+      if (groupList.equals( "NONE") ) {
+         System.out.println( "Usage: java HelloServer -groups=group1,group2 " );
+         System.exit( 0 );
+      }
+      if (groupList.equals( "ALL") )
+         return LookupDiscovery.ALL_GROUPS;
+      
+      if ( groupList.indexOf( ',' ) &lt; 0 )
+         return new String[] { groupList.trim() };
+      
+      StringTokenizer groups = new StringTokenizer( groupList, ",'");
+      
+      String[] formatedGroups = new String[ groups.countTokens() ];
+      
+      for ( int k = 0; k &lt; formatedGroups.length; k++ ) {
+         formatedGroups[k] = groups.nextToken().trim();
+      }
+      return formatedGroups;
+   }      
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 28, Jini Transactions Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+TransactionClient<A NAME="Index12"></A></H3>
+
+<PRE>
+package whitney.jini.examples.transaction;
+import java.rmi.RemoteException;
+import java.rmi.RMISecurityManager;
+import java.rmi.server.UnicastRemoteObject;
+import net.jini.core.discovery.LookupLocator;    
+import net.jini.core.entry.Entry;
+import net.jini.core.lease.Lease;
+import net.jini.core.lease.LeaseDeniedException;
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.core.transaction.server.TransactionConstants;
+import net.jini.core.transaction.server.TransactionManager.Created;
+import net.jini.core.transaction.server.TransactionManager;
+import net.jini.core.transaction.server.TransactionParticipant;
+import net.jini.core.transaction.UnknownTransactionException;
+import net.jini.lookup.entry.Name;
+import sdsu.util.ProgramProperties;
+public class TransactionClient extends Thread implements TransactionParticipant {
+   TransactionManager manager;
+   Count aCounter;
+   int bid;
+   
+   public static void main (String[] args) throws Exception {
+      System.out.println( "Start" );
+      ProgramProperties flags = new ProgramProperties( args);
+      
+      int commandBid = flags.getInt( "bid", 5 );
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      TransactionClient aClient = new TransactionClient( commandBid, registrar );
+      aClient.start();
+   }
+      
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 28, Jini Transactions Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+
+<b><center>
+TransactionClient
+</center></b>
+
+<PRE>
+   public TransactionClient( int bid, ServiceRegistrar registrar ) 
+      throws RemoteException {
+      System.out.println( "New Client" );
+      this.bid = bid;
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("TransactionManager");
+      ServiceTemplate template = new ServiceTemplate (null, null, serverAttributes);
+      System.out.println( "Get Transaction M" );
+      manager = (TransactionManager) registrar.lookup (template);
+      
+      serverAttributes[0] = new Name ("CountServer");
+      System.out.println( "Get count" );
+      aCounter = (Count) registrar.lookup (template);
+      System.out.println( "export" );
+      UnicastRemoteObject.exportObject( this );
+   }
+      
+   public void abort(TransactionManager mgr, long transactionID) 
+      throws UnknownTransactionException, RemoteException {
+      System.out.println( "Abort" );
+   }
+      
+   public void commit(TransactionManager mgr, long transactionID) 
+      throws UnknownTransactionException, RemoteException {
+      System.out.println( "commit" );
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 28, Jini Transactions Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+TransactionClient
+</center></b>
+
+<PRE>
+   public int prepare(TransactionManager mgr, long transactionID) 
+      throws UnknownTransactionException, RemoteException {
+      System.out.println( "prepare" );
+      return PREPARED;
+   }
+   public int prepareAndCommit(TransactionManager mgr, long transactionID) 
+      throws UnknownTransactionException, RemoteException {
+      System.out.println( "prepare &amp; commit" );
+      int result = prepare( mgr, transactionID );
+      if ( result == PREPARED ) {
+         commit(  mgr, transactionID );
+         result = COMMITTED;
+      }
+      return result;
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 28, Jini Transactions Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+
+<b><center>
+TransactionClient
+</center></b>
+
+<PRE>
+   public void run() {
+      try {
+         System.out.println( "Get a transaction" );
+         Created leasedTransaction = manager.create( 1000 * 60 * 2 );
+         Lease aLease = leasedTransaction.lease;
+         
+         System.out.println( "Lease duration: " + (aLease.getExpiration() - now()) );
+         manager.join( leasedTransaction.id, this, 0 );
+         
+         System.out.println( "Call increase" );
+         aCounter.increase( bid, manager, leasedTransaction.id );
+         
+         System.out.println( "Sleep" );
+         Thread.sleep( 1000 * 10 );
+         System.out.println( "Start commit" );
+         manager.commit( leasedTransaction.id );
+         System.out.println( "Done with commit" );
+         Thread.sleep( 1000 * 2 );
+         System.out.println( "Count value: " + aCounter.count());
+      } catch (RemoteException rmiError ) {
+         rmiError.printStackTrace();
+      }   catch (LeaseDeniedException leaseDenied ) {
+         leaseDenied.printStackTrace();
+      } catch (Exception leaseDenied ) {
+         leaseDenied.printStackTrace();
+      } finally {
+         finalize();
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 28, Jini Transactions Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+
+<b><center>
+TransactionClient
+</center></b>
+
+<PRE>
+   public void finalize() {
+      try {
+         UnicastRemoteObject.unexportObject( this, true );
+      } catch (Exception problem ) {
+         problem.printStackTrace();
+      }
+   }
+   private long now() {
+      return System.currentTimeMillis();
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 28, Jini Transactions Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+<A NAME="Heading12"></A><H2 ALIGN=CENTER>
+Running
+the Example
+</H2>
+<BR>
+<UL>
+<LI>   Start
+rmid and http server
+</UL>
+<dl><dl>
+<dt>You
+must set  -C-Djava.rmi.server.codebase on rmid to allow mahalo to download the
+stubs for TransactionParticipants in transactions. Here is the script I use:
+</dl></dl>
+<BR>
+
+<PRE>
+#/bin/csh
+#Start jini services
+set httpPort=8880;
+set jiniDir=~whitney/lib/jini/lib
+set jiniLog=~whitney/jini_data/jini_logs
+set jiniData=~whitney/jini_data
+rm -R $jiniLog/rmid
+rmid -C-Djava.rmi.server.codebase=http://eli.sdsu.edu:8880 
+   -log $jiniLog/rmid &amp;
+echo "rmid started"
+echo ""
+java -jar $jiniDir/tools.jar -port $httpPort -dir $jiniData/jini_http_root -verbose &amp; 
+echo "http server started"
+echo ""
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 28, Jini Transactions Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Running
+the Example Continued
+
+</center></b>
+<UL>
+<LI>   Start
+reggie
+</UL>
+<dl><dl>
+<dt>Here
+a script file that does that
+</dl></dl>
+
+<PRE>
+#/bin/csh
+#Start reggie
+switch ($#) 
+   case 0:
+   case 1:
+      echo "Usage: reggie httpPort rmidPort"
+      exit 2
+endsw
+set httpPort=$1;
+set rmidPort=$2;
+set jiniDir=/opt/jini1_0/lib
+set jiniLog=~whitney/jini_data/jini_logs
+set jiniData=~whitney/jini_data
+rm -R $jiniLog/reggie 
+java    -Djava.rmi.activation.port=$rmidPort -jar $jiniDir/reggie.jar 
+   http://eli.sdsu.edu:$httpPort/reggie-dl.jar $jiniData/policy    $jiniLog/reggie &#180;whoami&#180;"."&#180;hostname&#180;"."&#180;domainname&#180; &amp;
+</PRE>
+<BR>
+
+<PRE>
+echo "reggie started"
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 28, Jini Transactions Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+
+<b><center>
+Running
+the Example Continued
+
+</center></b>
+<UL>
+<LI>   Start
+mahalo<A NAME="Index13"></A><A NAME="Index14"></A></UL>
+<dl><dl>
+<dt>Here
+a script file that does that
+</dl></dl>
+<BR>
+
+<PRE>
+#/bin/csh
+#Start jini services
+switch ($#) 
+   case 0:
+   case 1:
+      echo "Usage: mahalo httpPort rmidPort"
+      exit 2
+endsw
+set httpPort=$1;
+set rmidPort=$2;
+set jiniDir=~whitney/lib/jini/lib
+set jiniLog=~whitney/jini_data/jini_logs
+set jiniData=~whitney/jini_data
+rm -R $jiniLog/mahalo 
+java    -Djava.rmi.activation.port=$rmidPort 
+   -Djava.security.policy=$jiniData/policy
+   -Dcom.sun.jini.mahalo.managerName=TransactionManager
+   -jar $jiniDir/mahalo.jar http://eli.sdsu.edu:$httpPort/reggie-dl.jar 
+   $jiniData/policy $jiniLog/mahalo 
+   &#180;whoami&#180;"."&#180;hostname&#180;"."&#180;domainname&#180; &amp;
+echo "mahalo started"
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 28, Jini Transactions Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+
+<b><center>
+Running
+the Example Continued
+
+</center></b>
+<UL>
+<LI>   Compile
+the source code
+</UL><BR>
+<UL>
+<LI>   Generate
+the stubs &amp; skeletons with rmic
+</UL>
+<dl><dl>
+<dt>These
+are needed for both CountServer &amp; TransactionClient
+</dl></dl>
+<BR>
+<UL>
+<LI>   Copy
+the stubs to the http root
+</UL><BR>
+<UL>
+<LI>   Run
+the server
+</UL><BR>
+<UL>
+<LI>   Run
+the client
+</UL>
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../moreReggie/moreReggie.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/jiniTrans/jiniTrans.html&width=0&type=alt>
+	</SUB> visitors since 20-Apr-99
+	&nbsp&nbsp&nbsp<A HREF="../auction/auction.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

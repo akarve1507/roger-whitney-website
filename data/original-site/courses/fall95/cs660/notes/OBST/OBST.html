@@ -1,0 +1,1054 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->
+<TITLE>
+CS 660: Optimal BST
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 660: Combinatorial Algorithms<br>
+<center>
+Optimal BST
+</center>
+</H2>
+<CENTER>
+<A HREF="../../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated November 13, 1995 </I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Optimal BST Lecture</h3></center>
+<ol>
+<li><a href="OBST.html#RTFToC1">References</a>
+<li><a href="OBST.html#RTFToC2">Optimal BST</a>
+<li><a href="OBST.html#RTFToC3">Dynamic Programming</a><ol><ol>
+<li><a href="OBST.html#RTFToC4">Splay vs. OBST</a></ol></ol>
+<li><a href="OBST.html#RTFToC5">Nearly Optimal BST</a><ol>
+<li><a href="OBST.html#RTFToC6">Optimal Alphabetic Tree1</a>
+<li><a href="OBST.html#RTFToC7">Algorithm for Nearly Optimal Lexicographic Tree6</a></ol></ol>
+<hr><center><h2>
+<a name="RTFToC1">References</a></h2></center>
+Mehlhorn's Text, pages 177-187<br>
+<br>
+Introaduction to Algorithms, Chapter16<br>
+
+
+<hr><center><h2>
+<a name="RTFToC2">Optimal
+BST
+</a></h2></center>
+<br>
+Assume:<br>
+
+
+<dl><dl>
+<dt>We have a list of n items:  a1, a2, ..., an</dl></dl>
+
+
+<dl><dl>
+<dt>Key(ak) = ak</dl></dl>
+
+
+<dl><dl>
+<dt>Probability of accessing  item ak is known in advance and is P(ak)
+</dl></dl>
+
+
+<dl><dl>
+<dt>The list is ordered by keys, a1 &lt;=  a2  &lt;= ... an
+<dt></dl></dl>
+<br>
+How to produce the BST that has the least search cost given the access
+probability for each key?<br>
+<br>
+<br>
+
+
+<hr><b><center>
+Optimal BST
+</center></b>
+
+<center>
+Greedy Algorithm fails
+</center>
+<br>
+Example:  
+
+<dl><dl>
+<dt>
+<dt>list = a, b, c, d</dl></dl>
+
+
+<dl><dl>
+<dt>P(a) = .1, P(b) = .2, P(c) = .3, P(d) = .4
+<dt>
+<dt>
+<dt>
+<IMG SRC="OBST1.GIF">
+<dt>
+<dt>
+<dt>Average Cost = 1*0.4 + 2*0.3  + 3*0.2 + 4*0.1 =<b> 2.0</b>
+<dt></dl></dl>
+
+
+<dl><dl>
+<dt>Optimal BST</dl></dl>
+
+<center>
+<IMG SRC="OBST2.GIF">
+</center>
+
+<dl><dl>
+<dt>Average Cost = 1*0.3 + 2*0.4  + 2*0.2 + 3*0.1 = <b>1.8</b></dl></dl>
+
+<b><center>
+Finding the Optimal BST
+</center></b>
+<br>
+Let A[j, k] = minimum average search time for a binary search tree with items
+aj &lt;=  aj+1  &lt;= ... ak<sup> </sup><br>
+
+
+<center>
+How to find A[1,n]?Set p = 1, 2, ..., n
+</center>
+
+
+<center>
+<IMG SRC="OBST3.GIF">
+</center>
+<br>
+<IMG SRC="OBST4.GIF"><br>
+<IMG SRC="OBST5.GIF"><br>
+<br>
+
+<TABLE BORDER>
+	<TR>
+		<TD>j\k</TD><TD>0</TD><TD>1</TD><TD>2</TD><TD>3</TD><TD>4</TD><TD>5</TD>
+	</TR>
+	<TR>
+		<TD>1</TD><TD>0</TD><TD>P(a1)</TD><TD></TD><TD></TD><TD></TD><TD></TD>
+	</TR>
+	<TR>
+		<TD>2</TD><TD>0</TD><TD>0</TD><TD>P(a2)</TD><TD></TD><TD>A[2,4]</TD><TD></TD>
+	</TR>
+	<TR>
+		<TD>3</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>P(a3)</TD><TD></TD><TD></TD>
+	</TR>
+	<TR>
+		<TD>4</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>P(a4)</TD><TD></TD>
+	</TR>
+	<TR>
+		<TD>5</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>P(a5)</TD>
+	</TR>
+	<TR>
+		<TD>6</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>0</TD><TD>0</TABLE>
+<br>
+<br>
+Time Complexity for finding Optimal BST Theta(n<sup>3</sup>)<br>
+
+
+<hr><center><h2>
+<a name="RTFToC3">Dynamic
+Programming
+</a></h2></center>
+<br>
+"Dynamic programming algorithm stores the results for small subproblems and
+looks them up, rather than recomputing them, when it needs them later to solve
+larger subproblems"<br>
+<br>
+								Baase<br>
+<br>
+<br>
+"Dynamic programming algorithm is very useful approach to many optimization
+problems.  ... Usually, we can find a tailor-made algorithm which is more
+efficient than the straight-forward algorithm based on dynamic programming"<br>
+<br>
+<br>
+								T. C. Hu<br>
+<br>
+<b></b>
+
+<b><center>
+Steps in developing a dynamic programming algorithm
+</center></b>
+<br>
+<br>
+Characterize the structure of an optimal solution<br>
+<br>
+Recursively define the value of an optimal solution<br>
+<br>
+Compute the value of an optimal solution in a bottom-up fashion<br>
+<br>
+Construct an optimal solution from computed information
+
+<hr><b><center>
+Matrix-chain Multiplication
+</center></b>
+
+<b><center>
+The Problem
+</center></b>
+<br>
+Let 	A be a 10 * 100 matrix, 
+
+<dl><dl>
+<dt>
+<dt>B be a 100 * 5 matrix
+<dt>C be a 5 * 50 matrix</dl></dl>
+
+
+
+Then <dl><dl>
+<dt>A * B is a 10 * 5 matrix
+<dt>B * C is a 100 * 50 matrix</dl></dl>
+<br>
+<br>
+Computing 
+
+<dl><dl>
+<dt>
+<dt>A * B takes 10 * 100 * 5 = 5,000 multiplications
+<dt>
+<dt>(A * B) * C takes 10 * 5 *  50 = 2,500 additional mult.
+<dt>
+<dt>So (A * B) * C requires total of 7,500 multiplications</dl></dl>
+<br>
+<br>
+Computing 
+
+<dl><dl>
+<dt>
+<dt>B * C takes 100 * 5 * 50 = 25,000 multiplications
+<dt>
+<dt>A * (B * C) takes 10 * 100 *  50 = 50,000 additional mult.
+<dt>
+<dt>So A * (B * C) requires total of 75,000 multiplications</dl></dl>
+<br>
+<br>
+But (A * B) * C = A * (B * C)
+
+<hr><b><center>
+Matrix-chain Multiplication
+</center></b>
+
+<b><center>
+The Problem
+</center></b>
+<br>
+Given a chain &lt;A1, A2, ..., An&gt; matrices, where matrix Ak  has dimension
+pk-1 * pk fully parenthesize the product A1* A2*... *An,  in a way that
+minimizes the number of scalar multiplications<br>
+<br>
+
+
+<b><center>
+Characterize the structure of an optimal solution
+</center></b>
+<br>
+<b></b><br>
+<b></b>Optimal solution is of the form:<br>
+
+
+<dl><dl>
+<dt>(A1* ... *Ak) * (Ak+1* ... *An)  </dl></dl>
+<br>
+not showing the parentheses in (A1* ... *Ak) or in (Ak+1* ... *An)<br>
+<br>
+<br>
+We must use the optimal parenthesization of A1* ... *Ak and the optimal
+parenthesization of Ak+1* ... *An<br>
+<br>
+<br>
+Thus the optimal solution to an instance of the matrix-chain multiplication
+problem contains within it optimal solutions to subproblem instances<br>
+<br>
+That is it is recursive
+
+<hr><b><center>
+Recursively define the value of an optimal solution
+</center></b>
+<br>
+Recall matrix Ak  has dimension pk-1 * pk for k = 1,..., n<br>
+<br>
+<br>
+<br>
+Let m[k, w] be the minimum the number of scalar multiplications needed to
+compute Ak* ... *Aw<br>
+<br>
+<br>
+If (Ak* ... *Az) * (Az+1* ... *Aw) is the optimal solution then<br>
+
+
+<dl><dl>
+<dt>m[k, w] = m[k, z] + m[z+1, w] + pk-1 * pz * pk</dl></dl>
+<br>
+<br>
+since 	(Ak* ... *Az) is a pk-1 * pz  matrix <br>
+<br>
+and	(Az+1* ... *Aw) is a pz * pw  matrix<br>
+<b></b><br>
+<b></b><br>
+<b></b><br>
+<b>But what is z?</b><br>
+<br>
+<IMG SRC="OBST6.GIF"><b></b>
+
+<hr><b><center>
+Compute the  optimal solution in a bottom-up fashion
+</center></b>
+<br>
+<IMG SRC="OBST7.GIF"><b></b><br>
+<b></b><br>
+Example<br>
+
+
+<pre>
+Matrix		dimension		r		pr
+A1		10*20			0		10	
+A2		20*3			1		20
+A3		3*5			2		3
+A4		5*30			3		5
+					4		30
+</pre>
+
+<dl><dl>
+<dt></dl></dl>
+
+<TABLE BORDER>
+	<TR>
+		<TD></TD><TD>1</TD><TD>2</TD><TD>3</TD><TD>4</TD>
+	</TR>
+	<TR>
+		<TD>1</TD><TD>0</TD><TD>600</TD><TD>750</TD><TD>1950</TD>
+	</TR>
+	<TR>
+		<TD>2</TD><TD></TD><TD>0</TD><TD>300</TD><TD>2250</TD>
+	</TR>
+	<TR>
+		<TD>3</TD><TD></TD><TD></TD><TD>0</TD><TD>450</TD>
+	</TR>
+	<TR>
+		<TD>4</TD><TD></TD><TD></TD><TD></TD><TD>0</TABLE>
+<br>
+<IMG SRC="OBST8.GIF"><br>
+<IMG SRC="OBST9.GIF">
+
+<hr><b><center>
+Construct an optimal solution 
+</center></b>
+
+<b><center>
+from computed information
+</center></b>
+<br>
+Example<br>
+
+
+<pre>
+Matrix		dimension		r		pr
+A1		10*20			0		10	
+A2		20*3			1		20
+A3		3*5			2		3
+A4		5*30			3		5
+					4		30
+</pre>
+
+<dl><dl>
+<dt></dl></dl>
+
+<TABLE BORDER>
+	<TR>
+		<TD></TD><TD>1</TD><TD>2</TD><TD>3</TD><TD>4</TD>
+	</TR>
+	<TR>
+		<TD>1</TD><TD>A1</TD><TD>A1A2</TD><TD>(A1A2)A3</TD><TD>(A1A2)(A3A4)</TD>
+	</TR>
+	<TR>
+		<TD>2</TD><TD></TD><TD>A2</TD><TD>A2A3</TD><TD>A2(A3A4)</TD>
+	</TR>
+	<TR>
+		<TD>3</TD><TD></TD><TD></TD><TD>A3</TD><TD>A3A4</TD>
+	</TR>
+	<TR>
+		<TD>4</TD><TD></TD><TD></TD><TD></TD><TD>A4</TABLE>
+<br>
+<IMG SRC="OBST10.GIF"><br>
+<IMG SRC="OBST11.GIF"><b></b>
+
+<hr><b><center>
+Time Complexity of building the OBST?
+</center></b>
+<br>
+We have a list of n items:  a1, a2, ..., an<br>
+<br>
+<br>
+Probability of accessing  item ak is P(ak) <br>
+<br>
+<br>
+Let A[j, k] = minimum average search time for a binary search tree with items
+aj &lt;=  aj+1  &lt;= ... ak<sup> </sup><br>
+<sup></sup><br>
+<sup></sup><br>
+<sup></sup>
+<IMG SRC="OBST12.GIF"><br>
+<br>
+<br>
+<br>
+Let root[j,k] = p that gave the minimum value for A[j, k]<br>
+<br>
+That is root[j,k] = root of OBST for items aj, a2, ..., ak<br>
+<br>
+<br>
+<br>
+Let w[j,k] = P(aj)  + P(aj+1) + ... + P(ak) <br>
+
+
+<hr><b><center>
+Constructing the OBST
+</center></b>
+<br>
+for k = 1 to n do
+
+<dl><dl>
+<dt>A[k, k] = P(ak)
+<dt>A[k, k-1] = 0
+<dt>root[k,k] = k
+<dt>w[k, k] = P(ak)</dl></dl>
+end<br>
+A[n+1, n] = 0<br>
+<br>
+<br>
+for diagonal = 1 to n -1 do
+
+<dl><dl>
+<dt>for j = 1 to n - diagonal  do
+<dt><dl>
+<dt>k = j + diagonal 
+<dt>
+<dt>w[j, k] = w[j, k - 1] + P(ak)
+<dt>
+<dt>let p, j &lt;= p &lt;= k, be the value minimizes:  
+<IMG SRC="OBST13.GIF">
+<dt>
+<dt>root[j,k] = p
+<dt>
+<dt>A[j, k] = A[j, p-1] + A[p+1, k] + w[j, k]
+<dt></dl>
+<dt>end for
+<dt></dl></dl>
+end for<br>
+<br>
+
+
+<hr><b><center>
+Example 1
+</center></b>
+
+<center>
+
+</center>
+
+<pre>
+k	1	2	3	4	5	6
+ak	a	b	c	d	e	f
+P(ak)'s =   0.4	0.05	0.15	0.05	0.1	0.25
+</pre>
+<br>
+root
+
+<pre>
+1	1	1	1	1	3
+0	2	3	3	3	5
+0	0	3	3	3	5
+0	0	0	4	5	6
+0	0	0	0	5	6
+0	0	0	0	0	6
+</pre>
+<br>
+A
+
+<pre>
+0	0.4	0.5	0.85	1	1.35	2.1
+0	0	0.05	0.25	0.35	0.6	1.2
+0	0	0	0.15	0.25	0.5	1.05
+0	0	0	0	0.05	0.2	0.6
+0	0	0	0	0	0.1	0.45
+0	0	0	0	0	0	0.25
+0	0	0	0	0	0	0
+</pre>
+
+
+<center>
+<IMG SRC="OBST14.GIF">
+</center>
+
+<hr><b><center>
+Example 2
+</center></b>
+<br>
+P(ak)'s = (0.15	0.025	.05	.025	.05	.125	.025	.075	0.075	.05	.15	.075	.05	.025
+.05)<br>
+<br>
+Root
+
+<pre>
+1	1	1	1	1	3	3	6	6	6	6	6	6	6	6
+0	2	3	3	3	5	6	6	6	6	6	9	9	9	11
+0	0	3	3	3	5	6	6	6	6	9	9	9	9	11
+0	0	0	4	5	6	6	6	6	6	9	9	9	9	11
+0	0	0	0	5	6	6	6	6	8	9	9	9	11	11
+0	0	0	0	0	6	6	6	8	8	9	9	11	11	11
+0	0	0	0	0	0	7	8	8	9	9	11	11	11	11
+0	0	0	0	0	0	0	8	8	9	9	11	11	11	11
+0	0	0	0	0	0	0	0	9	9	11	11	11	11	11
+0	0	0	0	0	0	0	0	0	10	11	11	11	11	11
+0	0	0	0	0	0	0	0	0	0	11	11	11	11	11
+0	0	0	0	0	0	0	0	0	0	0	12	12	12	13
+0	0	0	0	0	0	0	0	0	0	0	0	13	13	13
+0	0	0	0	0	0	0	0	0	0	0	0	0	14	15
+0	0	0	0	0	0	0	0	0	0	0	0	0	0	15
+</pre>
+<br>
+A[1,15] = 2.925
+
+<hr><b><center>
+Modified Algorithm
+</center></b>
+<br>
+for diagonal = 1 to n -1 do
+
+<dl><dl>
+<dt>for j = 1 to n - diagonal  do
+<dt><dl>
+<dt>k = j + diagonal 
+<dt>w[j, k] = w[j, k - 1] + P(ak)
+<dt>
+<dt>let p,  <b>root[j,k-1] &lt;= p &lt;= root[j+1,k],</b>  be the value
+minimizes:  
+<IMG SRC="OBST15.GIF">
+<dt>
+<dt>root[j,k] = p
+<dt>
+<dt>A[j, k] = A[j, p-1] + A[p+1, k] + w[j, k]</dl>
+<dt>end for</dl></dl>
+end for<br>
+<br>
+
+
+<b><center>
+Time Complexity
+</center></b>
+<br>
+<IMG SRC="OBST16.GIF">
+
+<hr><b><center>
+General Theorem
+</center></b>
+<br>
+Let H(i, j) be a real number for 1 &lt;= i &lt; j &lt;= n<br>
+<br>
+Let c(i, j) be defined by:<br>
+
+
+<dl><dl>
+<dt>c(i, i) = 0
+<dt>
+<dt>c(i, j) = H(i, j) + 
+<IMG SRC="OBST17.GIF">
+<dt></dl></dl>
+Let K(i, j) = largest k, i &lt;= k &lt;=j, that minimizes c(i, k-1) + c(k,
+j)<br>
+<br>
+H(i, j) is <b><i>monotone</i></b> with respect to set inclusion of intervals if
+<br>
+
+
+<dl><dl>
+<dt>H(j, k)  &lt;=  H(x, y) if j &lt;= x &lt; y &lt;= k
+<dt></dl></dl>
+<br>
+H(i, j) satisfies the <b><i>quadrangle inequality</i></b> (QI) if<br>
+
+
+<dl><dl>
+<dt>H(j, k) + H(x, y) &lt;= H(x, k)  +  H(j, y)       if j &lt;= x &lt; k &lt;=
+y
+<dt></dl></dl>
+<br>
+<b>Theorem</b>.  If H(i, j) satisfies QI and is  monotone then c(i, j) can be
+computed in time O(n<sup>2</sup>)<br>
+<br>
+<b>Lemma</b>.  If H(i, j) satisfies QI and is  monotone then c(i, j) satisfies
+QI
+
+<dl><dl>
+<dt></dl></dl>
+<b>Lemma</b>.  If c(i, j) satisfies QI then we have 
+
+<dl><dl>
+<dt>
+<dd>K(i, j) &lt;= K(i, j+ 1) &lt;= K(i+1, j+1)</dl></dl>
+
+<hr><center><h4>
+<a name="RTFToC4">Splay
+vs. OBST
+</a></h3></center>
+<br>
+Recall in OBST we have:<br>
+
+
+<dl><dl>
+<dt>We have a list of n items:  a1, a2, ..., an and leaves b0, b1, ..., bn
+<dt>
+<dt>Probability of accessing  item ak is P(ak)  = <B>Alpha</B>k
+<dt>
+<dt>Let <B>Beta</B>k be the probability of accessing a key that is between ak
+and ak+1, that is leaf bk</dl></dl>
+<br>
+In splay tree we have  <B>Beta</B>k = 0, and <B>Alpha</B>k  = q(i)/m<br>
+<br>
+Theorem 9: Let  Popt be the be the weighted path length of optimum BST.  We
+have:<br>
+
+
+<dl><dl>
+<dt>
+<IMG SRC="OBST18.GIF">
+<dt>where H = H(<B>Beta</B>0 ,<B>Alpha</B>1 ,<B>Beta</B>1 , <B>Alpha</B>2,
+<B>Beta</B>2,... , <B>Alpha</B>n, <B>Beta</B>n) is entropy</dl></dl>
+<br>
+Thus we have:<br>
+
+
+<dl><dl>
+<dt>
+<IMG SRC="OBST19.GIF">
+ for some x
+<dt></dl></dl>
+Since Popt is the average path length the total time spent to perform m
+accesses is m*Popt.<br>
+Now:
+
+<dl><dl>
+<dt>
+<IMG SRC="OBST20.GIF"></dl></dl>
+<br>
+So m*H = 
+<IMG SRC="OBST21.GIF"><br>
+<br>
+Thus: m*Popt &lt;= m*H + 1 = 
+<IMG SRC="OBST22.GIF">
++ m<br>
+
+
+<hr><center><h2>
+<a name="RTFToC5">Nearly
+Optimal BST
+</a></h2></center>
+<br>
+We have a list of n items:  a1, a2, ..., an<br>
+<br>
+Probability of accessing  item ak is P(ak) <br>
+<br>
+k	1	2	3	4	5		6<br>
+ak	a	b	c	d	e		f<br>
+P(ak)'s =   0.4	0.05	0.15	0.05	0.1	0.25<br>
+
+
+<center>
+Method 1<IMG SRC="OBST23.GIF"><IMG SRC="OBST24.GIF">
+</center>
+<br>
+Average Access Cost = 2.2
+
+<center>
+
+</center>
+
+<b><center>
+Nearly Optimal BST
+</center></b>
+
+<center>
+
+</center>
+k
+1	2	3	4	5		6<br>
+ak	a	b	c	d	e		f<br>
+P(ak)'s =   0.4	0.05	0.15	0.05	0.1	0.25
+
+<center>
+Method 2<IMG SRC="OBST25.GIF"><IMG SRC="OBST26.GIF">
+</center>
+<br>
+<br>
+Average Access Cost = 2.1
+
+<hr><center><h3>
+<a name="RTFToC6">Optimal
+Alphabetic Tree<a href="OBST_fn.html#fn0">[1]</a>
+</a></h3></center>
+<br>
+An alphabetic tree is a binary search tree in which all data is in the leaves.
+Internal nodes are used in search for the data<br>
+<br>
+<br>
+<IMG SRC="OBST27.GIF"><br>
+<br>
+<br>
+Let V1, V2,... Vn be the order of the leaves<br>
+<br>
+Let wk be the weight, or frequency of access, of leaf Vk<br>
+<br>
+Combining Vk and Vp, denote their parent node by Vkp and it weight wkp = wk+
+wp<br>
+<br>
+All leaves are square nodes, all parents are round nodes<br>
+
+
+<b><center>
+Optimal Alphabetic Tree: Definitions
+</center></b>
+<br>
+<br>
+Two nodes are a compatible pair if they are adjacent or if all nodes between
+them are round nodes<br>
+<br>
+<br>
+The weight of a pair is the weight of the parent of the two nodes<br>
+<br>
+<br>
+A pair with minimum weight over all pairs is a minimum pair<br>
+<br>
+<br>
+Minimum compatible pair is the compatible pair with the least weight over all
+compatible pairs<br>
+<br>
+
+
+<dl><dl>
+<dt>Ties are broken by taking the pair with the left most left node
+<dt>
+<dt>If two compatible pairs have the same left node and the same weight, then
+pick the pair with the leftmost right node</dl></dl>
+
+<b><center>
+Hu-Tucker Algorithm
+</center></b>
+<br>
+1. Construction<br>
+
+
+<dl><dl>
+<dt>Find the minimum compatible pair
+<dt>Replace the left node of the pair by the pair's parent
+<dt>Remove right node of the pair
+<dt>
+<dt>Repeat n-1 times
+<dt>
+<dt>Call the resultant tree T'</dl></dl>
+<br>
+2. Level Assignment<br>
+
+
+<dl><dl>
+<dt>Determine the level number Lk of every leaf Vk in T' 
+<dt></dl></dl>
+3. Reconstruction<br>
+
+
+<dl><dl>
+<dt>We have the level numbers L1, L2,... Ln of all leaves
+<dt>
+<dt>Find the leftmost maximum level number,  say Lk = q
+<dt>
+<dt>Then Lk+1 = q
+<dt>
+<dt>Replace Lk and Lk+1 with a parent node with level q - 1
+<dt>
+<dt>Repeat n - 1 times</dl></dl>
+<br>
+Theorem. The Hu-Tucker algorithm can be implemented to produce the optimal
+alphabetic tree with N leaves in O(Nlg(N)) time and O(N) space
+
+<b><center>
+How Well Does OBST and NOBST Perform?
+</center></b>
+<br>
+We have a list of n items:  a1, a2, ..., an and leaves b0, b1, ..., bn<br>
+<br>
+Probability of accessing  item ak is known in advance and is P(ak)  =
+<B>Alpha</B>k<br>
+<br>
+Let <B>Beta</B>k be the probability of accessing a key that is between ak and
+ak+1, that is leaf bk<br>
+<br>
+The list is ordered by keys, b0&lt; a1 &lt;b1&lt;  a2  &lt; ... &lt; an &lt;
+bn<br>
+<br>
+
+
+<center>
+<IMG SRC="OBST28.GIF">
+</center>
+<br>
+(<B>Beta</B>0 ,<B>Alpha</B>1 ,<B>Beta</B>1 , <B>Alpha</B>2, <B>Beta</B>2,... ,
+<B>Alpha</B>n, <B>Beta</B>n) is the access distribution<br>
+<br>
+Let 
+<IMG SRC="OBST29.GIF"><br>
+<br>
+Let L(ak) be the level of the node ak<br>
+<br>
+<br>
+Let 
+<IMG SRC="OBST30.GIF"><br>
+<br>
+P is the weighted path length of a tree<br>
+<br>
+<br>
+<br>
+Let (<B>Gamma</B>1 ,<B>Gamma</B>2,... , <B>Gamma</B>n) be a discrete
+probability distribution, i.e.<br>
+<br>
+<B>Gamma</B>k &gt;= 0 and  <B>Sigma</B><B>Gamma</B>k =1<br>
+<br>
+<br>
+H(<B>Gamma</B>1 ,<B>Gamma</B>2,... , <B>Gamma</B>n) = 
+<IMG SRC="OBST31.GIF"><br>
+<br>
+is the <b><i>entropy</i></b> of the distribution. ( 0*log 0 = 0)<br>
+<br>
+Let TBB be the tree resulting from the nearly optimal BST algorithm 1<br>
+<br>
+<br>
+Theorem 7<a href="OBST_fn.html#fn0">[2]</a>: Let L(ak)  be the depth of node ak
+and let L(bk) be the depth of leaf bk in tree TBB  Then
+
+<dl><dl>
+<dt>
+<dt>bk &lt;= floor (log 1/bk) + 2 
+<dt>ak &lt;= floor (log 1/ak) </dl></dl>
+<br>
+Theorem 8<a href="OBST_fn.html#fn1">[3]</a>: Let PBB be the weighted path
+length of the tree TBB. Then<br>
+<br>
+<IMG SRC="OBST32.GIF"><br>
+<br>
+<br>
+<br>
+Theorem 9<a href="OBST_fn.html#fn2">[4]</a>: Let PBB be the weighted path
+length of tree TBB. Let  Popt be the be the weighted path length of optimum
+BST.  We have:<br>
+
+
+<dl><dl>
+<dt>
+<IMG SRC="OBST33.GIF">
+<dt>where H = H(<B>Beta</B>0 ,<B>Alpha</B>1 ,<B>Beta</B>1 , <B>Alpha</B>2,
+<B>Beta</B>2,... , <B>Alpha</B>n, <B>Beta</B>n)  and 
+<IMG SRC="OBST34.GIF"></dl></dl>
+<br>
+<br>
+This gives us 
+<IMG SRC="OBST35.GIF">
+
+<center>
+Example.
+</center>
+<br>
+In English, the probability of occurrence of the i-th most frequent word is
+approximately<a href="OBST_fn.html#fn3">[5]</a><br>
+<br>
+
+
+<dl><dl>
+<dt>
+<IMG SRC="OBST36.GIF"></dl></dl>
+<br>
+This yields<br>
+<br>
+<br>
+     H(<B>Alpha</B>1 ,<B>Alpha</B>2, ... ) = 10.2<br>
+<br>
+The weighted path length of an optimum binary search tree for <b>all</b>
+English words is no larger than 11.2. 
+
+<b><center>
+Nearly Optimal BST
+</center></b>
+<br>
+We have a list of n items:  a1, a2, ..., an<br>
+<br>
+Probability of accessing  item ak is P(ak) <br>
+<br>
+k	1	2	3	4	5		6<br>
+ak	a	b	c	d	e		f<br>
+P(ak)'s =   0.4	0.05	0.15	0.05	0.1	0.25<br>
+
+
+<center>
+Method 1<IMG SRC="OBST37.GIF">
+</center>
+<br>
+Problem:<br>
+<br>
+k	1	2	3	<br>
+ak	a	b	c	<br>
+P(ak)'s =   0.45	0.1	0.45	<br>
+
+
+<center>
+<IMG SRC="OBST38.GIF">
+</center>
+
+<hr><center><h3>
+<a name="RTFToC7">Algorithm
+for Nearly Optimal Lexicographic Tree<a href="OBST_fn.html#fn4">[6]</a>
+</a></h3></center>
+<br>
+<br>
+Given the ordered set {a} of names, such that a1 &lt;=  a2  &lt;= ... an ,  and
+two parameters, F and N0 <br>
+<br>
+<br>
+(1) If N &lt;= N0 , use dynamic programming.<br>
+<br>
+(2) If N&gt; N0, let W[k, l] be the weight of the subtree with frequencies
+
+<dl><dl>
+<dt><dl>
+<dt><B>Beta</B>k ,<B>Alpha</B>k+1 ,<B>Beta</B>k+1 , ... , <B>Alpha</B>l,
+<B>Beta</B>l</dl>
+<dt>
+<dt>F a parameter and AC the centroid. 
+<dt>Form the ordered set of names {AF} = {AL} union AC, 
+<dt>where the members of the set {AL} satisfy</dl></dl>
+
+
+<center>
+|W[O,L-1] -  W[L,N]| &lt; W[O,N]/F,   1 &lt;= F &lt;= W[O,N]
+</center>
+<br>
+<br>
+(3) Find an index, max, such that <B>Alpha</B>max = maximum <B>Alpha</B>i,
+where ai is in {AF}.<br>
+(4) If in the set {AF} there is at least one name preceding or equal to AC with
+associated frequency <B>Alpha</B>max, let p be the index such that ap with
+<B>Alpha</B>p = <B>Alpha</B>max, is lexicographically closest to AC. <br>
+
+
+<dl><dl>
+<dt>If there is no such p, let {AQ} be the null set and go to Step 6.</dl></dl>
+<br>
+(5) If ap is the first member of {AF} and <B>Alpha</B>p-1 &gt; <B>Alpha</B>p,
+form the set {AQ} = {ap-1 , ap-2, ., au}, where <B>Alpha</B>p-j-1 &gt;
+<B>Alpha</B>p-j , j = 0, ... ,p-u-1 and <B>Alpha</B>u-1 &lt;= <B>Alpha</B>u or
+u-p = floor(lg N); <br>
+
+
+<dl><dl>
+<dt>if ap is not the first member of {AF}, let {AQ} be the null set.</dl></dl>
+<br>
+(6) If in the set {AF} there is at least one name following or equal to AC with
+associated frequency <B>Alpha</B>max let r be the index such that ar with
+<B>Alpha</B>r = <B>Alpha</B>max is lexicographically closest to AC; <br>
+
+
+<dl><dl>
+<dt>if there is no such r, let {AS} be the null set and go to Step 8.</dl></dl>
+<br>
+(7) If ar is the last member of {AF} and <B>Alpha</B>r&lt;<B>Alpha</B>r+1, form
+the set {AS}= {ar+1, ar+2,...,av}, where <B>Alpha</B>r+j&lt;<B>Alpha</B>r+j+1,
+j=0, 1, ... ,v-r-1, and <B>Alpha</B>v&gt;=<B>Alpha</B>v+1or v-r = floor(lg N).
+<br>
+
+
+<dl><dl>
+<dt>If ar is not the last member of {AF}, let {AS} be the null set.</dl></dl>
+(8) Find an index, root, such that <B>Alpha</B>root = maximum <B>Alpha</B>i,
+where ai is in {AQ} union {AF}union{AS} and |W[O,root-1] - W[root,N]|
+is minimized; choose aroot as the root of the tree.<br>
+<br>
+<br>
+(9) Go to Step 1 and repeat the algorithm for the subtrees a1,  a2, ... aroot-1
+and aroot+1, ... aN, where N is root-I and N-root for the two cases.<br>
+<br>
+
+
+<center>
+Picking N0 and F
+</center>
+<br>
+if <B>Beta</B>/<B>Alpha</B> is small (&lt;= 3) than use N0= 15<br>
+<br>
+if <B>Beta</B>/<B>Alpha</B> is large (&gt; 3) than use N0= 25 or 30<br>
+<br>
+if <B>Beta</B>/<B>Alpha</B> is large (&gt; 2) than use F = 6<br>
+<br>
+if <B>Beta</B>/<B>Alpha</B> ~ 1  than use F = 4<br>
+<br>
+if <B>Beta</B>/<B>Alpha</B> &lt; 1  than use F = 4<br>
+<br>
+The tree takes O(Nlog(N)) to construct<br>
+<br>
+Average search time for NOBST is within 2% of the average search time of the
+OBST
+
+<b><center>
+Average Search Length
+</center></b>
+<br>
+N0= 15, F = 5<br>
+
+<TABLE BORDER>
+<b>	<TR>
+		<TD>N</TD><TD><B>Alpha</B> freq</TD><TD><B>Beta</B> freq</TD><TD>OBST</TD><TD>NOBST</b></TD>
+	</TR>
+<b></b>	<TR>
+		<TD>5</TD><TD>19,846 </TD><TD>982,497</TD><TD>3.4114</TD><TD>3.4114</TD>
+	</TR>
+	<TR>
+		<TD>15</TD><TD>42,653 </TD><TD>959,690</TD><TD>4.2864</TD><TD>4.2864</TD>
+	</TR>
+	<TR>
+		<TD>25</TD><TD>60,087 </TD><TD>942,256</TD><TD>5.0638</TD><TD>5.1033</TD>
+	</TR>
+	<TR>
+		<TD>50</TD><TD>92,117 </TD><TD>910,226</TD><TD>6.0483</TD><TD>6.1461</TD>
+	</TR>
+	<TR>
+		<TD>100</TD><TD>138,975</TD><TD>863,368</TD><TD>7.0007</TD><TD>7.0437</TD>
+	</TR>
+	<TR>
+		<TD>150</TD><TD>173,157</TD><TD>829,186</TD><TD>7.4885</TD><TD>7.5503</TD>
+	</TR>
+	<TR>
+		<TD>200</TD><TD>200,412</TD><TD>801,931</TD><TD></TD><TD>7.8795</TD>
+	</TR>
+	<TR>
+		<TD>500</TD><TD>305,266</TD><TD>697,077</TD><TD></TD><TD>8.9606</TD>
+	</TR>
+	<TR>
+		<TD>1000</TD><TD>401,288</TD><TD>601,055</TD><TD></TD><TD>9.6490</TD>
+	</TR>
+	<TR>
+		<TD>3000</TD><TD>561,956</TD><TD>440,387</TD><TD></TD><TD>10.6220</TD>
+	</TR>
+	<TR>
+		<TD>6000</TD><TD>655,538</TD><TD>346,805</TD><TD></TD><TD>11.1177</TD>
+	</TR>
+	<TR>
+		<TD>12000</TD><TD>740,022</TD><TD>262,321</TD><TD></TD><TD>11.1592</TD>
+	</TR>
+	<TR>
+		<TD></TD><TD></TABLE>
+<br>
+</body></html>

@@ -1,0 +1,302 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS696: Doc 17, Chain of Responsibility, Interpreter
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 696: Advanced OO<br>
+<center>
+Spring Semester, 1997<br>
+Doc 17, Chain of Responsibility, Interpreter
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Apr 22, 1997</I>
+</CENTER>
+<hr size=2 noshade><P>
+<center><h3>Contents of Doc 17, Chain of Responsibility, Interpreter </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD>Chain of Responsibility </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Intent </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...When to Use </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Participants </TD><TD> slide #    3</TD></TR>
+<TR VALIGN=top><TD>...Implementation Issues </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Interpreter </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>...Implementation </TD><TD> slide #   10</TD></TR>
+</TABLE>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide1">Doc 17, Chain of Responsibility, Interpreter Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Chain of Responsibility</H1>
+<H2>Intent</H2>
+</CENTER><BR>
+Avoid coupling the sender of a request to its receiver by giving
+more than one object a chance to handle the request. Chain
+the receiving objects and pass the request along the chain
+until an object handles it.<P>
+<H2><CENTER>When to Use</H2>
+</CENTER><BR>
+When more than on object may handle a request, and the
+handler isn't known a priori<P>
+When you want to issue a request to one of several objects
+without specifying the receiver explicitly<P>
+When the set of objects that can handle a request should be
+specified dynamically<P>
+<IMG SRC="chain.gif" WIDTH=476 HEIGHT=171 ALIGN=baseline><BR>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 17, Chain of Responsibility, Interpreter Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How does this differ from Decorator?</B><BR>
+</CENTER><BR>
+<IMG SRC="chain.gif" WIDTH=476 HEIGHT=171 ALIGN=baseline><P>
+<BR>
+<BR>
+<BR>
+<IMG SRC="decorator.gif" WIDTH=462 HEIGHT=52 ALIGN=baseline><BR>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 17, Chain of Responsibility, Interpreter Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Participants</H2>
+</CENTER><B>handler</B><BR>
+<DL>
+<DD>Defines the interface for handling the requests<BR>
+<DD><BR>
+<DD>May implement the successor link</DL>
+<BR>
+<B>ConcreteHandler</B><BR>
+<DL>
+<DD>Handles requests it is responsible for<BR>
+<DD><BR>
+<DD>Can access its successor<BR>
+<DL>
+<DD><BR>
+</DL><DD>Handles the request if it can do so, otherwise it forwards
+the request to its successor</DL>
+<BR>
+<B>Consequences</B><BR>
+<DL>
+<DD>Reduced coupling<P>
+<DD>Added flexibility in assigning responsibilities to objects<P>
+<DD>Not guaranteed that request will be handled</DL>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 17, Chain of Responsibility, Interpreter Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Implementation Issues</H2>
+<B>The successor chain</B><BR>
+</CENTER><BR>
+<UL>
+<LI> Use existing links in the program<P>
+</UL><DL>
+<DD>The concrete handlers may already have pointers to their
+successors, so just use them<P>
+</DL><UL>
+<LI> Define new links <P>
+</UL><DL>
+<DD>Give each handler a link to its successor</DL>
+<BR>
+<CENTER><B>Representing Requests</B><BR>
+</CENTER><BR>
+<UL>
+<LI> Each request can be a hard-coded<BR>
+</UL>
+<PRE>abstract class HardCodedHandler
+     {
+     private HardCodedHandler successor;
+     
+     public HardCodedHandler( HardCodedHandler aSuccessor)
+          { successor = aSuccessor; }
+     
+     public void handleOpen()
+          { successor.handleOpen(); }
+     
+     public void handleClose()
+          { successor.handleClose(); }
+
+     public void handleNew( String fileName)
+          { successor.handleClose( fileName ); }
+     }</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 17, Chain of Responsibility, Interpreter Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+&#128; A single method implements all requests<BR>
+<PRE>
+abstract class SingleHandler
+     {
+     private SingleHandler successor;
+     
+     public SingleHandler( SingleHandler aSuccessor)
+          {
+          successor = aSuccessor;
+          }
+     
+     public void handle( String request)
+          {
+          successor.handle( request );
+          }
+     }
+
+class ConcreteOpenHandler extends SingleHandler
+     {
+     public void handle( String request)
+          {
+          switch ( request )
+               {
+               case "Open" : do the right thing;
+               case "Close" : more right things;
+               case "New" : even more right things;
+               default: successor.handle( request );
+               }
+          }</PRE><BR>
+     <PRE>}</PRE><P>
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 17, Chain of Responsibility, Interpreter Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+&#128; Single handle method with Request Object for parameters<BR>
+<BR>
+<PRE>abstract class SingleHandler
+     {
+     private SingleHandler successor;
+     
+     public SingleHandler( SingleHandler aSuccessor)
+          {successor = aSuccessor; }
+     
+     public void handle( Request data)
+          { successor.handle( data ); }
+     }
+
+class ConcreteOpenHandler extends SingleHandler
+     {
+     public void handle( Open data)
+          { // handle the open here }
+     }
+     
+class Request
+     {
+     private int size;
+     private String name;
+     public Request( int mySize, String myName)
+          { size = mySize;  name = myName; }
+     
+     public int size() { return size; }
+     public String name() { return name;}
+     }
+
+class Open extends Request
+     {// add Open specific stuff here}
+     
+class Close extends Request
+     { // add Close specific stuff here}</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 17, Chain of Responsibility, Interpreter Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Interpreter</H1>
+</CENTER><BR>
+Given a language, define a representation for its grammar
+along with an interpreter that uses the representation to
+interpret sentences in the language<P>
+<CENTER><B>Example - Arithmetic Expressions</B><BR>
+</CENTER><BR>
+<PRE>interface ArithmeticExpression
+     {
+     public Number evaluate( Context data);
+     }
+
+class BinaryOperator implements ArithmeticExpression
+     {
+     private ArithmeticExpression leftOperand;
+     private ArithmeticExpression rightOperand;
+     private String operator;
+     
+     public BinaryOperator( String anOperator)
+          { operator = anOperator;}
+          
+     public void setLeftOperand(ArithmeticExpression anExpression)
+          {
+          leftOperand = anExpression;
+          }
+
+     public void setRightOperand(ArithmeticExpression anExpression)
+          {
+          rightOperand = anExpression;
+          }</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 17, Chain of Responsibility, Interpreter Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+     <PRE>public Number evaluate( Context environment)
+          {     
+          Number right = rightOperand.evaluate( environment );
+          Number left = leftOperand.evaluate( environment );
+          
+          switch ( operator )
+               {
+               case "*": return right * left );
+               case "+": return right + left );
+               etc.
+               }
+          }
+     }
+     
+class Constant implements ArithmeticExpression
+     {
+     private Number value;
+
+     public Constant( Number aValue)
+          { value = aValue;}
+     
+     public Number evaluate( Context environment) 
+          { return value; }
+     }
+     
+class Variable implements ArithmeticExpression
+     {
+     private String name;
+     
+     public Variable( String aName )
+          { name = aName; }
+     
+     public Number evaluate( Context environment)<hr><DIV ALIGN=right><pre><A name="slide9">Doc 17, Chain of Responsibility, Interpreter Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+          { return environment.getValueOf( name );}
+     }</PRE><BR>
+<PRE>class Context
+     {
+     private Hashtable variables = new Hashtable();
+     
+     public void setValueOf( String name, Object value)
+          {
+          variables.put( name, value);
+          }
+
+     public void getValueOf( String name)
+          {
+          return variables.get( name);
+          }
+     }     </PRE><BR>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 17, Chain of Responsibility, Interpreter Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Consequences</H2>
+</CENTER><BR>
+It's easy to change and extend the grammar<P>
+Implementing the grammar is easy<P>
+Complex grammars are hard to maintain<P>
+Adding new ways to interpret expressions<P>
+<DL>
+<DD>The visiter pattern is useful here</DL>
+<P>
+<H2><CENTER>Implementation</H2>
+</CENTER><BR>
+The pattern does not talk about parsing!
+
+</BODY>
+</HTML>
+<br>
+<hr size=2 noshade>
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs696/notes/chain/chain.html&width=0&type=alt>
+</center>
+

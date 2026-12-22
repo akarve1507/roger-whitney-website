@@ -1,0 +1,455 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<HTML>
+
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+
+<TITLE>Databases</TITLE>
+
+<META NAME="AUTHOR" CONTENT="Andrew Scherpbier">
+
+<META NAME="DOCCOMM" CONTENT="">
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+<META NAME="CREATIM" CONTENT="1995:5:1:14:59:">
+
+<META NAME="VERSION" CONTENT="1">
+
+</HEAD>
+
+<BODY>
+
+<H1>Databases</H1>
+
+<P>
+Why databases in a client-server course?
+<P>
+95% of all servers probably use some sort of database.
+<P>
+Examples we have looked at so far:
+<PRE>
+POP                                  Mail database                         
+Gopher                               Directories and files                 
+HTTP                                 Directories and files                 
+Fortune                              fortune database                      
+</PRE>
+
+<P>
+Services which do not use a database include:
+<UL>
+<LI>Time of day service
+<LI>Computational services
+</UL>
+<HR>
+
+<H2>What is a database?</H2>
+
+<DL>
+<DT>Andrew's definition:
+<DD>A database holds information and provides for a mechinism
+to retrieve this information.
+</DL>
+
+<P>
+Examples of some common databases:
+<UL>
+<LI>Unix passwd file
+<LI>IRS records system
+<LI>Rolodex(tm)
+<LI>Computer file system
+<LI>Library (the kind with books)
+<LI>Library (the kind with object files)
+</UL>
+<HR>
+
+<H2>Database terms</H2>
+
+<DL>
+<DT>Table:
+<DD>A collection of records
+<DT>Record:
+<DD>A collection of fields which belong together
+<DT>Field:
+<DD>A piece of data (datum)
+</DL>
+
+<P>
+Example record:
+<PRE WIDTH=132>
+Lastname        Firstname       MI     ID     Phone      Email                       
+</PRE WIDTH=132>
+
+<P>
+Example table of these records:
+<PRE>
+Scherpbier       Andrew         W    42     x45026      andrew@sdsu.edu              
+Over             Ben            D    57     x411        ben.d.over@sciences.sdsu.edu 
+</PRE>
+<HR>
+
+<H2>Fixed vs. Variable length records</H2>
+
+<P>
+Records can be fixed-length or variable-length.
+<P>
+Variable length records:
+<UL>
+<LI>Number of fields is variable, or
+<LI>Fields themselves are variable length.
+</UL>
+
+<P>
+Examples:
+<UL>
+<LI>/etc/group has a variable number of usernames which each group
+<LI>/etc/passwd has variable length fields
+</UL>
+
+<P>
+Advantages:
+<UL>
+<LI>Use only as much storage as is needed
+<LI>Can accomodate unusual data not originally planned
+<LI>Most narual way for humans.
+</UL>
+<HR>
+
+<H2>Fixed vs. Variable length records (continued)</H2>
+
+<P>
+Disadvantages:
+<UL>
+<LI>Difficult to insert or delete
+<LI>Hard to search through
+<LI>Cannot simple map a C struct to a record
+</UL>
+
+<P>
+Fixed-length records
+<P>
+Advantages:
+<UL>
+<LI>Easy allocation/deallocation
+<LI>Easy searching
+</UL>
+
+<P>
+Disadvantages:
+<UL>
+<LI>Not flexible
+<LI>Hard to change a field length
+</UL>
+<HR>
+
+<H2>Indexing</H2>
+
+<P>
+Needed:A quick method to find a specific record.
+<P>
+Solution:Table Index
+<P>
+Two methods:
+<OL>
+<LI>Mark one or more fields of a record as the key
+<LI>Keep a separate key for a record
+</OL>
+
+<P>
+Keys are stored in a separate data structure:
+<UL>
+<LI>Sorted for binary search
+<LI>Tree (btree or some other efficient tree structure)
+<LI>Hash table
+</UL>
+<HR>
+
+<H2>Indexing issues</H2>
+
+<P>
+Issues to consider when using indexes:
+<UL>
+<LI>Speed/cost of update of the table (and index)
+<LI>Duplicate keys
+</UL>
+
+<P>
+The decision of what to use depends on the use of the database.
+<P>
+Some data structures do not (easily) allow for duplicate keys.
+<HR>
+
+<H2>Concurrency (again?!?!?)</H2>
+
+<DL>
+<DT>Goal:
+<DD>The index and the table must always be in sync.
+</DL>
+
+<P>
+Some solutions:
+<UL>
+<LI>Record locking (complex)
+<LI>Table locking (easier...)
+<LI>Access serialization (frequently not possible)
+<LI>Allow only one &quot;updater&quot; per table
+</UL>
+
+<P>
+Other problems:
+<UL>
+<LI>Caching
+<LI>Permission
+</UL>
+<HR>
+
+<H2>Database APIs</H2>
+
+<P>
+We will look at several databases
+<UL>
+<LI>Oracle
+<LI>ndbm
+<LI>gdbm
+<LI>metal base
+</UL>
+<HR>
+
+<H1>Oracle</H1>
+
+<P>
+Oracle uses SQL (Structured Query Language)
+<P>
+RDBMS (Relational Database Management System)
+<P>
+Data is organized in tables with fixed-length records
+<P>
+API uses a pre-processor
+<UL>
+<LI>Pro*C
+<LI>Pro*Ada
+<LI>Pro*FORTRAN
+<LI>Pro*COBOL
+<LI>Pro*Pascal
+<LI>Pro*PL/1
+</UL>
+
+<P>
+Structure of database query:
+<OL>
+<LI>Send a query
+<LI>Use a ``cursor'' to go through all results
+</OL>
+<HR>
+
+<H2>Example Pro*C program</H2>
+
+<PRE>
+EXEC SQL BEGIN DECLARE SECTION;
+    VARCHAR uid[20];
+    VARCHAR pwd[20];
+    float sal, comm;
+    char ename[11];
+EXEC SQL END DECLARE SECTION;
+EXEC SQL INCLUDE SQLCA;
+main()
+{
+    strcpy(uid.arr, &quot;SCOTT&quot;); uid.len=strlen(uid.arr);
+    strcpy(pwd.arr, &quot;TIGER&quot;); pwd.len=strlen(pwd.arr);
+    EXEC SQL WHENEVER SQLERROR STOP;
+    EXEC SQL CONNECT :uid IDENTIFIED BY :pwd;
+    EXEC SQL DECLARE C1 CURSOR FOR
+        SELECT ENAME,SAL,COMM
+        FROM EMP WHERE JOB='SALESMAN';
+    EXEC SQL OPEN C1;
+    EXEC SQL WHENEVER NOT FOUND STOP;
+    for (;;)
+    {
+        EXEC SQL FETCH C1 INTO :ename, :sal, :comm;
+        printf(&quot;%-10s\t\t%6.2f\t\t%6.2f\n&quot;, ename, sal, comm);
+    }
+    EXEC SQL CLOSE C1;
+    EXEC SQL WHENEVER SQLERROR CONTINUE;
+    EXEC SQL COMMIT WORK RELEASE;
+    exit(0);
+}
+</PRE>
+<HR>
+
+<H1>ndbm</H1>
+
+<P>
+Features(?):
+<UL>
+<LI>One table per database
+<LI>Variable length records (up to 4096 bytes)
+<LI>Separate key
+<LI>No duplicate keys allowed
+</UL>
+
+<P>
+Both key and data are stored in a struct:
+<PRE>
+typedef struct
+{
+    char   *dptr;
+    int    dsize;
+} datum;
+</PRE>
+
+<P>
+The database uses two files: .pag and .dir<HR>
+
+<H2>ndbm API</H2>
+
+<P>
+DBM *dbm_open(char *file, int flags, int mode);
+<P>
+void dbm_close(DBM *db);
+<P>
+datum dbm_fetch(DBM *db, datum key);
+<P>
+int dbm_store(DBM *db, datum key, datum content, int flags
+<P>
+int dbm_delete(DBM *db, datum key);
+<P>
+datum dbm_firstkey(DBM *db);
+<P>
+datum dbm_nextkey(DBM *db);
+<P>
+int dbm_error(DBM *db);
+<P>
+int dbm_clearerr(DBM *db);<HR>
+
+<H2>Example ndbm program</H2>
+
+<PRE>
+#include &lt;ndbm.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;fcntl.h&gt;
+typedef struct
+{
+    char   firstname[20];
+    char   lastname[30];
+    char   mi;
+    char   id[15];
+    char   email[40];
+} Person;
+main(int argc, char *argv[])
+{
+    DBM *people;
+    datum data;
+    Person *person;
+    if (argc != 2) exit(1);
+    people = ndbm_open(&quot;people&quot;, O_RDWR, 0644);
+    key.dptr = argv[1];
+    key.dsize = strlen(argv[1]);
+    data = ndbm_fetch(people, key);
+    person = (Person *) data.dptr;
+    printf(&quot;%s %c %s: %s\n&quot;,
+        person-&gt;firstname,
+        person-&gt;mi,
+        person-&gt;lastname,
+        person-&gt;id);
+    dbm_close(people);
+    return 0;
+}
+</PRE>
+<HR>
+
+<H1>gdbm</H1>
+
+<P>
+GNU enhanced version of the dbm library
+<P>
+Features:
+<UL>
+<LI>One table per database
+<LI>Variable length records (No limit)
+<LI>Separate key
+<LI>No duplicate keys allowed
+<LI>Concurrent access control
+<LI>Caching
+</UL>
+
+<P>
+The library has a ndbm compatibility mode
+<P>
+Structure of programs is the same as ndbm programs<HR>
+
+<H2>gdbm API</H2>
+
+<P>
+GDBM_FILE gdbm_open(char *name, int block_size, int read_write,
+int mode, void (*fatal_func)());
+<P>
+void gdbm_close(GDBM_FILE dbf);
+<P>
+int gdbm_store(GDBM_FILE dbf, datum key, datum content, int flag);
+<P>
+datum gdbm_fetch(GDBM_FILE dbf, datum key);
+<P>
+int gdbm_reorganize(GDBM_FILE dbf);
+<P>
+void gdbm_sync(GDBM_FILE dbf);
+<P>
+int gdbm_exists(GDBM_FILE dbf, datum key);
+<P>
+char *gdbm_strerror(gdbm_error errno);
+<P>
+int gdbm_setopt(GDBM_FILE dbf, int option, int *value, int size);
+<HR>
+
+<H1>Metal Base</H1>
+
+<P>
+Public domain relational database
+<P>
+external schema (record) definition
+<P>
+General data entry/form capability
+<P>
+Fixed length records
+<P>
+Concurrent access control through table locking<HR>
+
+<H2>Mbase example program</H2>
+
+<PRE>
+#include &lt;mbase.h&gt;
+#include &quot;equipment.h&quot;
+main()
+{
+    relation *rel;
+    /* Open relation */
+    rel = mb_inc(&quot;/usr/joe/equipment&quot;, strtokey(&quot;key&quot;));
+    /* Locate a record */
+    equipment_rec.price_code = 114.20;
+    strcpy(equipment_rec.part_numb, &quot;117&quot;);
+    mb_sel(rel, 0, &amp;equipment_rec, EQUAL, NULL);
+    /* Change the found record */
+    equipment_rec.num_purch = 14;
+    strcpy(equipment_rec.customer, &quot;Su&quot;);
+    strcpy(equipment_rec.part_numb, &quot;112&quot;);
+    strcpy(equipment_rec.show_addr, &quot;Dallas, TX&quot;);
+    equipment_rec.price_code = 12;
+    mb_upd(rel, &amp;equipment_rec);
+    /* Cleanup */
+    mb_rmv(rel);
+    mb_exit(0);
+} 
+</PRE>
+
+</BODY>
+
+</HTML>

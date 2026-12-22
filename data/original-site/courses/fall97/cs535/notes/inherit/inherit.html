@@ -1,0 +1,1324 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS535: Doc 9, Inheritance
+</TITLE></HEAD>
+<BODY>
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU">
+</A>
+</TD><TH>CS 535: Object-Oriented Programming & Design</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Fall Semester, 1997
+<BR>
+Doc 9, Inheritance</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated 29-Sep-97</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 9, Inheritance </h3></center>
+
+ <!-- This document was created from RTF source by rtftohtml version
+2.7.5 --> 
+<ol><ol>
+<li><a href="inherit.html#RTFToC1">References</a>
+<li><a href="inherit.html#RTFToC2"> Inheritance</a><ol>
+<li><a href="inherit.html#RTFToC3"> Super</a>
+<li><a href="inherit.html#RTFToC4"> This Again</a>
+<li><a href="inherit.html#RTFToC5"> Static Methods</a>
+<li><a href="inherit.html#RTFToC6"> Access Levels and Inheritance</a>
+<li><a href="inherit.html#RTFToC7"> Inheritance and Final</a>
+<li><a href="inherit.html#RTFToC8"> Constructors and Inheritance</a>
+<li><a href="inherit.html#RTFToC9"> Class Object</a>
+<li><a href="inherit.html#RTFToC10"> Abstract Classes</a></ol></ol></ol>   <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h3>
+<a name="RTFToC1">References</a></h3></center>
+<br>
+<br>
+<i>The Java Programming Language</i>, Arnold and Gosling, 1996, Chapter 3<br>
+<br>
+<i>The Java Language Specification</i>, Gosling, Joy, Steele, 1996, section
+6.6<br>
+<br>
+java.lang.Object source code, rohan:/opt/java/src/java/lang/Object.java<br>
+<hr><DIV ALIGN=right><pre><A name="slide1">Doc 9, Inheritance Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC2">
+Inheritance
+</a></h3></center>
+
+
+<pre>
+class  Parent  {
+
+   public int  parentVariable = 10;
+
+   public  void  parentFunction()  {
+      System.out.println(  "Parent Function"  );
+   }
+
+}
+
+class  Child  extends  Parent  {
+
+   public  void  childFunction()  {
+      parentFunction();
+      System.out.println(  "In Child " + parentVariable  );
+   }
+}
+
+class  Inheritance  {
+
+   public static void main( String args[] ) {
+   
+      Child  example  =  new Child();
+      example.childFunction();
+      example.parentFunction();
+      System.out.println( example.parentVariable );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Parent Function<br>
+In Child 10<br>
+Parent Function<br>
+10<br>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 9, Inheritance Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Hiding Fields
+</center></b>
+
+
+<pre>
+class  Parent  {
+   public String  name  =  "Parent";
+   public int test;
+   public  void  parentPrint() {
+      System.out.println(  name  );
+   }
+}
+
+class  Child  extends  Parent  {
+   public String  name  =  "Child";
+   public String test;
+
+   public  void  print()  {
+      System.out.println(  name  );
+   }
+}
+
+class  HiddenFields  {
+
+   public static void main( String args[] ) {
+
+      Child  whoAmI  =  new Child();
+
+      whoAmI.print();
+      whoAmI.parentPrint();
+
+      System.out.println( whoAmI.name );
+      System.out.println( ( (Parent ) whoAmI).name );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Child<br>
+Parent<br>
+Child<br>
+Parent<br>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 9, Inheritance Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Overriding Methods
+</center></b>
+
+
+<pre>
+class  Parent  {
+   
+   public void print() {
+      System.out.println( "In Parent" );
+   }
+}
+
+class  Child  extends  Parent  {
+
+   public  void  print()  {
+      System.out.println( "In Child" );
+   }
+   
+}
+
+class  OverriddingMethods  {
+   public static void main( String args[] ) {
+
+      Child  whoAmI  =  new Child();
+      whoAmI.print();
+      ( ( Parent ) whoAmI).print();
+   }
+}
+</pre>
+
+
+<b><center>
+Output
+</center></b>
+In Child<br>
+In Child<br>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 9, Inheritance Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Terms and Rules
+</center></b>
+<br>
+Overloading
+
+<dl><dl>
+<dt>Providing more than one method with the same name, but with different
+signatures</dl></dl>
+<br>
+Overriding
+
+<dl><dl>
+<dt>A class replacing an ancestor's implementation of a method with an
+implementation of it own
+<dt>
+<dt>Signature and return type must be the same
+<dt>
+<dt>Static methods can not be overridden</dl></dl>
+<br>
+Hiding Fields
+
+<dl><dl>
+<dt>Giving a field in a class the same name as a field in an ancestor hides the
+ancestor's field
+<dt>
+<dt>The field exists, but can not be accessed by its short name
+<dt></dl></dl>
+When invoking a method on an object, the <b><i>actual type</i></b> of the
+<b><i>object</i></b> is used to determine which method implementation to use,
+that is the method is determined dynamically<br>
+<br>
+When accessing a field in an object, the <b><i>declared type  </i></b>of the
+<b><i>reference</i></b> is used to determine which field to use, that is the
+field is determined statically<br>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 9, Inheritance Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Why not the Same rule for Methods and Fields?
+</center></b>
+
+<ul>
+<li>   The OO gods have decreed that overriding methods is good
+<li>   The OO gods have decreed that resolving overridden methods dynamically is
+very good</ul>
+<dl><dl>
+<dt>This is polymorphism, examples showing why this is good later</dl></dl>
+
+<ul>
+<li>   Resolving hidden fields can not be done dynamically</ul>
+
+<pre>
+class  Parent  {
+   public  int  name  =  5;
+
+   public  void  test() {
+      System.out.println( "In Parent \t" + (name / 3) );
+   }
+}
+
+class  Child  extends  Parent  {
+   public String  name  =  "Can't divide me";
+}
+</pre>
+
+
+<pre>
+class FieldsMustBeResolveStaticly {
+
+   public static void main( String args[] ) {
+
+      Child  trouble  =  new Child();
+      trouble.test();
+   }
+}
+
+</pre>
+<ul>
+<li>   Either resolve hidden fields statically or do not allow fields to be
+hidden</ul>
+
+<pre>
+
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 9, Inheritance Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Method vs. Field Access
+</center></b>
+
+
+<pre>
+class  Parent  {
+   public String  name  =  "Parent";
+
+   public  void  print() {
+      System.out.println( "In Parent \t" + name  );
+   }
+}
+
+class  Child  extends  Parent  {
+   public int  name  =  5;
+
+   public  void  print()  {
+      System.out.println( "In Child \t" + (name * 2)  );
+   }
+}
+
+class  StaticVersesDynamic  {
+
+   public static void main( String args[] ) {
+
+      Child  prodigy  =  new Child();
+      prodigy.print();   //Prints   In Child    10
+      Console.println( prodigy.name );   //Prints    5
+
+      Parent confused = new Child();
+      confused.print();   //Prints   In Child    10
+      Console.println( confused.name );   //Prints    Parent
+
+      Parent ok = new Parent();
+      ok.print();   //Prints   In Parent    Parent
+      Console.println( ok.name );   //Prints    Parent
+   }
+}
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 9, Inheritance Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Fancy Accesses
+</center></b>
+
+<pre>
+class  Parent  {
+   
+   private String name = "Parent";
+   
+   public void print() {
+      System.out.println( "In Parent" );    
+   }
+   
+   public void whichGetsCalled() {
+      System.out.println( "In whichGetsCalled " + name );
+      print();
+   }
+}
+
+class  Child  extends  Parent  {
+
+   private String name = "Child";
+   
+   public  void  print()  {
+      System.out.println( "In Child" );
+   }
+}
+
+class  Polymorphism  {
+   public static void main( String args[] ) {
+
+      Parent  whoAmI  =  new Child();
+      whoAmI.whichGetsCalled();
+      whoAmI = new Parent();
+      whoAmI.whichGetsCalled();
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+In whichGetsCalled Parent<br>
+In Child<br>
+In whichGetsCalled Parent<br>
+In Parent<br>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 9, Inheritance Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Overloading, Overriding and Return Types
+</center></b>
+
+
+<pre>
+class  Parent  {
+   
+   public void print() {
+      System.out.println( "In Parent" );
+   }
+   
+   public void print( String message ) {
+      System.out.println( "In Parent" + '\t' + message );
+   }
+
+   public void print( int value ) {
+      System.out.println( "In Parent" + '\t' + value );
+   }
+}
+
+class  Child  extends  Parent  {
+
+   public  int  print()  {            // Compiler Error
+      System.out.println( "In Child" );
+      return 5;
+   }
+
+   public void print( String message ) {
+      System.out.println( "In Child" + '\t' + message );
+   }
+}
+
+class  ReturnTypesCount  {
+   public static void main( String args[] ) {
+
+      Child  whoAmI  =  new Child();
+      whoAmI.print();
+      whoAmI.print( "Hi Mom" );
+      whoAmI.print( 10 );         // Ok in Java, 
+                              // Compile error in C++
+   }
+}
+</pre>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 9, Inheritance Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC3">
+Super
+</a></h3></center>
+<br>
+super
+
+<dl><dl>
+<dt>Refers to the superclass of class that implements the method containing the
+reference to super
+<dt>
+<dt>All references to super are resolved statically</dl></dl>
+
+
+<pre>
+class  Parent  {
+   String  name  =  "Parent";    
+   }
+
+class  Child  extends  Parent  {
+   String  name  =  "Child";
+
+   public  void  print()  {
+      System.out.println(  name  );
+      System.out.println(  super.name  );
+      System.out.println(  Parent.name  );
+   }
+}
+
+class  SuperMain  {
+   public static void main( String args[] ) {
+
+      Child  whoAmI  =  new Child();
+      whoAmI.print();
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Child<br>
+Parent<br>
+Parent<br>
+<hr><DIV ALIGN=right><pre><A name="slide10">Doc 9, Inheritance Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ More Super
+</center></b>
+
+<pre>
+class  Parent  {
+   
+   public String name = "Parent";
+   
+   public void print() {  System.out.println( "In Parent" );    }
+}
+
+class  Child  extends  Parent  {
+
+   public String name = "Child";
+   
+   public  void  print()  {
+      System.out.println( "In Child" );    
+   }
+   
+   public  void superTest() {
+      System.out.println( "In Child test " + super.name );
+      super.print(); 
+   }      
+}
+
+class GrandChild extends Child {
+
+   public String name = "GrandChild";
+
+   public  void  print()  {
+      System.out.println( "In GrandChild" );    
+   }
+}
+      
+class  SuperIsStatic  {
+   public static void main( String args[] ) {
+
+      GrandChild  whoAmI  =  new GrandChild();
+      whoAmI.superTest();
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+In Child test Parent<br>
+In Parent<br>
+<hr><DIV ALIGN=right><pre><A name="slide11">Doc 9, Inheritance Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC4">
+This Again
+</a></h3></center>
+<br>
+this
+
+<dl><dl>
+<dt>references to fields via this are resolved statically
+<dt>
+<dt>references to methods via this are resolved dynamically</dl></dl>
+
+
+<pre>
+class  Parent  {
+   String  name  =  "Parent";
+
+   public  void  print()  {System.out.println( "In Parent" + name ); }
+
+   public  void  thisFunction()  {
+      System.out.println(  this.name  );
+      this.print();
+   }
+}
+
+class  Child  extends  Parent  {
+   String  name  =  "Child";
+
+   public  void  print() { System.out.println( "In Child " + name ); }
+}
+
+class  This  {
+   public static void main( String args[] )   {
+      Parent  parentThis  =  new Child();
+      parentThis.thisFunction();
+
+      Child  childThis  =  new Child();
+      childThis.thisFunction();
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Parent<br>
+In Child Child<br>
+Parent<br>
+In Child Child<br>
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 9, Inheritance Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ super.super and this.
+</center></b>
+
+<pre>
+class GrandParent {
+   public String bother = "GrandParent";   
+}
+
+class Parent extends GrandParent {
+   public String bother = "Parent";
+}
+
+class  Child  extends Parent {
+
+   public String bother = "Child";
+   
+   public void bother( String bother ) {
+      System.out.println( "bother " + bother );
+      System.out.println( "this.bother " + this.bother );
+      System.out.println( "super.bother " + super.bother );
+
+      // super.super is a compile error
+      //System.out.println( super.super.bother );
+   }
+
+   public static void main( String args[] ) {
+      Child plays = new Child();
+      plays.bother( "Hi" );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+bother Hi<br>
+this.bother Child<br>
+super.bother Parent<br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 9, Inheritance Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC5">
+Static Methods
+</a></h3></center>
+<br>
+Static methods reference are resolved statically<br>
+
+
+<pre>
+class  Parent  {
+
+   public  static  void  classFunction()  {
+      System.out.println(  "In Parent"  );
+   }
+
+   public  static  void  inheritMe()  {
+      System.out.println(  "Inherited"  );
+   }
+}
+
+class  Child  extends  Parent  {
+
+   public  static  void  classFunction()  {
+      System.out.println(  "In Child"  );
+   }
+}
+
+class  StaticTest  {
+
+   public static void main( String args[] ) {
+
+      Parent  exam  =  new Child();
+      exam.classFunction();
+
+      Child  question  =  new Child();
+      question.classFunction();
+      question.inheritMe();
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+In Parent<br>
+In Child<br>
+Inherited<br>
+<hr><DIV ALIGN=right><pre><A name="slide14">Doc 9, Inheritance Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC6">
+Access Levels and Inheritance
+</a></h3></center>
+<br>
+Private class members are accessible only in the class they are defined<br>
+
+
+<pre>
+class Private {
+   private String name = "Private";
+
+   public void print() {
+      System.out.println( name );
+   }
+
+   public void tricky( Private argument ) {
+      argument.name = "This access is legal";
+   }
+}
+
+class Excluded extends Private {
+
+   public void cantPrint() {
+      System.out.println( name );    // Compile error
+   }
+}
+
+class PrivateExample {
+   public static void main( String[] args ) {
+
+      Private top = new Private();
+      Private bottom = new Private();
+      top.tricky( bottom );
+      bottom.print();
+   }
+}
+</pre>
+
+<b><center>
+Output (if compile error is removed )
+</center></b>
+This access is legal<br>
+<hr><DIV ALIGN=right><pre><A name="slide15">Doc 9, Inheritance Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Private and Dynamic Method Binding
+</center></b>
+<br>
+Since a private method can not be called from the child, when an inherited
+method (foo) calls the parent private method (Parent.bar), the parent private
+method is always the one called
+
+<pre>
+
+class Madre {
+   public void foo() { 
+      bar(); 
+   }
+
+   private void bar()    { 
+      System.out.println( "Madre bar"); 
+   }
+}
+
+class Hija extends Madre {
+   public void bar()  { 
+      System.out.println( "Hija bar");
+   }
+
+   public void static main( String[] args ) {
+      Hija confundido = new Hija ();
+      confundido.foo();
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Madre bar<br>
+<hr><DIV ALIGN=right><pre><A name="slide16">Doc 9, Inheritance Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Protected Access and Inheritance
+</center></b>
+protected
+
+<dl><dl>
+<dt>Accessible in the package that contains the class
+<dt>Accessible in all subclasses</dl></dl>
+
+
+<pre>
+package Botany;
+
+public class Protected {
+   protected String name = "Protected";
+}
+
+package Botany;
+
+public class NoRelation {
+   public  void  SampleAccess( Protected accessOK )  {
+      accessOK.name  =  "This is legal";
+   }
+}
+
+package  Tree;
+
+public class NoRelationEither {
+   public  void  SampleAccess( Botany.Protected noAccess)  {
+      noAccess.name  =  "This is a compile Error";
+   }
+}
+
+package  Tree;
+
+public class Child  extends  Botany.Protected {
+   public  void  SampleAccess( Botany.Protected noAccess,
+                           Child  accessOK)  {
+      name = "This is legal, I am related";
+      noAccess.name  =  "This is a compile Error";
+      accessOK.name  =  "This is legal";
+   }
+}
+<hr><DIV ALIGN=right><pre><A name="slide17">Doc 9, Inheritance Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Protected Access and Inheritance: The Rules<a
+href="inherit_fn.html#fn0">[1]</a>
+</center></b>
+<br>
+Let C be a class with a protected member or constructor.<br>
+<br>
+Let S be a subclass of C in a different package.<br>
+<br>
+The declaration of the use of the protected member or constructor occurs in
+S.<br>
+<br>
+If the access is of a protected member, let Id be its name<br>
+
+
+<dl><dl>
+<dt>If the access is by a field access expression of the form super.ID, then
+the access is permitted
+<dt>
+<dt>If the access is by a qualified name Q.Id, where Q is a type name, then the
+access is permitted if and only if Q is S or a subclass of S.
+<dt>
+<dt>If the access is by a qualified name Q.Id, where Q is an expression then
+the access is permitted if and only if the type of the expression Q is S or a
+subclass of S
+<dt>
+<dt>If the access is by a field access expression E.Id, then the access is
+permitted if and only if the type of E is S or a subclass of S
+<dt><hr><DIV ALIGN=right><pre><A name="slide18">Doc 9, Inheritance Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV></dl></dl>
+
+<b><center>
+ Package Access and Inheritance
+</center></b>
+No Explicit Access
+
+<dl><dl>
+<dt>Accessible in the package that contains the class
+<dt>
+<dt>Not accessible outside the package that contains the class</dl></dl>
+
+
+<pre>
+package Botany;
+
+public class NoExplicit {
+   String name = "No explicit access level given";
+}
+
+package Botany;
+
+public class NoRelation {
+   public  void  SampleAccess( NoExplicit accessOK )  {
+      accessOK.name  =  "This is legal";
+   }
+}
+
+package  Tree;
+
+public class NoRelationEither {
+   public  void  SampleAccess( Botany.NoExplicit noAccess)  {
+      noAccess.name  =  "This is a compile Error";
+   }
+}
+
+package  Tree;
+
+public class Child  extends  Botany.NoExplicit {
+   public  void  SampleAccess( Botany.NoExplicit noAccess,
+                           Child  alsoNoAccess)  {
+      name = "I am related, but this is NOT LEGAL";
+      noAccess.name  =  "This is a compile Error";
+      alsoNoAccess.name  =  "This is a compile Error";
+   }
+}
+<hr><DIV ALIGN=right><pre><A name="slide19">Doc 9, Inheritance Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Inheritance of Access Levels
+</center></b>
+<br>
+The access modifier of an overriding method must provide at least as much
+access as the overridden method<br>
+
+
+<b><center>
+Note
+</center></b>
+<br>
+A private method is not accessible to subclasses, so can not be overridden in
+the technical sense.<br>
+<br>
+Thus a subclass can declare a method with the same signature as a private
+method in one of its superclasses and there is no requirement that the return
+type or throws clause of the method bear any relationship to those of the
+private method in the superclass<br>
+
+
+<pre>
+class Parent
+   {
+   protected void foo()  {};
+
+   public void bar() {};
+
+   private void noSeeMe() {};
+   }
+
+class Child extends Parent
+   {
+   public void foo() {};         // OK
+
+   protected void bar() {};      // Compile Error
+
+   public int noSeeMe() throws IOException{ return 5;};   //OK
+
+   }
+<hr><DIV ALIGN=right><pre><A name="slide20">Doc 9, Inheritance Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Rules Are Different for Fields
+</center></b>
+
+
+<pre>
+class Parent
+   {
+   protected int foo;
+
+   public int bar;
+   }
+
+class Child extends Parent
+   {
+   public int foo;         // OK
+
+   protected int bar;      // OK
+   }
+
+<hr><DIV ALIGN=right><pre><A name="slide21">Doc 9, Inheritance Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC7">
+Inheritance and Final
+</a></h3></center>
+<br>
+The final modifier provides:<br>
+
+
+<dl><dl>
+<dt>Security
+<dt>
+<dt>Performance optimizations
+<dt></dl></dl>
+A class declared to be final, can not have any subclasses<br>
+<br>
+
+
+<pre>
+final  class  EndOfTheLine  {
+
+   int  noSubclassPossible;
+
+   public  void  aFunction()  {
+      System.out.println(  "Hi Mom"  );
+   }
+}
+</pre>
+
+
+<pre>
+class  ThisWillNotWork  extends  EndOfTheLine   {
+   int  ohNo;
+}
+
+</pre>
+Does
+not compile<br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide22">Doc 9, Inheritance Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Final Method
+</center></b>
+<br>
+A final method can not be overwritten<br>
+
+
+<pre>
+class  Parent  {
+
+   public  final  void  theEnd()  {
+      System.out.println(  "This is it"  );
+   }
+
+   public  void  normal()  {
+      System.out.println(  "In parent"  );
+   }
+}
+
+class  Child  extends  Parent  {
+
+   public  void  theEnd()     {         // Compile Error
+      System.out.println(  "Two Ends?"  );
+   }
+
+   public  void  normal()  {
+      System.out.println(  "In Child"  );
+   }
+}
+</pre>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide23">Doc 9, Inheritance Slide # 23</A><A href="slide23.ram"><!slide23 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC8">
+Constructors and Inheritance
+</a></h3></center>
+
+
+<pre>
+class  Parent  {
+
+   public  Parent()  {
+      System.out.println(  "In Parent"  );
+   }
+}
+
+class  Child  extends  Parent  {
+
+   public  Child()  {
+      System.out.println(  "In Child"  );
+   }
+
+   public Child( String notUsed ) {
+      System.out.println(  "In Child with argument"  );
+   }
+}
+
+class  Constructors  {
+
+   public static void main( String args[] ) {
+      System.out.println(  "Construct Parent"  );
+      Parent  sleepy   =  new Parent();
+
+      System.out.println(  "Construct Child"  );
+      Child  care  =  new Child();
+      care  =  new Child( "Try Me" );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+Construct Parent
+In Parent
+Construct Child
+In Parent
+In Child
+In Parent
+In Child with argument
+<hr><DIV ALIGN=right><pre><A name="slide24">Doc 9, Inheritance Slide # 24</A><A href="slide24.ram"><!slide24 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Calling Other Constructors
+</center></b>
+
+
+<pre>
+class  Parent  {
+
+   public  Parent(  )  {
+      System.out.println(  "In Parent, No Argument"  );
+   }
+
+   public  Parent(  String  message  )  {
+      System.out.println(  "In Parent"  +  message  );
+   }
+}
+
+class  Child  extends  Parent  {
+
+   public  Child( String  message,  int  value  )  {
+      this(  message  );                      // if occurs must be first
+      System.out.println(  "In Child"  );
+   }
+
+   public  Child( String  message  )  {
+      super(  message  );      // if occurs must be first
+      System.out.println(  "In Child"  +  message  );
+   }
+}
+
+class  Constructors  {
+   public static void main( String args[] ) {
+      System.out.println(  "Construct Child"  );
+      Child  care  =  new Child( "&gt;Start from Child&lt;", 5 );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Construct Child<br>
+In Parent&gt;Start from Child&lt;<br>
+In Child&gt;Start from Child&lt;<br>
+In Child<br>
+<hr><DIV ALIGN=right><pre><A name="slide25">Doc 9, Inheritance Slide # 25</A><A href="slide25.ram"><!slide25 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC9">
+Class Object
+</a></h3></center>
+<br>
+All classes inherit from Object<br>
+
+
+<dl><dl>
+<dt>class  Parent  {
+<dt>
+<dd>int  size;
+<dt>}</dl></dl>
+
+<pre>
+
+</pre>
+Is
+short hand for <br>
+
+
+<dl><dl>
+<dt>class  Parent  extends  Object  {
+<dt>
+<dd>int  size;
+<dt>}</dl></dl>
+
+
+<pre>
+class  Parent  {
+   int  size;
+}
+
+class  TestObject  {
+
+   public static void main( String args[] ) {
+
+      Parent  watchThis  =  new Parent();
+
+      int  myHash  =  watchThis.hashCode();  
+
+      System.out.println(  myHash  );
+
+         // Where does hashCode come from?
+   }
+}
+<hr><DIV ALIGN=right><pre><A name="slide26">Doc 9, Inheritance Slide # 26</A><A href="slide26.ram"><!slide26 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Object's Methods (minus thread related)
+</center></b>
+<br>
+clone()
+
+<dl><dl>
+<dt>Creates a clone of the object.</dl></dl>
+<br>
+equals(Object)
+
+<dl><dl>
+<dt>Compares two Objects for equality.
+<dt>Uses "==" to test for equality</dl></dl>
+<br>
+finalize()
+
+<dl><dl>
+<dt>Code to perform when this object is garbage collected.</dl></dl>
+<br>
+getClass()
+
+<dl><dl>
+<dt>Returns the Class of this Object.</dl></dl>
+<br>
+hashCode()
+
+<dl><dl>
+<dt>Returns a hashcode for this Object.</dl></dl>
+<br>
+toString()
+
+<dl><dl>
+<dt>Returns a String that represents the value of this Object.</dl></dl>
+<br>
+If a class needs a implementation of equals which differs from the default
+"equals" the class should override both equals and hashCode<br>
+<br>
+If two different objects satisfy the equals method, the hashCode should return
+the same value for both objects<br>
+<hr><DIV ALIGN=right><pre><A name="slide27">Doc 9, Inheritance Slide # 27</A><A href="slide27.ram"><!slide27 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Dangerous and Advanced Material
+</center></b>
+
+
+<pre>
+import sdsu.io.Console;
+
+class Foobar {
+   public String name = "Skip if this confuses you";
+}
+
+class DealingWithClasses {
+   public static void main( String[] arguments ) throws 
+         ClassNotFoundException, IllegalAccessException, 
+         InstantiationException {
+
+      Foobar  example = new Foobar();
+
+      Console.println( example.getClass().getName() );
+      Console.println( example.getClass().getSuperclass() );
+
+      // Stop reading while it is still safe
+      // Creating  an object from a string
+      example = (Foobar) Class.forName( "Foobar" ).newInstance();
+
+      String  whichClass = "java.util.Vector";
+
+      Object interesting = Class.forName( whichClass ).newInstance();
+      Console.println( interesting.getClass().getName() );
+      
+      whichClass = Console.readLine( "Enter a class name" );
+      interesting = Class.forName( whichClass  ).newInstance();
+      Console.println( interesting.getClass().getName() );
+   }
+}
+
+<hr><DIV ALIGN=right><pre><A name="slide28">Doc 9, Inheritance Slide # 28</A><A href="slide28.ram"><!slide28 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Casting and Classes
+</center></b>
+
+
+<pre>
+class  Parent  {  int  data;  }
+
+class  Child  extends  Parent  {  String  name;  }
+
+class  Uncle  {  String  rich;  }
+
+class  Casting {
+
+   public static void main( String args[] )  {
+      Object  object;
+      Parent  parent;
+      Child  child  =  new Child();
+      Uncle  uncle;
+
+      parent  =  child;
+      object  =  child;
+      parent  =  (Parent)  object;
+      child  =  (Child)  object;
+
+      uncle  =  (Uncle)  object;   //Runtime exception
+      }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+java.lang.ClassCastException: Child<br>
+        at Casting.main(All.java:21)<br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide29">Doc 9, Inheritance Slide # 29</A><A href="slide29.ram"><!slide29 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC10">
+Abstract Classes
+</a></h3></center>
+
+
+<pre>
+abstract  class  NoObjects  {
+
+   int  noDirectObjectPossible  =  5;
+
+   public  void  aFunction()  {
+      System.out.println(  "Hi Mom"  );
+   }
+
+   public  abstract  void  subClassMustImplement(  int  foo  );
+}
+
+class Concrete  extends  NoObjects  {
+
+   public  void  subClassMustImplement(  int  foo  )  {
+      System.out.println(  "In Concrete"  );
+   }
+}
+
+class  AbstractClasses  {
+
+   public static void main( String args[] ) {
+      NoObjects  useful  =  new  Concrete();
+      Concrete  thisWorks  =  new  Concrete();
+
+      useful.subClassMustImplement( 10 );
+</pre>
+
+
+<pre>
+      System.out.println(  thisWorks.noDirectObjectPossible  );
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+In Concrete<br>
+5<br>
+<br>
+</body></html><br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall97/cs535/notes/inherit/inherit.html&width=0&type=alt>
+</sub> visitors since 29-Sep-97
+</center>
+

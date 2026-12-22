@@ -1,0 +1,889 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 32, A Simple Transaction Example
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		A Simple Transaction Example
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../agent/agent.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../moreAct/moreAct.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 02-May-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 32, A Simple Transaction Example </H3></CENTER>
+<UL>
+<A HREF="simpleTrans.html#Heading1">A Simple Transaction Example</A><BR>
+<UL>
+<A HREF="simpleTrans.html#Heading2">Running the Example</A><BR>
+<UL>
+<A HREF="simpleTrans.html#Heading3">No Package</A><BR>
+<UL>
+<A HREF="simpleTrans.html#Heading4">Files</A><BR>
+<A HREF="simpleTrans.html#Heading5">Command to Run with No Packages</A><BR>
+</UL>
+<A HREF="simpleTrans.html#Heading6">Using Packages</A><BR>
+<UL>
+<A HREF="simpleTrans.html#Heading7">Files</A><BR>
+<A HREF="simpleTrans.html#Heading8">Command to Run with Packages</A><BR>
+</UL>
+<A HREF="simpleTrans.html#Heading9">Rohan &amp; Moria</A><BR>
+</UL>
+<A HREF="simpleTrans.html#Heading10">Source Code</A><BR>
+<UL>
+<A HREF="simpleTrans.html#Heading11">ClientLauncher</A><BR>
+<A HREF="simpleTrans.html#Heading12">TransactionClient</A><BR>
+<A HREF="simpleTrans.html#Heading13">NoParticipant</A><BR>
+<A HREF="simpleTrans.html#Heading14">YesParticipant</A><BR>
+<A HREF="simpleTrans.html#Heading15">Service Script &#8211; startJini</A><BR>
+<A HREF="simpleTrans.html#Heading16">Policy File</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<BR>Past
+lecture notes.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 32, A Simple Transaction Example Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+A
+Simple Transaction Example
+</H1>
+<BR>This
+is a simple example that uses the transaction manager. The classes and files
+are involved:
+<BR><BR><A HREF="simpleTrans.html#_Ref450297166">ClientLauncher<a name="_Hlt450297173"></a><A NAME="Index1"></A></A><BR>
+
+<dl><dl>
+<dt>This
+class uses multicast discovery to contact a Jini lookup service that belongs to
+a group. Once it discovers the lookup service it creates an instance
+TransactionClient, passing a remote reference to the lookup manager to the
+TransactionClient object.
+</dl></dl>
+<BR><A HREF="simpleTrans.html#_Ref450297194">TransactionClient<A NAME="Index2"></A></A><BR>
+
+<dl><dl>
+<dt>Extracts
+a remote reference for the transaction manager from the Jini lookup service.
+When mahalo, the transaction manager, is started the 
+-Dcom.sun.jini.mahalo.managerName
+flag provides the name of the transaction manager in the lookup service.
+TransactionClient performs two different transactions. The first with three
+YesParticipants and the second with two YesParticipants and a NoParticipant.
+Since the second transaction has a NoParticipant, an exception is thrown.
+</dl></dl>
+<BR><A HREF="simpleTrans.html#_Ref450297207">YesParticipant<A NAME="Index3"></A></A><BR>
+
+<dl><dl>
+<dt>Implements
+the four TransactionParticipant methods. Prints a message each time a method is
+called. Always accepts a transaction. Since this class has no state, its
+prepare method should return NOTCHANGED. However, to show operation of the
+transaction manager, it returns PREPARED. 
+</dl></dl>
+<BR><A HREF="simpleTrans.html#_Ref450297217">NoParticipant<A NAME="Index4"></A></A><BR>
+
+<dl><dl>
+<dt>Implements
+the four TransactionParticipant methods. Prints a message each time a method is
+called. Always rejects a transaction.
+</dl></dl>
+<BR><A HREF="simpleTrans.html#_Ref450297227">Service Script &#8211; startJini<a name="_Hlt450297298"></a>
+<a name="_Hlt450297266"></a>
+<A NAME="Index5"></A></A><BR>
+
+<dl><dl>
+<dt>This
+script file starts an http server, rmid, reggie, and mahalo. Sleep is used
+between starting rmid, reggie and mahalo to insure the previous service is
+running. The script uses the following file structure. The directory
+~whitney/jini_data contains the policy file for the services in the file
+policy. The directory ~whitney/jini_data/jini_logs is used for the logs of the
+jini services in the subdirectories ~whitney/jini_data/jini_logs/rmid,
+~whitney/jini_data/jini_logs/mahalo, ~whitney/jini_data/jini_logs/reggie. The
+directory ~whitney/jini_data/jini_http_root contains the files the http server
+can access. The script uses a number of variables. The values of these
+variables when run on rohan.sdsu.edu from the whitney account are given below. 
+
+<dt>httpPort=8789;
+<dt>rmidPort=8689;
+<dt>user=whitney
+<dt>jiniDir=/opt/jini1_0/lib
+<dt>jiniLog=/home/ma/whitney/jini_data/jini_logs
+<dt>jiniData=/home/ma/whitney/jini_data
+<dt>jiniHTTPRoot
+=/home/ma/whitney/jini_http_root
+
+<dt>host=rohan.sdsu.edu
+<dt>groupName=whitney.rohan.sdsu.edu
+<dt>codebase=http://rohan.sdsu.edu:8789</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 32, A Simple Transaction Example Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Running
+the Example</H2>
+<A NAME="Heading3"></A><H3 ALIGN=CENTER>
+No
+Package</H3>
+<A NAME="Heading4"></A><H4 ALIGN=CENTER>
+Files</H4>
+<BR>/opt/java/jre/lib/ext/<BR>
+
+<dl><dl>
+<dt>The
+table below contains the files in this directory. Being in this location makes
+the jar files below extensions to java 1.2 on rohan. This means that these jar
+file do not have to be in your classpath to use classes in the jar files. In
+particular, jini clients will have access to all the jini files. Hence, clients
+will not have to dynamically download the 
+reggie-dl.jar,
+mahalo-dl.jar files. This was done to make developing jini programs on rohan a
+bit easier (so you don&#8217;t need for the http server to be working correctly).
+</dl></dl>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="117">
+      <COL width="130">
+      <COL width="202">
+</COLGROUP>
+<TR>
+<TD WIDTH=117 >
+iiimp.jar<BR>
+</TD>
+<TD WIDTH=130 >
+mahalo.jar<BR>
+</TD>
+<TD WIDTH=202 >
+sdsuLibJKD12.jar<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=117 >
+jini-core.jar<BR>
+</TD>
+<TD WIDTH=130 >
+outrigger.jar<BR>
+</TD>
+<TD WIDTH=202 >
+sun-util.jar<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=117 >
+jini-ext.jar<BR>
+</TD>
+<TD WIDTH=130 >
+reggie.jar<BR>
+</TD>
+<TD WIDTH=202 >
+transient-outrigger.jar<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>/home/ma/whitney/jini_data/<BR>
+
+<dl><dl>
+<dt>Contains
+the file &#8220;policy&#8221;, which is policy file used by the jini services
+</dl></dl>
+<BR>/home/ma/whitney/jini_data/jini_logs/<BR>
+
+<dl><dl>
+<dt>Contains
+the subdirectories mahalo, reggie, rmid which are used by the Jini services to
+store the log files. This is set up in the startJini script
+</dl></dl>
+<BR>/home/ma/whitney/jini_data/jini_http_root/<BR>
+
+<dl><dl>
+<dt>Contains
+the files: NoParticipant_Stub.class, YesParticipant_Stub.class, reggie-dl.jar,
+mahalo-dl.jar. These files are downloaded on demand to clients by the http
+server. These stub files were moved here after the stubs were generated. 
+</dl></dl>
+<BR>/home/ma/whitney/jini/examples/transaction/noPackage/<BR>
+
+<dl><dl>
+<dt>Before
+compiling the example this directory contains the files in the table below.
+</dl></dl>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="198">
+      <COL width="211">
+</COLGROUP>
+<TR>
+<TD WIDTH=198 >
+ClientLauncher.java<BR>
+</TD>
+<TD WIDTH=211 >
+TransactionClient.java<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=198 >
+NoParticipant.java<BR>
+</TD>
+<TD WIDTH=211 >
+YesParticipant.java<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>/home/ma/whitney/bin/<BR>
+
+<dl><dl>
+<dt>Contains
+the script file startJini. The directory is in my path.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 32, A Simple Transaction Example Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading5"></A><H4 ALIGN=CENTER>
+Command
+to Run with No Packages
+</H4>
+<BR>
+<UL>
+<LI>   Start
+the Jini services
+</UL>
+<dl><dl>
+<dt>This
+is done by running the script startJini. This is not done in the directory that
+contains the class files for the example. This only needs to be done once.
+</dl></dl>
+<UL>
+<LI>   Compile
+the .java files
+</UL>
+<dl><dl>
+<dt>In
+/home/ma/whitney/jini/examples/transaction/noPackage I compiled the files using:
+</dl></dl>
+<BR>
+
+<PRE>
+   javac *.java
+</PRE>
+<UL>
+<LI>   Create
+the stub &amp; skeleton class files
+</UL>
+<dl><dl>
+<dt>The
+transaction manager sends message to all TransactionParticipants. The
+TransactionParticipants interface extends java.rmi.Remote. This means all
+TransactionParticipants need stubs and skeletons. This is done in this example
+using the commands below. Note for some reason that I do not understand, I have
+to add the jini jar files to my path for rmic to generate the stubs and
+skeleton classes for any jini code. Since the jini jar files are extensions to
+the JVM I should not have to do this. 
+</dl></dl>
+
+<PRE>
+
+   rmic NoParticipant
+   rmic YesParticipant
+</PRE>
+<UL>
+<LI>   Copy
+the stub classes to the http root directory
+</UL>
+<dl><dl>
+<dt>I
+used the following command to do this. This assumes the current directory is
+/home/ma/whitney/jini/examples/transaction/noPackage
+</dl></dl>
+
+<PRE>
+   cp *stub.class /home/ma/whitney/jini_data/jini_http_root/
+</PRE>
+<UL>
+<LI>   Run
+the example
+</UL>
+<dl><dl>
+<dt>I
+used the following command. It assumes the group of my reggie is
+whitney.rohan.sdsu.edu.
+</dl></dl>
+
+<PRE>
+   java ClientLauncher &#8211;group=whitney.rohan.sdsu.edu
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 32, A Simple Transaction Example Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Using
+Packages
+</H3>
+I
+ran the example placing the classes in a package. The package for all four
+classes is whitney.jini.examples.transaction.
+<BR><BR>
+<A NAME="Heading7"></A><H4 ALIGN=CENTER>
+Files</H4>
+<BR>/opt/java/jre/lib/ext/<BR>
+
+<dl><dl>
+<dt>The
+table below contains the files in this directory. This makes the jar files
+below extensions to java 1.2 on rohan. This means that these jar files do not
+have to be in your classpath to use classes in the jar files. In particular,
+jini clients will have access to all the jini files. Hence, clients will not
+have to dynamically download the 
+reggie-dl.jar,
+mahalo-dl.jar files. This was done to make developing jini programs on rohan a
+bit easier (reduce need for the http server to be working correctly).
+</dl></dl>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="117">
+      <COL width="130">
+      <COL width="202">
+</COLGROUP>
+<TR>
+<TD WIDTH=117 >
+iiimp.jar<BR>
+</TD>
+<TD WIDTH=130 >
+mahalo.jar<BR>
+</TD>
+<TD WIDTH=202 >
+sdsuLibJKD12.jar<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=117 >
+jini-core.jar<BR>
+</TD>
+<TD WIDTH=130 >
+outrigger.jar<BR>
+</TD>
+<TD WIDTH=202 >
+sun-util.jar<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=117 >
+jini-ext.jar<BR>
+</TD>
+<TD WIDTH=130 >
+reggie.jar<BR>
+</TD>
+<TD WIDTH=202 >
+transient-outrigger.jar<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>/home/ma/whitney/jini_data/<BR>
+
+<dl><dl>
+<dt>Contains
+the file &#8220;policy&#8221;, which is policy file used by the jini services
+</dl></dl>
+<BR>/home/ma/whitney/jini_data/jini_logs/<BR>
+
+<dl><dl>
+<dt>Contains
+the subdirectories mahalo, reggie, rmid which are used by the Jini services to
+store the log files. This is set up in the startJini script
+</dl></dl>
+<BR>/home/ma/whitney/jini_data/jini_http_root/<BR>
+
+<dl><dl>
+<dt>Contains
+the files: reggie-dl.jar, mahalo-dl.jar. These files are downloaded on demand
+to clients by the http server. 
+</dl></dl>
+<BR>/home/ma/whitney/jini_data/jini_http_root/whitney/jini/examples/transaction/<BR>
+
+<dl><dl>
+<dt>Contains
+the files: NoParticipant_Stub.class and YesParticipant_Stub.class. These stub
+files were moved here after the stubs were generated. 
+</dl></dl>
+/home/ma/whitney/jini/examples/transaction/<BR>
+
+<dl><dl>
+<dt>Before
+compiling the example this directory contains the files in the table below.
+</dl></dl>
+<BR>
+<TABLE >
+<COLGROUP>
+      <COL width="198">
+      <COL width="211">
+</COLGROUP>
+<TR>
+<TD WIDTH=198 >
+ClientLauncher.java<BR>
+</TD>
+<TD WIDTH=211 >
+TransactionClient.java<BR>
+</TD>
+</TR>
+<TR>
+<TD WIDTH=198 >
+NoParticipant.java<BR>
+</TD>
+<TD WIDTH=211 >
+YesParticipant.java<BR>
+</TD>
+</TR>
+</TABLE>
+<BR>/home/ma/whitney/bin/<BR>
+
+<dl><dl>
+<dt>Contains
+the script file startJini. The directory is in my path.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 32, A Simple Transaction Example Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading8"></A><H4 ALIGN=CENTER>
+Command
+to Run with Packages
+</H4>
+<BR>
+<UL>
+<LI>   Start
+the Jini services
+</UL>
+<dl><dl>
+<dt>This
+is done by running the script startJini. This is not done in the directory that
+contains the class files for the example. This only needs to be done once.
+</dl></dl>
+<UL>
+<LI>   Compile
+the .java files
+</UL>
+<dl><dl>
+<dt>In
+/home/ma/whitney/jini/examples/transaction/ I compiled the files using:
+</dl></dl>
+<BR>
+
+<PRE>
+   javac *.java
+</PRE>
+<UL>
+<LI>   Create
+the stub &amp; skeleton class files
+</UL>
+<dl><dl>
+<dt>The
+transaction manager sends message to all TransactionParticipants. The
+TransactionParticipants interface extends java.rmi.Remote. This means all
+TransactionParticipants need stubs and skeletons. This is done in this example
+using the commands below. Note for some reason that I do not understand, I have
+to add the jini jar files to my path for rmic to generate the stubs and
+skeleton classes for any jini code. Since the jini jar files are extensions to
+the JVM I should not have to do this. 
+</dl></dl>
+
+<PRE>
+
+   rmic whitney.jini.examples.transaction.NoParticipant
+   rmic whitney.jini.examples.transaction.YesParticipant
+</PRE>
+<UL>
+<LI>   Copy
+the stub classes to the http root directory
+</UL>
+<dl><dl>
+<dt>I
+used the following command to do this. This assumes the current directory is
+/home/ma/whitney/jini/examples/transaction/noPackage
+</dl></dl>
+
+<PRE>
+   cp *stub.class ~/jini_data/jini_http_root/whitney/jini/examples/transaction
+</PRE>
+<UL>
+<LI>   Run
+the example
+</UL>
+<dl><dl>
+<dt>I
+used the following command. It assumes the group of my reggie is
+whitney.rohan.sdsu.edu.
+
+<dt>
+<dd>java
+whitney.jini.examples.transaction.ClientLauncher
+&#8211;group=whitney.rohan.sdsu.edu
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 32, A Simple Transaction Example Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Rohan
+&amp; Moria
+</H3>
+<BR>I
+was able to run the example on rohan. This means the Jini services were running
+on rohan and the ClientLauncher was run on rohan. When I ran the ClientLauncher
+on moria, it found the reggie service on rohan, but an exception was thrown
+when the client tried to contact the transaction manager. This appears to be a
+problem with the host names of the machines not being properly read by the java
+VM.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 32, A Simple Transaction Example Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading10"></A><H2 ALIGN=CENTER>
+Source
+Code
+<a name="_Ref450297166"></a></H2>
+<A NAME="Heading11"></A><H3 ALIGN=CENTER>
+ClientLauncher<A NAME="Index6"></A></H3>
+
+<PRE>
+
+import java.io.IOException;
+import java.rmi.RMISecurityManager;
+import net.jini.core.discovery.LookupLocator;    
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.discovery.DiscoveryEvent;
+import net.jini.discovery.DiscoveryListener;
+import net.jini.discovery.LookupDiscovery;
+import sdsu.util.ProgramProperties;
+public class ClientLauncher  implements DiscoveryListener
+   {
+   public static void main (String[] args) throws Exception
+      {
+      System.setSecurityManager (new RMISecurityManager ());
+      ProgramProperties flags = new ProgramProperties( args);
+      if ( !flags.containsKey(  "group") )
+         {
+         System.out.println( "Usage: java ClientLauncher -group=groupName" );
+         System.exit(0);
+         }
+      String groupsString = flags.getString( "group" );
+      new ClientLauncher( groupsString );
+      Thread.currentThread().sleep( 1000 * 60 * 2 );
+      }
+   
+   public ClientLauncher( String group ) throws IOException
+      {
+      String[] serverGroup = { group };
+      LookupDiscovery findAllLookupServices = 
+         new LookupDiscovery( serverGroup );
+      
+      findAllLookupServices.addDiscoveryListener( this );
+      }
+   
+   public void discovered(DiscoveryEvent lookupService ) 
+      {
+      startClient( lookupService);
+      }
+   public void discarded(DiscoveryEvent lookupService) 
+      {
+      }
+   private void startClient( DiscoveryEvent event) 
+      {
+      try 
+         {
+         ServiceRegistrar lookupServices[] = event.getRegistrars();
+         if ( lookupServices.length &gt; 0 )
+            {
+            TransactionClient aClient = new TransactionClient( lookupServices[0] );
+            }
+         } 
+      catch (Exception lookupProblem) 
+         {
+         lookupProblem.printStackTrace();
+         }
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 32, A Simple Transaction Example Slide # 9</A><!firstVideo9></pre></DIV><a name="_Ref450297194"></a>
+</PRE>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+TransactionClient<A NAME="Index7"></A></H3>
+
+<PRE>
+
+import java.rmi.RemoteException;
+import net.jini.core.entry.Entry;
+import net.jini.core.lease.Lease;
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.core.transaction.server.TransactionManager.Created;
+import net.jini.core.transaction.server.TransactionManager;
+import net.jini.lookup.entry.Name;
+public class TransactionClient
+   {
+   TransactionManager manager;
+   public TransactionClient( ServiceRegistrar registrar ) throws RemoteException
+      {
+      System.out.println( "New Client" );
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("TransactionManager");
+      ServiceTemplate template = new ServiceTemplate (null, null, serverAttributes);
+      System.out.println( "Get Transaction M" );
+      manager = (TransactionManager) registrar.lookup (template);
+      if (manager == null )
+         System.out.println( "Null manager" );
+      else
+         {
+         System.out.println( "Got a good manager" );
+         startExample();
+         }
+      }
+      
+   public void startExample()
+      {
+      try
+         {
+         System.out.println( "Start transcation with three YesParticipants" );
+         Created leasedTransaction = manager.create( 1000 * 60 * 2 );
+         
+         manager.join( leasedTransaction.id, new YesParticipant( "A"), 0 );
+         manager.join( leasedTransaction.id, new YesParticipant( "B"), 0 );
+         manager.join( leasedTransaction.id, new YesParticipant( "C"), 0 );
+         System.out.println( "Start commit" );
+         manager.commit( leasedTransaction.id );
+                  
+         Thread.sleep( 1000 * 10 );
+         
+         System.out.println( "Start transcation with 2 YesParticipants &amp; 1 no" );
+         leasedTransaction = manager.create( 1000 * 60 * 2 );
+         
+         manager.join( leasedTransaction.id, new YesParticipant( "D"), 0 );
+         manager.join( leasedTransaction.id, new NoParticipant( "E"), 0 );
+         manager.join( leasedTransaction.id, new YesParticipant( "F"), 0 );
+         System.out.println( "Start commit" );
+         manager.commit( leasedTransaction.id );
+                  
+         System.out.println( "Good bye" );
+         }
+         
+      catch (Exception leaseDenied )
+         {
+         leaseDenied.printStackTrace();
+         }
+      }      
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 32, A Simple Transaction Example Slide # 10</A><!firstVideo10></pre></DIV><a name="_Ref450297217"></a>
+</PRE>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+NoParticipant<A NAME="Index8"></A></H3>
+
+<PRE>
+
+import net.jini.core.transaction.server.TransactionManager;
+import net.jini.core.transaction.server.TransactionParticipant;
+import java.rmi.server.UnicastRemoteObject;
+import java.rmi.RemoteException;
+public class NoParticipant extends UnicastRemoteObject implements TransactionParticipant
+   {
+   String name;
+   
+   public NoParticipant( String aName ) throws RemoteException
+      {
+      super();
+      name = aName;
+      }
+   public synchronized void abort(TransactionManager mgr, long transactionID) 
+      {
+      System.out.println( "Abort called on NoParticipant " + name );
+      }
+      
+   public synchronized void commit(TransactionManager mgr, long transactionID) 
+      {
+      System.out.println( "Commit called on NoParticipant " + name );
+      }
+      
+   public int prepare(TransactionManager mgr, long transactionID) 
+      {
+      System.out.println( "Prepare called on NoParticipant " + name );
+      return ABORTED;
+      }
+   public int prepareAndCommit(TransactionManager mgr, long transactionID) 
+      {
+      System.out.println( "prepare &amp; commit called on NoParticipant " + name );
+      int result = prepare( mgr, transactionID );
+      if ( result == PREPARED )
+         {
+         commit(  mgr, transactionID );
+         result = COMMITTED;
+         }
+      return result;
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 32, A Simple Transaction Example Slide # 11</A><!firstVideo11></pre></DIV><a name="_Ref450297207"></a>
+</PRE>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+YesParticipant<A NAME="Index9"></A></H3>
+
+<PRE>
+
+import net.jini.core.transaction.server.TransactionManager;
+import net.jini.core.transaction.server.TransactionParticipant;
+import java.rmi.server.UnicastRemoteObject;
+import java.rmi.RemoteException;
+public class YesParticipant extends UnicastRemoteObject implements TransactionParticipant
+   {
+   String name;
+   
+   public YesParticipant( String aName ) throws RemoteException
+      {
+      super();
+      name = aName;
+      }
+      
+   public synchronized void abort(TransactionManager mgr, long transactionID) 
+      {
+      System.out.println( "Abort called on YesParticipant " + name );
+      }
+      
+   public synchronized void commit(TransactionManager mgr, long transactionID) 
+      {
+      System.out.println( "Commit called on YesParticipant " + name );
+      }
+      
+   public int prepare(TransactionManager mgr, long transactionID) 
+      {
+      System.out.println( "Prepare called on YesParticipant " + name );
+      return PREPARED;
+      }
+   public int prepareAndCommit(TransactionManager mgr, long transactionID) 
+      {
+      System.out.println( "prepare &amp; commit called on YesParticipant " + name );
+      int result = prepare( mgr, transactionID );
+      if ( result == PREPARED )
+         {
+         commit(  mgr, transactionID );
+         result = COMMITTED;
+         }
+      return result;
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 32, A Simple Transaction Example Slide # 12</A><!firstVideo12></pre></DIV><a name="_Ref450297227"></a>
+</PRE>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+Service
+Script &#8211; startJini<A NAME="Index10"></A></H3>
+<BR>
+
+<PRE>
+#/bin/csh
+#Start jini services
+set httpPort=8789;
+set rmidPort=8689;
+set user=&#180;whoami&#180;
+set jiniDir=/opt/jini1_0/lib
+set jiniLog=~$user/jini_data/jini_logs
+set jiniData=~$user/jini_data
+set jiniHTTPRoot = $jiniData/jini_http_root
+set host=&#180;hostname&#180;"."&#180;domainname&#180;
+set groupName=&#180;whoami&#180;"."&#180;hostname&#180;"."&#180;domainname&#180;
+set codebase=http://${host}:$httpPort
+java -jar $jiniDir/tools.jar -port $httpPort -dir $jiniHTTPRoot -verbose &amp; 
+echo "http server started"
+echo ""
+echo "Remove old log files"
+echo ""
+rm -Rf $jiniLog/rmid
+rm -Rf $jiniLog/mahalo 
+rm -Rf $jiniLog/reggie 
+rmid  -C-Djava.rmi.server.codebase=$codebase \
+                -C-Djava.rmi.server.hostname=$host \
+                -C-Djava.rmi.activation.port=$rmidPort \
+                -log $jiniLog/rmid -port $rmidPort &amp;
+echo "rmid started"
+echo ""
+sleep 5
+java -Djava.rmi.server.hostname=$host  -Djava.rmi.activation.port=$rmidPort 
+   -jar $jiniDir/reggie.jar $codebase/reggie-dl.jar 
+   $jiniData/policy $jiniLog/reggie $groupName &amp;
+echo "reggie started"
+echo ""
+sleep 5
+java -Djava.rmi.server.hostname=$host  -Djava.rmi.server.codebase=$codebase 
+   -Djava.rmi.activation.port=$rmidPort -Djava.security.policy=$jiniData/policy  
+   -Dcom.sun.jini.mahalo.managerName=TransactionManager 
+   -jar $jiniDir/mahalo.jar $codebase/mahalo-dl.jar 
+   $jiniData/policy $jiniLog/mahalo $groupName &amp;
+echo "mahalo started"
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 32, A Simple Transaction Example Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+<A NAME="Heading16"></A><H3 ALIGN=CENTER>
+Policy
+File<A NAME="Index11"></A></H3>
+<BR>
+
+<PRE>
+grant codebase "file:${java.class.path}" {
+    permission java.io.FilePermission "/export/home/whitney/jini_data/jini_logs/-", 
+      "read,write,delete";
+    permission java.io.FilePermission "&lt;&lt;ALL FILES&gt;&gt;", "read";
+    permission java.lang.RuntimePermission "modifyThreadGroup";
+    permission java.lang.RuntimePermission "modifyThread";
+    permission java.net.SocketPermission "*:1024-", "connect,accept";
+    // for http: codebases
+    permission java.net.SocketPermission "*", "connect,accept";
+    permission java.net.SocketPermission "224.0.1.85", "connect,accept";
+    permission java.util.PropertyPermission "java.rmi.server.hostname", "read";
+    permission java.util.PropertyPermission "com.sun.jini.reggie.*", "read";
+    permission java.util.PropertyPermission "net.jini.discovery.*", "read";
+    permission net.jini.discovery.DiscoveryPermission "*";
+};
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../agent/agent.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/simpleTrans/simpleTrans.html&width=0&type=alt>
+	</SUB> visitors since 02-May-99
+	&nbsp&nbsp&nbsp<A HREF="../moreAct/moreAct.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

@@ -1,0 +1,277 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS535: Doc 8, The Static Issue
+</TITLE></HEAD>
+<BODY>
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU">
+</A>
+</TD><TH>CS 535: Object-Oriented Programming & Design</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Fall Semester, 1997
+<BR>
+Doc 8, The Static Issue</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated 24-Sep-97</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<hr><DIV ALIGN=right><pre><A name="slide1">Doc 8, The Static Issue Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+I have warned people about the use of static. There still seems to be some
+confusion over this issue. I hope the following will remove some of the
+problems over this issue. Now look at the following stack class. I have
+declared the fields as static. What this means is that there will only be
+one copy of the field elements and only one copy of the field topOfStack in
+any program. However we can trick ourselves. I show how we can do that
+on the next slide.<P>
+<PRE>class StackWithStaticData   {
+   private static int[] elements;
+   private static int topOfStack = -1;
+   
+   public StackWithStaticData( int stackSize )  {
+      elements = new int[ stackSize ];
+   }
+   
+   public void push( int item )  {
+      elements[ ++topOfStack ] = item;
+   }
+   
+   public int pop()  {
+      return elements[ topOfStack-- ];
+   }
+   
+   public boolean isEmpty()  {
+      if ( topOfStack &lt 0 )    
+         return true;
+      else
+         return false;
+   }
+}
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 8, The Static Issue Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Here is how we can trick are selves that the class StackWithStaticData is ok. In the
+class test we create only one stack and use its push and pop methods. The output is
+correct. So what is the problem? The next slide illustrates the problem.<BR>
+<BR>
+<PRE>class Test
+   {
+   public  static  void  main( String  args[] ) {
+      StackWithStaticData odd = 
+                  new StackWithStaticData( 10);
+      odd.push(1);
+      odd.push(3);
+      odd.push(5);
+      odd.push(7);
+      
+      while ( !odd.isEmpty() )
+         System.out.println( odd.pop() );
+   }
+}</PRE><BR>
+<BR>
+<CENTER><B>Output<BR>
+</B></CENTER>7<BR>
+5<BR>
+3<BR>
+1<BR>
+<PRE><hr><DIV ALIGN=right><pre><A name="slide3">Doc 8, The Static Issue Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</PRE><BR>
+In this test program I create two stack objects. One called odd the other called even. I
+add numbers to each stack object. However I only print out the elements of the stack
+odd. Notice that the output contains all the numbers I put in both stacks. This is the
+problem with declaring the fields static. There is only one copy of the array elements
+in the program. Each stack object uses the same array. So each time I add an element
+to any stack in a program the element is added to the same array. This is the danger
+when one uses static incorrectly.<BR>
+<BR><PRE>
+class Test
+   {
+   public  static  void  main( String  args[] ) {
+      StackWithStaticData odd = 
+            new StackWithStaticData( 10);
+      StackWithStaticData even = 
+            new StackWithStaticData( 10);<P>
+      odd.push(1);
+      even.push(2);
+      odd.push(3);
+      even.push(4);
+
+      odd.push(5);
+      even.push(8);
+      
+      while ( !odd.isEmpty() )
+         System.out.println( odd.pop() );
+   }
+}</PRE><P>
+<CENTER><B>Output<BR>
+</B></CENTER>8<BR>
+5<BR>
+4<BR>
+3<BR>
+2<BR>
+1<BR>
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 8, The Static Issue Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<PRE> </PRE>Now there are several ways in which one can be tricked into using static. I will
+illustrate one such dangerous path. In the following class there is an error in the
+main program. The error is trying to call the methods push and pop without using
+an object. However when you try to compile the program the error message is
+confusing. The error message states that you cannot reference a non-static from a
+static method. I will illustrate the <B>wrong</B> way to address this error message on the
+next slide.<BR>
+<BR>
+<PRE>class StackWithBadMain   {
+   private  int[] elements;
+   private  int topOfStack = -1;
+   
+   public StackWithBadMain( int stackSize )  {
+      elements = new int[ stackSize ];
+   }
+   
+   public void push( int item )  {
+      elements[ ++topOfStack ] = item;
+   }
+   
+   public int pop()  {
+      return elements[ topOfStack-- ];
+   }
+   
+   public boolean isEmpty()  {
+      if ( topOfStack &lt 0 )    
+         return true;
+      else
+         return false;
+   }
+   public  static  void  main( String  args[] ) {
+      push( 3 );
+      System.out.println( pop() );
+   }
+}
+</PRE><hr><DIV ALIGN=right><pre><A name="slide5">Doc 8, The Static Issue Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+In the following class StackWithBadMainBadFix I use a wrong way to address the
+compile errors produced when compiling the class StackWithBadMain.  By making
+pop and push static the compiler does not complain about the use of pop and push
+in main. This leads us in the wrong direction. Now the compiler complains about
+the use of the array elements and the use of topOfStack in the methods pop and
+push. Again the error message states that we cannot access a non-static in a static
+method. Once we have gone this far the next step seems easy. I show this on the
+next slide.<P>
+<PRE>class StackWithBadMainBadFix   {
+   private  int[] elements;
+   private  int topOfStack = -1;
+   
+   public StackWithBadMainBadFix( int stackSize )  {
+      elements = new int[ stackSize ];
+   }
+   
+   public static void push( int item )  {
+      elements[ ++topOfStack ] = item;
+   }
+   
+   public static int pop()  {
+      return elements[ topOfStack-- ];
+   }
+   
+   public boolean isEmpty()  {
+      if ( topOfStack &lt 0 )    
+         return true;
+      else
+         return false;
+   }
+   public  static  void  main( String  args[] ) {
+      push( 3 );
+      System.out.println( pop() );
+   }
+}
+</PRE><hr><DIV ALIGN=right><pre><A name="slide6">Doc 8, The Static Issue Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+In the class StackWithBadMainWorstFix we have finally satisfied that pesky
+compiler. I have made everything static! The class now compiles without any errors.
+We can even run the program! And it produces correct output. But as we saw earlier
+we do <B>not</B> want to have our data static. The lesson here is that the misleading error
+messages led us astray. We have a working program. However the class is worthless,
+as we can have only one stack in a program. In the next slide I will show the path we
+should take to correct the problem with the class StackWithBadMain.<BR>
+<BR>
+<PRE>class StackWithBadMainWorstFix   {
+   private  static int[] elements;
+   private  static int topOfStack = -1;
+   
+   public StackWithBadMainWorstFix( int stackSize )  {
+      elements = new int[ stackSize ];
+   }
+   
+   public static void push( int item )  {
+      elements[ ++topOfStack ] = item;
+   }
+   
+   public static int pop()  {
+      return elements[ topOfStack-- ];
+   }
+   
+   public boolean isEmpty()  {
+      if ( topOfStack &lt 0 )    
+         return true;
+      else
+         return false;
+   }
+   public  static  void  main( String  args[] ) {
+      push( 3 );
+      System.out.println( pop() );
+   }
+}</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 8, The Static Issue Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+Here is the proper way to correct the problem with the class StackWithBadMain.
+The problem was that we use the methods push and pop without a reference to an
+object. In the main in this class I first create a stack object. Then I send the method
+pop to the object. Notice the only place I have used static is in main. If this doesn't
+resolve the issue of using static please see me.<BR>
+<BR>
+<PRE>class Stack   {
+   private   int[] elements;
+   private   int topOfStack = -1;
+   
+   public Stack( int stackSize )  {
+      elements = new int[ stackSize ];
+   }
+   
+   public void push( int item )  {
+      elements[ ++topOfStack ] = item;
+   }
+   
+   public int pop()  {
+      return elements[ topOfStack-- ];
+   }
+   
+   public boolean isEmpty()  {
+      if ( topOfStack &lt 0 )    
+         return true;
+      else
+         return false;
+   }
+   public  static  void  main( String  args[] ) {
+      Stack odd = new Stack( 5);
+      odd.push( 3 );
+      System.out.println( odd.pop() );
+   }
+}</PRE>
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall97/cs535/notes/static/static.html&width=0&type=alt></sub> visitors since 24-Sep-97
+</center>
+</BODY>
+</HTML>

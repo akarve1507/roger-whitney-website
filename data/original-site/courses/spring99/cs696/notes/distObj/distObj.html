@@ -1,0 +1,532 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 5, Distributed Object Basics
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Distributed Object Basics
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../jrohan/jrohan.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../rmiIntro/rmiIntro.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy; 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 02-Feb-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 5, Distributed Object Basics </H3></CENTER>
+<UL>
+<A HREF="distObj.html#Heading1">Basics in Distributed Object Programming</A><BR>
+<UL>
+<A HREF="distObj.html#Heading2">Client-Dispatcher-Server</A><BR>
+<UL>
+<A HREF="distObj.html#Heading3">Context</A><BR>
+<A HREF="distObj.html#Heading4">Problem</A><BR>
+<A HREF="distObj.html#Heading5">Solution</A><BR>
+<A HREF="distObj.html#Heading6">Structure</A><BR>
+<A HREF="distObj.html#Heading7">Dynamics</A><BR>
+<A HREF="distObj.html#Heading8">Variants</A><BR>
+<A HREF="distObj.html#Heading9">Consequences</A><BR>
+<A HREF="distObj.html#Heading10">Know Uses</A><BR>
+</UL>
+<A HREF="distObj.html#Heading11">Proxy</A><BR>
+<UL>
+<A HREF="distObj.html#Heading12">Structure</A><BR>
+<A HREF="distObj.html#Heading13">The Pattern</A><BR>
+<A HREF="distObj.html#Heading14">Dynamics</A><BR>
+<A HREF="distObj.html#Heading15">Reasons for Object Proxies</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+<b><center>
+References
+</center></b>
+<I>Pattern-Oriented
+Software: A System of Patterns
+</I>,
+Buschman, Meunier, Rohnert, Sommerlad, Stal, 1996, pp. 323-338
+(Client-Dispacther-Server), pp. 263-275 (Proxy)
+<BR><BR><I>Design
+Patterns: Elements of Reusable Object-Oriented Software
+</I>,
+Gamma, Helm, Johnson, Vlissides, 1995, pp. 207-218 (Proxy)
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 5, Distributed Object Basics Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Basics
+in Distributed Object Programming
+</H1>
+<DIV ALIGN=CENTER><IMG HEIGHT=294 WIDTH=372 SRC="distObj00.gif"><BR></DIV>In
+classic client-server the server program listens on a fixed port. The client
+program connects to that port, and can then send messages (strings) to the
+server program. In distributed objects, the client object will send a method to
+the server object. The programmer does not deal with opening sockets and
+connecting to remote machines.
+<BR><BR>
+
+<PRE>
+public class Foo {
+   public String hello() { return "Hi there"; }
+}
+</PRE>
+In
+client code:
+<BR>We
+would like to interact with the remote object as if it were a local object. So
+we would like to do something like the following:
+<BR><BR>
+
+<PRE>
+Foo remote = getRemoteObject();
+String message = remote.hello();
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 5, Distributed Object Basics Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+Some
+Issues
+
+</center></b>
+How
+does the client find the server?
+<BR>Network
+connections must be made but to where and by who?
+<BR><BR>How
+does the client object interact with the server object?
+<BR>How
+can we send a method request across the network?
+<BR><BR>
+
+<b><center>
+Parameter
+Issues
+
+</center></b>
+<BR>
+
+<PRE>
+public class Foo {
+   public String hello() { return "Hi there"; }
+   public Vector sample( Vector input, int data ) {
+      Integer remoteInt = new Integer( data );
+      input.addElement( remoteInt );
+      return input;
+   }
+}
+</PRE>
+When
+a method on a remote object has parameters, how are the parameters treated?
+<BR><BR>Solution
+1. Send a copy of the parameters to the remote machine and remote object
+<BR><BR>How
+does one send a Vector across the network?
+<BR><BR>Solution
+2. Don&#8217;t move the parameters, just send them messages remotely.
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 5, Distributed Object Basics Slide # 4</A><!firstVideo4></pre></DIV>
+
+<b><center>
+Garbage
+Collection issues
+
+</center></b>
+<BR>If
+a remote object creates an object for a client, how will the remote JVM know
+when it can garbage collect the object?
+<BR><BR>
+
+<b><center>
+Network
+Issues
+
+</center></b>
+<BR>What
+happens when there is a problem with the network?
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 5, Distributed Object Basics Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading2"></A><H2 ALIGN=CENTER>
+Client-Dispatcher-Server<A NAME="Index1"></A></H2>
+<A NAME="Heading3"></A><H3 ALIGN=CENTER>
+Context</H3>
+<BR>A
+software system integrating a client with a set of distributed servers, with
+the servers running locally or distributed over a network
+<BR><BR>
+<A NAME="Heading4"></A><H3 ALIGN=CENTER>
+Problem</H3>
+How
+to find the servers?
+<BR><BR>A
+ client should be able to use a  service independent of the location of the
+service provider (server)
+<BR><BR>The
+ code implementing the functional core of a client should be separate from the
+code use to establish a connection with the server
+<BR><BR>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Solution</H3>
+Provide
+a dispatcher components to act as an intermediate layer between clients and
+servers
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 5, Distributed Object Basics Slide # 6</A><!firstVideo6></pre></DIV>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+Structure</H3>
+<BR><DIV ALIGN=CENTER><IMG HEIGHT=270 WIDTH=465 SRC="distObj01.gif"><BR></DIV><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 5, Distributed Object Basics Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+Dynamics</H3>
+<DIV ALIGN=CENTER><IMG HEIGHT=348 WIDTH=504 SRC="distObj02.gif"><BR></DIV><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 5, Distributed Object Basics Slide # 8</A><!firstVideo8></pre></DIV>
+<A NAME="Heading8"></A><H3 ALIGN=CENTER>
+Variants</H3>
+
+<b><center>
+Distributed
+Dispatchers<A NAME="Index2"></A>
+</center></b>
+<BR>Each
+machine has its own dispatcher
+<BR><BR>When
+a client needs to connection to a server on a remote machine:
+<BR>
+
+<dl><dl>
+<dt>The
+client connections to its local dispatcher
+
+<dt>The
+local dispatcher connects to the remote dispatcher
+
+<dt>The
+remote dispatcher returns the server communication channel to the local
+dispatcher
+
+<dt>The
+local dispatcher returns to server communication channel to the client
+
+<dt>The
+client now uses the communication channel to interact with the remote server
+</dl></dl>
+<BR>
+
+<b><center>
+Communication
+Managed by clients
+
+</center></b>
+<BR>The
+dispatcher returns the physical server location to the client
+<BR><BR>The
+client manages all the communication with the server including opening the
+communication channel
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 5, Distributed Object Basics Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+Variants
+ContinuedHeterogeneous Communication
+
+</center></b>
+<BR>Different
+servers use different communication mechanisms
+<BR><BR>
+
+<dl><dl>
+<dt>Sockets
+<dt>Pipes</dl></dl>
+<BR>When
+a server registers itself with the dispatcher it specifies the communication
+mechanism it supports
+<BR><BR><BR>
+
+<b><center>
+Client-Dispatcher-Service<A NAME="Index3"></A>
+</center></b>
+<BR>Clients
+request a service from the dispatcher
+<BR><BR>The
+dispatcher looks up all servers that provide that service and opens a
+communication channel to one of those servers
+<BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 5, Distributed Object Basics Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Consequences</H3>
+
+<b><center>
+Benefits
+</center></b>
+<BR>
+<UL>
+<LI>   Exchangeability
+of servers
+</UL><BR>
+
+<dl><dl>
+<dt>Servers
+can be added or modified without modifications to the dispatcher or clients
+</dl></dl>
+<BR>
+<UL>
+<LI>   Location
+and migration transparency
+</UL><BR>
+
+<dl><dl>
+<dt>Servers
+can be dynamically migrated to other machines as long as a client is not
+connected to the server
+</dl></dl>
+<BR>
+<UL>
+<LI>   Re-configuration</UL><BR>
+
+<dl><dl>
+<dt>Decisions
+about where and which servers are part of the system can be decided have
+start-up time or later
+</dl></dl>
+<BR>
+<UL>
+<LI>   Fault
+Tolerance
+</UL><BR>
+
+<dl><dl>
+<dt>A
+new server can be activated on a different machine when there is a network or
+server failure
+</dl></dl>
+<BR>
+
+<b><center>
+Liabilities
+</center></b>
+<BR>
+<UL>
+<LI>   Dispatcher
+overhead
+</UL><BR>
+<UL>
+<LI>   Sensitivity
+to change in the interfaces of the dispatcher
+</UL><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 5, Distributed Object Basics Slide # 11</A><!firstVideo11></pre></DIV>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Know
+Uses
+</H3>
+<BR>Sun&#8217;s
+ implementation of remote procedure calls (RPC)
+<BR><BR>Java&#8217;s
+RMI
+<BR><BR>OMG
+Corba 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 5, Distributed Object Basics Slide # 12</A><!firstVideo12></pre></DIV>
+<A NAME="Heading11"></A><H2 ALIGN=CENTER>
+Proxy<A NAME="Index4"></A></H2>
+<BR>proxy
+<I>n.</I>
+pl 
+<B>prox-ies</B>
+The agency for a person who acts as a substitute for another person, authority
+to act for another
+<BR><BR>
+<A NAME="Heading12"></A><H3 ALIGN=CENTER>
+Structure</H3>
+<DIV ALIGN=CENTER><IMG HEIGHT=169 WIDTH=506 SRC="distObj03.gif"><BR></DIV><BR>
+<A NAME="Heading13"></A><H3 ALIGN=CENTER>
+The
+Pattern
+</H3>
+<BR>The
+proxy has the same interface as the original object
+<BR><BR>Use
+common interface (or abstract class) for both the proxy and original object
+<BR><BR>Proxy
+contains a reference to original object, so proxy can forward requests to the
+original object
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 5, Distributed Object Basics Slide # 13</A><!firstVideo13></pre></DIV>
+<A NAME="Heading14"></A><H3 ALIGN=CENTER>
+Dynamics</H3>
+<BR><DIV ALIGN=CENTER><IMG HEIGHT=209 WIDTH=463 SRC="distObj04.gif"><BR></DIV><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 5, Distributed Object Basics Slide # 14</A><!firstVideo14></pre></DIV>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+Reasons
+for Object Proxies
+</H3>
+<BR>
+
+<b><center>
+Remote<A NAME="Index5"></A>
+Proxy 
+
+</center></b>
+The
+actual object is on a remote machine (remote address space)
+<BR><BR>Hide
+real details of accessing the object
+<BR><BR>Used
+in CORBA, Java RMI
+<BR><BR><DIV ALIGN=CENTER><IMG HEIGHT=166 WIDTH=474 SRC="distObj05.gif"><BR></DIV><BR>
+
+<PRE>
+public class Foo {
+   public String hello() { return "Hi there"; }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 5, Distributed Object Basics Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+Reasons
+for Object Proxies Continued
+
+</center></b>
+<BR>
+
+<b><center>
+Virtual<A NAME="Index6"></A>
+Proxy
+
+</center></b>
+Creates/accesses
+expensive objects on demand
+<BR><BR>You
+may wish to delay creating an expensive object until it is really accessed
+<BR><BR>It
+may be too expensive to keep entire state of the object in memory at one time
+<BR><BR>
+
+<b><center>
+Protection<A NAME="Index7"></A>
+Proxy
+
+</center></b>
+Provides
+different objects different level of access to original object
+<BR><BR>
+
+<b><center>
+Cache<A NAME="Index8"></A>
+Proxy (Server Proxy)
+
+</center></b>
+Multiple
+local clients can share results from expensive operations: remote accesses or
+long computations
+<BR><BR>
+
+<b><center>
+Firewall<A NAME="Index9"></A>
+Proxy
+
+</center></b>
+Protect
+local clients from outside world
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 5, Distributed Object Basics Slide # 16</A><!firstVideo16></pre></DIV>
+
+<b><center>
+Synchronization<A NAME="Index10"></A>
+Proxy
+
+</center></b>
+Synchronize
+multiple accesses to real subject
+<BR>
+
+<PRE>
+public class Table {   
+   public Object elementAt( int row, int column )
+      { blah   }
+   public void setElementAt(Object element, int row, int column )
+      {  blah}
+}
+   
+public class RowLockTable {
+   Table realTable;
+   Integer[] locks;
+   
+   public RowLockTable( Table toLock) {
+      realTable = toLock;
+      locks = new String[ toLock.numberOfRows() ];
+      for (int row = 0; row&lt; toLock.numberOfRows(); row++ )
+         locks[row] = new Integer(row);
+      }
+   
+   public Object elementAt( int row, int column ) {
+      synchronized ( locks[row] ) {
+         return realTable.elementAt( row, column);
+      }
+   }
+   public void setElementAt(Object element, int row,
+                            int column ){
+      synchronized ( locks[row] )   {
+         return realTable.setElementAt(element, row,
+                               column);
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 5, Distributed Object Basics Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+
+<b><center>
+Counting<A NAME="Index11"></A>
+Proxy
+
+</center></b>
+<BR>Delete
+original object when there are no references to it
+<BR><BR>Prevent
+accidental deletion of real subject
+<BR><BR>Collect
+usage statistics
+<BR><BR>Sample
+use is making C++ pointer safe
+<BR><BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../jrohan/jrohan.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/distObj/distObj.html&width=0&type=alt>
+	</SUB> visitors since 02-Feb-99
+	&nbsp&nbsp&nbsp<A HREF="../rmiIntro/rmiIntro.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

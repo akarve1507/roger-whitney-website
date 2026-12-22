@@ -1,0 +1,351 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<HTML>
+
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+
+<META NAME="AUTHOR" CONTENT="Andrew Scherpbier">
+
+<META NAME="DOCCOMM" CONTENT="r  ">
+
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+<META NAME="GENERATOR" CONTENT="Internet Assistant for Word ">
+<META NAME="BUILD" CONTENT="Feb 10 1995">
+<META NAME="CREATIM" CONTENT="1995:3:8:23:19:">
+
+<META NAME="VERSION" CONTENT="1">
+
+</HEAD>
+
+<BODY>
+
+<H2>
+<IMG src="http://www.sdsu.edu/graphics/sdsu_logo_6.gif" alt=SDSU >
+CS 596: Client Server Programming<br><center> Server Stuff</H2>
+
+<P>
+<a href=../index.html>[To Lecture Notes Index]</a><br>
+San Diego State University -- <I>This page last updated March
+8, 1995</center> <img src="http://www.sdsu.edu/graphics/divider_red.gif" width=100% height=6> 
+</I>
+<OL>
+<LI><A HREF="#l1" >References for this lecture </A>:
+<LI><A HREF="#l2" >inetd -- The internet super daemon </A>
+<LI><A HREF="#l3" >/etc/services </A>
+<LI><A HREF="#l4" >/etc/inetd.conf </A>
+<LI><A HREF="#l5" >Sample use of fortune service </A>
+<LI><A HREF="#l6" >Sample fortune client </A>
+<LI><A HREF="#l7" >Servers started by inetd </A>
+<LI><A HREF="#l8" >Standard Services provided by inetd </A>
+<LI><A HREF="#l9" >Tcpwrappers </A>
+<LI><A HREF="#l10" >Tcpwrappers (continued) </A>
+<LI><A HREF="#l11" >Server Configuration files </A>
+<LI><A HREF="#l12" >Location of server parameters </A>
+<LI><A HREF="#l13" >Configuration files </A>
+<LI><A HREF="#l14" >Example of BAD configuration file </A>
+<LI><A HREF="#l15" >Configuration file issues </A>
+<LI><A HREF="#l16" >Server code issues </A>
+</OL>
+<HR>
+
+<H3><A NAME="l1">References for this lecture:</A></H3>
+
+<UL>
+<LI>Comer Chapters 9 - 12.
+<LI>Manual pages for inetd, inetd.conf, services
+</UL>
+<HR>
+
+<H2><A NAME="l2">inetd -- The internet super daemon</A></H2>
+
+<P>
+Starts servers on demand
+<P>
+Started from <TT>/etc/rc</TT>
+<P>
+Configuration file in <TT>/etc/inetd.conf</TT>
+<P>
+Other information from <TT>/etc/services</TT><HR>
+
+<H2><A NAME="l3">/etc/services</A></H2>
+
+<P>
+format:
+<P>
+<TT>service-name port/protocol aliases</TT>
+<P>
+example (from sciences.sdsu.edu):
+<P>
+<TT>fortune 6665/tcp</TT>
+<P>
+<TT>ofortune 6666/tcp</TT><HR>
+
+<H2><A NAME="l4">/etc/inetd.conf</A></H2>
+
+<P>
+format:
+<P>
+<TT>service-name socket-type protocol wait-status uid server-program
+server-arguments</TT>
+<DL>
+<DT>service-name
+<DD>The name found in <TT>/etc/services</TT>.
+<DT>socket-type
+<DD>Something like <I>stream</I> or <I>dgram</I>.
+<DT>protocol
+<DD>A valid protocol the system knows about
+<DT>wait-status
+<DD>Either <I>wait</I> or <I>nowait</I>
+<DT>uid
+<DD>The user the program will run as.
+<DT>server-program
+<DD>Full path the executable
+<DT>server-arguments
+<DD>The full <TT>argv</TT> array (5 max)
+</DL>
+<HR>
+
+<H2><A NAME="l5">Sample use of fortune service</A></H2>
+
+<P>
+example entry for fortune server on sciences.sdsu.edu:
+<P>
+<TT>fortune stream tcp nowait nobody\ /usr/local/bin/fortune.real
+\ fortune</TT>
+<P>
+<TT>ofortune stream tcp nowait \ nobody /usr/local/bin/fortune.real\
+fortune -o</TT>
+<P>
+% <B>telnet sciences 6665</B>
+<P>
+Trying 130.191.224.2...
+<P>
+Connected to sciences.
+<P>
+Escape character is '^]'.
+<P>
+<I>Just because your doctor has a name for your condition doesn't
+mean he knows what it is.</I>
+<P>
+Connection closed by foreign host.
+<P>
+%<HR>
+
+<H2><A NAME="l6">Sample fortune client</A></H2>
+
+<P>
+The /usr/etc/mconnect command is similar to telnet, but I/O can
+be redirected from it.
+<PRE>
+#!/bin/sh
+if [ X$1 = X ]; then	
+/usr/etc/mconnect -p 6665 sciences | /usr/ucb/tail + 3
+else	
+/usr/etc/mconnect -p 6666 sciences | /usr/ucb/tail + 3
+fi
+</PRE>
+
+<P>
+Usage:
+<P>
+% <B>fortune</B>
+<P>
+or
+<P>
+% <B>fortune foo</B><HR>
+
+<H2><A NAME="l7">Servers started by inetd</A></H2>
+
+<P>
+The connected socket is assigned to both stdin, stdout, and stderr.
+<P>
+Use the getpeername() call on fd 0 to find the peer's name.
+<P>
+Normally a server has an option which allows it to be started
+from inetd.
+<P>
+Is there a way to automatically tell if a server is started from
+inetd or not?<HR>
+
+<H2><A NAME="l8">Standard Services provided by inetd</A></H2>
+
+<P>
+inetd itself provides a number of simple TCP services:
+<UL>
+<LI>echo (port 7)
+<LI>discard (port 9)
+<LI>chargen (port 19)
+<LI>daytime (port 13)
+<LI>time (port 37)
+</UL>
+<HR>
+
+<H1><A NAME="l9">Tcpwrappers</A></H1>
+
+<P>
+Server security without modification to the server.
+<P>
+Sample /etc/inetd.conf entry:
+<P>
+<TT>telnet stream tcp nowait root \ /usr/etc/tcpd telnetd</TT>
+<P>
+inetd runs tcpd instead of telnetd
+<P>
+/usr/etc/tcpd uses the following Files:
+<UL>
+<LI>/etc/hosts.allow
+<LI>/etc/hosts.deny
+</UL>
+<HR>
+
+<H2><A NAME="l10">Tcpwrappers (continued)</A></H2>
+
+<P>
+Format of /etc/hosts.allow and /etc/hosts.deny:
+<P>
+daemon-list : client-list : [: shell-command ]
+<P>
+For example if we want to block all incoming telnet sessions from
+off-campus we do the following in /etc/hosts.allow:
+<P>
+telnetd : 130.191. :
+<P>
+and /etc/hosts.deny:
+<P>
+telnetd : ALL :
+<P>
+tcpwrappers can use the IDENT protocol to check for
+<P>
+incoming users.<HR>
+
+<H1><A NAME="l11">Server Configuration files</A></H1>
+
+<P>
+Most servers need lots of information to work properly:
+<UL>
+<LI>Location of data files
+<LI>Port number to use
+<LI>Hostname to advertise
+<LI>Security parameters
+<LI>etc.
+</UL>
+
+<P>
+This information doesn't change from server start to server start
+<HR>
+
+<H2><A NAME="l12">Location of server parameters</A></H2>
+
+<P>
+Assignment of values for parameters:
+<UL>
+<LI>inetd -- Limit of 4 arguments!
+<LI>interactive server startup
+<LI>options compiled into the server
+<LI>configuration file
+</UL>
+<HR>
+
+<H2><A NAME="l13">Configuration files</A></H2>
+
+<P>
+Helpful guidelines for configuration file design:
+<UL>
+<LI>Use plain ASCII text
+<LI>Allow for comments
+<LI>If possible, use name/value pairs
+<LI>Extendable (remember protocols?)
+<LI>Consistency
+</UL>
+
+<P>
+<B>Examples of good configuration file formats</B>
+<UL>
+<LI>Microsoft .INI files:
+</UL>
+
+<P>
+<TT>[GROUP Identifier]</TT>
+<P>
+<TT>name=value</TT>
+<UL>
+<LI>X11 defaults files:
+</UL>
+
+<P>
+<TT>class.application.name: value</TT>
+<P>
+<TT>*.name: value</TT>
+<UL>
+<LI>Gopherd configuration file:
+</UL>
+
+<P>
+<TT>name: value</TT><HR>
+
+<H2><A NAME="l14">Example of BAD configuration file</A></H2>
+
+<P>
+Apple Macintosh Resources.
+<P>
+You have to use either Apple's 'resedit' or the application has
+to have its own interface.
+<P>
+Prime example of bad use of this is Mac Eudora (old)
+<P>
+The modem dialup script is entered using Resedit.<HR>
+
+<H2><A NAME="l15">Configuration file issues</A></H2>
+
+<P>
+Allow for comments:
+<UL>
+<LI>In a template configuration file comments can describe the
+meaning of options.
+<LI>Keep track of a modification history
+</UL>
+
+<P>
+Use name/value pairs to set options:
+<UL>
+<LI>Allows for extendability
+<LI>Allows for server defaults
+<LI>Is easy to read and modify by users
+</UL>
+
+<P>
+Consistency is important!
+<P>
+database = /usr/local/lib/database
+<P>
+helpdatabase: /usr/local/lib/database.help<HR>
+
+<H2><A NAME="l16">Server code issues</A></H2>
+
+<P>
+Configuration file location is only one option
+<P>
+Server needs a standard interface to the configuration once it
+has read it.
+<P>
+If using consistent name/value pairs, a Dictionary or symbol table
+is a good interface.
+<P>
+The server can preload the dictionary with its own compiled defaults
+and then overwrite these with the configuration file.
+<P>
+This code should be reusable. 
+</BODY>
+
+</HTML>

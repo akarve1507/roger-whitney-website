@@ -1,0 +1,365 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS696: Doc 14 Composite and Decorator
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 696: Advanced OO<br>
+<center>
+Spring Semester, 1997<br>
+Doc 14 Composite and Decorator
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Apr 10, 1997</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Doc 14 Composite and Decorator </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=514>
+<TR VALIGN=top><TD>Composite </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Example - Motivation </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...Issue: WidgetContainer Operations </TD><TD> slide #    6</TD></TR>
+<TR VALIGN=top><TD>...Explicit Parent References </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>...Applicability </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>...Java Use of Composite - AWT Widgets </TD><TD> slide #    9</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Decorator </TD><TD> slide #   11</TD></TR>
+<TR VALIGN=top><TD>...Solution 1 - Use Strategy </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>...Solution 2 - Use Decorator </TD><TD> slide #   13</TD></TR>
+<TR VALIGN=top><TD>...Applicability </TD><TD> slide #   15</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #   15</TD></TR>
+<TR VALIGN=top><TD>...Implementation Issues </TD><TD> slide #   16</TD></TR>
+<TR VALIGN=top><TD>...Java Example of Decorator - Streams </TD><TD> slide #   17</TD></TR>
+</TABLE>
+<BR>
+<A NAME="XXYXX"></A><hr><DIV ALIGN=right><pre><A name="slide1">Doc 14 Composite and Decorator Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Composite</B><BR>
+<H2>Example - Motivation<B></H2>
+GUI Windows and GUI elements</B><BR>
+</CENTER><BR>
+<IMG SRC="window.gif" WIDTH=479 HEIGHT=193 ALIGN=baseline><P>
+How does the window hold and deal with the different items it
+has to manage?<P>
+<BR>
+Widgets are different that WidgetContainers<hr><DIV ALIGN=right><pre><A name="slide2">Doc 14 Composite and Decorator Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Bad News Implementation</B><BR>
+</CENTER><BR>
+<PRE>class Window
+     {
+     Buttons[] myButtons;
+     Menus[] myMenus;
+     TextAreas[] myTextAreas;
+     WidgetContainer[] myContainers;
+     
+     public void update()
+          {
+          if ( myButtons != null )
+               for ( int k = 0; k &lt myButtons.length(); k++ )
+                    myButtons[k].refresh();
+          if ( myMenus != null )
+               for ( int k = 0; k &lt myMenus.length(); k++ )
+                    myMenus[k].display();
+          if ( myTextAreas != null )
+               for ( int k = 0; k &lt myButtons.length(); k++ )
+                    myTextAreas[k].refresh();
+          if ( myContainers != null )
+               for ( int k = 0; k &lt myContainers.length(); k++ )
+                    myContainers[k].updateElements();
+          etc.
+          }
+     public void fooOperation()
+          {
+          if ( blah ) etc.
+          if ( blah ) etc.
+          }
+     }
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 14 Composite and Decorator Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER></PRE><B>A Better Idea - Program to an interface</B><BR>
+</CENTER><BR>
+<IMG SRC="guiWidget.gif" WIDTH=453 HEIGHT=141 ALIGN=baseline><P>
+<PRE>class Window
+     {
+     GUIWidgets[] myWidgets;
+     WidgetContainer[] myContainers;
+     
+     public void update()
+          {
+          if ( myWidgets != null )
+               for ( int k = 0; k &lt myWidgets.length(); k++ )
+                    myWidgets[k].update();
+          if ( myContainers != null )
+               for ( int k = 0; k &lt myContainers.length(); k++ )
+                    myContainers[k].updateElements();
+          etc.
+          }
+     }
+</PRE><hr><DIV ALIGN=right><pre><A name="slide4">Doc 14 Composite and Decorator Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>The Composite Pattern - Version B</B><BR>
+</CENTER><BR>
+<IMG SRC="smallComponent.gif" WIDTH=441 HEIGHT=177 ALIGN=baseline><P>
+<BR>
+Component implements default behavior for widgets when possible<P>
+Button, Menu, etc overrides Component methods when needed<P>
+WidgetContainer will have to overrides all widgetOperations<P>
+<PRE>class WidgetContainer
+     {
+     Component[] myComponents;
+     
+     public void update()
+          {
+          if ( myComponents != null )
+               for ( int k = 0; k &lt myComponents.length(); k++ )
+                    myComponents[k].update();
+          }
+     }</PRE><BR>
+ <BR>
+<H2><CENTER>Issue: WidgetContainer Operations</H2>
+</CENTER><hr><DIV ALIGN=right><pre><A name="slide5">Doc 14 Composite and Decorator Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+WidgetContainer operations tend to relate to adding, deleting  and
+managing widgets<P>
+Should the WidgetContainer operations be declared in Component?<P>
+<CENTER><B>Pro - Transparency</B><BR>
+</CENTER><BR>
+Declaring them in the Component gives all subclasses the same
+interface<P>
+All subclasses can be treated alike. (?)<P>
+<BR>
+<CENTER><B>Con - Safety<BR>
+</CENTER></B><P>
+Declaring them in WidgetContainer is safer<P>
+Adding or removing widgets to non-WidgetContainers is an error<P>
+What should be the proper response to added a TextArea to a button?
+throw an exception?<P>
+One out is to check the type of the object before using  a
+WidgetContainer operation<hr><DIV ALIGN=right><pre><A name="slide6">Doc 14 Composite and Decorator Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Explicit Parent References</H2>
+</CENTER><BR>
+Aid in traversing the structure<BR>
+<PRE>
+class WidgetContainer
+     {
+     Component[] myComponents;
+     
+     public void update()
+          {
+          if ( myComponents != null )
+               for ( int k = 0; k &lt myComponents.length(); k++ )
+                    myComponents[k].update();
+          }
+     public add( Component aComponent )
+          {
+          myComponents.append( aComponent );
+          aComponent.setParent( this );
+          }
+     }
+     
+class Button extends Component
+     {
+     private Component parent;
+     public void setParent( Component myParent)
+          {
+          parent = myParent;
+          }
+     
+     etc.
+     }</PRE><hr><DIV ALIGN=right><pre><A name="slide7">Doc 14 Composite and Decorator Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>More Issues</B><BR>
+</CENTER><BR>
+Should Component implement a list of Components?<P>
+<DL>
+<DD>The button etc. have a useless data member</DL>
+<BR>
+Child Ordering is important in some cases<P>
+Who should delete components -<P>
+<DL>
+<DD>If there is no garbage collection Container is best bet</DL>
+<P>
+<BR>
+<BR>
+<H2><CENTER>Applicability</H2>
+</CENTER><BR>
+Use Composite pattern when<P>
+<UL>
+<LI> you want to represent part-whole hierarchies of objects<P>
+<LI> you want clients to be able to ignore the difference between
+compositions of objects and individual objects</UL>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 14 Composite and Decorator Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Java Use of Composite - AWT Widgets</H2>
+</CENTER><BR>
+<IMG SRC="javaComponent.gif" WIDTH=449 HEIGHT=444 ALIGN=baseline><P>
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 14 Composite and Decorator Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Specialized Java Containers</B><BR>
+</CENTER><BR>
+<IMG SRC="javaContainer.gif" WIDTH=445 HEIGHT=287 ALIGN=baseline><hr><DIV ALIGN=right><pre><A name="slide10">Doc 14 Composite and Decorator Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Decorator</H1>
+</CENTER>Problem - text views<P>
+A text view has the following features:<P>
+<DL>
+<DD>side scroll bar<BR>
+<DD>bottom scroll bar<BR>
+<DD>3D border<BR>
+<DD>Flat border</DL>
+<BR>
+This gives 12 different options:<P>
+<DL>
+<DD>TextView<BR>
+<DD>TextViewWithNoBorder&ampSideScrollbar<BR>
+<DD>TextViewWithNoBorder&ampBottomScrollbar<BR>
+<DD>TextViewWithNoBorder&ampBottom&ampSideScrollbar<BR>
+<DD>TextViewWith3DBorder<BR>
+<DD>TextViewWith3DBorder&ampSideScrollbar<BR>
+<DD>TextViewWith3DBorder&ampBottomScrollbar<BR>
+<DD>TextViewWith3DBorder&ampBottom&ampSideScrollbar<BR>
+<DD>TextViewWithFlatBorder<BR>
+<DD>TextViewWithFlatBorder&ampSideScrollbar<BR>
+<DD>TextViewWithFlatBorder&ampBottomScrollbar<BR>
+<DD>TextViewWithFlatBorder&ampBottom&ampSideScrollbar</DL>
+<BR>
+How to implement?<BR>
+<hr><DIV ALIGN=right><pre><A name="slide11">Doc 14 Composite and Decorator Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Solution 1 - Use Strategy</H2>
+</CENTER><BR>
+<IMG SRC="solution1.gif" WIDTH=456 HEIGHT=141 ALIGN=baseline><P>
+<PRE>class TextView
+     {
+     Border myBorder;
+     ScrollBar verticalBar;
+     ScrollBar horizontalBar;
+     
+     public  void draw()
+          {
+          myBorder.draw();
+          verticalBar.draw();
+          horizontalBar.draw();
+          code to draw self
+          }
+          
+     etc.
+     }
+
+</PRE>But TextView know about all the variations!<BR>
+New type of variations require changing TextView<BR>
+ (and any other type of view we have)<BR>
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 14 Composite and Decorator Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Solution 2 - Use Decorator<B></H2>
+Turn the Strategy Inside out</B><BR>
+</CENTER><P>
+TextView has no borders or scrollbars!<BR>
+Add borders and scrollbars on top of a TextView<P>
+<IMG SRC="solution2.gif" WIDTH=431 HEIGHT=247 ALIGN=baseline><P>
+<PRE>class TextView
+     {
+     public  void draw()
+          {
+          code to draw self
+          }
+          
+     etc.
+     }</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 14 Composite and Decorator Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<PRE>class FlatBorder
+     {
+     VisualComponent myComponent;
+     
+     public FlatBorder( VisualComponent aComponent )
+          {
+          myComponent = aComponent
+          }
+          
+     public void draw()
+          {
+          int width = myComponent.width();
+          int height = myComponent.height();
+          
+          myComponent.draw();
+          code to draw FlatBorder
+          }
+     }
+     
+main()
+     {
+     TextView taxSummary = new TextView();
+     VisualComponent flatTax = new FlatBorder( taxSummary );
+     VisualComponent longTax = new VerticalScrollBar( flatTax );
+     
+     now use longTax
+     }</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide14">Doc 14 Composite and Decorator Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Applicability</H2>
+</CENTER><BR>
+Use Decorator:<P>
+<DL>
+<DD>to add responsibilities to individual objects dynamically and
+transparently<P>
+<DD>for responsibilities that can be withdrawn<P>
+<DD>when subclassing is impractical - may lead to too many
+subclasses</DL>
+<BR>
+<H2><CENTER>Consequences</H2>
+</CENTER><BR>
+More flexible than static inheritance<P>
+Avoids feature laden classes<P>
+Lots of little classes<P>
+A decorator and its components are not identical <P>
+<DL>
+<DD>so checking object identification can cause problems</DL>
+<hr><DIV ALIGN=right><pre><A name="slide15">Doc 14 Composite and Decorator Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Implementation Issues</H2>
+</CENTER><BR>
+Keep Decorators lightweight<P>
+Don't put data members in VisualComponent<P>
+<BR>
+<IMG SRC="solution2.gif" WIDTH=431 HEIGHT=247 ALIGN=baseline><BR>
+<hr><DIV ALIGN=right><pre><A name="slide16">Doc 14 Composite and Decorator Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Java Example of Decorator - Streams</H2>
+</CENTER><BR>
+<CENTER><IMG SRC="javaStream.gif" WIDTH=405 HEIGHT=103 ALIGN=baseline><BR>
+<BR>
+</CENTER><PRE>import java.io.*;
+import sdsu.io.*;
+class  ReadingFileExample
+     {
+     public  static  void  main( String  args[]  ) throws Exception
+          {
+          FileInputStream inputFile;
+          BufferedInputStream bufferedFile;
+          ASCIIInputStream  cin;
+          
+          inputFile = new FileInputStream( "ReadingFileExample.java" );
+          bufferedFile = new BufferedInputStream( inputFile );
+          cin = new ASCIIInputStream( bufferedFile );
+
+          System.out.println(  cin.readWord()  );
+
+          for  ( int  k = 1 ;  k  &lt  4;  k++ )
+               System.out.println(  cin.readLine()  );
+          }
+     }
+</PRE>
+
+</BODY>
+</HTML>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs696/notes/composite/composite.html&width=5>
+</center>
+

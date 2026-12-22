@@ -1,0 +1,710 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 22, Client-side Proxies
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Client-side Proxies
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../jinirohan/jinirohan.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../ass1Comment/ass1Comment.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 05-Apr-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 22, Client-side Proxies </H3></CENTER>
+<UL>
+<A HREF="jiniProxy.html#Heading1">References</A><BR>
+<A HREF="jiniProxy.html#Heading2">Server &amp; Proxies</A><BR>
+<UL>
+<A HREF="jiniProxy.html#Heading3">Client-side proxy &#8211; Using RMI</A><BR>
+<A HREF="jiniProxy.html#Heading4">Client-side proxy &#8211; Creating A Proxy by Hand</A><BR>
+<UL>
+<A HREF="jiniProxy.html#Heading5">Example</A><BR>
+<UL>
+<A HREF="jiniProxy.html#Heading6">EncryptionInterface</A><BR>
+<A HREF="jiniProxy.html#Heading7">DirectEncryptionClient</A><BR>
+<A HREF="jiniProxy.html#Heading8">Encrypter</A><BR>
+<A HREF="jiniProxy.html#Heading9">TCPEncryptionServer</A><BR>
+<A HREF="jiniProxy.html#Heading10">EncryptionServerProxy</A><BR>
+<A HREF="jiniProxy.html#Heading11">RegisterTCPEncryption</A><BR>
+</UL>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+Jan
+Newmarch&#8217;s Jini Tutorial at: 
+<A HREF="http://pandonia.canberra.edu.au/java/jini/tutorial/Jini.xml">http://pandonia.canberra.edu.au/java/jini/tutorial/Jini.xml</A><BR><BR>Jini
+API, Local on-line version at: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html">http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html</A><BR><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 22, Client-side Proxies Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Server
+&amp; Proxies
+</H1>
+<BR>
+Note
+the presentation of Server Proxies follows very closely to the Simple example
+in Jan Newmarch&#8217;s Jini Tutorial at:
+http://pandonia.canberra.edu.au/java/jini/tutorial/Jini.xml. The server
+provides a different service in this example. A few other details relating to
+RMI usage and registration are also changed. It is instructive to look at both
+examples.
+<BR><BR>
+In
+designing a Jini service there are several different strategies:
+<BR><BR>
+<UL>
+<LI>   Client-side
+server, client downloads the server
+</UL>
+<dl><dl>
+<dt>When
+the client contacts the lookup service the code that provides the actual
+service is downloaded to the client. Think of this as an applet version without
+a browser. While this may not be a common solution, it might make sense in some
+situations.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Client-side
+proxy
+</UL>
+<dl><dl>
+<dt>When
+the client contacts the lookup a proxy to the server is downloaded to the
+client. We will look at two different ways of doing this: using an RMI proxy or
+building our own proxy. We have seen using an RMI proxy in other examples.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 22, Client-side Proxies Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Client-side
+proxy &#8211; Using RMI
+</H2>
+<BR>This
+is easier to do than creating your own proxy object. Most of the examples up to
+this point have done this. See for instance the hello world example at: 
+<A HREF="http://www.eli.sdsu.edu/courses/spring99/cs696/notes/jiniHello/jiniHello.html">http://www.eli.sdsu.edu/courses/spring99/cs696/notes/jiniHello/jiniHello.html</A>
+.
+<BR><BR>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Client-side
+proxy &#8211; Creating A Proxy by Hand
+</H2>
+<BR>There
+are a number of reasons for doing this:
+<BR><BR>
+<UL>
+<LI>   Devices
+that do not support rmi or Java
+</UL>
+<dl><dl>
+<dt>If
+a device can not support rmi or Java, then we can write a proxy that will
+communicate with the device using another protocol.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Legacy
+devices/servers
+</UL>
+<dl><dl>
+<dt>Existing
+network aware devices &amp; servers already use some communication protocol.
+Writing a client-side proxy that uses that protocol allows us to incorporate
+legacy devices in a djinn.
+</dl></dl>
+<BR>
+<UL>
+<LI>   Performance
+issues
+</UL>
+<dl><dl>
+<dt>RMI
+will not operate as fast as well written protocol using sockets.
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 22, Client-side Proxies Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Example</H3>
+<BR>Will
+use the same example (an encryption server) that was used in Doc 20 (See 
+<A HREF="http://www.eli.sdsu.edu/courses/spring99/cs696/notes/client-side/client-side.html#Heading3)">http://www.eli.sdsu.edu/courses/spring99/cs696/notes/client-side/client-side.html#Heading3)</A>.
+<BR><BR>The
+classes:
+<BR>
+<UL>
+<LI>   EncryptionInterface</UL>
+<dl><dl>
+<dt>Interface
+that proxy implements and the client uses to interact with the server. Added a
+throws RemoteException to indicate that method can fail due to network problems
+</dl></dl>
+<UL>
+<LI>   Encrypter</UL>
+<dl><dl>
+<dt>Does
+the encryption using xor. This is the same as DirectEncryptionServer in Doc 20.
+This is used as the compute engine for the TCPEncryptionServer. The
+TCPEncryptionServer could have reimplemented the methods in Encrypter, but it
+saved me some time not to do that.
+</dl></dl>
+<UL>
+<LI>   DirectEncryptionClient</UL>
+<dl><dl>
+<dt>Uses
+the server. This is the same class that was used in Doc 20 for the client. 
+</dl></dl>
+<UL>
+<LI>   TCPEncryptionServer</UL>
+<dl><dl>
+<dt>This
+class uses TCP to communicate with EncryptionServerProxy.
+</dl></dl>
+<UL>
+<LI>   EncryptionServerProxy</UL>
+<dl><dl>
+<dt>This
+is the client-side proxy. It is registered with the lookup service and
+downloaded to the client. The client interacts the EncryptionServerProxy. The
+EncryptionServerProxy using TCP to communicate with TCPEncryptionServer
+</dl></dl>
+<UL>
+<LI>   RegisterEncryptionService</UL>
+<dl><dl>
+<dt>Registers
+the encryption service using unicast join
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 22, Client-side Proxies Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading6"></A><H4 ALIGN=CENTER>
+EncryptionInterface<A NAME="Index1"></A></H4>
+
+<PRE>
+package whitney.jini.examples.serverProxy;
+import java.rmi.RemoteException;
+public interface EncryptionInterface {
+   public String[] encodeTypes() throws RemoteException;
+   public String encode( String encodeType, String plainText ) 
+      throws RemoteException;
+   public String decode( String encodeType, String encodedText) 
+      throws RemoteException;
+}
+</PRE>
+<A NAME="Heading7"></A><H4 ALIGN=CENTER>
+DirectEncryptionClient<A NAME="Index2"></A></H4>
+
+<PRE>
+package whitney.jini.examples.serverProxy;
+import java.rmi.RMISecurityManager;
+import net.jini.core.discovery.LookupLocator;    
+import net.jini.core.entry.Entry;
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.lookup.ServiceTemplate; 
+import net.jini.lookup.entry.Name; 
+public class DirectEncryptionClient {
+   public static void main (String[] args) throws Exception {
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("EncryptionService");
+      ServiceTemplate template =  new ServiceTemplate (null, null, serverAttributes);
+      EncryptionInterface encoder = (EncryptionInterface) registrar.lookup (template);
+      String testText = "Hi Mom";
+      String encodedText = encoder.encode( "xor", testText );
+      String decodedText = encoder.decode( "xor", encodedText );
+      System.out.println ( "Original Text: " + testText );
+      System.out.println ( "Encoded Text: " + encodedText );
+      System.out.println ( "Decoded Text: " + decodedText );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 22, Client-side Proxies Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading8"></A><H4 ALIGN=CENTER>
+Encrypter<A NAME="Index3"></A></H4>
+
+<PRE>
+package whitney.jini.examples.serverProxy;
+import java.io.Serializable;
+import sdsu.io.XorOutputStream;
+import sdsu.io.XorOutputStream;
+public class Encrypter implements EncryptionInterface {
+   private static final String XOR = "xor";
+   private byte mask;
+   private String[] encodeTypes = { XOR };
+   
+   public  Encrypter( byte aMask ) { mask = aMask; }
+   
+   public String[] encodeTypes() { return encodeTypes; }
+   public String encode( String encodeType, String plainText ) {
+      if ( encodeType.equals( XOR) )
+         return  xorText( plainText );
+      else // just an example. Save space by not using exception
+         return "";
+   }
+   public String decode( String encodeType, String encodedText) {
+      if ( encodeType.equals( XOR) )
+         return  xorText( encodedText );
+      else // just an example. Save space by not using exception
+         return "";
+   }
+   private String xorText(String text)  {
+      byte inputBytes[] = text.getBytes();
+      byte[] xorBytes = new byte[inputBytes.length];
+      for (int k = 0; k &lt; inputBytes.length;k++)
+         xorBytes[k ] =(byte) (inputBytes[k] ^ mask);
+      return new String(xorBytes);
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 22, Client-side Proxies Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+<A NAME="Heading9"></A><H4 ALIGN=CENTER>
+TCPEncryptionServer<A NAME="Index4"></A></H4>
+
+<PRE>
+
+</PRE>
+
+<dl><dl>
+<dt>Client
+opens connection to server
+
+<dt>Server
+accepts connection
+
+<dt>Sends
+request to server
+
+<dt>Server
+sends response to client
+
+<dt>Server
+and client close the connection
+</dl></dl>
+<BR>Basic
+syntax of protocol of message between client-server
+<BR><BR>
+
+<dl><dl>
+<dt>key1=value1;
+key2=value2;...; keyn=valuen;\u000C'
+</dl></dl>
+<BR>keys
+and values cannot contain \u000C, which indicates end of message
+<BR><BR>sdsu.util.LabeledData,
+a subclass of java.util.Properties, is used to form strings of the form:
+<BR><BR>
+
+<dl><dl>
+<dt>key1=value1;
+key2=value2;...; keyn=valuen;
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 22, Client-side Proxies Slide # 8</A><!firstVideo8></pre></DIV>
+
+<b><center>
+TCPEncryptionServer
+Continued 
+
+</center></b>
+
+<PRE>
+package whitney.jini.examples.serverProxy;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.InputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.ServerSocket;
+import java.net.Socket;
+import sdsu.io.SimpleReader;
+import sdsu.util.LabeledData;
+public class TCPEncryptionServer extends Thread {
+   private int serverPort;
+   DirectEncryptionServer encrypter;
+   
+   static final String COMMAND = "command";
+   static final String ENCODE = "encode";
+   static final String DECODE = "decode";
+   static final String GET_TYPES = "types";
+   static final String ERROR = "error";
+   static final String DATA = "data";
+   static final String CODE_TYPE = "codeType";
+   static final char END_OF_MESSAGE  = '\u000C';
+   public TCPEncryptionServer( int port, byte mask) {
+      serverPort = port;
+      encrypter = new DirectEncryptionServer( mask);
+   }
+   public void run() {
+      try {
+         ServerSocket acceptor = new ServerSocket( serverPort );
+         while (true) {
+            Socket client = acceptor.accept();
+            processClientRequest(client.getInputStream(),
+                           client.getOutputStream());
+            client.close();
+         }
+      } catch (IOException startup) {
+         System.err.println( "Socket error: " + startup);
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 22, Client-side Proxies Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+
+<b><center>
+TCPEncryptionServer
+Continued
+
+</center></b>
+
+<PRE>
+   public void processClientRequest( InputStream in, OutputStream out ) {
+      out = new BufferedOutputStream( out );
+      in = new BufferedInputStream( in );
+      try {
+         String clientMessage = readMessage( in );
+         LabeledData clientRequest = new LabeledData();
+         clientRequest.fromString(clientMessage);
+         
+         String clientCommand = clientRequest.getData( COMMAND, "none" );
+         
+         String returnMessage;
+         
+         if (clientCommand.equals( ENCODE ) )
+            returnMessage = encoded(  clientRequest.getData( CODE_TYPE ),
+                                 clientRequest.getData( DATA ) );
+         else if (clientCommand.equals( DECODE ) )
+            returnMessage = decoded( clientRequest.getData( CODE_TYPE ),
+                                 clientRequest.getData( DATA ) );
+         else
+            returnMessage = errorMessage( "Command not valid" );
+            
+         out.write( returnMessage.getBytes() );
+         out.write( END_OF_MESSAGE );
+         out.flush();
+      } catch (IOException  error) {
+         System.err.println( "IOException in processing client request: " +
+            error.getMessage() );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 22, Client-side Proxies Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+
+<b><center>
+TCPEncryptionServer
+Continued
+
+</center></b>
+
+<PRE>
+   private String readMessage( InputStream in ) throws IOException {
+      StringBuffer inputBuffer = new StringBuffer();
+      int inputChar = in.read();
+      while ( (inputChar != -1) &amp;&amp; (inputChar != END_OF_MESSAGE)) {
+         inputBuffer.append( (char) inputChar);
+         inputChar = in.read();
+      }
+      return  inputBuffer.toString();
+   }
+   private String encoded( String codeType, String text) {
+      String encrypted =  encrypter.encode( codeType, text );
+      return formatReturnMessage( DATA, encrypted );
+   }
+   private String decoded( String codeType, String text) {
+      String decrypted =  encrypter.decode( codeType, text );
+      return formatReturnMessage( DATA, decrypted );
+   }
+   private String formatReturnMessage( String key, String value) {
+      LabeledData formater = new LabeledData();
+      formater.put( key, value );
+      return formater.toString();
+   }
+   
+   private String errorMessage( String error)  {
+      return formatReturnMessage( ERROR, error );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 22, Client-side Proxies Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H4 ALIGN=CENTER>
+EncryptionServerProxy<A NAME="Index5"></A></H4>
+
+<PRE>
+package whitney.jini.examples.serverProxy;
+import java.io.Serializable;
+import net.jini.core.lookup.ServiceID;
+import java.rmi.RemoteException;
+import java.net.Socket;
+import java.io.OutputStream;
+import java.io.InputStream;
+import java.io.IOException;
+import java.io.BufferedOutputStream;
+import java.io.BufferedInputStream;
+import sdsu.io.SimpleReader;
+import sdsu.util.LabeledData;
+import sdsu.util.ConversionException;
+public class EncryptionServerProxy implements EncryptionInterface, Serializable {
+   private int serverPort;
+   private String serverHost;
+   
+   static final String COMMAND = "command";
+   static final String ENCODE = "encode";
+   static final String DECODE = "decode";
+   static final String ERROR = "error";
+   static final String DATA = "data";
+   static final String CODE_TYPE = "codeType";
+   static final char END_OF_MESSAGE  = '\u000C';
+   
+   public EncryptionServerProxy( int port, String host ) {
+      serverPort = port;
+      serverHost = host;
+   }
+   public String[] encodeTypes() throws RemoteException {
+      //Implemenation left to reader
+      return null;
+   }
+   public String encode( String encodeType, String plainText ) 
+         throws RemoteException {
+      return sendToServer( ENCODE, encodeType, plainText );
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 22, Client-side Proxies Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+
+<b><center>
+EncryptionServerProxy
+Continued
+
+</center></b>
+
+<PRE>
+   public String decode( String encodeType, String encodedText) 
+         throws RemoteException {
+      return sendToServer( DECODE, encodeType, encodedText );
+   }
+   private String sendToServer( String command, String encodeType, String data ) 
+         throws RemoteException {
+      LabeledData message = new LabeledData();
+      message.put( COMMAND, command );
+      message.put( DATA, data );
+      message.put( CODE_TYPE, encodeType.trim() );
+      
+      String result = socketIO( message.toString());
+      LabeledData returnMessage = new LabeledData();
+      
+      try {
+         returnMessage.fromString( result );
+      } catch (ConversionException parseError ) {
+         throw new RemoteException( "A error ocurred parsing server response: " + 
+            parseError.getMessage() );
+      }
+      if ( returnMessage.containsKey( ERROR ) )
+         throw new RemoteException( "An error ocurred" + 
+            returnMessage.getData( ERROR) );
+      else
+         return returnMessage.getData( DATA);
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 22, Client-side Proxies Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+
+<b><center>
+EncryptionServerProxy
+Continued
+
+</center></b>
+
+<PRE>
+   private String readMessage( InputStream in ) throws IOException {
+      StringBuffer inputBuffer = new StringBuffer();
+      int inputChar = in.read();
+      while ( (inputChar != -1) &amp;&amp; (inputChar != END_OF_MESSAGE)) {
+         inputBuffer.append( (char)inputChar);
+         inputChar = in.read();
+      }
+      String inputMessage = inputBuffer.toString();
+      return  inputMessage;
+   }
+   private String socketIO( String request )  throws RemoteException {
+      try {
+         Socket toServer = new Socket( serverHost, serverPort );
+         OutputStream out = new BufferedOutputStream(
+                                    toServer.getOutputStream() );
+         out.write( request.getBytes() );
+         out.write( END_OF_MESSAGE );
+         out.flush();
+         
+         InputStream in = toServer.getInputStream();
+         String response =readMessage( in );
+         
+         out.close();
+         in.close();
+         return response;
+      } catch (IOException socketProblem ) {
+         throw new RemoteException( "Problem will socket to server" );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 22, Client-side Proxies Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+
+<b><center>
+EncryptionServerProxy
+Continued
+
+</center></b>
+
+<PRE>
+   public int hashCode() {
+      return serverHost.hashCode() + serverPort;
+      // not a great hashCode, but points out the need to implement this method
+   }
+   public boolean equals(Object object)  {
+      if  ( !(object instanceof EncryptionServerProxy) )
+         return false;
+      
+      EncryptionServerProxy otherObject = (EncryptionServerProxy) object;
+      return ( (serverHost.equals( otherObject.serverHost)  ) &amp;&amp;
+                  (serverPort == otherObject.serverPort )
+               );
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 22, Client-side Proxies Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+<A NAME="Heading11"></A><H4 ALIGN=CENTER>
+RegisterTCPEncryption<A NAME="Index6"></A></H4>
+
+<PRE>
+package whitney.jini.examples.serverProxy;
+import com.sun.jini.lease.LeaseRenewalManager;
+import java.rmi.RMISecurityManager;
+import java.util.Date;
+import net.jini.core.discovery.LookupLocator;    
+import net.jini.core.entry.Entry;
+import net.jini.core.lease.Lease;
+import net.jini.core.lookup.ServiceID;
+import net.jini.core.lookup.ServiceItem;
+import net.jini.core.lookup.ServiceRegistrar; 
+import net.jini.core.lookup.ServiceRegistration;
+import net.jini.lookup.entry.Name; 
+public class RegisterTCPEncryption {
+   public static void main (String[] args) throws Exception {
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("EncryptionService");
+      ServiceID serverID = null;
+      
+      int serverPort = 5432;
+      String serverHost = "eli.sdsu.edu";
+      
+      TCPEncryptionServer  serverImpl = 
+         new TCPEncryptionServer( serverPort, (byte) 11 );
+      serverImpl.setDaemon( true);
+      serverImpl.start();
+      
+      EncryptionServerProxy theServerProxy = 
+         new EncryptionServerProxy(serverPort, serverHost);
+      ServiceItem encryptServer =  
+         new ServiceItem( serverID, theServerProxy, serverAttributes);
+      
+      ServiceRegistration serverReg =
+         registrar.register(encryptServer, 1000 * 60 );
+   
+      System.out.println ( "Server registered" );
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 22, Client-side Proxies Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+
+<b><center>
+RegisterTCPEncryption
+Continued
+
+</center></b>
+<BR>
+
+<PRE>
+      Lease serverLease = serverReg.getLease();
+      LeaseRenewalManager manageLease = 
+         new LeaseRenewalManager( serverLease, Lease.FOREVER, null );
+         
+      serverID = serverReg.getServiceID();
+      
+      long now = (new Date()).getTime();
+      long leaseDuration = (serverLease.getExpiration() - now)/1000;
+      System.out.println ( "Server id: " + serverID );
+      System.out.println ( "Server lease: " + serverLease );
+      System.out.println ( "Lease duration in seconds " + leaseDuration );
+      
+      for (int k = 1; k &lt;= 2; k++) {
+         Thread.sleep( 1000 * 60  );
+         now = (new Date()).getTime();
+         leaseDuration = (serverLease.getExpiration() - now)/1000;
+         System.out.println ( "Lease duration in seconds " + leaseDuration );
+      }
+      System.out.println ( "Server going down: ");
+      manageLease.cancel(serverLease);
+      System.out.println ( "Done? ");
+      serverImpl.interrupt();
+      System.out.println ( "Done: ");
+   }
+}
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../jinirohan/jinirohan.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/jiniProxy/jiniProxy.html&width=0&type=alt>
+	</SUB> visitors since 05-Apr-99
+	&nbsp&nbsp&nbsp<A HREF="../ass1Comment/ass1Comment.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

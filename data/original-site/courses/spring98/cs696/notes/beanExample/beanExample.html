@@ -1,0 +1,778 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 31, Bean Example
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Bean Example</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 28-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 31, Bean Example </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="beanExample.html#RTFToC2">References</a>
+<li><a href="beanExample.html#RTFToC3"> JavaBean(TM) Examples</a><ol>
+<li><a href="beanExample.html#RTFToC4"> Invisible Bean Examples</a>
+<li><a href="beanExample.html#RTFToC5"> Running The Beans in the BeanBox</a><ol>
+<li><a href="beanExample.html#RTFToC6">Bean Manifest Entries</a>
+<li><a href="beanExample.html#RTFToC7"> Creating the Bean Jar</a>
+<li><a href="beanExample.html#RTFToC8"> Running the BeanBox with the New Beans</a>
+<li><a href="beanExample.html#RTFToC9"> Using the BeanBox</a>
+<li><a href="beanExample.html#RTFToC10"> Connecting Beans Together</a></ol>
+<li><a href="beanExample.html#RTFToC11"> Visible Bean Example - SDSUButton</a></ol></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+
+
+
+<center><h2>
+<a name="RTFToC2">References</a></h2></center>
+<br>
+Source code that is part of the BeanBox. See /opt/BDK/demo/sunw/demo on rohan
+for source of the BeanBox demos<br>
+<br>
+<i>Using the Beans Development Kit 1.0: A Tutorial</i>, Alden DeSoto, Sept
+1997, Sun Microsystems<br>
+<br>
+<i>JavaBeans<sup>(TM)</sup> API Specification</i> Version 1.01, July 24, 1997,
+Graham Hamilton, editor, Sun Microsystems<br>
+<br>
+On-line jar documentation at: <A
+href="http://www.sdsu.edu/doc/jdk1.1/docs/tooldocs/solaris/jar.html">
+http://www.sdsu.edu/doc/jdk1.1/docs/tooldocs/solaris/jar.html</A><em></em><br>
+<em></em><br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 31, Bean Example Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC3">
+JavaBean(TM) Examples
+</a></h2></center>
+<br>
+The visible example is derived from the OurButton example that comes with the
+BeanBox from Sun<br>
+<br>
+The OurButton code is copywritten by Sun<br>
+<br>
+<br>
+Recall that the important features of JavaBeans are:<br>
+<br>
+<b>introspection</b> 
+
+<dl><dl>
+<dt>Allows a builder tool to analyze how a bean works
+<dt></dl></dl>
+<b>customization</b> 
+
+<dl><dl>
+<dt>The appearance and behavior of a bean can be customized</dl></dl>
+<br>
+<b>events</b> 
+
+<dl><dl>
+<dt>Used to connect beans together</dl></dl>
+<br>
+<b>properties</b> 
+
+<dl><dl>
+<dt>For customization and for programmatic use</dl></dl>
+<br>
+<b>persistence</b>
+
+<dl><dl>
+<dt>Allow the customized state to be saved and reloaded later</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 31, Bean Example Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC4">
+Invisible Bean Examples
+</a></h3></center>
+
+<b><center>
+SDSUReporter Bean
+</center></b>
+
+<pre>
+
+package beanExamples;
+
+public class SDSUReporter
+   {
+   String name = "SDSU";
+   int count = 0;
+   
+   public void setName( String name)
+      {
+      this.name = name;
+      }
+   
+   public String getName()
+      {
+      return name;
+      }
+   
+   public void report()
+      {
+      System.out.println( "Report number: " + (count++)  + 
+         " from " + name );
+      }
+   }
+</pre>
+<br>
+A get/set pair of methods define a property<br>
+<br>
+SDSUReporter has one property - name<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 31, Bean Example Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ SDSUClock Bean
+</center></b>
+
+<pre>
+
+package beanExamples;
+import java.util.Vector;
+
+public class SDSUClock extends Thread
+   {
+   long durationBetweenTicks;
+   Vector listeners = new Vector();
+   
+   public SDSUClock()
+      {
+      this(1000);
+      }
+      
+   public SDSUClock( long millisecondsPerTimeUnit )
+      {
+      durationBetweenTicks  = millisecondsPerTimeUnit;
+      setPriority( Thread.MAX_PRIORITY  );
+      this.start();
+      }
+   
+   public long getDuration() 
+      { 
+      return durationBetweenTicks; 
+      }
+
+   public void  setDuration( long newDuration )
+      {
+      durationBetweenTicks = newDuration;
+      }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 31, Bean Example Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ // SDSUClock Bean Continued
+</center></b>
+
+<pre>
+
+   public synchronized void addTimeAdvancedListener(
+          TimeAdvancedListener listener )
+      {
+      listeners.addElement( listener );
+      }
+      
+   public synchronized void removeTimeAdvancedListener( 
+         TimeAdvancedListener listener )
+      {
+      listeners.removeElement( listener );
+      }
+   
+   protected void notifyListeners()
+      {
+      TimeAdvancedEvent time = new TimeAdvancedEvent(this);
+      
+      for ( int k = 0; k &lt; listeners.size(); k++)
+         {
+         TimeAdvancedListener aListener = 
+            (TimeAdvancedListener) listeners.elementAt( k );
+         aListener.timeAdvanced( time );
+         }
+      }
+</pre>
+
+   <br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 31, Bean Example Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ // SDSUClock Bean Continued
+</center></b>
+
+<pre>
+
+   public void run()
+      {
+      try
+         {
+         while (true)
+            {
+            notifyListeners();
+            sleep( durationBetweenTicks );
+            }
+         }
+      catch ( InterruptedException simulationOver )
+         { return;}
+      }
+   }
+</pre>
+
+<b><center>
+Non Bean Classes
+</center></b>
+
+
+<pre>
+package beanExamples;
+</pre>
+
+
+<pre>
+public class TimeAdvancedEvent extends java.util.EventObject
+   {
+   public TimeAdvancedEvent( SDSUClock source)
+      {
+      super( source );
+      }
+   }
+
+public interface  TimeAdvancedListener extends 
+      java.util.EventListener
+   {
+   void timeAdvanced( TimeAdvancedEvent timeEvent );
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 31, Bean Example Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Notes
+</center></b>
+<br>
+public get/set methods define a JavaBean property<br>
+<br>
+SDSUClock has the properties:<br>
+
+
+<dl><dl>
+<dt>duration
+<dt>name 
+<dd>   (defined in java.lang.Thread)
+<dt>priority 
+<dd>   (defined in java.lang.Thread)
+<dt>daemon 
+<dd>(defined in java.lang.Thread)</dl></dl>
+<br>
+<br>
+The BeanBox uses the public constructor with no arguments to create a bean
+object from a bean class<br>
+<br>
+Make sure that you beans have the default constructor<br>
+<br>
+Serialized Beans do not need the default constructor<br>
+<br>
+The add&lt;X&gt;Listener() / remove&lt;X&gt;Listener() indicate that the bean
+could send to its listeners of type &lt;X&gt; any method defined in the
+&lt;X&gt;Event class <br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 31, Bean Example Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC5">
+Running The Beans in the BeanBox
+</a></h3></center>
+<br>
+Beans must be in a jar file with a manifest before they can be used in the
+BeanBox<br>
+
+
+<center><h4>
+<a name="RTFToC6">Bean
+Manifest Entries
+</a></h3></center>
+
+<b><center>
+Example
+</center></b>
+
+<pre>
+Name: beanExamples/SDSUReporter.class
+Java-Bean: True
+
+Name: beanExamples/SDSUClock.class
+Java-Bean: True
+
+Name: beanExamples/TimeAdvancedEvent.class
+
+Name: beanExamples/TimeAdvancedListener.class
+</pre>
+<br>
+<br>
+Each entry is separated by blank line<br>
+<br>
+Name value pairs are not case sensitive<br>
+<br>
+Use forward slashes "/" on all platforms <br>
+(This means WINDOWS machines too)<br>
+<br>
+The name of a class in the full class name with the "." replaced with the
+"/"<i></i><br>
+<i></i><br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 31, Bean Example Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Bean Manifest Options
+</center></b>
+
+
+<pre>
+Name: beanExamples/SDSUReporter.class
+Java-Bean: True
+Depends-On: beanExamples/SDSUClock.class
+Design-Time-Only: false
+</pre>
+<br>
+All the classes a depends on must be listed<br>
+<br>
+Use a space separated list after the Depends-On: name or use multiple
+Depends-On: lines<br>
+<br>
+If Design-Time-Only: is set to true then the builder tool may choose not to
+include the bean in the constructed Application<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 31, Bean Example Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC7">
+Creating the Bean Jar
+</a></h3></center>
+<br>
+In the directory ~whitney/java/whitney/beans on rohan I have a file
+manifest.data and a directory beanExamples<br>
+<br>
+file manifest.data contains:<br>
+
+
+<pre>
+Name: beanExamples/SDSUReporter.class
+Java-Bean: True
+
+Name: beanExamples/SDSUClock.class
+Java-Bean: True
+
+Name: beanExamples/TimeAdvancedEvent.class
+
+Name: beanExamples/TimeAdvancedListener.class
+</pre>
+<br>
+In directory beanExamples I have the files:<br>
+
+
+<pre>
+SDSUClock.java                  TimeAdvancedEvent.java
+SDSUReporter.java               TimeAdvancedListener.java
+</pre>
+<br>
+Compile the files with javac *.html<br>
+<br>
+Now in the directory ~whitney/java/whitney/beans create the jar file with the
+command:<br>
+
+
+<pre>
+jar -cmf manifest.data Roger.jar beanExamples/SDSUReporter.class bean Examples/SDSUClock.class beanExamples/TimeAdvancedEvent.class beanExamples/TimeAdvancedListener.class
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 31, Bean Example Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC8">
+Running the BeanBox with the New Beans
+</a></h3></center>
+<br>
+On rohan the BDK is located at /opt/BDK<br>
+<br>
+To use the BeanBox you must have the following in your path:<br>
+
+
+<pre>
+/opt/BDK/beanbox/classes
+
+</pre>
+then
+execute the script:<br>
+
+
+<pre>
+sh /opt/BDK/beanbox/run.sh
+</pre>
+<br>
+or the java program<br>
+
+
+<pre>
+java sun.beanbox.BeanBoxFrame
+
+</pre>
+These
+should start the bean box on rohan which uses X windows<br>
+<br>
+Normally one can add your jar files to the directory /opt/BDK/jars and the
+beanbox will automatically load your beans<br>
+<br>
+Since this is shared space you will have to load the beans manual using the
+"LoadJar" item in the "File" menu<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 31, Bean Example Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC9">
+Using the BeanBox
+</a></h3></center>
+The BeanBox has three Windows: <br>
+ToolBox - contains loaded beans<br>
+BeanBox - used to create applications<br>
+Properties - allows you to change the values bean properties<br>
+<IMG SRC="beanExample1.gif"><IMG SRC="beanExample2.gif"><br>
+<IMG SRC="beanExample3.gif"><br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 31, Bean Example Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ To add a bean to the BeanBox 
+</center></b>
+<br>
+Bring the ToolBox window to the front<br>
+<br>
+Then click on the bean you want, then click in the BeanBox were you want the
+bean to be<br>
+<br>
+Below I have added the SDSUClock and SDSUReporter beans to the BeanBox<br>
+
+
+<center>
+<IMG SRC="beanExample4.gif"><IMG SRC="beanExample5.gif">
+</center>
+<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 31, Bean Example Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC10">
+Connecting Beans Together
+</a></h3></center>
+<br>
+First click on the bean that will generate an event<br>
+In our case it is the SDSUClock<br>
+<br>
+Then in the Edit menu select the Events submenu, then the event you want to
+trigger an action in another bean<br>
+
+
+<center>
+<IMG SRC="beanExample6.gif">
+</center>
+<br>
+Then click on the bean you wish to connect to.<br>
+
+
+<center>
+<IMG SRC="beanExample7.gif"><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 31, Bean Example Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</center>
+
+You will get a dialog box showing all the methods that the event can trigger<br>
+<br>
+Select the one you want<br>
+
+
+<center>
+<IMG SRC="beanExample8.gif">
+</center>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 31, Bean Example Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC11">
+Visible Bean Example - SDSUButton
+</a></h3></center>
+
+<pre>
+package beanExamples;
+
+import java.awt.*;
+import java.awt.event.*;
+import java.io.Serializable;
+import java.util.Vector;
+
+public class SDSUButton extends Canvas 
+               implements Serializable, MouseListener {
+
+   public SDSUButton() {    this("SDSU");    }
+
+   public SDSUButton(String label) {
+      super();
+      this.label = label;
+      addMouseListener(this);
+   }
+
+   public synchronized void paint(Graphics g) {
+      int width = getSize().width;
+      int height = getSize().height;
+
+      g.setColor(getBackground());
+      g.fill3DRect(0, 0, width - 1, height - 1, !down);
+
+      g.setColor(getForeground());
+      g.setFont(getFont());
+
+      g.drawRect(2, 2, width - 4, height - 4);
+
+      FontMetrics fm = g.getFontMetrics();
+      g.drawString(label, (width - fm.stringWidth(label)) / 2, 
+               (height + fm.getMaxAscent() - fm.getMaxDescent()) / 2);
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide17">Doc 31, Bean Example Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ // MouseListener  methods
+</center></b>
+
+<pre>
+
+   public void mouseClicked(MouseEvent evt) { }
+   public void mouseEntered(MouseEvent evt) { }
+   public void mouseExited(MouseEvent evt) { }
+
+   public void mousePressed(MouseEvent evt) {
+      if (!isEnabled()) {
+         return;
+      }
+      down = true;
+      repaint();
+   }
+
+   public void mouseReleased(MouseEvent evt) {
+      if (!isEnabled()) {
+         return;
+      }
+      if (down) {
+         fireAction();  // notifies listeners
+         down = false;
+         repaint();
+      }
+   }
+
+   // Size information for the display of the button
+   public Dimension getPreferredSize() {
+      FontMetrics fm = getFontMetrics(getFont());
+      return new Dimension(fm.stringWidth(label) + TEXT_XPAD, 
+         fm.getMaxAscent() + fm.getMaxDescent() + TEXT_YPAD);
+   }
+
+   public Dimension getMinimumSize() {
+      return getPreferredSize();
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide18">Doc 31, Bean Example Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ // setLabel and getLabel define the Label property
+</center></b>
+
+
+<pre>
+   public void setLabel(String newLabel) {
+      label = newLabel;
+      sizeToFit();
+   }
+
+   public String getLabel() {
+      return label;
+   }
+
+   private void sizeToFit() {
+      Dimension d = getPreferredSize();
+      setSize(d.width, d.height);
+      Component p = getParent();
+      if (p != null) {
+         p.invalidate();
+         p.doLayout();
+      }
+   }
+
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide19">Doc 31, Bean Example Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ // Methods for registering/deregistering event listeners
+</center></b>
+
+<pre>
+
+   public synchronized void addActionListener(ActionListener l) {
+      pushListeners.addElement(l);
+   }
+
+   public synchronized void removeActionListener(ActionListener l) {
+      pushListeners.removeElement(l);
+   }
+
+   public void fireAction() {
+      Vector targets;
+      synchronized (this) {
+         targets = (Vector) pushListeners.clone();
+      }
+      ActionEvent actionEvt = new ActionEvent(this, 0, null);
+      for (int i = 0; i &lt; targets.size(); i++) {
+         ActionListener target = (ActionListener)targets.elementAt(i);
+         target.actionPerformed(actionEvt);
+      }
+   }
+
+   private Vector pushListeners = new Vector();
+   private String label;
+   private boolean down;
+
+   static final int TEXT_XPAD = 12;
+   static final int TEXT_YPAD = 8;
+}
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide20">Doc 31, Bean Example Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ SDSUButton Parent Classes
+</center></b>
+<br>
+<IMG SRC="beanExample9.gif"><br>
+
+
+<b><center>
+Properties
+</center></b>
+<br>
+Properties are defined by a set/get methods<br>
+<br>
+SDSUButton has the following properties:<br>
+
+
+<dl><dl>
+<dt>label 
+<dt>foreground (in Component)
+<dt>background (in Component)
+<dt>font (in Component)
+<dt>name (in Component)</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide21">Doc 31, Bean Example Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Events Generated
+</center></b>
+<br>
+Component has the following listeners:<br>
+<br>
+addComponentListener(ComponentListener) 
+
+<dl><dl>
+<dt>Adds the specified component listener to receive component events from this
+component
+<dt></dl></dl>
+addFocusListener(FocusListener) 
+
+<dl><dl>
+<dt>Adds the specified focus listener to receive focus events from this
+component
+<dt></dl></dl>
+addKeyListener(KeyListener) 
+
+<dl><dl>
+<dt>Adds the specified key listener to receive key events from this component
+<dt></dl></dl>
+addMouseListener(MouseListener) 
+
+<dl><dl>
+<dt>Adds the specified mouse listener to receive mouse events from this
+component
+<dt></dl></dl>
+addMouseMotionListener(MouseMotionListener) 
+
+<dl><dl>
+<dt>Adds the specified mouse motion listener to receive mouse motion events
+from this component</dl></dl>
+<br>
+The interface java.awt.event.MouseListener declares the following
+interfaces:<br>
+
+
+<dl><dl>
+<dt>mouseClicked(MouseEvent) 
+<dt>mouseEntered(MouseEvent) 
+<dt>mouseExited(MouseEvent) 
+<dt>mousePressed(MouseEvent) 
+<dt>mouseReleased(MouseEvent) </dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide22">Doc 31, Bean Example Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ The Events Menu of SDSUButton
+</center></b>
+
+
+<center>
+<IMG SRC="beanExample10.gif">
+</center>
+
+
+<b><center>
+Demo of connecting two SDSUButtons to Juggler
+</center></b>
+<br>
+Use two buttons<br>
+<br>
+Connect the "Events - action - actionPerformed" event of one button to the
+startJuggling method of the Juggler<br>
+<br>
+Connect the "Events - action - actionPerformed" event of the other button to
+the stopJuggling method of the Juggler<br>
+<br>
+Have one button control two Jugglers<br>
+<br>
+Use the mouseEntered event of the JellyBean to start a Juggler<br>
+  
+
+<br>
+<CENTER>
+<FONT size="SMALL">Copyright &copy; 1998 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+<br> All rights reserved. </FONT>
+</CENTER>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/beanExample/beanExample.html&width=0&type=alt>
+</sub> visitors since 28-Apr-98
+</center>
+

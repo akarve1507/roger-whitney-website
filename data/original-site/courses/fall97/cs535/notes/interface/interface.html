@@ -1,0 +1,363 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS535: Doc 10 Interface
+</TITLE></HEAD>
+<BODY>
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU">
+</A>
+</TD><TH>CS 535: Object-Oriented Programming & Design</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Fall Semester, 1997
+<BR>
+Doc 10 Interface</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated 01-Oct-97</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 10 Interface </h3></center>
+
+ <!-- This document was created from RTF source by rtftohtml version
+2.7.5 --> 
+<ol><ol>
+<li><a href="interface.html#RTFToC1">References</a>
+<li><a href="interface.html#RTFToC2"> Interfaces</a><ol>
+<li><a href="interface.html#RTFToC3"> Extending Interfaces</a>
+<li><a href="interface.html#RTFToC4"> Multiple Interfaces</a>
+<li><a href="interface.html#RTFToC5"> Interfaces and Inheritance</a>
+<li><a href="interface.html#RTFToC6"> Interfaces and Static Variables</a>
+<li><a href="interface.html#RTFToC7"> Interfaces and Name Conflicts</a></ol></ol></ol>   <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h3>
+<a name="RTFToC1">References</a></h3></center>
+<br>
+<br>
+<i>The Java Programming Language</i>, Arnold and Gosling, 1996, Chapter 4<br>
+<br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide1">Doc 10 Interface Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC2">
+Interfaces
+</a></h3></center>
+<br>
+Let A, B, C be classes, with A the parent of B and C<br>
+<br>
+<IMG SRC="interface1.gif"><br>
+<br>
+A will contain the common methods and fields of B and C<br>
+<br>
+Some times a method (field) in B is so different from the same method (field)
+in C that it is not possible to have any implementation of the method in A<br>
+
+
+<dl><dl>
+<dt>Make the method and A abstract!</dl></dl>
+<br>
+<br>
+Some times all the methods (fields) of B must be implemented differently than
+the same method (field) in C<br>
+
+
+<dl><dl>
+<dt>Make A an interface</dl></dl>
+<br>
+<br>
+Interfaces can specify public methods but can have no implementation of
+methods<br>
+<br>
+Interfaces can have variables, but they are static and final<br>
+<br>
+Interfaces give a type of multiple inheritance<br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 10 Interface Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Interface Example
+</center></b>
+
+
+<pre>
+interface Door {
+   public void open();
+   public void close();   
+}
+
+class CarDoor implements Door {
+   public void open() {
+      System.out.println( "Enter the car" );
+   }
+
+   public void close() {
+      System.out.println( "Look out, closing the door");
+   }
+}
+
+class TestDoor {
+   public static void main( String[] args ) {
+      Door automatic = new CarDoor();
+      automatic.open();
+      CarDoor direct = new CarDoor();
+      direct.open();
+   }
+}
+</pre>
+
+<b><center>
+Output
+</center></b>
+Enter the car<br>
+Enter the car<br>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 10 Interface Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC3">
+Extending Interfaces
+</a></h3></center>
+
+
+<pre>
+interface Door {
+   public void open();
+   public void close();
+}
+
+interface LockableDoor extends Door {
+   public void lock();
+   public void unlock();
+}
+
+class CarDoor implements LockableDoor {
+
+   private boolean isLocked = false;
+
+   public void open() {
+      if ( !isLocked)
+         System.out.println( "Enter the car" );
+   }
+
+   public void close() {
+      System.out.println( "Look out, closing the door");
+   }
+</pre>
+
+
+<pre>
+   public void lock() {   isLocked = true;   }
+
+   public void unlock() {   isLocked = false;   }
+}
+
+class TestDoor {
+   public static void main( String[] args ) {
+      Door automatic = new CarDoor();
+      automatic.open();
+      automatic.lock();      //Compile error
+      
+      LockableDoor better = (LockableDoor) automatic;
+      better.lock();         //OK
+   }
+}
+<hr><DIV ALIGN=right><pre><A name="slide4">Doc 10 Interface Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC4">
+Multiple Interfaces
+</a></h3></center>
+
+<pre>
+
+interface Alarm {
+   public boolean isAlarmed();
+   public void turnAlarmOn();
+   public void turnAlarmOff();
+}
+
+class CarDoor implements LockableDoor, Alarm {
+
+   private boolean isLocked = false;
+   private boolean isAlarmOn = false;
+
+   public boolean isAlarmed() {
+      return isAlarmOn;
+      }
+   
+   public void turnAlarmOn()   {   isAlarmOn = true; }
+   
+   public void turnAlarmOff() {   isAlarmOn  = false; }
+   
+   public void open() {
+      if (isAlarmOn ) 
+         System.out.println( "Sound the alarm");
+      else if ( !isLocked)
+         System.out.println( "Enter the car" );
+   }
+
+   public void close() {
+      System.out.println( "Look out, closing the door");
+   }
+
+   public void lock() {   isLocked = true;   }
+
+   public void unlock() {   isLocked = false;   }
+}
+</pre>
+<br>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 10 Interface Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC5">
+Interfaces and Inheritance
+</a></h3></center>
+
+<pre>
+
+class CarPart   {
+   private int partID;
+   private float weight;
+   private float cost;
+
+   public void aMethod()   {
+      System.out.println( "This is a car part method" );
+   }
+}
+
+class CarDoor    extends CarPart 
+                     implements LockableDoor, Alarm {
+
+   private boolean isLocked = false;
+   private boolean isAlarmOn = false;
+
+   public boolean isAlarmed() {
+      return isAlarmOn;
+      }
+   
+   public void turnAlarmOn()   {   isAlarmOn = true; }
+   
+   public void turnAlarmOff() {   isAlarmOn  = false; }
+   
+   public void open() {
+      if (isAlarmOn ) 
+         System.out.println( "Sound the alarm");
+      else if ( !isLocked)
+         System.out.println( "Enter the car" );
+   }
+
+   public void close() {
+      System.out.println( "Look out, closing the door");
+   }
+
+   public void lock() {   isLocked = true;   }
+
+   public void unlock() {   isLocked = false;   }
+}
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 10 Interface Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC6">
+Interfaces and Static Variables
+</a></h3></center>
+
+<pre>
+
+interface WithStatic    {
+   public static final int EXPLICIT = 42;
+   public static int IS_FINAL =    12;
+   public int IS_FINAL_AND_STATIC = 3;
+   protected int COMPILE_ERROR = 4;
+   
+   public int NO_VALUE_COMPILE_ERROR;
+}
+
+class Radio implements WithStatic {
+   public void AM() {
+      System.out.println( IS_FINAL );
+   }
+}
+
+class Test   {
+
+   public  static  void  main( String  args[] )    {
+
+      System.out.println( WithStatic.EXPLICIT );
+      System.out.println( Radio.EXPLICIT );
+
+      Radio megaBass = new Radio();
+
+      System.out.println( megaBass.EXPLICIT );
+      megaBass.AM();
+   }
+}
+
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 10 Interface Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC7">
+Interfaces and Name Conflicts
+</a></h3></center>
+
+
+<pre>
+public interface Left {      public void truth();  }
+
+public interface Right {   public boolean truth(); }
+
+class Congress implements Left, Right {
+   public ????  truth() {   }
+}
+
+</pre>
+
+<b><center>
+Method Name Conflicts
+</center></b>
+<br>
+If a class implements two interfaces that each have a method with the same
+name, say foo, then<br>
+
+
+<dl><dl>
+<dt>if both foo' s have different signatures, then the class implements two
+overloaded foo methods
+<dt>
+<dt>if both foo' s have the same signature and same return type, then the class
+implements only the one foo
+<dt>
+<dt>if both foo' s have the same signature and different return types, then the
+class can not implement both interfaces
+<dt>
+<dt>if both foo' s have the same signature, same return type but differ in the
+types of exceptions they throw, then the class implements only the one foo, but
+it must contain the exceptions both foo's 
+<dt></dl></dl>
+If a class implements two interfaces that each have a field  with the same
+name, say bar, then the class has to use the full names for the fields.<br>
+</body></html><br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall97/cs535/notes/interface/interface.html&width=0&type=alt>
+</sub> visitors since 01-Oct-97
+</center>
+

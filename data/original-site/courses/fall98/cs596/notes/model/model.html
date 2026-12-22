@@ -1,0 +1,828 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS596: Doc 28, Model-View
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 596 Java Programming<BR>
+		Fall Semester, 1998<BR>
+		Model-View
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../index.html">To Lecture Notes Index</a><BR>
+		&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 21-Dec-98
+</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 28, Model-View </H3></CENTER>
+
+
+
+
+
+
+
+
+
+<UL>
+<A HREF="model.html#Heading1">References</A><BR>
+<A HREF="model.html#Heading2">Separating the GUI from the Program</A><BR>
+<UL>
+<A HREF="model.html#Heading3">Model-View</A><BR>
+<A HREF="model.html#Heading4">Observable and Observer</A><BR>
+<UL>
+<A HREF="model.html#Heading5">Counter Example</A><BR>
+</UL>
+</UL>
+</UL>
+
+
+<HR size=1 noshade>
+
+
+
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+<BR>
+<DIV ALIGN=LEFT><I>Design
+Patterns: Elements of Reusable Object-Oriented Software
+</I>,
+Gamma, Helm, Johnson, Vlissides, pages 293-304
+<BR></DIV><pre><HR size=1 noshade><DIV ALIGN=right><A href="2nov23T00-47-45.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 48secs</A>, <A href="2nov24T00-07-42.01.ram">Q-nov24 48secs</A> <!audio2><A name="slide2">Doc 28, Model-View Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Separating
+the GUI from the Program
+</H1>
+
+<b><center>
+A
+Simple Example
+
+</center></b>
+<BR>
+Problem:
+create a simple counter that can:
+ <BR>
+<BR>
+
+<dl><dl>
+<dt>Increase
+<dt>Decrease
+<dt>Be
+reset to zero
+</dl></dl>
+<BR>
+Display
+the counter in a window and allow the user to increase or decrease the counter
+via buttons.
+ <BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="3nov23T00-48-33.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 1min</A>, <A href="3nov24T00-08-30.01.ram">Q-nov24 3mins</A> <!audio3><A name="slide3">Doc 28, Model-View Slide # 3</A><!firstVideo3></pre></DIV>
+
+<b><center>
+A
+Poor Solution - The Window is the Counter!
+
+</center></b>
+<BR>
+
+<PRE>
+import java.awt.*;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
+class  BadCounterExample  extends Frame  {
+   Button increase = new Button( "Increase" );
+   Button decrease = new Button( "Decrease" );
+   Button reset = new Button( "Reset" );
+   int count = 0;
+      
+   public BadCounterExample( int  width, int height ) {
+      setTitle( "Bad Counter Example" );
+      setSize( width, height );
+      setLayout( new FlowLayout() );
+      add( increase );
+      add( decrease );
+      add( reset );
+      
+      increase.addActionListener( new IncreaseListener() );
+      decrease.addActionListener( new DecreaseListener() );
+      reset.addActionListener( new ResetListener() );
+      show();
+   }
+   public  void  paint(  Graphics  display  )  {
+      display.drawString(  "The count is " + count , 50, 50  );
+   }
+   public  static  void  main( String  args[] ){
+      new  BadCounterExample( 200,  100 );
+   }
+   class IncreaseListener implements ActionListener {
+      public void actionPerformed( ActionEvent event )  {
+         count++;
+         repaint();
+      }
+   }
+   class DecreaseListener implements ActionListener {
+      public void actionPerformed( ActionEvent event )  {
+         count--;
+         repaint();
+      }
+   }
+   class ResetListener implements ActionListener {
+      public void actionPerformed( ActionEvent event )  {
+         count = 0;
+         repaint();
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="4nov23T00-49-57.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 2mins</A> <!audio4><A name="slide4">Doc 28, Model-View Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+
+<b><center>
+Output
+After clicking on Increase 6 times
+
+</center></b>
+<BR>
+
+<center>
+<IMG HEIGHT=145 WIDTH=231 SRC="model000.gif">
+</center>
+<BR>
+
+<b><center>
+What
+is Wrong with the about program?It works!
+
+</center></b>
+What
+happens if we need to run the program in batch mode? There is no way to
+separate the code from window environment! 
+ <BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="5nov23T00-52-22.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 1min</A>, <A href="5nov24T00-11-12.01.ram">Q-nov24 1min</A> <!audio5><A name="slide5">Doc 28, Model-View Slide # 5</A><!firstVideo5></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+Model-View</H2>
+<BR>
+<DIV ALIGN=LEFT>A
+<B>Model</B>
+is a system of objects that perform a task
+<BR></DIV>
+<BR>
+<DIV ALIGN=LEFT>A
+<B>View:
+</B><BR></DIV>
+<BR>
+Displays
+a representation of the model by asking model for values to display
+ <BR>
+<BR>
+Handles
+all interaction with user about the model
+ <BR>
+<BR>
+
+<center>
+
+</center>
+Keeping
+the model and view separate 
+ <BR>
+<BR>
+
+<dl><dl>
+<dt>Give
+flexibility in combining new views to a model
+
+<dt>Allows
+multiple views on the same model
+</dl></dl>
+<BR>
+
+<center>
+<IMG HEIGHT=109 WIDTH=237 SRC="model001.gif"><pre><HR size=1 noshade><DIV ALIGN=right><A href="6nov23T00-53-37.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 34secs</A>, <A href="6nov24T00-12-35.01.ram">Q-nov24 27secs</A> <!audio6><A name="slide6">Doc 28, Model-View Slide # 6</A><!firstVideo6></pre></DIV>
+</center>
+
+<b><center>
+Counter
+Model
+
+</center></b>
+We
+use a separate class to implement the counter model. Of course, normally the
+model is more complex than the counter. Hence, it may require a lot more that
+one class to implement.
+ <BR>
+
+<PRE>
+class Counter{
+   private int count = 0;
+   
+   public void increase()  { 
+      count++; 
+   }
+   public void decrease() { 
+      count--; 
+   }
+   public void reset() { 
+      count = 0; 
+   }
+      
+   public int value() { 
+      return count; 
+   }
+   public String toString() { 
+      return String.valueOf( count ); 
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="7nov23T00-54-11.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 47secs</A>, <A href="7nov24T00-13-02.01.ram">Q-nov24 51secs</A> <!audio7><A name="slide7">Doc 28, Model-View Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+
+<b><center>
+A
+View for the Model
+
+</center></b>
+<BR>
+
+<PRE>
+import java.awt.*;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
+class  CounterExample  extends Frame  {
+   Button increase = new Button( "Increase" );
+   Button decrease = new Button( "Decrease" );
+   Button reset = new Button( "Reset" );
+   Counter count;
+      
+   public CounterExample( int  width, int height, Counter outside ) {
+      setTitle( "Model-View Example" );
+      setSize( width, height );
+      setLayout( new FlowLayout() );
+      add( increase );
+      add( decrease );
+      add( reset );
+      count = outside;
+      increase.addActionListener( new IncreaseListener() );
+      decrease.addActionListener( new DecreaseListener() );
+      reset.addActionListener( new ResetListener() );
+      show();
+   }
+   public  void  paint(  Graphics  display  )  {
+      display.drawString(  "The count is " + count , 50, 50  );
+   }
+   class IncreaseListener implements ActionListener {
+      public void actionPerformed( ActionEvent event )  {
+         count.increase();
+         repaint();
+      }
+   }
+   class DecreaseListener implements ActionListener {
+      public void actionPerformed( ActionEvent event )  {
+         count.decrease();
+         repaint();
+      }
+   }
+   class ResetListener implements ActionListener {
+      public void actionPerformed( ActionEvent event )  {
+         count.reset();
+         repaint();
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="8nov23T00-54-58.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 37secs</A> <!audio8><A name="slide8">Doc 28, Model-View Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+
+<b><center>
+Driver
+ProgramTwo Views Two Models
+
+</center></b>
+<BR>
+
+<PRE>
+class ButtonTest
+   {
+   public  static  void  main( String  args[] )
+      {
+      Counter test = new Counter();
+      new  CounterExample( 200,  100, test );
+      test = new Counter();
+      new  CounterExample( 200,  100, test );
+      }
+   }
+</PRE>
+
+<center>
+
+</center>
+<DIV ALIGN=CENTER><IMG HEIGHT=146 WIDTH=423 SRC="model002.gif"><BR></DIV><pre><HR size=1 noshade><DIV ALIGN=right><A href="9nov23T00-55-35.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 2mins</A>, <A href="9nov24T00-13-53.01.ram">Q-nov24 2mins</A> <!audio9><A name="slide9">Doc 28, Model-View Slide # 9</A><!firstVideo9></pre></DIV>
+
+<b><center>
+How
+about Two Views, One Model?
+
+</center></b>
+<BR>
+
+<PRE>
+class ButtonTest
+   {
+   public  static  void  main( String  args[] )
+      {
+      Counter test = new Counter();
+      CounterExample ViewA = new  CounterExample( 200,  100, test );
+      CounterExample ViewB = new CounterExample( 200,  100, test );
+      }
+   }
+</PRE>
+
+<center>
+<IMG HEIGHT=146 WIDTH=422 SRC="model003.gif">
+</center>
+<BR>
+<BR>
+
+<b><center>
+What
+Went Wrong?
+
+</center></b>
+<BR>
+
+<b><center>
+<IMG HEIGHT=109 WIDTH=247 SRC="model004.gif">
+</center></b>
+<BR>
+When
+view A changes the counter how does view B know to update?
+ <BR>
+<BR>
+Who's
+responsibility is it to notify B of the change?
+ <BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="10nov23T00-57-10.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 1min</A>, <A href="10nov24T00-15-47.01.ram">Q-nov24 2mins</A> <!audio10><A name="slide10">Doc 28, Model-View Slide # 10</A><!firstVideo10></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Observable
+and Observer
+</H2>
+
+<b><center>
+(Dependents)(Publish-Subscribe)
+</center></b>
+The
+Observer is similar to the listeners we have seen before. The Observable is
+similar to the event sources for the listeners. The difference is in the
+functionality of the Observable class. Its event broadcast mechanism is more
+complex.
+ <BR>
+
+ <BR>
+Class
+java.util.Observable
+ <BR>
+<BR>
+
+<dl><dl>
+<dt>Observable
+object may have any number of Observers. Whenever the Observable instance
+changes, it notifies all of its observers. Notification is a two step process.
+First, the Observable calls its setChanged() method to set the changed flag to
+true. Second, the Observable calls its update() method. If the Observable's
+changed flag is true, then the update method notifies on all observers and sets
+the flag to false. The two step process, allows multiple and independent
+changes to use one update call to notify the observers. It also simplifies the
+process of rolling back complex changes before reaching the commit point. If
+changes are rolled back, a call to clearChange() sets the changed flag to
+false. Any call to update() will then not notify the observers.
+</dl></dl>
+<BR>
+Interface
+ java.util.Observer
+ <BR>
+<BR>
+
+<dl><dl>
+<dt>When
+implemented, this interface allows all classes to be observable by instances of
+class Observer
+</dl></dl>
+<BR>
+
+<b><center>
+<IMG HEIGHT=155 WIDTH=392 SRC="model005.gif"><pre><HR size=1 noshade><DIV ALIGN=right><A href="11nov23T00-58-40.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 5mins</A>, <A href="11nov24T00-17-41.01.ram">Q-nov24 6mins</A>, <A href="11nov24T00-25-06.01.ram">Q-nov24 1min</A> <!audio11><A name="slide11">Doc 28, Model-View Slide # 11</A><!firstVideo11></pre></DIV>java.util.Observable
+Methods
+
+</center></b>
+<BR>
+addObserver(Observer)
+ <BR>
+
+<dl><dl>
+<dt>Adds
+an observer to the observer list. 
+</dl></dl>
+clearChanged()
+ <BR>
+
+<dl><dl>
+<dt>Clears
+an observable change. 
+</dl></dl>
+countObservers()
+ <BR>
+
+<dl><dl>
+<dt>Counts
+the number of observers. 
+</dl></dl>
+deleteObserver(Observer)
+ <BR>
+
+<dl><dl>
+<dt>Deletes
+an observer from the observer list. 
+</dl></dl>
+deleteObservers()
+ <BR>
+
+<dl><dl>
+<dt>Deletes
+observers from the observer list. 
+</dl></dl>
+hasChanged()
+ <BR>
+
+<dl><dl>
+<dt>Returns
+a true boolean if an observable change has occurred. 
+</dl></dl>
+notifyObservers()
+ <BR>
+
+<dl><dl>
+<dt>Notifies
+all observers if an observable change occurs. 
+</dl></dl>
+notifyObservers(Object)
+ <BR>
+
+<dl><dl>
+<dt>Notifies
+all observers of the specified observable change which occurred. Object is
+passed to each observer.
+</dl></dl>
+setChanged()
+ <BR>
+
+<dl><dl>
+<dt>Sets
+a flag to note an observable change. 
+</dl></dl>
+<BR>
+<BR>
+
+<b><center>
+Interface
+ java.util.Observer
+
+</center></b>
+update <BR>
+
+<dl><dl>
+<dt>Called
+when observers in the observable list need to be updated
+</dl></dl>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><A href="12nov23T01-04-07.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 2mins</A>, <A href="12nov24T00-23-20.01.ram">Q-nov24 2mins</A> <!audio12><A name="slide12">Doc 28, Model-View Slide # 12</A><!firstVideo12></pre></DIV>
+
+<b><center>
+Simple
+Example
+
+</center></b>
+
+<PRE>
+class SimpleCounter extends Observable{
+   public int count = 0;
+   
+   public void increase() { 
+      count++; 
+      setChanged();
+      notifyObservers(); 
+   }
+}
+   
+class SimpleObserver implements Observer  {
+   String id;
+   public SimpleObserver( String id ) {
+      this.id = id ;
+   }
+   public void update( Observable sender, Object message ) {
+      System.out.println( "From " + id + " New value " + 
+         ((SimpleCounter) sender).count );
+   }
+}
+   
+class ObserveTest {
+   public  static  void  main( String  args[] ) {
+      SimpleCounter test = new SimpleCounter();
+      SimpleObserver a = new SimpleObserver( "a" );
+      test.addObserver( a);
+      test.addObserver( new SimpleObserver( "b" ) );
+      test.increase();
+      test.addObserver( new SimpleObserver( "c" ) );
+      test.increase();
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="13nov23T01-06-20.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 2mins</A>, <A href="13nov24T00-26-27.01.ram">Q-nov24 2mins</A> <!audio13><A name="slide13">Doc 28, Model-View Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+
+<b><center>
+Running
+the Example
+
+</center></b>
+<BR>
+
+<PRE>
+class ObserveTest {
+   public  static  void  main( String  args[] ) {
+      SimpleCounter test = new SimpleCounter();
+      SimpleObserver a = new SimpleObserver( "a" );
+      test.addObserver( a);
+      test.addObserver( new SimpleObserver( "b" ) );
+      test.increase();
+      test.addObserver( new SimpleObserver( "c" ) );
+      test.increase();
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+From b New value 1
+From a New value 1
+From c New value 2
+From b New value 2
+From a New value 2
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 28, Model-View Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+
+<b><center>
+Adding
+the Same Observer Twice?
+
+</center></b>
+<BR>
+
+<PRE>
+class ObserveTest {
+   public  static  void  main( String  args[] ) {
+      SimpleCounter test = new SimpleCounter();
+      SimpleObserver a = new SimpleObserver( "a" );
+      test.addObserver( a);
+      test.addObserver( a );
+      test.increase();
+      System.out.println( "After first increase");
+      test.addObserver( a );
+      test.increase();
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+From a New value 1
+After first increase 
+From a New value 2
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 28, Model-View Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+
+<b><center>
+Deleting
+Observers
+
+</center></b>
+<BR>
+
+<PRE>
+class ObserveTest {
+   public  static  void  main( String  args[] ) {
+      SimpleCounter test = new SimpleCounter();
+      SimpleObserver a = new SimpleObserver( "a" );
+      SimpleObserver b = new SimpleObserver( "b" );
+      test.addObserver( a);
+      test.addObserver( b);
+      test.increase();
+      System.out.println( "Delete a" );
+      test.deleteObserver( a );
+      test.increase();
+      System.out.println( "Delete a again" );
+      test.deleteObserver( a );
+      test.increase();
+      System.out.println( "Delete all" );
+      test.deleteObservers( );
+      test.increase();
+      }
+   }
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+From b New value 1
+From a New value 1
+Delete a
+From b New value 2
+Delete a again
+From b New value 3
+Delete all
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="16nov23T01-08-25.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 1min</A>, <A href="16nov24T00-28-06.01.ram">Q-nov24 41secs</A> <!audio16><A name="slide16">Doc 28, Model-View Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H3 ALIGN=CENTER>
+Counter
+Example
+</H3>
+We
+will go through the complete counter example with the observable-observer
+system. Here is the full counter modified as an Observable (Model).
+ <BR>
+<BR>
+
+<PRE>
+class Counter extends Observable {
+   private int count = 0;
+   
+   public void increase()  { 
+      count++; 
+      setChanged();
+      notifyObservers(); 
+   }
+   public void decrease() { 
+      count--; 
+      setChanged();
+      notifyObservers(); 
+   }
+   public void reset() { 
+      count = 0; 
+      setChanged();
+      notifyObservers(); 
+   }
+      
+   public int value() { 
+      return count; 
+   }
+   public String toString() { 
+      return String.valueOf( count ); 
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="17nov23T01-09-26.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 48secs</A>, <A href="17nov24T00-28-47.01.ram">Q-nov24 1min</A> <!audio17><A name="slide17">Doc 28, Model-View Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+
+<b><center>
+A
+Counter Observer View
+
+</center></b>
+
+<PRE>
+import java.awt.*;      import java.awt.event.*;
+import java.util.*;
+class  CounterExample  extends Frame implements Observer {
+   Button increase = new Button( "Increase" );
+   Button decrease = new Button( "Decrease" );
+   Button reset = new Button( "Reset" );
+   Counter count;
+   public CounterExample( int  width, int height, Counter outside ) {
+      setTitle( "Observer Example" );
+      setSize( width, height );
+      setLayout( new FlowLayout() );
+      add( increase );
+      add( decrease );
+      add( reset );
+      
+      count = outside;
+      count.addObserver( this );
+      
+      increase.addActionListener( new IncreaseListener() );
+      decrease.addActionListener( new DecreaseListener() );
+      reset.addActionListener( new ResetListener() );
+      show();
+   }
+   public void update( Observable sender, Object message ) {
+      repaint();
+   }
+   public  void  paint(  Graphics  display  )  {
+      display.drawString(  "The count is " + count , 50, 50  );
+   }
+   class IncreaseListener implements ActionListener {
+      public void actionPerformed( ActionEvent event )  {
+         count.increase();
+      }
+   }
+   class DecreaseListener implements ActionListener {
+      public void actionPerformed( ActionEvent event )  {
+         count.decrease();
+      }
+   }
+   class ResetListener implements ActionListener {
+      public void actionPerformed( ActionEvent event )  {
+         count.reset();
+      }
+   }
+}
+<pre><HR size=1 noshade><DIV ALIGN=right><A href="18nov23T01-10-14.01.ram"><IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!">S-nov23 4mins</A>, <A href="18nov24T00-29-48.01.ram">Q-nov24 5mins</A> <!audio18><A name="slide18">Doc 28, Model-View Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+
+<b><center>
+Running
+the Example
+
+</center></b>
+
+<PRE>
+class ModelViewTest{
+   public  static  void  main( String  args[] ){
+      Counter test = new Counter();
+      CounterExample ViewA = new  CounterExample( 200,  100, test );
+      CounterExample ViewB = new CounterExample( 200,  100, test );
+   }
+}
+</PRE>
+
+<b><center>
+<IMG HEIGHT=93 WIDTH=417 SRC="model006.gif">
+</center></b>
+<BR>
+
+<b><center>
+Interaction
+Diagram
+
+</center></b>
+<BR>
+This
+diagram shows the method calls between ViewA, test and ViewB when the increase
+button of ViewA is pressed. Time progresses as you read from top to bottom.
+ <BR>
+<DIV ALIGN=CENTER><IMG HEIGHT=429 WIDTH=360 SRC="model007.gif"><BR></DIV>
+
+
+
+
+
+
+<BR>
+<CENTER>
+	<FONT size="SMALL">Copyright &copy; 1998 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> All rights reserved. </FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER>
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/fall98/cs596/notes/model/model.html&width=0&type=alt>
+	</SUB> visitors since 22-Nov-98
+</CENTER>
+

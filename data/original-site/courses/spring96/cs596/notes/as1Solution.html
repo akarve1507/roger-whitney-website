@@ -1,0 +1,802 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 -->
+<TITLE>
+CS 596: Assignment 1 Solutions
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596 Client-Server Programming<br>
+<center>
+Assignment 1 Solutions
+</center>
+</H2>
+<CENTER>
+<A HREF="index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated February 29, 1996</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Assignment 1 Solutions Lecture</h3></center>
+<ol><ol>
+<li><a href="as1Solution.html#RTFToC1">Matrix</a>
+<li><a href="as1Solution.html#RTFToC2">Complete Listing</a></ol></ol>
+<hr><center><h3>
+<a name="RTFToC1">Matrix</a></h3></center>
+
+<pre>
+import java.util.*;
+
+class Matrix 
+    {
+    protected  Object[][]  matrixElements;
+
+    protected  static  String  rowSeperator         = "\n";
+    protected  static  String  columnSeperator      = "\t";
+    protected  static  String  matrixStringHeader   = "Matrix(";
+    protected  static  String  matrixStringTrailer  = ")";
+
+
+    public Matrix( int  numberOfRows, int numberOfColumns )
+        {
+        matrixElements = new Object[numberOfRows][numberOfColumns];
+        }
+
+    public  Object  elementAt( int row,  int column )
+        {
+        return  matrixElements[ row ][ column ];
+        }
+
+    public  void  setElementAt( Object data, int row,  int column )
+        {
+        matrixElements[ row ][ column ] = data;
+        }
+
+     // rowSize = number of columns
+    public  int  rowSize()
+        {
+        return matrixElements[ 0 ].length;
+        }
+
+     // columnSize = number of rows
+    public  int  columnSize()
+        {
+        return matrixElements.length;
+        }
+</pre>
+
+<hr><b><center>
+Issues
+</center></b>
+
+
+<b><center>
+Array verses Vector
+</center></b>
+<br>
+What difference does it make?<br>
+
+
+<b><center>
+Protection level
+</center></b>
+
+
+<pre>
+class Matrix 
+    {
+    protected  Object[][]  matrixElements;
+</pre>
+<br>
+verses<br>
+
+
+<pre>
+class Matrix 
+    {
+    Object[][]  matrixElements;
+</pre>
+<br>
+
+
+<b><center>
+Storing or computing row and column length
+</center></b>
+
+
+<pre>
+    protected  int  rowSize;
+    protected  int  columnSize;
+
+    public Matrix( int  numberOfRows, int numberOfColumns )
+        {
+        rowSize  =  numberOfColumns;
+        columnSize  =  numberOfRows;
+        matrixElements = new Object[numberOfRows][numberOfColumns];
+        }
+</pre>
+<br>
+verses  code on previous page
+
+<hr><b><center>
+Issues
+</center></b>
+
+
+<b><center>
+Names
+</center></b>
+<br>
+elementAt is Java standard<br>
+<br>
+
+
+<b><center>
+Names
+</center></b>
+<br>
+rowSize  verses  numberOfColumns verses rowLength<br>
+<br>
+
+
+<b><center>
+Exceptions - Double check
+</center></b>
+
+
+<pre>
+    public  Object  elementAt( int row,  int column )
+        {
+         if ( ( row &gt;= 0 ) &amp;&amp; ( row &lt; columnSize() ) &amp;&amp;
+             ( column &gt;= 0 ) &amp;&amp; ( column &lt; rowSize() ) )
+             return  matrixElements[ row ][ column ];
+         else
+             throw new ArrayIndexOutOfBoundsException();
+        }
+</pre>
+<br>
+verses<br>
+
+
+<pre>
+    public  Object  elementAt( int row,  int column )
+        {
+        return  matrixElements[ row ][ column ];
+        }
+</pre>
+
+
+<b><center>
+Exceptions - Who catches?
+</center></b>
+
+
+<pre>
+    public  Object  elementAt( int row,  int column )
+        {
+        try 
+            {
+             return  matrixElements[ row ][ column ];
+            }
+         catch (ArrayIndexOutOfBoundsException e)
+            {
+             System.err.println( "Now what do I do? " );
+            }
+        }
+</pre>
+<br>
+verses<br>
+
+
+<pre>
+    public  Object  elementAt( int row,  int column )
+        {
+        return  matrixElements[ row ][ column ];
+        }
+</pre>
+
+
+<pre>
+     public  static  void main( String[] args )
+        {
+        try
+            {
+             Matrix  test  =  new  Matrix( 3, 5 );
+             // code missing
+
+             test.elementAt( 10, 20 );
+             //  more stuff
+            }
+         catch (ArrayIndexOutOfBoundsException e)
+            {
+             //Now handle;
+            }
+</pre>
+
+<hr><b><center>
+More Matrix
+</center></b>
+
+
+<pre>
+    public  Vector  rowAt( int row )
+        {
+        Vector  rowCopy  =  new Vector();
+
+        for  ( int column = 0;  column &lt; rowSize();  column++ ) 
+            rowCopy.addElement( elementAt( row, column) );
+        return  rowCopy;
+        }
+    
+    
+    public  Vector  columnAt( int column )
+        {
+        Vector  columnCopy  =  new Vector();
+
+        for  ( int row = 0;  row &lt; columnSize();  row++ ) 
+            columnCopy.addElement( elementAt( row, column ) );
+        return  columnCopy;
+        }
+</pre>
+
+
+<hr><b><center>
+Issues
+</center></b>
+
+
+<b><center>
+Names - Role or What
+</center></b>
+
+
+<pre>
+        Vector  rowCopy  =  new Vector();
+
+</pre>
+verses<br>
+
+
+<pre>
+        Vector  vector  =  new Vector();
+</pre>
+<br>
+verses<br>
+
+
+<pre>
+        Vector  tempVector  =  new Vector();
+</pre>
+<br>
+
+
+<b><center>
+Information Hiding
+</center></b>
+
+<center>
+Vector or Array
+</center>
+
+
+<pre>
+            rowCopy.addElement( elementAt( row, column) );
+</pre>
+<br>
+verses<br>
+
+
+<pre>
+            rowCopy.addElement( matrixElements[ row ][ column] );
+</pre>
+
+
+<hr><b><center>
+More Matrix
+</center></b>
+
+
+<pre>
+    protected  static  String  rowSeperator         = "\n";
+    protected  static  String  columnSeperator      = "\t";
+    protected  static  String  matrixStringHeader   = "Matrix(";
+    protected  static  String  matrixStringTrailer  = ")";
+</pre>
+
+
+<pre>
+    public  String  toString()
+        {
+        String  matrixAsString  =  matrixStringHeader + rowSeperator;
+        for  ( int row  =  0; row &lt; columnSize();  row++ ) 
+            {
+            matrixAsString  += rowToString( row ) + rowSeperator  ;
+            }
+        return matrixAsString.trim() + matrixStringTrailer;
+        }
+
+
+    protected  String  rowToString( int row )
+        {
+        String  rowAsString  =  new String();
+        for  ( int column = 0;  column &lt; rowSize(); column++ ) 
+            {
+            rowAsString  +=  elementAt( row, column ) + columnSeperator;
+            }
+    
+        return rowAsString.trim();
+        }
+</pre>
+
+<hr><b><center>
+Issues
+</center></b>
+
+
+<b><center>
+Constants
+</center></b>
+
+
+<pre>
+    protected  static  String  rowSeperator  = "\n";
+</pre>
+<br>
+
+
+<b><center>
+Why rowToString?
+</center></b>
+<br>
+So can be used by LabeledMatrix toString() 
+
+<hr><b><center>
+More Matrix
+</center></b>
+
+
+<pre>
+    public  static  Matrix  fromString(  String  matrixString ) 
+         throws Exception
+        {
+         // stuff removed to save space
+        }
+
+</pre>
+
+
+<b><center>
+Issues
+</center></b>
+<br>
+Why part of Matrix class<br>
+<br>
+Why static<br>
+<br>
+What happens if string is not a mattrixString?<br>
+
+
+<hr><b><center>
+Labeled Matrix
+</center></b>
+
+
+<pre>
+class  LabeledMatrix  extends  Matrix 
+    {
+    Hashtable  rowLabelToIndex       =  new Hashtable();
+    Hashtable  columnLabelToIndex  =  new Hashtable();
+
+    public  LabeledMatrix( String[]  rowLabels,  String[] columnLabels)
+        {
+        super( rowLabels.length, columnLabels.length );
+        
+        for ( int row = 0; row &lt; rowLabels.length; row++ )
+            {
+            rowLabelToIndex.put( rowLabels[ row ], new Integer( row ) );
+            }
+
+        for ( int column = 0;  column &lt; columnLabels.length; column++ )
+            {
+            columnLabelToIndex.put( columnLabels[ column ], 
+                                                    new Integer( column ) );
+            }
+        }
+
+</pre>
+
+<b><center>
+Issues
+</center></b>
+
+
+<b><center>
+Label independence
+</center></b>
+<br>
+Use two hashtables not one <br>
+<br>
+
+
+<b><center>
+Information hiding
+</center></b>
+<br>
+Use parent's constructor<br>
+
+
+<b><center>
+Object Safety/Consistancy
+</center></b>
+<br>
+Constructor gets labels<br>
+Labels not added later
+
+<hr><b><center>
+More LabeledMatrix
+</center></b>
+
+
+<pre>
+    public  Object  elementAt( String rowLabel, String columnLabel ) 
+        throws NoSuchLabelException
+        {
+        int row      = labelToIndex( rowLabel, rowLabelToIndex );
+        int column = labelToIndex( columnLabel , columnLabelToIndex );
+
+        return  elementAt( row, column );
+        }
+
+    public  setElementAt( Object data, String rowLabel, 
+                                     String columnLabel) 
+         throws NoSuchLabelException
+        {
+        int row      = labelToIndex( rowLabel, rowLabelToIndex );
+        int column = labelToIndex( columnLabel , columnLabelToIndex );
+
+        super.setElementAt( data, row, column );
+        }
+
+    private  int  labelToIndex( String label, 
+                                           Hashtable labelToIndexTable ) 
+        throws NoSuchLabelException
+        {
+
+        if  ( labelToIndexTable.containsKey( label )  )
+            {
+            Integer index = (Integer) labelToIndexTable.get( label );
+            return index.intValue();
+            }
+        else
+            {
+            throw new NoSuchLabelException( "No label " + label);
+            }
+        }
+</pre>
+
+<hr><b><center>
+Issues
+</center></b>
+
+<b><center>
+Information Hiding
+</center></b>
+<br>
+use parent's setElementAt(), elementAt() to access data in matrix<br>
+<br>
+
+
+<b><center>
+Reduce name space clutterConsistancy
+</center></b>
+<br>
+Overload setElementAt(), elementAt()<br>
+<br>
+
+
+<b><center>
+Abstraction/Information Hiding/Code Reuse
+</center></b>
+<br>
+Isolate hashtable access in labelToIndex<br>
+<br>
+
+
+<b><center>
+Information Hiding
+</center></b>
+<br>
+Should user of LabeledMatrix be able to access Matrix's setElementAt(),
+elementAt() operations?
+
+<b><center>
+Even more HidingOr how paranoid does one get?
+</center></b>
+
+
+<pre>
+    public  Object  elementAt( int row, int column ) 
+        throws NoSuchMethodException
+        {
+        throw new NoSuchMethodException();
+        }
+</pre>
+
+
+<pre>
+    public  Object  elementAt( String rowLabel, String columnLabel ) 
+        throws NoSuchLabelException
+        {
+        int row      = rowIndex( rowLabel );
+        int column = columnIndex( columnLabel );
+
+        return  elementAt( row, column );
+        }
+
+
+    private  int  rowIndex( String rowLabel ) 
+        throws NoSuchLabelException
+        {
+         return labelToIndex( rowLabel, rowLabelToIndex );
+        }
+
+    private  int  columnIndex( String columnLabel ) 
+        throws NoSuchLabelException
+        {
+         return labelToIndex( columnLabel, columnLabelToIndex );
+        }
+
+    private  int  labelToIndex( String label, 
+                                           Hashtable labelToIndexTable ) 
+        throws NoSuchLabelException
+        {
+         // As before
+        }
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC2">Complete
+Listing
+</a></h3></center>
+
+<pre>
+import java.util.*;
+
+class Matrix 
+    {
+    protected  Object[][]  matrixElements;
+
+    protected  static  String  rowSeperator         = "\n";
+    protected  static  String  columnSeperator      = "\t";
+    protected  static  String  matrixStringHeader   = "Matrix(";
+    protected  static  String  matrixStringTrailer  = ")";
+
+
+    public Matrix( int  numberOfRows, int numberOfColumns )
+        {
+        matrixElements = new Object[numberOfRows][numberOfColumns];
+        }
+
+    public  Object  elementAt( int row,  int column )
+        {
+        return  matrixElements[ row ][ column ];
+        }
+
+    public  void  setElementAt( Object data, int row,  int column )
+        {
+        matrixElements[ row ][ column ] = data;
+        }
+
+     // rowSize = number of columns
+    public  int  rowSize()
+        {
+        return matrixElements[ 0 ].length;
+        }
+
+     // columnSize = number of rows
+    public  int  columnSize()
+        {
+        return matrixElements.length;
+        }
+
+    public  Vector  rowAt( int row )
+        {
+        Vector  rowCopy  =  new Vector();
+
+        for  ( int column = 0;  column &lt; rowSize();  column++ ) 
+            rowCopy.addElement( elementAt( row, column) );
+        return  rowCopy;
+        }
+    
+    
+    public  Vector  columnAt( int column )
+        {
+        Vector  columnCopy  =  new Vector();
+
+        for  ( int row = 0;  row &lt; columnSize();  row++ ) 
+            columnCopy.addElement( elementAt( row, column ) );
+        return  columnCopy;
+        }
+
+    public  String  toString()
+        {
+        String  matrixAsString  =  matrixStringHeader + rowSeperator;
+        for  ( int row  =  0; row &lt; columnSize();  row++ ) 
+            {
+            matrixAsString  += rowToString( row ) + rowSeperator;
+            }
+        return matrixAsString.trim() + matrixStringTrailer;
+        }
+
+    protected  String  rowToString( int row )
+        {
+        String  rowAsString  =  new String();
+        for  ( int column = 0;  column &lt; rowSize(); column++ ) 
+            {
+            rowAsString  +=  elementAt( row, column ) + columnSeperator;
+            }
+    
+        return rowAsString.trim();
+        }
+
+    public  static  Matrix  fromString(  String  matrixString ) 
+         throws Exception
+        {
+
+        Vector  rowsString  =  extractRowsAsStrings( matrixString );
+
+        StringTokenizer  rowParser;
+        rowParser = new StringTokenizer( (String) rowsString.elementAt(1), 
+                           columnSeperator );
+
+        int  numberOfRows = rowsString.size();
+        int numberOfColumns = rowParser.countTokens();
+
+        Matrix  matrixFromString = new Matrix( numberOfRows , 
+                                                                     numberOfColumns );
+        
+        for ( int row = 0;  row &lt; numberOfRows; row++ )
+            {
+            String  rowAsString  =  (String) rowsString.elementAt( row );
+            rowParser  =  new StringTokenizer( rowAsString , columnSeperator);
+
+            for ( int column = 0;  column &lt; numberOfColumns ; column++ )
+                {
+                 String dataAsString = rowParser.nextToken();
+                 Integer  data  =  new Integer( dataAsString.trim() );
+                 matrixFromString.setElementAt( data, row, column );
+                }
+             if ( rowParser.hasMoreTokens() )
+                 throw new Exception( "Bad String as Matrix");
+            }
+
+        return matrixFromString;
+        }
+
+    private  static Vector extractRowsAsStrings(  String  matrixAsString )
+        {
+        StringTokenizer matrixParser = new StringTokenizer
+                                                     ( matrixAsString, rowSeperator + 
+                                                       matrixStringTrailer );
+
+        // remove  header "Matrix(\n"
+        matrixParser.nextToken();
+
+        Vector  rowsAsStrings  =  new  Vector();
+
+        while (  matrixParser.hasMoreTokens() )
+            {
+            rowsAsStrings.addElement( matrixParser.nextToken() );
+            }
+
+        return rowsAsStrings;
+        }
+
+    public static  void main( String args[] ) throws Exception
+        {
+        Matrix  test  =  new Matrix(3, 5);
+        for (int row = 0; row &lt; 3; row++)
+            for (int col = 0; col &lt; 5; col++ )
+                test.setElementAt( new Integer( row + col), row , col);
+
+        System.out.println( test );
+        System.out.println( test.rowAt( 1) );
+        System.out.println( test.columnAt( 1) );
+        System.out.println( Matrix.fromString( test.toString() ));
+        }
+    }
+
+class  LabeledMatrix  extends  Matrix 
+    {
+    Hashtable  rowLabelToIndex       =  new Hashtable();
+    Hashtable  columnLabelToIndex  =  new Hashtable();
+
+    public  LabeledMatrix( String[]  rowLabels,  String[] columnLabels)
+        {
+        super( rowLabels.length, columnLabels.length );
+        
+        for ( int row = 0; row &lt; rowLabels.length; row++ )
+            {
+            rowLabelToIndex.put( rowLabels[ row ], new Integer( row ) );
+            }
+
+        for ( int column = 0;  column &lt; columnLabels.length; column++ )
+            {
+            columnLabelToIndex.put( columnLabels[ column ], new Integer( column ) );
+            }
+        }
+
+    public  Object  elementAt( String rowLabel, String columnLabel ) 
+        throws NoSuchLabelException
+        {
+        int row      = labelToIndex( rowLabel, rowLabelToIndex );
+        int column = labelToIndex( columnLabel , 
+                                    columnLabelToIndex );
+
+        return  elementAt( row, column );
+        }
+
+    public  setElementAt( Object data, String rowLabel, String columnLabel) 
+        throws NoSuchLabelException
+        {
+        int row      = labelToIndex( rowLabel, rowLabelToIndex );
+        int column = labelToIndex( columnLabel , 
+                                    columnLabelToIndex );
+
+        super.setElementAt( data, row, column );
+        }
+
+    private  int  labelToIndex( String label, 
+        Hashtable labelToIndexTable ) throws NoSuchLabelException
+        {
+
+        if  ( labelToIndexTable.containsKey( label )  )
+            {
+            Integer index = (Integer) labelToIndexTable.get( label );
+            return index.intValue();
+            }
+        else
+            {
+            throw new NoSuchLabelException( "No label " + label);
+            }
+        }
+
+    public static  void main( String args[] )
+        {
+        String[] rowLabels  =  { "sam", "pete", "roger" };
+        String[] columnLabels  =  { "exam", "final", "roger" };
+        LabeledMatrix  test  =  new LabeledMatrix( rowLabels, columnLabels);
+        test.setElementAt( new Integer(5), "sam" , "final");
+
+        System.out.println( test );
+        System.out.println( test.rowAt( 1) );
+        System.out.println( test.columnAt( 1) );
+        System.out.println( Matrix.fromString( test.toString() ));
+        }
+
+    }
+
+
+class  NoSuchLabelException  extends  Exception
+    {
+    public  NoSuchLabelException()
+        {
+        super();
+        }
+
+    public  NoSuchLabelException( String  message )
+        {
+        super( message );
+        }
+    }
+</pre>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://cs.sdsu.edu:8080/~whitney/courses/spring96/cs596/notes/as1Solution.html&width=5>
+</center>
+
+</body></html>

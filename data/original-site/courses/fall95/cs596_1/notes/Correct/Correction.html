@@ -1,0 +1,207 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 596 OODP: Copy Constructors
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596 OODP<br>
+<center>
+Correction on Copy Constructors
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">[To Lecture Notes Index]</a><br>
+San Diego State University<I> -- This page last updated Oct. 28, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+
+<hr><center><h3>
+<a name="RTFToC1">Copying
+- Default Copy Constructor
+</a></h3></center>
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class OK {
+	public:
+		int size;
+		OK( int initialSize = 10 );
+		~OK() {  cout &lt;&lt; "Kill OK: " &lt;&lt; size &lt;&lt; endl; };
+};
+
+OK :: OK( int initialSize ) {
+	size = initialSize; 
+	cout &lt;&lt; "New OK: " &lt;&lt; initialSize &lt;&lt; endl;
+};
+
+class Trouble {
+	public:
+		int Location;
+		OK test;
+		Trouble( int StartValue = 5 );
+
+};
+
+Trouble :: Trouble(  int StartValue )	{
+	Location =StartValue ; test.size = 20;
+};
+
+void main() {
+	Trouble NotMe;
+	Trouble ThisIsFine = NotMe;
+};
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+New OK: 10
+Kill OK: 20
+Kill OK: 20
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC2">Copying
+- Implicit Call to Copy Constructor
+</a></h3></center>
+
+<pre>
+#include &lt;iostream.h&gt;
+
+class OK {
+	public:
+		int* size;
+		OK( int initialSize = 10 );
+		OK( const OK&amp; Copy );
+		~OK() {delete size; cout &lt;&lt; "Kill OK " &lt;&lt; *size &lt;&lt; endl; };
+};
+
+OK :: OK( int initialSize ) {
+	size = new int( initialSize ); 
+	cout &lt;&lt; "New OK: " &lt;&lt; initialSize &lt;&lt; endl; };
+
+OK :: OK( const OK&amp; Copy ) {
+	size = new int( *(Copy.size) ); 
+	cout &lt;&lt; "New Copy OK: " &lt;&lt; *size &lt;&lt; endl; };
+
+class Trouble {
+	public:
+		int Location;
+		OK test;
+		Trouble( int StartValue = 5 );
+};
+
+Trouble :: Trouble(  int StartValue )	{
+	Location =StartValue ; *(test.size) = 20;};
+
+void main() {
+	Trouble NotYet;
+	Trouble ThisIsFine = NotYet;};
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+New OK: 10	Kill OK 20
+New Copy OK: 10	Kill OK 20
+</pre>
+
+<b><center>
+Copying - Copy Constructor in Copy Constructor
+</center></b>
+
+<pre>
+class OK {
+	public:
+		int* size;
+		OK( int initialSize = 10 );
+		OK( const OK&amp; Copy );
+		~OK() {delete size; cout &lt;&lt; "Kill OK:" &lt;&lt; *size &lt;&lt; endl; }; };
+
+// See previous page for OK constructors
+
+class Trouble {
+	public:
+		int* Location;
+		OK test;
+		Trouble( int StartValue = 5 );
+		Trouble( const Trouble&amp; Copy ); };
+
+Trouble :: Trouble(  int StartValue )	{
+	Location =  new int(StartValue) ; *(test.size) = 20;  };
+
+Trouble :: Trouble(  const Trouble&amp; Copy )	{
+	Location =  new int( *(Copy.Location) ) ;  };
+
+void main() {
+	Trouble Now;
+	Trouble ThisIsIt = Now; };
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+New OK: 10	Kill OK 10
+New OK: 10	Kill OK 20
+</pre>
+
+<hr><b><center>
+Solution
+</center></b>
+
+<pre>
+class OK {
+	public:
+		int* size;
+		OK( int initialSize = 10 );
+		OK( const OK&amp; Copy );
+		~OK() {delete size; cout &lt;&lt; "Kill OK:" &lt;&lt; *size &lt;&lt; endl; }; };
+
+// See previous page for OK constructors
+
+
+class Trouble {
+	public:
+		int* Location;
+		OK test;
+		Trouble( int StartValue = 5 );
+		Trouble( const Trouble&amp; Copy ); };
+
+Trouble :: Trouble(  int StartValue )	{
+	Location =  new int(StartValue) ; *(test.size) = 20;  };
+
+Trouble :: Trouble(  const Trouble&amp; Copy )	: test( Copy.test ) {
+	Location =  new int( *(Copy.Location) ) ;  };
+
+void main() {
+	Trouble Now;
+	Trouble ThisIsIt = Now; };
+
+</pre>
+
+<b><center>
+Output
+</center></b>
+
+<pre>
+New OK: 10	Kill OK 20
+New Copy OK: 20	Kill OK 20
+</pre>
+<br>
+</body></html>

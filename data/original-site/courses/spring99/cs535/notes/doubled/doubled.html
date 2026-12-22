@@ -1,0 +1,520 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS535: Doc 19, Double Dispatching
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 535 Object-Oriented Programming & Design<BR>
+		Spring Semester, 1999<BR>
+		Double Dispatching
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../distribIntell/distribIntell.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../progComments/progComments.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 06-May-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 19, Double Dispatching </H3></CENTER>
+<UL>
+<A HREF="doubled.html#Heading1">Reference</A><BR>
+<A HREF="doubled.html#Heading2">Double-Dispatching</A><BR>
+<UL>
+<A HREF="doubled.html#Heading3">First Attempt</A><BR>
+<A HREF="doubled.html#Heading4">Second Attempt </A><BR>
+<A HREF="doubled.html#Heading5">Solution 1</A><BR>
+<A HREF="doubled.html#Heading6">Solution 2 &#8211; Double Bounce</A><BR>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+Reference</H1>
+Design
+Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson,
+Vlissides, pp. 338-339
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 19, Double Dispatching Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Double-Dispatching<A NAME="Index1"></A></H1>
+<BR>We
+have the following class structure
+<BR><DIV ALIGN=CENTER><IMG HEIGHT=63 WIDTH=296 SRC="doubled00.gif"><BR></DIV><BR>Different
+types of potions will have different effect on different creatures. For example
+a TrollPotion may kill a Troll, but have no effect on an Ant. An AntPotion may
+kill an ant, make a troll very upset and have no effect on other creatures. 
+<BR><BR>We
+have a spray method in the Potions classes
+<BR><BR>
+
+<PRE>
+class Potion {
+   public void spray( Creature aCreature ) {}
+}
+</PRE>
+We
+would like the spray method to perform differently depending on the type of
+potion and the type of creature without using instanceof and cases statements
+on types.
+<BR><BR>In
+particular we would like the following code to perform properly 
+<BR><BR>
+
+<PRE>
+Potion container = either Potion, TrollPotion or AntPotion;
+Creature aCreature = either Creature, Troll or Ant;
+container.spray( aCreature );
+</PRE>
+What
+we want is double-dispatching. Java and C++ directly support single-dispatch<A NAME="Index2"></A>.
+That is when a method is called the type of the receiver and the method name
+(signature) determines what method will actually be called. In double-dispatching<A NAME="Index3"></A>
+the method called depends on the method name (signature), and the actual types
+of two receivers. CLOS supports this directly. In Java and C++ we need to do
+some work to achieve that. Solution 1 and 2 do this. 
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 19, Double Dispatching Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+First
+Attempt
+</H2>
+
+<PRE>
+public class Potion {
+   public void spray( Creature aType ) {
+      System.out.println( "Generic spray" );   
+   }
+}
+public class TrollPotion extends Potion {
+   public void spray( Troll aTroll ) {
+      System.out.println( "TrollPotion's spray with Troll" );
+   }
+}
+public class Creature { }
+public class Troll extends Creature { }
+</PRE>
+
+<b><center>
+Test
+1
+
+</center></b>
+
+<PRE>
+Potion container = new TrollPotion();
+container.spray( new Troll() );
+container.spray( new Creature () );
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Generic spray
+Generic spray
+</PRE>
+
+<b><center>
+Test
+2
+
+</center></b>
+
+<PRE>
+TrollPotion container = new TrollPotion();
+container.spray( new Troll() );
+container.spray( new Creature() );
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+TrollPotion's spray with Troll
+Generic spray
+</PRE>
+<BR>Note
+that this only works when we have explicit reference to a TrollPotion.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 19, Double Dispatching Slide # 4</A><!firstVideo4></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Second
+Attempt 
+</H2>
+The
+Potion needs to have a spray method for each creature type. This will allow the
+code to work properly when we have a variable of type Potion contain a
+TrollPotion.
+<BR>
+
+<PRE>
+
+public class Potion
+   {
+   public void spray( Creature aType )
+      {
+      System.out.println( "Generic spray" );   
+      }
+   public void spray( Troll aType )
+      {
+      System.out.println( "Generic troll spray" );   
+      }
+   public void performSpray( Creature aType )
+      {
+      System.out.println( "Potion's performSpray with Creature" );   
+      }
+   }
+public class TrollPotion extends Potion
+   {
+   public void spray( Troll aTroll )
+      {
+      System.out.println( "TrollPotion's spray with Troll" );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 19, Double Dispatching Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+
+<b><center>
+Test
+1
+
+</center></b>
+
+<PRE>
+Potion container = new TrollPotion();
+container.spray( new Troll() );
+container.spray( new Creature() );
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+TrollPotion's spray with Troll
+Generic spray
+</PRE>
+<BR>
+
+<b><center>
+Test
+2
+
+</center></b>
+
+<PRE>
+Potion container = new TrollPotion();
+Creature aCreature = new Troll();
+container.spray( aCreature );
+aCreature = new Creature();
+container.spray( aCreature );
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Generic spray
+Generic spray
+</PRE>
+Now
+the problem is that if we have a creature varible with a Troll object our code
+does not work properly.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 19, Double Dispatching Slide # 6</A><!firstVideo6></pre></DIV>
+
+<b><center>
+A
+Bounce
+
+</center></b>
+Use
+polymorphism on the creature type solves that problem. Here is a simple solution.
+<BR><BR>
+
+<PRE>
+public class Potion
+   {
+   public void spray( Creature aType )
+      {
+      aType.beingSprayed( this );
+      }
+   }
+public class TrollPotion extends Potion {   }
+public class Creature
+   {
+   public void beingSprayed( Potion aPotion )
+      {
+      System.out.println( "Creature's beingSprayed with Potion" );
+      }
+   }
+public class Troll extends Creature
+   {
+   public void beingSprayed( Potion aPotion )
+      {
+      System.out.println( "Troll's beingSprayed with Potion" );
+      }
+   }
+</PRE>
+
+<b><center>
+Test
+</center></b>
+
+<PRE>
+Potion container = new TrollPotion();
+Creature aCreature = new Troll();
+container.spray( aCreature );
+aCreature = new Creature();
+container.spray( aCreature );
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Generic spray
+Troll's beingSprayed with Potion
+Generic spray
+Creature's beingSprayed with Potion
+</PRE>
+Now
+we have the Creature type take care of.  Since types are always determined
+statically in java in Potion method the "this" in 
+"aType.beingSprayed( this )" is always treated as type Potion.
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 19, Double Dispatching Slide # 7</A><!firstVideo7></pre></DIV>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+Solution
+1
+</H2>
+Adding
+the spray method in TrollPotion will solve this latest problem. This is a bit
+strange looking. All subclasses of Potion must implement the same method and it
+can be identical to the parent&#8217;s method. If the Potion class is abstract
+(or an interface) or the subclasses perform additional operations it will not
+look so bad. However, this requirement needs to be documented in the code. It
+if is not, it will cause problems later on - someone will remove the identical
+code or not add it to new subclasses. 
+<BR>
+
+<PRE>
+public class Potion
+   {
+   public void spray( Creature aType )
+      {
+      aType.beingSprayed( this );
+      }
+   }
+public class TrollPotion extends Potion
+   {
+   public void spray( Creature aType)
+      {
+      aType.beingSprayed( this );
+      }
+   }
+public class Creature
+   {
+   public void beingSprayed( Potion aPotion )
+      {
+      System.out.println( "Creature's beingSprayed with Potion" );
+      }
+   public void beingSprayed( TrollPotion aPotion )
+      {
+      System.out.println( "Creature's beingSprayed with TrollPotion" );
+      }
+   }
+public class Troll extends Creature
+   {
+   public void beingSprayed( Potion aPotion )
+      {
+      System.out.println( "Troll's beingSprayed with Potion" );
+      }
+   public void beingSprayed( TrollPotion aPotion )
+      {
+      System.out.println( "Troll's beingSprayed with TrollPotion" );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 19, Double Dispatching Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+Note
+that these tests work properly.
+<BR><BR>
+
+<b><center>
+Test
+</center></b>
+
+<PRE>
+Potion container = new TrollPotion();
+Creature aCreature = new Troll();
+container.spray( aCreature );
+aCreature = new Creature();
+container.spray( aCreature );
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Troll's beingSprayed with TrollPotion
+Creature's beingSprayed with TrollPotion
+</PRE>
+<BR>
+
+<b><center>
+Test
+</center></b>
+
+<PRE>
+Potion container = new Potion();
+Creature aCreature = new Troll();
+container.spray( aCreature );
+aCreature = new Creature();
+container.spray( aCreature );
+</PRE>
+<BR>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+Troll's beingSprayed with Potion
+Creature's beingSprayed with Potion
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 19, Double Dispatching Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H2 ALIGN=CENTER>
+Solution
+2 &#8211; Double Bounce
+</H2>
+In
+the first solution the Creature classes knew about the Potion classes. While
+the Potion classes do not have any methods that directly know about the
+Creature classes, the Potion class structure already mirrors the Creature
+classes. In this solution, the Creature classes have no direct knowledge of any
+Potion classes. The Potion classes have direct knowledge of the Creature classes.
+<BR>
+
+<PRE>
+public class Potion
+   {
+   public void spray( Creature aType )
+      {
+      aType.beingSprayed( this );
+      }
+   public void performSpray( Creature aType )
+      {
+      System.out.println( "Potion's performSpray with Creature" );
+      } 
+   public void performSpray( Troll aType )
+      {
+      System.out.println( "Potion's performSpray with Troll" );
+      } 
+   }
+public class TrollPotion extends Potion
+   {
+   public void performSpray( Creature aType )
+      {
+      System.out.println( "TrollPotion's performSpray with Creature" );   
+      }
+   public void performSpray( Troll aType )
+      {
+      System.out.println( "TrollPotion's performSpray with Troll" );
+      }
+   }
+public class Creature
+   {
+   public void beingSprayed( Potion aPotion )
+      {
+      aPotion.performSpray( this );
+      }
+   }
+public class Troll extends Creature
+   {
+   public void beingSprayed( Potion aPotion )
+      {
+      aPotion.performSpray( this );
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 19, Double Dispatching Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+
+<b><center>
+Test
+</center></b>
+
+<PRE>
+Potion container = new TrollPotion();
+Creature aCreature = new Troll();
+container.spray( aCreature );
+aCreature = new Creature();
+container.spray( aCreature );
+</PRE>
+
+<b><center>
+Output
+</center></b>
+
+<PRE>
+TrollPotion's performSpray with Troll
+TrollPotion's performSpray with Creature
+</PRE>
+<BR>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../distribIntell/distribIntell.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs535/notes/doubled/doubled.html&width=0&type=alt>
+	</SUB> visitors since 06-May-99
+	&nbsp&nbsp&nbsp<A HREF="../progComments/progComments.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

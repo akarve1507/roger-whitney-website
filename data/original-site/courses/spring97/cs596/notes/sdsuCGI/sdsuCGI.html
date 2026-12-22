@@ -1,0 +1,512 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><!-- This document was created from RTF source by rtftohtml version 2.7.5 then filtered -->
+<TITLE>
+CS596: Doc 22 SDSU CGI Classes
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 596: Client-Server Programming<br>
+<center>
+Spring Semester, 1997<br>
+Doc 22 SDSU CGI Classes
+</center>
+</H2>
+<CENTER>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+San Diego State University<I> -- This page last updated Apr  8, 1997</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------"><P>
+<center><h3>Contents of Doc 22 SDSU CGI Classes </h3></center>
+
+  <HTML>
+<HEAD>
+<TITLE></TITLE>
+</HEAD>
+<BODY>
+
+<BR>
+
+<TABLE BORDER WIDTH=514>
+<TR VALIGN=top><TD>SDSU CGI Support Classes </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD>...sdsu.net.CGI </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD>...sdsu.test.InteractiveProperties </TD><TD> slide #    4</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Creating HTML in Java </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>...Use sdsu.util.Template </TD><TD> slide #    5</TD></TR>
+<TR VALIGN=top><TD>...Use sdsu.html </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>......WebPage </TD><TD> slide #    8</TD></TR>
+<TR VALIGN=top><TD>......Button </TD><TD> slide #   10</TD></TR>
+<TR VALIGN=top><TD>......SelectionList </TD><TD> slide #   11</TD></TR>
+<TR VALIGN=top><TD>......TextInput </TD><TD> slide #   12</TD></TR>
+<TR VALIGN=top><TD>......Form </TD><TD> slide #   13</TD></TR>
+<TR VALIGN=top><TD>......HTMLTable </TD><TD> slide #   15</TD></TR>
+<TR VALIGN=top><TD>......Formatter </TD><TD> slide #   16</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>CGI and Hinges </TD><TD> slide #   17</TD></TR>
+</TABLE>
+<P>
+<A NAME="XXYXX"></A><hr><DIV ALIGN=right><pre><A name="slide1">Doc 22 SDSU CGI Classes Slide # 1</A><A href="slide1.ram"><!slide1 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>SDSU CGI Support Classes<BR>
+</CENTER></B><BR>
+The classes:<P>
+sdsu.net<BR>
+<DL>
+<DD>CGI</DL>
+<BR>
+sdsu.test<BR>
+<DL>
+<DD>InteractiveProperties</DL>
+<BR>
+sdsu.html<BR>
+<DL>
+<DD>Button<BR>
+<DD>Form<BR>
+<DD>Formatter<BR>
+<DD>HTMLTable<BR>
+<DD>Image<BR>
+<DD>SelectionList<BR>
+<DD>TextInput<BR>
+<DD>WebPage<BR>
+</DL>
+sdsu.util<BR>
+<DL>
+<DD>Template</DL>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide2">Doc 22 SDSU CGI Classes Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<H2><CENTER>sdsu.net.CGI<B></H2>
+</B><BR>
+</CENTER><PRE>public static CGI getInstance()
+     Returns CGI object. Is singleton.
+
+public Properties getFormData()
+     Returns form data in Properties so can access as name
+value pair
+     Returns InteractiveProperties if program is not run by
+webserver
+
+public Properties getCGIEnvironmentVariables()
+     Returns environment variables in Properties
+     Returns InteractiveProperties if program is not run by
+webserver
+
+
+public String getBaseURL()
+public String getFullURL()
+     Returns URL of the CGI program
+
+isGetRequest() 
+isPostRequest() 
+isPutRequest() 
+
+public void sendText( String textMessage )
+     Send a text message to the client
+     Sends proper heading first time used
+
+public void sendHtml( String htmlMessage )
+     Send an html encoded message to the client.
+     Sends proper heading first time used
+<hr><DIV ALIGN=right><pre><A name="slide3">Doc 22 SDSU CGI Classes Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+public static void sendRedirect( String url )
+     Send url as redirect to client
+</PRE><hr><DIV ALIGN=right><pre><A name="slide4">Doc 22 SDSU CGI Classes Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Example use of sdsu.net.CGI - <BR>
+Simple CGIEcho.java</B><BR>
+</CENTER><BR>
+<PRE>class SimpleCgiEcho
+     {
+     public  static  void  main( String  args[] )
+          {
+          CGI echo = CGI.getInstance();
+
+          Properties formData = echo.getFormData();
+
+          StringBuffer message = new StringBuffer();
+          
+          message.append( "Here are all the form name-value
+pairs" );
+          
+          Enumeration keys = formData.keys();
+          while ( keys.hasMoreElements() )
+               {
+               String currentKey = (String) keys.nextElement();
+               message.append( currentKey);
+               message.append( " = ");
+               message.append( formData.get( currentKey ));
+               message.append( "\n");
+               }
+               
+          echo.sendText( message.toString() );
+          }
+     }</PRE><BR>
+<BR>
+<hr><DIV ALIGN=right><pre><A name="slide5">Doc 22 SDSU CGI Classes Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>sdsu.test.InteractiveProperties<B></H2>
+</CENTER></B><BR>
+This Properties acts like a normal hashtable or
+Properties, except when a key or value is not found on a
+lookup. <P>
+In this case, the hashtable prompts the user via standard
+in for the value in question. <P>
+<BR>
+<PRE>class TestInteractiveProperties
+     {
+     public  static  void  main( String  args[] )
+          {
+          InteractiveProperties askMe = new
+InteractiveProperties();
+          askMe.contains( "me" );
+          askMe.get( "money" );
+          }
+     }</PRE><P>
+<hr><DIV ALIGN=right><pre><A name="slide6">Doc 22 SDSU CGI Classes Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Creating HTML in Java<B></H1>
+First Method - Don't<BR>
+<H2></B>Use sdsu.util.Template</H2>
+</CENTER><BR>
+The methods<BR>
+<PRE>public static Template fromFile( String fileName )
+
+public Template( String templateText )
+
+public void replace( String variableName, HTML variableValue
+)
+
+public void replace( String variableName, String variableValue
+)
+
+public void setVariableMarker( String newMarker )
+
+public String toString()</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide7">Doc 22 SDSU CGI Classes Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Example</B><BR>
+</CENTER><BR>
+Create a file with HTML: say payUp<P>
+<PRE>&ltHTML&gt
+&ltHEAD&gt
+&ltTITLE&gtCollection Agency&lt/TITLE&gt
+&lt/HEAD&gt
+&ltBODY&gt
+&ltH2&gt
+&ltcenter&gtTime To Pay Up&lt/center&gt&lt/H2&gt
+&ltP&gt
+Dear @@@deadBeat@@@;
+&ltP&gtAccording to our records you owe us
+@@@amount@@@. 
+Pay now or &ltSTRONG&gtelse&lt/STRONG&gt!
+
+Sincerely
+     @@@me@@
+</PRE><BR>
+Program<BR>
+<PRE>class ShowTemplate
+     {
+     public  static  void  main( String  args[] ) throws Exception
+          {
+          Template overDue = Template.fromFile( "payUp" ) ;
+          overDue.replace( "deadBeat", "George" );
+          overDue.replace( "amount", "$1,000,000" );
+          overDue.replace( "me", "Nice Guy" );
+          System.out.println( overDue );
+          }
+     }
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide8">Doc 22 SDSU CGI Classes Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Output</B><BR>
+</CENTER><BR>
+<PRE>&ltHTML&gt
+&ltHEAD&gt
+&ltTITLE&gtCollection Agency&lt/TITLE&gt
+&lt/HEAD&gt
+&ltBODY&gt
+&ltH2&gt
+&ltcenter&gtTime To Pay Up&lt/center&gt&lt/H2&gt
+&ltP&gt
+Dear George;
+&ltP&gtAccording to our records you owe us $1,000,000. 
+Pay now or &ltSTRONG&gtelse&lt/STRONG&gt!
+
+Sincerely
+Nice Guy
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide9">Doc 22 SDSU CGI Classes Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Creating HTML in Java<BR>
+<H2>First Method - </B>Use sdsu.html<B></H2>
+</CENTER></B><BR>
+
+<TABLE BORDER WIDTH=514>
+<TR VALIGN=top><TD>Button</TD><TD>Image</TD></TR>
+<TR VALIGN=top><TD>Form</TD><TD>SelectionList</TD></TR>
+<TR VALIGN=top><TD>Formatter</TD><TD>TextInput</TD></TR>
+<TR VALIGN=top><TD>HTMLTable</TD><TD>WebPage</TD></TR>
+</TABLE>
+<BR>
+<H3><CENTER>WebPage</H3>
+</CENTER><PRE>WebPage() 
+WebPage( String pageTitle )
+
+append( Object )
+appendLineBreak() 
+
+clearPageBody() 
+
+getPageBody() 
+getPageEnding() 
+getPageHeader() 
+     Returns in HTML format the header information of the
+page. 
+
+setBackgroundColor(String color ) 
+setBackgroundImage(String imageUrl) 
+setTextColor(String color ) 
+
+toString() 
+</PRE><hr><DIV ALIGN=right><pre><A name="slide10">Doc 22 SDSU CGI Classes Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Example<BR>
+</CENTER></B><BR>
+<PRE>class SimplePage
+     {
+     public  static  void  main( String  args[] )
+          {
+          WebPage simple = new WebPage( "Example" );
+          simple.setTextColor( WebPage.WHITE);
+          simple.setBackgroundColor( WebPage.BLACK);
+          simple.append( "Hi Mom");
+          
+          CGI myPage = CGI.getInstance();
+          myPage.sendHtml( simple.toString() );
+          }
+     }</PRE><P>
+<CENTER><B>HTML Output</B><BR>
+</CENTER><PRE>&lt!DOCTYPE HTML SYSTEM "html.dtd"&gt
+&lt!-- Document generated via code written using java library sdsu.html version
+0.8&gt
+&ltHTML&gt
+&ltHEAD&gt
+&ltTITLE&gtExample
+&lt/TITLE&gt
+&lt/HEAD&gt
+&ltBODY TEXT="#FFFFFF" BGCOLOR="#000000"&gtHi
+Mom
+&lt/BODY&gt
+&lt/HTML&gt</PRE><hr><DIV ALIGN=right><pre><A name="slide11">Doc 22 SDSU CGI Classes Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<H3><CENTER>Button</H3>
+</CENTER><BR>
+All buttons must be in a form<P>
+checkBox<BR>
+<DL>
+<DD>Has name and value<BR>
+<DD>If checked returns name=value<BR>
+</DL>
+hidden<BR>
+<DL>
+<DD>Store name-value pair hidden from users view</DL>
+<BR>
+radio<BR>
+<DL>
+<DD>Has name and value <BR>
+<DD>All radio buttons with same name are in same group<BR>
+<DD>Selected button returns name=value</DL>
+<BR>
+reset <BR>
+<DL>
+<DD>Returns form to original state when pressed</DL>
+<BR>
+submit<BR>
+<DL>
+<DD>Sends form values to form URL</DL>
+<hr><DIV ALIGN=right><pre><A name="slide12">Doc 22 SDSU CGI Classes Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>SelectionList<B></H3>
+</CENTER></B><BR>
+scrolling<BR>
+<DL>
+<DD>Shows items in a scrolling window<BR>
+<DD>Has a name</DL>
+<BR>
+<PRE>     int windowSize = 4;
+     String name = "Fun";
+     SelectionList demo =
+SelectionList.scrolling(name,windowSize);</PRE><P>
+dropDownMenu<BR>
+<DL>
+<DD>Shows items in a drop down menu<BR>
+<DD>Has a name</DL>
+<BR>
+<PRE>     String name = "drop";
+     SelectionList demo =
+SelectionList.dropDownMenu(name);</PRE><P>
+<BR>
+Adding items to list<P>
+<PRE>     String itemNameAndReturnValue = "Hi";
+     String itemName = "Bye";
+     String itemReturnValue = "a";
+
+     demo.append( itemNameAndReturnValue );
+     demo.append( itemName, itemReturnValue );
+
+</PRE>List name and return value of selected item is returned with
+form<BR>
+<hr><DIV ALIGN=right><pre><A name="slide13">Doc 22 SDSU CGI Classes Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>TextInput<B></H3>
+</CENTER></B><BR>
+Must be in a form<P>
+name is set to CGI program, its value is the text in the input
+area<P>
+<PRE>password(name, numberOfColumns) 
+     Create a text input area for entering passwords. 
+
+scrolling(name, numberOfColumns, numberOfRows) 
+     Create a scrolling text input area. 
+
+setInitalText(String) 
+     Sets the inital text seen in the text input. 
+
+singleLine(name, numberOfColumns) 
+     Create a single-line text input area. 
+
+singleLine(name, numberOfColumns) 
+     Create a single-line text input area. 
+
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide14">Doc 22 SDSU CGI Classes Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Form<B></H3>
+</CENTER></B><BR>
+A container for Buttons, SelectionLists, TextInputs, and any
+other HTML items/tags you wish to add.<P>
+Needs at least one submit button.<P>
+<CENTER><B>Creation</B><BR>
+</CENTER><BR>
+<PRE>String url = "http://www.eli.sdsu.edu/cgiExamples/test.cgi";
+
+Form get = Form.methodGet( url );
+Form post = Form.methodPost( url );</PRE><P>
+<BR>
+<CENTER><B>Methods</B><BR>
+</CENTER><BR>
+<PRE>append( ... );
+appendLine( ... );
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide15">Doc 22 SDSU CGI Classes Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Example</B><BR>
+</CENTER><BR>
+<PRE>Form simple = Form.methodGet("http://www.eli.sdsu.edu/cgi
+bin/cgiExamples/CGIEcho");
+
+// Show some Button examples
+simple.appendLine( "Programmer Desire" );
+simple.appendLine( Button.radio( "desire", "low"), "Low");
+simple.appendLine( Button.radio( "desire", "med"),
+"Meduim");
+simple.appendLine( Button.radio( "desire", "high"), "High");
+simple.append( Button.hidden( "suprise", "can't see me"));
+simple.appendLine();
+
+// Show some TextInput examples
+simple.appendLine( "Please type in your name",
+TextInput.singleLine( "name", 8 ));
+
+// Show some SelectionList examples
+SelectionList language =  SelectionList.scrolling( "language",
+4);
+language.append( "C++", "a" );
+language.append( "C");
+language.append( "Java");
+language.append( "Ada" );
+language.append( "Pascal" );
+
+simple.append( Button.reset( "Clear Form"));
+simple.append( Button.submit( "Send Now"));
+
+WebPage test = new WebPage( "Form Test");
+test.append( simple );
+</PRE><hr><DIV ALIGN=right><pre><A name="slide16">Doc 22 SDSU CGI Classes Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<hr><DIV ALIGN=right><pre><A name="slide17">Doc 22 SDSU CGI Classes Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>HTMLTable</H3>
+</CENTER><P>
+<PRE>HTMLTable(int, int) 
+     Create a new table with given number of rows and columns. 
+HTMLTable(Table) 
+     Create a new html table with element given by the
+sdsu.util.Table 
+
+
+alignCenter() 
+alignLeft() 
+alignRight() 
+
+elementAt(int, int) 
+
+makeColumnAHeader(int) 
+makeRowAHeader(int) 
+
+setBorderWidth(int) 
+setCaption(Formatter) 
+     Sets text caption displayed above the table. 
+
+setElementAt(HTML, int, int) 
+setElementAt(Object, int, int) 
+
+setWidth(int) 
+     Suggests a width in pixels of the table. 
+
+setWidthPercent(int) 
+     Suggests a width for the table in percent of window width. 
+
+toString() </PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide18">Doc 22 SDSU CGI Classes Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H3><CENTER>Formatter</H3>
+</CENTER><BR>
+Formats text and other items<P>
+<PRE>alignCenter()      alignLeft()      alignRight() 
+
+append(HTML) 
+     Append the an existing HTML object to the current end of
+the text. 
+
+append(String) 
+appendBold(String) 
+     Append the string to the current end of the text as bold text 
+
+appendHeading(String, int) 
+appendHTMLTags(String) 
+     Appends the string without escaping special characters. 
+appendItalic(String) 
+appendLineBreak() 
+appendLink(String, url) 
+     Append the string to the current end of the text as linked text. 
+appendMailLink(String) 
+     Appends a mailTo reference. 
+
+makeBlockQuote() 
+makeParagraph() 
+makePreformatted() 
+
+toString() 
+     Converts the text to an string with proper html tags 
+</PRE><BR>
+<hr><DIV ALIGN=right><pre><A name="slide19">Doc 22 SDSU CGI Classes Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>CGI and Hinges</H1>
+</CENTER><BR>
+<CENTER><IMG SRC="server.gif" WIDTH=461 HEIGHT=156 ALIGN=baseline><BR>
+<BR>
+<BR>
+<BR>
+<BR>
+<IMG SRC="cgiServer.gif" WIDTH=461 HEIGHT=167 ALIGN=baseline><BR>
+
+
+</BODY>
+</HTML>
+<br>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" WIDTH="100%" HEIGHT=6 ALT="----------">
+<center>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring97/cs596/notes/sdsuCGI/sdsuCGI.html&width=5>
+</center>
+

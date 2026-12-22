@@ -1,0 +1,343 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 23, TIE
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+TIE</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 23, TIE </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="CORBAtie.html#RTFToC1">References</a>
+<li><a href="CORBAtie.html#RTFToC2"> Implementing A Server - ImplBase</a>
+<li><a href="CORBAtie.html#RTFToC3"> The TIE Approach</a><ol>
+<li><a href="CORBAtie.html#RTFToC4"> The Server</a>
+<li><a href="CORBAtie.html#RTFToC5"> The Client</a></ol></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+<i>OrbixWeb Programmer's Guide</i>, IONA Technologies PLC, November 1997,
+chapter 7 Using and Implementing IDL Interfaces pp 141-172<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 23, TIE Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+Implementing A Server - ImplBase
+</a></h2></center>
+
+
+<pre>
+interface Greeter
+   {
+   string name();
+   };
+</pre>
+<br>
+Using the IDL Compiler we get:<br>
+
+
+<pre>
+public interface Greeter  extends org.omg.CORBA.Object {
+    public String name() ;
+    public java.lang.Object _deref() ;
+}
+
+import IE.Iona.OrbixWeb._OrbixWeb;
+
+public abstract class _GreeterImplBase 
+    extends _GreeterSkeleton 
+    implements Greeter 
+{
+    public _GreeterImplBase() {
+        org.omg.CORBA.ORB.init().connect(this);
+    }
+
+    public _GreeterImplBase(String marker) {
+        _OrbixWeb.ORB(org.omg.CORBA.ORB.init()).connect(this,marker);
+    }
+
+    public _GreeterImplBase(IE.Iona.OrbixWeb.Features.LoaderClass loader) {
+        _OrbixWeb.ORB(org.omg.CORBA.ORB.init()).connect(this,loader);
+    }
+
+    public _GreeterImplBase(String marker,IE.Iona.OrbixWeb.Features.LoaderClass loader) {
+        _OrbixWeb.ORB(org.omg.CORBA.ORB.init()).connect(this,marker,loader);
+    }
+
+    public java.lang.Object _deref() { return this; }
+
+}
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 23, TIE Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ An implementation
+</center></b>
+
+
+<pre>
+class InheritedGreeter extends _GreeterImplBase
+   {
+   protected String name;
+   
+   public InheritedGreeter( String name)
+      {
+      this.name = name;
+      }
+      
+   public String name()
+      {
+      return name;
+      }
+   }
+</pre>
+
+
+<b><center>
+Problem
+</center></b>
+<br>
+What if we now have:<br>
+
+
+<pre>
+interface GrouchyGreeter : Greeter
+   {
+   string message();
+   };
+</pre>
+<br>
+The IDL will produce a Java interface GrouchyGreeter and a class
+_GrouchyGreeterImplBase<br>
+<br>
+To implement the GrouchyGreeter we need to subclass _GrouchyGreeterImplBase<br>
+<br>
+This means we can not inherit the method from our implementation of
+InheritedGreeter!<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 23, TIE Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC3">
+The TIE Approach
+</a></h2></center>
+<br>
+The IDL compiler produces the files:<br>
+
+<TABLE BORDER>
+Greeter.java   <TR>
+      <TD>GreeterPackage/</TD><TD>_GreeterSkeleton.java</TD>
+   </TR>
+GreeterHelper.java   <TR>
+      <TD>_GreeterImplBase.java</TD><TD>_GreeterStub.java</TD>
+   </TR>
+GreeterHolder.java   <TR>
+      <TD>_GreeterOperations.java</TD><TD>_tie_Greeter.java</TABLE>
+<br>
+We will use  _GreeterOperations.java and _tie_Greeter.java<br>
+<br>
+We have:
+
+<pre>
+public interface _GreeterOperations  {
+    public String name() ;
+
+}
+
+The TIE implementation is:
+
+</pre>
+
+
+<pre>
+class TieGreeter implements _GreeterOperations
+   {
+   protected String name;
+   
+   public TieGreeter( String name)
+      {
+      this.name = name;
+      }
+      
+   public String name()
+      {
+      return name;
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 23, TIE Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC4">
+The Server
+</a></h3></center>
+
+
+<pre>
+import IE.Iona.OrbixWeb._CORBA;
+import IE.Iona.OrbixWeb.CORBA.ORB;
+
+public class SimpleGreeterServer
+   {
+   public static void main (String args[])
+      {
+      org.omg.CORBA.ORB ord =
+         org.omg.CORBA.ORB.init();
+      
+      Greeter upTown = null;
+         
+      try
+         {
+         upTown = new _tie_Greeter( new TieGreeter( "Upton"));
+         _CORBA.Orbix.impl_is_ready( "Visitor" );
+         System.out.println("Server going Down");
+         }
+      catch ( org.omg.CORBA.SystemException corbaError)
+         {
+         System.out.println("Exception " + corbaError);
+         }
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 23, TIE Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ _tie_Greeter
+</center></b>
+
+<pre>
+// Java generated by the OrbixWeb IDL compiler 
+
+import IE.Iona.OrbixWeb._OrbixWeb;
+
+public class _tie_Greeter  extends _GreeterSkeleton 
+    implements Greeter 
+{
+    protected _GreeterOperations m_impl;
+
+    public _tie_Greeter(_GreeterOperations impl) {
+        this.m_impl = impl;
+        org.omg.CORBA.ORB.init().connect(this);
+    }
+
+    public _tie_Greeter(_GreeterOperations impl, String marker) {
+        this.m_impl = impl;
+        _OrbixWeb.ORB(org.omg.CORBA.ORB.init()).connect(this,marker);
+    }
+
+    public _tie_Greeter(_GreeterOperations impl,
+                     IE.Iona.OrbixWeb.Features.LoaderClass loader) {
+        this.m_impl = impl;
+        _OrbixWeb.ORB(org.omg.CORBA.ORB.init()).connect(this,loader);
+    }
+
+    public _tie_Greeter(_GreeterOperations impl,
+                  String marker, IE.Iona.OrbixWeb.Features.LoaderClass  loader) {
+        this.m_impl = impl;
+        _OrbixWeb.ORB(org.omg.CORBA.ORB.init()).connect(this,marker,loader);
+    }
+
+    public String name() { return m_impl.name(); }
+
+    public java.lang.Object _deref() {
+        return m_impl;
+    }
+}
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 23, TIE Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC5">
+The Client
+</a></h3></center>
+
+
+<pre>
+import IE.Iona.OrbixWeb._CORBA;
+import org.omg.CORBA.ORB;
+
+public class SimpleGreeterClient
+   {
+   public static void main(String args[])
+      {
+      ORB.init();
+      
+      String hostname = "eli.sdsu.edu";
+      String serverLabel = ":Visitor";
+      Greeter server = 
+         GreeterHelper.bind( serverLabel, hostname);
+
+      System.out.println( server.name() );
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 23, TIE Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Running the Example
+</center></b>
+<br>
+Compile all classes<br>
+<br>
+You start the deamon by the command:<br>
+
+
+<pre>
+orbixdj -textConsole
+</pre>
+<br>
+Now register the server via:<br>
+
+
+<pre>
+putit Visitor -java SimpleGreeterServer
+</pre>
+<br>
+Now run the server via <br>
+
+
+<pre>
+java SimpleGreeterServer
+</pre>
+<br>
+Now run the client via<br>
+
+
+<pre>
+java SimpleGreeterClient
+</pre>
+<br>
+  
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/CORBAtie/CORBAtie.html&width=0&type=alt>
+</sub> visitors since 24-Mar-98
+</center>
+

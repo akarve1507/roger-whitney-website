@@ -1,0 +1,478 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 3, Basic Client-Server
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Basic Client-Server</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 3, Basic Client-Server </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol><ol>
+<li><a href="basicCS.html#RTFToC1">Definitions</a>
+<li><a href="basicCS.html#RTFToC2"> Basic Mechanics of Client-Server</a>
+<li><a href="basicCS.html#RTFToC3"> Issues</a><ol>
+<li><a href="basicCS.html#RTFToC4">Concurrency</a>
+<li><a href="basicCS.html#RTFToC5"> Protocol</a>
+<li><a href="basicCS.html#RTFToC6"> Error Checking</a>
+<li><a href="basicCS.html#RTFToC7"> Logging</a>
+<li><a href="basicCS.html#RTFToC8"> Stateful vs Stateless Servers</a></ol></ol></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<b><center>
+References
+</center></b>
+<br>
+CS 580 Lecture Notes at: <br>
+<A
+href="http://www.eli.sdsu.edu/courses/spring97/cs596/notes/index.html">http://ww.eli.sdsu.edu/courses/spring97/cs596/notes/index.html</A><br>
+<A
+href="http://www.eli.sdsu.edu/courses/spring96/cs596/notes/index.html">http://ww.eli.sdsu.edu/courses/spring96/cs596/notes/index.html</A><br>
+<A
+href="http://www.eli.sdsu.edu/courses/spring95/cs596_3/notes/index.html">http://ww.eli.sdsu.edu/courses/spring95/cs596_3/notes/index.html</A><br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 3, Basic Client-Server Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Basic Client-Server
+</center></b>
+
+<center><h3>
+<a name="RTFToC1">Definitions</a></h3></center>
+<br>
+<b>Client</b> - one that makes a request of another<br>
+<br>
+<b>Server</b> - the receiver of the request<br>
+<br>
+Client-Server in Objects<br>
+
+
+<pre>
+class foo
+   {
+   bar server = new bar();
+   
+   public void makeRequest()
+      {
+      server.request();
+      }
+   }
+
+class bar
+   {
+   public String request()
+      {
+      return "The answer is no";
+      }
+   }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 3, Basic Client-Server Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Definitions Continued
+</center></b>
+<br>
+Client-Server Programs
+
+<pre>
+
+</pre>
+
+<dl><dl>
+<dt>A program on machine A can be a server to program on other machine</dl></dl>
+
+
+<center>
+<IMG SRC="basicCS1.gif">
+</center>
+<br>
+<br>
+Client-Server Machines<br>
+
+
+<dl><dl>
+<dt>Sometimes the machines running the server (client) program is called the
+server (client)</dl></dl>
+<br>
+<br>
+Remote Client-Server Objects<br>
+
+
+<dl><dl>
+<dt>In distributed objects system an object on one machine can be a server to
+an object on another machine</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 3, Basic Client-Server Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC2">
+Basic Mechanics of Client-Server
+</a></h3></center>
+
+<b><center>
+There is no Magic!
+</center></b>
+<br>
+For a client to connect to a server program:<br>
+
+
+<dl><dl>
+<dt>the server program must already running 
+<dt>
+<dt>the server program must be listening to a port for incoming connections
+<dt>
+<dt>the client must know the server host machine and the port the server using
+</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 3, Basic Client-Server Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ A Java Server
+</center></b>
+
+<pre>
+import java.net.*;
+import java.io.*;
+import java.util.*;
+
+class JustADemoServer
+   {
+   public static void main(String[] args ) throws Exception
+      {
+      ServerSocket acceptor = new ServerSocket( 0 );
+      System.out.println("Using port " + acceptor.getLocalPort());
+      
+      while (true)
+         {
+         Socket client = acceptor.accept();
+         
+         InputStream rawInput = client.getInputStream();
+         BufferedReader input = new BufferedReader(
+                           new InputStreamReader( rawInput) );
+         
+         OutputStream rawOutput =  client.getOutputStream();
+         PrintWriter      output = new PrintWriter( rawOutput );
+
+         String inputLine = input.readLine().toLowerCase();
+         
+         if ( inputLine.startsWith("date") )
+            {
+            Date now = new Date();
+            output.println(now.toString());
+            output.flush();
+            }
+            
+         input.close();
+         output.close();  
+         }
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 3, Basic Client-Server Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ A Java Client
+</center></b>
+
+<pre>
+import java.net.*;
+import java.io.*;
+import sdsu.util.ProgramProperties;
+
+public class GetDate
+   {
+   public static void main(String[] args) throws Exception
+      {
+      ProgramProperties commandLine = 
+         new ProgramProperties( args);
+
+      String host = commandLine.getString( "h" );
+      int port = commandLine.getInt( "p" );
+
+      Socket   server = new Socket( host, port);
+
+      InputStream rawInput = server.getInputStream();
+      BufferedReader input = new BufferedReader(
+                           new InputStreamReader( rawInput) );
+      
+      OutputStream rawOutput =  server.getOutputStream();
+      PrintWriter      output = new PrintWriter( rawOutput );
+
+      output.println( "Date" );
+      output.flush();
+
+      System.out.println(inputLine.read());
+
+      output.close();
+      input.close();
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 3, Basic Client-Server Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ For those without Client-Server Experience
+</center></b>
+<br>
+1. Run JustADemoServer <br>
+<br>
+2. From a different machine telnet to the machine running the server and to the
+port the server is using, then type Date followed by a return<br>
+<br>
+<br>
+From a UNIX machine this can be done with:<br>
+
+
+<dl><dl>
+<dt>telnet host port
+<dt></dl></dl>
+<br>
+3. Run the GetDate program giving it the proper host and port number, for
+example:<br>
+
+
+<dl><dl>
+<dt>java GetDate -h=rohan.sdsu.edu   -p=45232</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 3, Basic Client-Server Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC3">
+Issues
+</a></h3></center>
+
+<center><h4>
+<a name="RTFToC4">Concurrency</a></h3></center>
+<br>
+The JustADemoServer handles only one client at a time<br>
+<br>
+What if:<br>
+
+
+<dl><dl>
+<dt>A server "long time" to compute the answer for the client
+<dt>
+<dt>Many clients connect to the server in a short time
+<dt></dl></dl>
+
+
+<b><center>
+Iterative Server
+</center></b>
+<br>
+Handles one request at a time<br>
+<br>
+Use when requests are guaranteed to be completed within a small amount of time.
+<br>
+<br>
+Advantage: <br>
+
+
+<dl><dl>
+<dt>Trivial to implement. 
+<dt>Easy to serialize accesses to a central database. </dl></dl>
+<br>
+Problems: <br>
+
+
+<dl><dl>
+<dt>Server is locked while dealing with a request. If the request does take
+longer than allowed, no other clients can get service. </dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 3, Basic Client-Server Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Concurrent Server
+</center></b>
+<br>
+Handles many requests at the same time <br>
+<br>
+Use where the time taken to complete a request cannot be limited. <br>
+<br>
+Advantages: <br>
+
+
+<dl><dl>
+<dt>Individual client requests can be of any complexity and duration </dl></dl>
+<br>
+Problems: <br>
+
+
+<dl><dl>
+<dt>Complexity inherent in concurrent processing. </dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 3, Basic Client-Server Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC5">
+Protocol
+</a></h3></center>
+<br>
+Protocol <br>
+
+
+<dl><dl>
+<dt>Set of rules and conventions used by communicating participants</dl></dl>
+<br>
+Protocol Requirements <br>
+
+
+<dl><dl>
+<dt>Well defined ( Protocol can not be vague ) 
+<dt>
+<dt>Complete ( All situation must be addressed ) 
+<dt>
+<dt>Computer program must be able to parse protocol 
+<dt>
+<dt>Extendible </dl></dl>
+<br>
+<br>
+Protocols are an very important (most important) part of client-server
+programming<br>
+<br>
+The protocol used by JustADemoServer is not well defined nor complete<br>
+<br>
+GetDate running on a Mac or PC will not work with a JustADemoServer running on
+a UNIX machine<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 3, Basic Client-Server Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC6">
+Error Checking
+</a></h3></center>
+<br>
+The following client will crash the server<br>
+
+
+<pre>
+import java.net.*;
+import java.io.*;
+import sdsu.util.ProgramProperties;
+
+public class GetDate
+   {
+   public static void main(String[] args) throws Exception
+      {
+      ProgramProperties commandLine = 
+         new ProgramProperties( args);
+
+      String host = commandLine.getString( "h" );
+      int port = commandLine.getInt( "p" );
+
+      Socket   server = new Socket( host, port);
+
+      InputStream rawInput = server.getInputStream();
+      
+      OutputStream rawOutput =  server.getOutputStream();
+
+      rawInput .close();
+      rawOutput .close();
+      }
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 3, Basic Client-Server Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC7">
+Logging
+</a></h3></center>
+<br>
+How many people use your server?<br>
+<br>
+How will you know if someone is trying to hack into your server?<br>
+How will you know what they did?<br>
+<br>
+If something goes wrong in the server how will you know? How will you determine
+what went wrong?<br>
+<br>
+How will you know if a particular client program has trouble connecting to your
+server?<br>
+<br>
+Servers need to log client access<br>
+
+
+<b><center>
+Security
+</center></b>
+<br>
+Who should have access to your server?<br>
+<br>
+What should individual be limited to doing on your server?<br>
+<br>
+If the traffic between client and server secure?<br>
+<br>
+Who validates a user?<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 3, Basic Client-Server Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC8">
+Stateful vs Stateless Servers
+</a></h3></center>
+<br>
+Stateless Server:
+
+<dl><dl>
+<dt>
+<dt>Client connects to the server
+<dt>
+<dt>Client makes one request
+<dt>
+<dt>Server handles request
+<dt>
+<dt>Client and server drop connection
+<dt></dl></dl>
+<br>
+Stateful Server
+
+<dl><dl>
+<dt>
+<dt>Client connects to the server
+<dt>
+<dt>Client makes one request
+<dt>
+<dt>Server handles request
+<dt>
+<dt>Client makes another request
+<dt>
+<dt>Server handles request
+<dt>
+<dt>etc.
+<dt>
+<dt>Client and server drop connection when done
+<dt>
+<dt>Server needs to remember information about the client while the client is
+connected - the state of the connection
+<dt>
+<dt>Stateful servers are much more complicated than stateless servers</dl></dl>
+<br>
+<br>
+  
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/basicCS/basicCS.html&width=0&type=alt>
+</sub> visitors since 29-Jan-98
+</center>
+

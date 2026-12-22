@@ -1,0 +1,648 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script><TITLE>
+CS 662: Tree Broadcast
+</TITLE></HEAD>
+<BODY><H2><IMG SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU" HSPACE=20>
+CS 662: Theory of Parallel Algorithms<br>
+<center>
+Tree Broadcast
+</center>
+</H2>
+<CENTER>
+<A HREF="../../index.html">[To Course Home Page]</a><br>
+San Diego State University<I> -- This page last updated March 7, 1995</I>
+</CENTER>
+<IMG SRC="http://www.sdsu.edu/graphics/divider_red.gif" ALT="----------"><P>
+<center><h3>Contents of Tree Broadcast Lecture</h3></center>
+<ol>
+<li><a href="tree.html#RTFToC1">Tree Broadcast</a>
+<li><a href="tree.html#RTFToC2">Tree Broadcast No Global Control</a><ol>
+<li><a href="tree.html#RTFToC3">BinaryNode - The Parent Resource</a>
+<li><a href="tree.html#RTFToC4">Root Resource, Child of BinaryNode</a>
+<li><a href="tree.html#RTFToC5">Leaf, Child of BinaryNode</a>
+<li><a href="tree.html#RTFToC6">Sample Program Using BinaryNode, Root &amp; Leaf</a>
+<li><a href="tree.html#RTFToC7">Execution Order of Sample Program</a></ol>
+<li><a href="tree.html#RTFToC8">Tree Broadcast, No Global Create</a><ol>
+<li><a href="tree.html#RTFToC9">BinaryNode</a>
+<li><a href="tree.html#RTFToC10">Leaf</a>
+<li><a href="tree.html#RTFToC11">Root</a>
+<li><a href="tree.html#RTFToC12">Using New BinaryNode</a></ol>
+<li><a href="tree.html#RTFToC13">Binary Search Tree</a><ol>
+<li><a href="tree.html#RTFToC14">Using SortNode</a></ol></ol>
+
+<h2><center>
+<a name="RTFToC1">Tree
+Broadcast
+</a></h2></center>
+
+
+<pre>
+resource BinaryNode
+
+	op fromParent(value: int)
+	op receiveValueFromParentFromParent()
+	op sendValueToChildren()
+	op setLinks(Left, Right: cap BinaryNode)
+
+body BinaryNode(ID: int)
+	var LeftChild:cap BinaryNode
+	var RightChild:cap BinaryNode
+
+	var MyValue := 0
+
+	proc setLinks(Left, Right )
+		LeftChild := Left
+		RightChild := Right
+	end
+
+	proc receiveValueFromParent()
+		receive fromParent(MyValue)
+	end
+
+	proc sendValueToChildren()
+		send LeftChild.fromParent(MyValue)
+		send RightChild.fromParent(MyValue)
+	end
+
+	final 
+		write(ID, MyValue); 
+	end
+end
+</pre>
+
+<b><center>
+Tree Broadcast Main
+</center></b>
+
+
+<pre>
+resource Main()
+
+	import BinaryNode
+
+	var N: int; 
+	writes("Size "); read(N)
+
+	var StartValue: int; 
+	writes("Start "); read(StartValue)
+
+	var Tree[N]: cap BinaryNode
+
+	fa i := 1 to N -&gt;
+		Tree[i] := create BinaryNode(i)
+	af
+
+
+	#Simulate Tree Structure, N must be odd
+
+	fa i := 1 to floor(N/2)
+		Tree[i].setLinks(Tree[2*i],Tree[2*i+1])	af
+
+#Now we can broadcast 
+
+	send Tree[1].fromParent(StartValue)
+
+
+
+	fa J := 0 to floor(log(N,2)) -&gt;
+
+		co (I := 2**J to 2**(J+1) -1 st I &lt;= N)
+
+			Tree[I].receiveValueFromParent()
+
+		oc
+
+
+		co (I := 2**J to 2**(J+1) -1 st I &lt;= N)
+
+			Tree[I].sendValueToChildren()
+
+		oc
+
+	af
+
+	fa i := 1 to N -&gt; 
+		destroy Tree[i] 
+	af
+
+end
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC2">Tree
+Broadcast No Global Control
+</a></h1></center>
+
+<pre>
+
+</pre>
+Use
+BinaryNode, Root and Leaf resources<br>
+<br>
+
+
+<hr><center><h3>
+<a name="RTFToC3">BinaryNode
+- The Parent Resource
+</a></h2></center>
+
+
+<pre>
+resource BinaryNode
+
+	op broadcast(senderID, Value: int)
+
+	op setLinks(Mom, Left, Right: cap BinaryNode)
+
+
+body BinaryNode(ID: int)
+
+	var LeftChild: 	cap BinaryNode
+	var RightChild: 	cap BinaryNode
+	var Parent: 	cap BinaryNode
+	var MyValue := 0
+
+	proc setLinks(Mom, Left, Right)
+		LeftChild := Left
+		RightChild := Right
+		Parent := Mom
+	end
+
+
+	proc broadcast(senderID, Value)
+
+		MyValue := Value
+
+		if senderID = floor(ID/2) -&gt;
+
+			send LeftChild.broadcast(ID,MyValue)
+			send RightChild.broadcast(ID,MyValue)
+
+		[] senderID = 2*ID -&gt;
+
+			send RightChild.broadcast(ID,MyValue)
+			send Parent.broadcast(ID,MyValue)
+
+		[] senderID = 2*ID + 1 -&gt;
+
+			send LeftChild.broadcast(ID,MyValue)
+			send Parent.broadcast(ID,MyValue)
+
+		[] senderID = -1 -&gt;
+
+			send LeftChild.broadcast(ID,MyValue)
+			send RightChild.broadcast(ID,MyValue)
+			send Parent.broadcast(ID,MyValue)
+
+		fi
+	end broadcast
+
+	final
+		write(ID, MyValue);
+	end
+
+end
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC4">Root
+Resource, Child of BinaryNode
+</a></h2></center>
+
+<pre>
+
+resource Root
+	extend BinaryNode
+
+body BinaryNode(ID: int)
+	var LeftChild: 	cap BinaryNode
+	var RightChild: 	cap BinaryNode
+	var Parent: 	cap BinaryNode
+	var MyValue := 0
+
+	proc setLinks(Mom, Left, Right)
+		LeftChild := Left
+		RightChild := Right
+	end
+
+	proc broadcast(senderID, Value)
+		MyValue := Value
+
+		if senderID = floor(ID/2) -&gt;
+
+			send LeftChild.broadcast(ID,MyValue)
+			send RightChild.broadcast(ID,MyValue)
+
+		[] senderID = 2*ID -&gt;
+			send RightChild.broadcast(ID,MyValue)
+
+		[] senderID = 2*ID + 1 -&gt;
+			send LeftChild.broadcast(ID,MyValue)
+
+		[] senderID = -1 -&gt;
+
+			send LeftChild.broadcast(ID,MyValue)
+			send RightChild.broadcast(ID,MyValue)
+		fi
+	end
+
+	final  
+		write(ID, MyValue)
+	end
+end
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC5">Leaf,
+Child of BinaryNode
+</a></h2></center>
+
+
+<pre>
+resource Leaf
+	extend BinaryNode
+
+body Leaf(ID: int)
+	var LeftChild: 	cap BinaryNode
+	var RightChild: 	cap BinaryNode
+	var Parent: 	cap BinaryNode
+	var MyValue := 0
+
+	proc setLinks(Mom, Left, Right)
+		Parent := Mom
+	end
+
+	proc broadcast(senderID, Value)
+
+		MyValue := Value
+
+		if senderID = floor(ID/2) -&gt;
+
+			noop
+
+		[] else -&gt;
+
+			send Parent.broadcast(ID,MyValue)
+
+		fi
+	end
+
+	final
+		write(ID, MyValue)
+	end
+end
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC6">Sample
+Program Using BinaryNode, Root &amp; Leaf
+</a></h2></center>
+<br>
+
+
+<pre>
+resource Main()
+
+	import BinaryNode, Root, Leaf
+
+	var N: int; writes("Size "); read(N)
+
+	var Tree[N]: cap BinaryNode
+
+
+	#Create Nodes
+
+	Tree[1] := create Root(1)		#Root
+
+	fa i := 2 to int(N/2) -&gt;			#Internal
+		Tree[i] := create BinaryNode(i)
+	af
+
+	fa i := int(N/2)+ 1 to N -&gt;		#Leaves
+		Tree[i] := create Leaf(i)
+	af
+	
+
+	#Simulate Tree Structure, N must be odd
+
+	Tree[1].setLinks(noop,Tree[2],Tree[3])
+
+
+	fa i := 2 to int(N/2)
+
+		Tree[i].setLinks(Tree[int(i/2)],
+									Tree[2*i],Tree[2*i+1])
+
+	af
+
+	fa i := int(N/2)+ 1 to N -&gt;
+
+		Tree[i].setLinks(Tree[int(i/2)],noop,noop)
+
+	af
+
+	var StartValue: int; 
+	writes("Start ") 
+	read(StartValue)
+
+	var StartIndex: int; 
+	writes("Start Index ") 
+	read(StartIndex)
+
+	Tree[StartIndex].broadcast(-1, StartValue)
+
+	fa i := 1 to N -&gt;
+		destroy Tree[i] 
+	af
+
+end
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC7">Execution
+Order of Sample Program
+</a></h2></center>
+<br>
+for this output add to broadcast proc the line<br>
+
+
+<pre>
+	write("My ID ", ID, "From ",senderID, 
+			"Value ", Value)
+
+
+</pre>
+Size
+ 	15<br>
+Start   	5<br>
+Start Index  	15<br>
+<br>
+My ID  15 	From  -1 	Value  5<br>
+My ID  7 	From  15 	Value  5<br>
+My ID  14 	From  7 	Value  5<br>
+My ID  3 	From  7 	Value  5<br>
+My ID  6 	From  3 	Value  5<br>
+My ID  1 	From  3 	Value  5<br>
+My ID  12 	From  6 	Value  5<br>
+My ID  13 	From  6 	Value  5<br>
+My ID  2 	From  1 	Value  5<br>
+My ID  4 	From  2 	Value  5<br>
+My ID  5 	From  2 	Value  5<br>
+My ID  8 	From  4 	Value  5<br>
+My ID  9 	From  4 	Value  5<br>
+My ID  10 	From  5 	Value  5<br>
+My ID  11 	From  5 	Value  5
+
+<pre>
+
+</pre>
+<br>
+<br>
+Size  	15<br>
+Start  	5<br>
+Start Index	2<br>
+<br>
+My ID  2 	From  -1 	Value  5<br>
+My ID  4 	From  2 	Value  5<br>
+My ID  5 	From  2 	Value  5<br>
+My ID  1 	From  2 	Value  5<br>
+My ID  8 	From  4 	Value  5<br>
+My ID  9 	From  4 	Value  5<br>
+My ID  10 	From  5 	Value  5<br>
+My ID  11 	From  5 	Value  5<br>
+My ID  3 	From  1 	Value  5<br>
+My ID  6 	From  3 	Value  5<br>
+My ID  7 	From  3 	Value  5<br>
+My ID  12 	From  6 	Value  5<br>
+My ID  13 	From  6 	Value  5<br>
+My ID  14 	From  7 	Value  5<br>
+My ID  15 	From  7 	Value  5
+
+<hr><center><h2>
+<a name="RTFToC8">Tree
+Broadcast, No Global Create
+</a></h1></center>
+
+<hr><center><h3>
+<a name="RTFToC9">BinaryNode</a></h2></center>
+
+<pre>
+
+resource BinaryNode
+
+	op broadcast(senderID, Value: int)
+
+body BinaryNode(ID, N: int; Parent: cap BinaryNode)
+
+	var LeftChild: 	cap BinaryNode := noop
+	var RightChild: 	cap BinaryNode := noop
+	var MyValue := 0
+
+	if 2*ID &lt;= int(N/2) -&gt;
+
+		LeftChild := create BinaryNode(2*ID, N, myresource())
+
+		RightChild:= create BinaryNode(2*ID+1, N,myresource())
+
+	[] 2*ID &gt; int(N/2) and 2*ID &lt; N -&gt;
+
+		LeftChild := create Leaf(2*ID, N, myresource())
+
+		RightChild:= create Leaf(2*ID+1, N,myresource())
+
+	[] 2*ID &gt; int(N/2) and 2*ID = N -&gt;
+
+		LeftChild := create Leaf(2*ID, N, myresource())
+
+	fi
+
+
+	proc broadcast(senderID, Value) # as before
+
+
+	final
+		destroy LeftChild 
+		destroy RightChild
+	end
+end
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC10">Leaf</a></h2></center>
+
+
+<pre>
+resource Leaf
+
+	extend BinaryNode
+
+body Leaf(ID, N: int; Parent: cap BinaryNode)
+
+	var LeftChild: 	cap BinaryNode := noop
+	var RightChild: 	cap BinaryNode := noop
+	var MyValue := 0
+
+	proc broadcast(senderID, Value) # as before
+
+end
+
+
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC11">Root</a></h2></center>
+<br>
+Add BinaryNode's startup code to the Root resource<br>
+<br>
+Add BinaryNode's final code to the Root resource<br>
+<br>
+Keep broadcast from earlier Root
+
+<hr><center><h3>
+<a name="RTFToC12">Using
+New BinaryNode
+</a></h2></center>
+
+
+<pre>
+resource Main()
+
+	import BinaryNode, Root, Leaf
+
+	var N: int; writes("Size "); read(N)
+
+	var Tree: cap BinaryNode
+
+
+	#Create Nodes
+
+	Tree := create Root(1, N, noop)		#Root
+
+
+	var StartValue: int;
+ 
+	writes("Start ") 
+
+	read(StartValue)
+
+
+	Tree[StartIndex].broadcast(-1, StartValue)
+
+
+	destroy Tree 
+
+end
+
+</pre>
+
+<hr><center><h2>
+<a name="RTFToC13">Binary
+Search Tree
+</a></h1></center>
+
+<b><center>
+(No Root or Leaf Nodes)
+</center></b>
+
+
+<pre>
+resource SortNode
+
+	op find( Value: int)
+	op add(Value: int)
+
+
+body BinaryNode(MyValue: int; Parent: cap BinaryNode)
+
+	var LeftChild: 	cap BinaryNode := noop
+	var RightChild: 	cap BinaryNode := noop
+
+	LeftChild := noop
+	RightChild := noop
+
+	proc find(Value)
+		if Value = MyValue -&gt;
+			#found it
+
+		[] Value &lt; MyValue and LeftChild =! noop -&gt;
+			LeftChild.find(Value)
+
+		[] Value &gt; MyValue and RightChild=! noop -&gt;
+			RightChild.find(Value)
+
+		fi
+	end
+
+
+
+	proc add(Value)
+		if Value = MyValue -&gt;
+			noop
+
+		[] Value &lt; MyValue and LeftChild =! noop -&gt;
+			LeftChild.add(Value)
+
+		[] Value &gt; MyValue and RightChild=! noop -&gt;
+			RightChild.add(Value)
+
+		[] Value &lt; MyValue and LeftChild == noop -&gt;
+			LeftChild := create BinaryNode(Value, myresource()) 
+
+		[] Value &gt; MyValue and RightChild == noop -&gt;
+			RightChild := create BinaryNode(Value, myresource())
+
+		fi
+
+	end
+
+end
+</pre>
+
+<hr><center><h3>
+<a name="RTFToC14">Using
+SortNode
+</a></h2></center>
+
+
+<pre>
+resource Main()
+
+	import SortNode
+
+	var SearchTree: cap SortNode
+
+	SearchTree := create SortNode(10, noop)
+
+	SearchTree.add(3)
+
+	SearchTree.add(9)
+
+	SearchTree.add(15)
+
+	SearchTree.add(4)
+
+	send SearchTree.add(76)
+
+	send SearchTree.add(53)
+
+	send SearchTree.add(2)
+
+	send SearchTree.add(8)
+
+	send SearchTree.find(76)
+
+end
+
+
+</pre>
+</body></html>

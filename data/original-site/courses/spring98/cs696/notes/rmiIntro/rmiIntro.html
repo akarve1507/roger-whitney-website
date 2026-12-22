@@ -1,0 +1,1127 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 4, RMI Intro
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+RMI Intro</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 4, RMI Intro </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="rmiIntro.html#RTFToC1">References</a>
+<li><a href="rmiIntro.html#RTFToC2"> RMI - Introduction by Example</a>
+<li><a href="rmiIntro.html#RTFToC3">A First Program - Hello World</a><ol>
+<li><a href="rmiIntro.html#RTFToC4">The Remote Interface</a>
+<li><a href="rmiIntro.html#RTFToC5"> The Server Implementation</a>
+<li><a href="rmiIntro.html#RTFToC6"> The Client Code</a>
+<li><a href="rmiIntro.html#RTFToC7"> Running The Example</a><ol>
+<li><a href="rmiIntro.html#RTFToC8">Server Side</a>
+<li><a href="rmiIntro.html#RTFToC9"> Client Side</a></ol></ol>
+<li><a href="rmiIntro.html#RTFToC10"> Basic Issues</a><ol>
+<li><a href="rmiIntro.html#RTFToC11">Port Contention</a>
+<li><a href="rmiIntro.html#RTFToC12"> Program Configuration</a><ol>
+<li><a href="rmiIntro.html#RTFToC13"> Java Command Line Flags</a>
+<li><a href="rmiIntro.html#RTFToC14"> SDSU Library Tools</a><ol>
+<li><a href="rmiIntro.html#RTFToC15">sdsu.util.ProgramProperties</a>
+<li><a href="rmiIntro.html#RTFToC16"> sdsu.io.LocalRepository</a></ol>
+<li><a href="rmiIntro.html#RTFToC17"> A Reasonable Implementation</a></ol>
+<li><a href="rmiIntro.html#RTFToC18"> Why the Null Server Constructor?</a>
+<li><a href="rmiIntro.html#RTFToC19"> Orphan Processes</a>
+<li><a href="rmiIntro.html#RTFToC20"> Why Hello Interface?</a></ol>
+<li><a href="rmiIntro.html#RTFToC21"> Proxies</a><ol>
+<li><a href="rmiIntro.html#RTFToC22"> Some Implications of Proxies and Registering Objects</a></ol></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+JDK API Documentation<br>
+<br>
+Java Remote Method Invocation Specification<br>
+<br>
+Getting Started Using RMI<br>
+<br>
+RMI Source Code<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 4, RMI Intro Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+RMI - Introduction by Example
+</a></h2></center>
+
+
+<center><h2>
+<a name="RTFToC3">A
+First Program - Hello World
+</a></h2></center>
+<br>
+Modified from "Getting Started Using RMI"<br>
+
+
+<center><h3>
+<a name="RTFToC4">The
+Remote Interface
+</a></h3></center>
+
+
+<pre>
+public interface Hello extends java.rmi.Remote 
+   {
+   String sayHello() throws java.rmi.RemoteException;
+   }
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 4, RMI Intro Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC5">
+The Server Implementation
+</a></h3></center>
+
+
+<pre>
+// Required for Remote Implementation
+import java.rmi.*;
+import java.rmi.server.UnicastRemoteObject;
+
+// Used in method getUnixHostName
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+
+public class HelloServer 
+      extends UnicastRemoteObject
+      implements Hello
+   {
+
+   public HelloServer() throws RemoteException 
+      {
+      }
+
+   // The actual remote sayHello
+   public String sayHello() throws RemoteException 
+      {
+      return  "Hello World from " + getUnixHostName();
+      }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 4, RMI Intro Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ // Works only on UNIX machines
+</center></b>
+
+
+<pre>
+   protected String getUnixHostName()
+      {
+      try
+         {
+         Process  hostName;
+         BufferedReader  answer;
+
+         hostName = Runtime.getRuntime().exec( "hostname" );
+         answer = new BufferedReader( 
+                        new InputStreamReader( 
+                           hostName.getInputStream()) );
+
+         hostName.waitFor();
+         return answer.readLine().trim();
+         }
+      catch (Exception noName)
+         {
+         return "Nameless";
+         }
+      }
+      
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 4, RMI Intro Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ // Main that registers with Server with Registry
+</center></b>
+
+
+<pre>
+   public static void main(String args[])
+      {
+      // Create and install a security manager
+      System.setSecurityManager(new RMISecurityManager());
+
+      try 
+         {
+         HelloServer serverObject = new HelloServer ();
+
+         Naming.rebind("//roswell.sdsu.edu/HelloServer", 
+                           serverObject );
+
+         System.out.println("HelloServer bound in registry");
+
+         } 
+      catch (Exception error) 
+         {
+         System.out.println("HelloServer err: ");
+         error.printStackTrace();
+         }
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 4, RMI Intro Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC6">
+The Client Code
+</a></h3></center>
+
+
+<pre>
+import java.rmi.*;
+import java.net.MalformedURLException;
+
+public class HelloClient 
+   {
+   public static void main(String args[]) 
+      {
+      try {
+         Hello remote = (Hello) Naming.lookup( 
+                              "//roswell.sdsu.edu/HelloServer");
+
+         String message = remote.sayHello();
+         System.out.println( message );
+         } 
+      catch ( NotBoundException error)
+         {
+         error.printStackTrace();
+         }
+      catch ( MalformedURLException error)
+         {
+         error.printStackTrace();
+         }
+      catch ( UnknownHostException error)
+         {
+         error.printStackTrace();
+         }
+      catch ( RemoteException error)
+         {
+         error.printStackTrace();
+         }
+      }
+   }
+
+</pre>
+Note
+the multiple catches are to illustrate which exceptions are thrown<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 4, RMI Intro Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC7">
+Running The Example
+</a></h3></center>
+
+<center><h4>
+<a name="RTFToC8">Server
+Side
+</a></h3></center>
+<br>
+<b>Step 1</b>. Compile the source code<br>
+
+
+<dl><dl>
+<dt>Server side needs interface Hello and class HelloServer</dl></dl>
+
+
+<dl><dl>
+<dt>javac Hello.java  HelloServer.java
+<dt>
+<dt></dl></dl>
+<b>Step 2</b>. Generate Stubs and Skeletons (to be explained later)<br>
+<br>
+The rmi compiler generates the stubs and skeletons<br>
+
+
+<dl><dl>
+<dt>rmic   HelloServer</dl></dl>
+<br>
+This produces the files:<br>
+
+
+<dl><dl>
+<dt>HelloServer_Skel.class
+<dt>HelloServer_Stub.class</dl></dl>
+<br>
+The Stub is used by the client and server<br>
+The Skel is used by the server<br>
+<br>
+<br>
+The normal command is:<br>
+
+
+<dl><dl>
+<dt>rmic   fullClassname</dl></dl>
+<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 4, RMI Intro Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV><br>
+ <b>Step 3</b>. Insure that the RMI Registry is running<br>
+<br>
+For the default port number<br>
+
+
+<dl><dl>
+<dt>rmiregistry &amp;</dl></dl>
+<br>
+For a specific port number<br>
+
+
+<dl><dl>
+<dt>rmiregistry portNumber &amp;
+<dt></dl></dl>
+On a UNIX machine the rmiregistry will run in the background and will continue
+to run after you log out<br>
+<br>
+This means you manually kill the rmiregistry <br>
+<br>
+<br>
+<b>Step 4.</b> Register the server object with the rmiregistry by running
+HelloServer.main()<br>
+<br>
+
+
+<dl><dl>
+<dt>java HelloServer &amp;
+<dt></dl></dl>
+<br>
+<b>Important</b> the above command will create a new thread that will not stop
+until you kill it!<br>
+<br>
+This can be done at the command level (kill in UNIX) or by the object it
+self.<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 4, RMI Intro Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC9">
+Client Side
+</a></h3></center>
+<br>
+The client can be run on the same machine or a different machine than the
+server<br>
+<br>
+<b>Step 1</b>. Compile the source code<br>
+
+
+<dl><dl>
+<dt>Client side needs interface Hello and class HelloClient</dl></dl>
+
+
+<dl><dl>
+<dt>javac Hello.java HelloClient.java</dl></dl>
+<br>
+<b>Step 2.</b> Make the HelloServer_Stub.class is available<br>
+
+
+<dl><dl>
+<dt>Either copy the file from the server machine
+<dt>
+<dt>or
+<dt>
+<dt>Compile HelloServer.java on client machine and rum rmic</dl></dl>
+<br>
+<b>Step 3.</b> Run the client code<br>
+
+
+<dl><dl>
+<dt>java HelloClient</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 4, RMI Intro Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC10">
+Basic Issues
+</a></h2></center>
+
+<center><h3>
+<a name="RTFToC11">Port
+Contention
+</a></h3></center>
+<br>
+Only one server can use a port at a time!<br>
+<br>
+You will need to find a port that is unused for your server!<br>
+<br>
+Try using your uid<br>
+<br>
+The command "id" will give you your uid<br>
+<br>
+Ports you use must be in the range: 5001-65536<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 4, RMI Intro Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC12">
+Program Configuration
+</a></h3></center>
+<br>
+Location of server object is hard coded into both server and client<br>
+<br>
+
+
+<pre>
+Hello remote = (Hello) Naming.lookup(
+                   "//roswell.sdsu.edu/HelloServer");
+</pre>
+
+
+<pre>
+Naming.rebind("//roswell.sdsu.edu/HelloServer", serverObject);
+</pre>
+<br>
+<br>
+This is typical student/teacher code, but is still bad!<br>
+<br>
+Use command line flags and configuration files!<i></i><br>
+<i></i><br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 4, RMI Intro Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC13">
+Java Command Line Flags
+</a></h3></center>
+<br>
+Java uses Properties for configuring a program<br>
+<br>
+java.util.Properties<br>
+
+
+<dl><dl>
+<dt>A hashtable that stores key-value pairs
+<dt>
+<dt>Value is accessed via the key</dl></dl>
+
+
+<b><center>
+Command line key-value Property pairs
+</center></b>
+<br>
+Start a program with the following line:<br>
+
+
+<pre>
+   java -Dkey1=value1 -Dkey2=value2  className
+</pre>
+<br>
+Then the key-value pairs are added to the System properties<br>
+<br>
+<br>
+Then anywhere in the program the pairs can be accessed via:<br>
+
+
+<pre>
+   String value = System.getProperty( key);
+
+   String defaultValue = "Hi Mom";
+   value = System.getProperty( key, defaultValue);
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 4, RMI Intro Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h4>
+<a name="RTFToC14">
+SDSU Library Tools
+</a></h3></center>
+
+<center><h4>
+<a name="RTFToC15">sdsu.util.ProgramProperties</a></h4></center>
+<br>
+Parses normal key-value pairs on command line<br>
+<br>
+Reads configuration files in Properties or sdsu.util.LabeledData format<br>
+<br>
+<br>
+If a key occurs in both command line and configuration file then the command
+line value is used<br>
+<br>
+import java.io.IOException;<br>
+import sdsu.util.ProgramProperties;<br>
+
+
+<pre>
+public class Tester
+   {
+   public static void main( String[] args) throws IOException
+      {
+      String shortConfigFileName = "config.properties";
+      ProgramProperties options;
+      
+      options = new ProgramProperties( args, 
+                                 shortConfigFileName );
+      
+      String defaultHost = "roswell.sdsu.edu";
+      String host = options.getString( "host", defaultHost );
+
+      int port   = options.getInt( "port", 1099 );
+      
+      System.out.println( "host: " + host + " port: " + port );
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 4, RMI Intro Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC16">
+sdsu.io.LocalRepository
+</a></h4></center>
+<br>
+Maps persistent objects to keys<br>
+<br>
+Objects are stored in files<br>
+<br>
+File names are:<br>
+
+
+<dl><dl>
+<dt>key.ObjectType</dl></dl>
+<br>
+Currently supports:
+
+<dl><dl>
+<dt>String, Properties, 
+<dt>LabeledData, Table, LabeledTable, List, Stringizable</dl></dl>
+
+
+<pre>
+public class SampleRepository
+   {
+   public static void main( String[] args ) throws IOException
+      {
+      // Open an existing Repository
+      Repository files = new LocalRepository( "SimpleTest");
+
+      // Add an object to the repository
+      // test will be saved in the file: letter.Properties
+
+      Properties test = new Properties();
+      test.put( "hi", "mom" );
+      test.put( "bye", "dad" );
+
+      files.put( "letter", test );  
+      
+      // read file grades.Table and converts contents
+      // to a table
+      Table grades = (Table) files.get( "grades" );
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 4, RMI Intro Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h4>
+<a name="RTFToC17">
+A Reasonable Implementation
+</a></h3></center>
+
+<b><center>
+The Client
+</center></b>
+
+<pre>
+import java.rmi.*;
+import java.rmi.registry.Registry;
+import java.net.MalformedURLException;
+import java.io.IOException;
+import sdsu.util.ProgramProperties;
+
+public class HelloClient 
+   {
+   public static void main(String args[]) 
+      {
+      try 
+         {
+         String server = getHelloHostAddress( args);
+         Hello remote = (Hello) Naming.lookup( server );
+         String message = remote.sayHello();
+         System.out.println( message );
+         } 
+      catch ( Exception error) 
+         {  error.printStackTrace();
+         }
+      }
+
+   private static String getHelloHostAddress( String args[] ) 
+      throws IOException
+      {
+      ProgramProperties flags = new ProgramProperties( args );
+      String host = flags.getString( "host" );
+
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( "port", defaultPort );
+      
+      return "rmi://" + host + ":" + port + "/HelloServer";
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide16">Doc 4, RMI Intro Slide # 16</A><A href="slide16.ram"><!slide16 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ The Server
+</center></b>
+
+
+<pre>
+import java.rmi.*;
+import java.rmi.server.UnicastRemoteObject;
+import java.rmi.registry.Registry;      // for port number
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import sdsu.util.ProgramProperties;
+
+public class HelloServer 
+      extends UnicastRemoteObject
+      implements Hello
+   {
+
+   public HelloServer() throws RemoteException 
+      { }
+
+   public String sayHello() throws RemoteException 
+      {
+      return  "Hello World from " + getUnixHostName();
+      }
+
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide17">Doc 4, RMI Intro Slide # 17</A><A href="slide17.ram"><!slide17 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ //The Server Continued
+</center></b>
+
+
+<pre>
+   protected String getUnixHostName()
+      {
+      try
+         {
+         Process  hostName;
+         BufferedReader  answer;
+
+         hostName = Runtime.getRuntime().exec( "hostname" );
+         answer = new BufferedReader( 
+                        new InputStreamReader( 
+                           hostName.getInputStream()) );
+
+         hostName.waitFor();
+         return answer.readLine().trim();
+         }
+      catch (Exception noName)
+         {
+         return "Nameless";
+         }
+      }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide18">Doc 4, RMI Intro Slide # 18</A><A href="slide18.ram"><!slide18 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ //The changed Part
+</center></b>
+
+
+<pre>
+   private static String getHelloHostAddress( String args[] ) 
+      throws IOException
+      {
+      ProgramProperties flags = new ProgramProperties( args );
+      int defaultPort = Registry.REGISTRY_PORT;
+      int port = flags.getInt( "port", defaultPort );
+      
+      // can only bind to local host, protocol defaults
+      // to local host, do not add a host here
+      return "rmi://" + ":" + port + "/HelloServer";
+      }
+
+
+   public static void main(String args[])
+      {
+      // Create and install a security manager
+      System.setSecurityManager(new RMISecurityManager());
+
+      try 
+         {
+         String serverAddress = getHelloHostAddress( args );
+         HelloServer serverObject = new HelloServer();
+         
+         Naming.rebind( serverAddress, serverObject);
+         System.out.println("HelloServer bound in registry");
+         } 
+      catch (Exception e) 
+         {
+         System.out.println("HelloServer err: ");
+         e.printStackTrace();
+         }
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide19">Doc 4, RMI Intro Slide # 19</A><A href="slide19.ram"><!slide19 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC18">
+Why the Null Server Constructor?
+</a></h3></center>
+
+
+<pre>
+   public HelloServer() throws RemoteException 
+      { }
+</pre>
+<br>
+HelloServer's parent class constructor throws RemoteException<br>
+<br>
+Since a constructor calls is parent class constructor, RemoteException can be
+thrown in HelloServer's constructor <br>
+<br>
+So it is a compile error not to either handle the error or explicitly state it
+will be thrown<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide20">Doc 4, RMI Intro Slide # 20</A><A href="slide20.ram"><!slide20 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC19">
+Orphan Processes
+</a></h3></center>
+<br>
+rmiregistry:
+
+<dl><dl>
+<dt>creates a process that runs in the background 
+<dt>the process continues after you log out
+<dt>uses a TCP port</dl></dl>
+<br>
+In the simple example each server object 
+
+<dl><dl>
+<dt>creates a process that runs in the background 
+<dt>the process continues after you log out</dl></dl>
+<br>
+It is very easy to accumulate lots of used orphaned processes
+
+<b><center>
+Get rid of them!
+</center></b>
+<br>
+I use the command:
+
+<pre>
+   /usr/bin/ps -o pid,stime,comm -uwhitney
+</pre>
+<br>
+Which will find all my processes<br>
+<br>
+to make it easier to use I alias this command by putting the following in my
+.cshrc file:<br>
+
+
+<pre>
+alias pps       '/usr/bin/ps -o pid,stime,comm -uwhitney'
+</pre>
+<br>
+Use the kill command to kill process<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide21">Doc 4, RMI Intro Slide # 21</A><A href="slide21.ram"><!slide21 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC20">
+Why Hello Interface?
+</a></h3></center>
+
+
+<pre>
+public class HelloClient 
+   {
+   public static void main(String args[]) 
+      {
+      try 
+         {
+         String server = getHelloHostAddress( args);
+         Hello remote = (Hello) Naming.lookup( server );
+</pre>
+<br>
+<br>
+Naming.lookup() does not return the remote server but a proxy to the remote
+server<br>
+<br>
+This is an example of programming to an interface!<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide22">Doc 4, RMI Intro Slide # 22</A><A href="slide22.ram"><!slide22 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Design Principle 1
+</center></b>
+<br>
+Program to an interface, not an implementation<br>
+<br>
+Use abstract classes (and/or interfaces in Java) to define common interfaces
+for a set of classes<br>
+<br>
+Declare variables to be instances of the abstract class not instances of
+particular classes<br>
+<br>
+<br>
+Benefits of programming to an interface<br>
+
+<ul>
+<li>    Client classes/objects remain unaware of the classes of objects they use,
+as long as the objects adhere to the interface the client expects</ul>
+<ul>
+<li>    Client classes/objects remain unaware of the classes that implement these
+objects. Clients only know about the abstract classes (or interfaces) that
+define the interface.</ul><br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide23">Doc 4, RMI Intro Slide # 23</A><A href="slide23.ram"><!slide23 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC21">
+Proxies
+</a></h2></center>
+
+<center>
+How do HelloClient and HelloSever communicate?
+</center>
+<br>
+
+
+<center>
+<IMG SRC="rmiIntro1.gif">
+</center>
+<br>
+<br>
+Client talks to a Stub that relays the request to the server over a network<br>
+<br>
+Server responds via a skeleton that relays the response to the Client<br>
+ <br>
+<IMG SRC="rmiIntro2.gif"><br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide24">Doc 4, RMI Intro Slide # 24</A><A href="slide24.ram"><!slide24 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ HelloServer_Stub
+</center></b>
+
+
+<pre>
+// Stub class generated by rmic, do not edit.
+// Contents subject to change without notice.
+
+public final class HelloServer_Stub
+    extends java.rmi.server.RemoteStub
+    implements Hello, java.rmi.Remote
+{
+    private static java.rmi.server.Operation[] operations = {
+        new java.rmi.server.Operation("java.lang.String sayHello()")
+    };
+    
+    private static final long interfaceHash = 
+      6486744599627128933L;
+    
+    // Constructors
+    public HelloServer_Stub() {
+        super();
+    }
+    public HelloServer_Stub(java.rmi.server.RemoteRef rep) {
+        super(rep);
+    }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide25">Doc 4, RMI Intro Slide # 25</A><A href="slide25.ram"><!slide25 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ HelloServer_Stub Continued
+</center></b>
+
+<pre>
+
+    // Methods from remote interfaces
+    
+    // Implementation of sayHello
+    public java.lang.String sayHello() throws 
+      java.rmi.RemoteException {
+
+        int opnum = 0;
+        java.rmi.server.RemoteRef sub = ref;
+        java.rmi.server.RemoteCall call = sub.newCall(
+            (java.rmi.server.RemoteObject)this, 
+            operations, opnum, interfaceHash);
+        try {
+            sub.invoke(call);
+        } catch (java.rmi.RemoteException ex) {
+            throw ex;
+        } catch (java.lang.Exception ex) {
+            throw new java.rmi.UnexpectedException(
+               "Unexpected exception", ex);
+        };
+        java.lang.String $result;
+        try {
+            java.io.ObjectInput in = call.getInputStream();
+            $result = (java.lang.String)in.readObject();
+        } catch (java.io.IOException ex) {
+            throw new java.rmi.UnmarshalException("Error unmarshaling return", ex);
+        } catch (java.lang.ClassNotFoundException ex) {
+            throw new java.rmi.UnmarshalException("Return value class not found", ex);
+        } catch (Exception ex) {
+            throw new java.rmi.UnexpectedException("Unexpected exception", ex);
+        } finally {
+            sub.done(call);
+        }
+        return $result;
+    }
+}
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide26">Doc 4, RMI Intro Slide # 26</A><A href="slide26.ram"><!slide26 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<center><h3>
+<a name="RTFToC22">
+Some Implications of Proxies and Registering Objects
+</a></h3></center>
+
+
+<center>
+<IMG SRC="rmiIntro3.gif">
+</center>
+<br>
+The following code will give us the above picture<br>
+
+
+<pre>
+rmiregistry portNumber &amp;
+
+javac HelloServer.java
+rmic HelloServer
+java HelloServer &amp;
+
+javac BankServer.java
+rmic BankServer
+java BankServer &amp;
+</pre>
+<br>
+Two semi hidden problems (issues)<br>
+
+
+<dl><dl>
+<dt>How does RMIRegistry find skeletons?
+<dt>
+<dt>Running a new VM for each server object</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide27">Doc 4, RMI Intro Slide # 27</A><A href="slide27.ram"><!slide27 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ RMIRegistry and Skeletons
+</center></b>
+<br>
+Registry load the skeleton using<br>
+
+
+<pre>
+   Class.forName( nameHere ).newInstance();
+</pre>
+<br>
+where nameHere is the full class name of the skeleton<br>
+<br>
+So the skeleton code must be in the classpath of the registry!!<br>
+<br>
+Several way to insure this is the case:<br>
+
+
+<dl><dl>
+<dt>1. Start the rmiregistry in a directory that contains all the code for all
+server objects
+<dt>
+<dt>2. Use package and insure your classpath points to the package
+location</dl></dl>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide28">Doc 4, RMI Intro Slide # 28</A><A href="slide28.ram"><!slide28 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Class examples
+</center></b>
+<br>
+I use the package whitney.rmi.examples.basic for the examples in the class<br>
+<br>
+On rohan I place them in:<br>
+
+
+<pre>
+   ~whitney/languages/java/whitney/rmi/examples/basic
+</pre>
+<br>
+which is the same as:<br>
+
+
+<pre>
+   ~whitney/rmi/examples/basic
+
+
+</pre>
+I
+make sure that my classpath points to the directory containing the whitney
+directory<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide29">Doc 4, RMI Intro Slide # 29</A><A href="slide29.ram"><!slide29 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Some Package Problems
+</center></b>
+<br>
+Sample program - HelloServer<br>
+<br>
+Assume the following is in a file HelloServer.java
+
+<pre>
+
+package whitney.rmi.examples.basic;
+
+//stuff removed
+
+public class HelloServer
+   extends UnicastRemoteObject
+   implements Hello
+   { //more stuff removed
+</pre>
+<br>
+<br>
+To compile:<br>
+
+
+<pre>
+   javac   HelloServer.java
+</pre>
+<br>
+To run the rmic compiler:<br>
+
+
+<pre>
+   rmic   whitney.rmi.examples.basic.HelloServer
+
+</pre>
+To
+run HelloServer main to register object:<br>
+
+
+<pre>
+   java whitney.rmi.examples.basic.HelloServer
+</pre>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide30">Doc 4, RMI Intro Slide # 30</A><A href="slide30.ram"><!slide30 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Some Package Solutions
+</center></b>
+<br>
+I alias commands!<br>
+<br>
+For rmic I put in a file rmice:<br>
+
+
+<pre>
+   rmic whitney.rmi.examples.basic.$1
+
+</pre>
+Make
+the file executable and place the file in my bin directory which is in my
+path<br>
+<br>
+I alias:<br>
+
+
+<pre>
+   java whitney.rmi.examples.basic.$1
+</pre>
+<br>
+for running the programs.<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide31">Doc 4, RMI Intro Slide # 31</A><A href="slide31.ram"><!slide31 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Reducing the Number of VMs
+</center></b>
+<br>
+Use 
+
+<dl><dl>
+<dt>sdsu.rmi.registry.UniVMRegistry 
+<dt>sdsu.rmi.registry.Registrar </dl></dl>
+<br>
+UniVMRegistry  will load objects directly into its VM<br>
+
+
+<b><center>
+Sample usage
+</center></b>
+<br>
+1. Run rmiregistry<br>
+
+
+<pre>
+   rmiregistry 7654 &amp;
+
+</pre>
+2.
+Run UniVMRegistry's main<br>
+
+
+<pre>
+   java sdsu.rmi.registry.UniVMRegistry  -p=7654  &amp;
+
+</pre>
+3.
+Use Registrar to register objects with UniVMRegistry<br>
+
+
+<pre>
+int port = 7654;
+
+String serverClass =    "whitney.rmi.examples.basic.SingleHelloServer";
+
+String nameList = 
+   Registrar.verboseRebind( port, "HelloServer", serverClass);
+
+System.out.println( nameList );
+</pre>
+<br>
+or<br>
+
+
+<pre>
+Registrar aRegistrar = new Registrar( "rohan", port );
+aRegistrar.rebind( "HelloServer", serverClass );
+</pre>
+<br>
+  
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/rmiIntro/rmiIntro.html&width=0&type=alt>
+</sub> visitors since 03-Feb-98
+</center>
+

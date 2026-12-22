@@ -1,0 +1,374 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS635: Doc 21, Adapter
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 635: Advanced Object-Oriented Design & Programming</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Adapter</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 21, Adapter </h3></center>
+
+  
+ 
+  
+ 
+ 
+
+<BR>
+<CENTER><B>CS 635 - Doc 21 Adapter</B><BR>
+<BR>
+
+<TABLE BORDER WIDTH=468>
+<TR VALIGN=top><TD ALIGN=left>References </TD><TD> slide #    1</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Motivating Adapter </TD><TD> slide #    2</TD></TR>
+<TR VALIGN=top><TD></TD><TD></TD></TR>
+<TR VALIGN=top><TD>Adapter </TD><TD> slide #    7</TD></TR>
+<TR VALIGN=top><TD>...Consequences </TD><TD> slide #   11</TD></TR>
+<TR VALIGN=top><TD>...Adapter Verses State </TD><TD> slide #   15</TD></TR>
+</TABLE>
+</CENTER><A NAME="XXYXX"></A><BR>
+<BR>
+<H1>References</H1>
+Design Patterns: Elements of Reusable Object-Oriented
+Software, Gamma, Helm, Johnson, Vlissides, Addison
+Wesley, 1995,  pp 139-150<BR>
+<BR>
+sdsu.net.CGI at:<BR>
+ <A HREF="http://www.eli.sdsu.edu/java SDSU/sdsu.net.CGI.html">http://www.eli.sdsu.edu/java-SDSU/sdsu.net.CGI.html</A><P>
+CGI Environment Variables at:
+<A HREF="http://hoohoo.ncsa.uiuc.edu/cgi/env.html">http://hoohoo.ncsa.uiuc.edu/cgi/env.html</A><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 21, Adapter Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><H1>Motivating Adapter</H1>
+<B>Java CGI &amp Servlets</B><BR>
+</CENTER><BR>
+Both Java CGI and servlets are used for server-side
+processing of certain HTML requests, like processing 
+HTML forms<P>
+Servlets have greater functionality and are faster, but
+require special Web servers or servers with special
+extensions<P>
+To help write Java CGI programs there is class
+sdsu.net.CGI<P>
+Adapters would be useful in moving code between servers
+to avoid having to rewrite the code<P>
+There are various issues in writing such adapters<BR>
+One issue is access to the CGI environment variables<P>
+There are about 20 common CGI environment variables<P>
+In servlets one has a HttpRequest class that has a getX()
+method for each CGI environment variable<P>
+sdsu.net.CGI class returns a hash table with one entry per
+CGI environment variable<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 21, Adapter Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Problem</B><BR>
+</CENTER><BR>
+Say we have a number of Java CGI programs we wish to
+run as servlets<P>
+Do we have to rewrite all the CGI programs?<P>
+<CENTER><B>Solution</B><BR>
+</CENTER>We have a class, HttpRequest, which has getX() methods<P>
+We have code that uses a class with get( "X" ) method<P>
+We can write a wrapper around HttpRequest to make it act
+like a hash table <BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 21, Adapter Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<BR>
+<CENTER><B>The Wrapper or Adapter</B><PRE>
+</CENTER>
+class CGIAdapter extends Hashtable
+     {
+     Hashtable CGIvariables = new Hashtable( 20);
+     
+     public CGIAdapter( HttpRequest CGIEnvironment )
+          {
+          CGIvariables.put( "AUTH_TYPE" , 
+                                   CGIEnvironment.getAuthType());
+                                   
+          CGIvariables.put( "REMOTE_USER" , 
+                                   CGIEnvironment.getRemoteUser());
+          
+          etc.
+          }
+     
+     public Object get(Object key)
+          {
+          return CGIvariables.get( key );
+          }
+          
+          etc. 
+     }
+</PRE><BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 21, Adapter Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How does the CGI code get CGIAdapter?</B><BR>
+</CENTER><BR>
+In the CGI code one normally uses:<P>
+<PRE>sdsu.net.CGI cgiGateWay = sdsu.net.CGI.getInstance();
+
+Hashtable cgiVariables =
+     cgiGateWay.getCGIEnvironmentVariables();
+</PRE><BR>
+We now have to make an subclass of sdsu.net.CGI whose
+getCGIEnvironmentVariables returns CGIAdapter<P>
+To avoid more CGI details the complete code is not
+shown<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 21, Adapter Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Going the other Direction</B><BR>
+</CENTER><BR>
+Adapting servlet code to normal CGI requires extracting
+the CGI environment variables out of the hash table and
+putting them into an object that implements the public
+interface of the HttpRequest class<P>
+<BR>
+<PRE>class HTTPAdapter extends HttpRequest
+     {
+     Hashtable CGIvariables;
+     
+     public HTTPAdapter( Hashtable CGIEnvironment )
+          {
+          CGIvariables = CGIEnvironment;
+          }
+     
+     public String getAuthType()
+          {
+          return (String) CGIvariables.get( "AUTH_TYPE" );
+          }
+          
+     public String getRemoteUser()
+          {
+          return (String) CGIvariables.get( "REMOTE_USER" );
+          }
+          
+          etc. 
+     }</PRE><BR>
+     <hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 21, Adapter Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H1><CENTER>Adapter</H1>
+</CENTER><BR>
+The adapter pattern converts the interface of a class into
+another interface.<BR>
+<BR>
+<BR>
+Use the Adapter pattern when<P>
+<UL>
+<LI> you want to use an existing class and its interface
+does not match the one you need<P>
+<LI> you want to create a reusable class that cooperates
+with unrelated or unforeseen classes, that is classes
+that don't necessarily have compatible interfaces<BR>
+<BR>
+<LI> you need to use several existing subclasses, but it's
+impractical to adapt their interface by subclassing
+everyone. An object adapter can adapt the interface of
+its parent class<BR>
+</UL>
+Adapter has two form:<BR>
+<DL>
+<DD>Class Adapter<BR>
+<DD>Object Adapter</DL>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide8">Doc 21, Adapter Slide # 8</A><A href="slide8.ram"><!slide8 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Class Adapter</B><BR>
+</CENTER><BR>
+<CENTER><IMG SRC="classAdapter.GIF" ALT="Class Adapter" WIDTH=494 HEIGHT=157 ALIGN=baseline><BR>
+<BR>
+<BR>
+<B>Object Adapter<BR>
+<BR>
+</B><IMG SRC="objectAdapter.GIF" ALT="Object Adapter" WIDTH=492 HEIGHT=186 ALIGN=baseline><BR>
+<BR>
+<PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide9">Doc 21, Adapter Slide # 9</A><A href="slide9.ram"><!slide9 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</PRE><B>Class Adapter Example</B><BR>
+<BR>
+</CENTER><PRE>class OldSquarePeg {
+     public:
+          void squarePegOperation()
+               { do something }
+}
+
+class RoundPeg {
+     public:
+          void virtual roundPegOperation = 0;
+}
+
+class PegAdapter: private OldSquarePeg, 
+                    public RoundPeg  {
+     public:
+          void virtual roundPegOperation()  {
+               add some corners;
+               squarePegOperation();
+          }
+}
+     
+void clientMethod() {
+     RoundPeg* aPeg = new PegAdapter();
+     aPeg-&gtroundPegOperation();
+}
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide10">Doc 21, Adapter Slide # 10</A><A href="slide10.ram"><!slide10 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Object Adapter Example</B><BR>
+<BR>
+</CENTER><PRE>class OldSquarePeg     {
+     public:
+          void squarePegOperation() { do something }
+     }
+
+class RoundPeg     {
+     public:
+          void virtual roundPegOperation = 0;
+     }
+
+class PegAdapter:  public RoundPeg     {
+     private:
+          OldSquarePeg* square;
+          
+     public:
+          PegAdapter()  { square = new OldSquarePeg; }
+               
+          void virtual roundPegOperation()     {
+               add some corners;
+               square-&gtsquarePegOperation();
+               }
+     }
+</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide11">Doc 21, Adapter Slide # 11</A><A href="slide11.ram"><!slide11 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><H2>Consequences</H2>
+</CENTER><BR>
+A Class adapter uses inheritance so<P>
+<UL>
+<LI> only adapts a class and all its parents, not all its
+subclasses<P>
+<LI> lets Adapter override some of Adaptee's behavior<P>
+<LI> does not introduce an additional pointer indirection</UL>
+<BR>
+An object adapter uses object composition so<P>
+<UL>
+<LI> lets a single Adapter work with many Adaptees<P>
+<LI> makes it harder to override Adaptee behavior as the
+Adapter may not know with Adaptee it is working with</UL>
+<BR>
+Other issues:<P>
+<UL>
+<LI> How much adapting does the Adapter do?<P>
+<LI> Pluggable adapters<P>
+<LI> Using two-way adapters</UL>
+<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide12">Doc 21, Adapter Slide # 12</A><A href="slide12.ram"><!slide12 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>How Much Adapting does the Adapter do?</B><BR>
+</CENTER><BR>
+The adapter may have to work very little or a great deal to
+adapt the Adaptee to the Target<P>
+The Adapter may just map one operation to another<P>
+<PRE>class PegAdapter:  public RoundPeg     {
+     private:
+          OldSquarePeg* square;
+          
+     public:
+          PegAdapter()     { square = new OldSquarePeg;}
+               
+          void roundPegOperation()     {
+               square-&gtsquarePegOperation();
+          }
+}
+</PRE><BR>
+The Adapter may have to work hard if the Target operation
+does not have a comparable operation in the Adaptee<BR>
+<CENTER></CENTER><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide13">Doc 21, Adapter Slide # 13</A><A href="slide13.ram"><!slide13 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Pluggable Adapters</B><BR>
+</CENTER><BR>
+In the CGI example we adapted a class with getX()
+methods to a hash table interface<BR>
+<BR>
+It is likely that we may adapt a class with getX() methods to
+a hashtable in the future<BR>
+<BR>
+It would be nice to write one class to do all such adapting<P>
+This class would be given a list of keys to getX methods
+and an Adaptee object<P>
+<PRE>HttpRequest CGIEnvironment = getHttpRequest();
+PluggableHashAdapter sample = 
+     new PluggableHashAdapter( CGIEnvironment );
+
+sample.adapt( "AUTH_TYPE" , getAuthType );
+sample.adapt( "REMOTE_USER" , getRemoteUser );
+etc.
+
+sample.get( "REMOTE_USER" );
+</PRE><BR>
+Pluggable Adapters are used in interface components,
+where we know in advance we will adapt the component to
+other interfaces<P>
+Pluggable Adapters are common in Smalltalk, were it is
+easier to map strings to method calls<BR>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide14">Doc 21, Adapter Slide # 14</A><A href="slide14.ram"><!slide14 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<CENTER><B>Using two-way Adapter</B><BR>
+</CENTER><BR>
+In the SquarePeg-RoundPeg example the SquarePeg is
+adapted to the RoundPeg<BR>
+<BR>
+So a SquarePeg can be used where a RoundPeg is
+needed, but not the other way around. <BR>
+<BR>
+A two-way adapter would also allow a RoundPeg be used
+in place of the SquarePeg<P>
+<PRE>class OldSquarePeg {
+     public:
+          void virtual squarePegOperation() { blah }
+}
+
+class RoundPeg {
+     public:
+          void virtual roundPegOperation() { blah }
+}
+
+class PegAdapter: public OldSquarePeg, RoundPeg {
+     public:
+          void virtual roundPegOperation() {
+               add some corners;
+               squarePegOperation();
+          }
+          void virtual squarePegOperation() {
+               add some corners;
+               roundPegOperation();
+          }
+}</PRE><hr size=1 noshade><DIV ALIGN=right><pre><A name="slide15">Doc 21, Adapter Slide # 15</A><A href="slide15.ram"><!slide15 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+<H2><CENTER>Adapter Verses State</H2>
+</CENTER><BR>
+Both Adapter and State forward requests to an instance
+object<BR>
+<BR>
+That is both use object composition<BR>
+<BR>
+What is the difference?<P>
+<CENTER><B>Adapter</B><BR>
+</CENTER><CENTER><IMG SRC="objectAdapter.GIF" ALT="Object Adapter" WIDTH=492 HEIGHT=186 ALIGN=baseline><BR>
+</CENTER><BR>
+<BR>
+<CENTER><B>State</B><BR>
+</CENTER><CENTER><IMG SRC="state.GIF" ALT="State" WIDTH=517 HEIGHT=151 ALIGN=baseline>
+
+ 
+ 
+
+
+<hr size=1 noshade><center><sub><img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS635/notes/adapter/adapter.html&width=0&type=alt></sub> visitors since 14-Apr-98
+</center>
+

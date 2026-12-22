@@ -1,0 +1,1079 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML lang="en">
+
+ <!-- 
+ 	Original document create with Word 98 on MacOS
+ 	Converted to RTF
+ 	RTF file converted to html by rtftohtml 4.0.10 (See http://www.sunpack.com/RTF)
+ 	html file further processed by a program written by Roger Whitney
+ -->
+<HEAD><script type="text/javascript">
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-41313396-1', 'sdsu.edu');
+  ga('send', 'pageview');
+</script>
+	<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<TITLE>
+		CS696: Doc 29, Auction - A Transaction Example
+	</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#FFFFFF">
+
+<TABLE BORDER=0 WIDTH="100%">
+<TR>
+	<TD WIDTH=30>
+		<A HREF="http://www.sdsu.edu/"><IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A>
+	</TD>
+	<TH>
+		CS 696 Emerging Technologies: Java Distributed Computing<BR>
+		Spring Semester, 1999<BR>
+		Auction - A Transaction Example
+	</TH>
+	<TD WIDTH="30">
+	</TD>
+</TR>
+<TR>
+	<TD>
+	</TD>
+	<TD>
+		<CENTER>
+		<A HREF="../jiniTrans/jiniTrans.html">Previous</A>&nbsp&nbsp&nbsp
+		<A HREF="../index.html">Lecture Notes Index</a>
+		&nbsp&nbsp&nbsp<A HREF="../jiniActivate/jiniActivate.html">Next</A>&nbsp&nbsp&nbsp&nbsp<BR>
+		&copy 1999, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+		San Diego State University<I> -- This page last updated 22-Apr-99</I>
+		</CENTER>
+	</TD>
+	<TD>
+	</TD>
+</TR>
+</TABLE>
+
+<HR size=1 noshade>
+<P><CENTER><H3>Contents of Doc 29, Auction - A Transaction Example </H3></CENTER>
+<UL>
+<A HREF="auction.html#Heading1">References</A><BR>
+<A HREF="auction.html#Heading2">Bidding Example</A><BR>
+<UL>
+<A HREF="auction.html#Heading3">AuctionInterface</A><BR>
+<A HREF="auction.html#Heading4">Bid</A><BR>
+<A HREF="auction.html#Heading5">AuctionClient</A><BR>
+<UL>
+<A HREF="auction.html#Heading6">AuctionClient Making Bids</A><BR>
+<A HREF="auction.html#Heading7">AuctionClient TransactionParticipant Methods</A><BR>
+</UL>
+<A HREF="auction.html#Heading8">Auctioneer</A><BR>
+<UL>
+<A HREF="auction.html#Heading9">Fields</A><BR>
+<A HREF="auction.html#Heading10">Initialization</A><BR>
+<UL>
+<A HREF="auction.html#Heading11">Constructor</A><BR>
+<A HREF="auction.html#Heading12">joinReggie</A><BR>
+<A HREF="auction.html#Heading13">setClerk</A><BR>
+<A HREF="auction.html#Heading14">serviceIDNotify</A><BR>
+</UL>
+<A HREF="auction.html#Heading15">Saving/Recovering State</A><BR>
+<UL>
+<A HREF="auction.html#Heading16">saveState</A><BR>
+<A HREF="auction.html#Heading17">restoreState</A><BR>
+</UL>
+<A HREF="auction.html#Heading18">Validating Bids after Crash</A><BR>
+<UL>
+<A HREF="auction.html#Heading19">validateBids</A><BR>
+<A HREF="auction.html#Heading20">getStatus</A><BR>
+<A HREF="auction.html#Heading21">rejoinTransaction</A><BR>
+</UL>
+<A HREF="auction.html#Heading22">AutioneerInterface Methods - Getting Bids</A><BR>
+<A HREF="auction.html#Heading23">TransactionParticipant Methods</A><BR>
+<UL>
+<A HREF="auction.html#Heading24">Abort Bid</A><BR>
+<A HREF="auction.html#Heading25">Commit to Bid</A><BR>
+<A HREF="auction.html#Heading26">Prepare the Bid</A><BR>
+<A HREF="auction.html#Heading27">prepareAndCommit</A><BR>
+<A HREF="auction.html#Heading28">identifyTransaction</A><BR>
+</UL>
+<A HREF="auction.html#Heading29">Processing an Auction</A><BR>
+<A HREF="auction.html#Heading30">Managing pendingBids</A><BR>
+<UL>
+<A HREF="auction.html#Heading31">putBid</A><BR>
+<A HREF="auction.html#Heading32">removeBid</A><BR>
+<A HREF="auction.html#Heading33">getBid</A><BR>
+<A HREF="auction.html#Heading34">getMaxBid</A><BR>
+</UL>
+<A HREF="auction.html#Heading35">AuctionClock - Auction Duration</A><BR>
+<A HREF="auction.html#Heading36">Main - Starting an Auctioneer</A><BR>
+</UL>
+</UL>
+</UL>
+<HR size=1 noshade>
+
+<A NAME="Heading1"></A><H1 ALIGN=CENTER>
+References</H1>
+Jini
+Transaction Specification 
+1.0
+January 25, 1999
+<BR>
+
+<dl><dl>
+<dt>This
+document is available at: 
+<A HREF="http://www.sun.com/jini/specs/index.html">http://www.sun.com/jini/specs/index.html</A></dl></dl>
+<BR>Jini
+API, Local on-line version at: 
+<A HREF="http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html">http://www-rohan.sdsu.edu/doc/jini/doc/api/index.html</A><BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio2><A name="slide2">Doc 29, Auction - A Transaction Example Slide # 2</A><!firstVideo2></pre></DIV>
+<A NAME="Heading2"></A><H1 ALIGN=CENTER>
+Bidding
+Example
+</H1>
+<BR>This
+example is meant to be a complete Jini service. The draft version does not
+include activation or restarting the service. 
+<BR><BR>
+
+<b><center>
+Classes
+involved
+
+</center></b>
+AuctionInterface<A NAME="Index1"></A><BR>
+
+<dl><dl>
+<dt>Remote
+interface that client uses to interact with Auctioneer. Contains two methods.
+bid() allows the client to make a bid. earnings() returns the amount of money
+the auctioneer has made in all auctions.
+
+<dt><A HREF="AuctionInterface.java">Source Code</A>
+</dl></dl>
+Auctioneer<A NAME="Index2"></A><BR>
+
+<dl><dl>
+<dt>Implements
+AuctionInterface. The bid phase of the auction is 30 seconds. In that phase
+clients can make bids. Bids are handled as transactions. The client with the
+highest bid wins the auction. When the bid phase is over all bids are
+processed. The client with the highest bid wins the auction. If the high bidder
+does not have the money to pay for the bid, an attempt is made to award the
+auction to the second highest bidder.
+
+<dt><A HREF="Auctioneer.java">Source Code</A>
+</dl></dl>
+<BR>AuctionClient<A NAME="Index3"></A><BR>
+
+<dl><dl>
+<dt>Each
+client has a bank account and a bid amount. When a client wins an auction, it
+reduces it bank account. The client is written to possible make a bid that it
+can not pay for.  Almost none of the proper checks are done in the client. The
+auctioneer is long enough.
+
+<dt><A HREF="AuctionClient.java">Source Code</A>
+</dl></dl>
+Bid<A NAME="Index4"></A><BR>
+
+<dl><dl>
+<dt>A
+container object returned to the client with information about the bid:
+transaction ID, etc.
+
+<dt><A HREF="Bid.java">Source Code</A>
+</dl></dl>
+<BR>
+<A NAME="Heading3"></A><H2 ALIGN=CENTER>
+AuctionInterface</H2>
+
+<PRE>
+public interface AuctionInterface extends Remote 
+   {
+   public Bid bid( int amount, TransactionParticipant bidder) 
+      throws RemoteException, LeaseDeniedException;
+   public int earnings() throws RemoteException;
+   }
+</PRE>
+<BR><pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio3><A name="slide3">Doc 29, Auction - A Transaction Example Slide # 3</A><!firstVideo3></pre></DIV>
+<A NAME="Heading4"></A><H2 ALIGN=CENTER>
+Bid</H2>
+
+<PRE>
+public class Bid implements Serializable
+   {
+   public ServerTransaction bidTransaction;
+   public int data;
+   
+   public Bid( TransactionManager clerk, long id, int bidInfo )
+      {
+      bidTransaction = new ServerTransaction( clerk, id );
+      data = bidInfo;
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio4><A name="slide4">Doc 29, Auction - A Transaction Example Slide # 4</A><!firstVideo4></pre></DIV>
+</PRE>
+<A NAME="Heading5"></A><H2 ALIGN=CENTER>
+AuctionClient</H2>
+
+<PRE>
+public class AuctionClient extends Thread implements TransactionParticipant
+   {
+   AuctionInterface auctioneer;
+   int bidAmount;
+   Bid bidTicket;
+   int bank = 100;
+   int bidsWon = 0;
+   int bidAttempts = 0;
+   
+   public static void main (String[] args) throws Exception
+      {
+      ProgramProperties flags = new ProgramProperties( args);
+      int commandBid = flags.getInt( "bid", 5 );
+      System.setSecurityManager (new RMISecurityManager ());
+      LookupLocator lookup = new LookupLocator ("jini://eli.sdsu.edu");
+      ServiceRegistrar registrar = lookup.getRegistrar ();
+      AuctionClient aClient = new AuctionClient( commandBid, registrar );
+      aClient.start();
+      }
+      
+   public AuctionClient( int bid, ServiceRegistrar registrar ) 
+      throws RemoteException
+      {
+      this.bidAmount = bid;
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("Auction");
+      ServiceTemplate template = new ServiceTemplate (null, null, serverAttributes);
+      
+      auctioneer = (AuctionInterface) registrar.lookup (template);
+      UnicastRemoteObject.exportObject( this );
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio5><A name="slide5">Doc 29, Auction - A Transaction Example Slide # 5</A><!firstVideo5></pre></DIV>
+</PRE>
+<A NAME="Heading6"></A><H3 ALIGN=CENTER>
+AuctionClient
+Making Bids
+</H3>
+The
+run method makes bids as long as the bank as money. Once a bid is made, wait
+until the auctioneer processes the bid. The auctioneer will cause the abort or
+commit methods to be called. These methods will notify the thread it can
+continue. See next slide.
+<BR>
+<BR>
+
+<PRE>
+   public synchronized void run()
+      {
+      try
+         {
+         do
+            {
+            System.out.println( "Make bid" );
+            bidTicket = auctioneer.bid( bidAmount, this );
+            bidAttempts++;
+            while (bidTicket != null )
+               wait();
+            
+            System.out.println( "Bid attempts: " + bidAttempts + 
+               " bids won " + bidsWon + " bank " + bank );
+            }
+         while (bank &gt; 0 );
+         }
+      catch (Exception rmiError ) { rmiError.printStackTrace(); }
+      finally { finalize(); }
+      }
+   public void finalize()
+      {
+      try
+         {
+         UnicastRemoteObject.unexportObject( this, true );
+         }
+      catch (Exception problem ) { problem.printStackTrace(); }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio6><A name="slide6">Doc 29, Auction - A Transaction Example Slide # 6</A><!firstVideo6></pre></DIV>
+</PRE>
+<A NAME="Heading7"></A><H3 ALIGN=CENTER>
+AuctionClient
+TransactionParticipant Methods
+</H3>
+<BR>
+These
+methods handle the bid transaction. The should check for valid transaction ID
+etc. They assume the auctioneer does not make errors. 
+<BR>
+
+<PRE>
+   public synchronized void abort(TransactionManager mgr, long transactionID) 
+      {
+      System.out.println( "Abort" );
+      bidTicket = null;
+      notifyAll();
+      }
+      
+   public synchronized void commit(TransactionManager mgr, long transactionID) 
+      {
+      System.out.println( "Commit" );
+      bank = bank - bidAmount;
+      bidTicket = null;
+      bidsWon++;
+      notifyAll();
+      }
+      
+   public int prepare(TransactionManager mgr, long transactionID) 
+      {
+      System.out.println( "Prepare" );
+      if ( bidAmount &gt; bank)
+         {
+         bidAmount = bank;
+         abort(mgr,transactionID );
+         return ABORTED;
+         }
+      else
+         return PREPARED;
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio7><A name="slide7">Doc 29, Auction - A Transaction Example Slide # 7</A><!firstVideo7></pre></DIV>
+</PRE>
+
+<b><center>
+AuctionClient
+prepareAndCommit
+
+</center></b>
+<BR>
+This
+is the standard implementation of prepareAndCommit. It may be possible to
+implement it more efficiently, but it should have the behavior given here.
+<BR>
+<BR>
+
+<PRE>
+   public int prepareAndCommit(TransactionManager mgr, long transactionID) 
+      {
+      System.out.println( "prepare &amp; commit" );
+      int result = prepare( mgr, transactionID );
+      if ( result == PREPARED )
+         {
+         commit(  mgr, transactionID );
+         result = COMMITTED;
+         }
+      return result;
+      }
+   }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio8><A name="slide8">Doc 29, Auction - A Transaction Example Slide # 8</A><!firstVideo8></pre></DIV>
+</PRE>
+<A NAME="Heading8"></A><H2 ALIGN=CENTER>
+Auctioneer</H2>
+<A NAME="Heading9"></A><H3 ALIGN=CENTER>
+Fields</H3>
+
+<PRE>
+
+public class Auctioneer extends UnicastRemoteObject 
+   implements AuctionInterface, ServiceIDListener, TransactionParticipant
+   {
+   private ServiceID auctionServiceID;
+   int earnings = 0;
+   int itemsToSell = 100;
+   
+   TransactionManager clerk;
+   // Times the bid phase. 
+   AuctionClock timer;
+   // Contains all the pending bids collected in the bid phase
+   Map pendingBids = Collections.synchronizedMap( new HashMap());
+   // Used to save state of the auctioner. From SDSU Java library
+   LocalRepository dataStore;
+   
+   int winningBid = NOT_SET;
+   
+   // Labeleds used with dataStore to save state in files
+   static final int NOT_SET = -1;
+   static final String PENDING_BIDS = "pendingBids";
+   static final String SERVICE_ID = "serviceID";
+   static final String EARNINGS = "earnings";
+   static final String ITEMS_TO_SELL = "itemsToSell";
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio9><A name="slide9">Doc 29, Auction - A Transaction Example Slide # 9</A><!firstVideo9></pre></DIV>
+</PRE>
+<A NAME="Heading10"></A><H3 ALIGN=CENTER>
+Initialization</H3>
+<A NAME="Heading11"></A><H4 ALIGN=CENTER>
+Constructor</H4>
+
+<PRE>
+   public Auctioneer( String[] groups, String database) throws Exception
+      {
+      try
+         {
+         dataStore = new LocalRepository( database );
+         if ( dataStore.exists() )
+            restoreState();
+         else
+            dataStore.create();
+            
+         ServiceRegistrar lookupSevice = joinReggie( groups );
+         setClerk( lookupSevice );
+         // If recovering from a crash, need to check bids and rejoin
+         if ( pendingBids.size() &gt; 0 )
+            validateBids();
+         // Start the clock on a bid phase
+         timer = new AuctionClock( 1000 * 30 );
+         timer.setDaemon( false);
+         timer.start();
+         }
+      catch (Exception error)
+         {
+         System.out.println( "Startup error" );
+         //Logger is from the SDSU library,
+         // In this program is set to log to the screen
+         Logger.error( error );
+         throw error;
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio10><A name="slide10">Doc 29, Auction - A Transaction Example Slide # 10</A><!firstVideo10></pre></DIV>
+</PRE>
+<A NAME="Heading12"></A><H4 ALIGN=CENTER>
+joinReggie</H4>
+
+<PRE>
+   //This method does not yet properly use the old service ID recovered
+   // from a crash state
+   //
+   private ServiceRegistrar joinReggie( String[] groups )
+      {
+      JoinManager myManager = null;
+      ServiceRegistrar[] joinSet = null;
+      try
+         {
+         Entry[] labels = new Entry[1];
+         labels[0] = new Name("Auction");
+         myManager = new JoinManager (this, labels,groups,null, this, 
+               new LeaseRenewalManager () );
+         // Make sure we have joined. 
+         // It would be better to use wait &amp; notify here rather than sleep
+         do
+            {
+            System.out.println( "Looking for reggie" );
+            Thread.sleep( 1000 * 10 ); 
+            joinSet =  myManager.getJoinSet();
+            }
+         while ( joinSet.length == 0 );
+         }
+      catch (Exception startupProblem)
+         {
+         System.err.println( "Could not start Auction server: " + startupProblem );
+         Logger.error( "Could not start Auction server: " + startupProblem);
+         System.exit( 0 );
+         }
+       return joinSet[0];
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio11><A name="slide11">Doc 29, Auction - A Transaction Example Slide # 11</A><!firstVideo11></pre></DIV>
+</PRE>
+<A NAME="Heading13"></A><H4 ALIGN=CENTER>
+setClerk</H4>
+<BR>
+
+<PRE>
+   // On the machine used for this example, mahalo is registered
+   // with the same reggie as the Auctioneer. Hence we can use the same 
+   // registrar
+   private void setClerk( ServiceRegistrar registrar  ) throws RemoteException
+      {
+      Entry[] serverAttributes = new Entry[1];
+      serverAttributes[0] = new Name ("TransactionManager");
+      ServiceTemplate template = new ServiceTemplate (null, null, serverAttributes);
+      clerk = (TransactionManager) registrar.lookup (template);
+      }
+</PRE>
+<A NAME="Heading14"></A><H4 ALIGN=CENTER>
+serviceIDNotify</H4>
+<BR>
+
+<PRE>
+   // This method is called by a reggie service when it gives us 
+   // our srevice ID
+   public void serviceIDNotify (ServiceID uniqueID)
+      {
+      auctionServiceID = uniqueID;
+      System.out.println("server: ID set: " + auctionServiceID );
+      try
+         {
+         dataStore.put( PENDING_BIDS, uniqueID );
+         }
+      catch (IOException writeProblem)
+         {
+         Logger.error( "Could not store serviceID" );
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio12><A name="slide12">Doc 29, Auction - A Transaction Example Slide # 12</A><!firstVideo12></pre></DIV>
+</PRE>
+<A NAME="Heading15"></A><H3 ALIGN=CENTER>
+Saving/Recovering
+State</H3>
+<A NAME="Heading16"></A><H4 ALIGN=CENTER>
+saveState</H4>
+
+<PRE>
+   private void saveState()
+      {
+      try
+         {
+         dataStore.put( PENDING_BIDS, pendingBids );
+         dataStore.put( SERVICE_ID, auctionServiceID );
+         dataStore.put( EARNINGS, new Integer( earnings) );
+         dataStore.put( ITEMS_TO_SELL, new Integer( itemsToSell) );
+         }
+      catch (IOException saveError )
+         {
+         Logger.error( "IOException on saving state " + saveError );
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio13><A name="slide13">Doc 29, Auction - A Transaction Example Slide # 13</A><!firstVideo13></pre></DIV>
+</PRE>
+<A NAME="Heading17"></A><H4 ALIGN=CENTER>
+restoreState</H4>
+There
+seems to be an error in 
+LocalRepository.containsKey.
+If entire state is saved restoreState seems ok. If partial state is saved, the
+get exception on reading part of state not saved. The checks should prevent
+this from happening, but don&#8217;t.
+<BR><BR>
+
+<PRE>
+   private void restoreState()
+      {
+      try
+         {
+         if (dataStore.containsKey( PENDING_BIDS ) )
+            pendingBids = (Map) dataStore.get( PENDING_BIDS );
+            
+         if (dataStore.containsKey( SERVICE_ID ) )
+            auctionServiceID = (ServiceID) dataStore.get( SERVICE_ID );
+         if (dataStore.containsKey( EARNINGS ) )
+            {
+            Integer wrapped = (Integer) dataStore.get( EARNINGS );
+            earnings = wrapped.intValue();
+            }
+         if (dataStore.containsKey( ITEMS_TO_SELL ) )
+            {
+            Integer wrapped = (Integer) dataStore.get( EARNINGS );
+            itemsToSell = wrapped.intValue();
+            }
+         }
+      catch (IOException saveError )
+         {
+         Logger.error( "IOException on restoring state " + saveError );
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio14><A name="slide14">Doc 29, Auction - A Transaction Example Slide # 14</A><!firstVideo14></pre></DIV>
+</PRE>
+<A NAME="Heading18"></A><H3 ALIGN=CENTER>
+Validating
+Bids after Crash
+</H3>
+<BR>This
+code has not yet been debugged. It should be correct, but until it is tested
+properly it can contain bugs
+<BR><BR>
+<A NAME="Heading19"></A><H4 ALIGN=CENTER>
+validateBids</H4>
+
+<PRE>
+   private void validateBids()
+      {
+      synchronized (pendingBids) // can not allow more bids until done
+         {
+         Iterator bids = pendingBids.keySet().iterator();
+         
+         while (bids.hasNext() )
+            {
+            Long wrapped =(Long) bids.next();
+            int status = getStatus( wrapped.longValue() );
+            switch (status)
+               {
+               case VOTING:
+               case ABORTED:
+                  bids.remove();
+                  break;
+               case COMMITTED:
+                  Integer bidAmount = (Integer) pendingBids.get( wrapped );
+                  commitBid( bidAmount.intValue() );
+                  bids.remove();
+                  break;
+               case ACTIVE:
+                  boolean rejoined = rejoinTransaction( wrapped.longValue() );
+                  if (!rejoined)
+                     bids.remove();
+               }
+            }
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio15><A name="slide15">Doc 29, Auction - A Transaction Example Slide # 15</A><!firstVideo15></pre></DIV>
+</PRE>
+<A NAME="Heading20"></A><H4 ALIGN=CENTER>
+getStatus</H4>
+
+<PRE>
+
+   // Return the status of the transaction
+   //
+   private int getStatus( long bid )
+      {
+      try
+         {
+         return clerk.getState( bid );
+         }
+      catch (UnknownTransactionException removeIt)
+         {
+         return ABORTED;
+         }
+      catch (RemoteException whatToDoHere)
+         {// should retry after a short delay. How many times to retry?
+         // If we cant connect to the clerk do what? Log and retry for ever?
+         Logger.error( "Remote exception on validating a bid " + whatToDoHere );
+         return ABORTED;
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio16><A name="slide16">Doc 29, Auction - A Transaction Example Slide # 16</A><!firstVideo16></pre></DIV>
+</PRE>
+<A NAME="Heading21"></A><H4 ALIGN=CENTER>
+rejoinTransaction</H4>
+The
+third parameter in join is the crash count. Since we save all state, we should
+not loose any state. Hence keep crash count at zero.
+<BR>
+<BR>
+
+<PRE>
+   /** Return true if we can rejoin the transaction
+    * Return false otherwise.
+    */
+   private boolean rejoinTransaction( long transactionID )
+      {
+      try
+         {
+         clerk.join( transactionID, this, 0  );
+         return true;
+         }
+      catch (RemoteException connectionProblem )
+         {// should retry here
+         return false;
+         }
+      catch (Exception cantJoin)
+         {
+         return false;
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio17><A name="slide17">Doc 29, Auction - A Transaction Example Slide # 17</A><!firstVideo17></pre></DIV>
+</PRE>
+<A NAME="Heading22"></A><H3 ALIGN=CENTER>
+AutioneerInterface
+Methods - Getting Bids
+</H3>
+<BR>
+
+<PRE>
+   public int earnings() { return earnings; }
+</PRE>
+I
+don&#8217;t manage the transaction leases for two reasons. First the example is
+already too long. Second, the bids are to be processed long before leases expire.
+<BR><BR>
+
+<PRE>
+   /**
+    * Return data client needs to check bids
+    */
+   public synchronized Bid bid( int amount, TransactionParticipant bidder)
+      throws RemoteException, LeaseDeniedException
+      {
+      System.out.println( "bid: " + amount );
+      try
+         {
+         Created leasedTransaction = clerk.create( 1000 * 60 * 2 );
+         long bidID = leasedTransaction.id;
+         clerk.join( bidID, this, 0 );
+         clerk.join(bidID, bidder, 0 );
+         putBid( bidID , amount );
+         saveState();
+         return new Bid( clerk, bidID, 1);
+         }
+      catch ( Exception bidProblem )
+         {
+         bidProblem.printStackTrace();
+         throw new LeaseDeniedException(" Can not accept bid " );
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio18><A name="slide18">Doc 29, Auction - A Transaction Example Slide # 18</A><!firstVideo18></pre></DIV>
+</PRE>
+<A NAME="Heading23"></A><H3 ALIGN=CENTER>
+TransactionParticipant
+Methods</H3>
+<A NAME="Heading24"></A><H4 ALIGN=CENTER>
+Abort
+Bid
+</H4>
+
+<PRE>
+   public void abort(TransactionManager manager, long transactionID) 
+      throws UnknownTransactionException, RemoteException
+      {
+      System.out.println( "Abort" );
+      identifyTransaction( manager, transactionID );
+      int invalidBid = getBid( transactionID );
+      removeBid(  transactionID );
+      if (winningBid == invalidBid )
+         winningBid = getMaxBid();
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio19><A name="slide19">Doc 29, Auction - A Transaction Example Slide # 19</A><!firstVideo19></pre></DIV>
+</PRE>
+<A NAME="Heading25"></A><H4 ALIGN=CENTER>
+Commit
+to Bid
+</H4>
+
+<PRE>
+   public void commit(TransactionManager manager, long transactionID) 
+      throws UnknownTransactionException, RemoteException
+      {
+      System.out.println( "commit" );
+      identifyTransaction( manager, transactionID );
+      commitBid( getBid( transactionID ));
+      removeBid(  transactionID  );
+      }
+   /*
+    * Change state to reflect the aceptance of the bid
+    * Save state change to disk for crash recovery
+    */
+   private void commitBid( int bidAmount )
+      {
+      earnings = earnings +  bidAmount;
+      System.out.println( "commit: bid " + bidAmount + " earnings " + earnings );
+      itemsToSell--;
+      try
+         {
+         dataStore.put( EARNINGS, new Integer( earnings) );
+         dataStore.put( ITEMS_TO_SELL, new Integer( itemsToSell) );
+         }
+      catch (IOException writeError )
+         {
+         Logger.error( "IO exception on committing bid "  );
+         Logger.error( writeError  );
+         }
+      }
+      
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio20><A name="slide20">Doc 29, Auction - A Transaction Example Slide # 20</A><!firstVideo20></pre></DIV>
+</PRE>
+<A NAME="Heading26"></A><H4 ALIGN=CENTER>
+Prepare
+the Bid
+</H4>
+<BR>
+Here
+is were the Auctioneer decides to accept or reject a bid
+<BR>
+Only
+accept the highest bid. This method assumes we process bids from high to low.
+If bids are processed in a different order all bids may be rejected
+<BR>
+<BR>
+
+<PRE>
+   public int prepare(TransactionManager manager, long transactionID) 
+      throws UnknownTransactionException, RemoteException
+      {
+      System.out.println( "prepare" );
+      identifyTransaction( manager, transactionID );
+         
+      int bidValue = getBid( transactionID );
+      System.out.println( "prepare bidValue: " + bidValue );
+      
+      if ( bidValue == 0 )
+         return NOTCHANGED;
+      
+      if (winningBid == NOT_SET)
+         winningBid = getMaxBid();
+      if ( bidValue &lt; winningBid )
+         {
+         abort( manager, transactionID );
+         return ABORTED;
+         }      
+      return PREPARED;
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio21><A name="slide21">Doc 29, Auction - A Transaction Example Slide # 21</A><!firstVideo21></pre></DIV>
+</PRE>
+<A NAME="Heading27"></A><H4 ALIGN=CENTER>
+prepareAndCommit</H4>
+<BR>
+The
+standard prepareAndCommit method. The transaction manager will use this method
+on the last transaction participant on the transaction&#8217;s participant
+list. It saves some time rather than calling prepare and then commit. This
+works since all other participants have already indicated they can commit.
+<BR>
+<BR>
+
+<PRE>
+   public int prepareAndCommit(TransactionManager mgr, long transactionID) 
+      throws UnknownTransactionException, RemoteException
+      {
+      System.out.println( "prepare &amp; commit" );
+      int result = prepare( mgr, transactionID );
+      if ( result == PREPARED )
+         {
+         commit(  mgr, transactionID );
+         result = COMMITTED;
+         }
+      return result;
+      }
+</PRE>
+<A NAME="Heading28"></A><H4 ALIGN=CENTER>
+identifyTransaction</H4>
+<BR>This
+method validates both the manager and the transaction ID. Since there is only
+one transaction manager and the auctioneer manages the bids, this is probably
+not needed. It does show how to handle the case where the data could be mixed up.
+<BR><BR>
+
+<PRE>
+   private void identifyTransaction(TransactionManager manager, 
+      long transactionID) throws UnknownTransactionException
+      {
+      if ( !manager.equals(clerk) )
+         throw  new UnknownTransactionException( 
+            "Unknown Transaction Manager");
+      
+      Long id = new Long( transactionID );
+      if ( !pendingBids.containsKey( id ) )
+         throw  new UnknownTransactionException( "Unknown bid id " + id);
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio22><A name="slide22">Doc 29, Auction - A Transaction Example Slide # 22</A><!firstVideo22></pre></DIV>
+</PRE>
+<A NAME="Heading29"></A><H3 ALIGN=CENTER>
+Processing
+an Auction
+</H3>
+
+<PRE>
+   void processAuction()
+      {
+      System.out.println( "Process auction Bids" );
+      Object bids[];
+      
+      synchronized (pendingBids)
+         {
+         bids = pendingBids.keySet().toArray();
+         }
+      
+      // Process bids from largest to smallest in case largest bid aborts
+      // Seems like the loop should go backwards to do that. Will be interesting
+      // to see why this is the case.
+      Arrays.sort( bids );
+      for ( int k = 0; K &lt;  bids.length; k++ )
+         {
+         long bidID = ((Long) bids[k]).longValue();
+         try
+            {
+            clerk.commit( bidID );
+            }
+         catch (UnknownTransactionException badTransaction )
+            { removeBid( bidID ); }
+         catch (CannotCommitException  killBid )
+            { removeBid( bidID ); }
+         catch ( RemoteException retryLater )
+            {// Should retry this later, but have not implement that yet
+            Logger.error("RemoteException on commit: " + retryLater );
+            }
+         }
+      //prepare for next auction
+      winningBid = NOT_SET;
+      saveState();
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio23><A name="slide23">Doc 29, Auction - A Transaction Example Slide # 23</A><!firstVideo23></pre></DIV>
+</PRE>
+<A NAME="Heading30"></A><H3 ALIGN=CENTER>
+Managing
+pendingBids
+</H3>
+<BR>
+These
+access methods are used to access pendingBids map. This allows the state
+changes to be automatically saved. The policy used in this class is rather
+aggressive. We could get by with less saving if we are willing to invalidate
+some bids.
+<BR>
+<A NAME="Heading31"></A><H4 ALIGN=CENTER>
+putBid</H4>
+
+<PRE>
+   private void putBid( long bidID, int bidAmount ) throws IOException
+      {
+      try
+         {
+         pendingBids.put( new Long( bidID ), new Integer( bidAmount ) );
+         dataStore.put( PENDING_BIDS, pendingBids );
+         }
+      catch (IOException writeProblem)
+         {
+         Logger.error( "IOException in writing pendingBids on put");
+         Logger.error( writeProblem );
+         pendingBids.remove(  new Long( bidID ));
+         throw writeProblem;
+         }
+      }
+</PRE>
+<A NAME="Heading32"></A><H4 ALIGN=CENTER>
+removeBid</H4>
+
+<PRE>
+   private void removeBid(long bidID)
+      {
+      try
+         {
+         pendingBids.remove( new Long( bidID ) );
+         dataStore.put( PENDING_BIDS, pendingBids );
+         }
+      catch (IOException writeProblem)
+         {
+         Logger.error("IOException in writing pendingBids on remove"); 
+         Logger.error(writeProblem );
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio24><A name="slide24">Doc 29, Auction - A Transaction Example Slide # 24</A><!firstVideo24></pre></DIV>
+</PRE>
+<A NAME="Heading33"></A><H4 ALIGN=CENTER>
+getBid</H4>
+
+<PRE>
+   private int getBid(long bidID)
+      {
+      Integer bid =(Integer) pendingBids.get( new Long( bidID ) );
+      return bid.intValue();
+      }
+</PRE>
+<A NAME="Heading34"></A><H4 ALIGN=CENTER>
+getMaxBid</H4>
+
+<PRE>
+   private int getMaxBid()
+      {
+      Integer maxBid;
+      synchronized (pendingBids)
+         {
+         Collection values = pendingBids.values();
+         maxBid = (Integer) Collections.max( values );
+         }
+      return maxBid.intValue();
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio25><A name="slide25">Doc 29, Auction - A Transaction Example Slide # 25</A><!firstVideo25></pre></DIV>
+</PRE>
+<A NAME="Heading35"></A><H3 ALIGN=CENTER>
+AuctionClock
+- Auction Duration
+</H3>
+<BR>This
+thread times the duration of an individual auction. It will start a new auction
+(or biding phase) after the end of an auction.
+<BR><BR>
+
+<PRE>
+   private class AuctionClock extends Thread
+      {
+      long auctionDuration;
+      public AuctionClock( long duration )
+         {
+         auctionDuration = duration;
+         }
+      
+      public void run()
+         {
+         System.out.println( "Start clock" );
+         try
+            {
+            while( true )
+               {
+               System.out.println( "Sleep" );
+               sleep( auctionDuration );
+               processAuction();
+               }
+            }
+         catch (InterruptedException  exitTime )
+            {
+            Logger.log( "AuctionClock stoped" );
+            }
+         }
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio26><A name="slide26">Doc 29, Auction - A Transaction Example Slide # 26</A><!firstVideo26></pre></DIV>
+</PRE>
+<A NAME="Heading36"></A><H3 ALIGN=CENTER>
+Main
+- Starting an Auctioneer
+</H3>
+<BR>
+
+<PRE>
+   public static void main( String[] args ) throws Exception
+      {
+      System.setSecurityManager(new RMISecurityManager());
+      System.out.println("Start main");
+      // Where to store state data
+      String database = "/export/home/whitney/java/whitney/jini/examples/transaction/AuctionData";
+      ProgramProperties flags = new ProgramProperties( args);
+      String groupsString = flags.getString( "groups", "NONE" );
+      String[] groups = formateGroupList( groupsString );
+      Auctioneer anAuctioneer = new Auctioneer( groups, database );
+      
+      System.out.println("Class activated" + anAuctioneer.earnings() );
+      }
+<pre><HR size=1 noshade><DIV ALIGN=right><!firstAudio27><A name="slide27">Doc 29, Auction - A Transaction Example Slide # 27</A><!firstVideo27></pre></DIV>
+</PRE>
+
+<b><center>
+formateGroupList
+</center></b>
+
+<PRE>
+   /**
+    * Format the groups listed in the command line format (
+    * separated by commas) to an array of strings 
+   private static String[] formateGroupList( String groupList )
+      {
+      if (groupList.equals( "NONE") )
+         {
+         System.out.println( "Usage: java HelloServer -groups=group1,group2 " );
+         System.exit( 0 );
+         }
+      if (groupList.equals( "ALL") )
+         return LookupDiscovery.ALL_GROUPS;
+      
+      if ( groupList.indexOf( ',' ) &lt; 0 )
+         return new String[] { groupList.trim() };
+      
+      StringTokenizer groups = new StringTokenizer( groupList, ",'");
+      
+      String[] formatedGroups = new String[ groups.countTokens() ];
+      
+      for ( int k = 0; k &lt; formatedGroups.length; k++ )
+         {
+         formatedGroups[k] = groups.nextToken().trim();
+         }
+      return formatedGroups;
+      }
+   }
+</PRE>
+
+<BR>
+<CENTER>
+	<FONT size="SMALL"><A name="copyright">Copyright &copy, All rights reserved</A>.
+	<BR>1999 SDSU &amp Roger Whitney, 5500 Campanile Drive, San Diego, CA 92182-7700 USA.
+	<BR> <A href="http://www.opencontent.org/opl.shtml">OpenContent license</A> defines the copyright on this document.</FONT>
+</CENTER>
+<HR size=1 noshade>
+<CENTER><A HREF="../jiniTrans/jiniTrans.html">Previous</A>&nbsp&nbsp&nbsp
+	<SUB>
+		<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring99/cs696/notes/auction/auction.html&width=0&type=alt>
+	</SUB> visitors since 22-Apr-99
+	&nbsp&nbsp&nbsp<A HREF="../jiniActivate/jiniActivate.html">Next</A>&nbsp&nbsp&nbsp
+</CENTER>
+</BODY>
+</HMTL>

@@ -1,0 +1,279 @@
+<!DOCTYPE HTML SYSTEM "html.dtd">
+<HTML><HEAD>
+<!-- This document was created using Wordperfect 2.5 (Mac) and 
+then processed by a special program -->
+<TITLE>
+CS696: Doc 27, Naming Service Example
+</TITLE></HEAD>
+<BODY BGCOLOR="#FFFFFF">
+<TABLE BORDER=0 WIDTH="100%">
+<TR><TD WIDTH=30>
+<A HREF="http://www.sdsu.edu/">
+<IMG BORDER=0 SRC="http://www.sdsu.edu/graphics/sdsu_logo_3.gif" ALT="SDSU"></A></TD>
+<TH>CS 696 Emerging Technologies: Distributed Objects</TH>
+<TD WIDTH=30></TD>
+</TABLE>
+<CENTER><B>Spring Semester, 1998
+<BR>
+Naming Service Example</B>
+<BR>
+<A HREF="../index.html">To Lecture Notes Index</a><br>
+&copy; 1998, All Rights Reserved, SDSU &amp Roger Whitney<BR>
+San Diego State University<I> -- This page last updated 21-Apr-98</I>
+</CENTER>
+
+<hr size=1 noshade>
+<P>
+<center><h3>Contents of Doc 27, Naming Service Example </h3></center>
+
+  <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<ol>
+<li><a href="namingExample.html#RTFToC1">References</a>
+<li><a href="namingExample.html#RTFToC2"> Using OrbixWeb Naming Service</a><ol>
+<li><a href="namingExample.html#RTFToC3"> Example - Server &amp; NS Separate</a></ol></ol>    <!-- This document was created from RTF source by rtftohtml version
+2.7.5 -->  
+<center><h2>
+<a name="RTFToC1">References</a></h2></center>
+<br>
+CORBAservices, chapter 3, Naming Service Specification, March 1995<br>
+<br>
+<i>OrbixWeb Programmer's Guide</i>, IONA Technologies PLC, November 1997,
+chapter 8 Making Objects Available in OrbixWeb pp. 180-202<br>
+<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide2">Doc 27, Naming Service Example Slide # 2</A><A href="slide2.ram"><!slide2 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h2>
+<a name="RTFToC2">
+Using OrbixWeb Naming Service
+</a></h2></center>
+<br>
+Method 1. Use the OrbixWeb Names Browser<br>
+
+
+<dl><dl>
+<dt>Add objects to the name space structure via a GUI</dl></dl>
+<br>
+Method 2. Write a program to add/remove objects<br>
+
+
+<dl><dl>
+<dt>The following example uses a separate program to add objects from a server
+to the naming service
+<dt>
+<dt>It is possible to have the server add object to the naming service
+<dt>
+<dt>See /opt/OrbixWeb3.0/demos/namesStaff on rohan for an example</dl></dl>
+<br>
+<br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide3">Doc 27, Naming Service Example Slide # 3</A><A href="slide3.ram"><!slide3 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<b><center>
+ Finding the Default Naming Context
+</center></b>
+<br>
+Method 1 CORBA Compliant and OrbixWeb Recommended<br>
+<br>
+Use resolve_initial_references<br>
+
+
+<pre>
+   protected static NamingContext getRootContext() throws 
+      org.omg.CORBA.ORBPackage.InvalidName
+      {
+      org.omg.CORBA.Object initNCRef = 
+         ORB.init().resolve_initial_references("NameService");
+
+      return NamingContextHelper.narrow(initNCRef);
+      }
+</pre>
+<br>
+<br>
+Method 2 Use Orbix bind()<br>
+
+
+<pre>
+   NamingContext  rootContext = 
+      NamingContextHelper.bind( "root:NS", hostName );
+</pre>
+<br>
+Method 3 Use the root naming context's  IOR <br>
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide4">Doc 27, Naming Service Example Slide # 4</A><A href="slide4.ram"><!slide4 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+
+<center><h3>
+<a name="RTFToC3">
+Example - Server &amp; NS Separate
+</a></h3></center>
+
+<b><center>
+Server
+</center></b>
+
+<pre>
+import IE.Iona.OrbixWeb._CORBA;
+import IE.Iona.OrbixWeb.CORBA.ORB;
+
+public class GreeterServer
+   {
+   public static void main (String args[])
+      {
+      org.omg.CORBA.ORB orb =
+         org.omg.CORBA.ORB.init();
+      
+      try
+         {
+         Greeter  upTown = 
+            new _tie_Greeter( new TieGreeter( "Upton"), "up");
+
+         Greeter  beach = 
+            new _tie_Greeter( new TieGreeter( "Bob"), "low");
+
+         Greeter mountain = new InheritedGreeter( "Mike", "high");
+
+         Greeter  general = new InheritedGreeter( "Gloria");
+
+         _CORBA.Orbix.impl_is_ready( "Visitor", 
+                              _CORBA.IT_INFINITE_TIMEOUT);
+
+         System.out.println("Server going Down");
+         }
+      catch ( org.omg.CORBA.SystemException corbaError)
+         {
+         System.out.println("Exception " + corbaError);
+         }
+      }
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide5">Doc 27, Naming Service Example Slide # 5</A><A href="slide5.ram"><!slide5 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Registering Program
+</center></b>
+
+<pre>
+import IE.Iona.OrbixWeb._OrbixWeb;
+import IE.Iona.OrbixWeb._CORBA ; 
+import org.omg.CORBA.ORB;
+import org.omg.CORBA.SystemException ; 
+import org.omg.CORBA.CosNaming.* ; 
+import org.omg.CORBA.CosNaming.NamingContextPackage.*;
+
+public class RegisterInNS
+   {
+   public static void main(String args[]) throws Exception
+      {
+      org.omg.CORBA.ORB orb =
+         org.omg.CORBA.ORB.init();
+      
+      NamingContext rootContext = getRootContext( orb );
+      
+      NameComponent[] ca = new NameComponent[1];
+      ca[0] = new NameComponent("Califorina", "");
+
+      NamingContext stateContext = 
+         rootContext.bind_new_context( ca );
+      
+      NameComponent[] city = new NameComponent[1];
+      city[0] = new NameComponent("Del Mar", "");
+      stateContext.bind( city, getGreeter( "low") );
+   
+      city[0] = new NameComponent("Julian", "");
+      stateContext.bind( city, getGreeter( "high") );
+      
+      city[0] = new NameComponent("San Diego", "");
+      stateContext.bind( city, getGreeter( "up") );
+      
+      }
+
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide6">Doc 27, Naming Service Example Slide # 6</A><A href="slide6.ram"><!slide6 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ // Registering Program Continued
+</center></b>
+
+<pre>
+
+
+   protected static Greeter getGreeter( String marker )
+      {
+      String hostname = "eli.sdsu.edu";
+      String serverLabel = ":Visitor";
+      return GreeterHelper.bind(marker +  serverLabel, 
+                                 hostname);
+   }
+   
+   protected static NamingContext getRootContext( 
+         ORB myOrb) throws 
+            org.omg.CORBA.ORBPackage.InvalidName
+      {
+      org.omg.CORBA.Object initNCRef = 
+         myOrb.resolve_initial_references("NameService");
+         
+      return NamingContextHelper.narrow(initNCRef);
+      }
+
+   }
+<hr size=1 noshade><DIV ALIGN=right><pre><A name="slide7">Doc 27, Naming Service Example Slide # 7</A><A href="slide7.ram"><!slide7 IMG SRC="http://www.eli.sdsu.edu/graphics/rafile.gif" BORDER=0 ALT="Listen Here!"></A></pre></DIV>
+</pre>
+
+<b><center>
+ Client Code
+</center></b>
+
+<pre>
+import IE.Iona.OrbixWeb._OrbixWeb;
+import IE.Iona.OrbixWeb._CORBA ; 
+import org.omg.CORBA.ORB;
+import org.omg.CORBA.SystemException ; 
+import org.omg.CORBA.CosNaming.* ; 
+import org.omg.CORBA.CosNaming.NamingContextPackage.*;
+
+public class SimpleNSClient {
+   public static void main (String args[]) {
+      org.omg.CORBA.ORB orb = org.omg.CORBA.ORB.init();
+      
+      Greeter californiaGreeter;
+      NamingContext rootContext;
+
+      try {
+         rootContext = getRootContext();
+
+         NameComponent[] ca = new NameComponent[2];
+         ca[0] = new NameComponent("Califorina", "");
+         ca[1] = new NameComponent("Julian", "");
+
+         org.omg.CORBA.Object greeterRef = 
+            rootContext.resolve( ca );
+
+         californiaGreeter = GreeterHelper.narrow( greeterRef);
+
+         System.out.println( californiaGreeter.name());
+      }
+      catch ( Exception corbaError) {
+         System.out.println("Exception " + corbaError);
+      }
+   }
+   
+   protected static NamingContext getRootContext() throws 
+      org.omg.CORBA.ORBPackage.InvalidName
+      {
+      org.omg.CORBA.Object initNCRef = 
+         ORB.init().resolve_initial_references("NameService");
+
+      return NamingContextHelper.narrow(initNCRef);
+      }
+   }
+</pre>
+<br>
+  
+
+<br>
+<hr size=1 noshade>
+<center>
+<sub>
+<img src=http://www.sdsu.edu/cgi-bin/nph-counter?url=http://www.eli.sdsu.edu/courses/spring98/CS696/notes/namingExample/namingExample.html&width=0&type=alt>
+</sub> visitors since 02-Apr-98
+</center>
+
