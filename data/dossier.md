@@ -36,7 +36,11 @@ Collected 21 and 22 December 2026. "Confirm" means ask him before publishing.
 ## Course history: what is missing
 | Period | Status |
 |---|---|
-| 1982 to spring 1993 | No record found online |
+| 1983 | UC Irvine, Department of Information and Computer Science (address footnote, J. Combinatorial Theory A 35, Nov 1983). Role and dates unknown |
+| 1985 | Year beside his name in the SDSU 2002-2003 General Catalog faculty list, understood as year of appointment. Confirm |
+| Fall 1985 to spring 1992 | No course record found online |
+| 1992 | CS 520 (likely) and C++ teaching code dated 1 Nov 1992 (possible). See courses-recovered.json |
+| Spring 1993 | No course record found online |
 | Fall 1993 | Object-oriented programming. Final exam survives on his site, course not on his list. Confirm |
 | Spring 1994 | CS 662 Parallel Algorithms. Final exam review survives, course not on his list. Confirm he taught it |
 | Fall 1994 to fall 2022 | Complete against his own list, 96 courses |
@@ -45,6 +49,10 @@ Collected 21 and 22 December 2026. "Confirm" means ask him before publishing.
 | Spring 2025, spring 2026 | Listed, 2 courses |
 | Fall 2025 | No classes, administration |
 | Fall 2026, spring 2027 | Not on his page, which was last updated January 2026. Confirm |
+
+## Where the lost records are
+SDSU Special Collections and University Archives, collection MS-0497, Series I: printed class schedules, spring and fall 1913-2011, summer 1935-2004. Open for research. askscua@sdsu.edu, 619-594-6791. Not shown as digitized. Whether each schedule names the instructor must be checked.
+SDSU General Catalogs 1980-1999 are online at caa.sdsu.edu (university-catalog/publications-reports-archive). They list faculty and courses, not who taught what.
 
 ## Private
 Personal and family matters found in course files are not recorded here and must not be used.
