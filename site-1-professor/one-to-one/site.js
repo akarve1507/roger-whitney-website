@@ -3,39 +3,33 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const SUB = ['Object-oriented design', 'Mobile', 'Networks and new technology', 'Data and language models', 'Programming languages', 'Algorithms'], KIND = ['Lecture notes', 'Syllabus', 'Assignments', 'Other files'];
 const term = (c) => (c[1] === 's' ? 'Spring ' : 'Fall ') + c[0], url = (p) => 'https://eli.sdsu.edu/' + p.split('/').map(encodeURIComponent).join('/');
-const stage = $('#stage'), say = $('#say'), find = $('#find'), tip = $('#tip'), dlg = $('#dlg');
+const stage = $('#stage'), say = $('#say'), find = $('#find'), dlg = $('#dlg');
 
 /* Tabs */
 const TABS = ['home', 'story', 'courses', 'search', 'research', 'students']; let tab = 'home';
-const go = (n, push = true) => { if (!TABS.includes(n)) n = 'home'; if (dlg.open) dlg.close(); if (n === tab) return; tab = n; document.body.dataset.tab = n; $$('.tab').forEach((t) => t.classList.toggle('on', t.id === n)); $$('nav button').forEach((b) => b.dataset.go === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); tip.classList.remove('on'); moments(false); W.go(n); if (push) try { history.pushState(null, '', '#' + n); } catch (e) {} if (n === 'search') { load(); if (matchMedia('(hover:hover)').matches) $('#q').focus({ preventScroll: true }); draw(); } if (n === 'story') tell(at); };
+const go = (n, push = true) => { if (!TABS.includes(n)) n = 'home'; if (dlg.open) dlg.close(); if (n === tab) return; tab = n; document.body.dataset.tab = n; $$('.tab').forEach((t) => t.classList.toggle('on', t.id === n)); $$('nav button').forEach((b) => b.dataset.go === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); W.go(n); if (push) try { history.pushState(null, '', '#' + n); } catch (e) {} if (n === 'search') { load(); if (matchMedia('(hover:hover)').matches) $('#q').focus({ preventScroll: true }); draw(); } if (n === 'story') tell(at); };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 $('.skip').addEventListener('click', (e) => { e.preventDefault(); go('students'); $('#students a').focus(); });
 addEventListener('popstate', () => go(location.hash.slice(1) || 'home', false));
 addEventListener('keydown', (e) => { if (dlg.open || /INPUT|SELECT/.test(e.target.tagName)) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return; if (tab === 'home') { W.nudge(d[0] * 2, d[1] * .8); e.preventDefault(); } if (tab === 'story' && d[0]) { tell(at + d[0]); e.preventDefault(); } });
 
 /* The film */
-const speak = (t) => { say.style.opacity = 0; setTimeout(() => { say.textContent = t; say.style.opacity = 1; }, 300); };
-const calmNow = matchMedia('(prefers-reduced-motion: reduce)').matches, find1 = (y, s, no) => C.findIndex((c) => c[0] === y && c[1] === s && c[2] === no), mo = $('#mo');
-const BIG = [[find1(1996, 's', 'CS 596'), 'He taught Java months after its first release'], [find1(2008, 'f', 'CS 683'), 'Cloud computing and Android, in one semester'], [find1(2009, 'f', 'CS 696'), 'He put the phone in the classroom'], [find1(2010, 'f', 'CS 696'), 'Then his students built for the iPhone'], [find1(2016, 'f', 'CS 696'), 'Big data became a course of its own'], [find1(2022, 'f', 'CS 420'), 'Rust joined the languages he teaches'], [find1(2026, 's', 'CS 668'), 'Now his students build language models']];
-let lit = false, turn = 0, spot = 0, shown = 0;
-const tell1 = (i, line) => { shown = i; W.glow(i); $$('#years button').forEach((b, n) => line && n === spot ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); mo.classList.add('swap'); clearTimeout(tell1.t); tell1.t = setTimeout(() => { const c = C[i]; $('.when', mo).textContent = term(c); $('h2', mo).textContent = line || c[3]; $('.which', mo).textContent = line ? c[3] : c[2] + ', ' + SUB[c[4]]; mo.classList.remove('swap'); }, calmNow ? 0 : 260); };
-const moment = (n) => { spot = (n + BIG.length) % BIG.length; tell1(BIG[spot][0], BIG[spot][1]); };
-const moments = (on) => { if (on && (tab !== 'home' || !W.info || !W.info().locked)) return; if (on === lit) return; lit = on; mo.classList.toggle('on', on); clearInterval(turn); turn = 0; if (on) { moment(spot); if (!calmNow) turn = setInterval(() => { if (!document.hidden && !dlg.open) moment(spot + 1); }, 6500); } else W.glow(-1); };
-BIG.forEach(([i], n) => { const b = el('button', { type: 'button', textContent: C[i][0] }); b.onclick = () => { clearInterval(turn); turn = 0; moment(n); }; $('#years').append(b); });
-$('.open', mo).onclick = () => open(shown); mo.addEventListener('focusin', () => { clearInterval(turn); turn = 0; }); mo.addEventListener('pointerenter', () => { clearInterval(turn); turn = 0; });
-const PICTURE = 'Ph.D., UC San Diego, 1982. B.S., North Dakota State University. Every pane is a course. ' + (matchMedia('(hover:hover)').matches ? 'Point at one to read it.' : 'Tap one to open it.');
+const HINT = matchMedia('(hover:hover)').matches ? 'Every pane is a course. Point at one.' : 'Every pane is a course. Tap one.';
+let line = say.textContent; const speak = (x) => { line = x; say.classList.remove('lit'); say.textContent = x; };
+const name = (i) => { if (i < 0) { speak(line); W.glow(-1); return; } const c = C[i]; say.classList.add('lit'); say.replaceChildren(el('b', { textContent: c[3] }), el('span', { textContent: c[2] + ', ' + term(c) })); W.glow(i); };
+const place = () => { if (!W.frame) return; const f = W.frame(), r = document.documentElement.style; r.setProperty('--pl', f.left + 'px'); r.setProperty('--pw', f.width + 'px'); r.setProperty('--pt', f.bottom + 4 + 'px'); r.setProperty('--ph', Math.max(52, f.unit * 1.05) + 'px'); };
 const live = W.start(stage, (ev, i, e) => {
-if (ev === 'free') { speak('From one place, they all fit together. Drag to look for it.'); find.textContent = 'Find the view'; }
+if (ev === 'size') place();
+if (ev === 'free') { speak('From one place, they all fit together. Drag to look.'); find.textContent = 'Find the view'; }
 if (ev === 'film') { speak('Every pane of glass is a course he has taught.'); find.textContent = 'Find the view'; }
-if (ev === 'locked') { speak(PICTURE); find.textContent = 'Play the film'; }
-if (ev === 'unlocked') { speak('Each pane is one course. Choose one, or find the view again.'); find.textContent = 'Find the view'; }
-if (ev === 'locked') { $('#home').classList.add('seen'); setTimeout(() => moments(true), calmNow ? 0 : 1500); } if (ev === 'film' || ev === 'unlocked') { moments(false); $('#home').classList.remove('seen'); }
-if (ev === 'hover' && lit) { if (i >= 0) { clearInterval(turn); turn = 0; tell1(i, null); } }
+if (ev === 'locked') { speak(HINT); find.textContent = 'Again'; find.setAttribute('aria-label', 'Play the film again'); } else if (ev === 'free' || ev === 'film' || ev === 'unlocked') find.removeAttribute('aria-label');
+if (ev === 'unlocked') { speak('Drag back to where they all fit together.'); find.textContent = 'Find the view'; }
+if (ev === 'hover') name(i);
 if (ev === 'open') open(i);
-if (ev === 'hover' || ev === 'move') { stage.classList.toggle('open', i >= 0); tip.classList.toggle('on', i >= 0 && !(lit && innerWidth > 820)); if (i >= 0) { if (ev === 'hover') tip.textContent = C[i][3] + ', ' + term(C[i]); tip.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - 296)}px,${Math.min(e.clientY + 18, innerHeight - 70)}px)`; } }
+if (ev === 'hover' || ev === 'move') stage.classList.toggle('open', i >= 0);
 });
-if (!live) { say.textContent = PICTURE.split(' Every')[0]; find.remove(); }
-find.addEventListener('click', () => { if (find.textContent === 'Play the film') W.replay(); else W.find(); });
+if (live) place(); else $('#plate').remove();
+find.addEventListener('click', () => { if (find.textContent === 'Again') W.replay(); else W.find(); });
 
 /* One course */
 const byC = C.map(() => []); DOCS.forEach((d, n) => { if (d[2] >= 0) byC[d[2]].push(n); });
