@@ -1,0 +1,210 @@
+/* The film: 98 panes of glass that line up into one picture from one place. */
+window.World = (() => {
+const T = window.THREE, C = window.COURSES, N = C.length;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); }, ease5 = (t) => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const EYE = new T.Vector3(0, 1.7, 0), D = 26, PW = 1.6, BOTTOM = 3.1;
+
+/* Every pane keeps its size and place as seen from EYE, whatever its depth */
+const pane = C.map((c, i) => {
+const col = i % 7, row = Math.floor(i / 7), k = .46 + 1.75 * Math.pow(rnd(), .85), r = [rnd(), rnd(), rnd(), rnd()];
+const x = (col - 3) * PW, y = BOTTOM + (13 - row) + .5;
+return { i, col, row, k, r, home: [EYE.x + (x - EYE.x) * k, EYE.y + (y - EYE.y) * k, EYE.z - D * k, k], cur: null, hot: 0, want: 0, dim: 0, wantDim: 0 };
+});
+const lead = pane[9]; lead.k = .44; lead.home = [(lead.col - 3) * PW * .44, 1.7 + (BOTTOM + 13 - lead.row + .5 - 1.7) * .44, -D * .44, .44];
+
+const FORM = {
+home: (p) => p.home,
+story: (p) => { const a = -2.2 + p.i * .19, r = 2.6 + p.i * .055; return [6.6 + Math.cos(a) * r, 8.3 + Math.sin(a) * r * .82, -24 - Math.sin(p.i * .7) * 1.6, .62 + p.i * .0034]; },
+courses: (p) => [(p.i % 14 - 6.5) * 3.3, 7 + Math.floor(p.i / 14) * 3, -34 - p.r[0] * 14, 1.9],
+search: (p) => [4.4 + (p.i % 7) * 1.5, 2.6 + Math.floor(p.i / 7) * .98, -24, .84],
+research: (p) => { const R = [35, 23, 21, 8, 6, 5]; let n = p.i, r = 0; while (n >= R[r]) n -= R[r++]; return [-14 + n * .84, 15 - r * .62, -30, .48]; },
+students: (p) => [3.6, 7.6, -15 - p.i * .16, 3.3]
+};
+const ORDERED = [...pane].sort((a, b) => C[a.i][4] - C[b.i][4] || a.i - b.i);
+ORDERED.forEach((p, n) => { p.rank = n; });
+
+let canvas, stage, gl, scene, cam, mir, mesh, glass, rAF = 0, ready = false, tab = 'home', changed = -99;
+let mode = 'film', t0 = 0, now = 0, off = new T.Vector3(), goal = new T.Vector3(), locked = false, lockAt = -99, onEvent = () => {}, idle = 0, hover = -1, still = false;
+const REST = new T.Vector3(6.5, 1.8, 5);
+
+const SKY = `
+uniform sampler2D noise; uniform vec3 sun; uniform float time;
+float ns(vec2 p){ return texture2D(noise, p).r; }
+vec3 sky(vec3 d){
+float e = max(d.y, 0.), mu = max(dot(d, sun), 0.);
+vec3 c = mix(vec3(.98,.60,.33), vec3(.42,.58,.66), smoothstep(0., .24, e));
+c = mix(c, vec3(.055,.17,.29), smoothstep(.10, .72, e));
+vec2 q = d.xz / (d.y + .14);
+float w = ns(q * vec2(.035,.11) + time * .0006) * .6 + ns(q * vec2(.09,.31) - time * .0009) * .4;
+float cl = smoothstep(.50, .74, w) * smoothstep(.02, .22, e) * (1. - .5 * smoothstep(.6, 1., e));
+c = mix(c, vec3(1.05,.88,.74), cl * .5);
+c += vec3(1.,.66,.36) * (pow(mu, 6.) * .30 + pow(mu, 50.) * .7) + vec3(1.,.88,.7) * pow(mu, 900.) * 5. + vec3(1.,.95,.86) * smoothstep(.99965, .9998, mu) * 26.;
+float az = atan(d.x, -d.z), h = .012 + .034 * ns(vec2(az * .16, .37)) + .010 * ns(vec2(az * .8, .7));
+float h2 = .004 + .026 * ns(vec2(az * .27 + .4, .12));
+c = mix(c, c * .72 + vec3(.05,.08,.11), smoothstep(.0016, -.0016, d.y - h) * .75);
+c = mix(c, c * .66 + vec3(.05,.07,.09), smoothstep(.0014, -.0014, d.y - h2) * .8);
+return c; }`;
+
+const setup = () => {
+const phone = Math.min(innerWidth, innerHeight) < 600;
+gl = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+gl.setPixelRatio(1); gl.autoClear = false;
+scene = new T.Scene(); cam = new T.PerspectiveCamera(45, 1, .05, 600); mir = new T.PerspectiveCamera(45, 1, .05, 600); cam.matrixAutoUpdate = mir.matrixAutoUpdate = true;
+
+const S = 256, f = new Float32Array(S * S);
+[[8, .4], [16, .27], [32, .17], [64, .1], [128, .06]].forEach(([c, a]) => { const g = Float32Array.from({ length: c * c }, rnd), k = c / S;
+for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const fx = x * k, fy = y * k, ix = fx | 0, iy = fy | 0, u = ease(fx - ix), v = ease(fy - iy), jx = (ix + 1) % c, jy = (iy + 1) % c; f[y * S + x] += a * mix(mix(g[iy * c + ix], g[iy * c + jx], u), mix(g[jy * c + ix], g[jy * c + jx], u), v); } });
+const px = new Uint8Array(S * S * 4); f.forEach((v, i) => { px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = clamp((v - .5) * 1.9 + .5) * 255; px[i * 4 + 3] = 255; });
+const noise = new T.DataTexture(px, S, S); noise.wrapS = noise.wrapT = T.RepeatWrapping; noise.magFilter = T.LinearFilter; noise.minFilter = T.LinearMipmapLinearFilter; noise.generateMipmaps = true; noise.needsUpdate = true;
+const portrait = new T.TextureLoader().load('portrait.jpg', () => { dirty = true; }); portrait.minFilter = T.LinearMipmapLinearFilter; portrait.anisotropy = 8; portrait.colorSpace = T.NoColorSpace;
+
+/* Etched lettering, one cell a course */
+const A = document.createElement('canvas'), q = phone ? .62 : 1, cw = 400 * q, ch = 250 * q; A.width = cw * 10; A.height = ch * 10;
+const x = A.getContext('2d'), letters = new T.CanvasTexture(A); letters.anisotropy = 16; letters.colorSpace = T.NoColorSpace;
+const etch = () => { x.fillStyle = '#000'; x.fillRect(0, 0, A.width, A.height); x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
+C.forEach(([y, s, no, title], i) => { x.save(); x.translate((i % 10) * cw, Math.floor(i / 10) * ch); x.scale(q, q);
+x.font = '500 20px Mona, sans-serif'; x.fillText((s === 's' ? 'Spring ' : 'Fall ') + y, 22, 40); x.textAlign = 'right'; x.fillText(no, 378, 40); x.textAlign = 'left';
+x.font = '500 27px Mona, sans-serif'; const L = []; let l = ''; title.split(' ').forEach((w) => { if (x.measureText(l + ' ' + w).width > 340 && l) { L.push(l); l = w; } else l = l ? l + ' ' + w : w; }); L.push(l);
+L.forEach((v, n) => x.fillText(v, 22, 226 - (L.length - 1 - n) * 33)); x.restore(); }); letters.needsUpdate = true; };
+etch(); if (document.fonts) document.fonts.load('500 27px Mona').then(etch).catch(() => {});
+
+const shared = { noise: { value: noise }, sun: { value: new T.Vector3(phone ? .19 : .335, phone ? .42 : .30, -1).normalize() }, time: { value: 0 } };
+const dome = new T.Mesh(new T.SphereGeometry(420, 24, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: shared, vertexShader: 'varying vec3 p; void main(){ p = (modelMatrix * vec4(position,1.)).xyz - cameraPosition; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position,1.); }', fragmentShader: 'varying vec3 p;' + SKY + 'void main(){ gl_FragColor = vec4(sky(normalize(p)), 1.); }' }));
+dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
+
+const g = new T.BoxGeometry(1, 1, 1); const inst = (n, s) => { const a = new T.InstancedBufferAttribute(new Float32Array(N * s), s); a.setUsage(T.DynamicDrawUsage); g.setAttribute(n, a); return a; };
+const aId = inst('aId', 1), aHot = inst('aHot', 2);
+glass = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation,
+uniforms: { ...shared, portrait: { value: portrait }, letters: { value: letters }, ink: { value: 1 }, etch: { value: 1 }, lit: { value: 0 }, body: { value: 1 }, dusk: { value: 0 } },
+vertexShader: `attribute float aId; attribute vec2 aHot; varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id;
+void main(){ mat4 m = modelMatrix * instanceMatrix; vec4 w = m * vec4(position,1.); wP = w.xyz; lN = normal; wN = normalize(mat3(m) * normal); vU = uv; id = aId; hot = aHot; gl_Position = projectionMatrix * viewMatrix * w; }`,
+fragmentShader: `varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id; uniform sampler2D portrait, letters; uniform float ink, etch, lit, body, dusk;` + SKY + `
+void main(){ vec3 V = wP - cameraPosition; float dist = length(V); V /= dist; vec3 n = normalize(wN); if (dot(n, V) > 0.) n = -n;
+float f = .035 + .965 * pow(1. - abs(dot(n, V)), 5.); vec3 rd = reflect(V, n); rd.y = abs(rd.y); vec3 refl = sky(rd), back = sky(normalize(vec3(V.x, abs(V.y) + .02, V.z)));
+vec3 col; float a; float face = step(.5, abs(lN.z));
+if (face > .5) {
+float i = floor(id + .5); vec2 uv = vU; if (lN.z < 0.) uv.x = 1. - uv.x;
+vec2 cell = vec2(mod(i, 7.), 13. - floor(i / 7.)), P = (cell + uv) / vec2(7., 14.);
+float tone = texture2D(portrait, P).r, dk = pow(1. - tone, .68);
+float L = P.y * 98., wd = fwidth(L), th = dk * .98, d = abs(fract(L) - .5) * 2.;
+float line = clamp((th - d) / max(wd * 2., .06) + .5, 0., 1.) * smoothstep(.03, .09, th);
+float inkA = mix(line, dk * .86, clamp(wd * 1.5 - .25, 0., .75)) * ink * smoothstep(.02, .1, dk);
+vec2 lc = vec2(mod(i, 10.), floor(i / 10.)); float t = texture2D(letters, vec2((lc.x + uv.x) / 10., 1. - (lc.y + 1. - uv.y) / 10.)).r * etch;
+float frost = .13 + .10 * texture2D(noise, uv * vec2(.5, .35) + id * .13).r + .34 * hot.x + lit * .40; frost *= body;
+vec2 e = min(uv, 1. - uv) * vec2(1.6, 1.); float rim = 1. - smoothstep(.0, .018 + fwidth(uv.y) * 1.4, min(e.x, e.y));
+vec3 milk = mix(back, vec3(1.0,.955,.88), .55 + .3 * lit) * (1.0 + .55 * lit + .5 * hot.x);
+vec3 tint = vec3(.62,.84,.82);
+col = milk * frost + refl * f * 1.1 + tint * back * .06 * body; a = clamp(frost + f * .7 + .11 * body, 0., 1.);
+col = mix(col, vec3(.30,.62,.60) * back, rim * .55); a = mix(a, .85, rim * .55);
+float du = dusk * (1. - hot.x); col = mix(col, vec3(.10,.25,.28), du); a = mix(a, 1., du); a = mix(a, 1., hot.x * dusk * 1.6); col = mix(col, vec3(1.25,1.16,1.02), hot.x * dusk * 1.6);
+float k = clamp(max(inkA, t * .9), 0., 1.); vec3 inkc = vec3(.012,.026,.034); col = mix(col, inkc, k); a = mix(a, 1., k * .97);
+} else { float s = pow(max(dot(refract(V, n, .8), sun), 0.), 3.); col = mix(vec3(.05,.24,.23), vec3(.45,.85,.80), .35 + .6 * lN.y * .5) * (.55 + .5 * back) + vec3(1.,.8,.55) * s * 1.6; a = .94; }
+float hz = 1. - exp(-dist * .0042); col = mix(col, back * a, hz * .5 * (1. - .7 * lit));
+float o = 1. - .82 * hot.y; gl_FragColor = vec4(col * o, a * o); }` });
+mesh = new T.InstancedMesh(g, glass, N); mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.boundingSphere = new T.Sphere(new T.Vector3(), 1e4); mesh.renderOrder = 5; scene.add(mesh);
+
+const HF = { type: T.HalfFloatType }, full = new T.WebGLRenderTarget(4, 4, { ...HF, samples: 4 }), ref = new T.WebGLRenderTarget(4, 4, { ...HF, samples: phone ? 0 : 2 }), b1 = new T.WebGLRenderTarget(4, 4, { ...HF, depthBuffer: false }), b2 = b1.clone();
+const water = new T.Mesh(new T.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { ...shared, ref: { value: ref.texture }, res: { value: new T.Vector2() } }, vertexShader: 'varying vec3 w; void main(){ w = position + vec3(cameraPosition.x, 0., cameraPosition.z); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }',
+fragmentShader: 'varying vec3 w; uniform sampler2D ref; uniform vec2 res;' + SKY + `
+void main(){ vec3 V = w - cameraPosition; float d = length(V); V /= d; vec2 q = w.xz;
+vec2 n = vec2(ns(q * vec2(.05,.16) + time * .004), ns(q * vec2(.06,.13) - time * .005 + .4)) - .5; n += (vec2(ns(q * .43 + time * .013), ns(q * .39 - time * .011)) - .5) * .4;
+float fall = 1. / (1. + d * .05); vec2 uv = gl_FragCoord.xy / res; uv.y = 1. - uv.y; vec3 r = texture2D(ref, clamp(uv + n * vec2(.018,.075) * (.35 + fall), .001, .999)).rgb;
+float f = .06 + .94 * pow(1. - abs(V.y), 4.); vec3 c = mix(vec3(.10,.20,.24), r * vec3(.90,.94,.97), clamp(f + .16, 0., 1.));
+vec3 h = sky(normalize(vec3(V.x, .004, V.z))); c = mix(c, h, 1. - exp(-d * .0042)); gl_FragColor = vec4(c, 1.); }` }));
+water.frustumCulled = false; water.renderOrder = 1; scene.add(water);
+
+const flat = new T.Scene(), ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), tri = new T.Mesh(new T.PlaneGeometry(2, 2)); tri.frustumCulled = false; flat.add(tri);
+const VS = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }', pass = (fragmentShader, uniforms) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader, uniforms, depthTest: false, depthWrite: false });
+const mHot = pass('varying vec2 v; uniform sampler2D s; void main(){ vec3 c = min(texture2D(s, v).rgb, 14.); gl_FragColor = vec4(c * smoothstep(1.3, 3., max(c.r, c.g)), 1.); }', { s: { value: full.texture } });
+const mBlur = pass('varying vec2 v; uniform sampler2D s; uniform vec2 d; void main(){ vec3 c = texture2D(s, v).rgb * .227; c += (texture2D(s, v + d * 1.385).rgb + texture2D(s, v - d * 1.385).rgb) * .316; c += (texture2D(s, v + d * 3.231).rgb + texture2D(s, v - d * 3.231).rgb) * .0703; gl_FragColor = vec4(c, 1.); }', { s: { value: null }, d: { value: new T.Vector2() } });
+const mOut = pass(`varying vec2 v; uniform sampler2D s, b; uniform float t, white, fade, asp;
+vec3 film(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
+float h(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
+void main(){ vec2 c = v - .5; vec3 a = texture2D(s, v).rgb + texture2D(b, v).rgb * vec3(.5,.42,.34); a *= 1. - .32 * smoothstep(.3, .95, length(c * vec2(min(asp, 1.7) * .62, 1.)));
+a = film(a * (.80 + white * 1.6) * fade); a = mix(a, vec3(1.,.985,.955), clamp(white, 0., 1.)); a = pow(a, vec3(1. / 2.2)); a += (h(v * 913. + fract(t)) - .5) * .026; gl_FragColor = vec4(a, 1.); }`, { s: { value: full.texture }, b: { value: b1.texture }, t: { value: 0 }, white: { value: 0 }, fade: { value: 1 }, asp: { value: 1 } });
+const run = (m, to) => { tri.material = m; gl.setRenderTarget(to); gl.render(flat, ortho); };
+
+let scale = Math.min(devicePixelRatio || 1, phone ? 1.6 : 1.5), slow = 0, W = 1, H = 1, dirty = true;
+const size = () => { W = stage.clientWidth; H = stage.clientHeight; const w = Math.round(W * scale), h = Math.round(H * scale); gl.setSize(w, h, false); full.setSize(w, h); ref.setSize(w >> 1, h >> 1); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); water.material.uniforms.res.value.set(w, h); mOut.uniforms.asp.value = W / H; };
+
+/* The camera never tilts: like a view camera, it shifts the lens instead */
+const shot = { x: 0, y: 1.7, z: 0, yaw: 0, half: .42, ex: 0, ey: .74 }, base = () => { const as = W / H, wide = as > 1.05, half = Math.max(.43, .262 / as); return wide ? { half: half * .96, ex: .38, ey: .315 / (half * .96) - .10 } : { half, ex: 0, ey: .315 / half - .37 }; };
+const TABCAM = { story: [.15, .5], courses: [0, .6], search: [0, .62], research: [0, .5], students: [0, .55] };
+const lens = (c, ey) => { const as = W / H, h = shot.half, n = .05; c.projectionMatrix.makePerspective(n * h * as * (-1 - shot.ex), n * h * as * (1 - shot.ex), n * h * (1 + ey), n * h * (-1 + ey), n, 600); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); };
+const o = new T.Object3D(), order = [...pane];
+const S0 = new T.Vector3(lead.home[0] - .16, lead.home[1] - .02, lead.home[2] + .62), S1 = new T.Vector3(lead.home[0] + .5, lead.home[1] + .1, lead.home[2] + 1.15), S2 = new T.Vector3(-7.5, 3.4, 4);
+const path = new T.CatmullRomCurve3([S0, S1, S2, new T.Vector3(1, 4.2, 10), REST.clone().add(EYE)], false, 'centripetal');
+
+const update = (t, dt) => {
+const b = base(), jump = calm.matches || still, since = t - changed;
+if (tab === 'home') {
+if (mode === 'film') {
+const s = t - t0; let u = s < 3.4 ? .25 * ease(s / 3.4) * .8 : .2 + .8 * ease5((s - 3.4) / 6.6); path.getPoint(clamp(u), o.position);
+shot.x = o.position.x; shot.y = o.position.y; shot.z = o.position.z; const w = ease5((s - 2.6) / 6); shot.half = mix(.40, b.half, w); shot.ex = mix(b.ex ? .95 : 0, b.ex, w); shot.ey = mix(b.ex ? 0 : -.4, b.ey, w); shot.yaw = mix(0, Math.atan2(shot.x, D * 1.1 + shot.z) * .8, w);
+if (s > 10) { mode = 'free'; off.copy(REST); goal.copy(REST); idle = 0; onEvent('free'); }
+} else {
+if (mode === 'free') { idle += dt; if (idle > 7) { goal.set(0, 0, 0); mode = 'seek'; } }
+const sp = jump ? 99 : mode === 'seek' ? 1.25 : 5; off.lerp(goal, 1 - Math.exp(-dt * sp));
+const e = off.length(); if (!locked && e < .06) { locked = true; lockAt = t; mode = 'locked'; off.set(0, 0, 0); goal.set(0, 0, 0); onEvent('locked'); } if (locked && goal.length() > .9) { locked = false; mode = 'free'; idle = 0; onEvent('unlocked'); }
+const k = jump ? 1 : 1 - Math.exp(-dt * 6); shot.x = EYE.x + off.x; shot.y = EYE.y + off.y; shot.z = EYE.z + off.z; for (const n of ['half', 'ex', 'ey']) shot[n] = mix(shot[n], b[n], k); shot.yaw = mix(shot.yaw, Math.atan2(shot.x, D * 1.1 + shot.z) * .8, locked || e < .05 ? 1 - Math.exp(-dt * 12) : k); if (locked && Math.abs(shot.yaw) < .0004) shot.yaw = 0;
+}
+} else { const k = jump ? 1 : 1 - Math.exp(-dt * 2.4), c = TABCAM[tab]; shot.x = mix(shot.x, 0, k); shot.y = mix(shot.y, 2.1, k); shot.z = mix(shot.z, 0, k); shot.yaw = mix(shot.yaw, 0, k); shot.half = mix(shot.half, Math.max(.43, .2 / (W / H)), k); shot.ex = mix(shot.ex, c[0], k); shot.ey = mix(shot.ey, c[1], k); }
+
+const err = tab === 'home' ? clamp(Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 9) : 0, F = FORM[tab];
+for (const p of pane) {
+const q = F(tab === 'research' ? { ...p, i: p.rank } : p); if (!p.cur) p.cur = [...q];
+const go = jump ? 1 : clamp((since - p.r[0] * .5) * 1.6) * (1 - Math.exp(-dt * 4.2)); for (let n = 0; n < 4; n++) p.cur[n] = tab === 'home' && since > 4 ? q[n] : mix(p.cur[n], q[n], go);
+p.hot = mix(p.hot, Math.max(p.want, p.i === hover ? 1 : 0), jump ? 1 : 1 - Math.exp(-dt * 7)); p.dim = mix(p.dim, p.wantDim, jump ? 1 : 1 - Math.exp(-dt * 5));
+}
+order.sort((a, b) => a.cur[2] - b.cur[2]);
+order.forEach((p, n) => { const c = p.cur, z = tab === 'search' ? p.hot * 7 : 0, bob = jump ? 0 : Math.sin(t * .35 + p.r[1] * 6.3) * .05 * err;
+o.position.set(c[0] - (tab === 'search' ? p.hot * 1.1 : 0), c[1] + bob, c[2] + z); o.rotation.set((p.r[2] - .5) * .5 * err, (p.r[3] - .5) * 1.5 * err, 0); o.scale.set(PW * c[3] * .985, c[3] * .976, .05 * Math.sqrt(c[3])); o.updateMatrix(); mesh.setMatrixAt(n, o.matrix); aId.array[n] = p.i; aHot.array[n * 2] = p.hot; aHot.array[n * 2 + 1] = p.dim; });
+mesh.instanceMatrix.needsUpdate = aId.needsUpdate = aHot.needsUpdate = true;
+
+const L = locked && tab === 'home' ? t - lockAt : -1, U = glass.uniforms, kk = jump ? 1 : 1 - Math.exp(-dt * 3);
+U.ink.value = mix(U.ink.value, tab === 'home' ? 1 : 0, kk); U.lit.value = mix(U.lit.value, L >= 0 ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 2.6)); U.etch.value = mix(U.etch.value, tab === 'home' ? (L >= 0 ? 0 : 1 - .75 * ease((t - t0 - 4) / 5) * (mode === 'film' ? 1 : 1)) : tab === 'students' ? 0 : 1, kk); U.dusk.value = mix(U.dusk.value, { story: .46, search: .42, courses: .2, research: .2 }[tab] || 0, kk); U.body.value = mix(U.body.value, tab === 'students' ? .22 : 1, kk);
+mOut.uniforms.white.value = jump || L < 0 ? 0 : L < .5 ? ease(L / .5) * .97 : .97 * Math.pow(1 - clamp((L - .5) / 2.6), 2.2); mOut.uniforms.fade.value = jump ? 1 : mode === 'film' ? ease((t - t0) / 1.6) : 1;
+cam.position.set(shot.x, shot.y, shot.z); cam.rotation.set(0, shot.yaw, 0); cam.updateMatrixWorld(); lens(cam, shot.ey); mir.position.set(shot.x, -shot.y, shot.z); mir.rotation.set(0, shot.yaw, 0); mir.updateMatrixWorld(); lens(mir, -shot.ey); dome.position.copy(cam.position); shared.time.value = calm.matches ? 0 : t;
+};
+const draw = (t) => {
+water.visible = false; dome.position.copy(mir.position); gl.setRenderTarget(ref); gl.clear(); gl.render(scene, mir);
+water.visible = true; dome.position.copy(cam.position); gl.setRenderTarget(full); gl.clear(); gl.render(scene, cam);
+run(mHot, b1); for (const k of [1, 2.5, 5]) { mBlur.uniforms.s.value = b1.texture; mBlur.uniforms.d.value.set(k / b1.width, 0); run(mBlur, b2); mBlur.uniforms.s.value = b2.texture; mBlur.uniforms.d.value.set(0, k / b1.height); run(mBlur, b1); }
+mOut.uniforms.t.value = calm.matches ? 0 : t % 10; run(mOut, null);
+};
+let last = 0;
+const loop = (ms) => { rAF = requestAnimationFrame(loop); if (document.hidden || api.paused) { last = ms; return; } const dt = Math.min(.06, (ms - last) / 1000 || .016); const real = (ms - last) / 1000; last = ms; now += dt;
+update(now, dt); draw(now); if (real > .03) slow++; else slow = Math.max(0, slow - .5); if (slow > 40 && scale > .7) { scale *= .82; slow = 0; size(); } };
+api.step = (sec, fps = 20) => { for (let i = 0; i < sec * fps; i++) { now += 1 / fps; update(now, 1 / fps); } draw(now); };
+api.info = () => ({ mode, locked, tab, off: off.toArray(), scale });
+new ResizeObserver(size).observe(stage); size();
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(rAF); stage.classList.add('flat'); });
+
+/* Touch and mouse */
+const ray = new T.Raycaster(), m = new T.Vector2(); const hit = (e) => { const r = stage.getBoundingClientRect(); m.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(m, cam); const h = ray.intersectObject(mesh); return h.length ? order[h[0].instanceId].i : -1; };
+let down = null;
+stage.addEventListener('pointerdown', (e) => { if (tab !== 'home') return; down = { x: e.clientX, y: e.clientY, g: goal.clone(), moved: false }; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove', (e) => {
+if (!down) { if (e.pointerType === 'mouse' && tab === 'home' && mode !== 'film') { const h = hit(e); if (h !== hover) { hover = h; onEvent('hover', h, e); } else if (h >= 0) onEvent('move', h, e); } return; }
+const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 6) down.moved = true; if (!down.moved || mode === 'film') return;
+idle = 0; if (mode === 'seek') { mode = 'free'; down.g.copy(off); } const s = 22 / Math.max(500, W); goal.set(clamp(down.g.x - dx * s, -13, 13), clamp(down.g.y + dy * s * .6, -.9, 6), 0); goal.z = Math.abs(goal.x) * .42; if (goal.length() < .8 && !locked) goal.set(0, 0, 0); });
+const up = (e) => { if (down && !down.moved && mode !== 'film' && e.type === 'pointerup') { const h = hit(e); if (h >= 0) onEvent('open', h); } down = null; };
+stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('pointerleave', () => { if (hover >= 0) { hover = -1; onEvent('hover', -1); } });
+if (calm.matches) { mode = 'locked'; locked = true; lockAt = -99; for (const n of ['half', 'ex', 'ey']) shot[n] = base()[n]; onEvent('locked'); }
+ready = true; rAF = requestAnimationFrame((ms) => { last = ms; loop(ms); });
+};
+
+const api = {
+paused: false,
+start(el, cb) { stage = el; onEvent = cb; canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); stage.prepend(canvas); try { setup(); return true; } catch (e) { console.warn('3D is not available, showing the still picture.', e); canvas.remove(); stage.classList.add('flat'); return false; } },
+find() { if (!ready || locked) return; if (mode === 'film') { off.set(shot.x, shot.y - 1.7, shot.z); } goal.set(0, 0, 0); mode = 'seek'; },
+nudge(x, y) { if (!ready || tab !== 'home') return; if (mode === 'film' || mode === 'seek') { off.set(shot.x, shot.y - 1.7, shot.z); goal.copy(off); } mode = locked ? 'locked' : 'free'; idle = 0; goal.set(clamp(goal.x + x, -13, 13), clamp(goal.y + y, -.9, 6), 0); goal.z = Math.abs(goal.x) * .42; if (goal.length() < .8 && !locked) goal.set(0, 0, 0); },
+replay() { if (!ready || calm.matches) return; locked = false; mode = 'film'; t0 = now; onEvent('film'); },
+go(name) { if (tab === name) return; if (tab === 'home' && mode !== 'locked') { mode = 'free'; goal.set(0, 0, 0); off.set(0, 0, 0); } if (name === 'home') { mode = 'seek'; locked = false; goal.set(0, 0, 0); off.set(.5, .1, .2); } tab = name; changed = now; hover = -1; this.mark(null); },
+mark(ids) { const s = ids && new Set(ids); pane.forEach((p) => { p.want = s && s.has(p.i) ? 1 : 0; p.wantDim = s && !s.has(p.i) ? .3 : 0; }); }
+};
+return api;
+})();
