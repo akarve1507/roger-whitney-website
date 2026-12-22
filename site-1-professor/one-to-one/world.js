@@ -89,9 +89,9 @@ if (face > .5) {
 float i = floor(id + .5); vec2 uv = vU; if (lN.z < 0.) uv.x = 1. - uv.x;
 vec2 cell = vec2(mod(i, 7.), 13. - floor(i / 7.)), P = (cell + uv) / vec2(7., 14.);
 float tone = texture2D(portrait, P).r, dk = pow(1. - tone, .68);
-float L = P.y * 98., wd = fwidth(L), th = dk * .98, d = abs(fract(L) - .5) * 2.;
+float L = P.y * 126., wd = fwidth(L), th = dk * .98, d = abs(fract(L) - .5) * 2.;
 float line = clamp((th - d) / max(wd * 2., .06) + .5, 0., 1.) * smoothstep(.03, .09, th);
-float inkA = mix(line, dk * .86, clamp(wd * 1.5 - .25, 0., .75)) * ink * smoothstep(.02, .1, dk);
+float inkA = mix(max(line, dk * dk * .42), dk * .86, clamp(wd * 1.5 - .25, 0., .75)) * ink * smoothstep(.02, .1, dk);
 vec2 lc = vec2(mod(i, 10.), floor(i / 10.)); float t = texture2D(letters, vec2((lc.x + uv.x) / 10., 1. - (lc.y + 1. - uv.y) / 10.)).r * etch;
 float frost = .13 + .10 * texture2D(noise, uv * vec2(.5, .35) + id * .13).r + .34 * hot.x + lit * .40; frost *= body;
 vec2 e = min(uv, 1. - uv) * vec2(1.6, 1.); float rim = 1. - smoothstep(.0, .018 + fwidth(uv.y) * 1.4, min(e.x, e.y));
@@ -99,8 +99,9 @@ vec3 milk = mix(back, vec3(1.0,.955,.88), .55 + .3 * lit) * (1.0 + .55 * lit + .
 vec3 tint = vec3(.62,.84,.82);
 col = milk * frost + refl * f * 1.1 + tint * back * .06 * body; a = clamp(frost + f * .7 + .11 * body, 0., 1.);
 col = mix(col, vec3(.30,.62,.60) * back, rim * .55); a = mix(a, .85, rim * .55);
+col = mix(col, vec3(1.28,.70,.24), hot.x * lit * .82); a = mix(a, 1., hot.x * lit * .82);
 float du = dusk * (1. - hot.x); col = mix(col, vec3(.10,.25,.28), du); a = mix(a, 1., du); a = mix(a, 1., hot.x * dusk * 1.6); col = mix(col, vec3(1.25,1.16,1.02), hot.x * dusk * 1.6);
-float k = clamp(max(inkA, t * .9), 0., 1.); vec3 inkc = vec3(.012,.026,.034); col = mix(col, inkc, k); a = mix(a, 1., k * .97);
+float k = clamp(max(inkA, t * .9), 0., 1.); vec3 inkc = mix(vec3(.012,.026,.034), vec3(.42,.13,.012), hot.x * lit * .8); col = mix(col, inkc, k); a = mix(a, 1., k * .97);
 } else { float s = pow(max(dot(refract(V, n, .8), sun), 0.), 3.); col = mix(vec3(.05,.24,.23), vec3(.45,.85,.80), .35 + .6 * lN.y * .5) * (.55 + .5 * back) + vec3(1.,.8,.55) * s * 1.6; a = .94; }
 float hz = 1. - exp(-dist * .0042); col = mix(col, back * a, hz * .5 * (1. - .7 * lit));
 float o = 1. - .82 * hot.y; gl_FragColor = vec4(col * o, a * o); }` });
@@ -204,6 +205,7 @@ find() { if (!ready || locked) return; if (mode === 'film') { off.set(shot.x, sh
 nudge(x, y) { if (!ready || tab !== 'home') return; if (mode === 'film' || mode === 'seek') { off.set(shot.x, shot.y - 1.7, shot.z); goal.copy(off); } mode = locked ? 'locked' : 'free'; idle = 0; goal.set(clamp(goal.x + x, -13, 13), clamp(goal.y + y, -.9, 6), 0); goal.z = Math.abs(goal.x) * .42; if (goal.length() < .8 && !locked) goal.set(0, 0, 0); },
 replay() { if (!ready || calm.matches) return; locked = false; mode = 'film'; t0 = now; onEvent('film'); },
 go(name) { if (tab === name) return; if (tab === 'home' && mode !== 'locked') { mode = 'free'; goal.set(0, 0, 0); off.set(0, 0, 0); } if (name === 'home') { mode = 'seek'; locked = false; goal.set(0, 0, 0); off.set(.5, .1, .2); } tab = name; changed = now; hover = -1; this.mark(null); },
+glow(i) { pane.forEach((p) => { p.want = p.i === i ? 1 : 0; p.wantDim = 0; }); },
 mark(ids) { const s = ids && new Set(ids); pane.forEach((p) => { p.want = s && s.has(p.i) ? 1 : 0; p.wantDim = s && !s.has(p.i) ? .3 : 0; }); }
 };
 return api;
