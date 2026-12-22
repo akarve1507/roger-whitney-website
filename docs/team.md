@@ -20,3 +20,4 @@ Copying files is done by a script, not a model.
 - One role owns each task. The maker never approves their own work.
 - The reviewer returns work with reasons until it meets the design rules.
 - Every fact on a page points to a source in `data/`.
+- Long jobs run in the background with a time estimate, while other work continues.
