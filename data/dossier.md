@@ -71,3 +71,11 @@ Base: https://caa.sdsu.edu/_resources/files/curriculum/
 - General Catalog 1989-1990, p. 171-172: Computer Science, "In the Department of Mathematical Sciences"; Whitney listed as Associate Professor. CS 320 "Formerly numbered Mathematics 372": confirms the match inferred above. CS 560 "Formerly numbered Mathematics 578". CS 520 printed with no former number. (general-catalog-archive/1990s/1989-1990-general-catalog.pdf)
 - Graduate Bulletin 1987-1988, p. 279: listed under Computer Science, Associate Professor of Mathematical Sciences.
 - Searches by the Math numbers (372, 578), theses and the Daily Aztec, 22 December 2026: no record of him teaching a named course in 1985-1990. The syllabi seen in search results from the SDSU Syllabus Collection date from 2012 onward, so it may not reach the 1980s.
+
+## Algorithms teaching in the late 1980s (found 22 December 2026)
+- Article: Roger E. Whitney and N. Scott Urquhart, "Microcomputers in the Mathematical Sciences: Effects on Courses, Students and Instructors", Academic Computing Magazine, March 1990. Reposted with permission on comp.society, 1 August 1990: https://utzoo.superglobalmegacorp.com/usenet/b174/comp/society/602.txt (read and checked)
+  - Senior-level algorithms course at SDSU, two sections, different instructors, about 70 students, Sedgewick's Algorithms. The instructors are not named and the semester is not given.
+  - "Algorithms Lab" software written by Whitney; early VAX 780 versions with John Donald; later on the Mac with HyperCard. Used on and off for several years.
+  - Lab of 21 Macintoshes. Whitney raised about $150,000 for it, outside the department budget. NSF grant CSI-8750569 and a donation from Apple.
+- NSF award 8750569, "Computer Aided Learning Lab for Undergraduate Computer Science", principal investigator Roger E Whitney, 1 July 1987 to 31 December 1989 (estimated): https://www.nsf.gov/awardsearch/show-award/?AWD_ID=8750569 (read by a research agent; not re-read)
+- Supports his memory of teaching algorithms (Mathematics 578, later CS 560) in this period. Does not prove a semester. Confirm with him before using anything here on the site.
