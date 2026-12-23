@@ -21,7 +21,7 @@ const shot = { x: 0,""")
     w=w[:j]+" if (fold || W / H <= 1.05) corner(shared.moon.value, b, Math.sin(hv.moon) * 3 + .2);"+w[j:]
     # the same space left of the words, between words and photo, and right of the photo. f and g are shares of the width, T is the words' width in pixels
     w=once(w,"const bandNow = ","const even = (half) => { const f = .2154 / (half * W / H), T = Math.min(Math.max(f * W * .9, H < 520 ? 285 : 320), W * (1 - f) - 42); return { f, T, g: (1 - f - T / W) / 3 }; }; const bandNow = ")
-    w=once(w,"api.fit = () =>","api.even = () => even(base().half); api.now = (i) => { nowU.value = i; };\napi.fit = () =>")
+    w=once(w,"api.fit = () =>","api.even = () => even(base().half); api.now = () => {}; /* no pane stays lit by itself: only the open course and the one pointed at */\napi.fit = () =>")
     w=once(w,"(.87 - b.ex) * b.half * as)","(1 - even(b.half).g - b.ex) * b.half * as)")
     # touching the reflection answers in the glass above
     w=once(w,"ray.setFromCamera(m, cam); const h =","ray.setFromCamera(m, cam); if (fold && ray.ray.direction.y < 0 && water0 === 0) { ray.ray.origin.y *= -1; ray.ray.direction.y *= -1; } const h =")

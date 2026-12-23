@@ -369,7 +369,7 @@ api.portrait = (src) => new Promise((ok, no) => new T.TextureLoader().load(src, 
 /* One measure for wide screens (k), one for upright ones (s), and the free space beside the page on very wide ones */
 api.lamp = (ids) => { const s = new Set(ids); pane.forEach((p) => { p.want = s.has(p.i) ? 1 : 0; p.wantDim = 0; }); };
 api.bare = (v) => { mesh.userData.off = v; mesh.layers.set(v ? 5 : 0); twin.layers.set(v ? 5 : 0); }; api.bend = (v) => { fold = v; bandNow(); if (ready) digPond(); };
-api.town = () => { town.set(W / H); const g = town.g, k = Z * g.half; return { w: g.pitch / k / g.as / 2 * W, at: YR.map((y, i) => [y, (g.x(i) / k / g.as + 1) / 2 * W, (1 - ((g.y(i) - 2.1) / k - g.ey)) / 2 * H]), top: (1 - ((g.y(0) + 5.2 * g.h - 2.1) / k - g.ey)) / 2 * H, base: (1 - (-2.1 / k - g.ey)) / 2 * H }; }; api.even = () => even(base().half); api.now = (i) => { nowU.value = i; };
+api.town = () => { town.set(W / H); const g = town.g, k = Z * g.half; return { w: g.pitch / k / g.as / 2 * W, at: YR.map((y, i) => [y, (g.x(i) / k / g.as + 1) / 2 * W, (1 - ((g.y(i) - 2.1) / k - g.ey)) / 2 * H]), top: (1 - ((g.y(0) + 5.2 * g.h - 2.1) / k - g.ey)) / 2 * H, base: (1 - (-2.1 / k - g.ey)) / 2 * H }; }; api.even = () => even(base().half); api.now = () => {}; /* no pane stays lit by itself: only the open course and the one pointed at */
 api.fit = () => ({ k: clamp(Math.min(W / 1470, H / 840), .4, 3), s: clamp(Math.min(W / 385, H / 800), 1, 2.8), off: Math.max(0, (W - 2 * H) / 2) });
 api.info = () => ({ mode, locked, tab, off: off.toArray(), scale });
 new ResizeObserver(() => { size(); onEvent('size'); }).observe(stage); size();
