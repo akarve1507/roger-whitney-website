@@ -1,5 +1,5 @@
 import sys;sys.path[:0]=['/tmp','/home/claude/roger-whitney-website/scripts']
-import fold_patch, course_patch, side_patch, look_patch
+import fold_patch, course_patch, side_patch, swift_patch
 import re
 w=open('/tmp/world.pre-day.js').read();s=open('/tmp/site.pre-day.js').read();x=open('/tmp/index.pre-day.html').read()
 def R(a,b,n=1):
@@ -97,7 +97,7 @@ R("api.info = () =>","api.portrait = (src) => new Promise((ok, no) => new T.Text
 i=w.index("const mid = (BOTTOM + 7 - EYE.y) / D; return wide ?");j=w.index("};",i)
 w=w[:i]+"""const mid = (BOTTOM + 7 - EYE.y) / D, f = api.fit(), keep = Math.max(half, .27 / Math.max(.3, 1 - 364 * f.s / H)); return wide ? { half: half * 1.04, ex: .38 * Math.min(1, 2 / as), ey: mid / (half * 1.04) - .17 } : { half: keep, ex: 0, ey: (mid + 7 / D) / keep - .95 """+w[j:]
 R("api.info = () =>","/* One measure for wide screens (k), one for upright ones (s), and the free space beside the page on very wide ones */\napi.fit = () => ({ k: clamp(Math.min(W / 1470, H / 840), .4, 3), s: clamp(Math.min(W / 385, H / 800), 1, 2.8), off: Math.max(0, (W - 2 * H) / 2) });\napi.info = () =>")
-w=look_patch.world(side_patch.world(course_patch.world(fold_patch.world(w))))
+w=swift_patch.world(side_patch.world(course_patch.world(fold_patch.world(w))))
 open('world.js','w').write(w)
 def S(a,b):
     global s
@@ -122,7 +122,7 @@ i=s.index("const place = () => {");j=s.index("};",i)+2
 s=s[:i]+"""const upright = () => innerWidth / innerHeight <= 1.05;
 const place = () => { if (!W.frame) return; const f = W.frame(), m = W.fit(), r = document.documentElement.style, set = (n, v) => r.setProperty('--' + n, v); set('pl', f.left + 'px'); set('pw', f.width + 'px'); set('pt', f.bottom + 4 + 'px'); set('ph', Math.max(52, f.unit * 1.05) + 'px'); set('k', m.k); set('s', m.s); set('off', m.off + 'px'); set('b', upright() ? m.s : Math.max(1, m.k)); set('in', innerWidth > 600 ? f.left + 'px' : '20px'); };"""+s[j:]
 s=s.replace("W.words = innerWidth > 820 ?","W.words = !upright() ?").replace("(innerWidth > 820 ? 'Every pane is a course, every bright star","(!upright() ? 'Every pane is a course, every bright star")
-s=look_patch.site(side_patch.site(course_patch.site(fold_patch.site(s))))
+s=swift_patch.site(side_patch.site(course_patch.site(fold_patch.site(s))))
 open('site.js','w').write(s)
 def X(a,b):
     global x
@@ -159,5 +159,5 @@ body.dark #home::before{background:linear-gradient(0deg,#0A171DE0 50%,#0A171D00)
 }
 """+x[k:]
 x=x.replace("@media not all and (max-aspect-ratio:21/20) and (max-height:0px){}\n","").replace("--fs:calc(16px*var(--b))","")
-x=look_patch.page(side_patch.page(course_patch.page(fold_patch.page(x))))
+x=swift_patch.page(side_patch.page(course_patch.page(fold_patch.page(x))))
 open('index.html','w').write(x)
