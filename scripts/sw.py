@@ -6,7 +6,7 @@ with P() as p:
         g=b.new_page(viewport={'width':w,'height':h});g.on('pageerror',lambda e:print('ERR',e));g.goto('http://localhost:8311/index.html');g.wait_for_timeout(2500);g.evaluate("World.paused=true;World.step(12,30)");g.wait_for_timeout(1200)
         F=lambda:g.evaluate("(()=>{const f=World.frame();return [f.left,f.bottom-14*f.unit,f.width,14*f.unit]})()")
         l,t,pw,ph=F();g.mouse.click(l+pw*.5,t+ph*.3);g.evaluate("World.step(2,12)");g.wait_for_timeout(1800);seen=[]
-        for way in (0,):
+        for way in (0,2,3,4):
             g.click(f'#ways button >> nth={way}');g.evaluate("World.step(1,6)")
             for a,c in((.2,.1),(.8,.53),(.5,.89)):
                 l,t,pw,ph=F();x,y=l+pw*a,t+ph*c;g.mouse.move(x,y);g.evaluate("World.step(.2,2)");hov=g.inner_text('#say b') if g.locator('#say b').count() else '';g.mouse.click(x,y);g.evaluate("World.step(.3,2)");g.wait_for_timeout(120);T=g.inner_text('#ct');seen.append(T==hov and g.evaluate("dlg.open"))
