@@ -164,7 +164,7 @@ if (face > .5) {
 float i = floor(id + .5); vec2 uv = vU; if (lN.z < 0.) uv.x = 1. - uv.x;
 vec2 cell = vec2(mod(i, 7.), 13. - floor(i / 7.)), P = (cell + uv) / vec2(7., 14.);
 float tone = texture2D(portrait, P).r, dk = pow(1. - tone, .68);
-float L = P.y * 126., wd = fwidth(L), th = dk * .98, d = abs(fract(L) - .5) * 2.;
+float L = P.y * 168., wd = fwidth(L), th = dk * .98, d = abs(fract(L) - .5) * 2.;
 float line = clamp((th - d) / max(wd * 2., .06) + .5, 0., 1.) * smoothstep(.03, .09, th);
 float inkA = mix(max(line, dk * dk * .42), dk * .86, clamp(wd * 1.5 - .25, 0., .75)) * ink * smoothstep(.02, .1, dk);
 float sw = P.y + P.x * .12 - draw, beam = draw < -.5 ? 0. : exp(-sw * sw * 900.); vec3 body3 = texture2D(portrait, P).rgb; float rimM = body3.g * (1. - smoothstep(.02, .17, body3.b)), calmE = smoothstep(.17, .62, body3.b), nite = clamp((noct * 1.35 - (P.x * .75 + (1. - P.y) * .25)) / .35, 0., 1.); inkA = mix(max(inkA, rimM * .55 * ink), inkA * calmE, nite); inkA *= smoothstep(-.012, .012, sw);
