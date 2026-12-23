@@ -56,3 +56,6 @@ SDSU General Catalogs 1980-1999 are online at caa.sdsu.edu (university-catalog/p
 
 ## Private
 Personal and family matters found in course files are not recorded here and must not be used.
+
+## Years at SDSU
+Anusha, 22 December 2026: he completed 42 years at SDSU. This fits a 1985 start (SDSU catalog faculty list), with 2026-27 as his 42nd academic year.

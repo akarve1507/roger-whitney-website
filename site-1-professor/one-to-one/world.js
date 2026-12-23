@@ -43,7 +43,7 @@ let mode = 'film', t0 = 0, now = 0, off = new T.Vector3(), goal = new T.Vector3(
 const REST = new T.Vector3(6.5, 1.8, 5);
 
 const SKY = `
-uniform sampler2D noise; uniform vec3 sun; uniform float time; uniform vec3 scene; uniform sampler2D range, forest; uniform vec2 peak; uniform vec3 wipe;
+uniform sampler2D noise; uniform vec3 sun; uniform float time; uniform vec3 scene; uniform sampler2D range, forest, years; uniform float trail; uniform vec2 peak; uniform vec3 wipe;
 float ns(vec2 p){ return texture2D(noise, p).r; }
 float hs(vec2 p){ p = fract(p * vec2(127.31, 311.73)); p += dot(p, p + 37.17); return fract(p.x * p.y); }
 float ridge(float az, float s, float o){ return ns(vec2(az * s + o, o * 3.1)) * .62 + ns(vec2(az * s * 2.7 + o, o * 1.7)) * .26 + ns(vec2(az * s * 7.1, o)) * .12; }
@@ -74,6 +74,7 @@ return c + vec3(1.2,.70,.28) * g * smoothstep(.24, 0., d.y) * (1. - on) * .28; }
 vec3 night(vec3 d, float e, float mu){ float az = atan(d.x, -d.z), el = asin(clamp(d.y, -1., 1.)); vec3 c = mix(vec3(.040,.070,.115), vec3(.0065,.015,.034), smoothstep(0., .30, e)); c = mix(c, vec3(.002,.005,.014), smoothstep(.25, .9, e)); c += vec3(.10,.06,.035) * exp(-e * 26.) * .5;
 float band = exp(-pow((el - .62 - az * .55) * 3.4, 2.)); float dust = ns(vec2(az * .5, el * .7)) * ns(vec2(az * 1.3 + .3, el * 1.9)); c += vec3(.05,.058,.085) * band * dust * 1.5;
 for (int i = 0; i < 2; i++) { float s = i == 0 ? 62. : 128.; vec2 g = vec2(az, el) * s, id = floor(g), f = fract(g) - .5; float h = hs(id + float(i) * 17.); vec2 o = vec2(hs(id + 3.1), hs(id + 7.7)) * .6 - .3; float on = step(i == 0 ? .94 : .91 - band * .14, h); c += on * mix(vec3(.75,.86,1.), vec3(1.,.88,.7), hs(id + 1.3)) * smoothstep(i == 0 ? .10 : .13, 0., length(f - o)) * (i == 0 ? 2.6 : .85) * (.75 + .25 * sin(time * 1.6 + h * 90.)) * smoothstep(.015, .10, e) * (1. - .92 * smoothstep(-.20, -.32, az) * smoothstep(.62, .42, el)); }
+vec2 yv = vec2((az + 1.) / 1.6, d.y / max(length(d.xz), .001) / .70); if (yv.x > .001 && yv.x < .999 && yv.y > .002 && yv.y < .998) { vec3 y = texture2D(years, yv).rgb; float lit = smoothstep(y.g, y.g + .035, trail), spark = exp(-pow((trail - y.g - .03) / .03, 2.)) * step(trail, 1.05); y.r = max(0., y.r - .012); c += mix(vec3(.86,.93,1.), vec3(1.,.84,.60), fract(y.g * 17.3)) * y.r * (3.0 * lit + 4. * spark) * (.86 + .14 * sin(time * 1.3 + y.g * 260.)) + vec3(.62,.70,.88) * y.b * .085 * lit; }
 c += vec3(.55,.68,.90) * (pow(mu, 16.) * .055 + pow(mu, 180.) * .24); float m = smoothstep(.99955, .99966, mu); c = mix(c, vec3(2.3,2.3,2.15) * (.72 + .5 * ns(d.xy * 3.4)), m);
 return mix(c, vec3(.0025,.005,.009), smoothstep(.0014, -.0014, d.y - .008 - .034 * ridge(az, .24, .5))); }
 vec3 dawn(vec3 d);
@@ -119,7 +120,8 @@ etch(); if (document.fonts) document.fonts.load('500 27px Mona').then(etch).catc
 
 const range = new T.TextureLoader().load('range.jpg'); range.anisotropy = 4; range.generateMipmaps = false; range.minFilter = T.LinearFilter; range.colorSpace = T.NoColorSpace;
 const forest = new T.TextureLoader().load('forest.jpg'); forest.anisotropy = 4; forest.generateMipmaps = false; forest.minFilter = T.LinearFilter; forest.colorSpace = T.NoColorSpace;
-const shared = { noise: { value: noise }, sun: { value: new T.Vector3(phone ? .19 : .335, phone ? .42 : .30, -1).normalize() }, time: { value: 0 }, scene: { value: new T.Vector3(0, 0, 1) }, deep: { value: new T.Vector3(.10, .20, .24) }, range: { value: range }, peak: { value: new T.Vector2() }, forest: { value: forest }, wipe: { value: new T.Vector3(-.25, .1, 0) } };
+const years = new T.TextureLoader().load('years.png'); years.generateMipmaps = false; years.minFilter = T.LinearFilter; years.colorSpace = T.NoColorSpace;
+const shared = { noise: { value: noise }, sun: { value: new T.Vector3(phone ? .19 : .335, phone ? .42 : .30, -1).normalize() }, time: { value: 0 }, scene: { value: new T.Vector3(0, 0, 1) }, deep: { value: new T.Vector3(.10, .20, .24) }, range: { value: range }, peak: { value: new T.Vector2() }, forest: { value: forest }, years: { value: years }, trail: { value: 0 }, wipe: { value: new T.Vector3(-.25, .1, 0) } };
 const dome = new T.Mesh(new T.SphereGeometry(420, 24, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: shared, vertexShader: 'varying vec3 p; void main(){ p = (modelMatrix * vec4(position,1.)).xyz - cameraPosition; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position,1.); }', fragmentShader: 'varying vec3 p;' + SKY + 'void main(){ gl_FragColor = vec4(sky(normalize(p)), 1.); }' }));
 dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
 
@@ -218,6 +220,7 @@ const sc = shared.scene.value; if (sc.z < 1) sc.z = jump ? 1 : Math.min(1, sc.z 
 glass.uniforms.noct.value = mix(glass.uniforms.noct.value, TINT[sc.y] ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 3));
 if (TINT[sc.y]) glass.uniforms.hue.value.forEach((v, n) => v.lerp(o.position.set(...TINT[sc.y][n]), jump || glass.uniforms.noct.value < .05 ? 1 : 1 - Math.exp(-dt * 3)));
 if (sc.y === 1) { const v = shared.wipe.value; let ax = -.22 + Math.sin(t * .21) * .42, ay = .10 + Math.sin(t * .33) * .05, st = .75; if (seen.on) { aim.setFromCamera(seen.at, cam); const d = aim.ray.direction; ax = Math.atan2(d.x, -d.z); ay = Math.abs(d.y); st = 1; } const k = jump ? 1 : 1 - Math.exp(-dt * (seen.on ? 5 : 1.2)); v.x = mix(v.x, ax, k); v.y = mix(v.y, ay, k); v.z = mix(v.z, st, jump ? 1 : 1 - Math.exp(-dt * 2)); }
+shared.trail.value = sc.y !== 4 ? 0 : jump ? 2 : sc.z < .5 ? 0 : Math.min(2, shared.trail.value + dt / 7);
 const pk = shared.peak.value, yr = hover >= 0 && sc.y === 3 ? PEAK[C[hover][0]] : null; if (yr != null) pk.x = pk.y < .04 ? yr : mix(pk.x, yr, 1 - Math.exp(-dt * 9)); pk.y = mix(pk.y, yr != null ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 6));
 const posed = tab === 'home' && mode === 'film' && style ? POSE[style] : null, err = posed ? 0 : tab === 'home' ? clamp(Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 9) : 0, F = FORM[tab];
 for (const p of pane) {
