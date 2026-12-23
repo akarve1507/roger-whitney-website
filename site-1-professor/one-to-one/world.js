@@ -11,7 +11,7 @@ const EYE = new T.Vector3(0, .5, 0), D = 26, PW = 1.6, BOTTOM = 1.35;
 const PEAK = {"1994":-0.7,"1995":-0.6748,"1996":-0.6495,"1997":-0.6243,"1998":-0.599,"1999":-0.5738,"2000":-0.5486,"2001":-0.5233,"2002":-0.4981,"2003":-0.4729,"2004":-0.4476,"2005":-0.4224,"2006":-0.3971,"2007":-0.3719,"2008":-0.3467,"2009":-0.3214,"2010":-0.2962,"2011":-0.271,"2012":-0.2457,"2013":-0.2205,"2014":-0.1952,"2015":-0.17,"2016":0.185,"2017":0.2044,"2018":0.2238,"2019":0.2431,"2020":0.2625,"2021":0.2819,"2022":0.3013,"2025":0.3206,"2026":0.34};
 /* portrait drawn in light: moonlight at night, alpenglow in the mountains */
 const TINT = { 2: [[.78,.53,.36],[1.46,1.14,.74],[.020,.015,.013],[.088,.054,.031],[.46,.31,.17]], 4: [[.40,.58,.95],[1.22,1.20,1.10],[.010,.024,.052],[.040,.075,.135],[.20,.31,.48]], 3: [[.66,.72,.78],[1.30,1.17,.98],[.012,.024,.034],[.050,.082,.106],[.26,.32,.36]] };
-const DEEP = [[.10, .20, .24], [.40, .45, .47], [.035, .05, .06], [.045, .070, .095], [.003, .008, .016]].map((v) => new T.Vector3(...v)); let setSky = () => {}; const seen = { on: false, at: new T.Vector2(), tmp: new T.Vector2() }, aim = new T.Raycaster();
+const DEEP = [[.10, .20, .24], [.40, .45, .47], [.035, .05, .06], [.045, .070, .095], [.003, .008, .016]].map((v) => new T.Vector3(...v)); let setSky = () => {}, setWater = () => {}, water0 = 0, sq0 = 1; const seen = { on: false, at: new T.Vector2(), tmp: new T.Vector2() }, aim = new T.Raycaster();
 const pane = C.map((c, i) => {
 const col = i % 7, row = Math.floor(i / 7), k = .46 + 1.75 * Math.pow(rnd(), .85), r = [rnd(), rnd(), rnd(), rnd()];
 const x = (col - 3) * PW, y = BOTTOM + (13 - row) + .5;
@@ -164,20 +164,26 @@ float hz = 1. - exp(-dist * .0042); col = mix(col, back * a, hz * .5 * (1. - .7 
 float o = 1. - .82 * hot.y; gl_FragColor = vec4(col * o, a * o); }` });
 mesh = new T.InstancedMesh(g, glass, N); mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.boundingSphere = new T.Sphere(new T.Vector3(), 1e4); mesh.renderOrder = 5; scene.add(mesh); const twin = new T.InstancedMesh(g, glass, N); twin.frustumCulled = false; twin.instanceMatrix.setUsage(T.DynamicDrawUsage); twin.renderOrder = 5; twin.visible = false; scene.add(twin); let whole = 0;
 
-const pool = Array.from({ length: 6 }, () => new T.Vector4(0, 0, -99, 1)), surge = new T.Vector2(9, 0), clockU = { value: 0 }, levelU = { value: .5 }; let nextDrop = 0, lastDrop = -9; const ground = new T.Vector3();
+const pool = Array.from({ length: 6 }, () => new T.Vector4(0, 0, -99, 1)), surge = new T.Vector2(9, 0), clockU = { value: 0 }, levelU = { value: .5 }, lookU = { value: 0 }; setWater = (n) => { lookU.value = n; }; let nextDrop = 0, lastDrop = -9; const ground = new T.Vector3();
 const drip = (x, y) => { if (calm.matches || now - lastDrop < .16) return; aim.setFromCamera(seen.tmp.set(x, y), cam); const v = aim.ray.direction; if (v.y > -.012) return; const k = -aim.ray.origin.y / v.y; ground.copy(aim.ray.origin).addScaledVector(v, k); pool[nextDrop].set(ground.x, ground.z, now, clamp(k * .42, .8, 9)); nextDrop = (nextDrop + 1) % 6; lastDrop = now; };
 addEventListener('pointermove', (e) => { if (tab === 'home' && mode !== 'film') drip(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); }, { passive: true }); addEventListener('pointerdown', (e) => { if (tab === 'home') { lastDrop = -9; drip(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); } }, { passive: true });
 const HF = { type: T.HalfFloatType }, full = new T.WebGLRenderTarget(4, 4, { ...HF, samples: 4 }), ref = new T.WebGLRenderTarget(4, 4, { ...HF, samples: phone ? 0 : 2 }), b1 = new T.WebGLRenderTarget(4, 4, { ...HF, depthBuffer: false }), b2 = b1.clone();
-const water = new T.Mesh(new T.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { ...shared, ref: { value: ref.texture }, drops: { value: pool }, surge: { value: surge }, time2: clockU, level: levelU, res: { value: new T.Vector2() } }, vertexShader: 'varying vec3 w; void main(){ w = position + vec3(cameraPosition.x, 0., cameraPosition.z); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }',
-fragmentShader: 'varying vec3 w; uniform sampler2D ref; uniform vec2 res, surge; uniform vec3 deep; uniform vec4 drops[6]; uniform float time2, level;' + SKY + `
+const water = new T.Mesh(new T.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { ...shared, ref: { value: ref.texture }, drops: { value: pool }, surge: { value: surge }, time2: clockU, level: levelU, look: lookU, res: { value: new T.Vector2() } }, vertexShader: 'varying vec3 w; void main(){ w = position + vec3(cameraPosition.x, 0., cameraPosition.z); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }',
+fragmentShader: 'varying vec3 w; uniform sampler2D ref; uniform vec2 res, surge; uniform vec3 deep; uniform vec4 drops[6]; uniform float time2, level, look;' + SKY + `
 void main(){ vec3 V = w - cameraPosition; float d = length(V); V /= d; float dep = clamp(-V.y * 3.2, 0., 1.); vec2 p = vec2(w.x / max(-V.z * d, .2), log(d) * 1.15);
 float n1 = ns(p * vec2(.32,.80) + vec2(time * .004, time * .007)) - .5, n2 = ns(p * vec2(.85,2.5) - vec2(time * .006, -time * .012)) - .5, n3 = ns(p * vec2(1.9,6.2) + vec2(-time * .009, time * .021)) - .5;
-vec2 n = vec2(n1 * .85 + n2 * .55 + n3 * .40, n2 * .55 + n3 * .75) * vec2(.030,.022) * mix(.30, 1.5, dep); float shine = 0.;
+vec2 n = vec2(n1 * .85 + n2 * .55 + n3 * .40, n2 * .55 + n3 * .75) * vec2(.030,.022) * mix(.30, 1.5, dep); float shine = 0., keep = 1.;
+if (look < .5) { vec2 q = w.xz; vec2 o = vec2(ns(q * vec2(.05,.16) + time * .004), ns(q * vec2(.06,.13) - time * .005 + .4)) - .5; o += (vec2(ns(q * .43 + time * .013), ns(q * .39 - time * .011)) - .5) * .4; n = o * vec2(.012,.045) * (.35 + 1. / (1. + d * .05)); }
+else if (look < 1.5) { }
+else if (look < 2.5) n *= .10;
+else if (look < 3.5) { float b = log(d) * 21., id = floor(b), fb = fract(b), h = ns(vec2(id * .173 + time * .010, id * .311)), m = ns(vec2(p.x * .75 + id * .37, id * .23 + time * .012)); n = vec2((h - .5) * .085 * (.15 + dep), 0.); keep = smoothstep(.30, .52, m + .20 * (1. - dep)) * smoothstep(.0, .16, fb) * smoothstep(1., .80, fb); keep = mix(1., keep, smoothstep(.0, .16, dep)); }
+else n *= vec2(.55, .2);
 for (int i = 0; i < 6; i++) { vec4 q = drops[i]; float a = time2 - q.z; if (a < 0. || a > 3.4) continue; vec2 r = (w.xz - q.xy) / q.w; float l = length(r) + .0001, x = l - a * .62; float h = sin(x * 26.) * exp(-x * x * 34.) * exp(-a * 1.35) * smoothstep(0., .12, a); n += r / l * h * vec2(.016,.030); shine += max(h, 0.) * .5; }
 float fr = log(d) - surge.x, wv = exp(-fr * fr * 22.) * surge.y; n.y += sin(fr * 19.) * wv * .040; shine += wv * (.5 + .5 * sin(fr * 19.)) * .55;
-vec2 uv = gl_FragCoord.xy / res; uv.y = 1. - uv.y; uv.y = level + (uv.y - level) * 1.5; vec2 at = clamp(uv + n, .001, .999); vec3 r = texture2D(ref, at).rgb * .5 + texture2D(ref, clamp(at + vec2(0., .0016 + .0030 * dep), .001, .999)).rgb * .25 + texture2D(ref, clamp(at - vec2(0., .0016 + .0030 * dep), .001, .999)).rgb * .25;
+vec2 uv = gl_FragCoord.xy / res; uv.y = 1. - uv.y; vec2 at = clamp(uv + n, .001, .999); vec3 r = texture2D(ref, at).rgb * .5 + texture2D(ref, clamp(at + vec2(0., .0016 + .0030 * dep), .001, .999)).rgb * .25 + texture2D(ref, clamp(at - vec2(0., .0016 + .0030 * dep), .001, .999)).rgb * .25;
+if (look > 3.5) { r = vec3(0.); float sum = 0.; for (int i = 0; i < 13; i++) { float k = (float(i) - 6.) / 6., g = exp(-k * k * 2.2); r += min(texture2D(ref, clamp(at + vec2(0., k * (.012 + .085 * dep)), .001, .999)).rgb, 3.) * g; sum += g; } r /= sum; }
 float f = .06 + .94 * pow(1. - abs(V.y), 4.); vec3 c = mix(deep, r * vec3(.90,.94,.97), clamp(f + .16, 0., 1.));
-vec3 h = sky(normalize(vec3(V.x, .004, V.z))); c = mix(c, h, 1. - exp(-d * .0042)); c += (h * .9 + .06) * shine * .55; gl_FragColor = vec4(c, 1.); }` }));
+vec3 h = sky(normalize(vec3(V.x, .004, V.z))); if (keep < .999) c = mix(mix(deep, h, .42), c, keep); c = mix(c, h, 1. - exp(-d * .0042)); c += (h * .9 + .06) * shine * .55; gl_FragColor = vec4(c, 1.); }` }));
 water.frustumCulled = false; water.renderOrder = 1; scene.add(water);
 
 const flat = new T.Scene(), ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), tri = new T.Mesh(new T.PlaneGeometry(2, 2)); tri.frustumCulled = false; flat.add(tri);
@@ -198,7 +204,7 @@ const size = () => { W = stage.clientWidth; H = stage.clientHeight; const w = Ma
 /* The camera never tilts: like a view camera, it shifts the lens instead */
 const shot = { x: 0, y: .5, z: 0, yaw: 0, half: .42, ex: 0, ey: .74 }, base = () => { const as = W / H, wide = as > 1.05, half = Math.max(.43, .262 / as); const mid = (BOTTOM + 7 - EYE.y) / D; return wide ? { half: half * 1.04, ex: .38, ey: mid / (half * 1.04) - .17 } : { half: Math.max(half, .27 / Math.max(.3, 1 - 364 / H)), ex: 0, ey: (mid + 7 / D) / Math.max(half, .27 / Math.max(.3, 1 - 364 / H)) - .95 }; };
 const TABCAM = { story: [.15, .5], courses: [0, .6], search: [0, .62], research: [0, .5], students: [0, .55] };
-const lens = (c, ey) => { const as = W / H, h = shot.half, n = .05; c.projectionMatrix.makePerspective(n * h * as * (-1 - shot.ex), n * h * as * (1 - shot.ex), n * h * (1 + ey), n * h * (-1 + ey), n, 600); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); };
+const lens = (c, ey, sq = 1) => { const as = W / H, h = shot.half, n = .05; c.projectionMatrix.makePerspective(n * h * as * (-1 - shot.ex), n * h * as * (1 - shot.ex), n * h * sq * (1 + ey), n * h * sq * (-1 + ey), n, 600); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); };
 const o = new T.Object3D(), order = [...pane];
 const S0 = new T.Vector3(lead.home[0] - .16, lead.home[1] - .02, lead.home[2] + .62), S1 = new T.Vector3(lead.home[0] + .5, lead.home[1] + .1, lead.home[2] + 1.15), S2 = new T.Vector3(-7.5, 3.4, 4);
 const path = new T.CatmullRomCurve3([S0, S1, S2, new T.Vector3(1, 4.2, 10), REST.clone().add(EYE)], false, 'centripetal');
@@ -236,7 +242,7 @@ const q = F(tab === 'research' ? { ...p, i: p.rank } : p); if (!p.cur) p.cur = [
 const go = jump ? 1 : clamp((since - p.r[0] * .5) * 1.6) * (1 - Math.exp(-dt * 4.2)); for (let n = 0; n < 4; n++) p.cur[n] = tab === 'home' && since > 4 ? q[n] : mix(p.cur[n], q[n], go);
 p.hot = mix(p.hot, Math.max(p.want, p.i === hover ? 1 : hover >= 0 && tab === 'home' && C[p.i][0] === C[hover][0] ? .34 : 0), jump ? 1 : 1 - Math.exp(-dt * 7)); p.dim = mix(p.dim, p.wantDim, jump ? 1 : 1 - Math.exp(-dt * 5));
 }
-whole = tab !== 'home' ? 0 : jump ? 1 : mix(whole, locked ? 1 : clamp(1 - Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 2.2) * (posed ? 0 : 1), 1 - Math.exp(-dt * 4));
+whole = tab !== 'home' || water0 === 0 ? mix(whole, 0, jump ? 1 : 1 - Math.exp(-dt * 4)) : jump ? 1 : mix(whole, locked ? 1 : clamp(1 - Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 2.2) * (posed ? 0 : 1), 1 - Math.exp(-dt * 4));
 order.sort((a, b) => a.cur[2] - b.cur[2]);
 order.forEach((p, n) => { const c = p.cur, z = tab === 'search' ? p.hot * 7 : 0, bob = jump ? 0 : Math.sin(t * .35 + p.r[1] * 6.3) * .05 * err;
 o.position.set(c[0] - (tab === 'search' ? p.hot * 1.1 : 0), c[1] + bob, c[2] + z); if (p.pose) o.rotation.set(p.pose[4], p.pose[5], 0); else o.rotation.set((p.r[2] - .5) * .5 * err, (p.r[3] - .5) * 1.5 * err, 0); o.scale.set(PW * c[3] * .985, c[3] * .976, .05 * Math.sqrt(c[3])); o.updateMatrix(); mesh.setMatrixAt(n, o.matrix);
@@ -247,7 +253,7 @@ const L = locked && tab === 'home' ? t - lockAt : -1, U = glass.uniforms, kk = j
 U.draw.value = posed && style === 4 ? mix(1.25, -.2, clamp((clock - .8) / 5.6)) : -1; if (posed) U.etch.value = style === 4 ? 0 : .7 * clamp(1 - (clock - DUR[style] + 3) / 2);
 U.ink.value = mix(U.ink.value, tab === 'home' ? 1 : 0, kk); U.lit.value = mix(U.lit.value, L >= 0 ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 2.6)); U.etch.value = mix(U.etch.value, tab === 'home' ? (L >= 0 ? 0 : 1 - .75 * ease((t - t0 - 4) / 5) * (mode === 'film' ? 1 : 1)) : tab === 'students' ? 0 : 1, kk); U.dusk.value = mix(U.dusk.value, { story: .46, search: .42, courses: .2, research: .2 }[tab] || 0, kk); U.body.value = mix(U.body.value, tab === 'students' ? .22 : 1, kk);
 mOut.uniforms.white.value = jump || L < 0 ? 0 : L < .5 ? ease(L / .5) * flash : flash * Math.pow(1 - clamp((L - .5) / 2.6), 2.2); mOut.uniforms.fade.value = jump ? 1 : mode === 'film' ? ease((style ? clock : t - t0) / 1.6) : 1;
-cam.position.set(shot.x, shot.y, shot.z); cam.rotation.set(0, shot.yaw, 0); cam.updateMatrixWorld(); lens(cam, shot.ey); mir.position.set(shot.x, -shot.y, shot.z); mir.rotation.set(0, shot.yaw, 0); mir.updateMatrixWorld(); lens(mir, -shot.ey); dome.position.copy(cam.position); shared.time.value = calm.matches ? 0 : t;
+cam.position.set(shot.x, shot.y, shot.z); cam.rotation.set(0, shot.yaw, 0); cam.updateMatrixWorld(); lens(cam, shot.ey); mir.position.set(shot.x, -shot.y, shot.z); mir.rotation.set(0, shot.yaw, 0); mir.updateMatrixWorld(); sq0 = mix(sq0, water0 === 0 ? 1 : 1.95, jump ? 1 : 1 - Math.exp(-dt * 6)); lens(mir, -shot.ey, sq0); dome.position.copy(cam.position); shared.time.value = calm.matches ? 0 : t;
 };
 const draw = (t) => {
 water.visible = false; mesh.visible = false; twin.visible = true; dome.position.copy(mir.position); gl.setRenderTarget(ref); gl.clear(); gl.render(scene, mir);
@@ -282,6 +288,7 @@ const api = {
 paused: false,
 start(el, cb) { stage = el; onEvent = cb; canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); stage.prepend(canvas); try { setup(); return true; } catch (e) { console.warn('3D is not available, showing the still picture.', e); canvas.remove(); stage.classList.add('flat'); return false; } },
 sky(n) { setSky(n); },
+water(n) { water0 = n; setWater(n); },
 film(n) { if (!ready || calm.matches || tab !== 'home') return; style = n; first = true; this.replay(); },
 find() { if (!ready || locked) return; if (mode === 'film' && style) { rate = 5; return; } if (mode === 'film') { off.set(shot.x, shot.y - EYE.y, shot.z); } goal.set(0, 0, 0); mode = 'seek'; },
 nudge(x, y) { if (!ready || tab !== 'home' || (mode === 'film' && style)) return; if ((mode === 'film' && !style) || mode === 'seek') { off.set(shot.x, shot.y - EYE.y, shot.z); goal.copy(off); } mode = locked ? 'locked' : 'free'; idle = 0; goal.set(clamp(goal.x + x, -13, 13), clamp(goal.y + y, -.3, 6), 0); goal.z = Math.abs(goal.x) * .42; if (goal.length() < .8 && !locked) goal.set(0, 0, 0); },
