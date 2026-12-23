@@ -63,6 +63,7 @@ ruler.setAttribute('aria-valuemax', YEARS.length - 1); ruler.addEventListener('k
 /* iPhone Duo hides its fold from web pages unless a setting is on, so its owner gets a button instead */
 { const b = $('#bend'), duo = () => /iPhone/.test(navigator.userAgent) && Math.abs(Math.min(screen.width, screen.height) - 669) < 4 && Math.abs(Math.max(screen.width, screen.height) - 951) < 4 && Math.min(innerWidth, innerHeight) > 480; const show = () => { b.hidden = !(duo() && (!pose || hand)); b.textContent = hand ? 'Flat view' : 'Half-open view'; }; b.onclick = () => { hand = hand ? null : 'auto'; place(); show(); }; addEventListener('resize', show); show(); }
 if (navigator.devicePosture) navigator.devicePosture.addEventListener('change', () => { place(); setTimeout(place, 300); });
+let look0 = 0; const looks = $$('#looks button'); looks.forEach((b, n) => { b.onclick = () => { looks.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); look0 = n; W.look(n); if (sided) speak(n > 1 ? hint() : ASIDE[NUM[sided]]); W.park(W.parked || -1); lean0(W.parked || 0); }; });
 let sided = 0, parkNow = 0; const NUM = { [-1]: 0, 1: 1, 2: 2, [-2]: 3 }, sideNow = ['left.jpg', 'right.jpg', 'up.jpg', 'down.jpg'], ASIDE = ['San Diego State University', 'The walk to class', 'San Diego', 'What he does'], AT = { 0: [0, 0], [-1]: [-1, 0], 1: [1, 0], 2: [0, -1], [-2]: [0, 1] }, lean0 = (n) => { const [x, y] = AT[n] || AT[0]; ball.style.setProperty('--x', x); ball.style.setProperty('--y', y); };
 const live = W.start(stage, (ev, i, e) => {
 if (ev === 'size') { place(); const q = $('#home .box').getBoundingClientRect(); W.words = !upright() ? [q.left / innerWidth * 2 - 1, 1 - q.top / innerHeight * 2, q.right / innerWidth * 2 - 1, 1 - q.bottom / innerHeight * 2] : [9, 9, 9, 9]; }
@@ -73,15 +74,14 @@ if (ev === 'film') home.classList.remove('ready');
 if (ev === 'relight') { home.classList.remove('born', 'whole', 'ready'); void home.offsetWidth; }
 if (ev === 'locked') { lean0(0); if (pose) sweep(); speak(hint()); home.classList.toggle('born', i === true); home.classList.add('whole', 'ready'); }
 if (tab === 'courses') { if (ev === 'hover') { read(i); stage.classList.toggle('open', i >= 0); } if (ev === 'open') open(i); if (ev === 'size') shore(); if (ev !== 'size') return; }
-if (ev === 'side') { if (i) { sided = i; home.classList.add('whole'); home.classList.remove('born'); speak(ASIDE[NUM[i]]); lean0(i); } else { sided = 0; home.classList.remove('whole'); } }
+if (ev === 'side') { if (i) { sided = i; home.classList.add('whole'); home.classList.remove('born'); speak(look0 > 1 ? hint() : ASIDE[NUM[i]]); lean0(i); } else { sided = 0; home.classList.remove('whole'); } }
 if (ev === 'hover') name(i);
 if (ev === 'open') { if (pose && chosen !== i) toYear(C[i][0], i); else open(i); }
 if (ev === 'hover' || ev === 'move') stage.classList.toggle('open', i >= 0);
 });
 teach({}); face(0); if (live) place(); else { say.remove(); ball.remove(); }
 
-/* His words are on a sheet of glass too: it turns with the camera */
-W.onlean = (x, y) => { home.style.setProperty('--lean', x.toFixed(3)); home.style.setProperty('--rise', y.toFixed(3)); }; ball.setAttribute('aria-label', 'Turn the glass. Left, right, up and down each show another picture. Press to see them all.'); ball.append(el('u'), el('u'));
+ball.setAttribute('aria-label', 'Turn the glass. Left, right, up and down each show another picture. Press to see them all.'); ball.append(el('u'), el('u'));
 /* The glass ball: push it any way to turn the tiles over; press it to see every picture, or to come back */
 { let from = null, moved = false; const cap = (v) => Math.max(-1, Math.min(1, v)), lean = (x, y) => { ball.style.setProperty('--x', x); ball.style.setProperty('--y', y); };
 ball.addEventListener('pointerdown', (e) => { const a = AT[W.parked || 0]; from = [e.clientX - a[0] * 90, e.clientY - a[1] * 90, e.clientX, e.clientY]; moved = false; ball.setPointerCapture(e.pointerId); ball.classList.add('held'); });
