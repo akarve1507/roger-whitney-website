@@ -9,12 +9,13 @@ const stage = $('#stage'), say = $('#say'), home = $('#home'), ball = $('#ball')
 const TABS = ['home', 'story', 'courses', 'search', 'research', 'students']; let tab = 'home';
 const go = (n, push = true) => { if (!TABS.includes(n)) n = 'home'; if (dlg.open) dlg.close(); if (n === tab) return; tab = n; document.body.dataset.tab = n; $$('.tab').forEach((t) => t.classList.toggle('on', t.id === n)); $$('nav button').forEach((b) => b.dataset.go === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); W.go(n); if (push) try { history.pushState(null, '', '#' + n); } catch (e) {} if (n === 'search') { load(); if (matchMedia('(hover:hover)').matches) $('#q').focus({ preventScroll: true }); draw(); } if (n === 'story') tell(at); };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
-const skies = [...document.querySelectorAll('#skies button')]; skies.forEach((b, n) => { b.onclick = () => { skies.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); document.body.classList.toggle('dark', n === 2 || n === 4); document.body.classList.toggle('night', n === 4); W.sky(n); }; });
+const skies = [...document.querySelectorAll('#skies button')]; skies.forEach((b, n) => { b.onclick = () => { skies.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); document.body.classList.toggle('dark', n > 1); document.body.classList.toggle('dusk', n === 3); if (home.classList.contains('whole')) speak(hint()); document.body.classList.toggle('night', n === 4); W.sky(n); }; });
 const films = [...document.querySelectorAll('#films button')]; films.forEach((b, n) => { b.onclick = () => { films.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); W.film(n); }; });
 addEventListener('keydown', (e) => { if (dlg.open || /INPUT|SELECT/.test(e.target.tagName)) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return; if (tab === 'home') { W.nudge(d[0] * 2, d[1] * .8); e.preventDefault(); } if (tab === 'story' && d[0]) { tell(at + d[0]); e.preventDefault(); } });
 
 /* The film */
 const HINT = matchMedia('(hover:hover)').matches ? 'Every pane is a course. Point at one, or move the ball.' : 'Every pane is a course. Tap one, or move the ball.';
+const hint = () => document.body.classList.contains('dusk') ? (matchMedia('(hover:hover)').matches ? 'Every pane is a course, every peak a year. Point at a pane.' : 'Every pane is a course, every peak a year.') : HINT;
 let line = say.textContent; const speak = (x) => { line = x; say.classList.remove('lit'); say.textContent = x; };
 const name = (i) => { if (i < 0) { speak(line); W.glow(-1); return; } const c = C[i]; say.classList.add('lit'); say.replaceChildren(el('b', { textContent: c[3] }), el('span', { textContent: c[2] + ', ' + term(c) })); W.glow(i); };
 const place = () => { if (!W.frame) return; const f = W.frame(), r = document.documentElement.style; r.setProperty('--pl', f.left + 'px'); r.setProperty('--pw', f.width + 'px'); r.setProperty('--pt', f.bottom + 4 + 'px'); r.setProperty('--ph', Math.max(52, f.unit * 1.05) + 'px'); };
@@ -22,7 +23,7 @@ const live = W.start(stage, (ev, i, e) => {
 if (ev === 'size') place();
 if (ev === 'film' || ev === 'free' || ev === 'unlocked') home.classList.remove('whole');
 if (ev === 'film') home.classList.remove('ready');
-if (ev === 'locked') { speak(HINT); home.classList.add('whole', 'ready'); }
+if (ev === 'locked') { speak(hint()); home.classList.add('whole', 'ready'); }
 if (ev === 'hover') name(i);
 if (ev === 'open') open(i);
 if (ev === 'hover' || ev === 'move') stage.classList.toggle('open', i >= 0);
