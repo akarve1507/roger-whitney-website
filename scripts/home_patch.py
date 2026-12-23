@@ -96,7 +96,7 @@ R("float L = P.y * 126.,","float L = P.y * 168.,")
 R("api.info = () =>","api.portrait = (src) => new Promise((ok, no) => new T.TextureLoader().load(src, (x) => { x.minFilter = T.LinearMipmapLinearFilter; x.anisotropy = 8; x.colorSpace = T.NoColorSpace; const old = glass.uniforms.portrait.value; glass.uniforms.portrait.value = x; if (old !== x) old.dispose(); ok(); }, undefined, no));\napi.info = () =>")
 i=w.index("const mid = (BOTTOM + 7 - EYE.y) / D; return wide ?");j=w.index("};",i)
 w=w[:i]+"""const mid = (BOTTOM + 7 - EYE.y) / D, f = api.fit(), keep = Math.max(half, .27 / Math.max(.3, 1 - 364 * f.s / H)); return wide ? { half: half * 1.04, ex: .38 * Math.min(1, 2 / as), ey: mid / (half * 1.04) - .17 } : { half: keep, ex: 0, ey: (mid + 7 / D) / keep - .95 """+w[j:]
-R("api.info = () =>","/* One measure for wide screens (k), one for upright ones (s), and the free space beside the page on very wide ones */\napi.fit = () => ({ k: clamp(Math.min(W / 1470, H / 840), .4, 3), s: clamp(Math.min(W / 420, H / 860), 1, 2.6), off: Math.max(0, (W - 2 * H) / 2) });\napi.info = () =>")
+R("api.info = () =>","/* One measure for wide screens (k), one for upright ones (s), and the free space beside the page on very wide ones */\napi.fit = () => ({ k: clamp(Math.min(W / 1470, H / 840), .4, 3), s: clamp(Math.min(W / 385, H / 800), 1, 2.8), off: Math.max(0, (W - 2 * H) / 2) });\napi.info = () =>")
 w=fold_patch.world(w)
 open('world.js','w').write(w)
 def S(a,b):
@@ -142,7 +142,7 @@ x=x[:k]+"""/* Every screen: beside each other when there is width, one above the
 @media not all and (max-aspect-ratio:21/20){
 #home{padding:calc(64px*var(--k)) 20px calc(20px*var(--k)) calc(var(--off) + max(20px,58px*var(--k)));--fs:calc(16px*var(--b))}
 #home .box{max-width:calc(var(--pl) - var(--off) - max(20px,58px*var(--k)) - 26px)}
-h1{font-size:calc(94px*var(--k));width:min-content}.who{font-size:max(14px,22.5px*var(--k));margin-top:calc(30px*var(--k))}.edu,.con{font-size:max(13.5px,19.5px*var(--k));margin-top:calc(26px*var(--k))}
+h1{font-size:calc(118px*var(--k));width:min-content}.who{font-size:max(14px,27px*var(--k));margin-top:calc(30px*var(--k))}.edu,.con{font-size:max(13.5px,23.5px*var(--k));margin-top:calc(26px*var(--k))}
 #say{font-size:calc(16px*var(--b));padding:calc(8px*var(--b)) calc(14px*var(--b))}#say b{font-size:calc(18px*var(--b))}
 }
 @media not all and (max-aspect-ratio:21/20) and (max-height:0px){}

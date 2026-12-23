@@ -9,6 +9,15 @@ const bandNow = () => { bandU.value = fold ? 1 : 0; }; let fold = null; const be
 const c = [0, ...fold.x, W], n = c.length > 3 ? 1 : c.length - 2, a = c[n], b = c[n + 1], half = Math.max(.447, w / as / ((b - a) / W * .88)); return { half, ex: (a + b) / W - 1, ey: Math.min(.62, .93 - tall / half < -.62 ? .62 : tall / half - .87) }; };
 const shot = { x: 0,""")
     w=once(w,"api.fit = () =>","api.lamp = (ids) => { const s = new Set(ids); pane.forEach((p) => { p.want = s.has(p.i) ? 1 : 0; p.wantDim = 0; }); };\napi.bend = (v) => { fold = v; bandNow(); if (ready) digPond(); };\napi.fit = () =>")
+    # a bigger portrait: about 72% of a wide screen's height, and nearly the full width of a phone
+    w=once(w,"half = Math.max(.43, .262 / as); const mid","half = Math.max(.36, .235 / as), big = Math.max(.374, .513 / as); const mid")
+    w=once(w,"1 - 364 * f.s / H","1 - 344 * f.s / H");w=once(w,"ey: (mid + 7 / D) / keep - .95","ey: (mid + 7 / D) / keep - 1 + 68 * f.s / H")
+    w=once(w,"{ half: half * 1.04, ex: .38 * Math.min(1, 2 / as), ey: mid / (half * 1.04) - .17 }","{ half: big, ex: .30 * Math.min(1, 2 / as), ey: mid / big - .20 }")
+    w=once(w,"else { phase = null; live = null; shared.sun.value.lerp(SUN,","else { phase = null; live = null; const as = W / H; tmp.copy(SUN); if (sc.y === 4 && (fold || as <= 1.05)) corner(tmp, b, 1); else if (!fold && as > 1.05) tmp.set(Math.min(.335, (.87 - b.ex) * b.half * as), .30, -1).normalize(); shared.sun.value.lerp(tmp,")
+    # on upright and half-open screens the moon never sits behind his glass: it climbs the right edge and rests in the top corner
+    w=once(w,"const bandNow = ","const corner = (v, b, up) => v.set((1 - 12 / W - b.ex) * b.half * W / H, mix(-.1, (1 - 12 / H + b.ey) * b.half, clamp(up)), -1).normalize(); const bandNow = ")
+    i=w.index("shared.moon.value.set(cx - rx * Math.cos(hv.moon)");j=w.index(";",i)+1
+    w=w[:j]+" if (fold || W / H <= 1.05) corner(shared.moon.value, b, Math.sin(hv.moon) * 3 + .2);"+w[j:]
     # touching the reflection answers in the glass above
     w=once(w,"ray.setFromCamera(m, cam); const h =","ray.setFromCamera(m, cam); if (fold && ray.ray.direction.y < 0 && water0 === 0) { ray.ray.origin.y *= -1; ray.ray.direction.y *= -1; } const h =")
     i=w.index("fragmentShader: `varying vec3 wP, wN, lN; varying vec2 vU, hot;");j=w.index("` });",i);f=w[i:j]
@@ -18,6 +27,9 @@ const shot = { x: 0,""")
     return w
 def site(s):
     s=once(s,"const place = () => { if (!W.frame) return;","const place = () => { if (!W.frame) return; bend();")
+    s=once(s,"set('in', innerWidth > 600 ? f.left + 'px' : '20px'); };","""
+const ph = Math.max(52, f.unit * 1.05), top = f.bottom - 14 * f.unit; if (upright()) { const least = Math.min(1, (innerWidth - 40) / 362), t = Math.max(f.width / 366, least); set('t', t); set('in', (f.width / 366 >= least || innerWidth > 600 ? f.left : 20) + 'px'); }
+else { const short = innerHeight < 520, l = m.off + Math.max(20, (short ? 40 : 58) * m.k); set('wl', l + 'px'); set('t', Math.min((f.bottom + 4 + ph - top) / 612, (f.left - l - (short ? 12 : 26)) / 540)); set('ty', (top + f.bottom + 4 + ph) / 2 - innerHeight / 2 + 'px'); } };""")
     s=once(s,"const name = (i) => { if (i < 0) {","const name = (i) => { if (pose) { if (i >= 0) toYear(C[i][0], i); return; } if (i < 0) {")
     s=once(s,"if (ev === 'open') open(i);","if (ev === 'open') { if (pose && chosen !== i) toYear(C[i][0], i); else open(i); }")
     s=once(s,"if (ev === 'locked') {","if (ev === 'locked') { if (pose) sweep();")
@@ -53,10 +65,13 @@ def page(x):
 <section class="tab" id="story\"""")
     k=x.index("@media(prefers-reduced-motion:reduce)")
     return x[:k]+"""@media(max-aspect-ratio:21/20) and (max-height:530px){#say{left:20px;width:calc(100vw - 40px)}#ball{left:calc(100vw - 80px)}}
-@media(max-width:480px) and (min-aspect-ratio:21/20){#home{padding-left:14px;padding-right:8px}#home .box{max-width:calc(var(--pl) - 22px)}h1{font-size:25px;width:min-content}.who{font-size:11.5px;margin-top:8px}.edu{display:none}.con{font-size:12px;margin-top:8px}#say{font-size:11px;padding:3px 40px 3px 7px}#say b{font-size:12px}#ball{left:calc(var(--pl) + var(--pw) - 38px);width:36px;height:36px;top:calc(var(--pt) + var(--ph)/2 - 18px)}}
+/* The words are sized from his photo: beside him they match its height, under him his name matches its width */
+@media not all and (max-aspect-ratio:21/20){#home{padding-block:0;padding-left:var(--wl)}#home .box{max-width:none;translate:0 var(--ty)}h1{width:min-content;font-size:calc(118px*var(--t))}.who{font-size:max(12px,27px*var(--t));margin-top:calc(28px*var(--t));line-height:1.42}.edu,.con{font-size:max(11.5px,23.5px*var(--t));margin-top:calc(25px*var(--t));line-height:1.48}}
+@media(max-aspect-ratio:21/20){h1{font-size:calc(50px*var(--t));white-space:nowrap}.who{font-size:calc(17px*var(--t))}.edu,.con{font-size:calc(15.8px*var(--t))}.who,.edu,.con{margin-top:calc(8px*var(--t))}}
+@media(max-width:480px) and (min-aspect-ratio:21/20){#home{padding-left:14px;padding-right:8px}#home .box{translate:none;max-width:calc(var(--pl) - 22px)}h1{font-size:25px;width:min-content}.who{font-size:11.5px;margin-top:8px}.edu{display:none}.con{font-size:12px;margin-top:8px}#say{font-size:11px;padding:3px 40px 3px 7px}#say b{font-size:12px}#ball{left:calc(var(--pl) + var(--pw) - 38px);width:36px;height:36px;top:calc(var(--pt) + var(--ph)/2 - 18px)}}
 /* Half open. One half is his, the other is the lake */
 #deck{display:none}#bend{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border-radius:3px;background:#EEF3F3D9;color:#0E2027;font-weight:500;pointer-events:auto}#bend[hidden]{display:none}
-body.fold #home{padding:0;overflow:hidden}body.fold #say{display:none}
+body.fold #home .box{translate:none}body.fold #home{padding:0;overflow:hidden}body.fold #say{display:none}
 body.fold #home::before{content:"";position:absolute;z-index:-1;opacity:1;inset:var(--gt) auto auto var(--gl);width:var(--gw);height:var(--gh);background:linear-gradient(90deg,#DDE4E4B8 0,#DDE4E494 45%,#DDE4E420);-webkit-mask:linear-gradient(#0000,#000 22%);mask:linear-gradient(#0000,#000 22%)}body.fold.dark #home::before{background:linear-gradient(90deg,#0A1620B8 0,#0A162094 45%,#0A162030)}body.fold.lap:not(.beside) #home::before{background:#DDE4E4B8}body.fold.lap:not(.beside).dark #home::before{background:#0A1620B8}
 body.fold:is(.book,.three) #home::before{background:none!important}
 body.fold #home .box{position:fixed;left:var(--bl);top:var(--bt);width:var(--bw);max-width:none;min-height:var(--bh);display:flex;flex-direction:column;justify-content:center}
