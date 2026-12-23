@@ -172,18 +172,14 @@ const water = new T.Mesh(new T.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), 
 fragmentShader: 'varying vec3 w; uniform sampler2D ref; uniform vec2 res, surge; uniform vec3 deep; uniform vec4 drops[6]; uniform float time2, level, look;' + SKY + `
 void main(){ vec3 V = w - cameraPosition; float d = length(V); V /= d; float dep = clamp(-V.y * 3.2, 0., 1.); vec2 p = vec2(w.x / max(-V.z * d, .2), log(d) * 1.15);
 float n1 = ns(p * vec2(.32,.80) + vec2(time * .004, time * .007)) - .5, n2 = ns(p * vec2(.85,2.5) - vec2(time * .006, -time * .012)) - .5, n3 = ns(p * vec2(1.9,6.2) + vec2(-time * .009, time * .021)) - .5;
-vec2 n = vec2(n1 * .85 + n2 * .55 + n3 * .40, n2 * .55 + n3 * .75) * vec2(.030,.022) * mix(.30, 1.5, dep); float shine = 0., keep = 1.;
+vec2 n = vec2(n1 * .85 + n2 * .55 + n3 * .40, n2 * .55 + n3 * .75) * vec2(.030,.022) * mix(.30, 1.5, dep); float shine = 0.;
 if (look < .5) { vec2 q = w.xz; vec2 o = vec2(ns(q * vec2(.05,.16) + time * .004), ns(q * vec2(.06,.13) - time * .005 + .4)) - .5; o += (vec2(ns(q * .43 + time * .013), ns(q * .39 - time * .011)) - .5) * .4; n = o * vec2(.012,.045) * (.35 + 1. / (1. + d * .05)); }
-else if (look < 1.5) { }
-else if (look < 2.5) n *= .10;
-else if (look < 3.5) { float b = log(d) * 21., id = floor(b), fb = fract(b), h = ns(vec2(id * .173 + time * .010, id * .311)), m = ns(vec2(p.x * .75 + id * .37, id * .23 + time * .012)); n = vec2((h - .5) * .085 * (.15 + dep), 0.); keep = smoothstep(.30, .52, m + .20 * (1. - dep)) * smoothstep(.0, .16, fb) * smoothstep(1., .80, fb); keep = mix(1., keep, smoothstep(.0, .16, dep)); }
-else n *= vec2(.55, .2);
+
 for (int i = 0; i < 6; i++) { vec4 q = drops[i]; float a = time2 - q.z; if (a < 0. || a > 3.4) continue; vec2 r = (w.xz - q.xy) / q.w; float l = length(r) + .0001, x = l - a * .62; float h = sin(x * 26.) * exp(-x * x * 34.) * exp(-a * 1.35) * smoothstep(0., .12, a); n += r / l * h * vec2(.016,.030); shine += max(h, 0.) * .5; }
 float fr = log(d) - surge.x, wv = exp(-fr * fr * 22.) * surge.y; n.y += sin(fr * 19.) * wv * .040; shine += wv * (.5 + .5 * sin(fr * 19.)) * .55;
 vec2 uv = gl_FragCoord.xy / res; uv.y = 1. - uv.y; vec2 at = clamp(uv + n, .001, .999); vec3 r = texture2D(ref, at).rgb * .5 + texture2D(ref, clamp(at + vec2(0., .0016 + .0030 * dep), .001, .999)).rgb * .25 + texture2D(ref, clamp(at - vec2(0., .0016 + .0030 * dep), .001, .999)).rgb * .25;
-if (look > 3.5) { r = vec3(0.); float sum = 0.; for (int i = 0; i < 13; i++) { float k = (float(i) - 6.) / 6., g = exp(-k * k * 2.2); r += min(texture2D(ref, clamp(at + vec2(0., k * (.012 + .085 * dep)), .001, .999)).rgb, 3.) * g; sum += g; } r /= sum; }
 float f = .06 + .94 * pow(1. - abs(V.y), 4.); vec3 c = mix(deep, r * vec3(.90,.94,.97), clamp(f + .16, 0., 1.));
-vec3 h = sky(normalize(vec3(V.x, .004, V.z))); if (keep < .999) c = mix(mix(deep, h, .42), c, keep); c = mix(c, h, 1. - exp(-d * .0042)); c += (h * .9 + .06) * shine * .55; gl_FragColor = vec4(c, 1.); }` }));
+vec3 h = sky(normalize(vec3(V.x, .004, V.z))); c = mix(c, h, 1. - exp(-d * .0042)); c += (h * .9 + .06) * shine * .55; gl_FragColor = vec4(c, 1.); }` }));
 water.frustumCulled = false; water.renderOrder = 1; scene.add(water);
 
 const flat = new T.Scene(), ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), tri = new T.Mesh(new T.PlaneGeometry(2, 2)); tri.frustumCulled = false; flat.add(tri);
