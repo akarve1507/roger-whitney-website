@@ -59,3 +59,12 @@ Personal and family matters found in course files are not recorded here and must
 
 ## Years at SDSU
 Anusha, 22 December 2026: he completed 42 years at SDSU. This fits a 1985 start (SDSU catalog faculty list), with 2026-27 as his 42nd academic year.
+
+## SDSU catalogs, read 22 December 2026
+Base: https://caa.sdsu.edu/_resources/files/curriculum/
+- General Catalog 1986-1987, p. 600: "WHITNEY, ROGER E. (1985)", Associate Professor of Mathematical Sciences. p. 431: listed among Mathematics associate professors. (general-catalog-archive/1980s/1986-1987-catalog-and-announcement-of-courses.pdf)
+- Graduate Bulletin 1988-1989, p. 285: listed under Computer Science, Associate Professor of Mathematical Sciences. (graduate-bulletin-archive/1980s/1988-1989-graduate-bulletin.pdf)
+- Computer science courses carried Mathematics numbers in the 1986-87 and 1988-89 books. The 1989-90 bulletin uses Computer Science numbers and prints the old ones, e.g. CS 560 "Formerly numbered Mathematics 578" (p. 302). (graduate-bulletin-archive/1990s/1989-1990-graduate-bulletin.pdf)
+- Mathematics 372 Programming Languages (1986-87, p. 439) looks like the earlier CS 320. Inferred from the title.
+- These books do not say who taught which course. No course by him found for fall 1985 to spring 1990.
+- Not opened: SDSU Syllabus Collection, digitalcollections.sdsu.edu. A search result shows 77 Computer Science items under "Whitney, Roger E."; dates unknown.
