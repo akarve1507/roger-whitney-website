@@ -164,28 +164,42 @@ float hz = 1. - exp(-dist * .0042); col = mix(col, back * a, hz * .5 * (1. - .7 
 float o = 1. - .82 * hot.y; gl_FragColor = vec4(col * o, a * o); }` });
 mesh = new T.InstancedMesh(g, glass, N); mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.boundingSphere = new T.Sphere(new T.Vector3(), 1e4); mesh.renderOrder = 5; scene.add(mesh); const twin = new T.InstancedMesh(g, glass, N); twin.frustumCulled = false; twin.instanceMatrix.setUsage(T.DynamicDrawUsage); twin.renderOrder = 5; twin.visible = false; scene.add(twin); let whole = 0, drift = 0;
 
-const pool = Array.from({ length: 6 }, () => new T.Vector4(0, 0, -99, 1)), surge = new T.Vector2(9, 0), clockU = { value: 0 }, levelU = { value: .5 }, lookU = { value: 0 }, midU = { value: .5 }; setWater = (n) => { lookU.value = n; }; let nextDrop = 0, lastDrop = -9; const ground = new T.Vector3();
-const drip = (x, y) => { if (calm.matches || now - lastDrop < .16) return; aim.setFromCamera(seen.tmp.set(x, y), cam); const v = aim.ray.direction; if (v.y > -.012) return; const k = -aim.ray.origin.y / v.y; ground.copy(aim.ray.origin).addScaledVector(v, k); pool[nextDrop].set(ground.x, ground.z, now, clamp(k * .42, .8, 9)); nextDrop = (nextDrop + 1) % 6; lastDrop = now; };
-addEventListener('pointermove', (e) => { if (tab === 'home' && mode !== 'film') drip(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); }, { passive: true }); addEventListener('pointerdown', (e) => { if (tab === 'home') { lastDrop = -9; drip(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); } }, { passive: true });
+/* The pond: a height field that obeys the wave equation. Waves add, cross, bend round the finger and die out */
+const pondPx = new T.Vector2(1, 1), pondU = { value: null }, pondExt = new T.Vector2(1, 1), levelU = { value: .5 }, lookU = { value: 0 }; setWater = (n) => { lookU.value = n; };
+const finger = { u: 0, v: 0, on: 0, push: 0, last: -9, px: 0, py: 0, seen: false }; let pondA = null, pondB = null, debt = 0, beat = 0, sweep = -9;
+const toPond = (x, y) => { const wh = 1 - levelU.value; return [(x + .08) / 1.16, (y - levelU.value) / (wh * 1.12)]; };
+const touch = (e, tap) => { if (tab !== 'home' || mode === 'film' || calm.matches) return; const [u, v] = toPond(e.clientX / innerWidth, e.clientY / innerHeight); if (v < .03) { finger.on = 0; finger.seen = false; return; } const dx = (u - finger.u) * pondExt.x, dy = (v - finger.v) * pondExt.y, move = finger.seen ? Math.hypot(dx, dy) : 0; finger.u = u; finger.v = v; finger.seen = true; finger.on = 1; finger.last = now; finger.push = Math.min(1, finger.push + move * 13 + (tap ? 1.2 : 0)); };
+addEventListener('pointermove', (e) => touch(e, false), { passive: true }); addEventListener('pointerdown', (e) => touch(e, true), { passive: true }); addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') finger.on = 0; }, { passive: true }); document.addEventListener('pointerleave', () => { finger.on = 0; });
 const HF = { type: T.HalfFloatType }, full = new T.WebGLRenderTarget(4, 4, { ...HF, samples: 4 }), ref = new T.WebGLRenderTarget(4, 4, { ...HF, samples: phone ? 0 : 2 }), b1 = new T.WebGLRenderTarget(4, 4, { ...HF, depthBuffer: false }), b2 = b1.clone();
-const water = new T.Mesh(new T.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { ...shared, ref: { value: ref.texture }, drops: { value: pool }, surge: { value: surge }, time2: clockU, level: levelU, look: lookU, mid: midU, res: { value: new T.Vector2() } }, vertexShader: 'varying vec3 w; void main(){ w = position + vec3(cameraPosition.x, 0., cameraPosition.z); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }',
-fragmentShader: 'varying vec3 w; uniform sampler2D ref; uniform vec2 res, surge; uniform vec3 deep; uniform vec4 drops[6]; uniform float time2, level, look, mid;' + SKY + `
+const water = new T.Mesh(new T.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { ...shared, ref: { value: ref.texture }, pond: pondU, pondPx: { value: pondPx }, level: levelU, look: lookU, res: { value: new T.Vector2() } }, vertexShader: 'varying vec3 w; void main(){ w = position + vec3(cameraPosition.x, 0., cameraPosition.z); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }',
+fragmentShader: 'varying vec3 w; uniform sampler2D ref; uniform vec2 res, pondPx; uniform sampler2D pond; uniform vec3 deep; uniform float level, look;' + SKY + `
 void main(){ vec3 V = w - cameraPosition; float d = length(V); V /= d; float dep = clamp(-V.y * 3.2, 0., 1.); vec2 p = vec2(w.x / max(-V.z * d, .2), log(d) * 1.15);
 float n1 = ns(p * vec2(.32,.80) + vec2(time * .004, time * .007)) - .5, n2 = ns(p * vec2(.85,2.5) - vec2(time * .006, -time * .012)) - .5, n3 = ns(p * vec2(1.9,6.2) + vec2(-time * .009, time * .021)) - .5;
-vec2 n = vec2(n1 * .85 + n2 * .55 + n3 * .40, n2 * .55 + n3 * .75) * vec2(.030,.022) * mix(.30, 1.5, dep); float shine = 0.;
+vec2 n = vec2(n1 * .85 + n2 * .55 + n3 * .40, n2 * .55 + n3 * .75) * vec2(.030,.022) * mix(.30, 1.5, dep); float shine = 0., shade = 0.;
 if (look < .5) { vec2 q = w.xz; vec2 o = vec2(ns(q * vec2(.05,.16) + time * .004), ns(q * vec2(.06,.13) - time * .005 + .4)) - .5; o += (vec2(ns(q * .43 + time * .013), ns(q * .39 - time * .011)) - .5) * .4; n = o * vec2(.012,.045) * (.35 + 1. / (1. + d * .05)); }
 
-for (int i = 0; i < 6; i++) { vec4 q = drops[i]; float a = time2 - q.z; if (a < 0. || a > 3.4) continue; vec2 r = (w.xz - q.xy) / q.w; float l = length(r) + .0001, x = l - a * .62; float h = sin(x * 26.) * exp(-x * x * 34.) * exp(-a * 1.35) * smoothstep(0., .12, a); n += r / l * h * vec2(.016,.030); shine += max(h, 0.) * .5; }
-float fr = log(d) - surge.x, wv = exp(-fr * fr * 22.) * surge.y; n.y += sin(fr * 19.) * wv * .040; shine += wv * (.5 + .5 * sin(fr * 19.)) * .55;
-if (look > 1.5 && look < 2.5) n *= .55;
-if (look > 2.5) { n *= .35; vec2 q = vec2((gl_FragCoord.x / res.x - mid) * res.x / res.y, (gl_FragCoord.y / res.y - (1. - level) + .035) * 3.6); float l = length(q) + .0001, ph = l * 58. - time2 * 2.1, a = smoothstep(.02, .16, l) * exp(-l * 1.05) * smoothstep(0., .10, dep + .04); float h = sin(ph + n1 * 1.6); n += q / l * h * a * vec2(.016,.020); shine += pow(max(h, 0.), 6.) * a * .55; }
+if (look > 1.5 && look < 2.5) n *= .55; if (look > 2.5) n *= .30;
+{ vec2 sc = gl_FragCoord.xy / res; vec2 g = vec2((sc.x + .08) / 1.16, ((1. - level) - sc.y) / ((1. - level) * 1.12)); float fd = smoothstep(.0, .10, g.y); vec2 e = pondPx * 1.5;
+float hx = texture2D(pond, g + vec2(e.x, 0.)).r - texture2D(pond, g - vec2(e.x, 0.)).r, hy = texture2D(pond, g + vec2(0., e.y)).r - texture2D(pond, g - vec2(0., e.y)).r; vec2 sl = vec2(hx, hy) * 3.4; sl = sl / (1. + length(sl) * .85) * fd; n += sl * vec2(.042,.052); float li = dot(sl, vec2(.62,-.78)); shine += pow(clamp(li * 1.15, 0., 1.), 1.4) * .95; shade = clamp(-li * .62, 0., .50); }
 vec2 uv = gl_FragCoord.xy / res; uv.y = 1. - uv.y; vec2 at = clamp(uv + n, .001, .999); vec3 r = texture2D(ref, at).rgb * .5 + texture2D(ref, clamp(at + vec2(0., .0016 + .0030 * dep), .001, .999)).rgb * .25 + texture2D(ref, clamp(at - vec2(0., .0016 + .0030 * dep), .001, .999)).rgb * .25;
 float f = .06 + .94 * pow(1. - abs(V.y), 4.); vec3 c = mix(deep, r * vec3(.90,.94,.97), clamp(f + .16, 0., 1.));
-vec3 h = sky(normalize(vec3(V.x, .004, V.z))); c = mix(c, h, 1. - exp(-d * .0042)); c += (h * .9 + .06) * shine * .55; gl_FragColor = vec4(c, 1.); }` }));
+vec3 h = sky(normalize(vec3(V.x, .004, V.z))); c = mix(c, h, 1. - exp(-d * .0042)); c = c * (1. - shade) + (h * .9 + .05) * shine * .55; gl_FragColor = vec4(c, 1.); }` }));
 water.frustumCulled = false; water.renderOrder = 1; scene.add(water);
 
 const flat = new T.Scene(), ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), tri = new T.Mesh(new T.PlaneGeometry(2, 2)); tri.frustumCulled = false; flat.add(tri);
 const VS = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }', pass = (fragmentShader, uniforms) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader, uniforms, depthTest: false, depthWrite: false });
+const mPond = pass(`varying vec2 v; uniform sampler2D s; uniform vec2 px, ext; uniform vec4 fin, src; uniform float row;
+void main(){ vec2 c = texture2D(s, v).rg; float h = c.r, q = c.g, N = texture2D(s, v + vec2(0., px.y)).r, S = texture2D(s, v - vec2(0., px.y)).r, E = texture2D(s, v + vec2(px.x, 0.)).r, W = texture2D(s, v - vec2(px.x, 0.)).r;
+q += .36 * (N + S + E + W - 4. * h); q *= .9982;
+q += src.z * exp(-dot((v - src.xy) * ext, (v - src.xy) * ext) / (src.w * src.w));
+q += row * exp(-pow((v.y - .10) * ext.y / .030, 2.)) * (.8 + .2 * sin(v.x * 23.));
+vec2 d = (v - fin.xy) * ext; float r2 = dot(d, d); q -= fin.w * exp(-r2 / (.030 * .030));
+h += q; float m = fin.z * smoothstep(.046, .030, sqrt(r2)); h *= 1. - .85 * m; q *= 1. - .85 * m;
+vec2 b = min(v, 1. - v) * ext; float k = smoothstep(0., .11, min(b.x, b.y)); q *= mix(.86, 1., k); h *= mix(.955, .9994, k); gl_FragColor = vec4(clamp(h, -4., 4.), clamp(q, -2., 2.), 0., 1.); }`, { s: { value: null }, px: { value: pondPx }, ext: { value: pondExt }, fin: { value: new T.Vector4() }, src: { value: new T.Vector4(.5, .15, 0, .02) }, row: { value: 0 } });
+const mStill = pass('void main(){ gl_FragColor = vec4(0.); }', {});
+const digPond = () => { const wh = (1 - base().ey) / 2; pondExt.set(1.16 * W / H, wh * 1.12 * 3.6); const cell = Math.max(.0044, pondExt.x / 460), nx = Math.max(64, Math.round(pondExt.x / cell)), ny = Math.max(48, Math.round(pondExt.y / cell)); [pondA, pondB].forEach((r) => r && r.dispose()); const o2 = { ...HF, depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter }; pondA = new T.WebGLRenderTarget(nx, ny, o2); pondB = new T.WebGLRenderTarget(nx, ny, o2); pondPx.set(1 / nx, 1 / ny); run(mStill, pondA); run(mStill, pondB); pondU.value = pondA.texture; };
+const flow = (dt) => { if (calm.matches || !pondA) return; if (now - finger.last > 5) finger.on = 0; debt = Math.min(debt + dt * 60, 4); const u = mPond.uniforms, f = api.frame(), at = toPond((f.left + f.width / 2) / W, (f.bottom + 4 + Math.max(52, f.unit * 1.05) + 40) / H);
+while (debt >= 1) { debt--; beat += 1 / 60; u.s.value = pondA.texture; u.src.value.set(at[0], Math.max(.06, at[1]), water0 === 3 && locked && tab === 'home' ? Math.sin(beat * 6.283 * 1.15) * .115 : 0, .020); u.fin.value.set(finger.u, finger.v, finger.on * (finger.push < .25 ? 1 : .35), finger.push * .30); finger.push *= .80; const a = now - lockAt; u.row.value = locked && a > .3 && a < .5 && sweep !== lockAt ? (flash > .5 ? .05 : .018) : 0; if (a >= .5) sweep = lockAt; run(mPond, pondB); [pondA, pondB] = [pondB, pondA]; } pondU.value = pondA.texture; };
 const mHot = pass('varying vec2 v; uniform sampler2D s; void main(){ vec3 c = min(texture2D(s, v).rgb, 14.); gl_FragColor = vec4(c * smoothstep(1.3, 3., max(c.r, c.g)), 1.); }', { s: { value: full.texture } });
 const mBlur = pass('varying vec2 v; uniform sampler2D s; uniform vec2 d; void main(){ vec3 c = texture2D(s, v).rgb * .227; c += (texture2D(s, v + d * 1.385).rgb + texture2D(s, v - d * 1.385).rgb) * .316; c += (texture2D(s, v + d * 3.231).rgb + texture2D(s, v - d * 3.231).rgb) * .0703; gl_FragColor = vec4(c, 1.); }', { s: { value: null }, d: { value: new T.Vector2() } });
 const mOut = pass(`varying vec2 v; uniform sampler2D s, b; uniform float t, white, fade, asp;
@@ -197,7 +211,7 @@ const run = (m, to) => { tri.material = m; gl.setRenderTarget(to); gl.render(fla
 
 setSky = (n) => { const v = shared.scene.value; if (n === v.y) return; v.set(v.z > .5 ? v.y : v.x, n, 0); };
 let scale = Math.min(devicePixelRatio || 1, phone ? 1.6 : 1.5), slow = 0, W = 1, H = 1, dirty = true;
-const size = () => { W = stage.clientWidth; H = stage.clientHeight; const w = Math.round(W * scale), h = Math.round(H * scale); gl.setSize(w, h, false); full.setSize(w, h); ref.setSize(Math.round(w * (phone ? .5 : .75)), Math.round(h * (phone ? .5 : .75))); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); water.material.uniforms.res.value.set(w, h); mOut.uniforms.asp.value = W / H; };
+const size = () => { W = stage.clientWidth; H = stage.clientHeight; const w = Math.round(W * scale), h = Math.round(H * scale); gl.setSize(w, h, false); full.setSize(w, h); ref.setSize(Math.round(w * (phone ? .5 : .75)), Math.round(h * (phone ? .5 : .75))); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); water.material.uniforms.res.value.set(w, h); mOut.uniforms.asp.value = W / H; digPond(); };
 
 /* The camera never tilts: like a view camera, it shifts the lens instead */
 const shot = { x: 0, y: .5, z: 0, yaw: 0, half: .42, ex: 0, ey: .74 }, base = () => { const as = W / H, wide = as > 1.05, half = Math.max(.43, .262 / as); const mid = (BOTTOM + 7 - EYE.y) / D; return wide ? { half: half * 1.04, ex: .38, ey: mid / (half * 1.04) - .17 } : { half: Math.max(half, .27 / Math.max(.3, 1 - 364 / H)), ex: 0, ey: (mid + 7 / D) / Math.max(half, .27 / Math.max(.3, 1 - 364 / H)) - .95 }; };
@@ -230,7 +244,7 @@ const sc = shared.scene.value; if (sc.z < 1) sc.z = jump ? 1 : Math.min(1, sc.z 
 glass.uniforms.noct.value = mix(glass.uniforms.noct.value, TINT[sc.y] ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 3));
 if (TINT[sc.y]) glass.uniforms.hue.value.forEach((v, n) => v.lerp(o.position.set(...TINT[sc.y][n]), jump || glass.uniforms.noct.value < .05 ? 1 : 1 - Math.exp(-dt * 3)));
 if (sc.y === 1) { const v = shared.wipe.value; let ax = -.22 + Math.sin(t * .21) * .42, ay = .10 + Math.sin(t * .33) * .05, st = .75; if (seen.on) { aim.setFromCamera(seen.at, cam); const d = aim.ray.direction; ax = Math.atan2(d.x, -d.z); ay = Math.abs(d.y); st = 1; } const k = jump ? 1 : 1 - Math.exp(-dt * (seen.on ? 5 : 1.2)); v.x = mix(v.x, ax, k); v.y = mix(v.y, ay, k); v.z = mix(v.z, st, jump ? 1 : 1 - Math.exp(-dt * 2)); }
-clockU.value = t; levelU.value = (1 + shot.ey) / 2; midU.value = (1 + shot.ex) / 2; { const a = locked ? t - lockAt : 99; surge.set(Math.log(24) - clamp((a - .25) / 3.4) * 3.6, jump || a > 4 ? 0 : (flash > .5 ? 1 : .35) * ease((a - .2) / .4) * (1 - ease((a - 2.6) / 1.3))); }
+levelU.value = (1 + shot.ey) / 2;
 shared.trail.value = sc.y !== 4 ? 0 : jump ? 2 : sc.z < .5 ? 0 : Math.min(2, shared.trail.value + dt / 7);
 const pk = shared.peak.value, yr = hover >= 0 && sc.y === 3 ? PEAK[C[hover][0]] : null; if (yr != null) pk.x = pk.y < .04 ? yr : mix(pk.x, yr, 1 - Math.exp(-dt * 9)); pk.y = mix(pk.y, yr != null ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 6));
 const posed = tab === 'home' && mode === 'film' && style ? POSE[style] : null, err = posed ? 0 : tab === 'home' ? clamp(Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 9) : 0, F = FORM[tab];
@@ -255,7 +269,8 @@ U.ink.value = mix(U.ink.value, tab === 'home' ? 1 : 0, kk); U.lit.value = mix(U.
 mOut.uniforms.white.value = jump || L < 0 ? 0 : L < .5 ? ease(L / .5) * flash : flash * Math.pow(1 - clamp((L - .5) / 2.6), 2.2); mOut.uniforms.fade.value = jump ? 1 : mode === 'film' ? ease((style ? clock : t - t0) / 1.6) : 1;
 cam.position.set(shot.x, shot.y, shot.z); cam.rotation.set(0, shot.yaw, 0); cam.updateMatrixWorld(); lens(cam, shot.ey); mir.position.set(shot.x, -shot.y, shot.z); mir.rotation.set(0, shot.yaw, 0); mir.updateMatrixWorld(); sq0 = mix(sq0, [1, 1.95, 1.75, 1.75][water0], jump ? 1 : 1 - Math.exp(-dt * 6)); lens(mir, -shot.ey, sq0); dome.position.copy(cam.position); shared.time.value = calm.matches ? 0 : t;
 };
-const draw = (t) => {
+const draw = (t, dt = 1 / 30) => {
+flow(dt);
 water.visible = false; mesh.visible = false; twin.visible = true; dome.position.copy(mir.position); gl.setRenderTarget(ref); gl.clear(); gl.render(scene, mir);
 water.visible = true; mesh.visible = true; twin.visible = false; dome.position.copy(cam.position); gl.setRenderTarget(full); gl.clear(); gl.render(scene, cam);
 run(mHot, b1); for (const k of [1, 2.5, 5]) { mBlur.uniforms.s.value = b1.texture; mBlur.uniforms.d.value.set(k / b1.width, 0); run(mBlur, b2); mBlur.uniforms.s.value = b2.texture; mBlur.uniforms.d.value.set(0, k / b1.height); run(mBlur, b1); }
@@ -263,9 +278,10 @@ mOut.uniforms.t.value = calm.matches ? 0 : t % 10; run(mOut, null);
 };
 let last = 0;
 const loop = (ms) => { rAF = requestAnimationFrame(loop); if (document.hidden || api.paused) { last = ms; return; } const dt = Math.min(.06, (ms - last) / 1000 || .016); const real = (ms - last) / 1000; last = ms; now += dt;
-update(now, dt); draw(now); if (real > .03) slow++; else slow = Math.max(0, slow - .5); if (slow > 40 && scale > .7) { scale *= .82; slow = 0; size(); } };
-api.step = (sec, fps = 20) => { for (let i = 0; i < sec * fps; i++) { now += 1 / fps; update(now, 1 / fps); } draw(now); };
+update(now, dt); draw(now, dt); if (real > .03) slow++; else slow = Math.max(0, slow - .5); if (slow > 40 && scale > .7) { scale *= .82; slow = 0; size(); } };
+api.step = (sec, fps = 20) => { for (let i = 0; i < sec * fps; i++) { now += 1 / fps; update(now, 1 / fps); for (let k = 0; k < 60 / fps; k += 4) flow(Math.min(4, 60 / fps - k) / 60); } draw(now, 0); };
 api.frame = () => { const b = base(), hw = 3.5 * PW / D / (b.half * W / H), lo = (BOTTOM - EYE.y) / D / b.half - b.ey; return { left: (b.ex - hw + 1) / 2 * W, width: hw * W, bottom: (1 - lo) / 2 * H, unit: 1 / D / b.half / 2 * H }; };
+api.pond = (cx, cy) => { const [u, v] = toPond(cx / W, cy / H), n = pondA.width, m = pondA.height, b = new Uint16Array(4), out = []; for (let i = -6; i <= 6; i++) { gl.readRenderTargetPixels(pondA, clamp(Math.round(u * n) + i * 6, 0, n - 1), clamp(Math.round(v * m), 0, m - 1), 1, 1, b); out.push(+T.DataUtils.fromHalfFloat(b[0]).toFixed(3)); } return { grid: [n, m], finger: { ...finger }, out }; };
 api.info = () => ({ mode, locked, tab, off: off.toArray(), scale });
 new ResizeObserver(() => { size(); onEvent('size'); }).observe(stage); size();
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(rAF); stage.classList.add('flat'); });
