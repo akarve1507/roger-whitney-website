@@ -4,7 +4,7 @@ with P() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);c=b.new_context(viewport={'width':1470,'height':840});c.add_init_script(path='/tmp/mockdb.js');g=c.new_page();g.set_default_timeout(15000);g.on('pageerror',lambda e:print('ERR',e));g.route('**/fonts.googleapis.com/**',lambda r:r.abort());g.route('**/_blob/*',lambda r:r.fulfill(path='/tmp/place.jpg'))
     f=lambda:next(x for x in g.frames if 'home.html' in x.url or 'page.html' in x.url);D=lambda:json.loads(g.evaluate("__db()['site/draft'].json"))
     g.goto('http://localhost:8310/index.html');g.wait_for_timeout(5000);f().evaluate("World.paused=true;World.step(18,3)")
-    g.click('.site >> nth=0');g.wait_for_timeout(900);f().evaluate("World.paused=true;World.step(6,3)")
+    g.click('.site >> nth=0');g.wait_for_timeout(6000);f().evaluate("World.paused=true;World.step(6,3)")
     B=lambda:g.locator('#shell').bounding_box()
     def at(x,y): q=B();return q['x']+q['width']*x,q['y']+q['height']*y
     g.mouse.click(*at(.40,.08),button='right');g.wait_for_timeout(400);print('menu:',g.inner_text('#menu').replace('\n',' | '));g.screenshot(path='/tmp/r1.png')

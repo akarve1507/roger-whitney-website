@@ -68,3 +68,10 @@ Kind to him
 
 Leave out: CV builder, join requests, second lab site, 14 colour themes, layouts, writing check on style words, counting numbers, map, automatic news stories, hosting zip card.
 New here: course files by semester.
+
+## Built, 23 December 2026 (design round two)
+- He works inside his own sky; the room changes with the sky he picks. First screen with both websites, menu made from data (websites, their parts, their pages), log-in door.
+- Click to edit, right click to add (text, box, photo, button), drag to place, separate place for phones, own pages from six kinds of block, course files, drafts, publish all or one, history with undo, two windows, fonts, five pictures.
+- Not real yet: the password (needs hosting), messages, visitors seeing what is published (the public page is a separate copy until hosting).
+- Five pictures: him in the middle; left SDSU seal (check the university's rules before the site is public), right the walk, up the lighthouse, down his "for each student" code. Wanted: photos of him straight, from his left side and from his right side, same day, same light.
+- Next page: Courses (years as a city on the water, search lights the windows). Built, not reachable from Home yet.
