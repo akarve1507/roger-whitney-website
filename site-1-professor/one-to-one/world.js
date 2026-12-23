@@ -58,7 +58,7 @@ float r = ridge(az, .062, .13), h = .015 + .62 * r * r * r + .05 * r, k = smooth
 r = ridge(az, .085, .57); h = .006 + .17 * r * r + .03 * r; c = mix(c, mix(vec3(.27,.38,.48), vec3(.66,.64,.64), smoothstep(.07, 0., d.y) * .75), smoothstep(.0014, -.0014, d.y - h)); h = .003 + .030 * ridge(az, .20, .81); return mix(c, vec3(.17,.26,.32), smoothstep(.0012, -.0012, d.y - h) * .8); }
 vec3 night(vec3 d, float e, float mu){ float az = atan(d.x, -d.z), el = asin(clamp(d.y, -1., 1.)); vec3 c = mix(vec3(.040,.070,.115), vec3(.0065,.015,.034), smoothstep(0., .30, e)); c = mix(c, vec3(.002,.005,.014), smoothstep(.25, .9, e)); c += vec3(.10,.06,.035) * exp(-e * 26.) * .5;
 float band = exp(-pow((el - .62 - az * .55) * 3.4, 2.)); float dust = ns(vec2(az * .5, el * .7)) * ns(vec2(az * 1.3 + .3, el * 1.9)); c += vec3(.05,.058,.085) * band * dust * 1.5;
-for (int i = 0; i < 2; i++) { float s = i == 0 ? 62. : 128.; vec2 g = vec2(az, el) * s, id = floor(g), f = fract(g) - .5; float h = hs(id + float(i) * 17.); vec2 o = vec2(hs(id + 3.1), hs(id + 7.7)) * .6 - .3; float on = step(i == 0 ? .94 : .91 - band * .14, h); c += on * mix(vec3(.75,.86,1.), vec3(1.,.88,.7), hs(id + 1.3)) * smoothstep(i == 0 ? .10 : .13, 0., length(f - o)) * (i == 0 ? 2.6 : .85) * (.75 + .25 * sin(time * 1.6 + h * 90.)) * smoothstep(.015, .10, e); }
+for (int i = 0; i < 2; i++) { float s = i == 0 ? 62. : 128.; vec2 g = vec2(az, el) * s, id = floor(g), f = fract(g) - .5; float h = hs(id + float(i) * 17.); vec2 o = vec2(hs(id + 3.1), hs(id + 7.7)) * .6 - .3; float on = step(i == 0 ? .94 : .91 - band * .14, h); c += on * mix(vec3(.75,.86,1.), vec3(1.,.88,.7), hs(id + 1.3)) * smoothstep(i == 0 ? .10 : .13, 0., length(f - o)) * (i == 0 ? 2.6 : .85) * (.75 + .25 * sin(time * 1.6 + h * 90.)) * smoothstep(.015, .10, e) * (1. - .92 * smoothstep(-.20, -.32, az) * smoothstep(.62, .42, el)); }
 c += vec3(.55,.68,.90) * (pow(mu, 16.) * .055 + pow(mu, 180.) * .24); float m = smoothstep(.99955, .99966, mu); c = mix(c, vec3(2.3,2.3,2.15) * (.72 + .5 * ns(d.xy * 3.4)), m);
 return mix(c, vec3(.0025,.005,.009), smoothstep(.0014, -.0014, d.y - .008 - .034 * ridge(az, .24, .5))); }
 vec3 dawn(vec3 d);
@@ -109,10 +109,10 @@ dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
 const g = new T.BoxGeometry(1, 1, 1); const inst = (n, s) => { const a = new T.InstancedBufferAttribute(new Float32Array(N * s), s); a.setUsage(T.DynamicDrawUsage); g.setAttribute(n, a); return a; };
 const aId = inst('aId', 1), aHot = inst('aHot', 2);
 glass = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation,
-uniforms: { ...shared, portrait: { value: portrait }, letters: { value: letters }, ink: { value: 1 }, etch: { value: 1 }, lit: { value: 0 }, body: { value: 1 }, dusk: { value: 0 }, draw: { value: -1 } },
+uniforms: { ...shared, portrait: { value: portrait }, letters: { value: letters }, ink: { value: 1 }, etch: { value: 1 }, lit: { value: 0 }, body: { value: 1 }, dusk: { value: 0 }, draw: { value: -1 }, noct: { value: 0 } },
 vertexShader: `attribute float aId; attribute vec2 aHot; varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id;
 void main(){ mat4 m = modelMatrix * instanceMatrix; vec4 w = m * vec4(position,1.); wP = w.xyz; lN = normal; wN = normalize(mat3(m) * normal); vU = uv; id = aId; hot = aHot; gl_Position = projectionMatrix * viewMatrix * w; }`,
-fragmentShader: `varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id; uniform sampler2D portrait, letters; uniform float ink, etch, lit, body, dusk, draw;` + SKY + `
+fragmentShader: `varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id; uniform sampler2D portrait, letters; uniform float ink, etch, lit, body, dusk, draw, noct;` + SKY + `
 void main(){ if (wP.y < 0.) discard; vec3 V = wP - cameraPosition; float dist = length(V); V /= dist; vec3 n = normalize(wN); if (dot(n, V) > 0.) n = -n;
 float f = .035 + .965 * pow(1. - abs(dot(n, V)), 5.); vec3 rd = reflect(V, n); rd.y = abs(rd.y); vec3 refl = sky(rd), back = sky(normalize(vec3(V.x, abs(V.y) + .02, V.z)));
 vec3 col; float a; float face = step(.5, abs(lN.z));
@@ -132,6 +132,11 @@ vec3 tint = vec3(.62,.84,.82);
 col = milk * frost + refl * f * 1.1 + tint * back * .06 * body; a = clamp(frost + f * .7 + .11 * body, 0., 1.);
 col = mix(col, vec3(.30,.62,.60) * back, rim * .55); a = mix(a, .85, rim * .55);
 col = mix(col, vec3(1.28,.70,.24), hot.x * lit * .82); a = mix(a, 1., hot.x * lit * .82);
+if (noct > .001) { float m = texture2D(portrait, P).g, lum = (pow(tone, .85) * .95 + .10) * m, t2 = lum * .96;
+float l2 = clamp((t2 - d) / max(wd * 2., .06) + .5, 0., 1.) * smoothstep(.03, .09, t2); l2 = mix(max(l2, lum * lum * .30), lum * .80, clamp(wd * 1.5 - .25, 0., .75)) * ink * smoothstep(-.012, .012, sw);
+vec3 moon = mix(vec3(.40,.58,.95), vec3(1.22,1.20,1.10), smoothstep(.12, .85, P.x)) * (.85 + .35 * lit), g = mix(vec3(.010,.024,.052), vec3(.040,.075,.135), P.x * .7 + .3 * uv.y) + refl * f * 1.2;
+g = mix(g, vec3(.46,.20,.035), hot.x * .85); moon = mix(moon, vec3(1.75,1.12,.46), hot.x); g = mix(g, vec3(.20,.31,.48), rim * .5); float ga = mix(.42, .90, lit); ga = max(ga, rim * .7);
+float nk = clamp(max(l2, t * .75), 0., 1.); g = mix(g, moon, nk); col = mix(col, g * mix(ga, 1., nk), noct); a = mix(a, mix(ga, 1., nk), noct); }
 col += vec3(1.7,1.05,.45) * beam; a = clamp(a + beam, 0., 1.);
 float du = dusk * (1. - hot.x); col = mix(col, vec3(.10,.25,.28), du); a = mix(a, 1., du); a = mix(a, 1., hot.x * dusk * 1.6); col = mix(col, vec3(1.25,1.16,1.02), hot.x * dusk * 1.6);
 float k = clamp(max(inkA, t * .9), 0., 1.); vec3 inkc = mix(vec3(.012,.026,.034), vec3(.42,.13,.012), hot.x * lit * .8); col = mix(col, inkc, k); a = mix(a, 1., k * .97);
@@ -193,6 +198,7 @@ const k = jump ? 1 : 1 - Math.exp(-dt * 6); shot.x = EYE.x + off.x; shot.y = EYE
 } else { const k = jump ? 1 : 1 - Math.exp(-dt * 2.4), c = TABCAM[tab]; shot.x = mix(shot.x, 0, k); shot.y = mix(shot.y, 2.1, k); shot.z = mix(shot.z, 0, k); shot.yaw = mix(shot.yaw, 0, k); shot.half = mix(shot.half, Math.max(.43, .2 / (W / H)), k); shot.ex = mix(shot.ex, c[0], k); shot.ey = mix(shot.ey, c[1], k); }
 
 const sc = shared.scene.value; if (sc.z < 1) sc.z = jump ? 1 : Math.min(1, sc.z + dt / 1.6); shared.deep.value.lerp(DEEP[sc.y], jump ? 1 : 1 - Math.exp(-dt * 3));
+glass.uniforms.noct.value = mix(glass.uniforms.noct.value, sc.y === 4 ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 3));
 const posed = tab === 'home' && mode === 'film' && style ? POSE[style] : null, err = posed ? 0 : tab === 'home' ? clamp(Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 9) : 0, F = FORM[tab];
 for (const p of pane) {
 if (posed) { p.pose = posed(p, clock); p.cur = p.pose.slice(0, 4); p.hot = p.dim = 0; continue; } p.pose = null;

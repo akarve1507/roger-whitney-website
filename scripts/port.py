@@ -22,9 +22,5 @@ H,Wd=t.shape;W2=int(H*1.04*.8);
 out=np.ones((int(H*1.04),max(W2,Wd)),np.float32);out[-H:,(out.shape[1]-Wd)//2:(out.shape[1]-Wd)//2+Wd]=t
 al=np.zeros_like(out);al[-H:,(out.shape[1]-Wd)//2:(out.shape[1]-Wd)//2+Wd]=a
 o=cv2.merge([np.zeros_like(out),al,out]);o=cv2.resize(o,(640,800),interpolation=cv2.INTER_CUBIC)
-cv2.imwrite('/home/claude/one/portrait.png',np.clip(o*255,0,255).astype(np.uint8))
-t=np.clip(o[...,2],0,1);H,W=t.shape;K=2.0;t2=cv2.resize(t,None,fx=K,fy=K);yy,xx=np.mgrid[0:t2.shape[0],0:t2.shape[1]]
-N=98;ph=(yy/t2.shape[0]*N+.0)%1;d=np.abs(ph-.5)*2;th=1-(1-t2)**.8*.92;e=np.clip((d-(1-th*1.0))/.12+.5,0,1);th=(1-t2)**.9*.95;e=np.clip((th-d)/.14+.5,0,1)*(th>.03)
-cv2.imwrite('/tmp/eng.png',np.hstack([(t2*255),(1-e)*255]).astype(np.uint8))
-
-cv2.imwrite('/tmp/cmp.png',np.hstack([cv2.resize(im,(800,996),interpolation=cv2.INTER_CUBIC),cv2.cvtColor(cv2.resize(cv2.imread('/tmp/eng.png',0)[:, :],(1600,1000))[:996],cv2.COLOR_GRAY2BGR)]))
+from PIL import Image
+q=np.clip(o,0,1);Image.fromarray((np.dstack([q[...,2],q[...,1],q[...,2]])*255).astype(np.uint8)).save('/home/claude/one/portrait.jpg',quality=93,subsampling=0)
