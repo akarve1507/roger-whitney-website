@@ -1,0 +1,67 @@
+import hashlib,json,os
+IDS="""5ef6d6 67084aa0d9118aef663c8709e3f37a0a
+d53610 eca2cf5b4da8a62232e977aa4344f6de
+5c8a98 2c46956e4f36e0f2c58340cf7a8a0ad2
+21f845 413e32e20dd1e7e870e3f3bda8bf5cd8
+3b0d28 1fc42d135baaaf7b3332c833456e8615
+ea5024 59bac8b562e54c61800d784671a34254
+95b8d2 1d1c654e854150d331bc1b0611b52ec8
+9f5c7b c1f970a8eca3e38e8895353eaccc2eb0
+bdcdc4 6d57f2c7a1b686ebdffda096a801614e
+991ea5 c146f686781b695edaa8ae7c94961b09
+39d2ab a7b1a12a59940a7a6cf2b8f86ad40dfc
+eb1237 aa58dfd616e09fbee7e30f9f67120dd7
+6214e8 093e2542a805a20e4acc1a8cad34c9a8
+8f83d0 975b965117b4f1fb638c7edb446943ca
+62a274 4d57d944e5503e2fddf6b24b8e0595ab
+62d6f6 dcf217f46250803e0543547dce5eb6ed
+398d00 eef9cbab870d801ee90a910746734fa7
+433ad8 def1030b617da28067ae7d167ab90220
+42b1a5 4feb482c549b50127536dec7bf0985d2
+7d82c5 6dbc3f55b9101610ace7c5949e72b339
+3a1017 f9eab81d05fa406dcbecbecd0b87577d
+d214d5 cd815e8bfe774cf98cb79bafc5c3b9cc
+3e8975 bd3861f01e6b9ea67c10c89927d06889
+b54ec6 29e7e756708862e0f329f85268099482
+c7253e a9b3facb478359636bd8d52d4e2c3526
+f0cf7d 44894aaf69e6cec53d97c981915b3344
+7bfcf5 247be91c8d59f3cfc946d4958fabca95
+7f4120 858e2c10cfd46167ad4a6cfe72b48aa6
+02d42b 0110e2e146e03df57049eb6a75271695
+b0e46e 0a358a2ffff9804a1526fc866839c666
+79af35 7e4f414d3d15d6940acd072a8f617e73
+cbd987 3c50815a4b16f64f1d660e62e10a6731
+337799 f052ad95965670f74310223a4b144c29
+f03cfc 048cb05d81c3d1da8029487a3511a9cc
+02a15d d51464b61b2ec2b68ba6ec1d9755e03a
+fa2385 aa5deb95272e20b16ab9973a28551c81
+027d2a e5b23636a2334afa89190e0fdd89f0ff
+fb664a 59aac1b343d9a5738061c8af50b7618a
+79269f a678f9c65b8036161c10cbc580211da2
+57ef9b 401f8ede35c558325f207b8ee8ee18c0
+10df18 65b4097bb48394d626dbe9293ced5435
+e11896 e27d05f2aa9a7e066c7d70aa2bdc665c
+092f70 20ef0789a9bd35b3285a295b73ae547f
+6c2238 d1a1c0130f33602d438ef6238c52513a
+0c4570 7e5147253cb5190bf95e797e5af8671f
+bcb7d4 8ad5177d03d3ccbea43cb4e24f4b0b40
+a48a57 f45214519ab9e88065c8ce5f44f3eba4
+68f77c 4c4e7f30212b031c2a7dec23a006668c
+4414f9 db6ff98e1a0c52bdba2666959d9cb398
+fa012d b2e8a17c8bbe5873c0eb26f942a42bda
+368d95 a57431c2ecec3207898e59d9b16ace19
+06f12e 2d8f4b4e3a71b6a4a74c91e1fe4495c7
+37c598 42e84d45afb13242e01d80aad5f9c68a
+0e0128 20f1d51741d8bc64b5bfb9bb6255e5cb
+4c22b7 73b675cff6bed22440eba433e13438bd
+a75cf3 3cbf552cb1a86538ff372b707573ed8b"""
+B='/home/claude/one/files/c/';H={hashlib.sha256(open(B+f,'rb').read()).hexdigest()[:6]:f for f in os.listdir(B) if f.endswith('.pdf')}
+W={}
+for l in IDS.split('\n'):
+    h,i=l.split();assert len(i)==32,(l,len(i));W[H[h][:-4]]=i
+json.dump(W,open(B+'where.json','w'));left=sorted(f for f in H.values() if f[:-4] not in W);print(len(W),'in the store; with the page:',left)
+G={}
+for f in os.listdir(B):
+    if f[:-5].isdigit():G.setdefault(int(f[:-5])//8,{}).update(json.load(open(B+f)));os.remove(B+f)
+for g,v in G.items():json.dump(v,open(f'{B}h{g}.json','w'),ensure_ascii=False)
+print(sorted(f for f in os.listdir(B) if f.endswith('.json')),sum(os.path.getsize(B+f) for f in os.listdir(B) if f.endswith('.json'))/1e6)
