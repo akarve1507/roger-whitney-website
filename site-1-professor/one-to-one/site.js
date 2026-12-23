@@ -14,7 +14,7 @@ const films = [...document.querySelectorAll('#films button')]; films.forEach((b,
 addEventListener('keydown', (e) => { if (dlg.open || /INPUT|SELECT/.test(e.target.tagName)) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return; if (tab === 'home') { W.nudge(d[0] * 2, d[1] * .8); e.preventDefault(); } if (tab === 'story' && d[0]) { tell(at + d[0]); e.preventDefault(); } });
 
 /* The film */
-const HINT = matchMedia('(hover:hover)').matches ? 'Every pane is a course. Point at one, or move the ball.' : 'Every pane is a course. Tap one, or move the ball.';
+const HINT = matchMedia('(hover:hover)').matches ? 'Every pane is a course. Point at one.' : 'Every pane is a course. Tap one.';
 const hint = () => document.body.classList.contains('night') ? (innerWidth > 820 ? 'Every pane is a course, every bright star a year at SDSU.' : 'The 42 bright stars are his years at SDSU.') : document.body.classList.contains('dusk') ? (matchMedia('(hover:hover)').matches ? 'Every pane is a course, every peak a year. Point at a pane.' : 'Every pane is a course, every peak a year.') : HINT;
 let line = say.textContent; const speak = (x) => { line = x; say.classList.remove('lit'); say.textContent = x; };
 const inYear = (y) => C.filter((c) => c[0] === y).length;
@@ -24,7 +24,7 @@ const live = W.start(stage, (ev, i, e) => {
 if (ev === 'size') place();
 if (ev === 'film' || ev === 'free' || ev === 'unlocked') home.classList.remove('whole');
 if (ev === 'film') home.classList.remove('ready');
-if (ev === 'locked') { speak(hint()); home.classList.add('whole', 'ready'); }
+if (ev === 'locked') { speak(hint()); home.classList.toggle('born', i === true); home.classList.add('whole', 'ready'); }
 if (ev === 'hover') name(i);
 if (ev === 'open') open(i);
 if (ev === 'hover' || ev === 'move') stage.classList.toggle('open', i >= 0);

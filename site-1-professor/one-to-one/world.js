@@ -11,7 +11,7 @@ const EYE = new T.Vector3(0, .5, 0), D = 26, PW = 1.6, BOTTOM = 1.35;
 const PEAK = {"1994":-0.7,"1995":-0.6748,"1996":-0.6495,"1997":-0.6243,"1998":-0.599,"1999":-0.5738,"2000":-0.5486,"2001":-0.5233,"2002":-0.4981,"2003":-0.4729,"2004":-0.4476,"2005":-0.4224,"2006":-0.3971,"2007":-0.3719,"2008":-0.3467,"2009":-0.3214,"2010":-0.2962,"2011":-0.271,"2012":-0.2457,"2013":-0.2205,"2014":-0.1952,"2015":-0.17,"2016":0.185,"2017":0.2044,"2018":0.2238,"2019":0.2431,"2020":0.2625,"2021":0.2819,"2022":0.3013,"2025":0.3206,"2026":0.34};
 /* portrait drawn in light: moonlight at night, alpenglow in the mountains */
 const TINT = { 2: [[.78,.53,.36],[1.46,1.14,.74],[.020,.015,.013],[.088,.054,.031],[.46,.31,.17]], 4: [[.40,.58,.95],[1.22,1.20,1.10],[.010,.024,.052],[.040,.075,.135],[.20,.31,.48]], 3: [[.66,.72,.78],[1.30,1.17,.98],[.012,.024,.034],[.050,.082,.106],[.26,.32,.36]] };
-const DEEP = [[.10, .20, .24], [.40, .45, .47], [.035, .05, .06], [.045, .070, .095], [.003, .008, .016]].map((v) => new T.Vector3(...v)); let setSky = () => {}; const seen = { on: false, at: new T.Vector2() }, aim = new T.Raycaster();
+const DEEP = [[.10, .20, .24], [.40, .45, .47], [.035, .05, .06], [.045, .070, .095], [.003, .008, .016]].map((v) => new T.Vector3(...v)); let setSky = () => {}; const seen = { on: false, at: new T.Vector2(), tmp: new T.Vector2() }, aim = new T.Raycaster();
 const pane = C.map((c, i) => {
 const col = i % 7, row = Math.floor(i / 7), k = .46 + 1.75 * Math.pow(rnd(), .85), r = [rnd(), rnd(), rnd(), rnd()];
 const x = (col - 3) * PW, y = BOTTOM + (13 - row) + .5;
@@ -162,16 +162,22 @@ float k = clamp(max(inkA, t * .9), 0., 1.); vec3 inkc = mix(vec3(.012,.026,.034)
 } else { float s = pow(max(dot(refract(V, n, .8), sun), 0.), 3.); col = mix(vec3(.05,.24,.23), vec3(.45,.85,.80), .35 + .6 * lN.y * .5) * (.55 + .5 * back) + vec3(1.,.8,.55) * s * 1.6; a = .94; }
 float hz = 1. - exp(-dist * .0042); col = mix(col, back * a, hz * .5 * (1. - .7 * lit));
 float o = 1. - .82 * hot.y; gl_FragColor = vec4(col * o, a * o); }` });
-mesh = new T.InstancedMesh(g, glass, N); mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.boundingSphere = new T.Sphere(new T.Vector3(), 1e4); mesh.renderOrder = 5; scene.add(mesh);
+mesh = new T.InstancedMesh(g, glass, N); mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.boundingSphere = new T.Sphere(new T.Vector3(), 1e4); mesh.renderOrder = 5; scene.add(mesh); const twin = new T.InstancedMesh(g, glass, N); twin.frustumCulled = false; twin.instanceMatrix.setUsage(T.DynamicDrawUsage); twin.renderOrder = 5; twin.visible = false; scene.add(twin); let whole = 0;
 
+const pool = Array.from({ length: 6 }, () => new T.Vector4(0, 0, -99, 1)), surge = new T.Vector2(9, 0), clockU = { value: 0 }, levelU = { value: .5 }; let nextDrop = 0, lastDrop = -9; const ground = new T.Vector3();
+const drip = (x, y) => { if (calm.matches || now - lastDrop < .16) return; aim.setFromCamera(seen.tmp.set(x, y), cam); const v = aim.ray.direction; if (v.y > -.012) return; const k = -aim.ray.origin.y / v.y; ground.copy(aim.ray.origin).addScaledVector(v, k); pool[nextDrop].set(ground.x, ground.z, now, clamp(k * .42, .8, 9)); nextDrop = (nextDrop + 1) % 6; lastDrop = now; };
+addEventListener('pointermove', (e) => { if (tab === 'home' && mode !== 'film') drip(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); }, { passive: true }); addEventListener('pointerdown', (e) => { if (tab === 'home') { lastDrop = -9; drip(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); } }, { passive: true });
 const HF = { type: T.HalfFloatType }, full = new T.WebGLRenderTarget(4, 4, { ...HF, samples: 4 }), ref = new T.WebGLRenderTarget(4, 4, { ...HF, samples: phone ? 0 : 2 }), b1 = new T.WebGLRenderTarget(4, 4, { ...HF, depthBuffer: false }), b2 = b1.clone();
-const water = new T.Mesh(new T.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { ...shared, ref: { value: ref.texture }, res: { value: new T.Vector2() } }, vertexShader: 'varying vec3 w; void main(){ w = position + vec3(cameraPosition.x, 0., cameraPosition.z); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }',
-fragmentShader: 'varying vec3 w; uniform sampler2D ref; uniform vec2 res; uniform vec3 deep;' + SKY + `
-void main(){ vec3 V = w - cameraPosition; float d = length(V); V /= d; vec2 q = w.xz;
-vec2 n = vec2(ns(q * vec2(.05,.16) + time * .004), ns(q * vec2(.06,.13) - time * .005 + .4)) - .5; n += (vec2(ns(q * .43 + time * .013), ns(q * .39 - time * .011)) - .5) * .4;
-float fall = 1. / (1. + d * .05); vec2 uv = gl_FragCoord.xy / res; uv.y = 1. - uv.y; vec3 r = texture2D(ref, clamp(uv + n * vec2(.012,.045) * (.35 + fall), .001, .999)).rgb;
+const water = new T.Mesh(new T.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { ...shared, ref: { value: ref.texture }, drops: { value: pool }, surge: { value: surge }, time2: clockU, level: levelU, res: { value: new T.Vector2() } }, vertexShader: 'varying vec3 w; void main(){ w = position + vec3(cameraPosition.x, 0., cameraPosition.z); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }',
+fragmentShader: 'varying vec3 w; uniform sampler2D ref; uniform vec2 res, surge; uniform vec3 deep; uniform vec4 drops[6]; uniform float time2, level;' + SKY + `
+void main(){ vec3 V = w - cameraPosition; float d = length(V); V /= d; float dep = clamp(-V.y * 3.2, 0., 1.); vec2 p = vec2(w.x / max(-V.z * d, .2), log(d) * 1.15);
+float n1 = ns(p * vec2(.32,.80) + vec2(time * .004, time * .007)) - .5, n2 = ns(p * vec2(.85,2.5) - vec2(time * .006, -time * .012)) - .5, n3 = ns(p * vec2(1.9,6.2) + vec2(-time * .009, time * .021)) - .5;
+vec2 n = vec2(n1 * .85 + n2 * .55 + n3 * .40, n2 * .55 + n3 * .75) * vec2(.030,.022) * mix(.30, 1.5, dep); float shine = 0.;
+for (int i = 0; i < 6; i++) { vec4 q = drops[i]; float a = time2 - q.z; if (a < 0. || a > 3.4) continue; vec2 r = (w.xz - q.xy) / q.w; float l = length(r) + .0001, x = l - a * .62; float h = sin(x * 26.) * exp(-x * x * 34.) * exp(-a * 1.35) * smoothstep(0., .12, a); n += r / l * h * vec2(.016,.030); shine += max(h, 0.) * .5; }
+float fr = log(d) - surge.x, wv = exp(-fr * fr * 22.) * surge.y; n.y += sin(fr * 19.) * wv * .040; shine += wv * (.5 + .5 * sin(fr * 19.)) * .55;
+vec2 uv = gl_FragCoord.xy / res; uv.y = 1. - uv.y; uv.y = level + (uv.y - level) * 1.5; vec2 at = clamp(uv + n, .001, .999); vec3 r = texture2D(ref, at).rgb * .5 + texture2D(ref, clamp(at + vec2(0., .0016 + .0030 * dep), .001, .999)).rgb * .25 + texture2D(ref, clamp(at - vec2(0., .0016 + .0030 * dep), .001, .999)).rgb * .25;
 float f = .06 + .94 * pow(1. - abs(V.y), 4.); vec3 c = mix(deep, r * vec3(.90,.94,.97), clamp(f + .16, 0., 1.));
-vec3 h = sky(normalize(vec3(V.x, .004, V.z))); c = mix(c, h, 1. - exp(-d * .0042)); gl_FragColor = vec4(c, 1.); }` }));
+vec3 h = sky(normalize(vec3(V.x, .004, V.z))); c = mix(c, h, 1. - exp(-d * .0042)); c += (h * .9 + .06) * shine * .55; gl_FragColor = vec4(c, 1.); }` }));
 water.frustumCulled = false; water.renderOrder = 1; scene.add(water);
 
 const flat = new T.Scene(), ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), tri = new T.Mesh(new T.PlaneGeometry(2, 2)); tri.frustumCulled = false; flat.add(tri);
@@ -187,7 +193,7 @@ const run = (m, to) => { tri.material = m; gl.setRenderTarget(to); gl.render(fla
 
 setSky = (n) => { const v = shared.scene.value; if (n === v.y) return; v.set(v.z > .5 ? v.y : v.x, n, 0); };
 let scale = Math.min(devicePixelRatio || 1, phone ? 1.6 : 1.5), slow = 0, W = 1, H = 1, dirty = true;
-const size = () => { W = stage.clientWidth; H = stage.clientHeight; const w = Math.round(W * scale), h = Math.round(H * scale); gl.setSize(w, h, false); full.setSize(w, h); ref.setSize(w >> 1, h >> 1); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); water.material.uniforms.res.value.set(w, h); mOut.uniforms.asp.value = W / H; };
+const size = () => { W = stage.clientWidth; H = stage.clientHeight; const w = Math.round(W * scale), h = Math.round(H * scale); gl.setSize(w, h, false); full.setSize(w, h); ref.setSize(Math.round(w * (phone ? .5 : .75)), Math.round(h * (phone ? .5 : .75))); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); water.material.uniforms.res.value.set(w, h); mOut.uniforms.asp.value = W / H; };
 
 /* The camera never tilts: like a view camera, it shifts the lens instead */
 const shot = { x: 0, y: .5, z: 0, yaw: 0, half: .42, ex: 0, ey: .74 }, base = () => { const as = W / H, wide = as > 1.05, half = Math.max(.43, .262 / as); const mid = (BOTTOM + 7 - EYE.y) / D; return wide ? { half: half * 1.04, ex: .38, ey: mid / (half * 1.04) - .17 } : { half: Math.max(half, .27 / Math.max(.3, 1 - 364 / H)), ex: 0, ey: (mid + 7 / D) / Math.max(half, .27 / Math.max(.3, 1 - 364 / H)) - .95 }; };
@@ -211,7 +217,7 @@ if (s > 10) { mode = 'free'; off.copy(REST); goal.copy(REST); idle = 0; onEvent(
 if (mode === 'swoop') { const u = (t - swoopAt) / 4.2; if (u >= 1) { goal.set(0, 0, 0); mode = 'seek'; } else { const a = Math.sin(u * Math.PI), q = Math.sin(u * Math.PI * 2); goal.set(q * 10, a * 2.6, a * 6); } }
 if (mode === 'free') { idle += dt; if (idle > (first ? 1 : 2.5)) { goal.set(0, 0, 0); mode = 'seek'; } }
 const sp = jump ? 99 : mode === 'seek' ? (first ? 1.25 : 2.4) : mode === 'swoop' ? 3 : 5; off.lerp(goal, 1 - Math.exp(-dt * sp));
-const e = off.length(); if (!locked && e < .06) { locked = true; lockAt = t; mode = 'locked'; flash = first ? .97 : .22; first = false; off.set(0, 0, 0); goal.set(0, 0, 0); onEvent('locked'); } if (locked && goal.length() > .9) { locked = false; if (mode === 'locked') mode = 'free'; idle = 0; onEvent('unlocked'); }
+const e = off.length(); if (!locked && e < .06) { locked = true; lockAt = t; mode = 'locked'; flash = first ? .97 : .22; const born = first; first = false; off.set(0, 0, 0); goal.set(0, 0, 0); onEvent('locked', born); } if (locked && goal.length() > .9) { locked = false; if (mode === 'locked') mode = 'free'; idle = 0; onEvent('unlocked'); }
 const k = jump ? 1 : 1 - Math.exp(-dt * 6); shot.x = EYE.x + off.x; shot.y = EYE.y + off.y; shot.z = EYE.z + off.z; for (const n of ['half', 'ex', 'ey']) shot[n] = mix(shot[n], b[n], k); shot.yaw = mix(shot.yaw, Math.atan2(shot.x, D * 1.1 + shot.z) * .8, locked || e < .05 ? 1 - Math.exp(-dt * 12) : k); if (locked && Math.abs(shot.yaw) < .0004) shot.yaw = 0;
 }
 } else { const k = jump ? 1 : 1 - Math.exp(-dt * 2.4), c = TABCAM[tab]; shot.x = mix(shot.x, 0, k); shot.y = mix(shot.y, 2.1, k); shot.z = mix(shot.z, 0, k); shot.yaw = mix(shot.yaw, 0, k); shot.half = mix(shot.half, Math.max(.43, .2 / (W / H)), k); shot.ex = mix(shot.ex, c[0], k); shot.ey = mix(shot.ey, c[1], k); }
@@ -220,6 +226,7 @@ const sc = shared.scene.value; if (sc.z < 1) sc.z = jump ? 1 : Math.min(1, sc.z 
 glass.uniforms.noct.value = mix(glass.uniforms.noct.value, TINT[sc.y] ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 3));
 if (TINT[sc.y]) glass.uniforms.hue.value.forEach((v, n) => v.lerp(o.position.set(...TINT[sc.y][n]), jump || glass.uniforms.noct.value < .05 ? 1 : 1 - Math.exp(-dt * 3)));
 if (sc.y === 1) { const v = shared.wipe.value; let ax = -.22 + Math.sin(t * .21) * .42, ay = .10 + Math.sin(t * .33) * .05, st = .75; if (seen.on) { aim.setFromCamera(seen.at, cam); const d = aim.ray.direction; ax = Math.atan2(d.x, -d.z); ay = Math.abs(d.y); st = 1; } const k = jump ? 1 : 1 - Math.exp(-dt * (seen.on ? 5 : 1.2)); v.x = mix(v.x, ax, k); v.y = mix(v.y, ay, k); v.z = mix(v.z, st, jump ? 1 : 1 - Math.exp(-dt * 2)); }
+clockU.value = t; levelU.value = (1 + shot.ey) / 2; { const a = locked ? t - lockAt : 99; surge.set(Math.log(24) - clamp((a - .25) / 3.4) * 3.6, jump || a > 4 ? 0 : (flash > .5 ? 1 : .35) * ease((a - .2) / .4) * (1 - ease((a - 2.6) / 1.3))); }
 shared.trail.value = sc.y !== 4 ? 0 : jump ? 2 : sc.z < .5 ? 0 : Math.min(2, shared.trail.value + dt / 7);
 const pk = shared.peak.value, yr = hover >= 0 && sc.y === 3 ? PEAK[C[hover][0]] : null; if (yr != null) pk.x = pk.y < .04 ? yr : mix(pk.x, yr, 1 - Math.exp(-dt * 9)); pk.y = mix(pk.y, yr != null ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 6));
 const posed = tab === 'home' && mode === 'film' && style ? POSE[style] : null, err = posed ? 0 : tab === 'home' ? clamp(Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 9) : 0, F = FORM[tab];
@@ -229,10 +236,12 @@ const q = F(tab === 'research' ? { ...p, i: p.rank } : p); if (!p.cur) p.cur = [
 const go = jump ? 1 : clamp((since - p.r[0] * .5) * 1.6) * (1 - Math.exp(-dt * 4.2)); for (let n = 0; n < 4; n++) p.cur[n] = tab === 'home' && since > 4 ? q[n] : mix(p.cur[n], q[n], go);
 p.hot = mix(p.hot, Math.max(p.want, p.i === hover ? 1 : hover >= 0 && tab === 'home' && C[p.i][0] === C[hover][0] ? .34 : 0), jump ? 1 : 1 - Math.exp(-dt * 7)); p.dim = mix(p.dim, p.wantDim, jump ? 1 : 1 - Math.exp(-dt * 5));
 }
+whole = tab !== 'home' ? 0 : jump ? 1 : mix(whole, locked ? 1 : clamp(1 - Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 2.2) * (posed ? 0 : 1), 1 - Math.exp(-dt * 4));
 order.sort((a, b) => a.cur[2] - b.cur[2]);
 order.forEach((p, n) => { const c = p.cur, z = tab === 'search' ? p.hot * 7 : 0, bob = jump ? 0 : Math.sin(t * .35 + p.r[1] * 6.3) * .05 * err;
-o.position.set(c[0] - (tab === 'search' ? p.hot * 1.1 : 0), c[1] + bob, c[2] + z); if (p.pose) o.rotation.set(p.pose[4], p.pose[5], 0); else o.rotation.set((p.r[2] - .5) * .5 * err, (p.r[3] - .5) * 1.5 * err, 0); o.scale.set(PW * c[3] * .985, c[3] * .976, .05 * Math.sqrt(c[3])); o.updateMatrix(); mesh.setMatrixAt(n, o.matrix); aId.array[n] = p.i; aHot.array[n * 2] = p.hot; aHot.array[n * 2 + 1] = p.dim; });
-mesh.instanceMatrix.needsUpdate = aId.needsUpdate = aHot.needsUpdate = true;
+o.position.set(c[0] - (tab === 'search' ? p.hot * 1.1 : 0), c[1] + bob, c[2] + z); if (p.pose) o.rotation.set(p.pose[4], p.pose[5], 0); else o.rotation.set((p.r[2] - .5) * .5 * err, (p.r[3] - .5) * 1.5 * err, 0); o.scale.set(PW * c[3] * .985, c[3] * .976, .05 * Math.sqrt(c[3])); o.updateMatrix(); mesh.setMatrixAt(n, o.matrix);
+if (whole > .001) { const f = 1 / c[3], v = whole; o.position.set(mix(o.position.x, EYE.x + (c[0] - EYE.x) * f, v), mix(o.position.y, EYE.y + (c[1] - EYE.y) * f, v), mix(o.position.z, EYE.z + (c[2] - EYE.z) * f, v)); const q = mix(c[3], 1, v); o.scale.set(PW * q * .985, q * .976, .05); o.updateMatrix(); } twin.setMatrixAt(n, o.matrix); aId.array[n] = p.i; aHot.array[n * 2] = p.hot; aHot.array[n * 2 + 1] = p.dim; });
+twin.instanceMatrix.needsUpdate = mesh.instanceMatrix.needsUpdate = aId.needsUpdate = aHot.needsUpdate = true;
 
 const L = locked && tab === 'home' ? t - lockAt : -1, U = glass.uniforms, kk = jump ? 1 : 1 - Math.exp(-dt * 3);
 U.draw.value = posed && style === 4 ? mix(1.25, -.2, clamp((clock - .8) / 5.6)) : -1; if (posed) U.etch.value = style === 4 ? 0 : .7 * clamp(1 - (clock - DUR[style] + 3) / 2);
@@ -241,8 +250,8 @@ mOut.uniforms.white.value = jump || L < 0 ? 0 : L < .5 ? ease(L / .5) * flash : 
 cam.position.set(shot.x, shot.y, shot.z); cam.rotation.set(0, shot.yaw, 0); cam.updateMatrixWorld(); lens(cam, shot.ey); mir.position.set(shot.x, -shot.y, shot.z); mir.rotation.set(0, shot.yaw, 0); mir.updateMatrixWorld(); lens(mir, -shot.ey); dome.position.copy(cam.position); shared.time.value = calm.matches ? 0 : t;
 };
 const draw = (t) => {
-water.visible = false; dome.position.copy(mir.position); gl.setRenderTarget(ref); gl.clear(); gl.render(scene, mir);
-water.visible = true; dome.position.copy(cam.position); gl.setRenderTarget(full); gl.clear(); gl.render(scene, cam);
+water.visible = false; mesh.visible = false; twin.visible = true; dome.position.copy(mir.position); gl.setRenderTarget(ref); gl.clear(); gl.render(scene, mir);
+water.visible = true; mesh.visible = true; twin.visible = false; dome.position.copy(cam.position); gl.setRenderTarget(full); gl.clear(); gl.render(scene, cam);
 run(mHot, b1); for (const k of [1, 2.5, 5]) { mBlur.uniforms.s.value = b1.texture; mBlur.uniforms.d.value.set(k / b1.width, 0); run(mBlur, b2); mBlur.uniforms.s.value = b2.texture; mBlur.uniforms.d.value.set(0, k / b1.height); run(mBlur, b1); }
 mOut.uniforms.t.value = calm.matches ? 0 : t % 10; run(mOut, null);
 };
