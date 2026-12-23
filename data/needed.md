@@ -19,3 +19,7 @@
 - 3 large practice datasets were skipped (listed in `original-site/manifest.csv`). Lecture audio and video were not requested.
 - `spring25/cs696/notes/D11 Assignment 2.pdf` shows a Hugging Face access token. He should revoke it.
 - The only photo on his site is 114 x 142 pixels. A new portrait is needed.
+
+## Proof needed before the site goes public
+- 79 theses (trees in Mist): count of search results for his name as advisor or committee member in SDSU Digital Collections, seen once on 22 December 2026. The 79 records were not opened or saved one by one. Three theses with him as advisor were confirmed. Need: his own list or an export from the library.
+- 42 years (stars at Night): stated by Anusha. SDSU 2002-2003 General Catalog prints 1985 beside his name. Need: his confirmation of the start date and whether 2026-27 is year 42.
