@@ -14,6 +14,8 @@ shirt=curve([(94.6,118.6),(97.4,119.4),(102,119.9),(107,120.9),(114,123)],150,.2
 P=np.vstack([neck,skull,face,shirt,[(114.5,150),(-1,150)]])
 K=4;big=np.zeros((h*S*K//2,w*S*K//2),np.uint8);cv2.fillPoly(big,[np.round((P+.0)*S*K/2*16).astype(np.int32)],255,cv2.LINE_AA,4)
 a=cv2.resize(big,(w*S,h*S),interpolation=cv2.INTER_AREA).astype(np.float32)/255
+# the shine on his head takes the tone of the skin around it
+spot=np.zeros((h,w),np.uint8);cv2.ellipse(spot,(71,20),(11,9),20,0,360,255,-1);fixed=cv2.inpaint(g,spot,5,cv2.INPAINT_TELEA);sf=cv2.GaussianBlur(cv2.erode(spot,np.ones((3,3)))/255.,(0,0),1.2);g=np.clip(g*(1-sf)+cv2.GaussianBlur(fixed,(0,0),1.6)*sf,0,255).astype(np.uint8)
 # clean the photo first, then enlarge it
 f=g.astype(np.float32)/255;f=.35*f+.65*denoise_tv_chambolle(f,weight=.035).astype(np.float32)
 t=cv2.resize(f,(w*S,h*S),interpolation=cv2.INTER_CUBIC);t=cv2.bilateralFilter(t,15,.09,9);t=cv2.GaussianBlur(t,(0,0),S*.34)
@@ -26,6 +28,7 @@ fill=cv2.resize(cv2.inpaint(sm,rs,9,cv2.INPAINT_TELEA),(w*S,h*S),interpolation=c
 soft=cv2.GaussianBlur(core.astype(np.float32),(0,0),S*.5);t=t*soft+fill*(1-soft)
 cl=cv2.createCLAHE(1.5,(4,4)).apply((np.clip(t,0,1)*255).astype(np.uint8)).astype(np.float32)/255;t=.45*t+.55*cl
 lo,hi=np.percentile(t[a>.5],[3,98]);t=np.clip((t-lo)/(hi-lo),0,1)**.8;t=np.clip(t+.35*(t-cv2.GaussianBlur(t,(0,0),S*.9)),0,1)
+t=np.where(t>.76,.76+.20*(1-np.exp(-(t-.76)/.20)),t)   # the brightest skin still carries lines
 pad=cv2.copyMakeBorder((a>.5).astype(np.uint8),0,S*8,S*8,S*8,cv2.BORDER_REPLICATE);dist=cv2.distanceTransform(pad,cv2.DIST_L2,5)[:h*S,S*8:S*8+w*S]/S;inner=np.clip(dist/3.,0,1)
 H,Wd=t.shape;hh=int(H*1.04);ww=max(int(hh*.8),Wd)
 def seat(x,v):
