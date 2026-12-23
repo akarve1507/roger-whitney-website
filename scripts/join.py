@@ -18,5 +18,5 @@ b=open('/tmp/a2.js').read()
 for k,v in (('//FONTS',fonts),('//LINES',lines),('//BOARD',board),('//PAINT',paint)): b=r(b,k,v.strip())
 t=a+b
 assert t.count("$('all').inert = true;")==1 and t.count("$('pick').hidden = true; $('all').inert = false;")==1
-t=t.replace("$('all').inert = true;","['all', 'rail', 'foot'].forEach((x) => { $(x).inert = true; });").replace("$('pick').hidden = true; $('all').inert = false;","$('pick').hidden = true; ['all', 'rail', 'foot'].forEach((x) => { $(x).inert = false; });")
+t=t.replace("$('all').inert = true;","['all', 'top', 'view'].forEach((x) => { $(x).inert = true; });").replace("$('pick').hidden = true; $('all').inert = false;","$('pick').hidden = true; ['all', 'top', 'view'].forEach((x) => { $(x).inert = false; });")
 open('/home/claude/admin/admin.js','w').write(t)
