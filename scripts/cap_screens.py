@@ -3,6 +3,7 @@ from sizes import S
 from playwright.sync_api import sync_playwright as P
 from PIL import Image,ImageDraw
 import os
+faceN=int(os.environ.get('FACE','0'))
 sky=int(sys.argv[2]) if len(sys.argv)>2 else 1;only=sys.argv[3].split(',') if len(sys.argv)>3 else None;os.makedirs('/tmp/shots',exist_ok=True)
 JS="""()=>{const r=q=>{const e=document.querySelector(q);if(!e)return null;const b=e.getBoundingClientRect();return[Math.round(b.left),Math.round(b.top),Math.round(b.right),Math.round(b.bottom)]};const f=World.frame();return{box:r('#home .box'),say:r('#say'),ball:r('#ball'),f:[Math.round(f.left),Math.round(f.bottom-14*f.unit),Math.round(f.left+f.width),Math.round(f.bottom)],h1:getComputedStyle(document.querySelector('h1')).fontSize,scroll:[document.querySelector('#home').scrollHeight,innerHeight]}}"""
 with P() as p:
@@ -10,7 +11,7 @@ with P() as p:
     for id,n,w,h,k in S:
         if only and id not in only: continue
         c=b.new_context(viewport={'width':w,'height':h},has_touch=k!='c',is_mobile=k!='c');g=c.new_page();g.set_default_timeout(170000);g.on('pageerror',lambda e:print('ERR',id,e))
-        g.goto('http://localhost:8310/'+sys.argv[1]);g.wait_for_timeout(500);g.evaluate("World.paused=true;World.step(24,3)")
+        g.goto('http://localhost:8310/'+sys.argv[1]);g.wait_for_timeout(500);g.evaluate(f"document.querySelectorAll('#faces button')[{faceN}].click()");g.wait_for_timeout(300);g.evaluate("World.paused=true;World.step(24,3)")
         if sky>1: g.evaluate(f"document.querySelector('#skies button:nth-child({sky})').click();World.step(9,3)")
         g.wait_for_timeout(300);g.evaluate("document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})");g.wait_for_timeout(100);g.screenshot(path=f'/tmp/shots/{id}.png');m=g.evaluate(JS);bx,f=m['box'],m['f'];bad=[]
         if bx[3]>h-4: bad.append('words below screen %d'%(bx[3]-h))

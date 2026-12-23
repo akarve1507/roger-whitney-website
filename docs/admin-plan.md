@@ -19,3 +19,8 @@ Order: finish the home page first, then build the full admin. The step 1 admin (
 
 ## Decide later
 Hosting, sign-in method, web address, who the second person is.
+
+## Fonts (built on the home page, 23 December 2026)
+- He can change the font of the whole website, one page, or one part. A part follows its page, and a page follows the website, until it gets its own font.
+- Every Google font that can write English is searchable by name (spelling mistakes allowed) or by look (elegant, modern, handwriting).
+- Each new page or section added to the site must be added to the "where" list in the admin and to PARTS in the page script.
