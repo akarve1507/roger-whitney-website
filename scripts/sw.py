@@ -7,7 +7,7 @@ with P() as p:
         F=lambda:g.evaluate("(()=>{const f=World.frame();return [f.left,f.bottom-14*f.unit,f.width,14*f.unit]})()")
         l,t,pw,ph=F();g.mouse.click(l+pw*.5,t+ph*.3);g.evaluate("World.step(2,12)");g.wait_for_timeout(1800);seen=[]
         for way in (0,2,3,4):
-            g.click(f'#ways button:not(#tofiles) >> nth={way}');g.evaluate("World.step(1,6)")
+            g.click(f'#ways button:not(.to) >> nth={way}');g.evaluate("World.step(1,6)")
             for a,c in((.2,.1),(.8,.53),(.5,.89)):
                 l,t,pw,ph=F();x,y=l+pw*a,t+ph*c;g.mouse.move(x,y);g.evaluate("World.step(.2,2)");hov=g.inner_text('#say b') if g.locator('#say b').count() else '';g.mouse.click(x,y);g.evaluate("World.step(.3,2)");g.wait_for_timeout(120);T=g.inner_text('#ct');seen.append(T==hov and g.evaluate("dlg.open"))
         g.mouse.move(3,h/2);g.evaluate("World.step(1,5)");g.wait_for_timeout(1700);r=g.evaluate("(()=>{const d=dlg.getBoundingClientRect(),s=say.getBoundingClientRect();return [d.left,d.top,s.bottom,say.textContent]})()") if False else g.evaluate("(()=>{const d=dlg.getBoundingClientRect(),s=document.querySelector('#say').getBoundingClientRect();return [d.left|0,d.top|0,s.top|0,s.bottom|0,document.querySelector('#say').textContent]})()")

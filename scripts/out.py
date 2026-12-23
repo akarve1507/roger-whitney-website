@@ -6,7 +6,7 @@ with P() as p:
         g=b.new_page(viewport={'width':w,'height':h},has_touch=bool(t));g.on('pageerror',lambda e:print('ERR',e));g.goto('http://localhost:8311/index.html');g.wait_for_timeout(2500);g.evaluate("World.paused=true;World.step(12,30)");g.wait_for_timeout(800)
         O=lambda:g.evaluate("dlg.open");nm=lambda:g.evaluate("getComputedStyle(document.querySelector('#home .box')).visibility")
         for way in(0,1):
-            g.click(f'#ways button:not(#tofiles) >> nth={way}');g.evaluate(f"__open({I});World.step(2,12)");g.wait_for_timeout(600)
+            g.click(f'#ways button:not(.to) >> nth={way}');g.evaluate(f"__open({I});World.step(2,12)");g.wait_for_timeout(600)
             f=g.evaluate("(()=>{const r=World.frame();return [r.left,r.width,r.bottom]})()");r=g.evaluate("(()=>{const r=dlg.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})()")
             res=[]
             def hit(n,x,y):
