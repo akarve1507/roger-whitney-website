@@ -9,8 +9,9 @@ const stage = $('#stage'), say = $('#say'), home = $('#home'), ball = $('#ball')
 const TABS = ['home', 'story', 'courses', 'search', 'research', 'students']; let tab = 'home';
 const go = (n, push = true) => { if (!TABS.includes(n)) n = 'home'; if (dlg.open) dlg.close(); if (n === tab) return; tab = n; document.body.dataset.tab = n; $$('.tab').forEach((t) => t.classList.toggle('on', t.id === n)); $$('nav button').forEach((b) => b.dataset.go === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); W.go(n); if (push) try { history.pushState(null, '', '#' + n); } catch (e) {} if (n === 'search') { load(); if (matchMedia('(hover:hover)').matches) $('#q').focus({ preventScroll: true }); draw(); } if (n === 'story') tell(at); };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+let sky0 = 0, nowLine = '';
 const mood = (m) => { ['mist', 'sunset', 'dusk', 'night'].forEach((k) => document.body.classList.toggle(k, k === m)); document.body.classList.toggle('dark', !!m && m !== 'mist'); };
-const skies = [...document.querySelectorAll('#skies button')]; skies.forEach((b, n) => { b.onclick = () => { skies.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); mood(['', 'mist', 'sunset', 'dusk', 'night', ''][n]); if (home.classList.contains('whole')) speak(hint()); W.sky(n); }; });
+const skies = [...document.querySelectorAll('#skies button')]; skies.forEach((b, n) => { b.onclick = () => { skies.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); sky0 = n; nowLine = ''; mood(['', 'mist', 'sunset', 'dusk', 'night', '', ''][n]); if (home.classList.contains('whole')) speak(hint()); W.sky(n); }; });
 const waters = [...document.querySelectorAll('#waters button')]; waters.forEach((b, n) => { b.onclick = () => { waters.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); W.water(n); document.body.classList.toggle('rings', n === 3); if (n === 3) home.classList.remove('born'); }; });
 const WHEN = ['.22s', '.45s', '1.35s', '1.75s', '2.86s'], lights = [...document.querySelectorAll('#lights button')]; lights.forEach((b, n) => { b.onclick = () => { lights.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); home.style.setProperty('--when', WHEN[n]); home.classList.toggle('eclipse', n === 4); W.light(n); }; });
 const films = [...document.querySelectorAll('#films button')]; films.forEach((b, n) => { b.onclick = () => { films.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); W.film(n); }; });
@@ -18,13 +19,14 @@ addEventListener('keydown', (e) => { if (dlg.open || /INPUT|SELECT/.test(e.targe
 
 /* The film */
 const HINT = matchMedia('(hover:hover)').matches ? 'Every pane is a course. Point at one.' : 'Every pane is a course. Tap one.';
-const hint = () => document.body.classList.contains('night') ? (innerWidth > 820 ? 'Every pane is a course, every bright star a year at SDSU.' : 'The 42 bright stars are his years at SDSU.') : document.body.classList.contains('dusk') ? (matchMedia('(hover:hover)').matches ? 'Every pane is a course, every peak a year. Point at a pane.' : 'Every pane is a course, every peak a year.') : HINT;
+const hint = () => sky0 === 6 && nowLine ? nowLine : document.body.classList.contains('night') ? (innerWidth > 820 ? 'Every pane is a course, every bright star a year at SDSU.' : 'The 42 bright stars are his years at SDSU.') : document.body.classList.contains('dusk') ? (matchMedia('(hover:hover)').matches ? 'Every pane is a course, every peak a year. Point at a pane.' : 'Every pane is a course, every peak a year.') : HINT;
 let line = say.textContent; const speak = (x) => { line = x; say.classList.remove('lit'); say.textContent = x; };
 const inYear = (y) => C.filter((c) => c[0] === y).length;
 const name = (i) => { if (i < 0) { speak(line); W.glow(-1); return; } const c = C[i]; say.classList.add('lit'); say.replaceChildren(el('b', { textContent: c[3] }), el('span', { textContent: c[2] + ', ' + term(c) + (inYear(c[0]) > 1 ? `. One of his ${inYear(c[0])} courses in ${c[0]}.` : '') })); W.glow(i); };
 const place = () => { if (!W.frame) return; const f = W.frame(), r = document.documentElement.style; r.setProperty('--pl', f.left + 'px'); r.setProperty('--pw', f.width + 'px'); r.setProperty('--pt', f.bottom + 4 + 'px'); r.setProperty('--ph', Math.max(52, f.unit * 1.05) + 'px'); };
 const live = W.start(stage, (ev, i, e) => {
-if (ev === 'size') place();
+if (ev === 'size') { place(); const q = $('#home .box').getBoundingClientRect(); W.words = innerWidth > 820 ? [q.left / innerWidth * 2 - 1, 1 - q.top / innerHeight * 2, q.right / innerWidth * 2 - 1, 1 - q.bottom / innerHeight * 2] : [9, 9, 9, 9]; }
+if (ev === 'now') { nowLine = 'Every pane is a course. San Diego, ' + new Date(i).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + '.'; if (home.classList.contains('whole') && !say.classList.contains('lit')) speak(hint()); }
 if (ev === 'hour') { mood({ day: '', gold: 'sunset', night: 'night' }[i]); if (home.classList.contains('whole') && !say.classList.contains('lit')) speak(hint()); }
 if (ev === 'film' || ev === 'free' || ev === 'unlocked') home.classList.remove('whole');
 if (ev === 'film') home.classList.remove('ready');
