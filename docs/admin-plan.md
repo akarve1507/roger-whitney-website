@@ -29,3 +29,17 @@ Hosting, sign-in method, web address, who the second person is.
 - Confirmed: Spring 2027, CS 668 Applied Large Language Models, Tuesday and Thursday 5:30 to 6:45 pm, room P 148, January 21 to May 5, 2027, class number 10256. Office hours TBD until he sets them.
 - He edits it in the admin and can hide it when the semester ends.
 - Open question: how the Spring 2027 files get onto the course sheet.
+
+## Ideas from Anusha's earlier admin (DiMoLab/Naveen-Vaidya-Portfolio, features only, reviewed 23 December 2026)
+Proposed, waiting for her yes:
+1. Click anything in the live preview to edit it.
+2. Work saves itself as a draft; visitors see it only after Publish.
+3. History of every change with Undo, months later.
+4. Sections: move up or down, show or hide, add ready-made blocks, add a page.
+5. Photo library: click the face to keep it in view; three sizes made on upload.
+6. A front screen with Add something new, and messages from visitors.
+7. Long lists: search, drag, or Move to; paste a DOI to add a paper.
+8. Sign in with a password he chooses, or an emailed link. No shared preview password.
+9. Text size for the whole site.
+Leave out: CV builder, join requests, second lab site, 14 colour themes, writing check, counting numbers, hosting zip card.
+New here: course files by semester (drop a file, choose Lecture notes or Assignment).
