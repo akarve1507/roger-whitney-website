@@ -1,3 +1,5 @@
+import sys;sys.path[:0]=['/tmp','/home/claude/roger-whitney-website/scripts']
+import fold_patch
 import re
 w=open('/tmp/world.pre-day.js').read();s=open('/tmp/site.pre-day.js').read();x=open('/tmp/index.pre-day.html').read()
 def R(a,b,n=1):
@@ -92,6 +94,10 @@ R("float m = texture2D(portrait, P).g, lum = (pow(tone, .85) * .95 + .10) * m,",
 R("lum * .80, clamp(wd * 1.5 - .25, 0., .75)) * ink","lum * .80, clamp(wd * 1.5 - .25, 0., .75)); l2 = max(l2, rimM * .46) * ink")
 R("float L = P.y * 126.,","float L = P.y * 168.,")
 R("api.info = () =>","api.portrait = (src) => new Promise((ok, no) => new T.TextureLoader().load(src, (x) => { x.minFilter = T.LinearMipmapLinearFilter; x.anisotropy = 8; x.colorSpace = T.NoColorSpace; const old = glass.uniforms.portrait.value; glass.uniforms.portrait.value = x; if (old !== x) old.dispose(); ok(); }, undefined, no));\napi.info = () =>")
+i=w.index("const mid = (BOTTOM + 7 - EYE.y) / D; return wide ?");j=w.index("};",i)
+w=w[:i]+"""const mid = (BOTTOM + 7 - EYE.y) / D, f = api.fit(), keep = Math.max(half, .27 / Math.max(.3, 1 - 364 * f.s / H)); return wide ? { half: half * 1.04, ex: .38 * Math.min(1, 2 / as), ey: mid / (half * 1.04) - .17 } : { half: keep, ex: 0, ey: (mid + 7 / D) / keep - .95 """+w[j:]
+R("api.info = () =>","/* One measure for wide screens (k), one for upright ones (s), and the free space beside the page on very wide ones */\napi.fit = () => ({ k: clamp(Math.min(W / 1470, H / 840), .4, 3), s: clamp(Math.min(W / 420, H / 860), 1, 2.6), off: Math.max(0, (W - 2 * H) / 2) });\napi.info = () =>")
+w=fold_patch.world(w)
 open('world.js','w').write(w)
 def S(a,b):
     global s
@@ -112,6 +118,11 @@ if (m.words) { const w = m.words; $('#home h1').textContent = w.name; lines($('#
 if (m.portrait) { const u = typeof m.portrait === 'string' ? m.portrait : URL.createObjectURL(m.portrait); W.portrait(u).then(() => parent.postMessage({ home: 'portrait' }, '*'), () => parent.postMessage({ home: 'noportrait' }, '*')); }
 if (m.play === 'light') { const on = lights.find((b) => b.getAttribute('aria-pressed') === 'true'); on.click(); } if (m.play === 'film') { films.find((b) => b.getAttribute('aria-pressed') === 'true').click(); } });
 parent.postMessage({ home: 'ready' }, '*'); }""")
+i=s.index("const place = () => {");j=s.index("};",i)+2
+s=s[:i]+"""const upright = () => innerWidth / innerHeight <= 1.05;
+const place = () => { if (!W.frame) return; const f = W.frame(), m = W.fit(), r = document.documentElement.style, set = (n, v) => r.setProperty('--' + n, v); set('pl', f.left + 'px'); set('pw', f.width + 'px'); set('pt', f.bottom + 4 + 'px'); set('ph', Math.max(52, f.unit * 1.05) + 'px'); set('k', m.k); set('s', m.s); set('off', m.off + 'px'); set('b', upright() ? m.s : Math.max(1, m.k)); set('in', innerWidth > 600 ? f.left + 'px' : '20px'); };"""+s[j:]
+s=s.replace("W.words = innerWidth > 820 ?","W.words = !upright() ?").replace("(innerWidth > 820 ? 'Every pane is a course, every bright star","(!upright() ? 'Every pane is a course, every bright star")
+s=fold_patch.site(s)
 open('site.js','w').write(s)
 def X(a,b):
     global x
@@ -120,4 +131,33 @@ X('aria-pressed="false">Night</button>','aria-pressed="false">Night</button><but
 k=x.index("@keyframes dim");l=x.index("@keyframes born")
 x=x[:k]+"@keyframes dim{0%,100%{opacity:1}23%,58%{opacity:.06}88%{opacity:1}}.born.eclipse .box{animation:dim 4.6s ease-in-out}@media(max-width:820px){.born.eclipse::before{animation:dim 4.6s ease-in-out}}@media(min-width:821px){#home::before{content:\"\";position:absolute;z-index:-1;inset:0 59% 0 0;opacity:0;transition:opacity 1.2s;background:radial-gradient(ellipse 70% 60% at 27% 57%,#24120FB8 0,#24120F8C 45%,#24120F00 100%)}body.sunset #home::before{opacity:1}}body:has(.born.eclipse) :is(.pick,header){animation:dim 4.6s ease-in-out}\n"+x[l:]
 X('body.night #say{','body.night #home .box{text-shadow:0 0 16px #060D1CC0,0 1px 4px #060D1CB0}body.night #say{')
+i=x.index("header{top:auto;bottom:0;height:calc(52px");j=x.index("\n",i);hd=x[i:j+1];x=x[:i]+x[j+1:]
+i=x.index("#home{overflow:hidden}#home::before{content");j=x.index("\n",i);x=x[:i]+x[j+1:]
+x=x.replace("@media(max-width:820px){.born.eclipse::before","@media(max-aspect-ratio:21/20){.born.eclipse::before").replace("@media(min-width:821px){#home::before","@media not all and (max-aspect-ratio:21/20){#home::before")
+x=x.replace("@media(max-height:980px) and (min-width:821px){h1{font-size:clamp(44px,6vw,92px)}}\n","")
+k=x.index("@media(prefers-reduced-motion:reduce)")
+x=x[:k]+"""/* Every screen: beside each other when there is width, one above the other when there is height */
+:root{--k:1;--s:1;--b:1;--off:0px;--in:20px}
+#ball{scale:var(--b);transform-origin:50% 0}
+@media not all and (max-aspect-ratio:21/20){
+#home{padding:calc(64px*var(--k)) 20px calc(20px*var(--k)) calc(var(--off) + max(20px,58px*var(--k)));--fs:calc(16px*var(--b))}
+#home .box{max-width:calc(var(--pl) - var(--off) - max(20px,58px*var(--k)) - 26px)}
+h1{font-size:calc(94px*var(--k));width:min-content}.who{font-size:max(14px,22.5px*var(--k));margin-top:calc(30px*var(--k))}.edu,.con{font-size:max(13.5px,19.5px*var(--k));margin-top:calc(26px*var(--k))}
+#say{font-size:calc(16px*var(--b));padding:calc(8px*var(--b)) calc(14px*var(--b))}#say b{font-size:calc(18px*var(--b))}
+}
+@media not all and (max-aspect-ratio:21/20) and (max-height:0px){}
+@media (min-aspect-ratio:21/20) and (max-height:520px){#home{padding-top:12px;padding-bottom:12px}h1{width:auto}.who,.edu,.con{line-height:1.36}#say{font-size:14px;padding:4px 56px 4px 10px}#say b{font-size:15px}#ball{left:calc(var(--pl) + var(--pw) - 50px);top:calc(var(--pt) + var(--ph)/2 - 22px);width:44px;height:44px}#ball i{inset:7px}#ball::before,#ball::after{display:none}}
+@media(max-aspect-ratio:21/20){
+"""+hd+"""
+#home{overflow:hidden;align-content:start;padding:calc(var(--pt,60%) + var(--ph,56px) + 14px*var(--s)) 20px 0 var(--in)}
+#home::before{content:"";position:absolute;z-index:-1;inset:calc(var(--pt,60%) + var(--ph,56px)*.4) 0 0;background:linear-gradient(0deg,#E9EDECE0 55%,#E9EDEC00)}
+body.dark #home::before{background:linear-gradient(0deg,#0A171DE0 50%,#0A171D00)}
+#home .box{max-width:none;width:100%}h1{font-size:clamp(36px,12vw,56px*var(--s))}.who{margin-top:calc(8px*var(--s));font-size:calc(min(16px,4.15vw)*var(--s));line-height:1.35}.edu{margin-top:calc(8px*var(--s));font-size:calc(15px*var(--s));line-height:1.35}
+.con{margin-top:calc(8px*var(--s));font-size:calc(15px*var(--s));line-height:1.35;display:flex;flex-wrap:wrap;gap:4px calc(16px*var(--s))}
+#say{font-size:clamp(11.5px,calc(var(--pw)*.062),15px*var(--s));line-height:1.25;padding:4px calc(58px*var(--s)) 4px calc(10px*var(--s))}#say b{font-size:calc(16px*var(--s))}
+#ball{left:calc(var(--pl,50%) + var(--pw,40%) - 8px*var(--s) - 52px);top:calc(var(--pt,60%) + var(--ph,56px)/2 - 26px);width:52px;height:52px;transform-origin:100% 50%}#ball i{inset:8px}#ball::before,#ball::after{display:none}
+}
+"""+x[k:]
+x=x.replace("@media not all and (max-aspect-ratio:21/20) and (max-height:0px){}\n","").replace("--fs:calc(16px*var(--b))","")
+x=fold_patch.page(x)
 open('index.html','w').write(x)
