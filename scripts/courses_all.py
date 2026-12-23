@@ -1,0 +1,4 @@
+from playwright.sync_api import sync_playwright as P
+with P() as p:
+    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_page(viewport={'width':1280,'height':720});g.on('pageerror',lambda e:print('ERR',e));g.goto('http://localhost:8311/index.html');g.wait_for_timeout(2500);g.evaluate("World.paused=true")
+    print(g.evaluate("""()=>{const bad=[];let empty=0;COURSES.forEach((c,i)=>{__open(i);const l=[...document.querySelectorAll('#files a')];if(!l.length)empty++;if(l.some(a=>/solution|evaluation| fn$|_/i.test(a.textContent)))bad.push(c.join(' '));const q=document.querySelector('#cd');if(q.scrollWidth>q.clientWidth+1||files.scrollWidth>files.clientWidth+1||files.clientHeight<150)bad.push([c[0],c[2],files.clientHeight,files.scrollWidth,files.clientWidth].join('/'))});return [COURSES.length,empty,bad]}"""))
