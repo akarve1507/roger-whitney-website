@@ -31,6 +31,14 @@ let turnKind = 0; const lateOf = (p, way) => turnKind === 1 ? (Math.abs(way) ===
     w=once(w,"dz = o.position.z - EYE.z + q[2] * loose * k","dz = o.position.z - EYE.z + (q[2] * loose + q[4] * blow * 6) * k",w.count("dz = o.position.z - EYE.z + q[2] * loose * k"))
     w=once(w,"a = Math.PI * ease(u) * Math.sign(way)","a = Math.PI * (turnKind === 5 ? 3 : 1) * ease(u) * Math.sign(way)")
     w=once(w,"+ rig.y + (q[1] * loose +","+ rig.y + (q[1] * loose + (p.row - 6.5) * .5 * blow +")
+    # her choice, number 2: beside him the panes stay loose and rough, and each shows the part of the picture that lies behind it
+    w=once(w,"uniforms: { other: { value: null },","uniforms: { other: { value: null }, vp: { value: new T.Matrix4() }, pbox: { value: new T.Vector4(0, 0, 1, 1) },")
+    w=once(w,"uniform sampler2D portrait, letters, other;","uniform sampler2D portrait, letters, other; uniform mat4 vp; uniform vec4 pbox;")
+    w=once(w,"vec3 pic = back2 > .12 ? texture2D(other, P).rgb : texture2D(portrait, P).rgb;","vec3 pic; float cutP = 1.; if (back2 > .12) { vec4 q = vp * vec4(wP, 1.); P = (q.xy / q.w - pbox.xy) / pbox.zw; vec2 b = step(vec2(0.), P) * step(P, vec2(1.)); cutP = b.x * b.y; } pic = back2 > .12 ? mix(vec3(1., 0., 0.), texture2D(other, clamp(P, 0., 1.)).rgb, cutP) : texture2D(portrait, P).rgb;")
+    w=once(w,"o.position.set(EYE.x + rig.x + dx * rig.c + dz * rig.n, o.position.y","const h0 = [o.position.x, o.position.y, o.position.z]; o.position.set(EYE.x + rig.x + dx * rig.c + dz * rig.n, o.position.y")
+    w=once(w,"o.rotation.set((q[3] + Math.sin(","{ const f = 1 - .53 * loose; o.position.set(mix(h0[0], o.position.x, f), mix(h0[1], o.position.y, f), mix(h0[2], o.position.z, f)); } o.rotation.set((q[3] * 1.7 + Math.sin(")
+    w=once(w,"shot.yaw + (flat ? a : 0) + (q[4] + Math.sin(","shot.yaw + (flat ? a : 0) + (q[4] * 1.7 + Math.sin(")
+    w=once(w,"lens(cam, shot.ey); mir","lens(cam, shot.ey); { U0.vp.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); const f = api.frame(), g = 1.12; U0.pbox.value.set((f.left - f.width * (g - 1) / 2) / W * 2 - 1, 1 - (f.bottom + 7 * f.unit * (g - 1)) / H * 2, f.width * g / W * 2, 14 * f.unit * g / H * 2); } mir")
     w=once(w,"get parked() { return parked; },","get parked() { return parked; },\nturn(n) { turnKind = n; },")
     return w
 def site(s):
