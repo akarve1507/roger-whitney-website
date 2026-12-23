@@ -26,6 +26,13 @@ students: (p) => [3.6, 7.6, -15 - p.i * .16, 3.3]
 const ORDERED = [...pane].sort((a, b) => C[a.i][4] - C[b.i][4] || a.i - b.i);
 ORDERED.forEach((p, n) => { p.rank = n; });
 
+let style = 0, clock = 0, rate = 1; const DUR = [10, 8.6, 9.6, 6.4, 7.2];
+/* 1 walk to the one place, 2 rise from the water, 3 a flock, 4 turn like blinds, 5 light draws him */
+const POSE = [null,
+(p, s) => { const u = clamp((s - .3 - p.row * .3 - p.r[0] * .5) / 3.2), e = 1 - Math.pow(1 - u, 3); return [p.home[0], mix(-1.1 * p.k - .3, p.home[1], e), p.home[2], p.k, (p.r[2] - .5) * .5 * (1 - e), (p.r[3] - .5) * .9 * (1 - e)]; },
+(p, s) => { const e = ease5((s - 3.4 - p.r[0] * 1.8) / 3.8), c = ease5(s / 5.2), a = p.r[1] * 6.283 + s * (.75 + p.r[2] * .35), r = 3.5 + p.r[3] * 8.5, z = mix(-96, -26, c), x = mix(30, 1, c) + Math.cos(a) * r, y = mix(13, 7.5, c) + Math.sin(a * 1.3 + p.r[0] * 6) * 4.2 * (.5 + p.r[2]); return [mix(x, p.home[0], e), mix(Math.max(1.2, y), p.home[1], e), mix(z + Math.sin(a) * r, p.home[2], e), mix(.85, p.k, e), Math.sin(s * 1.6 + p.r[0] * 9) * .8 * (1 - e), Math.cos(s * 1.2 + p.r[1] * 9) * 1.3 * (1 - e)]; },
+(p, s) => { const u = clamp((s - 1 - p.col * .42 - p.row * .07) / 1.9), e = ease(u); return [...p.home, 0, (1 - e) * (Math.PI / 2 - .05) + Math.sin(u * Math.PI) * -.06 * u]; },
+(p) => [...p.home, 0, 0]];
 let first = true, flash = .97, swoopAt = 0;
 let canvas, stage, gl, scene, cam, mir, mesh, glass, rAF = 0, ready = false, tab = 'home', changed = -99;
 let mode = 'film', t0 = 0, now = 0, off = new T.Vector3(), goal = new T.Vector3(), locked = false, lockAt = -99, onEvent = () => {}, idle = 0, hover = -1, still = false;
@@ -79,11 +86,11 @@ dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
 const g = new T.BoxGeometry(1, 1, 1); const inst = (n, s) => { const a = new T.InstancedBufferAttribute(new Float32Array(N * s), s); a.setUsage(T.DynamicDrawUsage); g.setAttribute(n, a); return a; };
 const aId = inst('aId', 1), aHot = inst('aHot', 2);
 glass = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation,
-uniforms: { ...shared, portrait: { value: portrait }, letters: { value: letters }, ink: { value: 1 }, etch: { value: 1 }, lit: { value: 0 }, body: { value: 1 }, dusk: { value: 0 } },
+uniforms: { ...shared, portrait: { value: portrait }, letters: { value: letters }, ink: { value: 1 }, etch: { value: 1 }, lit: { value: 0 }, body: { value: 1 }, dusk: { value: 0 }, draw: { value: -1 } },
 vertexShader: `attribute float aId; attribute vec2 aHot; varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id;
 void main(){ mat4 m = modelMatrix * instanceMatrix; vec4 w = m * vec4(position,1.); wP = w.xyz; lN = normal; wN = normalize(mat3(m) * normal); vU = uv; id = aId; hot = aHot; gl_Position = projectionMatrix * viewMatrix * w; }`,
-fragmentShader: `varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id; uniform sampler2D portrait, letters; uniform float ink, etch, lit, body, dusk;` + SKY + `
-void main(){ vec3 V = wP - cameraPosition; float dist = length(V); V /= dist; vec3 n = normalize(wN); if (dot(n, V) > 0.) n = -n;
+fragmentShader: `varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id; uniform sampler2D portrait, letters; uniform float ink, etch, lit, body, dusk, draw;` + SKY + `
+void main(){ if (wP.y < 0.) discard; vec3 V = wP - cameraPosition; float dist = length(V); V /= dist; vec3 n = normalize(wN); if (dot(n, V) > 0.) n = -n;
 float f = .035 + .965 * pow(1. - abs(dot(n, V)), 5.); vec3 rd = reflect(V, n); rd.y = abs(rd.y); vec3 refl = sky(rd), back = sky(normalize(vec3(V.x, abs(V.y) + .02, V.z)));
 vec3 col; float a; float face = step(.5, abs(lN.z));
 if (face > .5) {
@@ -93,6 +100,7 @@ float tone = texture2D(portrait, P).r, dk = pow(1. - tone, .68);
 float L = P.y * 126., wd = fwidth(L), th = dk * .98, d = abs(fract(L) - .5) * 2.;
 float line = clamp((th - d) / max(wd * 2., .06) + .5, 0., 1.) * smoothstep(.03, .09, th);
 float inkA = mix(max(line, dk * dk * .42), dk * .86, clamp(wd * 1.5 - .25, 0., .75)) * ink * smoothstep(.02, .1, dk);
+float sw = P.y + P.x * .12 - draw, beam = draw < -.5 ? 0. : exp(-sw * sw * 900.); inkA *= smoothstep(-.012, .012, sw);
 vec2 lc = vec2(mod(i, 10.), floor(i / 10.)); float t = texture2D(letters, vec2((lc.x + uv.x) / 10., 1. - (lc.y + 1. - uv.y) / 10.)).r * etch;
 float frost = .13 + .10 * texture2D(noise, uv * vec2(.5, .35) + id * .13).r + .34 * hot.x + lit * .40; frost *= body;
 vec2 e = min(uv, 1. - uv) * vec2(1.6, 1.); float rim = 1. - smoothstep(.0, .018 + fwidth(uv.y) * 1.4, min(e.x, e.y));
@@ -101,6 +109,7 @@ vec3 tint = vec3(.62,.84,.82);
 col = milk * frost + refl * f * 1.1 + tint * back * .06 * body; a = clamp(frost + f * .7 + .11 * body, 0., 1.);
 col = mix(col, vec3(.30,.62,.60) * back, rim * .55); a = mix(a, .85, rim * .55);
 col = mix(col, vec3(1.28,.70,.24), hot.x * lit * .82); a = mix(a, 1., hot.x * lit * .82);
+col += vec3(1.7,1.05,.45) * beam; a = clamp(a + beam, 0., 1.);
 float du = dusk * (1. - hot.x); col = mix(col, vec3(.10,.25,.28), du); a = mix(a, 1., du); a = mix(a, 1., hot.x * dusk * 1.6); col = mix(col, vec3(1.25,1.16,1.02), hot.x * dusk * 1.6);
 float k = clamp(max(inkA, t * .9), 0., 1.); vec3 inkc = mix(vec3(.012,.026,.034), vec3(.42,.13,.012), hot.x * lit * .8); col = mix(col, inkc, k); a = mix(a, 1., k * .97);
 } else { float s = pow(max(dot(refract(V, n, .8), sun), 0.), 3.); col = mix(vec3(.05,.24,.23), vec3(.45,.85,.80), .35 + .6 * lN.y * .5) * (.55 + .5 * back) + vec3(1.,.8,.55) * s * 1.6; a = .94; }
@@ -133,7 +142,7 @@ let scale = Math.min(devicePixelRatio || 1, phone ? 1.6 : 1.5), slow = 0, W = 1,
 const size = () => { W = stage.clientWidth; H = stage.clientHeight; const w = Math.round(W * scale), h = Math.round(H * scale); gl.setSize(w, h, false); full.setSize(w, h); ref.setSize(w >> 1, h >> 1); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); water.material.uniforms.res.value.set(w, h); mOut.uniforms.asp.value = W / H; };
 
 /* The camera never tilts: like a view camera, it shifts the lens instead */
-const shot = { x: 0, y: .5, z: 0, yaw: 0, half: .42, ex: 0, ey: .74 }, base = () => { const as = W / H, wide = as > 1.05, half = Math.max(.43, .262 / as); const mid = (BOTTOM + 7 - EYE.y) / D; return wide ? { half: half * 1.04, ex: .38, ey: mid / (half * 1.04) - .17 } : { half: Math.max(half, .27 / Math.max(.3, 1 - 318 / H)), ex: 0, ey: (mid + 7 / D) / Math.max(half, .27 / Math.max(.3, 1 - 318 / H)) - .95 }; };
+const shot = { x: 0, y: .5, z: 0, yaw: 0, half: .42, ex: 0, ey: .74 }, base = () => { const as = W / H, wide = as > 1.05, half = Math.max(.43, .262 / as); const mid = (BOTTOM + 7 - EYE.y) / D; return wide ? { half: half * 1.04, ex: .38, ey: mid / (half * 1.04) - .17 } : { half: Math.max(half, .27 / Math.max(.3, 1 - 364 / H)), ex: 0, ey: (mid + 7 / D) / Math.max(half, .27 / Math.max(.3, 1 - 364 / H)) - .95 }; };
 const TABCAM = { story: [.15, .5], courses: [0, .6], search: [0, .62], research: [0, .5], students: [0, .55] };
 const lens = (c, ey) => { const as = W / H, h = shot.half, n = .05; c.projectionMatrix.makePerspective(n * h * as * (-1 - shot.ex), n * h * as * (1 - shot.ex), n * h * (1 + ey), n * h * (-1 + ey), n, 600); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); };
 const o = new T.Object3D(), order = [...pane];
@@ -143,7 +152,10 @@ const path = new T.CatmullRomCurve3([S0, S1, S2, new T.Vector3(1, 4.2, 10), REST
 const update = (t, dt) => {
 const b = base(), jump = calm.matches || still, since = t - changed;
 if (tab === 'home') {
-if (mode === 'film') {
+if (mode === 'film' && style) {
+clock += dt * rate; const d = Math.pow(1 - clamp(clock / (DUR[style] - .8)), 2) * (style === 4 ? .5 : 1); shot.x = -2.2 * d; shot.y = EYE.y + .5 * d; shot.z = 4 * d; shot.yaw = 0; for (const n of ['half', 'ex', 'ey']) shot[n] = b[n];
+if (clock > DUR[style]) { mode = 'seek'; off.set(0, 0, 0); goal.set(0, 0, 0); }
+} else if (mode === 'film') {
 const s = t - t0; let u = s < 3.4 ? .25 * ease(s / 3.4) * .8 : .2 + .8 * ease5((s - 3.4) / 6.6); path.getPoint(clamp(u), o.position);
 shot.x = o.position.x; shot.y = o.position.y; shot.z = o.position.z; const w = ease5((s - 2.6) / 6); shot.half = mix(.40, b.half, w); shot.ex = mix(b.ex ? .95 : 0, b.ex, w); shot.ey = mix(b.ex ? 0 : -.4, b.ey, w); shot.yaw = mix(0, Math.atan2(shot.x, D * 1.1 + shot.z) * .8, w);
 if (s > 10) { mode = 'free'; off.copy(REST); goal.copy(REST); idle = 0; onEvent('free'); }
@@ -156,20 +168,22 @@ const k = jump ? 1 : 1 - Math.exp(-dt * 6); shot.x = EYE.x + off.x; shot.y = EYE
 }
 } else { const k = jump ? 1 : 1 - Math.exp(-dt * 2.4), c = TABCAM[tab]; shot.x = mix(shot.x, 0, k); shot.y = mix(shot.y, 2.1, k); shot.z = mix(shot.z, 0, k); shot.yaw = mix(shot.yaw, 0, k); shot.half = mix(shot.half, Math.max(.43, .2 / (W / H)), k); shot.ex = mix(shot.ex, c[0], k); shot.ey = mix(shot.ey, c[1], k); }
 
-const err = tab === 'home' ? clamp(Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 9) : 0, F = FORM[tab];
+const posed = tab === 'home' && mode === 'film' && style ? POSE[style] : null, err = posed ? 0 : tab === 'home' ? clamp(Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 9) : 0, F = FORM[tab];
 for (const p of pane) {
+if (posed) { p.pose = posed(p, clock); p.cur = p.pose.slice(0, 4); p.hot = p.dim = 0; continue; } p.pose = null;
 const q = F(tab === 'research' ? { ...p, i: p.rank } : p); if (!p.cur) p.cur = [...q];
 const go = jump ? 1 : clamp((since - p.r[0] * .5) * 1.6) * (1 - Math.exp(-dt * 4.2)); for (let n = 0; n < 4; n++) p.cur[n] = tab === 'home' && since > 4 ? q[n] : mix(p.cur[n], q[n], go);
 p.hot = mix(p.hot, Math.max(p.want, p.i === hover ? 1 : 0), jump ? 1 : 1 - Math.exp(-dt * 7)); p.dim = mix(p.dim, p.wantDim, jump ? 1 : 1 - Math.exp(-dt * 5));
 }
 order.sort((a, b) => a.cur[2] - b.cur[2]);
 order.forEach((p, n) => { const c = p.cur, z = tab === 'search' ? p.hot * 7 : 0, bob = jump ? 0 : Math.sin(t * .35 + p.r[1] * 6.3) * .05 * err;
-o.position.set(c[0] - (tab === 'search' ? p.hot * 1.1 : 0), c[1] + bob, c[2] + z); o.rotation.set((p.r[2] - .5) * .5 * err, (p.r[3] - .5) * 1.5 * err, 0); o.scale.set(PW * c[3] * .985, c[3] * .976, .05 * Math.sqrt(c[3])); o.updateMatrix(); mesh.setMatrixAt(n, o.matrix); aId.array[n] = p.i; aHot.array[n * 2] = p.hot; aHot.array[n * 2 + 1] = p.dim; });
+o.position.set(c[0] - (tab === 'search' ? p.hot * 1.1 : 0), c[1] + bob, c[2] + z); if (p.pose) o.rotation.set(p.pose[4], p.pose[5], 0); else o.rotation.set((p.r[2] - .5) * .5 * err, (p.r[3] - .5) * 1.5 * err, 0); o.scale.set(PW * c[3] * .985, c[3] * .976, .05 * Math.sqrt(c[3])); o.updateMatrix(); mesh.setMatrixAt(n, o.matrix); aId.array[n] = p.i; aHot.array[n * 2] = p.hot; aHot.array[n * 2 + 1] = p.dim; });
 mesh.instanceMatrix.needsUpdate = aId.needsUpdate = aHot.needsUpdate = true;
 
 const L = locked && tab === 'home' ? t - lockAt : -1, U = glass.uniforms, kk = jump ? 1 : 1 - Math.exp(-dt * 3);
+U.draw.value = posed && style === 4 ? mix(1.25, -.2, clamp((clock - .8) / 5.6)) : -1; if (posed) U.etch.value = style === 4 ? 0 : .7 * clamp(1 - (clock - DUR[style] + 3) / 2);
 U.ink.value = mix(U.ink.value, tab === 'home' ? 1 : 0, kk); U.lit.value = mix(U.lit.value, L >= 0 ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 2.6)); U.etch.value = mix(U.etch.value, tab === 'home' ? (L >= 0 ? 0 : 1 - .75 * ease((t - t0 - 4) / 5) * (mode === 'film' ? 1 : 1)) : tab === 'students' ? 0 : 1, kk); U.dusk.value = mix(U.dusk.value, { story: .46, search: .42, courses: .2, research: .2 }[tab] || 0, kk); U.body.value = mix(U.body.value, tab === 'students' ? .22 : 1, kk);
-mOut.uniforms.white.value = jump || L < 0 ? 0 : L < .5 ? ease(L / .5) * flash : flash * Math.pow(1 - clamp((L - .5) / 2.6), 2.2); mOut.uniforms.fade.value = jump ? 1 : mode === 'film' ? ease((t - t0) / 1.6) : 1;
+mOut.uniforms.white.value = jump || L < 0 ? 0 : L < .5 ? ease(L / .5) * flash : flash * Math.pow(1 - clamp((L - .5) / 2.6), 2.2); mOut.uniforms.fade.value = jump ? 1 : mode === 'film' ? ease((style ? clock : t - t0) / 1.6) : 1;
 cam.position.set(shot.x, shot.y, shot.z); cam.rotation.set(0, shot.yaw, 0); cam.updateMatrixWorld(); lens(cam, shot.ey); mir.position.set(shot.x, -shot.y, shot.z); mir.rotation.set(0, shot.yaw, 0); mir.updateMatrixWorld(); lens(mir, -shot.ey); dome.position.copy(cam.position); shared.time.value = calm.matches ? 0 : t;
 };
 const draw = (t) => {
@@ -204,12 +218,13 @@ ready = true; rAF = requestAnimationFrame((ms) => { last = ms; loop(ms); });
 const api = {
 paused: false,
 start(el, cb) { stage = el; onEvent = cb; canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); stage.prepend(canvas); try { setup(); return true; } catch (e) { console.warn('3D is not available, showing the still picture.', e); canvas.remove(); stage.classList.add('flat'); return false; } },
-find() { if (!ready || locked) return; if (mode === 'film') { off.set(shot.x, shot.y - EYE.y, shot.z); } goal.set(0, 0, 0); mode = 'seek'; },
-nudge(x, y) { if (!ready || tab !== 'home') return; if (mode === 'film' || mode === 'seek') { off.set(shot.x, shot.y - EYE.y, shot.z); goal.copy(off); } mode = locked ? 'locked' : 'free'; idle = 0; goal.set(clamp(goal.x + x, -13, 13), clamp(goal.y + y, -.3, 6), 0); goal.z = Math.abs(goal.x) * .42; if (goal.length() < .8 && !locked) goal.set(0, 0, 0); },
+film(n) { if (!ready || calm.matches || tab !== 'home') return; style = n; first = true; this.replay(); },
+find() { if (!ready || locked) return; if (mode === 'film' && style) { rate = 5; return; } if (mode === 'film') { off.set(shot.x, shot.y - EYE.y, shot.z); } goal.set(0, 0, 0); mode = 'seek'; },
+nudge(x, y) { if (!ready || tab !== 'home' || (mode === 'film' && style)) return; if ((mode === 'film' && !style) || mode === 'seek') { off.set(shot.x, shot.y - EYE.y, shot.z); goal.copy(off); } mode = locked ? 'locked' : 'free'; idle = 0; goal.set(clamp(goal.x + x, -13, 13), clamp(goal.y + y, -.3, 6), 0); goal.z = Math.abs(goal.x) * .42; if (goal.length() < .8 && !locked) goal.set(0, 0, 0); },
 hold(x, y) { if (!ready || tab !== 'home' || mode === 'film') return; mode = locked ? 'locked' : 'hold'; idle = 0; goal.set(x * 12, y > 0 ? y * 5 : y * .3, Math.abs(x) * 4.6 + Math.max(0, -y) * 9); if (goal.length() > .9 && locked) { locked = false; mode = 'hold'; onEvent('unlocked'); } },
 release() { if (mode === 'film' || mode === 'locked') { goal.set(0, 0, 0); return; } goal.set(0, 0, 0); mode = 'seek'; },
-swoop() { if (!ready || calm.matches || tab !== 'home' || mode === 'film') return; swoopAt = now; if (locked) { locked = false; onEvent('unlocked'); } mode = 'swoop'; },
-replay() { if (!ready || calm.matches) return; locked = false; mode = 'film'; t0 = now; onEvent('film'); },
+swoop() { if (!ready || calm.matches || tab !== 'home' || mode === 'film') return; if (style) { this.replay(); return; } swoopAt = now; if (locked) { locked = false; onEvent('unlocked'); } mode = 'swoop'; },
+replay() { if (!ready || calm.matches) return; locked = false; mode = 'film'; t0 = now; clock = 0; rate = 1; off.set(0, 0, 0); goal.set(0, 0, 0); onEvent('film'); },
 go(name) { if (tab === name) return; if (tab === 'home' && mode !== 'locked') { mode = 'free'; goal.set(0, 0, 0); off.set(0, 0, 0); } if (name === 'home') { first = false; mode = 'seek'; locked = false; goal.set(0, 0, 0); off.set(.5, .1, .2); } tab = name; changed = now; hover = -1; this.mark(null); },
 glow(i) { pane.forEach((p) => { p.want = p.i === i ? 1 : 0; p.wantDim = 0; }); },
 mark(ids) { const s = ids && new Set(ids); pane.forEach((p) => { p.want = s && s.has(p.i) ? 1 : 0; p.wantDim = s && !s.has(p.i) ? .3 : 0; }); }

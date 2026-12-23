@@ -9,8 +9,7 @@ const stage = $('#stage'), say = $('#say'), home = $('#home'), ball = $('#ball')
 const TABS = ['home', 'story', 'courses', 'search', 'research', 'students']; let tab = 'home';
 const go = (n, push = true) => { if (!TABS.includes(n)) n = 'home'; if (dlg.open) dlg.close(); if (n === tab) return; tab = n; document.body.dataset.tab = n; $$('.tab').forEach((t) => t.classList.toggle('on', t.id === n)); $$('nav button').forEach((b) => b.dataset.go === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); W.go(n); if (push) try { history.pushState(null, '', '#' + n); } catch (e) {} if (n === 'search') { load(); if (matchMedia('(hover:hover)').matches) $('#q').focus({ preventScroll: true }); draw(); } if (n === 'story') tell(at); };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
-$('.skip').addEventListener('click', (e) => { e.preventDefault(); go('students'); $('#students a').focus(); });
-addEventListener('popstate', () => go(location.hash.slice(1) || 'home', false));
+const films = [...document.querySelectorAll('#films button')]; films.forEach((b, n) => { b.onclick = () => { films.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); W.film(n); }; });
 addEventListener('keydown', (e) => { if (dlg.open || /INPUT|SELECT/.test(e.target.tagName)) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return; if (tab === 'home') { W.nudge(d[0] * 2, d[1] * .8); e.preventDefault(); } if (tab === 'story' && d[0]) { tell(at + d[0]); e.preventDefault(); } });
 
 /* The film */
@@ -21,6 +20,7 @@ const place = () => { if (!W.frame) return; const f = W.frame(), r = document.do
 const live = W.start(stage, (ev, i, e) => {
 if (ev === 'size') place();
 if (ev === 'film' || ev === 'free' || ev === 'unlocked') home.classList.remove('whole');
+if (ev === 'film') home.classList.remove('ready');
 if (ev === 'locked') { speak(HINT); home.classList.add('whole', 'ready'); }
 if (ev === 'hover') name(i);
 if (ev === 'open') open(i);
@@ -90,6 +90,6 @@ found.slice(page * n, page * n + n).forEach((f) => { const d = DOCS[f.list[0]], 
 const pages = Math.ceil(found.length / n), a = el('button', { type: 'button', textContent: 'Back', disabled: !page }), b = el('button', { type: 'button', textContent: 'More', disabled: page >= pages - 1 }); a.onclick = () => { page--; draw(); }; b.onclick = () => { page++; draw(); }; pg.append(el('span', { textContent: `${found.total.toLocaleString('en-US')} files`, style: 'margin-right:auto' })); if (pages > 1) pg.append(a, el('span', { className: 'soft', textContent: `${page + 1} of ${pages}` }), b); };
 let deb; $('#q').addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(look, 140); }); $('#kind').addEventListener('change', look); addEventListener('resize', () => { if (tab === 'search') draw(); });
 ['Recursion', 'Visitor pattern', 'Android', 'Sockets', 'Transformer'].forEach((t) => { const b = el('button', { type: 'button', textContent: t }); b.onclick = () => { $('#q').value = t; look(); }; $('.try').append(b); });
-tell(0); if (location.hash.length > 1) go(location.hash.slice(1), false);
+tell(0); 
 window.__open = open;
 })();
