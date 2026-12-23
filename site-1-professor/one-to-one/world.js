@@ -17,12 +17,18 @@ const col = i % 7, row = Math.floor(i / 7), k = .46 + 1.75 * Math.pow(rnd(), .85
 const x = (col - 3) * PW, y = BOTTOM + (13 - row) + .5;
 return { i, col, row, k, r, home: [EYE.x + (x - EYE.x) * k, EYE.y + (y - EYE.y) * k, EYE.z - D * k, k], cur: null, hot: 0, want: 0, dim: 0, wantDim: 0 };
 });
-const lead = pane[9]; lead.k = .44; lead.home = [(lead.col - 3) * PW * .44, EYE.y + (BOTTOM + 13 - lead.row + .5 - EYE.y) * .44, -D * .44, .44];
+pane.forEach((p) => { const v = () => (rnd() - .5) * 2; p.odd = [v() * .13, v() * .09, v() * .9, v() * .30, v() * .44, v() * .035]; }); const lead = pane[9]; lead.k = .44; lead.home = [(lead.col - 3) * PW * .44, EYE.y + (BOTTOM + 13 - lead.row + .5 - EYE.y) * .44, -D * .44, .44];
 
+/* Courses: one column for each year, standing on the water. Upright screens get three shorter shores, one behind the other */
+const YR = [...new Set(C.map((c) => c[0]))], Z = 30; { const n = {}; pane.forEach((p) => { p.yr = YR.indexOf(C[p.i][0]); p.lv = n[p.yr] = (n[p.yr] ?? -1) + 1; }); }
+const town = { g: null, set(as) { const half = Math.max(.43, .2 / as), up = as <= 1.05, rows = up ? 3 : 1, cols = Math.ceil(YR.length / rows), full = 2 * Z * half, wide = Math.min(full * as * .92, up ? 1e9 : 62), pitch = wide / cols, s = pitch / PW / 1.07, h = Math.min(up ? (.43 * full / rows - 1) / 5.2 : .062 * full, PW * s * 1.75), ey = (up ? .70 : .50) - 2.1 / Z / half, step = 5.2 * h + 1; this.g = { half, ey, s, h, rows, cols, pitch, as, x: (y) => (y % cols - (cols - 1) / 2) * pitch, y: (y) => (rows - 1 - Math.floor(y / cols)) * step }; } }; town.set(1.75); let tall = 1;
+/* Where he can stand. The picture travels with him as he goes, and comes loose: every tile tilts, drifts and turns over */
+const SPOT = { 0: [0, 0, 0], [-1]: [-12, 0, 4.6], 1: [12, 0, 4.6], 2: [0, 4.4, 3], [-2]: [0, -.2, 10] }, NUM = { [-1]: 0, 1: 1, 2: 2, [-2]: 3 }, rig = { x: 0, y: 0, z: 0, c: 1, n: 0 };
+let loose = 0, sway = 0, way = -1, parked = 0, rest2 = 0, turnU = 0;
 const FORM = {
 home: (p) => p.home,
 story: (p) => { const a = -2.2 + p.i * .19, r = 2.6 + p.i * .055; return [6.6 + Math.cos(a) * r, 8.3 + Math.sin(a) * r * .82, -24 - Math.sin(p.i * .7) * 1.6, .62 + p.i * .0034]; },
-courses: (p) => [(p.i % 14 - 6.5) * 3.3, 7 + Math.floor(p.i / 14) * 3, -34 - p.r[0] * 14, 1.9],
+courses: (p) => { const g = town.g; return [g.x(p.yr), g.y(p.yr) + (p.lv + .5) * g.h * 1.04 + .05, -Z, g.s]; },
 search: (p) => [4.4 + (p.i % 7) * 1.5, 2.6 + Math.floor(p.i / 7) * .98, -24, .84],
 research: (p) => { const R = [35, 23, 21, 8, 6, 5]; let n = p.i, r = 0; while (n >= R[r]) n -= R[r++]; return [-14 + n * .84, 15 - r * .62, -30, .48]; },
 students: (p) => [3.6, 7.6, -15 - p.i * .16, 3.3]
@@ -153,21 +159,21 @@ dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
 const glowU = { value: new T.Vector3(1.5, .92, .40) }; const g = new T.BoxGeometry(1, 1, 1); const inst = (n, s) => { const a = new T.InstancedBufferAttribute(new Float32Array(N * s), s); a.setUsage(T.DynamicDrawUsage); g.setAttribute(n, a); return a; };
 const aId = inst('aId', 1), aHot = inst('aHot', 2);
 glass = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation,
-uniforms: { band: bandU, nowId: nowU, ...shared, portrait: { value: portrait }, letters: { value: letters }, ink: { value: 1 }, etch: { value: 1 }, lit: { value: 0 }, body: { value: 1 }, dusk: { value: 0 }, draw: { value: -1 }, gt: { value: -1 }, gk: { value: 0 }, glow: glowU, noct: { value: 0 }, hue: { value: TINT[4].map((v) => new T.Vector3(...v)) } },
+uniforms: { other: { value: null }, band: bandU, nowId: nowU, ...shared, portrait: { value: portrait }, letters: { value: letters }, ink: { value: 1 }, etch: { value: 1 }, lit: { value: 0 }, body: { value: 1 }, dusk: { value: 0 }, draw: { value: -1 }, gt: { value: -1 }, gk: { value: 0 }, glow: glowU, noct: { value: 0 }, hue: { value: TINT[4].map((v) => new T.Vector3(...v)) } },
 vertexShader: `attribute float aId; attribute vec2 aHot; varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id;
 void main(){ mat4 m = modelMatrix * instanceMatrix; vec4 w = m * vec4(position,1.); wP = w.xyz; lN = normal; wN = normalize(mat3(m) * normal); vU = uv; id = aId; hot = aHot; gl_Position = projectionMatrix * viewMatrix * w; }`,
-fragmentShader: `varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id; uniform float band, nowId; uniform sampler2D portrait, letters; uniform float ink, etch, lit, body, dusk, draw, noct, gt; uniform int gk; uniform vec3 hue[5], glow;` + SKY + `
+fragmentShader: `varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id; uniform float band, nowId; uniform sampler2D portrait, letters, other; uniform float ink, etch, lit, body, dusk, draw, noct, gt; uniform int gk; uniform vec3 hue[5], glow;` + SKY + `
 void main(){ vec2 eg = min(vU, 1. - vU) * vec2(1.6, 1.); float edge = 1. - smoothstep(.045, .10, min(eg.x, eg.y)), hx = max(hot.x * mix(1., .05 + .95 * edge, band), abs(id - nowId) < .5 ? edge : 0.); if (wP.y < 0.) discard; vec3 V = wP - cameraPosition; float dist = length(V); V /= dist; vec3 n = normalize(wN); if (dot(n, V) > 0.) n = -n;
 float f = .035 + .965 * pow(1. - abs(dot(n, V)), 5.); vec3 rd = reflect(V, n); rd.y = abs(rd.y); vec3 refl = sky(rd), back = sky(normalize(vec3(V.x, abs(V.y) + .02 * smoothstep(.05, 0., abs(V.y)), V.z)));
 vec3 col; float a; float face = step(.5, abs(lN.z));
 if (face > .5) {
-float i = floor(id + .5); vec2 uv = vU; if (lN.z < 0.) uv.x = 1. - uv.x;
+float i = floor(id + .5); float back2 = abs(id - i); vec2 uv = vU; if (back2 > .12) { if (id < i) uv = 1. - uv; } else if (lN.z < 0.) uv.x = 1. - uv.x;
 vec2 cell = vec2(mod(i, 7.), 13. - floor(i / 7.)), P = (cell + uv) / vec2(7., 14.);
-float tone = texture2D(portrait, P).r, dk = pow(1. - tone, .68);
+vec3 pic = back2 > .12 ? texture2D(other, P).rgb : texture2D(portrait, P).rgb; float tone = pic.r, dk = pow(1. - tone, .68);
 float L = P.y * 168., wd = fwidth(L), th = dk * .98, d = abs(fract(L) - .5) * 2.;
 float line = clamp((th - d) / max(wd * 2., .06) + .5, 0., 1.) * smoothstep(.03, .09, th);
 float inkA = mix(max(line, dk * dk * .42), dk * .86, clamp(wd * 1.5 - .25, 0., .75)) * ink * smoothstep(.02, .1, dk);
-float sw = P.y + P.x * .12 - draw, beam = draw < -.5 ? 0. : exp(-sw * sw * 900.); vec3 body3 = texture2D(portrait, P).rgb; float rimM = body3.g * (1. - smoothstep(.02, .17, body3.b)), calmE = smoothstep(.17, .62, body3.b), nite = clamp((noct * 1.35 - (P.x * .75 + (1. - P.y) * .25)) / .35, 0., 1.); inkA = mix(max(inkA, rimM * .55 * ink), inkA * calmE, nite); inkA *= smoothstep(-.012, .012, sw);
+float sw = P.y + P.x * .12 - draw, beam = draw < -.5 ? 0. : exp(-sw * sw * 900.); vec3 body3 = pic; float rimM = body3.g * (1. - smoothstep(.02, .17, body3.b)), calmE = smoothstep(.17, .62, body3.b), nite = clamp((noct * 1.35 - (P.x * .75 + (1. - P.y) * .25)) / .35, 0., 1.); inkA = mix(max(inkA, rimM * .55 * ink), inkA * calmE, nite); inkA *= smoothstep(-.012, .012, sw);
 vec2 lc = vec2(mod(i, 10.), floor(i / 10.)); float t = texture2D(letters, vec2((lc.x + uv.x) / 10., 1. - (lc.y + 1. - uv.y) / 10.)).r * etch;
 float frost = .13 + .10 * texture2D(noise, uv * vec2(.5, .35) + id * .13).r + .34 * hx + lit * .40; frost *= body;
 vec2 e = min(uv, 1. - uv) * vec2(1.6, 1.); float rim = 1. - smoothstep(.0, .018 + fwidth(uv.y) * 1.4, min(e.x, e.y));
@@ -189,6 +195,8 @@ float k = clamp(max(inkA, t * .9), 0., 1.); vec3 inkc = mix(vec3(.012,.026,.034)
 } else { float s = pow(max(dot(refract(V, n, .8), sun), 0.), 3.); col = mix(vec3(.05,.24,.23), vec3(.45,.85,.80), .35 + .6 * lN.y * .5) * (.55 + .5 * back) + vec3(1.,.8,.55) * s * 1.6; a = .94; }
 float hz = 1. - exp(-dist * .0042); col = mix(col, back * a, hz * .5 * (1. - .7 * lit));
 float o = 1. - .82 * hot.y; gl_FragColor = vec4(col * o, a * o); }` });
+const getPic = (u, ok, no) => new T.TextureLoader().load(u, ok, undefined, no), dress = (x) => { x.minFilter = T.LinearMipmapLinearFilter; x.anisotropy = 8; x.colorSpace = T.NoColorSpace; return x; }, sidePic = ['left.jpg', 'right.jpg', 'up.jpg', 'down.jpg'].map((u) => dress(getPic(u))); glass.uniforms.other.value = sidePic[0];
+api.side = (n, src) => new Promise((ok, no) => getPic(src, (x) => { const old = sidePic[n]; sidePic[n] = dress(x); if (NUM[way] === n) glass.uniforms.other.value = x; old.dispose(); ok(); }, no));
 mesh = new T.InstancedMesh(g, glass, N); mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.boundingSphere = new T.Sphere(new T.Vector3(), 1e4); mesh.renderOrder = 5; scene.add(mesh); const twin = new T.InstancedMesh(g, glass, N); twin.frustumCulled = false; twin.instanceMatrix.setUsage(T.DynamicDrawUsage); twin.renderOrder = 5; twin.visible = false; scene.add(twin); let whole = 0, drift = 0;
 
 /* The pond: a height field that obeys the wave equation. Waves add, cross, bend round the finger and die out */
@@ -267,7 +275,7 @@ const c = [0, ...fold.x, W], n = c.length > 3 ? 1 : c.length - 2, a = c[n], b = 
 const shot = { x: 0, y: .5, z: 0, yaw: 0, half: .42, ex: 0, ey: .74 }, base = () => { if (fold) return bent(); const as = W / H, wide = as > 1.05, half = Math.max(.36, .235 / as), big = Math.max(.374, .513 / as); const mid = (BOTTOM + 7 - EYE.y) / D, f = api.fit(), keep = Math.max(half, .27 / Math.max(.3, 1 - ((H < 700 ? 332 : 380) * f.s + 60 / f.s) / H)); return wide ? { half: big, ex: 1 - 2 * even(big).g - even(big).f, ey: mid / big - .20 } : { half: keep, ex: 0, ey: (mid + 7 / D) / keep - 1 + 68 * f.s / H }; };
 const TABCAM = { story: [.15, .5], courses: [0, .6], search: [0, .62], research: [0, .5], students: [0, .55] };
 const lens = (c, ey, sq = 1) => { const as = W / H, h = shot.half, n = .05; c.projectionMatrix.makePerspective(n * h * as * (-1 - shot.ex), n * h * as * (1 - shot.ex), n * h * sq * (1 + ey), n * h * sq * (-1 + ey), n, 600); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); };
-const o = new T.Object3D(), order = [...pane];
+const o = new T.Object3D(), order = [...pane], U0 = glass.uniforms;
 const S0 = new T.Vector3(lead.home[0] - .16, lead.home[1] - .02, lead.home[2] + .62), S1 = new T.Vector3(lead.home[0] + .5, lead.home[1] + .1, lead.home[2] + 1.15), S2 = new T.Vector3(-7.5, 3.4, 4);
 const path = new T.CatmullRomCurve3([S0, S1, S2, new T.Vector3(1, 4.2, 10), REST.clone().add(EYE)], false, 'centripetal');
 
@@ -282,20 +290,21 @@ const s = t - t0; let u = s < 3.4 ? .25 * ease(s / 3.4) * .8 : .2 + .8 * ease5((
 shot.x = o.position.x; shot.y = o.position.y; shot.z = o.position.z; const w = ease5((s - 2.6) / 6); shot.half = mix(.40, b.half, w); shot.ex = mix(b.ex ? .95 : 0, b.ex, w); shot.ey = mix(b.ex ? 0 : -.4, b.ey, w); shot.yaw = mix(0, Math.atan2(shot.x, D * 1.1 + shot.z) * .8, w);
 if (s > 10) { mode = 'free'; off.copy(REST); goal.copy(REST); idle = 0; onEvent('free'); }
 } else {
-if (mode === 'swoop') { const u = (t - swoopAt) / 4.2; if (u >= 1) { goal.set(0, 0, 0); mode = 'seek'; } else { const a = Math.sin(u * Math.PI), q = Math.sin(u * Math.PI * 2); goal.set(q * 10, a * 2.6, a * 6); } }
-if (mode === 'free') { idle += dt; if (idle > (first ? 1 : 2.5)) { goal.set(0, 0, 0); mode = 'seek'; } }
-const sp = jump ? 99 : mode === 'seek' ? (first ? 1.25 : 2.4) : mode === 'swoop' ? 3 : 5; off.lerp(goal, 1 - Math.exp(-dt * sp));
+if (mode === 'swoop') { const u = t - swoopAt; parked = [-1, 2, 1, -2][Math.floor(u / 4.6)] || 0; if (parked) { goal.set(...SPOT[parked]); if (locked) { locked = false; onEvent('unlocked'); } } else { goal.set(0, 0, 0); mode = 'seek'; } }
+if (parked && mode !== 'swoop') { goal.set(...SPOT[parked]); idle = 0; }
+if (mode === 'free' && !parked) { idle += dt; if (idle > (first ? 1 : 2.5)) { goal.set(0, 0, 0); mode = 'seek'; } }
+const sp = jump ? 99 : mode === 'seek' ? (first ? 1.25 : 2.4) : mode === 'swoop' ? 2.1 : parked ? 3 : 5; off.lerp(goal, 1 - Math.exp(-dt * sp));
 const e = off.length(); if (!locked && e < .06) { locked = true; lockAt = t; mode = 'locked'; flash = first ? .97 : .22; const born = first; first = false; off.set(0, 0, 0); goal.set(0, 0, 0); onEvent('locked', born); } if (locked && goal.length() > .9) { locked = false; if (mode === 'locked') mode = 'free'; idle = 0; onEvent('unlocked'); }
-const k = jump ? 1 : 1 - Math.exp(-dt * 6); shot.x = EYE.x + off.x; shot.y = EYE.y + off.y; shot.z = EYE.z + off.z; for (const n of ['half', 'ex', 'ey']) shot[n] = mix(shot[n], b[n], k); shot.yaw = mix(shot.yaw, Math.atan2(shot.x, D * 1.1 + shot.z) * .8, locked || e < .05 ? 1 - Math.exp(-dt * 12) : k); if (locked && Math.abs(shot.yaw) < .0004) shot.yaw = 0;
+const k = jump ? 1 : 1 - Math.exp(-dt * 6); shot.x = EYE.x + off.x; shot.y = EYE.y + off.y; shot.z = EYE.z + off.z; for (const n of ['half', 'ex', 'ey']) shot[n] = mix(shot[n], b[n], k); shot.yaw = mix(shot.yaw, Math.atan2(shot.x, D * 1.1 + shot.z) * .8, locked || parked || e < .05 ? 1 - Math.exp(-dt * 12) : k); if (locked && Math.abs(shot.yaw) < .0004) shot.yaw = 0;
 }
-} else { const k = jump ? 1 : 1 - Math.exp(-dt * 2.4), c = TABCAM[tab]; shot.x = mix(shot.x, 0, k); shot.y = mix(shot.y, 2.1, k); shot.z = mix(shot.z, 0, k); shot.yaw = mix(shot.yaw, 0, k); shot.half = mix(shot.half, Math.max(.43, .2 / (W / H)), k); shot.ex = mix(shot.ex, c[0], k); shot.ey = mix(shot.ey, c[1], k); }
+} else { const k = jump ? 1 : 1 - Math.exp(-dt * 2.4); town.set(W / H); const c = tab === 'courses' ? [0, town.g.ey] : TABCAM[tab]; shot.x = mix(shot.x, 0, k); shot.y = mix(shot.y, 2.1, k); shot.z = mix(shot.z, 0, k); shot.yaw = mix(shot.yaw, 0, k); shot.half = mix(shot.half, Math.max(.43, .2 / (W / H)), k); shot.ex = mix(shot.ex, c[0], k); shot.ey = mix(shot.ey, c[1], k); }
 
 const sc = shared.scene.value; if (sc.z < 1) sc.z = jump ? 1 : Math.min(1, sc.z + dt / 1.6); const N5 = sc.y === 5; let al = 1, dusk5 = 0;
 /* One whole day: the sun takes its half circle over the portrait, then the moon takes the same path */
 if (N5) { const real = api.date || Date.now(); if (live === null) { live = liveSky; told = false; day0 = live ? edge(real) - 6e5 : (() => { let t = real; if (Math.sin(heavens(t).sun) <= 0) t = edge(t) - 36e5; return edge(t) - 9e5; })(); liveAt = 0; }
 let ms; if (calm.matches) ms = real; else if (live) { liveAt += dt; const u = clamp(liveAt / 9); ms = mix(day0, real, 1 - Math.pow(1 - ease(u), 1.6)); if (u >= 1 && !told) { told = true; onEvent('now', real, .5 - .5 * Math.cos(heavens(real).age)); } } else ms = day0 += dt * 144e4 * (.50 + .95 * Math.min(1, Math.abs(shared.hour.value.x)));
 const hv = heavens(ms), th = hv.sun, as = W / H, Lf = b.half * as * (1 + b.ex) - .042, Rt = b.half * as * (1 - b.ex) - .042, cx = (Rt - Lf) / 2, rx = (Rt + Lf) / 2, ry = Math.min(.66, b.half * (1 + b.ey) - .050); al = Math.sin(th); dusk5 = ease((-al - .02) / .32); const rising = Math.cos(th) > 0; shared.hour.value.set(al, dusk5, rising ? .15 * (1 - ease((al - .75) / .25)) : 0); tmp.set(cx - rx * Math.cos(th), ry * al, -1).normalize(); shared.sun.value.lerp(tmp, jump ? 1 : 1 - Math.exp(-dt * (sc.z < 1 ? 5 : 14))).normalize(); shared.moon.value.set(cx - rx * Math.cos(hv.moon), ry * Math.sin(hv.moon), -1).normalize(); if (fold || W / H <= 1.05) corner(shared.moon.value, b, Math.sin(hv.moon) * 3 + .2); { const tx = rx * Math.sin(hv.moon), ty = ry * Math.cos(hv.moon), tl = Math.hypot(tx, ty); shared.luna.value.set(hv.age, tx / tl, ty / tl); const px = (cx - rx * Math.cos(hv.moon)) / (b.half * as) + b.ex, my = ry * Math.sin(hv.moon) / b.half - b.ey, bx = api.words || [9, 9, 9, 9], over = clamp((Math.min(px - bx[0], bx[2] - px) + .06) / .07) * clamp((Math.min(my - bx[3], bx[1] - my) + .09) / .09); shared.veil.value = mix(shared.veil.value, over, jump ? 1 : 1 - Math.exp(-dt * 2)); } ink = al > (rising ? .17 : .29); const ph = al < -.13 ? 'night' : al > (rising ? .045 : .29) ? 'day' : 'gold'; if (ph !== phase) { phase = ph; onEvent('hour', ph); } }
-else { phase = null; live = null; const as = W / H; tmp.copy(SUN); if (sc.y === 4 && (fold || as <= 1.05)) corner(tmp, b, 1); else if (!fold && as > 1.05) tmp.set(Math.min(.335, (1 - even(b.half).g - b.ex) * b.half * as), .30, -1).normalize(); shared.sun.value.lerp(tmp, jump ? 1 : 1 - Math.exp(-dt * 3)).normalize(); }
+else { phase = null; live = null; const as = W / H; tmp.copy(SUN); if (sc.y === 4 && (fold || as <= 1.05)) corner(tmp, b, 1); else if (!fold && as > 1.05) tmp.set(Math.min(.335, (1 - even(b.half).g - b.ex) * b.half * as), .30, -1).normalize(); if (turnU && !fold) { const q = parked && api.sunAt[NUM[parked]], c = Math.cos(shot.yaw), n = Math.sin(shot.yaw), x = q ? (q[0] * 7 - 3.5) * PW : tmp.x, y = q ? BOTTOM + q[1] * 14 - EYE.y : tmp.y, z = q ? -D : tmp.z; tmp.set(x * c + z * n, y, -x * n + z * c).normalize(); } shared.sun.value.lerp(tmp, jump ? 1 : 1 - Math.exp(-dt * 3)).normalize(); }
 if (N5) tmp.copy(DEEP[2]).lerp(DEEP[5], ease((al - .1) / .4)).lerp(DEEP[4], dusk5); else tmp.copy(DEEP[sc.y]); shared.deep.value.lerp(tmp, jump ? 1 : 1 - Math.exp(-dt * 3));
 const lamp = N5 ? !ink : !!TINT[sc.y], nv = glass.uniforms.noct; nv.value = jump ? +lamp : N5 ? clamp(nv.value + (lamp ? 1 : -1) * dt / 2.2) : mix(nv.value, lamp ? 1 : 0, 1 - Math.exp(-dt * 3)); if (!lamp && nv.value < .002) nv.value = 0;
 if (lamp) glass.uniforms.hue.value.forEach((v, n) => { if (N5) tmp.copy(gold[n]).lerp(blue[n], dusk5); else tmp.set(...TINT[sc.y][n]); v.lerp(tmp, jump || nv.value < .05 ? 1 : 1 - Math.exp(-dt * 3)); });
@@ -303,7 +312,11 @@ if (sc.y === 1) { const v = shared.wipe.value; let ax = -.22 + Math.sin(t * .21)
 levelU.value = (1 + shot.ey) / 2; levelZ.value = 1 - levelU.value;
 shared.trail.value = N5 ? clamp((-al - .10) / .5) * 1.12 : sc.y !== 4 ? 0 : jump ? 2 : sc.z < .5 ? 0 : Math.min(2, shared.trail.value + dt / 7);
 const pk = shared.peak.value, yr = hover >= 0 && sc.y === 3 ? PEAK[C[hover][0]] : null; if (yr != null) pk.x = pk.y < .04 ? yr : mix(pk.x, yr, 1 - Math.exp(-dt * 9)); pk.y = mix(pk.y, yr != null ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 6));
-const posed = tab === 'home' && mode === 'film' && style ? POSE[style] : null, err = posed ? 0 : tab === 'home' ? clamp(Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 9) : 0, F = FORM[tab];
+const posed = tab === 'home' && mode === 'film' && style ? POSE[style] : null, err = posed ? 0 : tab === 'home' && (mode === 'film' || first) ? clamp(Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 9) : 0, F = FORM[tab];
+turnU = mode === 'film' || first || tab !== 'home' ? 0 : 1; if (turnU) { const x = shot.x, y = shot.y - EYE.y, z = shot.z - EYE.z, sx = clamp(Math.abs(x) / 12), sy = y > .3 ? clamp(y / 4.4) : clamp((z - Math.abs(x) * .383) / 10); sway = clamp(Math.max(sx, sy) - Math.min(sx, sy) * .9); if (sway > .02) { const v = sx >= sy ? Math.sign(x) : y > .3 ? 2 : -2; if (v !== way) { way = v; U0.other.value = sidePic[NUM[v]]; } }
+rig.x = x; rig.y = y; rig.z = z; rig.c = Math.cos(shot.yaw); rig.n = Math.sin(shot.yaw); loose = ease(sway * 1.15); } else sway = loose = 0;
+if (api.onlean) { const lx = turnU ? clamp(shot.x / 12, -1, 1) : 0, ly = turnU && Math.abs(way) === 2 ? sway * way / 2 : 0, k = lx.toFixed(3) + ' ' + ly.toFixed(3); if (k !== api.said) { api.said = k; api.onlean(lx, ly); } }
+{ const s = SPOT[parked], there = turnU && parked && Math.hypot(shot.x - EYE.x - s[0], shot.y - EYE.y - s[1], shot.z - EYE.z - s[2]) < .12; if (there && rest2 !== parked) { rest2 = parked; onEvent('side', parked); } if (rest2 && !there && (sway < .93 || parked !== rest2)) { rest2 = 0; onEvent('side', 0); } }
 for (const p of pane) {
 if (posed) { p.pose = posed(p, clock); p.cur = p.pose.slice(0, 4); p.hot = p.dim = 0; continue; } p.pose = null;
 const q = F(tab === 'research' ? { ...p, i: p.rank } : p); if (!p.cur) p.cur = [...q];
@@ -312,16 +325,19 @@ p.hot = mix(p.hot, Math.max(p.want, p.i === hover ? 1 : hover >= 0 && tab === 'h
 }
 drift = mix(drift, water0 === 2 && !jump ? 1 : 0, 1 - Math.exp(-dt * 1.6));
 whole = tab !== 'home' || water0 === 0 ? mix(whole, 0, jump ? 1 : 1 - Math.exp(-dt * 4)) : jump ? 1 : mix(whole, locked ? 1 : clamp(1 - Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 2.2) * (posed ? 0 : 1), 1 - Math.exp(-dt * 4));
-order.sort((a, b) => a.cur[2] - b.cur[2]);
-order.forEach((p, n) => { const c = p.cur, z = tab === 'search' ? p.hot * 7 : 0, bob = jump ? 0 : Math.sin(t * .35 + p.r[1] * 6.3) * .05 * err;
-o.position.set(c[0] - (tab === 'search' ? p.hot * 1.1 : 0), c[1] + bob, c[2] + z); if (p.pose) o.rotation.set(p.pose[4], p.pose[5], 0); else o.rotation.set((p.r[2] - .5) * .5 * err, (p.r[3] - .5) * 1.5 * err, 0); o.scale.set(PW * c[3] * .985, c[3] * .976, .05 * Math.sqrt(c[3])); o.updateMatrix(); mesh.setMatrixAt(n, o.matrix);
+tall = mix(tall, tab === 'courses' ? town.g.h / town.g.s : 1, jump ? 1 : 1 - Math.exp(-dt * 3)); order.sort((a, b) => a.cur[2] - b.cur[2]);
+order.forEach((p, n) => { const c = p.cur, z = tab === 'search' ? p.hot * 7 : tab === 'courses' ? p.hot * .5 : 0, bob = jump ? 0 : Math.sin(t * .35 + p.r[1] * 6.3) * .05 * err;
+o.position.set(c[0] - (tab === 'search' ? p.hot * 1.1 : 0), c[1] + bob, c[2] + z); if (p.pose) o.rotation.set(p.pose[4], p.pose[5], 0); else o.rotation.set((p.r[2] - .5) * .5 * err, (p.r[3] - .5) * 1.5 * err, 0); p.side = 0;
+if (turnU && !p.pose) { const k = c[3], q = p.odd, flat = Math.abs(way) === 1, u = clamp(sway * 1.75 - p.r[1] * .75), wave = jump ? 0 : loose, a = Math.PI * ease(u) * Math.sign(way), dx = o.position.x - EYE.x + q[0] * loose * k, dz = o.position.z - EYE.z + q[2] * loose * k; p.side = u > .5 ? (flat ? .25 : -.25) : 0;
+o.position.set(EYE.x + rig.x + dx * rig.c + dz * rig.n, o.position.y + rig.y + (q[1] * loose + Math.sin(t * .7 + p.r[0] * 6.3) * wave * .035) * k, EYE.z + rig.z - dx * rig.n + dz * rig.c); o.rotation.order = 'YXZ';
+o.rotation.set((q[3] + Math.sin(t * .5 + p.r[2] * 6.3) * wave * .05) * loose - (flat ? 0 : a), shot.yaw + (flat ? a : 0) + (q[4] + Math.sin(t * .4 + p.r[3] * 6.3) * wave * .08) * loose, q[5] * loose); } else o.rotation.order = 'XYZ'; o.scale.set(PW * c[3] * .985, c[3] * .976 * tall, .05 * Math.sqrt(c[3])); o.updateMatrix(); mesh.setMatrixAt(n, o.matrix);
 if (whole > .001) { const f = 1 / c[3], v = whole; o.position.set(mix(o.position.x, EYE.x + (c[0] - EYE.x) * f, v), mix(o.position.y, EYE.y + (c[1] - EYE.y) * f, v), mix(o.position.z, EYE.z + (c[2] - EYE.z) * f, v)); const q = mix(c[3], 1, v); o.scale.set(PW * q * .985, q * .976, .05);
-if (drift > .001) { const br = drift * (.10 + .90 * (.5 - .5 * Math.cos(t * .42))), sw = t * .30 + p.r[1] * 6.283; o.position.x += br * ((p.r[0] - .5) * 3.4 + (p.col - 3) * .42 + Math.sin(sw) * .5); o.position.y += br * (p.r[2] * 1.5 + (13 - p.row) * .16 + Math.cos(sw * 1.2) * .3); o.position.z += (p.r[3] - .5) * .6 * br; o.rotation.set(0, 0, br * (p.r[3] - .5) * .75); } o.updateMatrix(); } twin.setMatrixAt(n, o.matrix); aId.array[n] = p.i; aHot.array[n * 2] = p.hot; aHot.array[n * 2 + 1] = p.dim; });
+if (drift > .001) { const br = drift * (.10 + .90 * (.5 - .5 * Math.cos(t * .42))), sw = t * .30 + p.r[1] * 6.283; o.position.x += br * ((p.r[0] - .5) * 3.4 + (p.col - 3) * .42 + Math.sin(sw) * .5); o.position.y += br * (p.r[2] * 1.5 + (13 - p.row) * .16 + Math.cos(sw * 1.2) * .3); o.position.z += (p.r[3] - .5) * .6 * br; o.rotation.set(0, 0, br * (p.r[3] - .5) * .75); } o.updateMatrix(); } twin.setMatrixAt(n, o.matrix); aId.array[n] = p.i + (p.side || 0); aHot.array[n * 2] = p.hot; aHot.array[n * 2 + 1] = p.dim; });
 twin.instanceMatrix.needsUpdate = mesh.instanceMatrix.needsUpdate = aId.needsUpdate = aHot.needsUpdate = true;
 
 const L = locked && tab === 'home' ? t - lockAt : -1, U = glass.uniforms, kk = jump ? 1 : 1 - Math.exp(-dt * 3);
 U.draw.value = posed && style === 4 ? mix(1.25, -.2, clamp((clock - .8) / 5.6)) : -1; if (posed) U.etch.value = style === 4 ? 0 : .7 * clamp(1 - (clock - DUR[style] + 3) / 2);
-U.ink.value = mix(U.ink.value, tab === 'home' ? 1 : 0, kk); U.lit.value = mix(U.lit.value, L >= (flash < .5 ? 0 : [0, .3, .7, .9, 2.74][kind]) ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 2.6)); U.etch.value = mix(U.etch.value, tab === 'home' ? (L >= 0 ? 0 : 1 - .75 * ease((t - t0 - 4) / 5) * (mode === 'film' ? 1 : 1)) : tab === 'students' ? 0 : 1, kk); U.dusk.value = mix(U.dusk.value, { story: .46, search: .42, courses: .2, research: .2 }[tab] || 0, kk); U.body.value = mix(U.body.value, tab === 'students' ? .22 : 1, kk);
+U.ink.value = mix(U.ink.value, tab === 'home' ? 1 : 0, kk); U.lit.value = mix(U.lit.value, rest2 ? 1 : L >= (flash < .5 ? 0 : [0, .3, .7, .9, 2.74][kind]) ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 2.6)); U.etch.value = mix(U.etch.value, tab === 'home' ? (L >= 0 || turnU ? 0 : 1 - .75 * ease((t - t0 - 4) / 5) * (mode === 'film' ? 1 : 1)) : tab === 'students' || tab === 'courses' ? 0 : 1, kk); U.dusk.value = mix(U.dusk.value, { story: .46, search: .42, courses: .2, research: .2 }[tab] || 0, kk); U.body.value = mix(U.body.value, tab === 'students' ? .22 : 1, kk);
 const K = jump || L < 0 || flash < .5 ? 0 : kind, mu = mOut.uniforms, late = K === 4 ? 2.7 : K === 3 ? 1.75 : K === 2 ? 1.35 : .35, top = [flash, .08, .10, .20, .0][K];
 mu.white.value = jump || L < 0 ? 0 : K === 0 ? (L < .5 ? ease(L / .5) * flash : flash * Math.pow(1 - clamp((L - .5) / 2.6), 2.2)) : top * ease((L - late) / .32) * Math.pow(1 - clamp((L - late - .32) / 2.2), 2);
 mu.bt.value = K && L < 6 ? L : -1; mu.bk.value = K; if (L < .15) { const s = N5 ? { day: 0, gold: 2, night: 4 }[phase] || 0 : sc.y, m = LIGHT[s]; glowU.value.set(...GLOW[s]); mu.fog.value = m[6]; ['cA', 'cB', 'cH', 'cD', 'cI', 'K'].forEach((k, n) => mu[k].value.set(...m[n])); } U.gt.value = K ? L : -1; U.gk.value = K; if (K && L < 6) { o.position.copy(N5 && al < 0 ? shared.moon.value : shared.sun.value).multiplyScalar(300).add(cam.position).project(cam); mu.su.value.set(o.position.x / 2 + .5, o.position.y / 2 + .5); const f = api.frame(); mu.box.value.set(f.left / W, 1 - f.bottom / H, (f.left + f.width) / W, 1 - (f.bottom - 14 * f.unit) / H); }
@@ -345,7 +361,7 @@ api.portrait = (src) => new Promise((ok, no) => new T.TextureLoader().load(src, 
 /* One measure for wide screens (k), one for upright ones (s), and the free space beside the page on very wide ones */
 api.lamp = (ids) => { const s = new Set(ids); pane.forEach((p) => { p.want = s.has(p.i) ? 1 : 0; p.wantDim = 0; }); };
 api.bend = (v) => { fold = v; bandNow(); if (ready) digPond(); };
-api.even = () => even(base().half); api.now = (i) => { nowU.value = i; };
+api.town = () => { town.set(W / H); const g = town.g, k = Z * g.half; return { w: g.pitch / k / g.as / 2 * W, at: YR.map((y, i) => [y, (g.x(i) / k / g.as + 1) / 2 * W, (1 - ((g.y(i) - 2.1) / k - g.ey)) / 2 * H]), top: (1 - ((g.y(0) + 5.2 * g.h - 2.1) / k - g.ey)) / 2 * H, base: (1 - (-2.1 / k - g.ey)) / 2 * H }; }; api.even = () => even(base().half); api.now = (i) => { nowU.value = i; };
 api.fit = () => ({ k: clamp(Math.min(W / 1470, H / 840), .4, 3), s: clamp(Math.min(W / 385, H / 800), 1, 2.8), off: Math.max(0, (W - 2 * H) / 2) });
 api.info = () => ({ mode, locked, tab, off: off.toArray(), scale });
 new ResizeObserver(() => { size(); onEvent('size'); }).observe(stage); size();
@@ -354,31 +370,35 @@ canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelA
 /* Touch and mouse */
 const ray = new T.Raycaster(), m = new T.Vector2(); const hit = (e) => { const r = stage.getBoundingClientRect(); m.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(m, cam); if (fold && ray.ray.direction.y < 0 && water0 === 0) { ray.ray.origin.y *= -1; ray.ray.direction.y *= -1; } const h = ray.intersectObject(mesh); return h.length ? order[h[0].instanceId].i : -1; };
 let down = null, still2 = 0; addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; seen.at.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); seen.on = true; clearTimeout(still2); still2 = setTimeout(() => { seen.on = false; }, 6000); }, { passive: true });
-stage.addEventListener('pointerdown', (e) => { if (tab !== 'home') return; down = { x: e.clientX, y: e.clientY, g: goal.clone(), moved: false }; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointerdown', (e) => { if (tab === 'courses') { const h = hit(e); if (h >= 0) onEvent('open', h); return; } if (tab !== 'home') return; down = { x: e.clientX, y: e.clientY, g: goal.clone(), moved: false }; stage.setPointerCapture(e.pointerId); });
 stage.addEventListener('pointermove', (e) => {
-if (!down) { if (e.pointerType === 'mouse' && tab === 'home' && mode !== 'film') { const h = hit(e); if (h !== hover) { hover = h; onEvent('hover', h, e); } else if (h >= 0) onEvent('move', h, e); } return; }
+if (!down) { if (e.pointerType === 'mouse' && (tab === 'courses' || (tab === 'home' && mode !== 'film'))) { const h = hit(e); if (h !== hover) { hover = h; onEvent('hover', h, e); } else if (h >= 0) onEvent('move', h, e); } return; }
 const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 6) down.moved = true; if (!down.moved || mode === 'film') return;
-idle = 0; if (mode === 'seek') { mode = 'free'; down.g.copy(off); } const s = 22 / Math.max(500, W); goal.set(clamp(down.g.x - dx * s, -13, 13), clamp(down.g.y + dy * s * .6, -.3, 6), 0); goal.z = Math.abs(goal.x) * .42; if (goal.length() < .8 && !locked) goal.set(0, 0, 0); });
-const up = (e) => { if (down && !down.moved && mode === 'film') api.find(); else if (down && !down.moved && e.type === 'pointerup') { const h = hit(e); if (h >= 0) onEvent('open', h); } down = null; };
+idle = 0; if (parked) { down.g.set(...SPOT[parked]); parked = 0; if (mode === 'swoop') down.g.copy(off); } if (mode === 'seek' || mode === 'swoop') { mode = 'free'; down.g.copy(off); } const s = 22 / Math.max(500, W); { const v = down.g.z - Math.abs(down.g.x) * .383, gy = (down.g.y > .3 ? down.g.y / 4.4 : -v / 10) + dy * s / 9, gx = down.g.x / 12 - dx * s / 9, over = Math.abs(gx) >= Math.abs(gy), a = clamp(over ? Math.abs(gx) : Math.abs(gy)), q = SPOT[over ? Math.sign(gx) : Math.sign(gy) * 2] || SPOT[0]; down.a = a; down.to = over ? Math.sign(gx) : Math.sign(gy) * 2; goal.set(q[0] * a, q[1] * a, q[2] * a); } if (goal.length() < .8 && !locked) goal.set(0, 0, 0); });
+const up = (e) => { if (down && down.moved && tab === 'home' && mode !== 'film' && down.a > .5) { const n = down.to; down = null; api.park(n); return; } if (down && !down.moved && mode === 'film') api.find(); else if (down && !down.moved && e.type === 'pointerup') { const h = hit(e); if (h >= 0) onEvent('open', h); } down = null; };
 stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('pointerleave', () => { if (hover >= 0) { hover = -1; onEvent('hover', -1); } });
 if (calm.matches) { mode = 'locked'; locked = true; lockAt = -99; for (const n of ['half', 'ex', 'ey']) shot[n] = base()[n]; onEvent('locked'); }
 ready = true; rAF = requestAnimationFrame((ms) => { last = ms; loop(ms); });
 };
 
 const api = {
-paused: false,
+paused: false, sun0: [null, [430 / 960, 1 - 572 / 1200], [600 / 960, 1 - 312 / 1200], null], sunAt: [null, [430 / 960, 1 - 572 / 1200], [600 / 960, 1 - 312 / 1200], null],
 start(el, cb) { stage = el; onEvent = cb; canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); stage.prepend(canvas); try { setup(); return true; } catch (e) { console.warn('3D is not available, showing the still picture.', e); canvas.remove(); stage.classList.add('flat'); return false; } },
 sky(n) { const nx = n > 5; if (n > 4 && nx !== liveSky) dayAgain(); liveSky = nx; setSky(Math.min(n, 5)); },
 light(n) { kind = n; if (!ready || calm.matches || tab !== 'home' || !locked) return; lockAt = now; flash = .97; glass.uniforms.lit.value = 0; onEvent('relight'); onEvent('locked', true); },
 water(n) { water0 = n; setWater(n); },
 film(n) { if (!ready || calm.matches || tab !== 'home') return; style = n; first = true; this.replay(); },
 find() { if (!ready || locked) return; if (mode === 'film' && style) { rate = 5; return; } if (mode === 'film') { off.set(shot.x, shot.y - EYE.y, shot.z); } goal.set(0, 0, 0); mode = 'seek'; },
-nudge(x, y) { if (!ready || tab !== 'home' || (mode === 'film' && style)) return; if ((mode === 'film' && !style) || mode === 'seek') { off.set(shot.x, shot.y - EYE.y, shot.z); goal.copy(off); } mode = locked ? 'locked' : 'free'; idle = 0; goal.set(clamp(goal.x + x, -13, 13), clamp(goal.y + y, -.3, 6), 0); goal.z = Math.abs(goal.x) * .42; if (goal.length() < .8 && !locked) goal.set(0, 0, 0); },
-hold(x, y) { if (!ready || tab !== 'home' || mode === 'film') return; mode = locked ? 'locked' : 'hold'; idle = 0; goal.set(x * 12, y > 0 ? y * 5 : y * .3, Math.abs(x) * 4.6 + Math.max(0, -y) * 9); if (goal.length() > .9 && locked) { locked = false; mode = 'hold'; onEvent('unlocked'); } },
-release() { if (mode === 'film' || mode === 'locked') { goal.set(0, 0, 0); return; } goal.set(0, 0, 0); mode = 'seek'; },
-swoop() { if (!ready || calm.matches || tab !== 'home' || mode === 'film') return; if (style) { this.replay(); return; } swoopAt = now; if (locked) { locked = false; onEvent('unlocked'); } mode = 'swoop'; },
-replay() { if (!ready || calm.matches) return; locked = false; mode = 'film'; t0 = now; clock = 0; rate = 1; off.set(0, 0, 0); goal.set(0, 0, 0); onEvent('film'); },
-go(name) { if (tab === name) return; if (tab === 'home' && mode !== 'locked') { mode = 'free'; goal.set(0, 0, 0); off.set(0, 0, 0); } if (name === 'home') { first = false; mode = 'seek'; locked = false; goal.set(0, 0, 0); off.set(.5, .1, .2); } tab = name; changed = now; hover = -1; this.mark(null); },
+park(n) { if (!ready || tab !== 'home' || (mode === 'film' && style)) return; if (n === 0) { parked = 0; goal.set(0, 0, 0); mode = 'seek'; return; } if (mode === 'film') { off.set(shot.x, shot.y - EYE.y, shot.z); first = false; } parked = n; mode = 'free'; goal.set(...SPOT[n]); if (locked) { locked = false; onEvent('unlocked'); } },
+get parked() { return parked; },
+/* one step: from the middle out, from a place back to the middle, or across to another */
+step4(x, y) { const to = x ? Math.sign(x) : Math.sign(y) * 2; this.park(parked === -to ? 0 : to); return parked; },
+nudge(x, y) { this.step4(x, y); return; if (!ready || tab !== 'home' || (mode === 'film' && style)) return; if ((mode === 'film' && !style) || mode === 'seek') { off.set(shot.x, shot.y - EYE.y, shot.z); goal.copy(off); } mode = locked ? 'locked' : 'free'; idle = 0; goal.set(clamp(goal.x + x, -13, 13), clamp(goal.y + y, -.3, 6), 0); goal.z = Math.abs(goal.x) * .42; if (goal.length() < .8 && !locked) goal.set(0, 0, 0); },
+hold(x, y) { if (!ready || tab !== 'home' || mode === 'film') return; mode = locked ? 'locked' : 'hold'; idle = 0; const over = Math.abs(x) >= Math.abs(y), a = over ? Math.abs(x) : Math.abs(y), s = SPOT[over ? Math.sign(x) : Math.sign(y) * 2] || SPOT[0]; parked = a > .86 ? (over ? Math.sign(x) : Math.sign(y) * 2) : 0; const k = parked ? 1 : a; goal.set(s[0] * k, s[1] * k, s[2] * k); if (goal.length() > .9 && locked) { locked = false; mode = 'hold'; onEvent('unlocked'); } },
+release() { if (parked) { mode = 'free'; return; } if (mode === 'film' || mode === 'locked') { goal.set(0, 0, 0); return; } goal.set(0, 0, 0); mode = 'seek'; },
+swoop() { if (!ready || tab !== 'home' || mode === 'film') return; if (parked || calm.matches) { this.park(parked ? 0 : -1); return; } swoopAt = now; if (locked) { locked = false; onEvent('unlocked'); } mode = 'swoop'; },
+replay() { if (!ready || calm.matches) return; parked = 0; first = true; locked = false; mode = 'film'; t0 = now; clock = 0; rate = 1; off.set(0, 0, 0); goal.set(0, 0, 0); onEvent('film'); },
+go(name) { if (tab === name) return; parked = 0; if (tab === 'home' && mode !== 'locked') { mode = 'free'; goal.set(0, 0, 0); off.set(0, 0, 0); } if (name === 'home') { first = false; mode = 'seek'; locked = false; goal.set(0, 0, 0); off.set(.5, .1, .2); } tab = name; changed = now; hover = -1; this.mark(null); },
 glow(i) { pane.forEach((p) => { p.want = p.i === i ? 1 : 0; p.wantDim = 0; }); },
 mark(ids) { const s = ids && new Set(ids); pane.forEach((p) => { p.want = s && s.has(p.i) ? 1 : 0; p.wantDim = s && !s.has(p.i) ? .3 : 0; }); }
 };

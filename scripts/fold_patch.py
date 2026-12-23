@@ -1,3 +1,4 @@
+import re
 """The half-open view for every folding device. Imported by patch.py: world(w), site(s), page(x)."""
 def once(t,a,b):
     assert t.count(a)==1,(t.count(a),a[:80]); return t.replace(a,b)
@@ -41,9 +42,10 @@ const pen = document.createElement('canvas').getContext('2d'), widest = (q) => {
 let course = { on: true, term: 'Spring 2027', name: 'CS 668 Applied Large Language Models', when: 'Tuesday and Thursday, 5:30 to 6:45 pm', where: 'P 148', dates: 'January 21 to May 5, 2027', number: '10256', link: '' };
 const lastTaught = () => { const m = /^([A-Z]+\\s*\\d+)/.exec(course.name || ''); return m ? C.reduce((a, c, i) => c[2] === m[1] ? i : a, -1) : -1; };
 const teach = (c) => { course = { ...course, ...c }; const b = $('#now'); b.hidden = !course.on || !course.name; $('#nl').textContent = 'Teaching in ' + course.term; $('#nn').textContent = course.name; $('#nt').textContent = [course.when, course.where].filter(Boolean).join(', '); $('#nt').hidden = !$('#nt').textContent; W.now(b.hidden ? -9 : lastTaught()); };
+let extra = []; const added = () => { if (!extra.length) return; const box = $('#files'), kinds = [...new Set(extra.map((f) => f.kind))], old = [...box.childNodes]; box.textContent = ''; $('#cm').textContent = ''; $('#ck').querySelectorAll('button').forEach((b) => b.remove()); kinds.forEach((k) => { box.append(el('h3', { textContent: k })); extra.filter((f) => f.kind === k).forEach((f) => box.append(el('a', { href: f.url, target: '_blank', rel: 'noopener' }, f.title, el('span', { textContent: f.type })))); }); if (old.length) box.append(el('h3', { textContent: 'From earlier semesters' }), ...old); box.scrollTop = 0; };
 const openNow = () => { const i = lastTaught(); if (i >= 0) open(i); else { $('#ck').textContent = $('#files').textContent = ''; $('#also').parentElement.hidden = true; $('#cm').textContent = ''; if (!dlg.open) dlg.showModal(); }
 $('#cw').textContent = 'Teaching in ' + course.term; $('#ct').textContent = course.name; const f = $('#cf'), rows = [['Days', course.when], ['Room', course.where], ['Dates', course.dates], ['Class number', course.number]].filter((r) => r[1]); f.replaceChildren(...rows.flatMap(([a, v]) => [el('dt', { textContent: a }), el('dd', { textContent: v })])); f.hidden = !rows.length;
-if (/^https?:/.test(course.link)) $('#ck').prepend(el('a', { className: 'btn', href: course.link, target: '_blank', rel: 'noopener', textContent: 'Course page' })); else if (i >= 0) $('#cm').textContent = 'Notes from ' + term(C[i]); $('#cx').focus(); }; $('#now').onclick = openNow;
+if (/^https?:/.test(course.link)) $('#ck').prepend(el('a', { className: 'btn', href: course.link, target: '_blank', rel: 'noopener', textContent: 'Course page' })); else if (i >= 0) $('#cm').textContent = 'Notes from ' + term(C[i]); added(); $('#cx').focus(); }; $('#now').onclick = openNow;
 const faces = $$('#faces button'), face = (n) => { faces.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); document.body.dataset.face = n; const s = getComputedStyle(document.body), x0 = 0; Promise.all([document.fonts.load('400 20px ' + s.getPropertyValue('--fh')), document.fonts.load('400 20px ' + s.getPropertyValue('--fb')), document.fonts.load('500 20px ' + s.getPropertyValue('--fb'))]).then(place, place); }; faces.forEach((b, n) => { b.onclick = () => face(n); });
 /* Any Google font, for the whole website (all), one page (home, story ...) or one part (name, who, edu, con, say). Each value is [family, kind, weights] */
 const PARTS = { name: '#home h1', who: '#home .who', edu: '#home .edu', con: '#home .con', now: '#now', say: '#say, #deck' }, KINDS = ['Georgia, serif', 'Arial, sans-serif', 'cursive', 'Georgia, serif', 'monospace'], fetched = new Set();
@@ -78,6 +80,8 @@ const live = W.start(""")
     s=once(s,"if (live) place(); else","teach({}); face(0); if (live) place(); else")
     s=once(s,"c.append(el('li', { textContent: w.office })); }","c.append(el('li', { textContent: w.office })); if (w.hours) c.append(el('li', { textContent: w.hours })); place(); } if (m.course) { teach(m.course); place(); }")
     s=once(s,"if (m.sky != null)","if (m.face != null) face(m.face); if (m.fonts) fonts(m.fonts); if (m.sky != null)")
+    # The admin can hide and move the parts, and shows the files he added
+    s=once(s,"if (m.portrait) { const u =","if (m.parts) { const box = $('#home .box'), at = { who: '.who', edu: '.edu', now: '#now', con: '.con' }; m.parts.order.forEach((k) => { const e = at[k] && $('#home ' + at[k]); if (e) { box.append(e); e.classList.toggle('off', m.parts.hidden.includes(k)); } }); place(); } if (m.files) { extra = m.files; if (dlg.open && m.sheet !== false) openNow(); } if (m.sheet === true && !course.on) dlg.close(); else if (m.sheet === true) openNow(); else if (m.sheet === false && dlg.open) dlg.close();\nif (m.portrait) { const u =")
     return s
 def page(x):
     x=once(x,"""<ul class="edu" aria-label="Education">""","""<button type="button" id="now"><span id="nl">Teaching in Spring 2027</span><b id="nn">CS 668 Applied Large Language Models</b><span id="nt">Tuesday and Thursday, 5:30 to 6:45 pm, P 148</span></button>
@@ -97,6 +101,9 @@ def page(x):
 
 <section class="tab" id="story\"""")
     x=once(x,"#waters,#lights{position:static}","#waters,#lights,#faces{position:static}")
+    k=x.index("@media(prefers-reduced-motion:reduce)")
+    # What he teaches now sits under his education
+    m=re.search(r'<button type="button" id="now">.*?</button>\n',x,re.S);b=m.group(0);x=x.replace(b,'',1);x=once(x,'<ul class="con" aria-label="Contact">',b+'<ul class="con" aria-label="Contact">')
     k=x.index("@media(prefers-reduced-motion:reduce)")
     return x[:k]+"""@media(max-aspect-ratio:21/20) and (max-height:530px){#say{left:20px;width:calc(100vw - 40px)}#ball{left:calc(100vw - 80px)}}
 /* The words are sized from his photo: beside him they match its height, under him his name matches its width */
@@ -127,4 +134,5 @@ body.fold #home .box{width:var(--bw)}body.fold #now{width:auto;max-width:max(286
 body.fold #ball{scale:none;left:calc(var(--dl) + var(--dw) - 72px*var(--u));top:calc(var(--dt) + 2px);width:calc(68px*var(--u));height:calc(68px*var(--u))}body.fold.lap:not(.beside) #ball{top:calc(var(--bt) - 4px);width:calc(52px*var(--u));height:calc(52px*var(--u));left:calc(var(--dl) + var(--dw) - 52px*var(--u))}body.fold.book #ball{top:calc(var(--bt) + 4px)}body.fold.lap:not(.beside) :is(.who,.edu,.con),body.fold.lap:not(.beside) #dt{transition:opacity .35s}body.fold.lap:not(.beside) #dt{opacity:0;visibility:hidden}body.fold.lap:not(.beside).picked #dt{opacity:1;visibility:visible}body.fold.lap:not(.beside).picked :is(.who,.edu,.con){opacity:0;visibility:hidden}body.fold #ball::before,body.fold #ball::after{display:none}
 body.fold.lap:not(.beside) #dt,body.fold:is(.book,.three) #dt{padding-right:0}body.fold.book #dt{gap:calc(14px*var(--u))}body.fold:is(.book,.lap:not(.beside)) #dc{font-size:max(12.5px,15px*var(--u))}body.fold.three #dt{flex-direction:column;gap:calc(10px*var(--u));padding-right:0}
 body.fold dialog{position:fixed;left:var(--gl);top:var(--gt);width:var(--gw);height:var(--gh);margin:0}body.fold.lap #cd{gap:10px;padding:10px 20px}body.fold.lap #cd>div:last-child{display:none}body.fold #cd h2{font-size:24px}body.fold #cd .k{margin-top:8px}
+#home .off{display:none!important}#files h3{margin-top:14px}
 """+x[k:]
