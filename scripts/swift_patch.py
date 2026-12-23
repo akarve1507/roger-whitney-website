@@ -37,6 +37,9 @@ let turnKind = 0; const lateOf = (p, way) => turnKind === 1 ? (Math.abs(way) ===
     w=once(w,"park(n) { if (","park(n) { if (n) return; if (")
     w=once(w,"if (!down.moved || mode === 'film') return;\nidle = 0;","return;\nidle = 0;")
     w=once(w,"&& mode !== 'film' && down.a > .5)","&& mode !== 'film' && down.a > .5 && api.sides)")
+    # a course open under him on a tall screen: the camera steps back, so all of him and every pane stays above it
+    w=once(w,": { half: keep, ex: 0, ey:",": api.raised ? (() => { const cap = 64, ph = H * (1 - api.raised) - 10 - cap, half = H / (ph / 14) / 2 / D; return { half, ex: 0, ey: (BOTTOM - EYE.y) / D / half - 1 + 2 * (10 + ph) / H }; })() : { half: keep, ex: 0, ey:")
+    w=once(w,"get parked() { return parked; },","under(n) { if ((api.raised || 0) === n) return; api.raised = n; onEvent('size'); },\nget parked() { return parked; },",1)
     w=once(w,"nudge(x, y) { this.step4(x, y); return;","nudge() { return;")
     w=once(w,"step4(x, y) {","step4(x, y) { return 0;")
     w=once(w,"hold(x, y) { if (","hold(x, y) { return; if (")
