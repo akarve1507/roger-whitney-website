@@ -102,4 +102,12 @@ let deb; $('#q').addEventListener('input', () => { clearTimeout(deb); deb = setT
 ['Recursion', 'Visitor pattern', 'Android', 'Sockets', 'Transformer'].forEach((t) => { const b = el('button', { type: 'button', textContent: t }); b.onclick = () => { $('#q').value = t; look(); }; $('.try').append(b); });
 tell(0); 
 window.__open = open;
+
+/* Inside the admin page, the choices arrive as messages */
+if (document.documentElement.dataset.admin !== undefined) { document.body.classList.add('preview'); const set = (list, n) => { if (list[n] && list[n].getAttribute('aria-pressed') !== 'true') list[n].click(); }, lines = (box, v) => { box.replaceChildren(...v.split('\n').map((x) => x.trim()).filter(Boolean).map((x) => el('li', { textContent: x }))); };
+addEventListener('message', (e) => { if (e.source !== parent) return; const m = e.data || {}; if (m.sky != null) set(skies, m.sky); if (m.water != null) set(waters, m.water); if (m.light != null) set(lights, m.light); if (m.film != null) set(films, m.film);
+if (m.words) { const w = m.words; $('#home h1').textContent = w.name; lines($('#home .who'), w.who); lines($('#home .edu'), w.edu); const c = $('#home .con'), a = (h, t) => el('li', {}, el('a', { href: h, textContent: t })); c.replaceChildren(); if (w.email) c.append(a('mailto:' + w.email, w.email)); if (w.phone) c.append(a('tel:+1' + w.phone.replace(/\D/g, ''), w.phone)); if (w.office) c.append(el('li', { textContent: w.office })); }
+if (m.portrait) { const u = typeof m.portrait === 'string' ? m.portrait : URL.createObjectURL(m.portrait); W.portrait(u).then(() => parent.postMessage({ home: 'portrait' }, '*'), () => parent.postMessage({ home: 'noportrait' }, '*')); }
+if (m.play === 'light') { const on = lights.find((b) => b.getAttribute('aria-pressed') === 'true'); on.click(); } if (m.play === 'film') { films.find((b) => b.getAttribute('aria-pressed') === 'true').click(); } });
+parent.postMessage({ home: 'ready' }, '*'); }
 })();

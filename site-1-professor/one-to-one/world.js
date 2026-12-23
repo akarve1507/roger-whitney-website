@@ -338,6 +338,7 @@ update(now, dt); draw(now, dt); if (real > .03) slow++; else slow = Math.max(0, 
 api.step = (sec, fps = 20) => { for (let i = 0; i < sec * fps; i++) { now += 1 / fps; update(now, 1 / fps); for (let k = 0; k < 60 / fps; k += 4) flow(Math.min(4, 60 / fps - k) / 60); } draw(now, 0); };
 api.frame = () => { const b = base(), hw = 3.5 * PW / D / (b.half * W / H), lo = (BOTTOM - EYE.y) / D / b.half - b.ey; return { left: (b.ex - hw + 1) / 2 * W, width: hw * W, bottom: (1 - lo) / 2 * H, unit: 1 / D / b.half / 2 * H }; };
 api.pond = (cx, cy) => { const [u, v] = toPond(cx / W, cy / H), n = pondA.width, m = pondA.height, b = new Uint16Array(4), out = []; for (let i = -6; i <= 6; i++) { gl.readRenderTargetPixels(pondA, clamp(Math.round(u * n) + i * 6, 0, n - 1), clamp(Math.round(v * m), 0, m - 1), 1, 1, b); out.push(+T.DataUtils.fromHalfFloat(b[0]).toFixed(3)); } return { grid: [n, m], finger: { ...finger }, out }; };
+api.portrait = (src) => new Promise((ok, no) => new T.TextureLoader().load(src, (x) => { x.minFilter = T.LinearMipmapLinearFilter; x.anisotropy = 8; x.colorSpace = T.NoColorSpace; const old = glass.uniforms.portrait.value; glass.uniforms.portrait.value = x; if (old !== x) old.dispose(); ok(); }, undefined, no));
 api.info = () => ({ mode, locked, tab, off: off.toArray(), scale });
 new ResizeObserver(() => { size(); onEvent('size'); }).observe(stage); size();
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(rAF); stage.classList.add('flat'); });

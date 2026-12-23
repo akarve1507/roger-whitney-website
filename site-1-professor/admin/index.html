@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whitney website admin</title>
+<meta name="claude:search" content="The private admin page for a professor's website. The controls are on the left and the live home page is on the right: add a photo and it becomes a portrait drawn in lines on glass, then choose the sky, animation, reflection and light, and edit the words. Also called a site editor, control panel or CMS.">
+<style>
+@font-face{font-family:Mona;src:url(mona.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
+:root{color-scheme:light;--ink:#0E2027;--soft:#47585E;--line:#D5DDDC;--paper:#FFFFFF;--wash:#EDF2F1;--glass:#1F6A66;--deep:#0A171D;--gold:#F6B25F;--bad:#9A2F1B}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--ink);font:400 16px/1.45 Mona,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;display:grid;grid-template-columns:clamp(280px,30vw,400px) minmax(0,1fr);overflow:hidden}
+h1,h2,p,ul{margin:0;padding:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+#panel{background:var(--paper);display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;overflow:hidden}
+#panel>header{padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+h1{font-size:28px;font-weight:600;font-stretch:115%;letter-spacing:-.02em;line-height:1.1}
+#panel>header p{color:var(--soft);font-size:15px;margin-top:4px}
+#all{overflow-y:auto;overscroll-behavior:contain;padding:0 20px 28px}
+section{padding:22px 0 24px;border-bottom:1px solid var(--line)}section:last-child{border:0}
+h2{font-size:19px;font-weight:600;margin-bottom:12px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:4px;background:none;font-weight:500}
+.b:hover{background:var(--wash)}.b.main{background:var(--ink);color:#fff}.b.main:hover{background:var(--glass);border-color:var(--glass)}.b:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#drop{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:12px;border:1.5px dashed #8FA3A6;border-radius:6px;background:var(--wash);text-align:left}
+#drop:hover,#drop.over{border-color:var(--glass);background:#DFEBE9}#drop canvas{width:96px;height:120px;border-radius:3px;background:#dfe5e4;display:block}
+#drop b{display:block;font-weight:600;font-size:17px}#drop span{color:var(--soft);font-size:15px}
+#note{margin-top:10px;font-size:15px}#note.bad{color:var(--bad)}#note:empty{display:none}
+#fix{margin-top:14px}#board{position:relative;width:min(100%,236px);margin:0 auto;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:#cfd8d7;touch-action:none;cursor:grab}#board canvas{width:100%;height:100%;display:block}#board.paint{cursor:crosshair}
+.seg{display:flex;background:var(--wash);border-radius:4px;padding:3px;margin:10px 0}.seg button{flex:1;min-height:42px;border:0;background:none;border-radius:3px;font-weight:500}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+label.s{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:10px;min-height:44px;font-size:15px}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--glass)}
+</style>
+<div id="panel">
+<header><h1>Home page</h1><p>Every change shows on the right.</p></header>
+<div id="all">
+<section aria-labelledby="h-photo"><h2 id="h-photo">Photo</h2>
+<button type="button" id="drop"><canvas id="thumb" width="192" height="240"></canvas><span><b>Add a photo</b><span>Choose one, or drop it here</span></span></button><input type="file" id="file" accept="image/*" hidden>
+<p id="note" role="status"></p>
+<div id="fix" hidden><div id="board"><canvas id="cut" width="480" height="600" aria-label="His photo in the frame"></canvas></div>
+<div class="seg" id="tool" role="group" aria-label="What dragging does"><button type="button" aria-pressed="true">Move</button><button type="button" aria-pressed="false">Add back</button><button type="button" aria-pressed="false">Erase</button></div>
+<label class="s">Size<input type="range" id="zoom" min="0.6" max="1.8" step="0.01"></label><label class="s">Light<input type="range" id="light" min="-1.2" max="1.2" step="0.05"></label><label class="s">Contrast<input type="range" id="contrast" min="0.7" max="1.7" step="0.02"></label><label class="s">Sharpness<input type="range" id="sharp" min="0" max="2" step="0.05"></label><label class="s">Soft skin<input type="range" id="smooth" min="0" max="1" step="0.05"></label>
+<div class="row"><button type="button" class="b" id="again">Start over</button></div></div>
+<div class="row" style="margin-top:10px"><button type="button" class="b" id="first" hidden>Use the first photo</button></div></section>
+<style>
+#sky{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#sky button{padding:0;border:0;background:none;text-align:left;font-weight:500;font-size:15px;min-height:44px}#sky img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:4px;margin-bottom:4px;outline:3px solid transparent;outline-offset:-3px}#sky button[aria-pressed=true] img{outline-color:var(--glass);box-shadow:0 0 0 2px #fff inset}#sky button[aria-pressed=true]{color:var(--glass);font-weight:600}
+.list{display:grid;gap:4px}.list button{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;align-items:baseline;text-align:left;border:0;background:none;border-radius:4px;padding:11px 12px;min-height:44px}.list b{font-weight:600}.list span{color:var(--soft);font-size:15px;line-height:1.35}.list button:hover{background:var(--wash)}.list button[aria-pressed=true]{background:var(--ink);color:#fff}.list button[aria-pressed=true] span{color:#D3DEDE}
+label.w{display:block;font-weight:500;margin-top:12px}label.w input,label.w textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid #8FA3A6;border-radius:4px;background:#fff;font-size:16px;line-height:1.4}textarea{resize:vertical}
+</style>
+<section aria-labelledby="h-sky"><h2 id="h-sky">Sky</h2><div id="sky" role="group" aria-labelledby="h-sky"></div></section>
+<section aria-labelledby="h-film"><h2 id="h-film">How the glass comes together</h2><div class="list" id="film" role="group" aria-labelledby="h-film"></div></section>
+<section aria-labelledby="h-light"><h2 id="h-light">The light when he appears</h2><div class="list" id="flash" role="group" aria-labelledby="h-light"></div></section>
+<section aria-labelledby="h-water"><h2 id="h-water">Reflection</h2><div class="list" id="water" role="group" aria-labelledby="h-water"></div></section>
+<section aria-labelledby="h-words"><h2 id="h-words">Words</h2><label class="w">Name<input id="name" autocomplete="off"></label><label class="w">Position, one per line<textarea id="who" rows="4"></textarea></label><label class="w">Education, one per line<textarea id="edu" rows="3"></textarea></label><label class="w">Email<input id="email" type="email" autocomplete="off"></label><label class="w">Phone<input id="phone" autocomplete="off"></label><label class="w">Office<input id="office" autocomplete="off"></label></section>
+</div>
+<style>#foot{display:flex;gap:8px;align-items:center;padding:12px 20px;border-top:1px solid var(--line);flex-wrap:wrap}#foot .b{flex:1;white-space:nowrap;padding:0 10px}#state:empty{display:none}#state{flex:1 1 100%;font-size:15px;color:var(--soft)}</style>
+<div id="foot"><p id="state" role="status"></p><button type="button" class="b" id="undo" disabled>Undo changes</button><button type="button" class="b main" id="save" disabled>Save</button></div>
+</div>
+<style>
+#view{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;overflow:hidden}
+#bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:14px 18px;color:#EAF0EF}#bar .seg{margin:0;background:#1B2D35}#bar .seg button{padding:0 16px;flex:none;min-height:38px;color:#EAF0EF}#bar .seg button[aria-pressed=true]{background:#EAF0EF;color:var(--ink)}#bar .b{border-color:#5E747B;color:#EAF0EF}#bar .b:hover{background:#1B2D35}
+#desk{position:relative;overflow:hidden;margin:0 18px 18px}#shell{position:absolute;overflow:hidden;background:#B9C7CB;border-radius:6px}#home{border:0;display:block;transform-origin:0 0;position:absolute;left:0;top:0}
+@media(max-width:620px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:42vh minmax(0,1fr)}#view{order:-1}#bar{padding:8px 10px}#desk{margin:0 10px 10px}}
+</style>
+<div id="view"><div id="bar"><div class="seg" id="size" role="group" aria-label="Screen"><button type="button" aria-pressed="true">Computer</button><button type="button" aria-pressed="false">Phone</button></div><div class="row"><button type="button" class="b" id="film-play">Play from the start</button><button type="button" class="b" id="light-play">Play the light</button></div></div>
+<div id="desk"><div id="shell"><iframe id="home" src="home.html" title="His home page, live"></iframe></div></div></div>
+<script src="photo.js"></script><script src="admin.js"></script>
+</body>
+</html>
