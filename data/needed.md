@@ -35,3 +35,14 @@ His table Pre94.pdf gives 11 courses for the 8 semesters fall 1990 to spring 199
 
 ## Fall 1985 to spring 1990: what he says (via Anusha, 22 December 2026)
 He taught CS 320, 520 and 560 in that period. Semesters not given. Catalog match: 560 was Mathematics 578 before 1989-90; 320 was probably Mathematics 372; 520 has no old number printed in the 1989-90 bulletin, and no matching title was seen in the 1986-87 catalog. Need: which semesters.
+
+## Deep search for fall 1985 to spring 1990 (22 December 2026)
+Result: no source found online or in his saved website that names him with a course and a semester.
+Printed class schedules for all 10 semesters are in SDSU Special Collections, MS-0497, Series I (box lists read on archives.sdsu.edu):
+- Box "Class Schedules 6": fall 1985, spring 1986, fall 1986 (repositories/2/top_containers/26702)
+- Box "Class Schedules 7": spring 1987, fall 1987, spring 1988, fall 1988, spring 1989 (26703)
+- Box "Class Schedules 8": fall 1989, spring 1990 (26705)
+Not stated: whether they print instructor names. Backup: "Aztec Shops Book Lists 2" (26688), bookstore lists 1983-1990.
+Search covered all 8,873 saved files, including 1,512 PDFs and OCR of image pages. Not covered: Daily Aztec 1985-1990, Google Books, HathiTrust, early web copies.
+Background, not proof of teaching: Sara Baase, Computer Algorithms, 2nd ed. 1988, p. 121 credits him with Exercise 2.45.
+CS 662 was offered in spring 1994 (spring95/cs662/notes/sr/newMatrix.html line 23); his table lists only CS 560. Ask him.
