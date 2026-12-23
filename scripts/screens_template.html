@@ -7,7 +7,7 @@
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}:focus-visible{outline:3px solid #B4570B;outline-offset:4px}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px clamp(16px,4vw,56px);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between;border-bottom:1px solid #0E202726}
 h1{font-size:clamp(21px,2.2vw,30px);font-stretch:115%;font-weight:600;letter-spacing:-.02em;line-height:1.15}
-.sw{display:flex;background:#0E202714;border-radius:3px}.sw button{min-height:44px;padding:0 18px;border-radius:3px;font-weight:500}.sw [aria-pressed=true]{background:var(--ink);color:#fff}
+.sw{display:flex;background:#0E202714;border-radius:3px}.sw button{min-height:44px;padding:0 18px;border-radius:3px;font-weight:500}.sw [aria-busy]{opacity:.5}.sw [aria-pressed=true]{background:var(--ink);color:#fff}
 section{padding:clamp(28px,4vw,52px) clamp(16px,4vw,56px) 8px}h2{font-size:clamp(20px,1.8vw,26px);font-weight:600;letter-spacing:-.01em;margin-bottom:22px}
 .w{display:flex;flex-wrap:wrap;gap:36px 34px;align-items:end}
 .d{display:block;max-width:100%}.d b{display:block;font-weight:600;margin-top:14px;line-height:1.25}.d span{color:var(--soft);font-size:15px}
@@ -26,7 +26,8 @@ dialog{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:no
 <script>
 /*DATA*/
 const $=(s)=>document.querySelector(s),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};let sky='day',at=0,frame=null;
-const src=(d)=>`shots/${d.id}-${sky}.jpg`;
+const urls={},src=(d)=>{const k=d.id+sky;if(!urls[k]){const s=atob(window.SHOT[sky][d.id]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);urls[k]=URL.createObjectURL(new Blob([a],{type:'image/jpeg'}))}return urls[k]};
+const pack=(k)=>window.SHOT&&window.SHOT[k]?Promise.resolve():new Promise((ok,no)=>document.head.append(el('script',{src:k+'.js',onload:ok,onerror:no})));
 /* A half-open device is drawn bent: each part of the picture on its own panel */
 const bent=(d,k)=>{const b=el('span',{className:'b'}),W=d.w*k,H=d.h*k;b.style.width=W+'px';const put=(l,t,w,h,x,y,tr,o,a,r)=>{const i=el('i');Object.assign(i.style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px',backgroundImage:`url(${src(d)})`,backgroundSize:`${W}px ${H}px`,backgroundPosition:`${-x}px ${-y}px`,transform:tr,transformOrigin:o,borderRadius:r});i.style.setProperty('--a',a);b.append(i)};
 if(d.f.y){const y=d.f.y*k,q=H-y;put(0,0,W,y+.5,0,0,'rotateX(9deg)','50% 100%','0deg','12px 12px 0 0');b.lastChild.style.borderBottom=0;put(0,y,W,q,0,y,'rotateX(48deg)','50% 0','180deg','0 0 12px 12px');b.lastChild.style.borderTop=0;b.style.height=y+q*.84+'px';b.style.perspectiveOrigin='50% -10%'}
@@ -38,6 +39,6 @@ const fit=()=>{const d=D[at],v=$('#v'),k=Math.min((v.clientWidth-24)/d.w,(v.clie
 const show=(n)=>{at=(n+D.length)%D.length;const d=D[at];$('#nm').replaceChildren(d.n,el('span',{textContent:d.f?'Live. Slide along the years, drag the lake, tap his reflection.':'Live. Try it.'}));frame=el('iframe',{src:'home.html',title:d.n});$('#v').replaceChildren(frame);if(!$('#dlg').open)$('#dlg').showModal();fit()};
 addEventListener('message',(e)=>{if(!frame||e.source!==frame.contentWindow||!e.data||e.data.home!=='ready')return;frame.contentWindow.postMessage({fold:D[at].f||null,sky:sky==='night'?4:0},'*')});
 $('#pv').onclick=()=>show(at-1);$('#nx').onclick=()=>show(at+1);$('#cl').onclick=()=>$('#dlg').close();$('#dlg').addEventListener('close',()=>{$('#v').replaceChildren();frame=null});
-document.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{sky=b.dataset.k;document.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
-let rw=innerWidth;addEventListener('resize',()=>{if($('#dlg').open)fit();if(innerWidth!==rw){rw=innerWidth;draw()}});draw();
+document.querySelectorAll('.sw button').forEach(b=>b.onclick=async()=>{b.setAttribute('aria-busy','true');try{await pack(b.dataset.k)}finally{b.removeAttribute('aria-busy')}sky=b.dataset.k;document.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+let rw=innerWidth;addEventListener('resize',()=>{if($('#dlg').open)fit();if(innerWidth!==rw&&window.SHOT){rw=innerWidth;draw()}});pack('day').then(draw,()=>{$('#m').replaceChildren(el('section',{},el('p',{textContent:'The pictures did not load. Reload the page to try again.'})))});
 </script></body></html>
