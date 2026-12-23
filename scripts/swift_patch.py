@@ -31,18 +31,28 @@ let turnKind = 0; const lateOf = (p, way) => turnKind === 1 ? (Math.abs(way) ===
     w=once(w,"dz = o.position.z - EYE.z + q[2] * loose * k","dz = o.position.z - EYE.z + (q[2] * loose + q[4] * blow * 6) * k",w.count("dz = o.position.z - EYE.z + q[2] * loose * k"))
     w=once(w,"a = Math.PI * ease(u) * Math.sign(way)","a = Math.PI * (turnKind === 5 ? 3 : 1) * ease(u) * Math.sign(way)")
     w=once(w,"+ rig.y + (q[1] * loose +","+ rig.y + (q[1] * loose + (p.row - 6.5) * .5 * blow +")
-    # her choice, number 2: beside him the panes stay loose and rough, and each shows the part of the picture that lies behind it
-    w=once(w,"uniforms: { other: { value: null },","uniforms: { other: { value: null }, vp: { value: new T.Matrix4() }, pbox: { value: new T.Vector4(0, 0, 1, 1) },")
-    w=once(w,"uniform sampler2D portrait, letters, other;","uniform sampler2D portrait, letters, other; uniform mat4 vp; uniform vec4 pbox;")
-    w=once(w,"vec3 pic = back2 > .12 ? texture2D(other, P).rgb : texture2D(portrait, P).rgb;","vec3 pic; float cutP = 1.; if (back2 > .12) { vec4 q = vp * vec4(wP, 1.); P = (q.xy / q.w - pbox.xy) / pbox.zw; vec2 b = step(vec2(0.), P) * step(P, vec2(1.)); cutP = b.x * b.y; } pic = back2 > .12 ? mix(vec3(1., 0., 0.), texture2D(other, clamp(P, 0., 1.)).rgb, cutP) : texture2D(portrait, P).rgb;")
-    w=once(w,"o.position.set(EYE.x + rig.x + dx * rig.c + dz * rig.n, o.position.y","const h0 = [o.position.x, o.position.y, o.position.z]; o.position.set(EYE.x + rig.x + dx * rig.c + dz * rig.n, o.position.y")
-    w=once(w,"o.rotation.set((q[3] + Math.sin(","{ const f = 1 - .53 * loose; o.position.set(mix(h0[0], o.position.x, f), mix(h0[1], o.position.y, f), mix(h0[2], o.position.z, f)); } o.rotation.set((q[3] * 1.7 + Math.sin(")
-    w=once(w,"shot.yaw + (flat ? a : 0) + (q[4] + Math.sin(","shot.yaw + (flat ? a : 0) + (q[4] * 1.7 + Math.sin(")
-    w=once(w,"lens(cam, shot.ey); mir","lens(cam, shot.ey); { U0.vp.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); const f = api.frame(), g = 1.12; U0.pbox.value.set((f.left - f.width * (g - 1) / 2) / W * 2 - 1, 1 - (f.bottom + 7 * f.unit * (g - 1)) / H * 2, f.width * g / W * 2, 14 * f.unit * g / H * 2); } mir")
+    # only his own photo: nothing beside it, so nothing to slide to
+    w=once(w,"sidePic = ['left.jpg', 'right.jpg', 'up.jpg', 'down.jpg'].map((u) => dress(getPic(u))); glass.uniforms.other.value = sidePic[0];","sidePic = []; glass.uniforms.other.value = portrait;")
+    w=once(w,"api.side = (n, src) => new Promise(","api.side = () => Promise.resolve(); const sideOff = (n, src) => new Promise(")
+    w=once(w,"park(n) { if (","park(n) { if (n) return; if (")
+    w=once(w,"if (!down.moved || mode === 'film') return;\nidle = 0;","return;\nidle = 0;")
+    w=once(w,"&& mode !== 'film' && down.a > .5)","&& mode !== 'film' && down.a > .5 && api.sides)")
+    w=once(w,"nudge(x, y) { this.step4(x, y); return;","nudge() { return;")
+    w=once(w,"step4(x, y) {","step4(x, y) { return 0;")
+    w=once(w,"hold(x, y) { if (","hold(x, y) { return; if (")
+    w=once(w,"swoop() { if (","swoop() { return; if (")
     w=once(w,"get parked() { return parked; },","get parked() { return parked; },\nturn(n) { turnKind = n; },")
     return w
 def site(s):
     i=s.index("/* His words are on a sheet of glass too");j=s.index("ball.setAttribute('aria-label'",i);s=s[:i]+s[j:]
+    # play the opening again: a small button in the corner of the white box, and by itself if he wants
+    s=once(s,"if (ev === 'hover') name(i);","if (ev === 'locked') runAgain();\nif (ev === 'hover') name(i);")
+    s=once(s,"let sided = 0, parkNow = 0;",'''let loopFor = 0, loopT = 0, busyAt = 0; const again = el('button', { id: 'again', type: 'button', title: 'Play again', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.7 8.2A7.6 7.6 0 1 0 19.6 12.6"/><path d="M19.4 3.9v4.7h-4.7"/><path class="tri" d="M10 8.9v6.2l5-3.1z"/></svg>' }); again.setAttribute('aria-label', 'Play the opening again'); $('#home').append(again); again.onclick = () => W.replay(); addEventListener('pointermove', () => { busyAt = Date.now(); }, { passive: true });
+/* By itself it waits until nobody is pointing at a course or reading one */
+const runAgain = () => { clearTimeout(loopT); if (loopFor) loopT = setTimeout(() => { if (tab !== 'home' || dlg.open || document.hidden || say.classList.contains('lit') || Date.now() - busyAt < 6000) { loopT = setTimeout(runAgain, 4000); return; } W.replay(); }, loopFor * 1000); };
+let sided = 0, parkNow = 0;''')
+    s=once(s,"if (m.light != null) set(lights, m.light);","if (m.light != null) set(lights, m.light); if (m.again != null) document.body.classList.toggle('noagain', !m.again); if (m.loop != null && m.loop !== loopFor) { loopFor = m.loop; runAgain(); }")
+    s=once(s,"teach({}); face(0);","ball.remove(); teach({}); face(0);")
     return once(s,"if (m.light != null) set(lights, m.light);","if (m.light != null) set(lights, m.light); if (m.turn != null) W.turn(m.turn);").replace("if (m.play === 'film') {","if (m.play === 'turn') W.park(W.parked ? 0 : -1); if (m.play === 'film') {")
 def page(x):
     i=x.index("/* His words turn with the camera, like the tiles */");j=x.index("#ball u{",i);x=x[:i]+x[j:]
@@ -50,6 +60,8 @@ def page(x):
     k=x.rindex("</style>")
     return x[:k]+"""/* The look is chosen in the admin, so the page itself shows no buttons for it */
 header,.pick{display:none!important}
+#say{padding-right:54px!important}.noagain #say{padding-right:12px!important}
+#again{position:fixed;z-index:4;left:calc(var(--pl,50%) + var(--pw,40%) - 47px);top:calc(var(--pt,80%) + var(--ph,56px)/2 - 22px);width:44px;height:44px;padding:9px;border:0;border-radius:50%;background:none;color:#0E2027;cursor:pointer;pointer-events:auto;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}#again svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s cubic-bezier(.2,.8,.2,1)}#again .tri{fill:currentColor;stroke:none}.ready #again{opacity:.82;visibility:visible;transition:opacity .9s .6s,visibility 0s}#again:hover{opacity:1}#again:hover svg{transform:rotate(40deg)}#again:focus-visible{outline:3px solid #0E2027;outline-offset:-3px;opacity:1}body:is(.night,.sunset,.dusk) #again{color:#F7F2E9}body:is(.night,.sunset,.dusk) #again:focus-visible{outline-color:#F7F2E9}body.fold #again{left:calc(var(--dl) + var(--dw) - 54px);top:calc(var(--dt) + 4px)}body.fold.lap:not(.beside) #again{top:calc(var(--bt) - 2px)}body.fold.book #again{top:calc(var(--bt) + 4px)}@media(max-aspect-ratio:21/20) and (max-height:530px){#again{left:calc(100vw - 67px)}}.noagain #again{display:none}@media(prefers-reduced-motion:reduce){#again{display:none}}
 /* A small glass ball. The ring around it that takes a finger is bigger than what shows */
 #ball{box-sizing:border-box;border:9px solid transparent;background-clip:padding-box!important;box-shadow:none!important}#ball i{inset:4px!important}
 @media not all and (max-aspect-ratio:21/20){body:not(.fold) #ball{width:48px;height:48px;left:calc(var(--pl,50%) + var(--pw,40%)/2 - 24px);top:calc(var(--pt,80%) + var(--ph,56px) + 6px)}#ball::before{left:-10px}#ball::after{right:-10px}#ball::before,#ball::after,#ball u{width:5px;height:5px;border-width:1.5px 0 0 1.5px}#ball u:first-of-type{top:-6px}#ball u:last-of-type{bottom:-6px}}

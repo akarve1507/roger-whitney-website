@@ -9,7 +9,6 @@ with P() as p:
     g.click('#links >> text="Course files"');g.wait_for_timeout(900);g.click('text="Add a link instead"');g.keyboard.type('Week one, introduction to models',delay=25);g.wait_for_timeout(1000);print('title:',g.input_value('.rows input >> nth=0'),'|',A());g.screenshot(path='/tmp/u2.png')
     g.select_option('#files select','+');g.wait_for_timeout(300);g.keyboard.type('Fall 2026, CS 696',delay=20);g.keyboard.press('Enter');g.wait_for_timeout(300);print('class:',g.eval_on_selector('#files select','e=>e.value'));g.select_option('#files select',index=0)
     # pictures
-    g.click('#links >> text="Home page"');g.click('#s-photo summary');g.click('#slot button >> nth=3');g.wait_for_timeout(300);f().evaluate("World.step(7,4)");g.wait_for_timeout(900);g.screenshot(path='/tmp/u3.png');print('up',f().evaluate("World.parked"));g.click('#back');g.wait_for_timeout(300);print('closed',f().evaluate("World.parked"))
     # focus
     g.click('#links .new');g.keyboard.type('Trips');g.click('#pages .kinds button >> nth=1');g.keyboard.press('Tab');print('in block',A());g.click('text="Hide it"');print('hide',A());g.click('text="Delete this block"');g.click('text="Press again to delete this block"');print('deleted',A());g.click('#toast button');print('undo',A());g.click('#publish');print('published',A())
     # real photo in a block
