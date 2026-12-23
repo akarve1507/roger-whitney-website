@@ -39,7 +39,7 @@ const POSE = [null,
 (p) => [...p.home, 0, 0]];
 let liveSky = false, liveAt = 0; let kind = 0, first = true, flash = .97, swoopAt = 0;
 let canvas, stage, gl, scene, cam, mir, mesh, glass, rAF = 0, ready = false, tab = 'home', changed = -99;
-const bandU = { value: 0 }; let mode = 'film', t0 = 0, now = 0, off = new T.Vector3(), goal = new T.Vector3(), locked = false, lockAt = -99, onEvent = () => {}, idle = 0, hover = -1, still = false;
+const bandU = { value: 0 }, nowU = { value: -9 }; let mode = 'film', t0 = 0, now = 0, off = new T.Vector3(), goal = new T.Vector3(), locked = false, lockAt = -99, onEvent = () => {}, idle = 0, hover = -1, still = false;
 const REST = new T.Vector3(6.5, 1.8, 5);
 
 const SKY = `
@@ -153,11 +153,11 @@ dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
 const glowU = { value: new T.Vector3(1.5, .92, .40) }; const g = new T.BoxGeometry(1, 1, 1); const inst = (n, s) => { const a = new T.InstancedBufferAttribute(new Float32Array(N * s), s); a.setUsage(T.DynamicDrawUsage); g.setAttribute(n, a); return a; };
 const aId = inst('aId', 1), aHot = inst('aHot', 2);
 glass = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation,
-uniforms: { band: bandU, ...shared, portrait: { value: portrait }, letters: { value: letters }, ink: { value: 1 }, etch: { value: 1 }, lit: { value: 0 }, body: { value: 1 }, dusk: { value: 0 }, draw: { value: -1 }, gt: { value: -1 }, gk: { value: 0 }, glow: glowU, noct: { value: 0 }, hue: { value: TINT[4].map((v) => new T.Vector3(...v)) } },
+uniforms: { band: bandU, nowId: nowU, ...shared, portrait: { value: portrait }, letters: { value: letters }, ink: { value: 1 }, etch: { value: 1 }, lit: { value: 0 }, body: { value: 1 }, dusk: { value: 0 }, draw: { value: -1 }, gt: { value: -1 }, gk: { value: 0 }, glow: glowU, noct: { value: 0 }, hue: { value: TINT[4].map((v) => new T.Vector3(...v)) } },
 vertexShader: `attribute float aId; attribute vec2 aHot; varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id;
 void main(){ mat4 m = modelMatrix * instanceMatrix; vec4 w = m * vec4(position,1.); wP = w.xyz; lN = normal; wN = normalize(mat3(m) * normal); vU = uv; id = aId; hot = aHot; gl_Position = projectionMatrix * viewMatrix * w; }`,
-fragmentShader: `varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id; uniform float band; uniform sampler2D portrait, letters; uniform float ink, etch, lit, body, dusk, draw, noct, gt; uniform int gk; uniform vec3 hue[5], glow;` + SKY + `
-void main(){ vec2 eg = min(vU, 1. - vU) * vec2(1.6, 1.); float hx = hot.x * mix(1., .05 + .95 * (1. - smoothstep(.045, .10, min(eg.x, eg.y))), band); if (wP.y < 0.) discard; vec3 V = wP - cameraPosition; float dist = length(V); V /= dist; vec3 n = normalize(wN); if (dot(n, V) > 0.) n = -n;
+fragmentShader: `varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id; uniform float band, nowId; uniform sampler2D portrait, letters; uniform float ink, etch, lit, body, dusk, draw, noct, gt; uniform int gk; uniform vec3 hue[5], glow;` + SKY + `
+void main(){ vec2 eg = min(vU, 1. - vU) * vec2(1.6, 1.); float edge = 1. - smoothstep(.045, .10, min(eg.x, eg.y)), hx = max(hot.x * mix(1., .05 + .95 * edge, band), abs(id - nowId) < .5 ? edge : 0.); if (wP.y < 0.) discard; vec3 V = wP - cameraPosition; float dist = length(V); V /= dist; vec3 n = normalize(wN); if (dot(n, V) > 0.) n = -n;
 float f = .035 + .965 * pow(1. - abs(dot(n, V)), 5.); vec3 rd = reflect(V, n); rd.y = abs(rd.y); vec3 refl = sky(rd), back = sky(normalize(vec3(V.x, abs(V.y) + .02 * smoothstep(.05, 0., abs(V.y)), V.z)));
 vec3 col; float a; float face = step(.5, abs(lN.z));
 if (face > .5) {
@@ -264,7 +264,7 @@ const size = () => { W = stage.clientWidth; H = stage.clientHeight; const w = Ma
 /* Half open: the fold is the water's edge. fold is null, { y } for a laptop pose or { x: [cuts] } for a book pose, in page pixels */
 const corner = (v, b, up) => v.set((1 - 12 / W - b.ex) * b.half * W / H, mix(-.1, (1 - 12 / H + b.ey) * b.half, clamp(up)), -1).normalize(); const even = (half) => { const f = .2154 / (half * W / H), T = Math.min(Math.max(f * W * .9, H < 520 ? 285 : 320), W * (1 - f) - 42); return { f, T, g: (1 - f - T / W) / 3 }; }; const bandNow = () => { bandU.value = fold ? 1 : 0; }; let fold = null; const bent = () => { const as = W / H, tall = .571, w = 3.5 * PW / D; if (fold.y) { const h = 1 - 2 * fold.y / H, side = W / fold.y > 1.3, half = Math.max(tall / (.93 - h), w / as / (side ? .5 : .86)); return { half, ex: side ? Math.min(.56, .93 - w / half / as) : 0, ey: -h }; }
 const c = [0, ...fold.x, W], n = c.length > 3 ? 1 : c.length - 2, a = c[n], b = c[n + 1], half = Math.max(.447, w / as / ((b - a) / W * .88)); return { half, ex: (a + b) / W - 1, ey: Math.min(.62, .93 - tall / half < -.62 ? .62 : tall / half - .87) }; };
-const shot = { x: 0, y: .5, z: 0, yaw: 0, half: .42, ex: 0, ey: .74 }, base = () => { if (fold) return bent(); const as = W / H, wide = as > 1.05, half = Math.max(.36, .235 / as), big = Math.max(.374, .513 / as); const mid = (BOTTOM + 7 - EYE.y) / D, f = api.fit(), keep = Math.max(half, .27 / Math.max(.3, 1 - 344 * f.s / H)); return wide ? { half: big, ex: 1 - 2 * even(big).g - even(big).f, ey: mid / big - .20 } : { half: keep, ex: 0, ey: (mid + 7 / D) / keep - 1 + 68 * f.s / H }; };
+const shot = { x: 0, y: .5, z: 0, yaw: 0, half: .42, ex: 0, ey: .74 }, base = () => { if (fold) return bent(); const as = W / H, wide = as > 1.05, half = Math.max(.36, .235 / as), big = Math.max(.374, .513 / as); const mid = (BOTTOM + 7 - EYE.y) / D, f = api.fit(), keep = Math.max(half, .27 / Math.max(.3, 1 - ((H < 700 ? 332 : 380) * f.s + 60 / f.s) / H)); return wide ? { half: big, ex: 1 - 2 * even(big).g - even(big).f, ey: mid / big - .20 } : { half: keep, ex: 0, ey: (mid + 7 / D) / keep - 1 + 68 * f.s / H }; };
 const TABCAM = { story: [.15, .5], courses: [0, .6], search: [0, .62], research: [0, .5], students: [0, .55] };
 const lens = (c, ey, sq = 1) => { const as = W / H, h = shot.half, n = .05; c.projectionMatrix.makePerspective(n * h * as * (-1 - shot.ex), n * h * as * (1 - shot.ex), n * h * sq * (1 + ey), n * h * sq * (-1 + ey), n, 600); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); };
 const o = new T.Object3D(), order = [...pane];
@@ -345,7 +345,7 @@ api.portrait = (src) => new Promise((ok, no) => new T.TextureLoader().load(src, 
 /* One measure for wide screens (k), one for upright ones (s), and the free space beside the page on very wide ones */
 api.lamp = (ids) => { const s = new Set(ids); pane.forEach((p) => { p.want = s.has(p.i) ? 1 : 0; p.wantDim = 0; }); };
 api.bend = (v) => { fold = v; bandNow(); if (ready) digPond(); };
-api.even = () => even(base().half);
+api.even = () => even(base().half); api.now = (i) => { nowU.value = i; };
 api.fit = () => ({ k: clamp(Math.min(W / 1470, H / 840), .4, 3), s: clamp(Math.min(W / 385, H / 800), 1, 2.8), off: Math.max(0, (W - 2 * H) / 2) });
 api.info = () => ({ mode, locked, tab, off: off.toArray(), scale });
 new ResizeObserver(() => { size(); onEvent('size'); }).observe(stage); size();

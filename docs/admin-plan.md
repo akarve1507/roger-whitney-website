@@ -24,3 +24,8 @@ Hosting, sign-in method, web address, who the second person is.
 - He can change the font of the whole website, one page, or one part. A part follows its page, and a page follows the website, until it gets its own font.
 - Every Google font that can write English is searchable by name (spelling mistakes allowed) or by look (elegant, modern, handwriting).
 - Each new page or section added to the site must be added to the "where" list in the admin and to PARTS in the page script.
+
+## Teaching now (23 December 2026)
+- Confirmed: Spring 2027, CS 668 Applied Large Language Models, Tuesday and Thursday 5:30 to 6:45 pm, room P 148, January 21 to May 5, 2027, class number 10256. Office hours TBD until he sets them.
+- He edits it in the admin and can hide it when the semester ends.
+- Open question: how the Spring 2027 files get onto the course sheet.
