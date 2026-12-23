@@ -68,3 +68,6 @@ Base: https://caa.sdsu.edu/_resources/files/curriculum/
 - Mathematics 372 Programming Languages (1986-87, p. 439) looks like the earlier CS 320. Inferred from the title.
 - These books do not say who taught which course. No course by him found for fall 1985 to spring 1990.
 - Not opened: SDSU Syllabus Collection, digitalcollections.sdsu.edu. A search result shows 77 Computer Science items under "Whitney, Roger E."; dates unknown.
+- General Catalog 1989-1990, p. 171-172: Computer Science, "In the Department of Mathematical Sciences"; Whitney listed as Associate Professor. CS 320 "Formerly numbered Mathematics 372": confirms the match inferred above. CS 560 "Formerly numbered Mathematics 578". CS 520 printed with no former number. (general-catalog-archive/1990s/1989-1990-general-catalog.pdf)
+- Graduate Bulletin 1987-1988, p. 279: listed under Computer Science, Associate Professor of Mathematical Sciences.
+- Searches by the Math numbers (372, 578), theses and the Daily Aztec, 22 December 2026: no record of him teaching a named course in 1985-1990. The syllabi seen in search results from the SDSU Syllabus Collection date from 2012 onward, so it may not reach the 1980s.
