@@ -11,6 +11,7 @@ const go = (n, push = true) => { if (!TABS.includes(n)) n = 'home'; if (dlg.open
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 const skies = [...document.querySelectorAll('#skies button')]; skies.forEach((b, n) => { b.onclick = () => { skies.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); document.body.classList.toggle('dark', n > 1); document.body.classList.toggle('dusk', n === 3); document.body.classList.toggle('sunset', n === 2); document.body.classList.toggle('mist', n === 1); document.body.classList.toggle('night', n === 4); if (home.classList.contains('whole')) speak(hint()); W.sky(n); }; });
 const waters = [...document.querySelectorAll('#waters button')]; waters.forEach((b, n) => { b.onclick = () => { waters.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); W.water(n); document.body.classList.toggle('rings', n === 3); if (n === 3) home.classList.remove('born'); }; });
+const WHEN = ['.22s', '.45s', '1.35s', '1.75s', '1.62s'], lights = [...document.querySelectorAll('#lights button')]; lights.forEach((b, n) => { b.onclick = () => { lights.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); home.style.setProperty('--when', WHEN[n]); home.classList.toggle('eclipse', n === 4); W.light(n); }; });
 const films = [...document.querySelectorAll('#films button')]; films.forEach((b, n) => { b.onclick = () => { films.forEach((x, m) => x.setAttribute('aria-pressed', m === n)); W.film(n); }; });
 addEventListener('keydown', (e) => { if (dlg.open || /INPUT|SELECT/.test(e.target.tagName)) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return; if (tab === 'home') { W.nudge(d[0] * 2, d[1] * .8); e.preventDefault(); } if (tab === 'story' && d[0]) { tell(at + d[0]); e.preventDefault(); } });
 
@@ -25,6 +26,7 @@ const live = W.start(stage, (ev, i, e) => {
 if (ev === 'size') place();
 if (ev === 'film' || ev === 'free' || ev === 'unlocked') home.classList.remove('whole');
 if (ev === 'film') home.classList.remove('ready');
+if (ev === 'relight') { home.classList.remove('born', 'whole', 'ready'); void home.offsetWidth; }
 if (ev === 'locked') { speak(hint()); home.classList.toggle('born', i === true); home.classList.add('whole', 'ready'); }
 if (ev === 'hover') name(i);
 if (ev === 'open') open(i);

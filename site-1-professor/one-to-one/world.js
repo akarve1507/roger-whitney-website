@@ -37,7 +37,7 @@ const POSE = [null,
 (p, s) => { const e = ease5((s - 3.4 - p.r[0] * 1.8) / 3.8), c = ease5(s / 5.2), a = p.r[1] * 6.283 + s * (.75 + p.r[2] * .35), r = 3.5 + p.r[3] * 8.5, z = mix(-96, -26, c), x = mix(30, 1, c) + Math.cos(a) * r, y = mix(13, 7.5, c) + Math.sin(a * 1.3 + p.r[0] * 6) * 4.2 * (.5 + p.r[2]); return [mix(x, p.home[0], e), mix(Math.max(1.2, y), p.home[1], e), mix(z + Math.sin(a) * r, p.home[2], e), mix(.85, p.k, e), Math.sin(s * 1.6 + p.r[0] * 9) * .8 * (1 - e), Math.cos(s * 1.2 + p.r[1] * 9) * 1.3 * (1 - e)]; },
 (p, s) => { const u = clamp((s - 1 - p.col * .42 - p.row * .07) / 1.9), e = ease(u); return [...p.home, 0, (1 - e) * (Math.PI / 2 - .05) + Math.sin(u * Math.PI) * -.06 * u]; },
 (p) => [...p.home, 0, 0]];
-let first = true, flash = .97, swoopAt = 0;
+let kind = 0, first = true, flash = .97, swoopAt = 0;
 let canvas, stage, gl, scene, cam, mir, mesh, glass, rAF = 0, ready = false, tab = 'home', changed = -99;
 let mode = 'film', t0 = 0, now = 0, off = new T.Vector3(), goal = new T.Vector3(), locked = false, lockAt = -99, onEvent = () => {}, idle = 0, hover = -1, still = false;
 const REST = new T.Vector3(6.5, 1.8, 5);
@@ -128,10 +128,10 @@ dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
 const g = new T.BoxGeometry(1, 1, 1); const inst = (n, s) => { const a = new T.InstancedBufferAttribute(new Float32Array(N * s), s); a.setUsage(T.DynamicDrawUsage); g.setAttribute(n, a); return a; };
 const aId = inst('aId', 1), aHot = inst('aHot', 2);
 glass = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation,
-uniforms: { ...shared, portrait: { value: portrait }, letters: { value: letters }, ink: { value: 1 }, etch: { value: 1 }, lit: { value: 0 }, body: { value: 1 }, dusk: { value: 0 }, draw: { value: -1 }, noct: { value: 0 }, hue: { value: TINT[4].map((v) => new T.Vector3(...v)) } },
+uniforms: { ...shared, portrait: { value: portrait }, letters: { value: letters }, ink: { value: 1 }, etch: { value: 1 }, lit: { value: 0 }, body: { value: 1 }, dusk: { value: 0 }, draw: { value: -1 }, gt: { value: -1 }, gk: { value: 0 }, noct: { value: 0 }, hue: { value: TINT[4].map((v) => new T.Vector3(...v)) } },
 vertexShader: `attribute float aId; attribute vec2 aHot; varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id;
 void main(){ mat4 m = modelMatrix * instanceMatrix; vec4 w = m * vec4(position,1.); wP = w.xyz; lN = normal; wN = normalize(mat3(m) * normal); vU = uv; id = aId; hot = aHot; gl_Position = projectionMatrix * viewMatrix * w; }`,
-fragmentShader: `varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id; uniform sampler2D portrait, letters; uniform float ink, etch, lit, body, dusk, draw, noct; uniform vec3 hue[5];` + SKY + `
+fragmentShader: `varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id; uniform sampler2D portrait, letters; uniform float ink, etch, lit, body, dusk, draw, noct, gt; uniform int gk; uniform vec3 hue[5];` + SKY + `
 void main(){ if (wP.y < 0.) discard; vec3 V = wP - cameraPosition; float dist = length(V); V /= dist; vec3 n = normalize(wN); if (dot(n, V) > 0.) n = -n;
 float f = .035 + .965 * pow(1. - abs(dot(n, V)), 5.); vec3 rd = reflect(V, n); rd.y = abs(rd.y); vec3 refl = sky(rd), back = sky(normalize(vec3(V.x, abs(V.y) + .02, V.z)));
 vec3 col; float a; float face = step(.5, abs(lN.z));
@@ -156,6 +156,8 @@ float l2 = clamp((t2 - d) / max(wd * 2., .06) + .5, 0., 1.) * smoothstep(.03, .0
 vec3 moon = mix(hue[0], hue[1], smoothstep(.12, .85, P.x)) * (.85 + .35 * lit), g = mix(hue[2], hue[3], P.x * .7 + .3 * uv.y) + refl * f * 1.2;
 g = mix(g, vec3(.46,.20,.035), hot.x * .85); moon = mix(moon, vec3(1.75,1.12,.46), hot.x); g = mix(g, hue[4], rim * .5); float ga = mix(.42, .90, lit); ga = max(ga, rim * .7);
 float nk = clamp(max(l2, t * .75), 0., 1.); g = mix(g, moon, nk); col = mix(col, g * mix(ga, 1., nk), noct); a = mix(a, mix(ga, 1., nk), noct); }
+if (gt >= 0. && gt < 6.) { if (gk == 2) { float hh = fract(sin(i * 12.9898) * 43758.5), at = P.x * .8 + (1. - P.y) * .62 + (hh - .5) * .07, f = gt / 1.7 * 1.85 - .22, z = (at - f) / (at > f ? .055 : .17); float bd = exp(-z * z); col += vec3(1.9,1.45,.92) * bd * 1.25; a = clamp(a + bd, 0., 1.); col += vec3(1.,.8,.5) * pow(bd, 6.) * 2.2; }
+else if (gk == 3) { vec2 cc = (cell + .5) / vec2(7., 14.) - vec2(.62,.58); float hh = fract(sin(i * 78.233) * 43758.5), ti = .12 + 1.45 * clamp(length(cc * vec2(1., 1.5)) * .95 + (hh - .5) * .42, 0., 1.), on = smoothstep(ti, ti + .06, gt), fl = on * exp(-(gt - ti) * 2.6), wait = mix(.34, 1., max(on, smoothstep(1.9, 2.2, gt))); col = col * wait + vec3(2.1,1.45,.72) * fl * (.75 + .5 * (1. - length(uv - .5))); a = clamp(a + fl * .8, 0., 1.); } }
 col += vec3(1.7,1.05,.45) * beam; a = clamp(a + beam, 0., 1.);
 float du = dusk * (1. - hot.x); col = mix(col, vec3(.10,.25,.28), du); a = mix(a, 1., du); a = mix(a, 1., hot.x * dusk * 1.6); col = mix(col, vec3(1.25,1.16,1.02), hot.x * dusk * 1.6);
 float k = clamp(max(inkA, t * .9), 0., 1.); vec3 inkc = mix(vec3(.012,.026,.034), vec3(.42,.13,.012), hot.x * lit * .8); col = mix(col, inkc, k); a = mix(a, 1., k * .97);
@@ -202,11 +204,18 @@ const flow = (dt) => { if (calm.matches || !pondA) return; if (now - finger.last
 while (debt >= 1) { debt--; beat += 1 / 60; u.s.value = pondA.texture; u.src.value.set(at[0], Math.max(.06, at[1]), water0 === 3 && locked && tab === 'home' ? Math.sin(beat * 6.283 * 1.15) * .115 : 0, .020); u.fin.value.set(finger.u, finger.v, finger.on * (finger.push < .25 ? 1 : .35), finger.push * .30); finger.push *= .80; const a = now - lockAt; u.row.value = locked && a > .3 && a < .5 && sweep !== lockAt ? (flash > .5 ? .05 : .018) : 0; if (a >= .5) sweep = lockAt; run(mPond, pondB); [pondA, pondB] = [pondB, pondA]; } pondU.value = pondA.texture; };
 const mHot = pass('varying vec2 v; uniform sampler2D s; void main(){ vec3 c = min(texture2D(s, v).rgb, 14.); gl_FragColor = vec4(c * smoothstep(1.3, 3., max(c.r, c.g)), 1.); }', { s: { value: full.texture } });
 const mBlur = pass('varying vec2 v; uniform sampler2D s; uniform vec2 d; void main(){ vec3 c = texture2D(s, v).rgb * .227; c += (texture2D(s, v + d * 1.385).rgb + texture2D(s, v - d * 1.385).rgb) * .316; c += (texture2D(s, v + d * 3.231).rgb + texture2D(s, v - d * 3.231).rgb) * .0703; gl_FragColor = vec4(c, 1.); }', { s: { value: null }, d: { value: new T.Vector2() } });
-const mOut = pass(`varying vec2 v; uniform sampler2D s, b; uniform float t, white, fade, asp;
+const mOut = pass(`varying vec2 v; uniform sampler2D s, b; uniform float t, white, fade, asp, bt; uniform int bk; uniform vec2 su; uniform vec4 box; uniform sampler2D noise;
 vec3 film(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
 float h(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
 void main(){ vec2 c = v - .5; vec3 a = texture2D(s, v).rgb + texture2D(b, v).rgb * vec3(.5,.42,.34); a *= 1. - .32 * smoothstep(.3, .95, length(c * vec2(min(asp, 1.7) * .62, 1.)));
-a = film(a * (.80 + white * 1.6) * fade); a = mix(a, vec3(1.,.985,.955), clamp(white, 0., 1.)); a = pow(a, vec3(1. / 2.2)); a += (h(v * 913. + fract(t)) - .5) * .026; gl_FragColor = vec4(a, 1.); }`, { s: { value: full.texture }, b: { value: b1.texture }, t: { value: 0 }, white: { value: 0 }, fade: { value: 1 }, asp: { value: 1 } });
+if (bt >= 0. && bk == 1) { vec2 d = (v - su) * vec2(asp, 1.); float l = length(d), an = atan(d.y, d.x), e = smoothstep(0., .75, bt) * (1. - smoothstep(1.1, 4.0, bt)), sp = bt * .035;
+float ry = texture2D(noise, vec2(cos(an), sin(an)) * .19 + sp).r * .55 + texture2D(noise, vec2(cos(an), sin(an)) * .52 - sp).r * .45; ry = pow(smoothstep(.36, .74, ry), 1.6); float reach = smoothstep(0., 1.3, bt) * 2.6; ry *= smoothstep(reach, reach * .35, l);
+a = a * (1. - .30 * e) + vec3(1.5,.92,.40) * e * (ry * .85 * exp(-l * .75) + exp(-l * 4.6) * 1.9 + exp(-l * 1.6) * .16); }
+if (bt >= 0. && bk == 4) { float dk = smoothstep(0., .55, bt) * (1. - smoothstep(1.55, 2.0, bt)); vec2 c2 = (box.xy + box.zw) * .5, hf = (box.zw - box.xy) * .5, q = (abs(v - c2) - hf) * vec2(asp, 1.); float o = length(max(q, 0.)) + min(max(q.x, q.y), 0.), an = atan((v.y - c2.y), (v.x - c2.x) * asp);
+float out1 = step(0., o), cr = exp(-max(o, 0.) * (30. - 17. * texture2D(noise, vec2(cos(an), sin(an)) * .34 + bt * .015).r)) * out1, ln = exp(-abs(o) * 420.), gr = smoothstep(.25, 1.15, bt);
+a *= 1. - .975 * dk; a += vec3(1.5,.92,.42) * dk * gr * (cr * .95 + ln * 2.6);
+vec2 dm = (v - vec2(box.z, box.w)) * vec2(asp, 1.); float dl = length(dm), dp = smoothstep(1.15, 1.62, bt) * (1. - smoothstep(1.7, 2.5, bt)); a += vec3(1.9,1.6,1.15) * dp * (exp(-dl * 26.) * 6. + exp(-dl * 6.) * 1.1 + exp(-abs(dm.y) * 170.) * exp(-abs(dm.x) * 3.2) * 2.2); }
+a = film(a * (.80 + white * 1.6) * fade); a = mix(a, vec3(1.,.985,.955), clamp(white, 0., 1.)); a = pow(a, vec3(1. / 2.2)); a += (h(v * 913. + fract(t)) - .5) * .026; gl_FragColor = vec4(a, 1.); }`, { s: { value: full.texture }, b: { value: b1.texture }, t: { value: 0 }, white: { value: 0 }, fade: { value: 1 }, asp: { value: 1 }, bt: { value: -1 }, bk: { value: 0 }, su: { value: new T.Vector2() }, box: { value: new T.Vector4() }, noise: { value: noise } });
 const run = (m, to) => { tri.material = m; gl.setRenderTarget(to); gl.render(flat, ortho); };
 
 setSky = (n) => { const v = shared.scene.value; if (n === v.y) return; v.set(v.z > .5 ? v.y : v.x, n, 0); };
@@ -265,8 +274,11 @@ twin.instanceMatrix.needsUpdate = mesh.instanceMatrix.needsUpdate = aId.needsUpd
 
 const L = locked && tab === 'home' ? t - lockAt : -1, U = glass.uniforms, kk = jump ? 1 : 1 - Math.exp(-dt * 3);
 U.draw.value = posed && style === 4 ? mix(1.25, -.2, clamp((clock - .8) / 5.6)) : -1; if (posed) U.etch.value = style === 4 ? 0 : .7 * clamp(1 - (clock - DUR[style] + 3) / 2);
-U.ink.value = mix(U.ink.value, tab === 'home' ? 1 : 0, kk); U.lit.value = mix(U.lit.value, L >= 0 ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 2.6)); U.etch.value = mix(U.etch.value, tab === 'home' ? (L >= 0 ? 0 : 1 - .75 * ease((t - t0 - 4) / 5) * (mode === 'film' ? 1 : 1)) : tab === 'students' ? 0 : 1, kk); U.dusk.value = mix(U.dusk.value, { story: .46, search: .42, courses: .2, research: .2 }[tab] || 0, kk); U.body.value = mix(U.body.value, tab === 'students' ? .22 : 1, kk);
-mOut.uniforms.white.value = jump || L < 0 ? 0 : L < .5 ? ease(L / .5) * flash : flash * Math.pow(1 - clamp((L - .5) / 2.6), 2.2); mOut.uniforms.fade.value = jump ? 1 : mode === 'film' ? ease((style ? clock : t - t0) / 1.6) : 1;
+U.ink.value = mix(U.ink.value, tab === 'home' ? 1 : 0, kk); U.lit.value = mix(U.lit.value, L >= (flash < .5 ? 0 : [0, .3, .7, .9, 1.5][kind]) ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 2.6)); U.etch.value = mix(U.etch.value, tab === 'home' ? (L >= 0 ? 0 : 1 - .75 * ease((t - t0 - 4) / 5) * (mode === 'film' ? 1 : 1)) : tab === 'students' ? 0 : 1, kk); U.dusk.value = mix(U.dusk.value, { story: .46, search: .42, courses: .2, research: .2 }[tab] || 0, kk); U.body.value = mix(U.body.value, tab === 'students' ? .22 : 1, kk);
+const K = jump || L < 0 || flash < .5 ? 0 : kind, mu = mOut.uniforms, late = K === 4 ? 1.62 : K === 3 ? 1.75 : K === 2 ? 1.35 : .35, top = [flash, .08, .10, .20, .62][K];
+mu.white.value = jump || L < 0 ? 0 : K === 0 ? (L < .5 ? ease(L / .5) * flash : flash * Math.pow(1 - clamp((L - .5) / 2.6), 2.2)) : top * ease((L - late) / .32) * Math.pow(1 - clamp((L - late - .32) / 2.2), 2);
+mu.bt.value = K ? L : -1; mu.bk.value = K; U.gt.value = K ? L : -1; U.gk.value = K; if (K) { o.position.copy(shared.sun.value).multiplyScalar(300).add(cam.position).project(cam); mu.su.value.set(o.position.x / 2 + .5, o.position.y / 2 + .5); const f = api.frame(); mu.box.value.set(f.left / W, 1 - f.bottom / H, (f.left + f.width) / W, 1 - (f.bottom - 14 * f.unit) / H); }
+ mOut.uniforms.fade.value = jump ? 1 : mode === 'film' ? ease((style ? clock : t - t0) / 1.6) : 1;
 cam.position.set(shot.x, shot.y, shot.z); cam.rotation.set(0, shot.yaw, 0); cam.updateMatrixWorld(); lens(cam, shot.ey); mir.position.set(shot.x, -shot.y, shot.z); mir.rotation.set(0, shot.yaw, 0); mir.updateMatrixWorld(); sq0 = mix(sq0, [1, 1.95, 1.75, 1.75][water0], jump ? 1 : 1 - Math.exp(-dt * 6)); lens(mir, -shot.ey, sq0); dome.position.copy(cam.position); shared.time.value = calm.matches ? 0 : t;
 };
 const draw = (t, dt = 1 / 30) => {
@@ -304,6 +316,7 @@ const api = {
 paused: false,
 start(el, cb) { stage = el; onEvent = cb; canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); stage.prepend(canvas); try { setup(); return true; } catch (e) { console.warn('3D is not available, showing the still picture.', e); canvas.remove(); stage.classList.add('flat'); return false; } },
 sky(n) { setSky(n); },
+light(n) { kind = n; if (!ready || calm.matches || tab !== 'home' || !locked) return; lockAt = now; flash = .97; glass.uniforms.lit.value = 0; onEvent('relight'); onEvent('locked', true); },
 water(n) { water0 = n; setWater(n); },
 film(n) { if (!ready || calm.matches || tab !== 'home') return; style = n; first = true; this.replay(); },
 find() { if (!ready || locked) return; if (mode === 'film' && style) { rate = 5; return; } if (mode === 'film') { off.set(shot.x, shot.y - EYE.y, shot.z); } goal.set(0, 0, 0); mode = 'seek'; },

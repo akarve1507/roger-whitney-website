@@ -23,3 +23,9 @@
 ## Proof needed before the site goes public
 - Theses: decided on 22 December 2026 not to mention any number or list on the site. His own website does not state it.
 - 42 years (stars at Night): stated by Anusha. SDSU 2002-2003 General Catalog prints 1985 beside his name. Need: his confirmation of the start date and whether 2026-27 is year 42.
+
+## Semesters without a course on record, fall 1985 to spring 2027
+- To recover (18): every fall and spring from fall 1985 to spring 1994. Clues exist for 1992 (CS 520, semester unknown), fall 1992 (C++ code), fall 1993 (CS 596 exam) and 1994 (CS 662 exam, spring likely).
+- To ask him (2): fall 2026, spring 2027.
+- Explained on his own page (9): sabbatical in fall 1999, spring 2000, fall 2007, spring 2008; administration in spring 2023, fall 2023, spring 2024, fall 2024, fall 2025.
+- Summers: not listed on his page.
