@@ -10,8 +10,8 @@ const EYE = new T.Vector3(0, .5, 0), D = 26, PW = 1.6, BOTTOM = 1.35;
 /* Every pane keeps its size and place as seen from EYE, whatever its depth */
 const PEAK = {"1994":-0.7,"1995":-0.6748,"1996":-0.6495,"1997":-0.6243,"1998":-0.599,"1999":-0.5738,"2000":-0.5486,"2001":-0.5233,"2002":-0.4981,"2003":-0.4729,"2004":-0.4476,"2005":-0.4224,"2006":-0.3971,"2007":-0.3719,"2008":-0.3467,"2009":-0.3214,"2010":-0.2962,"2011":-0.271,"2012":-0.2457,"2013":-0.2205,"2014":-0.1952,"2015":-0.17,"2016":0.185,"2017":0.2044,"2018":0.2238,"2019":0.2431,"2020":0.2625,"2021":0.2819,"2022":0.3013,"2025":0.3206,"2026":0.34};
 /* portrait drawn in light: moonlight at night, alpenglow in the mountains */
-const TINT = { 4: [[.40,.58,.95],[1.22,1.20,1.10],[.010,.024,.052],[.040,.075,.135],[.20,.31,.48]], 3: [[.66,.72,.78],[1.30,1.17,.98],[.012,.024,.034],[.050,.082,.106],[.26,.32,.36]] };
-const DEEP = [[.10, .20, .24], [.40, .45, .47], [.035, .05, .06], [.045, .070, .095], [.003, .008, .016]].map((v) => new T.Vector3(...v)); let setSky = () => {};
+const TINT = { 2: [[.78,.53,.36],[1.46,1.14,.74],[.020,.015,.013],[.088,.054,.031],[.46,.31,.17]], 4: [[.40,.58,.95],[1.22,1.20,1.10],[.010,.024,.052],[.040,.075,.135],[.20,.31,.48]], 3: [[.66,.72,.78],[1.30,1.17,.98],[.012,.024,.034],[.050,.082,.106],[.26,.32,.36]] };
+const DEEP = [[.10, .20, .24], [.40, .45, .47], [.035, .05, .06], [.045, .070, .095], [.003, .008, .016]].map((v) => new T.Vector3(...v)); let setSky = () => {}; const seen = { on: false, at: new T.Vector2() }, aim = new T.Raycaster();
 const pane = C.map((c, i) => {
 const col = i % 7, row = Math.floor(i / 7), k = .46 + 1.75 * Math.pow(rnd(), .85), r = [rnd(), rnd(), rnd(), rnd()];
 const x = (col - 3) * PW, y = BOTTOM + (13 - row) + .5;
@@ -43,14 +43,19 @@ let mode = 'film', t0 = 0, now = 0, off = new T.Vector3(), goal = new T.Vector3(
 const REST = new T.Vector3(6.5, 1.8, 5);
 
 const SKY = `
-uniform sampler2D noise; uniform vec3 sun; uniform float time; uniform vec3 scene; uniform sampler2D range; uniform vec2 peak;
+uniform sampler2D noise; uniform vec3 sun; uniform float time; uniform vec3 scene; uniform sampler2D range, forest; uniform vec2 peak; uniform vec3 wipe;
 float ns(vec2 p){ return texture2D(noise, p).r; }
 float hs(vec2 p){ p = fract(p * vec2(127.31, 311.73)); p += dot(p, p + 37.17); return fract(p.x * p.y); }
 float ridge(float az, float s, float o){ return ns(vec2(az * s + o, o * 3.1)) * .62 + ns(vec2(az * s * 2.7 + o, o * 1.7)) * .26 + ns(vec2(az * s * 7.1, o)) * .12; }
 vec3 mist(vec3 d, float e, float mu){ float az = atan(d.x, -d.z), f = ns(vec2(az * .22 + time * .0011, d.y * .9)) - .5;
-vec3 c = mix(vec3(.80,.80,.78), vec3(.43,.51,.55), smoothstep(-.05, .75, e + f * .22));
-c = mix(c, vec3(.55,.60,.62), smoothstep(.006, -.006, d.y - .10 * ridge(az, .19, .31)) * .38 * smoothstep(-.01, .05, d.y)); c = mix(c, vec3(.42,.48,.51), smoothstep(.004, -.004, d.y - .055 * ridge(az, .33, .72)) * .42 * smoothstep(-.012, .03, d.y));
-return c + vec3(1.,.93,.82) * (pow(mu, 9.) * .30 + pow(mu, 120.) * .35 + smoothstep(.9988, .9992, mu) * 1.3); }
+vec3 c = mix(vec3(.74,.78,.76), vec3(.36,.47,.50), smoothstep(-.02, .72, e + f * .20)); c = mix(c, vec3(.50,.58,.59), smoothstep(.006, -.006, d.y - .13 * ridge(az, .10, .31)) * .40 * smoothstep(-.01, .06, d.y));
+c += vec3(1.,.88,.68) * (pow(mu, 8.) * .34 + pow(mu, 90.) * .42 + smoothstep(.9989, .9993, mu) * 1.5);
+float open = wipe.z * exp(-(pow((az - wipe.x) / .15, 2.) + pow((d.y - wipe.y) / .19, 2.)));
+float tr = texture2D(forest, vec2((az + 1.) / 1.6, clamp(d.y, .0015, .418) / .42)).r * step(-1., az) * step(az, .6) * step(-.02, d.y);
+float bank = ns(vec2(az * .16 + time * .0030, d.y * .55 + .2)) * .65 + ns(vec2(az * .45 - time * .0042, d.y * 1.5)) * .35, fog = smoothstep(.30, .72, bank) * .75 + .75 * smoothstep(.075, .0, d.y); fog = clamp(fog * (1. - .9 * open), 0., .93);
+float k = tr * (1. - fog) * (1. + open * .9); c = mix(c, mix(vec3(.075,.135,.135), vec3(.060,.145,.115), open), clamp(k, 0., .96));
+c = mix(c, vec3(.82,.84,.81), smoothstep(.05, 0., d.y) * .45 * (1. - open)); c += vec3(.16,.13,.07) * open * (1. - k) * .8;
+return c; }
 vec3 storm(vec3 d, float e, float mu){ float az = atan(d.x, -d.z); vec2 q = d.xz / (d.y + .10); float a = ns(q * vec2(.045,.09) + time * .0009), b = ns(q * vec2(.13,.24) - time * .0012), n = a * .62 + b * .38;
 vec3 cl = mix(vec3(.030,.042,.055), vec3(.20,.25,.29), smoothstep(.30, .72, n)); cl += vec3(.55,.30,.13) * pow(mu, 5.) * smoothstep(.42, .75, n) * .9;
 float slit = smoothstep(.115, .02, e + (n - .5) * .09); vec3 g = mix(vec3(.13,.085,.06), vec3(1.7,.98,.46), smoothstep(.72, .99, mu)); vec3 c = mix(cl, g, slit);
@@ -113,7 +118,8 @@ L.forEach((v, n) => x.fillText(v, 22, 226 - (L.length - 1 - n) * 33)); x.restore
 etch(); if (document.fonts) document.fonts.load('500 27px Mona').then(etch).catch(() => {});
 
 const range = new T.TextureLoader().load('range.jpg'); range.anisotropy = 4; range.generateMipmaps = false; range.minFilter = T.LinearFilter; range.colorSpace = T.NoColorSpace;
-const shared = { noise: { value: noise }, sun: { value: new T.Vector3(phone ? .19 : .335, phone ? .42 : .30, -1).normalize() }, time: { value: 0 }, scene: { value: new T.Vector3(0, 0, 1) }, deep: { value: new T.Vector3(.10, .20, .24) }, range: { value: range }, peak: { value: new T.Vector2() } };
+const forest = new T.TextureLoader().load('forest.jpg'); forest.anisotropy = 4; forest.generateMipmaps = false; forest.minFilter = T.LinearFilter; forest.colorSpace = T.NoColorSpace;
+const shared = { noise: { value: noise }, sun: { value: new T.Vector3(phone ? .19 : .335, phone ? .42 : .30, -1).normalize() }, time: { value: 0 }, scene: { value: new T.Vector3(0, 0, 1) }, deep: { value: new T.Vector3(.10, .20, .24) }, range: { value: range }, peak: { value: new T.Vector2() }, forest: { value: forest }, wipe: { value: new T.Vector3(-.25, .1, 0) } };
 const dome = new T.Mesh(new T.SphereGeometry(420, 24, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: shared, vertexShader: 'varying vec3 p; void main(){ p = (modelMatrix * vec4(position,1.)).xyz - cameraPosition; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position,1.); }', fragmentShader: 'varying vec3 p;' + SKY + 'void main(){ gl_FragColor = vec4(sky(normalize(p)), 1.); }' }));
 dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
 
@@ -211,6 +217,7 @@ const k = jump ? 1 : 1 - Math.exp(-dt * 6); shot.x = EYE.x + off.x; shot.y = EYE
 const sc = shared.scene.value; if (sc.z < 1) sc.z = jump ? 1 : Math.min(1, sc.z + dt / 1.6); shared.deep.value.lerp(DEEP[sc.y], jump ? 1 : 1 - Math.exp(-dt * 3));
 glass.uniforms.noct.value = mix(glass.uniforms.noct.value, TINT[sc.y] ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 3));
 if (TINT[sc.y]) glass.uniforms.hue.value.forEach((v, n) => v.lerp(o.position.set(...TINT[sc.y][n]), jump || glass.uniforms.noct.value < .05 ? 1 : 1 - Math.exp(-dt * 3)));
+if (sc.y === 1) { const v = shared.wipe.value; let ax = -.22 + Math.sin(t * .21) * .42, ay = .10 + Math.sin(t * .33) * .05, st = .75; if (seen.on) { aim.setFromCamera(seen.at, cam); const d = aim.ray.direction; ax = Math.atan2(d.x, -d.z); ay = Math.abs(d.y); st = 1; } const k = jump ? 1 : 1 - Math.exp(-dt * (seen.on ? 5 : 1.2)); v.x = mix(v.x, ax, k); v.y = mix(v.y, ay, k); v.z = mix(v.z, st, jump ? 1 : 1 - Math.exp(-dt * 2)); }
 const pk = shared.peak.value, yr = hover >= 0 && sc.y === 3 ? PEAK[C[hover][0]] : null; if (yr != null) pk.x = pk.y < .04 ? yr : mix(pk.x, yr, 1 - Math.exp(-dt * 9)); pk.y = mix(pk.y, yr != null ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 6));
 const posed = tab === 'home' && mode === 'film' && style ? POSE[style] : null, err = posed ? 0 : tab === 'home' ? clamp(Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 9) : 0, F = FORM[tab];
 for (const p of pane) {
@@ -247,7 +254,7 @@ canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelA
 
 /* Touch and mouse */
 const ray = new T.Raycaster(), m = new T.Vector2(); const hit = (e) => { const r = stage.getBoundingClientRect(); m.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(m, cam); const h = ray.intersectObject(mesh); return h.length ? order[h[0].instanceId].i : -1; };
-let down = null;
+let down = null, still2 = 0; addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; seen.at.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); seen.on = true; clearTimeout(still2); still2 = setTimeout(() => { seen.on = false; }, 6000); }, { passive: true });
 stage.addEventListener('pointerdown', (e) => { if (tab !== 'home') return; down = { x: e.clientX, y: e.clientY, g: goal.clone(), moved: false }; stage.setPointerCapture(e.pointerId); });
 stage.addEventListener('pointermove', (e) => {
 if (!down) { if (e.pointerType === 'mouse' && tab === 'home' && mode !== 'film') { const h = hit(e); if (h !== hover) { hover = h; onEvent('hover', h, e); } else if (h >= 0) onEvent('move', h, e); } return; }
