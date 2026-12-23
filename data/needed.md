@@ -29,3 +29,6 @@
 - To ask him (2): fall 2026, spring 2027.
 - Explained on his own page (9): sabbatical in fall 1999, spring 2000, fall 2007, spring 2008; administration in spring 2023, fall 2023, spring 2024, fall 2024, fall 2025.
 - Summers: not listed on his page.
+
+## Update, 22 December 2026
+His table Pre94.pdf gives 11 courses for the 8 semesters fall 1990 to spring 1994 (data/courses-pre94.json). Still to recover: fall 1985 to spring 1990, 10 semesters. This replaces the count of 18 above.
