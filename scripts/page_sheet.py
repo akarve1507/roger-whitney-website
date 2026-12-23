@@ -40,7 +40,7 @@ p.freeze_panes='C2';p.auto_filter.ref=f'A1:I{n}'
 s['A1']='Pages on the original website, eli.sdsu.edu';s['A1'].font=Font(name='Arial',bold=True,size=14)
 head(s,3,['Part','What it is','Pages','Shown on the new website','Not shown yet','Suggestion','Decision'])
 T=[('Main pages','His front page, the course list and a Covid dashboard','Leave the Covid dashboard out'),
-('The Art of Programming','His own short essays on writing good code','Bring over: this is his own writing'),
+('The Art of Programming','Pages for his short videos on writing good code','Bring over: these are his own videos'),
 ('His Java Library','The SDSU Java Library: code by him and others, and its manual','One page about it, with the downloads'),
 ('His Smalltalk Library','The SDSU Smalltalk Library: code by him and others, and a tutorial','One page about it, with the downloads'),
 ('Course files','Syllabi, lectures, assignments and reading for his courses','Already done; the rest are mainly code and data files'),
