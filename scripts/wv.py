@@ -6,7 +6,7 @@ with P() as p:
     for n,(w,h) in enumerate([(1470,840),(621,1021)]):
         g=b.new_page(viewport={'width':w,'height':h});g.on('pageerror',lambda e:print('ERR',e));g.goto('http://localhost:8311/index.html');g.wait_for_timeout(2500);g.evaluate("World.paused=true;World.step(12,30)");g.wait_for_timeout(1500)
         for i in(0,1):
-            g.click(f'#ways button >> nth={i}');g.evaluate(f"__open({I});World.step(1.5,9)");g.wait_for_timeout(1300)
+            g.click(f'#ways button:not(#tofiles) >> nth={i}');g.evaluate(f"__open({I});World.step(1.5,9)");g.wait_for_timeout(1300)
             if i==0: g.hover('#also .dot >> nth=8');g.wait_for_timeout(30)
             g.screenshot(path='q.png');im=Image.open('q.png').convert('RGB');S.paste(im.resize((990,566) if n==0 else (440,723)),(i*1000,0) if n==0 else (i*450,1160))
             g.click('.drop >> nth=1');g.wait_for_timeout(300);print(w,i,'assignments',g.evaluate("[...document.querySelectorAll('.lec')].map(e=>e.hidden)"));

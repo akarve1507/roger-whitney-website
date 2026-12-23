@@ -6,5 +6,5 @@ with P() as p:
         for n,(x,y) in enumerate(pts):
             g.mouse.click(x,y);g.wait_for_timeout(500);print(w,g.evaluate("[dlg.open,cw.textContent,ct.textContent,document.querySelectorAll('#files a').length]"))
             if g.evaluate("dlg.open"):
-                for i in range(5): g.click(f'#ways button >> nth={i}')
-                g.click('#ways button >> nth=0');g.click('#cx');g.wait_for_timeout(300)
+                for i in range(5): g.click(f'#ways button:not(#tofiles) >> nth={i}')
+                g.click('#ways button:not(#tofiles) >> nth=0');g.click('#cx');g.wait_for_timeout(300)

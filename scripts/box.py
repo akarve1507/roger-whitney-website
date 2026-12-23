@@ -7,7 +7,7 @@ with P() as p:
     for w,h in((1470,840),(1280,640),(1920,1000),(621,1021),(390,844)):
         g=b.new_page(viewport={'width':w,'height':h});g.on('pageerror',lambda e:print('ERR',e));g.goto('http://localhost:8311/index.html');g.wait_for_timeout(2500);g.evaluate("World.paused=true;World.step(12,30)");g.wait_for_timeout(600)
         for way in range(5):
-            g.click(f'#ways button >> nth={way}');g.wait_for_timeout(700);bad=[]
+            g.click(f'#ways button:not(#tofiles) >> nth={way}');g.wait_for_timeout(700);bad=[]
             for i in ([0,7,22,41,48,52,60,77,97] if w!=1470 else range(0,98,3)):
                 pass
                 g.evaluate(f"__open({i})");g.wait_for_timeout(12)
