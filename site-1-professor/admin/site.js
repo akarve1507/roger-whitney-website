@@ -108,6 +108,8 @@ const k = $('#ck'); k.textContent = ''; ks.forEach((n) => { const b = el('button
 else { const near = C.map((x, n) => n).filter((n) => n !== i && C[n][4] === c[4] && byC[n].length).slice(-4); $('#files').append(el('h3', { textContent: 'Notes from related courses' })); near.reverse().forEach((n) => { const a = el('a', { href: '#' }, C[n][3], el('span', { textContent: term(C[n]) })); a.onclick = (e) => { e.preventDefault(); open(n); }; $('#files').append(a); }); }
 const also = $('#also'); also.textContent = ''; const same = C.map((x, n) => n).filter((n) => n !== i && C[n][2] === c[2] && C[n][4] === c[4]); same.forEach((n) => { const b = el('button', { type: 'button', textContent: term(C[n]) }); b.onclick = () => open(n); also.append(b); }); also.parentElement.hidden = !same.length;
 showDlg(); if (!quiet) $('#cx').focus(); };
+/* Which way the course is shown */
+{ const bs = $$('#ways button'), way = (n) => { dlg.dataset.way = n + 1; bs.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); $('#files').scrollTop = 0; try { localStorage.setItem('whitney-way', n); } catch (e) {} }; let n0 = 0; try { n0 = +localStorage.getItem('whitney-way') || 0; } catch (e) {} bs.forEach((b, n) => { b.onclick = () => way(n); }); way(Math.min(4, n0)); }
 $('#cx').onclick = () => dlg.close(); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
 /* Courses: the panes stand in their years. Point at one to read it, press it to open it. Years, subjects and the search light the ones that match */
