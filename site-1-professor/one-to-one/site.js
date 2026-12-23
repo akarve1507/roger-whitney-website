@@ -19,7 +19,7 @@ addEventListener('keydown', (e) => { if (dlg.open || /INPUT|SELECT/.test(e.targe
 
 /* The film */
 const HINT = matchMedia('(hover:hover)').matches ? 'Every pane is a course. Point at one.' : 'Every pane is a course. Tap one.';
-const hint = () => sky0 === 6 && nowLine ? nowLine : document.body.classList.contains('night') ? (innerWidth > 820 ? 'Every pane is a course, every bright star a year at SDSU.' : 'The 42 bright stars are his years at SDSU.') : document.body.classList.contains('dusk') ? (matchMedia('(hover:hover)').matches ? 'Every pane is a course, every peak a year. Point at a pane.' : 'Every pane is a course, every peak a year.') : HINT;
+const hint = () => sky0 === 6 && nowLine ? nowLine : document.body.classList.contains('night') ? (innerWidth > 820 ? 'Every pane is a course, every bright star a year at SDSU.' : HINT) : document.body.classList.contains('dusk') ? (matchMedia('(hover:hover)').matches ? 'Every pane is a course, every peak a year. Point at a pane.' : 'Every pane is a course, every peak a year.') : HINT;
 let line = say.textContent; const speak = (x) => { line = x; say.classList.remove('lit'); say.textContent = x; };
 const inYear = (y) => C.filter((c) => c[0] === y).length;
 const name = (i) => { if (i < 0) { speak(line); W.glow(-1); return; } const c = C[i]; say.classList.add('lit'); say.replaceChildren(el('b', { textContent: c[3] }), el('span', { textContent: c[2] + ', ' + term(c) + (inYear(c[0]) > 1 ? `. One of his ${inYear(c[0])} courses in ${c[0]}.` : '') })); W.glow(i); };
