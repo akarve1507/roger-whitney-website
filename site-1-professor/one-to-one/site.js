@@ -3,7 +3,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const SUB = ['Object-oriented design', 'Mobile', 'Networks and new technology', 'Data and language models', 'Programming languages', 'Algorithms'], KIND = ['Lecture notes', 'Syllabus', 'Assignments', 'Other files'];
 const term = (c) => (c[1] === 's' ? 'Spring ' : 'Fall ') + c[0], url = (p) => 'https://eli.sdsu.edu/' + p.split('/').map(encodeURIComponent).join('/');
-const stage = $('#stage'), say = $('#say'), find = $('#find'), dlg = $('#dlg');
+const stage = $('#stage'), say = $('#say'), home = $('#home'), ball = $('#ball'), dlg = $('#dlg');
 
 /* Tabs */
 const TABS = ['home', 'story', 'courses', 'search', 'research', 'students']; let tab = 'home';
@@ -14,22 +14,28 @@ addEventListener('popstate', () => go(location.hash.slice(1) || 'home', false));
 addEventListener('keydown', (e) => { if (dlg.open || /INPUT|SELECT/.test(e.target.tagName)) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return; if (tab === 'home') { W.nudge(d[0] * 2, d[1] * .8); e.preventDefault(); } if (tab === 'story' && d[0]) { tell(at + d[0]); e.preventDefault(); } });
 
 /* The film */
-const HINT = matchMedia('(hover:hover)').matches ? 'Every pane is a course. Point at one.' : 'Every pane is a course. Tap one.';
+const HINT = matchMedia('(hover:hover)').matches ? 'Every pane is a course. Point at one, or move the ball.' : 'Every pane is a course. Tap one, or move the ball.';
 let line = say.textContent; const speak = (x) => { line = x; say.classList.remove('lit'); say.textContent = x; };
 const name = (i) => { if (i < 0) { speak(line); W.glow(-1); return; } const c = C[i]; say.classList.add('lit'); say.replaceChildren(el('b', { textContent: c[3] }), el('span', { textContent: c[2] + ', ' + term(c) })); W.glow(i); };
 const place = () => { if (!W.frame) return; const f = W.frame(), r = document.documentElement.style; r.setProperty('--pl', f.left + 'px'); r.setProperty('--pw', f.width + 'px'); r.setProperty('--pt', f.bottom + 4 + 'px'); r.setProperty('--ph', Math.max(52, f.unit * 1.05) + 'px'); };
 const live = W.start(stage, (ev, i, e) => {
 if (ev === 'size') place();
-if (ev === 'free') { speak('From one place, they all fit together. Drag to look.'); find.textContent = 'Find the view'; }
-if (ev === 'film') { speak('Every pane of glass is a course he has taught.'); find.textContent = 'Find the view'; }
-if (ev === 'locked') { speak(HINT); find.textContent = 'Again'; find.setAttribute('aria-label', 'Play the film again'); } else if (ev === 'free' || ev === 'film' || ev === 'unlocked') find.removeAttribute('aria-label');
-if (ev === 'unlocked') { speak('Drag back to where they all fit together.'); find.textContent = 'Find the view'; }
+if (ev === 'film' || ev === 'free' || ev === 'unlocked') home.classList.remove('whole');
+if (ev === 'locked') { speak(HINT); home.classList.add('whole', 'ready'); }
 if (ev === 'hover') name(i);
 if (ev === 'open') open(i);
 if (ev === 'hover' || ev === 'move') stage.classList.toggle('open', i >= 0);
 });
-if (live) place(); else $('#plate').remove();
-find.addEventListener('click', () => { if (find.textContent === 'Again') W.replay(); else W.find(); });
+if (live) place(); else { say.remove(); ball.remove(); }
+
+/* The glass ball: push it to walk around the portrait, let go and he comes back together */
+{ let from = null, moved = false; const cap = (v) => Math.max(-1, Math.min(1, v)), lean = (x, y) => { ball.style.setProperty('--x', x); ball.style.setProperty('--y', y); };
+ball.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; moved = false; ball.setPointerCapture(e.pointerId); ball.classList.add('held'); });
+ball.addEventListener('pointermove', (e) => { if (!from) return; let x = (e.clientX - from[0]) / 90, y = (e.clientY - from[1]) / 90; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } if (l > .06) moved = true; if (moved) { lean(x, y); W.hold(cap(x), cap(-y)); } });
+const end = () => { if (!from) return; from = null; ball.classList.remove('held'); lean(0, 0); if (moved) W.release(); }; ball.addEventListener('pointerup', end); ball.addEventListener('pointercancel', end);
+ball.addEventListener('click', () => { if (moved) { moved = false; return; } W.swoop(); });
+const K = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+ball.addEventListener('keydown', (e) => { const d = K[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); lean(d[0], -d[1]); W.hold(d[0] * .8, d[1] * .8); }); ball.addEventListener('keyup', (e) => { if (K[e.key]) { lean(0, 0); W.release(); } }); }
 
 /* One course */
 const byC = C.map(() => []); DOCS.forEach((d, n) => { if (d[2] >= 0) byC[d[2]].push(n); });

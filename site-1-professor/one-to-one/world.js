@@ -26,6 +26,7 @@ students: (p) => [3.6, 7.6, -15 - p.i * .16, 3.3]
 const ORDERED = [...pane].sort((a, b) => C[a.i][4] - C[b.i][4] || a.i - b.i);
 ORDERED.forEach((p, n) => { p.rank = n; });
 
+let first = true, flash = .97, swoopAt = 0;
 let canvas, stage, gl, scene, cam, mir, mesh, glass, rAF = 0, ready = false, tab = 'home', changed = -99;
 let mode = 'film', t0 = 0, now = 0, off = new T.Vector3(), goal = new T.Vector3(), locked = false, lockAt = -99, onEvent = () => {}, idle = 0, hover = -1, still = false;
 const REST = new T.Vector3(6.5, 1.8, 5);
@@ -147,9 +148,10 @@ const s = t - t0; let u = s < 3.4 ? .25 * ease(s / 3.4) * .8 : .2 + .8 * ease5((
 shot.x = o.position.x; shot.y = o.position.y; shot.z = o.position.z; const w = ease5((s - 2.6) / 6); shot.half = mix(.40, b.half, w); shot.ex = mix(b.ex ? .95 : 0, b.ex, w); shot.ey = mix(b.ex ? 0 : -.4, b.ey, w); shot.yaw = mix(0, Math.atan2(shot.x, D * 1.1 + shot.z) * .8, w);
 if (s > 10) { mode = 'free'; off.copy(REST); goal.copy(REST); idle = 0; onEvent('free'); }
 } else {
-if (mode === 'free') { idle += dt; if (idle > 7) { goal.set(0, 0, 0); mode = 'seek'; } }
-const sp = jump ? 99 : mode === 'seek' ? 1.25 : 5; off.lerp(goal, 1 - Math.exp(-dt * sp));
-const e = off.length(); if (!locked && e < .06) { locked = true; lockAt = t; mode = 'locked'; off.set(0, 0, 0); goal.set(0, 0, 0); onEvent('locked'); } if (locked && goal.length() > .9) { locked = false; mode = 'free'; idle = 0; onEvent('unlocked'); }
+if (mode === 'swoop') { const u = (t - swoopAt) / 4.2; if (u >= 1) { goal.set(0, 0, 0); mode = 'seek'; } else { const a = Math.sin(u * Math.PI), q = Math.sin(u * Math.PI * 2); goal.set(q * 10, a * 2.6, a * 6); } }
+if (mode === 'free') { idle += dt; if (idle > (first ? 1 : 2.5)) { goal.set(0, 0, 0); mode = 'seek'; } }
+const sp = jump ? 99 : mode === 'seek' ? (first ? 1.25 : 2.4) : mode === 'swoop' ? 3 : 5; off.lerp(goal, 1 - Math.exp(-dt * sp));
+const e = off.length(); if (!locked && e < .06) { locked = true; lockAt = t; mode = 'locked'; flash = first ? .97 : .22; first = false; off.set(0, 0, 0); goal.set(0, 0, 0); onEvent('locked'); } if (locked && goal.length() > .9) { locked = false; if (mode === 'locked') mode = 'free'; idle = 0; onEvent('unlocked'); }
 const k = jump ? 1 : 1 - Math.exp(-dt * 6); shot.x = EYE.x + off.x; shot.y = EYE.y + off.y; shot.z = EYE.z + off.z; for (const n of ['half', 'ex', 'ey']) shot[n] = mix(shot[n], b[n], k); shot.yaw = mix(shot.yaw, Math.atan2(shot.x, D * 1.1 + shot.z) * .8, locked || e < .05 ? 1 - Math.exp(-dt * 12) : k); if (locked && Math.abs(shot.yaw) < .0004) shot.yaw = 0;
 }
 } else { const k = jump ? 1 : 1 - Math.exp(-dt * 2.4), c = TABCAM[tab]; shot.x = mix(shot.x, 0, k); shot.y = mix(shot.y, 2.1, k); shot.z = mix(shot.z, 0, k); shot.yaw = mix(shot.yaw, 0, k); shot.half = mix(shot.half, Math.max(.43, .2 / (W / H)), k); shot.ex = mix(shot.ex, c[0], k); shot.ey = mix(shot.ey, c[1], k); }
@@ -167,7 +169,7 @@ mesh.instanceMatrix.needsUpdate = aId.needsUpdate = aHot.needsUpdate = true;
 
 const L = locked && tab === 'home' ? t - lockAt : -1, U = glass.uniforms, kk = jump ? 1 : 1 - Math.exp(-dt * 3);
 U.ink.value = mix(U.ink.value, tab === 'home' ? 1 : 0, kk); U.lit.value = mix(U.lit.value, L >= 0 ? 1 : 0, jump ? 1 : 1 - Math.exp(-dt * 2.6)); U.etch.value = mix(U.etch.value, tab === 'home' ? (L >= 0 ? 0 : 1 - .75 * ease((t - t0 - 4) / 5) * (mode === 'film' ? 1 : 1)) : tab === 'students' ? 0 : 1, kk); U.dusk.value = mix(U.dusk.value, { story: .46, search: .42, courses: .2, research: .2 }[tab] || 0, kk); U.body.value = mix(U.body.value, tab === 'students' ? .22 : 1, kk);
-mOut.uniforms.white.value = jump || L < 0 ? 0 : L < .5 ? ease(L / .5) * .97 : .97 * Math.pow(1 - clamp((L - .5) / 2.6), 2.2); mOut.uniforms.fade.value = jump ? 1 : mode === 'film' ? ease((t - t0) / 1.6) : 1;
+mOut.uniforms.white.value = jump || L < 0 ? 0 : L < .5 ? ease(L / .5) * flash : flash * Math.pow(1 - clamp((L - .5) / 2.6), 2.2); mOut.uniforms.fade.value = jump ? 1 : mode === 'film' ? ease((t - t0) / 1.6) : 1;
 cam.position.set(shot.x, shot.y, shot.z); cam.rotation.set(0, shot.yaw, 0); cam.updateMatrixWorld(); lens(cam, shot.ey); mir.position.set(shot.x, -shot.y, shot.z); mir.rotation.set(0, shot.yaw, 0); mir.updateMatrixWorld(); lens(mir, -shot.ey); dome.position.copy(cam.position); shared.time.value = calm.matches ? 0 : t;
 };
 const draw = (t) => {
@@ -193,7 +195,7 @@ stage.addEventListener('pointermove', (e) => {
 if (!down) { if (e.pointerType === 'mouse' && tab === 'home' && mode !== 'film') { const h = hit(e); if (h !== hover) { hover = h; onEvent('hover', h, e); } else if (h >= 0) onEvent('move', h, e); } return; }
 const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 6) down.moved = true; if (!down.moved || mode === 'film') return;
 idle = 0; if (mode === 'seek') { mode = 'free'; down.g.copy(off); } const s = 22 / Math.max(500, W); goal.set(clamp(down.g.x - dx * s, -13, 13), clamp(down.g.y + dy * s * .6, -.3, 6), 0); goal.z = Math.abs(goal.x) * .42; if (goal.length() < .8 && !locked) goal.set(0, 0, 0); });
-const up = (e) => { if (down && !down.moved && mode !== 'film' && e.type === 'pointerup') { const h = hit(e); if (h >= 0) onEvent('open', h); } down = null; };
+const up = (e) => { if (down && !down.moved && mode === 'film') api.find(); else if (down && !down.moved && e.type === 'pointerup') { const h = hit(e); if (h >= 0) onEvent('open', h); } down = null; };
 stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('pointerleave', () => { if (hover >= 0) { hover = -1; onEvent('hover', -1); } });
 if (calm.matches) { mode = 'locked'; locked = true; lockAt = -99; for (const n of ['half', 'ex', 'ey']) shot[n] = base()[n]; onEvent('locked'); }
 ready = true; rAF = requestAnimationFrame((ms) => { last = ms; loop(ms); });
@@ -204,8 +206,11 @@ paused: false,
 start(el, cb) { stage = el; onEvent = cb; canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); stage.prepend(canvas); try { setup(); return true; } catch (e) { console.warn('3D is not available, showing the still picture.', e); canvas.remove(); stage.classList.add('flat'); return false; } },
 find() { if (!ready || locked) return; if (mode === 'film') { off.set(shot.x, shot.y - EYE.y, shot.z); } goal.set(0, 0, 0); mode = 'seek'; },
 nudge(x, y) { if (!ready || tab !== 'home') return; if (mode === 'film' || mode === 'seek') { off.set(shot.x, shot.y - EYE.y, shot.z); goal.copy(off); } mode = locked ? 'locked' : 'free'; idle = 0; goal.set(clamp(goal.x + x, -13, 13), clamp(goal.y + y, -.3, 6), 0); goal.z = Math.abs(goal.x) * .42; if (goal.length() < .8 && !locked) goal.set(0, 0, 0); },
+hold(x, y) { if (!ready || tab !== 'home' || mode === 'film') return; mode = locked ? 'locked' : 'hold'; idle = 0; goal.set(x * 12, y > 0 ? y * 5 : y * .3, Math.abs(x) * 4.6 + Math.max(0, -y) * 9); if (goal.length() > .9 && locked) { locked = false; mode = 'hold'; onEvent('unlocked'); } },
+release() { if (mode === 'film' || mode === 'locked') { goal.set(0, 0, 0); return; } goal.set(0, 0, 0); mode = 'seek'; },
+swoop() { if (!ready || calm.matches || tab !== 'home' || mode === 'film') return; swoopAt = now; if (locked) { locked = false; onEvent('unlocked'); } mode = 'swoop'; },
 replay() { if (!ready || calm.matches) return; locked = false; mode = 'film'; t0 = now; onEvent('film'); },
-go(name) { if (tab === name) return; if (tab === 'home' && mode !== 'locked') { mode = 'free'; goal.set(0, 0, 0); off.set(0, 0, 0); } if (name === 'home') { mode = 'seek'; locked = false; goal.set(0, 0, 0); off.set(.5, .1, .2); } tab = name; changed = now; hover = -1; this.mark(null); },
+go(name) { if (tab === name) return; if (tab === 'home' && mode !== 'locked') { mode = 'free'; goal.set(0, 0, 0); off.set(0, 0, 0); } if (name === 'home') { first = false; mode = 'seek'; locked = false; goal.set(0, 0, 0); off.set(.5, .1, .2); } tab = name; changed = now; hover = -1; this.mark(null); },
 glow(i) { pane.forEach((p) => { p.want = p.i === i ? 1 : 0; p.wantDim = 0; }); },
 mark(ids) { const s = ids && new Set(ids); pane.forEach((p) => { p.want = s && s.has(p.i) ? 1 : 0; p.wantDim = s && !s.has(p.i) ? .3 : 0; }); }
 };
