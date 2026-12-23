@@ -8,6 +8,7 @@ let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 21474836
 const EYE = new T.Vector3(0, .5, 0), D = 26, PW = 1.6, BOTTOM = 1.35;
 
 /* Every pane keeps its size and place as seen from EYE, whatever its depth */
+const DEEP = [[.10, .20, .24], [.40, .45, .47], [.035, .05, .06], [.12, .22, .28], [.003, .008, .016]].map((v) => new T.Vector3(...v)); let setSky = () => {};
 const pane = C.map((c, i) => {
 const col = i % 7, row = Math.floor(i / 7), k = .46 + 1.75 * Math.pow(rnd(), .85), r = [rnd(), rnd(), rnd(), rnd()];
 const x = (col - 3) * PW, y = BOTTOM + (13 - row) + .5;
@@ -39,9 +40,31 @@ let mode = 'film', t0 = 0, now = 0, off = new T.Vector3(), goal = new T.Vector3(
 const REST = new T.Vector3(6.5, 1.8, 5);
 
 const SKY = `
-uniform sampler2D noise; uniform vec3 sun; uniform float time;
+uniform sampler2D noise; uniform vec3 sun; uniform float time; uniform vec3 scene;
 float ns(vec2 p){ return texture2D(noise, p).r; }
-vec3 sky(vec3 d){
+float hs(vec2 p){ p = fract(p * vec2(127.31, 311.73)); p += dot(p, p + 37.17); return fract(p.x * p.y); }
+float ridge(float az, float s, float o){ return ns(vec2(az * s + o, o * 3.1)) * .62 + ns(vec2(az * s * 2.7 + o, o * 1.7)) * .26 + ns(vec2(az * s * 7.1, o)) * .12; }
+vec3 mist(vec3 d, float e, float mu){ float az = atan(d.x, -d.z), f = ns(vec2(az * .22 + time * .0011, d.y * .9)) - .5;
+vec3 c = mix(vec3(.80,.80,.78), vec3(.43,.51,.55), smoothstep(-.05, .75, e + f * .22));
+c = mix(c, vec3(.55,.60,.62), smoothstep(.006, -.006, d.y - .10 * ridge(az, .19, .31)) * .38 * smoothstep(-.01, .05, d.y)); c = mix(c, vec3(.42,.48,.51), smoothstep(.004, -.004, d.y - .055 * ridge(az, .33, .72)) * .42 * smoothstep(-.012, .03, d.y));
+return c + vec3(1.,.93,.82) * (pow(mu, 9.) * .30 + pow(mu, 120.) * .35 + smoothstep(.9988, .9992, mu) * 1.3); }
+vec3 storm(vec3 d, float e, float mu){ float az = atan(d.x, -d.z); vec2 q = d.xz / (d.y + .10); float a = ns(q * vec2(.045,.09) + time * .0009), b = ns(q * vec2(.13,.24) - time * .0012), n = a * .62 + b * .38;
+vec3 cl = mix(vec3(.030,.042,.055), vec3(.20,.25,.29), smoothstep(.30, .72, n)); cl += vec3(.55,.30,.13) * pow(mu, 5.) * smoothstep(.42, .75, n) * .9;
+float slit = smoothstep(.115, .02, e + (n - .5) * .09); vec3 g = mix(vec3(.13,.085,.06), vec3(1.7,.98,.46), smoothstep(.72, .99, mu)); vec3 c = mix(cl, g, slit);
+float ray = ns(vec2(atan(d.x - sun.x * -d.z, d.y + .02) * .55, .2)); c += vec3(.95,.60,.30) * pow(mu, 9.) * smoothstep(.42, .8, ray) * .75; c += vec3(1.,.78,.5) * (pow(mu, 90.) * .9 + smoothstep(.9994, .9997, mu) * 9.) * smoothstep(.70, .42, n);
+return mix(c, vec3(.045,.05,.055), smoothstep(.0016, -.0016, d.y - .006 - .022 * ridge(az, .24, .5))); }
+vec3 peaks(vec3 d, float e, float mu){ float az = atan(d.x, -d.z); vec3 c = mix(vec3(1.0,.70,.52), vec3(.50,.62,.74), smoothstep(0., .34, e)); c = mix(c, vec3(.12,.25,.42), smoothstep(.2, .95, e)); c += vec3(1.,.72,.45) * (pow(mu, 6.) * .28 + pow(mu, 70.) * .8 + smoothstep(.9996, .9998, mu) * 22.);
+float r = ridge(az, .062, .13), h = .015 + .62 * r * r * r + .05 * r, k = smoothstep(.0014, -.0014, d.y - h), n = ns(vec2(az * .9, d.y * 1.6)) - .5, sl = ridge(az + .02, .062, .13) - ridge(az - .02, .062, .13); vec3 rock = mix(vec3(.36,.47,.60), vec3(1.04,.76,.64), smoothstep(-.03, .05, sl + n * .018) * .8 * smoothstep(.02, .12, d.y)); c = mix(c, mix(rock, vec3(.84,.74,.70), smoothstep(.13, 0., d.y) * .7), k);
+r = ridge(az, .085, .57); h = .006 + .17 * r * r + .03 * r; c = mix(c, mix(vec3(.27,.38,.48), vec3(.66,.64,.64), smoothstep(.07, 0., d.y) * .75), smoothstep(.0014, -.0014, d.y - h)); h = .003 + .030 * ridge(az, .20, .81); return mix(c, vec3(.17,.26,.32), smoothstep(.0012, -.0012, d.y - h) * .8); }
+vec3 night(vec3 d, float e, float mu){ float az = atan(d.x, -d.z), el = asin(clamp(d.y, -1., 1.)); vec3 c = mix(vec3(.040,.070,.115), vec3(.0065,.015,.034), smoothstep(0., .30, e)); c = mix(c, vec3(.002,.005,.014), smoothstep(.25, .9, e)); c += vec3(.10,.06,.035) * exp(-e * 26.) * .5;
+float band = exp(-pow((el - .62 - az * .55) * 3.4, 2.)); float dust = ns(vec2(az * .5, el * .7)) * ns(vec2(az * 1.3 + .3, el * 1.9)); c += vec3(.05,.058,.085) * band * dust * 1.5;
+for (int i = 0; i < 2; i++) { float s = i == 0 ? 62. : 128.; vec2 g = vec2(az, el) * s, id = floor(g), f = fract(g) - .5; float h = hs(id + float(i) * 17.); vec2 o = vec2(hs(id + 3.1), hs(id + 7.7)) * .6 - .3; float on = step(i == 0 ? .94 : .91 - band * .14, h); c += on * mix(vec3(.75,.86,1.), vec3(1.,.88,.7), hs(id + 1.3)) * smoothstep(i == 0 ? .10 : .13, 0., length(f - o)) * (i == 0 ? 2.6 : .85) * (.75 + .25 * sin(time * 1.6 + h * 90.)) * smoothstep(.015, .10, e); }
+c += vec3(.55,.68,.90) * (pow(mu, 16.) * .055 + pow(mu, 180.) * .24); float m = smoothstep(.99955, .99966, mu); c = mix(c, vec3(2.3,2.3,2.15) * (.72 + .5 * ns(d.xy * 3.4)), m);
+return mix(c, vec3(.0025,.005,.009), smoothstep(.0014, -.0014, d.y - .008 - .034 * ridge(az, .24, .5))); }
+vec3 dawn(vec3 d);
+vec3 one(float id, vec3 d){ float e = max(d.y, 0.), mu = max(dot(d, sun), 0.); if (id < .5) return dawn(d); if (id < 1.5) return mist(d, e, mu); if (id < 2.5) return storm(d, e, mu); if (id < 3.5) return peaks(d, e, mu); return night(d, e, mu); }
+vec3 sky(vec3 d){ vec3 c = one(scene.y, d); return scene.z < .999 ? mix(one(scene.x, d), c, scene.z) : c; }
+vec3 dawn(vec3 d){
 float e = max(d.y, 0.), mu = max(dot(d, sun), 0.);
 vec3 c = mix(vec3(.98,.60,.33), vec3(.42,.58,.66), smoothstep(0., .24, e));
 c = mix(c, vec3(.055,.17,.29), smoothstep(.10, .72, e));
@@ -79,7 +102,7 @@ x.font = '500 27px Mona, sans-serif'; const L = []; let l = ''; title.split(' ')
 L.forEach((v, n) => x.fillText(v, 22, 226 - (L.length - 1 - n) * 33)); x.restore(); }); letters.needsUpdate = true; };
 etch(); if (document.fonts) document.fonts.load('500 27px Mona').then(etch).catch(() => {});
 
-const shared = { noise: { value: noise }, sun: { value: new T.Vector3(phone ? .19 : .335, phone ? .42 : .30, -1).normalize() }, time: { value: 0 } };
+const shared = { noise: { value: noise }, sun: { value: new T.Vector3(phone ? .19 : .335, phone ? .42 : .30, -1).normalize() }, time: { value: 0 }, scene: { value: new T.Vector3(0, 0, 1) }, deep: { value: new T.Vector3(.10, .20, .24) } };
 const dome = new T.Mesh(new T.SphereGeometry(420, 24, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: shared, vertexShader: 'varying vec3 p; void main(){ p = (modelMatrix * vec4(position,1.)).xyz - cameraPosition; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position,1.); }', fragmentShader: 'varying vec3 p;' + SKY + 'void main(){ gl_FragColor = vec4(sky(normalize(p)), 1.); }' }));
 dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
 
@@ -119,11 +142,11 @@ mesh = new T.InstancedMesh(g, glass, N); mesh.frustumCulled = false; mesh.instan
 
 const HF = { type: T.HalfFloatType }, full = new T.WebGLRenderTarget(4, 4, { ...HF, samples: 4 }), ref = new T.WebGLRenderTarget(4, 4, { ...HF, samples: phone ? 0 : 2 }), b1 = new T.WebGLRenderTarget(4, 4, { ...HF, depthBuffer: false }), b2 = b1.clone();
 const water = new T.Mesh(new T.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { ...shared, ref: { value: ref.texture }, res: { value: new T.Vector2() } }, vertexShader: 'varying vec3 w; void main(){ w = position + vec3(cameraPosition.x, 0., cameraPosition.z); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }',
-fragmentShader: 'varying vec3 w; uniform sampler2D ref; uniform vec2 res;' + SKY + `
+fragmentShader: 'varying vec3 w; uniform sampler2D ref; uniform vec2 res; uniform vec3 deep;' + SKY + `
 void main(){ vec3 V = w - cameraPosition; float d = length(V); V /= d; vec2 q = w.xz;
 vec2 n = vec2(ns(q * vec2(.05,.16) + time * .004), ns(q * vec2(.06,.13) - time * .005 + .4)) - .5; n += (vec2(ns(q * .43 + time * .013), ns(q * .39 - time * .011)) - .5) * .4;
 float fall = 1. / (1. + d * .05); vec2 uv = gl_FragCoord.xy / res; uv.y = 1. - uv.y; vec3 r = texture2D(ref, clamp(uv + n * vec2(.012,.045) * (.35 + fall), .001, .999)).rgb;
-float f = .06 + .94 * pow(1. - abs(V.y), 4.); vec3 c = mix(vec3(.10,.20,.24), r * vec3(.90,.94,.97), clamp(f + .16, 0., 1.));
+float f = .06 + .94 * pow(1. - abs(V.y), 4.); vec3 c = mix(deep, r * vec3(.90,.94,.97), clamp(f + .16, 0., 1.));
 vec3 h = sky(normalize(vec3(V.x, .004, V.z))); c = mix(c, h, 1. - exp(-d * .0042)); gl_FragColor = vec4(c, 1.); }` }));
 water.frustumCulled = false; water.renderOrder = 1; scene.add(water);
 
@@ -138,6 +161,7 @@ void main(){ vec2 c = v - .5; vec3 a = texture2D(s, v).rgb + texture2D(b, v).rgb
 a = film(a * (.80 + white * 1.6) * fade); a = mix(a, vec3(1.,.985,.955), clamp(white, 0., 1.)); a = pow(a, vec3(1. / 2.2)); a += (h(v * 913. + fract(t)) - .5) * .026; gl_FragColor = vec4(a, 1.); }`, { s: { value: full.texture }, b: { value: b1.texture }, t: { value: 0 }, white: { value: 0 }, fade: { value: 1 }, asp: { value: 1 } });
 const run = (m, to) => { tri.material = m; gl.setRenderTarget(to); gl.render(flat, ortho); };
 
+setSky = (n) => { const v = shared.scene.value; if (n === v.y) return; v.set(v.z > .5 ? v.y : v.x, n, 0); };
 let scale = Math.min(devicePixelRatio || 1, phone ? 1.6 : 1.5), slow = 0, W = 1, H = 1, dirty = true;
 const size = () => { W = stage.clientWidth; H = stage.clientHeight; const w = Math.round(W * scale), h = Math.round(H * scale); gl.setSize(w, h, false); full.setSize(w, h); ref.setSize(w >> 1, h >> 1); b1.setSize(w >> 2, h >> 2); b2.setSize(w >> 2, h >> 2); water.material.uniforms.res.value.set(w, h); mOut.uniforms.asp.value = W / H; };
 
@@ -168,6 +192,7 @@ const k = jump ? 1 : 1 - Math.exp(-dt * 6); shot.x = EYE.x + off.x; shot.y = EYE
 }
 } else { const k = jump ? 1 : 1 - Math.exp(-dt * 2.4), c = TABCAM[tab]; shot.x = mix(shot.x, 0, k); shot.y = mix(shot.y, 2.1, k); shot.z = mix(shot.z, 0, k); shot.yaw = mix(shot.yaw, 0, k); shot.half = mix(shot.half, Math.max(.43, .2 / (W / H)), k); shot.ex = mix(shot.ex, c[0], k); shot.ey = mix(shot.ey, c[1], k); }
 
+const sc = shared.scene.value; if (sc.z < 1) sc.z = jump ? 1 : Math.min(1, sc.z + dt / 1.6); shared.deep.value.lerp(DEEP[sc.y], jump ? 1 : 1 - Math.exp(-dt * 3));
 const posed = tab === 'home' && mode === 'film' && style ? POSE[style] : null, err = posed ? 0 : tab === 'home' ? clamp(Math.hypot(shot.x - EYE.x, shot.y - EYE.y, shot.z - EYE.z) / 9) : 0, F = FORM[tab];
 for (const p of pane) {
 if (posed) { p.pose = posed(p, clock); p.cur = p.pose.slice(0, 4); p.hot = p.dim = 0; continue; } p.pose = null;
@@ -218,6 +243,7 @@ ready = true; rAF = requestAnimationFrame((ms) => { last = ms; loop(ms); });
 const api = {
 paused: false,
 start(el, cb) { stage = el; onEvent = cb; canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); stage.prepend(canvas); try { setup(); return true; } catch (e) { console.warn('3D is not available, showing the still picture.', e); canvas.remove(); stage.classList.add('flat'); return false; } },
+sky(n) { setSky(n); },
 film(n) { if (!ready || calm.matches || tab !== 'home') return; style = n; first = true; this.replay(); },
 find() { if (!ready || locked) return; if (mode === 'film' && style) { rate = 5; return; } if (mode === 'film') { off.set(shot.x, shot.y - EYE.y, shot.z); } goal.set(0, 0, 0); mode = 'seek'; },
 nudge(x, y) { if (!ready || tab !== 'home' || (mode === 'film' && style)) return; if ((mode === 'film' && !style) || mode === 'seek') { off.set(shot.x, shot.y - EYE.y, shot.z); goal.copy(off); } mode = locked ? 'locked' : 'free'; idle = 0; goal.set(clamp(goal.x + x, -13, 13), clamp(goal.y + y, -.3, 6), 0); goal.z = Math.abs(goal.x) * .42; if (goal.length() < .8 && !locked) goal.set(0, 0, 0); },
