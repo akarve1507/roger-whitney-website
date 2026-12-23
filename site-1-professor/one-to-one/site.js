@@ -17,7 +17,8 @@ addEventListener('keydown', (e) => { if (dlg.open || /INPUT|SELECT/.test(e.targe
 const HINT = matchMedia('(hover:hover)').matches ? 'Every pane is a course. Point at one, or move the ball.' : 'Every pane is a course. Tap one, or move the ball.';
 const hint = () => document.body.classList.contains('dusk') ? (matchMedia('(hover:hover)').matches ? 'Every pane is a course, every peak a year. Point at a pane.' : 'Every pane is a course, every peak a year.') : HINT;
 let line = say.textContent; const speak = (x) => { line = x; say.classList.remove('lit'); say.textContent = x; };
-const name = (i) => { if (i < 0) { speak(line); W.glow(-1); return; } const c = C[i]; say.classList.add('lit'); say.replaceChildren(el('b', { textContent: c[3] }), el('span', { textContent: c[2] + ', ' + term(c) })); W.glow(i); };
+const inYear = (y) => C.filter((c) => c[0] === y).length;
+const name = (i) => { if (i < 0) { speak(line); W.glow(-1); return; } const c = C[i]; say.classList.add('lit'); say.replaceChildren(el('b', { textContent: c[3] }), el('span', { textContent: c[2] + ', ' + term(c) + (inYear(c[0]) > 1 ? `. One of his ${inYear(c[0])} courses in ${c[0]}.` : '') })); W.glow(i); };
 const place = () => { if (!W.frame) return; const f = W.frame(), r = document.documentElement.style; r.setProperty('--pl', f.left + 'px'); r.setProperty('--pw', f.width + 'px'); r.setProperty('--pt', f.bottom + 4 + 'px'); r.setProperty('--ph', Math.max(52, f.unit * 1.05) + 'px'); };
 const live = W.start(stage, (ev, i, e) => {
 if (ev === 'size') place();

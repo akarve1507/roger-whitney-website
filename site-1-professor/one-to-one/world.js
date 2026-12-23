@@ -10,8 +10,8 @@ const EYE = new T.Vector3(0, .5, 0), D = 26, PW = 1.6, BOTTOM = 1.35;
 /* Every pane keeps its size and place as seen from EYE, whatever its depth */
 const PEAK = {"1994":-0.7,"1995":-0.6748,"1996":-0.6495,"1997":-0.6243,"1998":-0.599,"1999":-0.5738,"2000":-0.5486,"2001":-0.5233,"2002":-0.4981,"2003":-0.4729,"2004":-0.4476,"2005":-0.4224,"2006":-0.3971,"2007":-0.3719,"2008":-0.3467,"2009":-0.3214,"2010":-0.2962,"2011":-0.271,"2012":-0.2457,"2013":-0.2205,"2014":-0.1952,"2015":-0.17,"2016":0.185,"2017":0.2044,"2018":0.2238,"2019":0.2431,"2020":0.2625,"2021":0.2819,"2022":0.3013,"2025":0.3206,"2026":0.34};
 /* portrait drawn in light: moonlight at night, alpenglow in the mountains */
-const TINT = { 4: [[.40,.58,.95],[1.22,1.20,1.10],[.010,.024,.052],[.040,.075,.135],[.20,.31,.48]], 3: [[.92,.38,.42],[1.42,.98,.70],[.022,.014,.045],[.115,.050,.105],[.50,.24,.30]] };
-const DEEP = [[.10, .20, .24], [.40, .45, .47], [.035, .05, .06], [.055, .04, .095], [.003, .008, .016]].map((v) => new T.Vector3(...v)); let setSky = () => {};
+const TINT = { 4: [[.40,.58,.95],[1.22,1.20,1.10],[.010,.024,.052],[.040,.075,.135],[.20,.31,.48]], 3: [[.66,.72,.78],[1.30,1.17,.98],[.012,.024,.034],[.050,.082,.106],[.26,.32,.36]] };
+const DEEP = [[.10, .20, .24], [.40, .45, .47], [.035, .05, .06], [.045, .070, .095], [.003, .008, .016]].map((v) => new T.Vector3(...v)); let setSky = () => {};
 const pane = C.map((c, i) => {
 const col = i % 7, row = Math.floor(i / 7), k = .46 + 1.75 * Math.pow(rnd(), .85), r = [rnd(), rnd(), rnd(), rnd()];
 const x = (col - 3) * PW, y = BOTTOM + (13 - row) + .5;
@@ -57,15 +57,15 @@ float slit = smoothstep(.115, .02, e + (n - .5) * .09); vec3 g = mix(vec3(.13,.0
 float ray = ns(vec2(atan(d.x - sun.x * -d.z, d.y + .02) * .55, .2)); c += vec3(.95,.60,.30) * pow(mu, 9.) * smoothstep(.42, .8, ray) * .75; c += vec3(1.,.78,.5) * (pow(mu, 90.) * .9 + smoothstep(.9994, .9997, mu) * 9.) * smoothstep(.70, .42, n);
 return mix(c, vec3(.045,.05,.055), smoothstep(.0016, -.0016, d.y - .006 - .022 * ridge(az, .24, .5))); }
 vec3 peaks(vec3 d, float e, float mu){ float az = atan(d.x, -d.z); vec2 q = d.xz / (d.y + .16);
-vec3 c = mix(vec3(.92,.33,.21), vec3(.30,.12,.23), smoothstep(0., .20, e)); c = mix(c, vec3(.045,.042,.125), smoothstep(.12, .50, e)); c = mix(c, vec3(.012,.018,.060), smoothstep(.45, 1., e));
-float w = ns(q * vec2(.05,.16) + time * .0007) * .6 + ns(q * vec2(.12,.37) - time * .0009) * .4; c = mix(c, mix(vec3(1.0,.34,.21), vec3(.20,.085,.19), smoothstep(.12, .55, e)), smoothstep(.52, .76, w) * smoothstep(.04, .2, e) * .55);
-c += vec3(1.2,.55,.28) * (pow(mu, 7.) * .30 + pow(mu, 60.) * .6 + smoothstep(.9995, .9997, mu) * 16.);
-float sh = mix(.13, 1., smoothstep(-.46, .06, az)); c *= mix(.50, 1., sh); float r = ridge(az, .10, .33); c = mix(c, vec3(.30,.12,.19), smoothstep(.002, -.002, d.y - .02 - .10 * r) * .75);
-vec2 u = vec2((az + 1.) / 1.6, 1. - d.y / .42); vec3 m = texture2D(range, vec2(u.x, 1. - u.y)).rgb; float on = smoothstep(.94, .86, m.g) * step(.001, u.x) * step(u.x, .999) * step(0., d.y) * step(d.y, .419);
-float li = smoothstep(.12, .95, m.r), hz = clamp(m.g * .85, 0., 1.); vec3 rock = mix(vec3(.040,.034,.085), vec3(1.05,.40,.27), li * li * .95); rock = mix(rock, mix(vec3(.17,.12,.26), vec3(1.75,1.0,.62), li), m.b * .62);
-float g = exp(-pow((az - peak.x) / .017, 2.)) * peak.y; rock += vec3(1.5,.78,.26) * g * (.10 + .55 * li + m.b * .9);
-rock = mix(rock, vec3(.24,.10,.18), hz * .5); rock = mix(rock, vec3(.13,.055,.11), smoothstep(.05, 0., d.y) * .6); rock = mix(rock * sh, rock * 1.1, g * .9); c = mix(c, rock, on);
-c += vec3(1.3,.70,.26) * g * smoothstep(.30, .0, d.y) * (1. - on) * .35; return c; }
+vec3 c = mix(vec3(.92,.60,.42), vec3(.36,.40,.46), smoothstep(0., .19, e)); c = mix(c, vec3(.085,.150,.225), smoothstep(.12, .50, e)); c = mix(c, vec3(.024,.050,.090), smoothstep(.45, 1., e));
+float w = ns(q * vec2(.05,.16) + time * .0007) * .6 + ns(q * vec2(.12,.37) - time * .0009) * .4; c = mix(c, mix(vec3(.88,.60,.45), vec3(.17,.22,.29), smoothstep(.10, .5, e)), smoothstep(.54, .80, w) * smoothstep(.04, .2, e) * .38);
+c += vec3(1.1,.72,.45) * (pow(mu, 7.) * .26 + pow(mu, 60.) * .6 + smoothstep(.9995, .9997, mu) * 16.);
+float sh = mix(.34, 1., smoothstep(-.46, .06, az)); c *= mix(.62, 1., sh); float r = ridge(az, .10, .33); c = mix(c, vec3(.27,.30,.34), smoothstep(.002, -.002, d.y - .012 - .065 * r) * .6);
+vec2 u = vec2((az + 1.) / 1.6, max(d.y, .0012) / .245); vec3 m = texture2D(range, u).rgb; float on = smoothstep(.94, .86, m.g) * step(.001, u.x) * step(u.x, .999) * step(-.02, d.y) * step(u.y, .998);
+float li = smoothstep(.15, 1., m.r), hz = clamp(m.g, 0., 1.); vec3 rock = mix(vec3(.050,.073,.100), vec3(.40,.345,.315), li * li); rock = mix(rock, mix(vec3(.10,.14,.18), vec3(.72,.60,.50), li), m.b * .26);
+rock = mix(rock, vec3(.22,.255,.30), hz * .62); rock = mix(rock, vec3(.15,.185,.225), smoothstep(.05, 0., d.y) * .7);
+float g = exp(-pow((az - peak.x) / .017, 2.)) * peak.y; rock = rock * mix(sh, 1., g) + vec3(1.45,.84,.32) * g * (.10 + .55 * li + m.b * .5); c = mix(c, rock, on);
+return c + vec3(1.2,.70,.28) * g * smoothstep(.24, 0., d.y) * (1. - on) * .28; }
 vec3 night(vec3 d, float e, float mu){ float az = atan(d.x, -d.z), el = asin(clamp(d.y, -1., 1.)); vec3 c = mix(vec3(.040,.070,.115), vec3(.0065,.015,.034), smoothstep(0., .30, e)); c = mix(c, vec3(.002,.005,.014), smoothstep(.25, .9, e)); c += vec3(.10,.06,.035) * exp(-e * 26.) * .5;
 float band = exp(-pow((el - .62 - az * .55) * 3.4, 2.)); float dust = ns(vec2(az * .5, el * .7)) * ns(vec2(az * 1.3 + .3, el * 1.9)); c += vec3(.05,.058,.085) * band * dust * 1.5;
 for (int i = 0; i < 2; i++) { float s = i == 0 ? 62. : 128.; vec2 g = vec2(az, el) * s, id = floor(g), f = fract(g) - .5; float h = hs(id + float(i) * 17.); vec2 o = vec2(hs(id + 3.1), hs(id + 7.7)) * .6 - .3; float on = step(i == 0 ? .94 : .91 - band * .14, h); c += on * mix(vec3(.75,.86,1.), vec3(1.,.88,.7), hs(id + 1.3)) * smoothstep(i == 0 ? .10 : .13, 0., length(f - o)) * (i == 0 ? 2.6 : .85) * (.75 + .25 * sin(time * 1.6 + h * 90.)) * smoothstep(.015, .10, e) * (1. - .92 * smoothstep(-.20, -.32, az) * smoothstep(.62, .42, el)); }
@@ -217,7 +217,7 @@ for (const p of pane) {
 if (posed) { p.pose = posed(p, clock); p.cur = p.pose.slice(0, 4); p.hot = p.dim = 0; continue; } p.pose = null;
 const q = F(tab === 'research' ? { ...p, i: p.rank } : p); if (!p.cur) p.cur = [...q];
 const go = jump ? 1 : clamp((since - p.r[0] * .5) * 1.6) * (1 - Math.exp(-dt * 4.2)); for (let n = 0; n < 4; n++) p.cur[n] = tab === 'home' && since > 4 ? q[n] : mix(p.cur[n], q[n], go);
-p.hot = mix(p.hot, Math.max(p.want, p.i === hover ? 1 : 0), jump ? 1 : 1 - Math.exp(-dt * 7)); p.dim = mix(p.dim, p.wantDim, jump ? 1 : 1 - Math.exp(-dt * 5));
+p.hot = mix(p.hot, Math.max(p.want, p.i === hover ? 1 : hover >= 0 && tab === 'home' && C[p.i][0] === C[hover][0] ? .34 : 0), jump ? 1 : 1 - Math.exp(-dt * 7)); p.dim = mix(p.dim, p.wantDim, jump ? 1 : 1 - Math.exp(-dt * 5));
 }
 order.sort((a, b) => a.cur[2] - b.cur[2]);
 order.forEach((p, n) => { const c = p.cur, z = tab === 'search' ? p.hot * 7 : 0, bob = jump ? 0 : Math.sin(t * .35 + p.r[1] * 6.3) * .05 * err;
