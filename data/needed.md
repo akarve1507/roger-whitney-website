@@ -32,3 +32,6 @@
 
 ## Update, 22 December 2026
 His table Pre94.pdf gives 11 courses for the 8 semesters fall 1990 to spring 1994 (data/courses-pre94.json). Still to recover: fall 1985 to spring 1990, 10 semesters. This replaces the count of 18 above.
+
+## Fall 1985 to spring 1990: what he says (via Anusha, 22 December 2026)
+He taught CS 320, 520 and 560 in that period. Semesters not given. Catalog match: 560 was Mathematics 578 before 1989-90; 320 was probably Mathematics 372; 520 has no old number printed in the 1989-90 bulletin, and no matching title was seen in the 1986-87 catalog. Need: which semesters.
