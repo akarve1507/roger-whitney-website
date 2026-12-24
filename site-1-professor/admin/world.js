@@ -37,7 +37,7 @@ students: (p) => [3.6, 7.6, -15 - p.i * .16, 3.3]
 const ORDERED = [...pane].sort((a, b) => C[a.i][4] - C[b.i][4] || a.i - b.i);
 ORDERED.forEach((p, n) => { p.rank = n; });
 
-let pf = 1, pl = 1; let style = 0, clock = 0, rate = 1; const DUR = [10, 8.1, 9.1, 6.4, 7.2, 4.1, 5.4, 4.3, 4.9, 4.4], PACE = [1, 1.55, 1.6, 1.25, 1.3, 1, 1.1, 1, 1, 1];
+let veiled = false, pf = 1, pl = 1; let style = 0, clock = 0, rate = 1; const DUR = [10, 8.1, 9.1, 6.4, 7.2, 4.1, 5.4, 4.3, 4.9, 4.4], PACE = [1, 1.55, 1.6, 1.25, 1.3, 1, 1.1, 1, 1, 1];
 /* 1 walk to the one place, 2 rise from the water, 3 a flock, 4 turn like blinds, 5 light draws him */
 const POSE = [null,
 (p, s) => { const u = clamp((s - .3 - p.row * .3 - p.r[0] * .5) / 3.2), e = 1 - Math.pow(1 - u, 3); return [p.home[0], mix(-1.1 * p.k - .3, p.home[1], e), p.home[2], p.k, (p.r[2] - .5) * .5 * (1 - e), (p.r[3] - .5) * .9 * (1 - e)]; },
@@ -362,8 +362,8 @@ cam.position.set(shot.x, shot.y, shot.z); cam.rotation.set(0, shot.yaw, 0); cam.
 };
 const draw = (t, dt = 1 / 30) => {
 flow(dt);
-water.visible = false; mesh.visible = false; twin.visible = true; dome.position.copy(mir.position); gl.setRenderTarget(ref); gl.clear(); gl.render(scene, mir);
-water.visible = true; mesh.visible = true; twin.visible = false; dome.position.copy(cam.position); gl.setRenderTarget(full); gl.clear(); gl.render(scene, cam);
+water.visible = false; mesh.visible = false; twin.visible = !veiled; dome.position.copy(mir.position); gl.setRenderTarget(ref); gl.clear(); gl.render(scene, mir);
+water.visible = true; mesh.visible = !veiled; twin.visible = false; dome.position.copy(cam.position); gl.setRenderTarget(full); gl.clear(); gl.render(scene, cam);
 run(mHot, b1); for (const k of [1, 2.5, 5]) { mBlur.uniforms.s.value = b1.texture; mBlur.uniforms.d.value.set(k / b1.width, 0); run(mBlur, b2); mBlur.uniforms.s.value = b2.texture; mBlur.uniforms.d.value.set(0, k / b1.height); run(mBlur, b1); }
 mOut.uniforms.t.value = calm.matches ? 0 : t % 10; run(mOut, null);
 };
@@ -408,7 +408,7 @@ find() { if (!ready || locked) return; if (mode === 'film' && style) { rate = 5;
 park(n) { if (n) return; if (!ready || tab !== 'home' || (mode === 'film' && style)) return; if (n === 0) { parked = 0; goal.set(0, 0, 0); mode = 'seek'; return; } if (mode === 'film') { off.set(shotNow.x, shotNow.y - EYE.y, shotNow.z); first = false; } parked = n; mode = 'free'; goal.set(...SPOT[n]); if (locked) { locked = false; onEvent('unlocked'); } },
 under(n) { if ((api.raised || 0) === n) return; api.raised = n; onEvent('size'); },
 get parked() { return parked; },
-turn(n) { turnKind = n; }, pace(film, light) { pf = film; pl = light; },
+turn(n) { turnKind = n; }, veil(v) { veiled = v; }, pace(film, light) { pf = film; pl = light; },
 /* one step: from the middle out, from a place back to the middle, or across to another */
 step4(x, y) { return 0; const to = x ? Math.sign(x) : Math.sign(y) * 2; this.park(parked === -to ? 0 : to); return parked; },
 nudge() { return; if (!ready || tab !== 'home' || (mode === 'film' && style)) return; if ((mode === 'film' && !style) || mode === 'seek') { off.set(shotNow.x, shotNow.y - EYE.y, shotNow.z); goal.copy(off); } mode = locked ? 'locked' : 'free'; idle = 0; goal.set(clamp(goal.x + x, -13, 13), clamp(goal.y + y, -.3, 6), 0); goal.z = Math.abs(goal.x) * .42; if (goal.length() < .8 && !locked) goal.set(0, 0, 0); },
