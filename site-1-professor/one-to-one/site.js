@@ -263,5 +263,7 @@ const turn = (n) => { if (n !== 'about') A.hidden = true; if (n !== 'schedule' &
 const leave = () => { const was = open4(); turn(''); try { history.pushState(null, '', location.pathname + location.search); } catch (e) {} const b = $('#pages [data-page="' + was + '"]'); if (b) b.focus({ preventScroll: true }); };
 $('#pages').onclick = (e) => { const b = e.target.closest('[data-page]'); if (!b) return; try { history.pushState(null, '', '#' + b.dataset.page); } catch (x) {} turn(b.dataset.page); };
 $('#ab').onclick = $('#pb').onclick = $('#ask .homeward').onclick = leave; addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!A.hidden || !P.hidden) { e.stopImmediatePropagation(); leave(); } else if (tab === 'courses' && !dlg.open && H.hidden && !$('#q').value) leave(); }, true);
+/* beside his contact details, wherever the admin puts them */
+const cn = $('#home .con'), bx = $('#home .box'), beside = () => { const r = document.documentElement.style, off = !cn.offsetHeight; if (off) { r.setProperty('--ct', 'calc(100% + 14px)'); r.setProperty('--ch', 'auto'); } else { r.setProperty('--ct', cn.offsetTop + 'px'); r.setProperty('--ch', cn.offsetHeight + 'px'); } r.setProperty('--cb', 'auto'); }; new ResizeObserver(beside).observe(bx); new ResizeObserver(beside).observe(cn); new MutationObserver(beside).observe(bx, { childList: true }); beside();
 addEventListener('popstate', () => { const h = here(); if (h !== open4() && h !== 'files') turn(h); }); if (here() === 'courses' || here() === 'about') turn(here()); }
 })();
