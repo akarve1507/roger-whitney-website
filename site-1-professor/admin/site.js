@@ -302,6 +302,7 @@ const to = (t) => A.scrollTo({ top: Math.max(0, t), behavior: still.matches ? 'a
 /* Next goes to the next part, so nobody needs a wheel */
 const marks = () => [...secs.flatMap((s) => s.id === 'a-early' ? [s, ...s.querySelectorAll('li')] : [s])].map((e) => { const y = e.getBoundingClientRect().top - A.getBoundingClientRect().top + A.scrollTop; return e.tagName === 'LI' ? y - A.clientHeight * .2 : y; }), nx = $('#a-next'), end8 = () => A.scrollTop + A.clientHeight > A.scrollHeight - 30;
 nx.onclick = () => { if (end8()) return to(0); const y = A.scrollTop + 12, n = marks().find((m) => m > y); to(n === undefined ? A.scrollHeight : n); };
+addEventListener('keydown', (e) => { if (A.hidden || !$('#shelf').hidden || e.ctrlKey || e.metaKey || e.altKey) return; const f = document.activeElement, onB = f && f.matches('button,a'), H8 = A.clientHeight, y = { PageDown: H8 * .85, PageUp: -H8 * .85, ArrowDown: 90, ArrowUp: -90, Home: -1e6, End: 1e6, ' ': onB ? 0 : H8 * .85 * (e.shiftKey ? -1 : 1) }[e.key]; if (!y) return; e.preventDefault(); e.stopImmediatePropagation(); A.scrollBy({ top: y, behavior: still.matches || e.repeat ? 'auto' : 'smooth' }); }, true);
 $('#a-how').onclick = () => to(secs[1].offsetTop);
 /* The sky rests while it is out of sight */
 const see = new Set(), rest = () => { const need = !on8 || see.size > 0; if (need && held) { held = false; W.paused = false; } else if (!need && !held && !W.paused) { held = true; W.paused = true; } };
