@@ -1,9 +1,9 @@
-"""Admin: which of the six ways the Courses page is shown."""
+"""Admin: which of the seven ways the Courses page is shown."""
 D='/home/claude/admin/'
 def once(t,a,b,n=1):
     assert t.count(a)==n,(t.count(a),a[:120]); return t.replace(a,b)
 a=open(D+'admin.js').read()
-a=once(a,", OPENS = [['Beside him'",", COURSES5 = [['One sentence', 'I want to learn, then one word they choose'], ['Big words', 'Six large names; press one to see its courses'], ['One sun', 'Move the sun along the years'], ['Long lines', 'One line for each subject, as long as you taught it'], ['Contents page', 'Every course on one page, like a book'], ['Two choices', 'In your class now, or looking back']], OPENS = [['Beside him'")
+a=once(a,", OPENS = [['Beside him'",", COURSES5 = [['One sentence', 'I want to learn, then one word they choose'], ['Big words', 'Six large names; press one to see its courses'], ['One sun', 'Move the sun along the years'], ['Long lines', 'One line for each subject, as long as you taught it'], ['Contents page', 'Every course on one page, like a book'], ['Two choices', 'In your class now, or looking back'], ['Year by year', 'Every year, with the courses you taught in it']], OPENS = [['Beside him'")
 a=once(a,"Object.assign(FIRST, { way: 0,","Object.assign(FIRST, { cv: 0, way: 0,")
 a=once(a,"icons: s.icons || 0, pace","icons: s.icons || 0, cv: s.cv || 0, pace")
 a=once(a,"['icons', 'icons', ICONS5, 'Contact icons']].forEach","['icons', 'icons', ICONS5, 'Contact icons'], ['cv', 'cv', COURSES5, 'Courses page']].forEach")
