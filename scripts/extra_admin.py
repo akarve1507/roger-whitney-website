@@ -1,4 +1,4 @@
-"""Admin: a speed for each animation, the six new lights, how a course opens, and the three page buttons."""
+"""Admin: a speed for each animation, the six new lights, how a course opens, and the page buttons."""
 D='/home/claude/admin/'
 def once(t,a,b,n=1):
     assert t.count(a)==n,(t.count(a),a[:120]); return t.replace(a,b)
@@ -21,7 +21,7 @@ a=once(a,"if (c.p[0] === 'loop')","if (c.p[0] === 'pace') return SPEEDS[v] || 'N
 a=once(a,"if (!has || v === '' || v == null) return 'Empty';","if (c.p[0] === 'pace' && (!has || v == null)) return 'Normal'; if (!has || v === '' || v == null) return 'Empty';")
 a=once(a,"['Reflection', 'water'], ['Fonts', 'fonts'],","['Reflection', 'water'], ['When a tile is clicked', 'way'], ['Page buttons', 'nav'], ['Contact icons', 'icons'], ['Speeds', 'pace'], ['Fonts', 'fonts'],")
 a=once(a,"/^(Sky|Opening film|The light|Reflection|","/^(Sky|Opening film|The light|Reflection|When a tile is clicked|Page buttons|Contact icons|Speed of .*|")
-a=once(a,"['Add a page', 'new","['Make an animation slower or faster', 'speed slow fast film light tile', () => jump('film')], ['Change the three page buttons', 'courses about schedule style', () => jump('nav')], ['Turn the contact icons on or off', 'logo logos envelope phone email', () => jump('icons')], ['Add a page', 'new")
+a=once(a,"['Add a page', 'new","['Make an animation slower or faster', 'speed slow fast film light tile', () => jump('film')], ['Change the page buttons', 'courses schedule style', () => jump('nav')], ['Turn the contact icons on or off', 'logo logos envelope phone email', () => jump('icons')], ['Add a page', 'new")
 open(D+'admin.js','w').write(a)
 h=open(D+'index.html').read()
 h=once(h,'<div class="list" id="film" role="group" aria-label="Opening film"></div>','<div class="sp" id="sp-film"></div><div class="list" id="film" role="group" aria-label="Opening film"></div>')
