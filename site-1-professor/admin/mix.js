@@ -1,6 +1,6 @@
 /* The look can change by itself: shuffled, or his own combinations in turn. The same moment always gives the same look, everywhere */
 window.Mix = (() => {
-const N = { sky: 7, film: 10, light: 5, water: 4 }, visit = Math.floor(Math.random() * 1e6), clock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23' });
+const N = { sky: 7, film: 10, light: 11, water: 4 }, visit = Math.floor(Math.random() * 1e6), clock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23' });
 const slot = (every, t) => { if (every === 'visit') return visit; const p = {}; clock.formatToParts(t).forEach((x) => { p[x.type] = +x.value; }); if (every === 'month') return p.year * 12 + p.month; const day = Date.UTC(p.year, p.month - 1, p.day) / 864e5; return every === 'hours' ? day * 12 + Math.floor(p.hour / 2) : every === 'week' ? Math.floor((day + 3) / 7) : day; };
 const rnd = (a) => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 /* Every choice gets its turn before one comes back, and the same one never comes twice in a row */
