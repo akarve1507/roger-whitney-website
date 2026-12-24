@@ -79,3 +79,9 @@ Base: https://caa.sdsu.edu/_resources/files/curriculum/
   - Lab of 21 Macintoshes. Whitney raised about $150,000 for it, outside the department budget. NSF grant CSI-8750569 and a donation from Apple.
 - NSF award 8750569, "Computer Aided Learning Lab for Undergraduate Computer Science", principal investigator Roger E Whitney, 1 July 1987 to 31 December 1989 (estimated): https://www.nsf.gov/awardsearch/show-award/?AWD_ID=8750569 (read by a research agent; not re-read)
 - Supports his memory of teaching algorithms (Mathematics 578, later CS 560) in this period. Does not prove a semester. Confirm with him before using anything here on the site.
+
+## Dates checked for the About page (24 December 2026)
+- Java: his CS 596 notes "Future Trends" say "last updated May 15, 1995" and describe Java and HotJava. Java was officially announced on 23 May 1995 (Computer History Museum, The Register). An early version was already on the web in spring 1995.
+- Cloud: his lecture is dated 7 October 2008. Amazon EC2 left beta on 23 October 2008 (aws.amazon.com).
+- Android: his lecture is dated 13 November 2008. The T-Mobile G1 went on sale on 22 October 2008 (T-Mobile press release).
+- Quote "We want the courses to be useful.": SDSU interview, 29 March 2012 (cesblog.sdsu.edu), answer to why SDSU started the program.
