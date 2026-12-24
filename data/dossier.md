@@ -85,3 +85,10 @@ Base: https://caa.sdsu.edu/_resources/files/curriculum/
 - Cloud: his lecture is dated 7 October 2008. Amazon EC2 left beta on 23 October 2008 (aws.amazon.com).
 - Android: his lecture is dated 13 November 2008. The T-Mobile G1 went on sale on 22 October 2008 (T-Mobile press release).
 - Quote "We want the courses to be useful.": SDSU interview, 29 March 2012 (cesblog.sdsu.edu), answer to why SDSU started the program.
+
+## Files checked year by year (24 December 2026)
+- Every file of every course compared with his original website: 2,401 course files, all in the semester folder they came from.
+- 99 lectures, assignments and syllabi had been held back by a filter that was too strict. They are back.
+- Still held: comments on student work, grading sheets, exams, mailing lists, one file with his key, one syllabus with a family note, papers by others.
+- Zoom numbers removed from seven files; one family slide removed.
+- Of about 1,700 lectures, about 1,070 were at least half new text when he gave them.
