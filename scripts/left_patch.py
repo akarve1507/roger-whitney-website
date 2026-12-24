@@ -35,3 +35,23 @@ def site(s):
     s=once(s,"if (m.icons != null) icons(m.icons);","if (m.icons != null) icons(m.icons); if (m.photoSide != null && m.photoSide !== sideNow9) side9(m.photoSide);")
     s=once(s,"icons(+(had('icons') || 0)); pace(); marks();","icons(+(had('icons') || 0)); side9(+(had('side') || 0)); addEventListener('resize', () => W.left(!sideNow9)); pace(); marks();")
     return s
+# Walk plays faster and Dawn uses the Sweep light; the sun stands past his words, on the far right, so it no longer washes out the photo
+_w0,_s0=world,site
+def world(w):
+    return once(_w0(w),"leftU ? Math.min(.335, (even(b.half).g + even(b.half).f) * b.half * as) :","leftU ? (1 - even(b.half).g - b.ex) * b.half * as :")
+_w1=world
+def world(w):
+    w=_w1(w)
+    # a stronger photo: fuller darks, cleaner lights, and no haze over the ink
+    w=once(w,"dk = pow(1. - tone, .68);","dk = pow(1. - tone, .68); dk = mix(dk, smoothstep(.10, .74, dk), .75);")
+    w=once(w,"vec3 col; float a; float face = step(.5, abs(lN.z));","vec3 col; float a, inky = 0.; float face = step(.5, abs(lN.z));")
+    w=once(w,"float k = clamp(max(inkA, t * .9), 0., 1.); vec3 inkc","float k = clamp(max(inkA, t * .9), 0., 1.); inky = k; vec3 inkc")
+    w=once(w,"hz * .5 * (1. - .7 * lit));","hz * .5 * (1. - .7 * lit) * (1. - .9 * inky));")
+    # the sun and the moon stay round wherever they stand
+    w=once(w,"vec3 one(float id, vec3 d){ float e = max(d.y, 0.), mu = max(dot(d, sun), 0.);","float near5(vec3 d){ if (d.z > -.02) return 0.; vec2 q = (d.xy / -d.z - sun.xy / -sun.z) * .86; return 1. / sqrt(1. + dot(q, q)); }\nvec3 one(float id, vec3 d){ float e = max(d.y, 0.), mu = near5(d);")
+    return once(w,"vec3 dawn(vec3 d){\nfloat e = max(d.y, 0.), mu = max(dot(d, sun), 0.);","vec3 dawn(vec3 d){\nfloat e = max(d.y, 0.), mu = near5(d);")
+def site(s):
+    s=_s0(s)
+    s=once(s,"let sp = { film: {}, light: {}, way: {} }, g = 0, sideNow9 = 0; try { sp = { ...sp, ...JSON.parse(had('speed')","let sp = { film: { 0: 3 }, light: {}, way: {} }, g = 0, sideNow9 = 0; try { sp = { ...sp, ...JSON.parse(had('speed2')")
+    n=s.count("store('speed',");assert n>=1,n; s=s.replace("store('speed',","store('speed2',")
+    return once(s,"pace(); marks(); { const c5","lights[2].onclick(); pace(); marks(); { const c5")

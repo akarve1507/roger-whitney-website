@@ -105,10 +105,11 @@ c = mix(c, mix(mix(vec3(.30,.20,.26), vec3(1.35,.62,.34), near * smoothstep(.62,
 vec3 sc = mix(vec3(1.45,.56,.17), vec3(1.,.93,.80), up); c += sc * (pow(mu, 7.) * mix(.34, .16, up) + pow(mu, 60.) * .55 + pow(mu, 900.) * 2.) * smoothstep(-.22, .03, al) + sc * smoothstep(.0305, .0270, d.z < -.05 ? length(d.xy / -d.z - sun.xy / -sun.z) : 1.) * mix(7., 18., up);
 if (nf > .001) c = mix(c, night(d, e, 0.), nf); c = orb(c, d, nf); float hill = .008 + .034 * ridge(az, .24, .5), hs1 = smoothstep(.0014, -.0014, d.y - hill);
 return mix(c, mix(mix(vec3(.050,.038,.045), vec3(.44,.54,.56), up), vec3(.0025,.005,.009), nf), hs1); }
-vec3 one(float id, vec3 d){ float e = max(d.y, 0.), mu = max(dot(d, sun), 0.); if (id < .5) return dawn(d); if (id < 1.5) return mist(d, e, mu); if (id < 2.5) return storm(d, e, mu); if (id < 3.5) return peaks(d, e, mu); if (id < 4.5) return night(d, e, mu); return day(d, e, mu); }
+float near5(vec3 d){ if (d.z > -.02) return 0.; vec2 q = (d.xy / -d.z - sun.xy / -sun.z) * .86; return 1. / sqrt(1. + dot(q, q)); }
+vec3 one(float id, vec3 d){ float e = max(d.y, 0.), mu = near5(d); if (id < .5) return dawn(d); if (id < 1.5) return mist(d, e, mu); if (id < 2.5) return storm(d, e, mu); if (id < 3.5) return peaks(d, e, mu); if (id < 4.5) return night(d, e, mu); return day(d, e, mu); }
 vec3 sky(vec3 d){ vec3 c = one(scene.y, d); return scene.z < .999 ? mix(one(scene.x, d), c, scene.z) : c; }
 vec3 dawn(vec3 d){
-float e = max(d.y, 0.), mu = max(dot(d, sun), 0.);
+float e = max(d.y, 0.), mu = near5(d);
 vec3 c = mix(vec3(.98,.60,.33), vec3(.42,.58,.66), smoothstep(0., .24, e));
 c = mix(c, vec3(.055,.17,.29), smoothstep(.10, .72, e));
 vec2 q = d.xz / (d.y + .14);
@@ -173,11 +174,11 @@ void main(){ mat4 m = modelMatrix * instanceMatrix; vec4 w = m * vec4(position,1
 fragmentShader: `varying vec3 wP, wN, lN; varying vec2 vU, hot; varying float id; uniform float band, nowId; uniform sampler2D portrait, letters, other; uniform float ink, etch, lit, body, dusk, draw, noct, gt; uniform int gk; uniform vec3 hue[5], glow;` + SKY + `
 void main(){ vec2 eg = min(vU, 1. - vU) * vec2(1.6, 1.); float edge = 1. - smoothstep(.045, .10, min(eg.x, eg.y)), hx = max(hot.x * mix(1., .05 + .95 * edge, band), abs(id - nowId) < .5 ? edge : 0.); if (wP.y < 0.) discard; vec3 V = wP - cameraPosition; float dist = length(V); V /= dist; vec3 n = normalize(wN); if (dot(n, V) > 0.) n = -n;
 float f = .035 + .965 * pow(1. - abs(dot(n, V)), 5.); vec3 rd = reflect(V, n); rd.y = abs(rd.y); vec3 refl = sky(rd), back = sky(normalize(vec3(V.x, abs(V.y) + .02 * smoothstep(.05, 0., abs(V.y)), V.z)));
-vec3 col; float a; float face = step(.5, abs(lN.z));
+vec3 col; float a, inky = 0.; float face = step(.5, abs(lN.z));
 if (face > .5) {
 float i = floor(id + .5); float back2 = abs(id - i); vec2 uv = vU; if (back2 > .12) { if (id < i) uv = 1. - uv; } else if (lN.z < 0.) uv.x = 1. - uv.x;
 vec2 cell = vec2(mod(i, 7.), 13. - floor(i / 7.)), P = (cell + uv) / vec2(7., 14.);
-vec3 pic = back2 > .12 ? texture2D(other, P).rgb : texture2D(portrait, P).rgb; float tone = pic.r, dk = pow(1. - tone, .68);
+vec3 pic = back2 > .12 ? texture2D(other, P).rgb : texture2D(portrait, P).rgb; float tone = pic.r, dk = pow(1. - tone, .68); dk = mix(dk, smoothstep(.10, .74, dk), .75);
 float L = P.y * 168., wd = fwidth(L), th = dk * .98, d = abs(fract(L) - .5) * 2.;
 float line = clamp((th - d) / max(wd * 2., .06) + .5, 0., 1.) * smoothstep(.03, .09, th);
 float inkA = mix(max(line, dk * dk * .42), dk * .86, clamp(wd * 1.5 - .25, 0., .75)) * ink * smoothstep(.02, .1, dk);
@@ -199,9 +200,9 @@ if (gt >= 0. && gt < 6.) { if (gk == 2) { float hh = fract(sin(i * 12.9898) * 43
 else if (gk == 3) { vec2 cc = (cell + .5) / vec2(7., 14.) - vec2(.62,.58); float hh = fract(sin(i * 78.233) * 43758.5), ti = .12 + 1.45 * clamp(length(cc * vec2(1., 1.5)) * .95 + (hh - .5) * .42, 0., 1.), on = smoothstep(ti, ti + .06, gt), fl = on * exp(-(gt - ti) * 2.6), wait = mix(.34, 1., max(on, smoothstep(1.9, 2.2, gt))); col = col * wait + glow * 1.45 * fl * (.75 + .5 * (1. - length(uv - .5))); a = clamp(a + fl * .8, 0., 1.); } }
 col += vec3(1.7,1.05,.45) * beam; a = clamp(a + beam, 0., 1.);
 float du = dusk * (1. - hx); col = mix(col, vec3(.10,.25,.28), du); a = mix(a, 1., du); a = mix(a, 1., hx * dusk * 1.6); col = mix(col, vec3(1.25,1.16,1.02), hx * dusk * 1.6);
-float k = clamp(max(inkA, t * .9), 0., 1.); vec3 inkc = mix(vec3(.012,.026,.034), vec3(.42,.13,.012), hx * lit * .8); col = mix(col, inkc, k); a = mix(a, 1., k * .97);
+float k = clamp(max(inkA, t * .9), 0., 1.); inky = k; vec3 inkc = mix(vec3(.012,.026,.034), vec3(.42,.13,.012), hx * lit * .8); col = mix(col, inkc, k); a = mix(a, 1., k * .97);
 } else { float s = pow(max(dot(refract(V, n, .8), sun), 0.), 3.); col = mix(vec3(.05,.24,.23), vec3(.45,.85,.80), .35 + .6 * lN.y * .5) * (.55 + .5 * back) + vec3(1.,.8,.55) * s * 1.6; a = .94; }
-float hz = 1. - exp(-dist * .0042); col = mix(col, back * a, hz * .5 * (1. - .7 * lit));
+float hz = 1. - exp(-dist * .0042); col = mix(col, back * a, hz * .5 * (1. - .7 * lit) * (1. - .9 * inky));
 float o = 1. - .82 * hot.y; gl_FragColor = vec4(col * o, a * o); }` });
 const getPic = (u, ok, no) => new T.TextureLoader().load(u, ok, undefined, no), dress = (x) => { x.minFilter = T.LinearMipmapLinearFilter; x.anisotropy = 8; x.colorSpace = T.NoColorSpace; return x; }, sidePic = []; glass.uniforms.other.value = portrait;
 api.side = () => Promise.resolve(); const sideOff = (n, src) => new Promise((ok, no) => getPic(src, (x) => { const old = sidePic[n]; sidePic[n] = dress(x); if (NUM[way] === n) glass.uniforms.other.value = x; old.dispose(); ok(); }, no));
@@ -320,7 +321,7 @@ const sc = shared.scene.value; if (sc.z < 1) sc.z = jump ? 1 : Math.min(1, sc.z 
 if (N5) { const real = api.date || Date.now(); if (live === null) { live = liveSky; told = false; day0 = live ? edge(real) - 6e5 : (() => { let t = real; if (Math.sin(heavens(t).sun) <= 0) t = edge(t) - 36e5; return edge(t) - 9e5; })(); liveAt = 0; }
 let ms; if (calm.matches) ms = real; else if (live) { liveAt += dt; const u = clamp(liveAt / 9); ms = mix(day0, real, 1 - Math.pow(1 - ease(u), 1.6)); if (u >= 1 && !told) { told = true; onEvent('now', real, .5 - .5 * Math.cos(heavens(real).age)); } } else ms = day0 += dt * 144e4 * (.50 + .95 * Math.min(1, Math.abs(shared.hour.value.x)));
 const hv = heavens(ms), th = hv.sun, as = W / H, Lf = b.half * as * (1 + b.ex) - .042, Rt = b.half * as * (1 - b.ex) - .042, cx = (Rt - Lf) / 2, rx = (Rt + Lf) / 2, ry = Math.min(.66, b.half * (1 + b.ey) - .050); al = Math.sin(th); dusk5 = ease((-al - .02) / .32); const rising = Math.cos(th) > 0; shared.hour.value.set(al, dusk5, rising ? .15 * (1 - ease((al - .75) / .25)) : 0); tmp.set(cx - rx * Math.cos(th), ry * al, -1).normalize(); shared.sun.value.lerp(tmp, jump ? 1 : 1 - Math.exp(-dt * (sc.z < 1 ? 5 : 14))).normalize(); shared.moon.value.set(cx - rx * Math.cos(hv.moon), ry * Math.sin(hv.moon), -1).normalize(); if (fold || W / H <= 1.05) corner(shared.moon.value, b, Math.sin(hv.moon) * 3 + .2); { const tx = rx * Math.sin(hv.moon), ty = ry * Math.cos(hv.moon), tl = Math.hypot(tx, ty); shared.luna.value.set(hv.age, tx / tl, ty / tl); const px = (cx - rx * Math.cos(hv.moon)) / (b.half * as) + b.ex, my = ry * Math.sin(hv.moon) / b.half - b.ey, bx = api.words || [9, 9, 9, 9], over = clamp((Math.min(px - bx[0], bx[2] - px) + .06) / .07) * clamp((Math.min(my - bx[3], bx[1] - my) + .09) / .09); shared.veil.value = mix(shared.veil.value, over, jump ? 1 : 1 - Math.exp(-dt * 2)); } ink = al > (rising ? .17 : .29); const ph = al < -.13 ? 'night' : al > (rising ? .045 : .29) ? 'day' : 'gold'; if (ph !== phase) { phase = ph; onEvent('hour', ph); } }
-else { phase = null; live = null; const as = W / H; tmp.copy(SUN); if (sc.y === 4 && (fold || as <= 1.05)) corner(tmp, b, 1); else if (!fold && as > 1.05) tmp.set(leftU ? Math.min(.335, (even(b.half).g + even(b.half).f) * b.half * as) : Math.min(.335, (1 - even(b.half).g - b.ex) * b.half * as), .30, -1).normalize(); if (turnU && !fold) { const q = parked && api.sunAt[NUM[parked]], c = Math.cos(shot.yaw), n = Math.sin(shot.yaw), x = q ? (q[0] * 7 - 3.5) * PW : tmp.x, y = q ? BOTTOM + q[1] * 14 - EYE.y : tmp.y, z = q ? -D : tmp.z; tmp.set(x * c + z * n, y, -x * n + z * c).normalize(); } shared.sun.value.lerp(tmp, jump ? 1 : 1 - Math.exp(-dt * 3)).normalize(); }
+else { phase = null; live = null; const as = W / H; tmp.copy(SUN); if (sc.y === 4 && (fold || as <= 1.05)) corner(tmp, b, 1); else if (!fold && as > 1.05) tmp.set(leftU ? (1 - even(b.half).g - b.ex) * b.half * as : Math.min(.335, (1 - even(b.half).g - b.ex) * b.half * as), .30, -1).normalize(); if (turnU && !fold) { const q = parked && api.sunAt[NUM[parked]], c = Math.cos(shot.yaw), n = Math.sin(shot.yaw), x = q ? (q[0] * 7 - 3.5) * PW : tmp.x, y = q ? BOTTOM + q[1] * 14 - EYE.y : tmp.y, z = q ? -D : tmp.z; tmp.set(x * c + z * n, y, -x * n + z * c).normalize(); } shared.sun.value.lerp(tmp, jump ? 1 : 1 - Math.exp(-dt * 3)).normalize(); }
 if (N5) tmp.copy(DEEP[2]).lerp(DEEP[5], ease((al - .1) / .4)).lerp(DEEP[4], dusk5); else tmp.copy(DEEP[sc.y]); shared.deep.value.lerp(tmp, jump ? 1 : 1 - Math.exp(-dt * 3));
 const lamp = N5 ? !ink : !!TINT[sc.y], nv = glass.uniforms.noct; nv.value = jump ? +lamp : N5 ? clamp(nv.value + (lamp ? 1 : -1) * dt / 2.2) : mix(nv.value, lamp ? 1 : 0, 1 - Math.exp(-dt * 3)); if (!lamp && nv.value < .002) nv.value = 0;
 if (lamp) glass.uniforms.hue.value.forEach((v, n) => { if (N5) tmp.copy(gold[n]).lerp(blue[n], dusk5); else tmp.set(...TINT[sc.y][n]); v.lerp(tmp, jump || nv.value < .05 ? 1 : 1 - Math.exp(-dt * 3)); });

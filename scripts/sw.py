@@ -1,16 +1,11 @@
 from playwright.sync_api import sync_playwright as P
-from PIL import Image
 with P() as p:
-    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);S=Image.new('RGB',(2100,1500))
-    for n,(w,h) in enumerate([(1470,840),(621,1021),(390,844)]):
-        g=b.new_page(viewport={'width':w,'height':h});g.on('pageerror',lambda e:print('ERR',e));g.goto('http://localhost:8311/index.html');g.wait_for_timeout(2500);g.evaluate("World.paused=true;World.step(12,30)");g.wait_for_timeout(1200)
-        F=lambda:g.evaluate("(()=>{const f=World.frame();return [f.left,f.bottom-14*f.unit,f.width,14*f.unit]})()")
-        l,t,pw,ph=F();g.mouse.click(l+pw*.5,t+ph*.3);g.evaluate("World.step(2,12)");g.wait_for_timeout(1800);seen=[]
-        for way in (0,2,3,4):
-            g.click(f'#ways button:not(.to) >> nth={way}');g.evaluate("World.step(1,6)")
-            for a,c in((.2,.1),(.8,.53),(.5,.89)):
-                l,t,pw,ph=F();x,y=l+pw*a,t+ph*c;g.mouse.move(x,y);g.evaluate("World.step(.2,2)");hov=g.inner_text('#say b') if g.locator('#say b').count() else '';g.mouse.click(x,y);g.evaluate("World.step(.3,2)");g.wait_for_timeout(120);T=g.inner_text('#ct');seen.append(T==hov and g.evaluate("dlg.open"))
-        g.mouse.move(3,h/2);g.evaluate("World.step(1,5)");g.wait_for_timeout(1700);r=g.evaluate("(()=>{const d=dlg.getBoundingClientRect(),s=say.getBoundingClientRect();return [d.left,d.top,s.bottom,say.textContent]})()") if False else g.evaluate("(()=>{const d=dlg.getBoundingClientRect(),s=document.querySelector('#say').getBoundingClientRect();return [d.left|0,d.top|0,s.top|0,s.bottom|0,document.querySelector('#say').textContent]})()")
-        print(seen);print(w,h,sum(seen),len(seen),[int(v) for v in F()],r);g.screenshot(path=f'sw{n}.png');k=.68 if n==0 else .8;im=Image.open(f'sw{n}.png').convert('RGB');S.paste(im.resize((int(w*k),int(h*k)),Image.LANCZOS),[(0,0),(1010,0),(1520,0)][n])
-        g.keyboard.press('Escape');g.evaluate("World.step(2,10)");g.wait_for_timeout(600);print('  closed',not g.evaluate("dlg.open"),[int(v) for v in F()],g.evaluate("getComputedStyle(document.querySelector('#home .box')).visibility"));g.close()
-    S.crop((0,0,2100,1550)).save('sw.jpg',quality=88)
+    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_page(viewport={'width':900,'height':520});g.on('pageerror',lambda e:print('ERR',str(e)[:300]));g.goto('http://localhost:8311/index.html');g.wait_for_timeout(1500)
+    S="k=>[...document.querySelectorAll('#'+k+' button')].find(b=>b.getAttribute('aria-pressed')=='true').textContent"
+    print(g.evaluate(S,'films'),'|',g.evaluate(S,'lights'));g.evaluate("document.querySelectorAll('#wg button')[1].click()");print('film speed',g.evaluate("document.querySelector('#wp b').textContent"));g.evaluate("document.querySelectorAll('#wg button')[2].click()");print('light speed',g.evaluate("document.querySelector('#wp b').textContent"),'pressed',g.evaluate("document.querySelector('.r2[data-g=\"2\"] [aria-pressed=true]').textContent"))
+    for i in range(80):
+        g.wait_for_timeout(1000)
+        if g.evaluate("document.querySelector('#home').classList.contains('born')"): break
+    print('photo complete at',i,'s (slow test machine)');
+    for k in range(3): g.screenshot(path=f'sw{k}.png');g.wait_for_timeout(700)
+    c=b.new_context(viewport={'width':1470,'height':840},reduced_motion='reduce');c.add_init_script(path='/tmp/mockdb.js');a=c.new_page();a.on('pageerror',lambda e:print('ERR',str(e)[:300]));a.route('**/fonts.googleapis.com/**',lambda r:r.abort());a.goto('http://localhost:8310/index.html');a.wait_for_timeout(4000);a.click('#links >> text="Look and feel"');a.wait_for_timeout(800);print(a.inner_text('#s-light summary') if a.locator('#s-light').count() else a.evaluate("[...document.querySelectorAll('details.l summary')].map(x=>x.textContent).join(' | ')"))
