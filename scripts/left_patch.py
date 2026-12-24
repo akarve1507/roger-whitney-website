@@ -42,8 +42,7 @@ def world(w):
 _w1=world
 def world(w):
     w=_w1(w)
-    # a stronger photo: fuller darks, cleaner lights, and no haze over the ink
-    w=once(w,"dk = pow(1. - tone, .68);","dk = pow(1. - tone, .68); dk = mix(dk, smoothstep(.10, .74, dk), .75);")
+    # his own shading, unchanged; only the haze over the ink is gone
     w=once(w,"vec3 col; float a; float face = step(.5, abs(lN.z));","vec3 col; float a, inky = 0.; float face = step(.5, abs(lN.z));")
     w=once(w,"float k = clamp(max(inkA, t * .9), 0., 1.); vec3 inkc","float k = clamp(max(inkA, t * .9), 0., 1.); inky = k; vec3 inkc")
     w=once(w,"hz * .5 * (1. - .7 * lit));","hz * .5 * (1. - .7 * lit) * (1. - .9 * inky));")

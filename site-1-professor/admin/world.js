@@ -178,7 +178,7 @@ vec3 col; float a, inky = 0.; float face = step(.5, abs(lN.z));
 if (face > .5) {
 float i = floor(id + .5); float back2 = abs(id - i); vec2 uv = vU; if (back2 > .12) { if (id < i) uv = 1. - uv; } else if (lN.z < 0.) uv.x = 1. - uv.x;
 vec2 cell = vec2(mod(i, 7.), 13. - floor(i / 7.)), P = (cell + uv) / vec2(7., 14.);
-vec3 pic = back2 > .12 ? texture2D(other, P).rgb : texture2D(portrait, P).rgb; float tone = pic.r, dk = pow(1. - tone, .68); dk = mix(dk, smoothstep(.10, .74, dk), .75);
+vec3 pic = back2 > .12 ? texture2D(other, P).rgb : texture2D(portrait, P).rgb; float tone = pic.r, dk = pow(1. - tone, .68);
 float L = P.y * 168., wd = fwidth(L), th = dk * .98, d = abs(fract(L) - .5) * 2.;
 float line = clamp((th - d) / max(wd * 2., .06) + .5, 0., 1.) * smoothstep(.03, .09, th);
 float inkA = mix(max(line, dk * dk * .42), dk * .86, clamp(wd * 1.5 - .25, 0., .75)) * ink * smoothstep(.02, .1, dk);
