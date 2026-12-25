@@ -497,13 +497,13 @@ window.Find = { seek, parse, get ready() { return !!ST; } }; }
 { let P9 = null, from9 = null, now9 = null; const look9b = () => ({ sky: now9 ? now9.sky : 0, face: now9 ? now9.face : 0, fonts: now9 ? now9.fonts : {}, editing: false }), shut9 = () => { if (!P9) return; P9.remove(); P9 = null; document.body.inert = false; if (from9 && from9.isConnected) from9.focus({ preventScroll: true }); };
 openOwn = (p, b) => { from9 = b; P9 = el('iframe', { id: 'pg9', src: 'page.html', title: p.title }); P9.page = p; document.documentElement.append(P9); document.body.inert = true; };
 addEventListener('message', (e) => { if (!P9 || e.source !== P9.contentWindow || !e.data) return; if (e.data.home === 'ready') { P9.contentWindow.postMessage({ ...look9b(), page: { ...P9.page, home: 'Back', back: true } }, '*'); P9.focus(); P9.contentWindow.addEventListener('keydown', (x) => { if (x.key === 'Escape') shut9(); }); } if (e.data.go === 'home') shut9(); });
-if (live9) { const H = document.documentElement, KEY = 'whitney-live'; let state = null, last = '', photo = 'portrait.jpg', waits = H.classList.contains('hold'), json = '';
+if (live9) { const H = document.documentElement, KEY = 'whitney-live'; let laterT = 0, state = null, last = '', photo = 'portrait.jpg', waits = H.classList.contains('hold'), json = '';
 const begin = () => { if (!waits) return; waits = false; H.classList.remove('hold'); W.paused = false; };
 const show = () => { if (!state) return; let m; try { m = window.Live.of(state, window.Mix.look(state, Date.now())); } catch (e) { console.warn(e); return; } const k = JSON.stringify(m); if (k === last) return; last = k; now9 = m; const n = { ...m }; if (n.portrait === photo) delete n.portrait; else photo = n.portrait; live9(n); };
 const take = (j) => { if (typeof j !== 'string' || j === json) return; try { state = JSON.parse(j); json = j; } catch (e) { return; } show(); };
 if (waits) W.paused = true; let kept = null; try { kept = localStorage.getItem(KEY); } catch (e) {} if (kept) { take(kept); begin(); } setTimeout(begin, 1800);
 (async () => { let db = null; try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) {} if (!db) { begin(); return; }
-db.doc('site/home').onSnapshot((s) => { if (s.exists) { const j = s.data().json; take(j); try { localStorage.setItem(KEY, j); } catch (e) {} begin(); } else if (!s.metadata || !s.metadata.fromCache) begin(); }, () => begin()); })();
+db.doc('site/home').onSnapshot((s) => { if (s.exists) { const v = s.data(), turn9 = () => { const due = v.next && v.nextAt && v.nextAt <= Date.now(), j = due ? v.next : v.json; take(j); try { localStorage.setItem(KEY, j); } catch (e) {} if (v.nextAt && !due) laterT = setTimeout(turn9, Math.min(v.nextAt - Date.now() + 40, 2e9)); }; clearTimeout(laterT); turn9(); begin(); } else if (!s.metadata || !s.metadata.fromCache) begin(); }, () => begin()); })();
 /* an announcement ends on its day, and a look that changes by itself changes on time */
 setInterval(() => { if (tab === 'home' && !dlg.open) show(); }, 60000); } }
 })();

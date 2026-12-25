@@ -1,0 +1,20 @@
+exec(open('/tmp/sm.py').read().split('with P() as p:')[0])
+with P() as p:
+    b=p.chromium.launch(args=A);c=b.new_context(viewport={'width':1470,'height':840});c.add_init_script(path='/tmp/mockdb.js');a=c.new_page();a.set_default_timeout(8000);a.on('pageerror',lambda e:print('ERR',e));a.route('**/fonts.googleapis.com/**',lambda r:r.abort())
+    a.goto('http://localhost:8310/index.html');a.wait_for_timeout(3500);H=lambda:a.evaluate("(__db()['site/home']||{})")
+    ok('hidden with nothing to publish',a.locator('#later').is_hidden())
+    a.click('#links >> text="Home page"');a.click('#s-hours summary');a.fill('#hours','Tuesday 3 to 4 pm');a.wait_for_timeout(1300);a.click('#later');a.wait_for_timeout(300);a.screenshot(path='la0.png');a.click('text="Monday at 8 am"');print(a.inner_text('#laterw [role=status]'));a.click('text="Publish then"');a.wait_for_timeout(900);a.screenshot(path='la1.png');h=H()
+    import datetime;print(a.inner_text('#state'),datetime.datetime.utcfromtimestamp(h['nextAt']/1000));ok('live unchanged, next holds it','3 to 4' not in h['json'] and '3 to 4' in h['next'])
+    # reload keeps the plan
+    a.reload();a.wait_for_timeout(3500);ok('plan kept',a.inner_text('#later')=='Planned' and 'Planned for Monday' in a.inner_text('#state'),a.inner_text('#state'))
+    # more changes, then one published alone must also reach the plan
+    a.click('#links >> text="Home page"');a.click('#s-con summary');a.fill('#phone','619-000-0000');a.wait_for_timeout(1200);a.click('#later');ok('says there are more','more changes' in a.inner_text('#laterw'));a.click('text="Close"');ok('plan not touched','619-000' not in H()['next'])
+    a.click('#later');a.click('text="Cancel the plan"');a.wait_for_timeout(700);ok('cancelled','next' not in H() and a.inner_text('#later')=='Publish later')
+    # due in the past: shift the clock by writing the time
+    a.click('#later');a.click('text="Publish then"');a.wait_for_timeout(700);
+    a.evaluate("()=>{const d=JSON.parse(sessionStorage.mockdb);d['site/home'].nextAt=Date.now()+6000;sessionStorage.mockdb=JSON.stringify(d)}");a.reload();a.wait_for_timeout(3000);print(a.inner_text('#state'));dat=a.evaluate("sessionStorage.mockdb")
+    w=b.new_context(viewport={'width':1470,'height':840});w.add_init_script(path='/tmp/mockdb.js');w.add_init_script("if(window.top===window)sessionStorage.setItem('mockdb',(()=>{const d=JSON.parse(%s);d['site/home'].nextAt=window.__due=Date.now()+9000;return JSON.stringify(d)})())"%json.dumps(dat));s=w.new_page();s.on('pageerror',lambda e:print('ERR',e));s.route('**/fonts.googleapis.com/**',lambda r:r.abort());s.goto('http://localhost:8311/index.html');s.wait_for_timeout(4500);T="document.querySelector('#home .con').innerText.replace(/\\n/g,' | ')";b0=s.evaluate(T);s.wait_for_timeout(7000);b1=s.evaluate(T);print(b0,'=>',b1);ok('website changes by itself','TBD' in b0 and '3 to 4' in b1)
+    a.wait_for_timeout(1500);h=H();ok('admin: it is live now',a.inner_text('#state')=='Everything is live' and 'next' not in h and '3 to 4' in h['json'],a.inner_text('#state'))
+    # publish now with a plan: plan is replaced, undo brings both back
+    a.click('#links >> text="Home page"');a.click('#s-hours summary');a.fill('#hours','Friday 1 pm');a.wait_for_timeout(1200);a.click('#later');a.click('text="Publish then"');a.wait_for_timeout(500);a.fill('#hours','Friday 2 pm');a.wait_for_timeout(1200);a.click('#publish');a.wait_for_timeout(800);h=H();ok('publish now clears plan','next' not in h and 'Friday 2' in h['json'])
+    m=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True);m.add_init_script(path='/tmp/mockdb.js');q=m.new_page();q.route('**/fonts.googleapis.com/**',lambda r:r.abort());q.goto('http://localhost:8310/index.html');q.wait_for_timeout(3500);q.tap('#menub');q.tap('#links >> text="Home page"');q.wait_for_timeout(500);q.tap('#s-hours summary');q.fill('#hours','x');q.wait_for_timeout(1200);q.screenshot(path='la2.png');q.tap('#later');q.wait_for_timeout(400);q.screenshot(path='la3.png')

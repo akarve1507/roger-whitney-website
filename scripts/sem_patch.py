@@ -20,6 +20,9 @@ const openAs = (course, extra, isNow) => { const i = C.reduce((a, c, n) => c[3] 
     s=once(s,"'Short videos on writing better code', '10 videos'","'Short lessons on writing better code', '10 lessons'")
     s=once(s,", el('a', { href: d.v, target: '_blank', rel: 'noopener', textContent: 'Watch the video' })","")
     s=once(s,", el('i', { textContent: d.m + ' minutes' })","")
+    # what he planned for later starts at its time, by the clock
+    s=once(s,"if (s.exists) { const j = s.data().json; take(j); try { localStorage.setItem(KEY, j); } catch (e) {} begin(); }","if (s.exists) { const v = s.data(), turn9 = () => { const due = v.next && v.nextAt && v.nextAt <= Date.now(), j = due ? v.next : v.json; take(j); try { localStorage.setItem(KEY, j); } catch (e) {} if (v.nextAt && !due) laterT = setTimeout(turn9, Math.min(v.nextAt - Date.now() + 40, 2e9)); }; clearTimeout(laterT); turn9(); begin(); }")
+    s=once(s,"let state = null, last = '', photo = 'portrait.jpg',","let laterT = 0, state = null, last = '', photo = 'portrait.jpg',")
     # his files on a class from the archive
     s=once(s,"'The files for this class are not on his website.'","'The files for this class are not here yet.'")
     s=once(s,"let parts = material(i); if (!parts.length) {","nowOn = false; const mineP = (older9.find((o) => o.i === i) || { files: [] }).files; let parts = material(i); if (!parts.length && !mineP.length) {")
