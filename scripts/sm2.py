@@ -1,0 +1,12 @@
+exec(open('/tmp/sm.py').read().split('with P() as p:')[0])
+with P() as p:
+    b=p.chromium.launch(args=A);c=b.new_context(viewport={'width':1470,'height':840});c.add_init_script(path='/tmp/mockdb.js');a=c.new_page();a.set_default_timeout(9000);a.on('pageerror',lambda e:print('ERR',e));a.route('**/fonts.googleapis.com/**',lambda r:r.abort())
+    a.goto('http://localhost:8310/index.html');a.wait_for_timeout(3500);J=lambda k:json.loads(a.evaluate("k=>(__db()['site/'+k]||{}).json||'null'",k))
+    f=next(x for x in a.frames if 'home.html' in x.url)
+    a.click('#links >> text="Home page"');a.wait_for_timeout(300);a.click('#s-name summary');a.fill('#name','Somebody')
+    for i in range(6): a.wait_for_timeout(700);d=J('draft');print(d and d['words']['name'],a.inner_text('#state'),a.inner_text('#saved'))
+    ok('changed',d['words']['name']=='Somebody')
+    a.click('#links >> text="History and undo"');a.wait_for_timeout(300);a.set_input_files('#history input[type=file]','/tmp/sm_copy.json');a.wait_for_timeout(1500);ok('copy back',J('draft')['words']['name']=='Roger Whitney' and len(J('draft')['past'])==2)
+    a.set_input_files('#history input[type=file]',{'name':'x.json','mimeType':'application/json','buffer':b'{"a":1}'});a.wait_for_timeout(300);ok('refuses',"not a copy" in a.inner_text('#copysay'))
+    a.click('#undo');a.wait_for_timeout(1500);ok('undo of put back',J('draft')['words']['name']=='Somebody');a.click('#undo');a.wait_for_timeout(1000)
+    a.click('#links >> text="Start"');a.click('#start >> text="New semester"');a.wait_for_timeout(300);a.click('text="No class"');a.wait_for_timeout(300);a.screenshot(path='sm_s2.png');a.click('text="Finish this semester"');a.wait_for_timeout(1500);ok('no class',f.evaluate("getComputedStyle(document.querySelector('#now')).display=='none'"));a.screenshot(path='sm_s3.png');a.click('#links >> text="Course files"');a.wait_for_timeout(500);a.screenshot(path='sm_f4.png');a.click('#links >> text="Start"');a.wait_for_timeout(500);a.screenshot(path='sm_st2.png')
