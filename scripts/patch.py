@@ -1,5 +1,5 @@
 import sys;sys.path[:0]=['/tmp','/home/claude/roger-whitney-website/scripts']
-import fold_patch, course_patch, side_patch, swift_patch, way_patch, shelf_patch, page_patch, extra_patch, noabout_patch, plan_patch, cv_patch, find_patch, year_patch, sched_patch, left_patch
+import fold_patch, course_patch, side_patch, swift_patch, way_patch, shelf_patch, page_patch, extra_patch, noabout_patch, plan_patch, cv_patch, find_patch, year_patch, sched_patch, left_patch, lib_patch
 import re
 w=open('/tmp/world.pre-day.js').read();s=open('/tmp/site.pre-day.js').read();x=open('/tmp/index.pre-day.html').read()
 def R(a,b,n=1):
@@ -122,7 +122,7 @@ i=s.index("const place = () => {");j=s.index("};",i)+2
 s=s[:i]+"""const upright = () => innerWidth / innerHeight <= 1.05;
 const place = () => { if (!W.frame) return; const f = W.frame(), m = W.fit(), r = document.documentElement.style, set = (n, v) => r.setProperty('--' + n, v); set('pl', f.left + 'px'); set('pw', f.width + 'px'); set('pt', f.bottom + 4 + 'px'); set('ph', Math.max(52, f.unit * 1.05) + 'px'); set('k', m.k); set('s', m.s); set('off', m.off + 'px'); set('b', upright() ? m.s : Math.max(1, m.k)); set('in', innerWidth > 600 ? f.left + 'px' : '20px'); };"""+s[j:]
 s=s.replace("W.words = innerWidth > 820 ?","W.words = !upright() ?").replace("(innerWidth > 820 ? 'Every pane is a course, every bright star","(!upright() ? 'Every pane is a course, every bright star")
-s=left_patch.site(sched_patch.site(year_patch.site(find_patch.site(cv_patch.site(noabout_patch.site(extra_patch.site(page_patch.site(plan_patch.site(shelf_patch.site(way_patch.site(swift_patch.site(side_patch.site(course_patch.site(fold_patch.site(s)))))))))))))))
+s=lib_patch.site(left_patch.site(sched_patch.site(year_patch.site(find_patch.site(cv_patch.site(noabout_patch.site(extra_patch.site(page_patch.site(plan_patch.site(shelf_patch.site(way_patch.site(swift_patch.site(side_patch.site(course_patch.site(fold_patch.site(s))))))))))))))))
 open('site.js','w').write(s)
 def X(a,b):
     global x
@@ -159,5 +159,5 @@ body.dark #home::before{background:linear-gradient(0deg,#0A171DE0 50%,#0A171D00)
 }
 """+x[k:]
 x=x.replace("@media not all and (max-aspect-ratio:21/20) and (max-height:0px){}\n","").replace("--fs:calc(16px*var(--b))","")
-x=left_patch.page(sched_patch.page(year_patch.page(find_patch.page(cv_patch.page(noabout_patch.page(extra_patch.page(page_patch.page(plan_patch.page(shelf_patch.page(way_patch.page(swift_patch.page(side_patch.page(course_patch.page(fold_patch.page(x)))))))))))))))
+x=lib_patch.page(left_patch.page(sched_patch.page(year_patch.page(find_patch.page(cv_patch.page(noabout_patch.page(extra_patch.page(page_patch.page(plan_patch.page(shelf_patch.page(way_patch.page(swift_patch.page(side_patch.page(course_patch.page(fold_patch.page(x))))))))))))))))
 open('index.html','w').write(x)

@@ -3,7 +3,7 @@ D='/home/claude/admin/'
 def once(t,a,b,n=1):
     assert t.count(a)==n,(t.count(a),a[:120]); return t.replace(a,b)
 a=open(D+'admin.js').read()
-a=once(a,", OPENS = [['Beside him'",", COURSES5 = [['Contents page', 'Every course on one page, by subject'], ['Year by year', 'Every year, with the courses you taught in it']], OPENS = [['Beside him'")
+a=once(a,", OPENS = [['Beside him'",", COURSES5 = [['By subject', 'Every course on one page'], ['By year', 'Every year, with the courses you taught in it']], OPENS = [['Beside him'")
 a=once(a,"Object.assign(FIRST, { way: 0,","Object.assign(FIRST, { cv: 0, cedit: {}, sch: { spring: true, fall: true, all: true, first: 0, plan: true, rooms: true, cal: true, his: true, note: '', lists: {} }, way: 0,")
 a=once(a,"has: ['home', 'files', 'look']","has: ['home', 'cpage', 'splan', 'files', 'look']")
 a=once(a,"for (const k in o.sites) if (o.sites[k].has.includes('home') && !o.sites[k].has.includes('look'))","for (const k in o.sites) if (o.sites[k].has.includes('home') && !o.sites[k].has.includes('cpage')) { const h = o.sites[k].has.slice(); h.splice(h.indexOf('home') + 1, 0, 'cpage', 'splan'); o.sites[k].has = h; } o.cedit = { ...s.cedit }; o.sch = { ...FIRST.sch, ...s.sch, lists: { ...(s.sch || {}).lists } }; for (const k in o.sites) if (o.sites[k].has.includes('home') && !o.sites[k].has.includes('look'))")
