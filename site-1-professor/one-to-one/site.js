@@ -507,3 +507,5 @@ db.doc('site/home').onSnapshot((s) => { if (s.exists) { const v = s.data(), turn
 /* an announcement ends on its day, and a look that changes by itself changes on time */
 setInterval(() => { if (tab === 'home' && !dlg.open) show(); }, 60000); } }
 })();
+
+{ const H = document.documentElement; addEventListener('pointerdown', () => { H.dataset.by = 'mouse'; }, true); addEventListener('keydown', (e) => { if (!/^(Shift|Control|Alt|Meta)$/.test(e.key)) delete H.dataset.by; }, true); }
