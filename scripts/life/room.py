@@ -60,7 +60,31 @@ def cup(x,y,z=0):
     ce=mat('ce',(.82,.8,.74),.25,noise=(70,70,70,(.6,.55,.47),5));r=.042;h=.085;lathe([(0,0),(r*.7,0),(r*.92,.01),(r,h*.5),(r,h),(r-.004,h),(r-.004,h*.5),(r*.9-.004,.014),(0,.01)],x,y,z,ce);lathe([(0,h*.82),(r-.0045,h*.82)],x,y,z,mat('tea',(.12,.035,.008),.05))
 beet=[(.28,.01,.05),(.4,.02,.09),(.2,.005,.05)];car=[(.85,.25,.03),(.9,.36,.06),(.8,.2,.02),(.75,.6,.3)];cab=[(.62,.68,.3),(.75,.78,.45),(.45,.55,.18),(.8,.8,.6),(.7,.1,.03)]
 def sill(front=.62): box(0,-front/2+.18,-.03,4.4,front+.36,.06,wood,.008)
+def cap(x,y,z,rz,k=1.):
+    cl=mat('cloth',(.012,.013,.02),.82,noise=(300,300,300,(.03,.032,.045),2),bump=.2);gold=mat('gold',(.62,.40,.10),.42,metal=.5)
+    lathe([(0,.0),(.078*k,.0),(.083*k,.004),(.088*k,.05*k),(.07*k,.062*k),(0,.064*k)],x,y,z,cl)
+    b=box(x,y,z+.066*k,.235*k,.235*k,.007,cl,.002,rz,.05,-.10);lathe([(0,0),(.008,.001),(.008,.005),(0,.008)],x,y,z+.071*k,cl)
+    import mathutils
+    ax=x-.112*k*math.cos(rz)+.06*k*math.sin(rz);ay=y-.112*k*math.sin(rz)-.09*k*math.cos(rz)
+    cu=bpy.data.curves.new('t','CURVE');cu.dimensions='3D';cu.bevel_depth=.0022;sp=cu.splines.new('BEZIER');pts=[(x,y,z+.078*k),((x+ax)/2,(y+ay)/2,z+.080*k),(ax,ay-.012,z+.073*k),(ax-.004,ay-.024,z+.03*k)];sp.bezier_points.add(3)
+    for p,q in zip(sp.bezier_points,pts): p.co=q;p.handle_left_type=p.handle_right_type='AUTO'
+    o=bpy.data.objects.new('t',cu);sc.collection.objects.link(o);cu.materials.append(gold)
+    lathe([(0,.0),(.0095,.0),(.0075,.03),(.004,.036),(.0055,.041),(0,.045)],ax-.004,ay-.024,z+.001,gold)
+def jot(x,y,rz,k=1.):
+    cv=mat('jc',(.05,.12,.13),.5);pp=mat('jp',(.86,.85,.80),.8);ink=mat('ji',(.10,.13,.22),.7);R=lambda dx,dy:(x+dx*math.cos(rz)-dy*math.sin(rz),y+dx*math.sin(rz)+dy*math.cos(rz))
+    box(x,y,.0025,.30*k,.21*k,.005,cv,.002,rz)
+    for s_ in(-1,1):
+        px,py=R(s_*.0725*k,0);box(px,py,.010,.142*k,.198*k,.010,pp,.003,rz,s_*.03)
+        for i in range(8):
+            px,py=R(s_*.0725*k-(.012*k if i in(3,7) else 0),(.072-.019*i)*k);box(px,py,.0162+.0003,(.108-(.026 if i in(3,7) else 0))*k,.0022*k,.0006,ink,0,rz,s_*.03)
+    import mathutils
+    a=mathutils.Vector((*R(.02*k,-.085*k),.026));b=mathutils.Vector((*R(.135*k,.045*k),.026));d=b-a
+    bpy.ops.mesh.primitive_cylinder_add(radius=.0052,depth=d.length,location=(a+b)/2,rotation=d.to_track_quat('Z','Y').to_euler());o=bpy.context.object;bpy.ops.object.shade_smooth();o.data.materials.append(mat('jn',(.35,.05,.03),.25))
+    bpy.ops.mesh.primitive_cone_add(radius1=.0052,radius2=.0008,depth=.018,location=a-d.normalized()*.009,rotation=(-d).to_track_quat('Z','Y').to_euler());bpy.context.object.data.materials.append(steel)
 def objects():
+    jot(*((.205,-.33,-.10,.74) if tall else (.36,-.33,-.12,1.)))
+    if tall: cap(-.22,-.30,0,.35,.82)
+    else: cap(-.055,-.03,0,.4)
     if tall:
         jar(-.30,.06,beet,liq=(.75,.12,.2));jar(-.10,.10,car,h=.235,liq=(.97,.75,.45),lid='cork');z=0
         for w,d,t,c,r in[(.29,.215,.036,(.05,.1,.11),.05),(.275,.2,.028,(.32,.07,.04),-.06),(.26,.19,.042,(.55,.47,.32),.1)]: book(.26,.02,z,w,d,t,c,r);z+=t+.0004
@@ -100,8 +124,16 @@ elif which=='books':
     sill(1.4);z=0
     for w_,d,t,c,r in[(.30,.215,.036,(.05,.1,.11),.12),(.285,.2,.028,(.32,.07,.04),-.05),(.27,.19,.042,(.55,.47,.32),.2),(.25,.175,.024,(.08,.13,.2),.02),(.235,.165,.03,(.16,.17,.1),.25)]: book(-.06,.05,z,w_,d,t,c,r);z+=t+.0004
     cup(.22,-.02);box(0,1.6,.6,6,.05,4,mat('b',(.2,.16,.12),.95),0);bg.inputs[0].default_value=(.4,.5,.6,1);bg.inputs[1].default_value=.2;light('AREA',(1.2,.8,.8),(0,0,.1),40,(1,.84,.62),.6);light('AREA',(-1.3,-.7,.8),(0,0,.1),5,(.7,.85,1),1);look((-.05,-1.0,.36),(.05,.03,.09),60,2.8,1.02)
-elif which=='cairn':
-    sill(.1);import numpy as np
+elif which=='cap':
+    sill(1.4);z=0
+    for w_,d,t,c,r in[(.30,.215,.03,(.09,.1,.1),.10),(.285,.2,.036,(.42,.36,.25),-.06)]: book(-.06,.05,z,w_,d,t,c,r);z+=t+.0004
+    cap(-.05,.04,z,.45,1.05);box(0,1.6,.6,6,.05,4,mat('b',(.10,.14,.17),.95),0);bg.inputs[0].default_value=(.4,.5,.6,1);bg.inputs[1].default_value=.3;light('AREA',(-1.2,.8,.9),(0,0,.1),48,(1,.86,.68),.6);light('AREA',(1.3,-.8,.9),(0,0,.1),11,(.7,.85,1),1);look((-.02,-1.0,.40),(.06,.03,.10),58,2.8,1.05)
+elif which=='desk':
+    box(0,0,-.03,3,3,.06,wood,0);cup(.80,.36);bg.inputs[0].default_value=(.62,.78,1,1);bg.inputs[1].default_value=.5
+    for x,y,zz,a,b_,c,m,r in[(-.79,-.36,.026,.075,.06,.027,0,.3),(-.785,-.358,.073,.056,.046,.021,1,1.2),(-.79,-.36,.111,.042,.034,.018,2,.2)]: pebble(x,y,zz,a,b_,c,stone[m],r)
+    light('SUN',(-3,3.4,2.6),(0,0,0),5,(1,.86,.68))
+    for x in(-1.7,-1.05,-.4,.25): box(x,2.2,1.4,.05,.05,3.4,frame,0)
+    box(0,2.2,1.55,5,.05,.05,frame,0);look((0,0,2.25),(0,0.001,0),40)
 r=sc.render;r.engine='CYCLES';sc.cycles.samples=S;sc.cycles.use_denoising=True;sc.cycles.denoiser='OPENIMAGEDENOISE';sc.cycles.use_adaptive_sampling=True;sc.cycles.adaptive_threshold=.03;sc.cycles.max_bounces=14;sc.cycles.transmission_bounces=12;sc.cycles.caustics_refractive=False;sc.cycles.sample_clamp_indirect=4
 r.resolution_x=W;r.resolution_y=H;r.filepath=out;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast'
 r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA' if which.startswith('room') else 'RGB'
