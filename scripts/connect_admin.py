@@ -40,9 +40,9 @@ w=open(O+'index.html').read()
 w=once(w,'<script src="data.js"></script><script src="rule.js"></script><script src="three.min.js"></script><script src="world.js"></script><script src="site.js"></script>',"""<script>
 { const admin = () => location.hash === '#admin', at = admin(); addEventListener('hashchange', () => { if (admin() !== at) location.reload(); });
 if (at) { document.title = 'Whitney website admin'; const f = document.createElement('iframe'); f.src = 'admin.html'; f.title = 'Admin'; f.id = 'pg9'; document.body.replaceChildren(f); addEventListener('message', (e) => { if (e.source === f.contentWindow && e.data && e.data.open === 'website') location.hash = 'home'; }); document.documentElement.className = ''; }
-else for (const s of ['data.js', 'rule.js', 'three.min.js', 'live.js', 'mix.js', 'world.js', 'site.js']) { const e = document.createElement('script'); e.src = s; e.async = false; document.body.append(e); } }
+else for (const s of ['data.js', 'rule.js', 'three.min.js', 'kit.js', 'live.js', 'mix.js', 'world.js', 'site.js']) { const e = document.createElement('script'); e.src = s; e.async = false; document.body.append(e); } }
 </script>""")
 w=once(w,'<style>',"<script>if (location.hash !== '#admin') document.documentElement.className = 'hold';</script>\n<style>",w.count('<style>')) if w.count('<style>')==1 else w.replace('<style>',"<script>if (location.hash !== '#admin') document.documentElement.className = 'hold';</script>\n<style>",1)
 open(O+'index.html','w').write(w)
-for f in ['admin.js','home.html','photo.js','fonts.js','mix.js','live.js','edit.js','page.html','page.js','cut-data.js','selfie_segmentation.js','selfie_segmentation_solution_simd_wasm_bin.js','mediapipe-LICENSE.txt']: shutil.copy(D+f,O+f)
+for f in ['kit.js','admin.js','home.html','photo.js','fonts.js','mix.js','live.js','edit.js','page.html','page.js','cut-data.js','selfie_segmentation.js','selfie_segmentation_solution_simd_wasm_bin.js','mediapipe-LICENSE.txt']: shutil.copy(D+f,O+f)
 shutil.copy(D+'index.html',O+'admin.html');shutil.copytree(D+'sky',O+'sky',dirs_exist_ok=True)
