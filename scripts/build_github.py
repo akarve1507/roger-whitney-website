@@ -48,5 +48,18 @@ wr('site.js',s)
 x=rd('index.html');x=sub(x,'<title>Roger Whitney</title>','<title>Roger Whitney</title>\n<meta name="robots" content="noindex, nofollow">');x=sub(x,"const admin = () => location.hash === '#admin'","const admin = () => false");x=sub(x,"if (location.hash !== '#admin') ","");x=sub(x,'e.src = s;',"e.src = s + '?v="+str(int(time.time()))+"';");wr('index.html',x)
 shutil.copy(O+'right.jpg',O+'left.jpg')  # the SDSU seal needs the university's permission
 wr('files/c/where.json','{}')
+# 4. the visitor's copy carries no notes of ours: comments out, code packed (licence notes of others stay)
+import subprocess
+ES=os.environ.get('ESBUILD','/tmp/min/node_modules/.bin/esbuild')
+def pack(t,k): return subprocess.run([ES,'--loader='+k,'--minify-whitespace','--minify-syntax','--charset=utf8','--legal-comments=inline','--log-level=error'],input=t,capture_output=True,text=True,check=True).stdout.strip()
+glsl=lambda t:re.sub(r'(?m)^[ \t]*//[^\n]*\n','',re.sub(r'/\*(?!!).*?\*/','',t,flags=re.S))
+for f in ('site.js','world.js','kit.js','mix.js','live.js','rule.js','page.js','fonts.js'):
+    if os.path.exists(O+f): t=pack(rd(f),'js');wr(f,(glsl(t) if f=='world.js' else t)+'\n')
+for f in ('index.html','page.html'):
+    if not os.path.exists(O+f): continue
+    t=rd(f)
+    t=re.sub(r'(<style[^>]*>)(.*?)(</style>)',lambda m:m[1]+pack(m[2],'css')+m[3],t,flags=re.S)
+    t=re.sub(r'(<script(?![^>]*(?:src=|json))[^>]*>)(.*?)(</script>)',lambda m:m[1]+pack(m[2],'js')+m[3],t,flags=re.S)
+    wr(f,re.sub(r'<!--.*?-->\s*','',t,flags=re.S))
 open(O+'.nojekyll','w').close()
 print('left out',len(gone),'lectures,',len(out),'library files')
