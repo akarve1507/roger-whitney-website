@@ -45,21 +45,21 @@ m=re.search(r"const LEFT = (/(?:[^/\\]|\\.)+/)i?",s);assert m,'LEFT'
 s=re.sub(r"(, )manuals: \['Reference manuals', '[^']*'\]",'',s,count=1)
 wr('site.js',s)
 # 3. not in search engines yet, and no way into an admin that is not here
-x=rd('index.html');x=sub(x,'<title>Roger Whitney</title>','<title>Roger Whitney</title>\n<meta name="robots" content="noindex, nofollow">');x=sub(x,"const admin = () => location.hash === '#admin'","const admin = () => false");x=sub(x,"if (location.hash !== '#admin') ","");x=sub(x,'e.src = s;',"e.src = s + '?v="+str(int(time.time()))+"';");wr('index.html',x)
+pass
 shutil.copy(O+'right.jpg',O+'left.jpg')  # the SDSU seal needs the university's permission
 wr('files/c/where.json','{}')
-# 4. the visitor's copy carries no notes of ours: comments out, code packed (licence notes of others stay)
+os.remove(O+'files/main.json')
+# 4. readable files go in source/, and the visitor's copy is built from them by the project's own command
 import subprocess
-ES=os.environ.get('ESBUILD','/tmp/min/node_modules/.bin/esbuild')
-def pack(t,k): return subprocess.run([ES,'--loader='+k,'--minify-whitespace','--minify-syntax','--charset=utf8','--legal-comments=inline','--log-level=error'],input=t,capture_output=True,text=True,check=True).stdout.strip()
-glsl=lambda t:re.sub(r'(?m)^[ \t]*//[^\n]*\n','',re.sub(r'/\*(?!!).*?\*/','',t,flags=re.S))
-for f in ('site.js','world.js','kit.js','mix.js','live.js','rule.js','page.js','fonts.js'):
-    if os.path.exists(O+f): t=pack(rd(f),'js');wr(f,(glsl(t) if f=='world.js' else t)+'\n')
-for f in ('index.html','page.html'):
-    if not os.path.exists(O+f): continue
-    t=rd(f)
-    t=re.sub(r'(<style[^>]*>)(.*?)(</style>)',lambda m:m[1]+pack(m[2],'css')+m[3],t,flags=re.S)
-    t=re.sub(r'(<script(?![^>]*(?:src=|json))[^>]*>)(.*?)(</script>)',lambda m:m[1]+pack(m[2],'js')+m[3],t,flags=re.S)
-    wr(f,re.sub(r'<!--.*?-->\s*','',t,flags=re.S))
-open(O+'.nojekyll','w').close()
+K='/home/claude/kit/'
+os.makedirs(O+'source/site');os.makedirs(O+'source/admin')
+CODE=['site.js','world.js','kit.js','mix.js','live.js','rule.js','page.js','fonts.js','index.html','page.html']
+for f in CODE: shutil.move(O+f,O+'source/site/'+f)
+for f in ('admin.html','admin.js','edit.js','photo.js','cut-data.js','selfie_segmentation.js','selfie_segmentation_solution_simd_wasm_bin.js','mediapipe-LICENSE.txt'): shutil.copy(S+f,O+'source/admin/'+f)
+shutil.copytree(K,O,dirs_exist_ok=True,ignore=shutil.ignore_patterns('node_modules','__pycache__'))
+if os.environ.get('ADDRESS'):
+    w=json.loads(rd('source/website.json'));w['address']=os.environ['ADDRESS'];wr('source/website.json',json.dumps(w,indent=2,ensure_ascii=False)+'\n')
+os.symlink('/tmp/min/node_modules',O+'node_modules')
+print(subprocess.run(['node','tools/build.mjs'],cwd=O,capture_output=True,text=True,check=True).stdout)
+os.remove(O+'node_modules')
 print('left out',len(gone),'lectures,',len(out),'library files')
