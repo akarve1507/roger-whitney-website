@@ -181,7 +181,7 @@ vec2 cell = vec2(mod(i, 7.), 13. - floor(i / 7.)), P = (cell + uv) / vec2(7., 14
 vec3 pic = back2 > .12 ? texture2D(other, P).rgb : texture2D(portrait, P).rgb; float tone = pic.r, dk = pow(1. - tone, .68);
 float L = P.y * 168., wd = fwidth(L), th = dk * .98, d = abs(fract(L) - .5) * 2.;
 float line = clamp((th - d) / max(wd * 2., .06) + .5, 0., 1.) * smoothstep(.03, .09, th);
-float inkA = mix(max(line, dk * dk * .42), dk * .86, clamp(wd * 1.5 - .25, 0., .75)) * ink * smoothstep(.02, .1, dk);
+float inkA = mix(max(line, dk * dk * .42), dk * .86, clamp(wd * 1.5 - .25, .56, .75)) * ink * smoothstep(.02, .1, dk);
 float sw = P.y + P.x * .12 - draw, beam = draw < -.5 ? 0. : exp(-sw * sw * 900.); vec3 body3 = pic; float rimM = body3.g * (1. - smoothstep(.02, .17, body3.b)), calmE = smoothstep(.17, .62, body3.b), nite = clamp((noct * 1.35 - (P.x * .75 + (1. - P.y) * .25)) / .35, 0., 1.); inkA = mix(max(inkA, rimM * .55 * ink), inkA * calmE, nite); inkA *= smoothstep(-.012, .012, sw);
 vec2 lc = vec2(mod(i, 10.), floor(i / 10.)); float t = texture2D(letters, vec2((lc.x + uv.x) / 10., 1. - (lc.y + 1. - uv.y) / 10.)).r * etch;
 float frost = .13 + .10 * texture2D(noise, uv * vec2(.5, .35) + id * .13).r + .34 * hx + lit * .40; frost *= body;
@@ -192,7 +192,7 @@ col = milk * frost + refl * f * 1.1 + tint * back * .06 * body; a = clamp(frost 
 col = mix(col, vec3(.30,.62,.60) * back, rim * .55); a = mix(a, .85, rim * .55);
 col = mix(col, vec3(1.28,.70,.24), hx * lit * .82); a = mix(a, 1., hx * lit * .82);
 float nt = noct <= 0. ? 0. : clamp((noct * 1.35 - (P.x * .75 + (1. - P.y) * .25)) / .35, 0., 1.); nt = nt * nt * (3. - 2. * nt); if (nt > .001) { float m = body3.g, lum = (pow(tone, .85) * .95 + .10) * m, t2 = lum * .96;
-float l2 = clamp((t2 - d) / max(wd * 2., .06) + .5, 0., 1.) * smoothstep(.03, .09, t2); l2 = mix(max(l2, lum * lum * .30), lum * .80, clamp(wd * 1.5 - .25, 0., .75)); l2 = max(l2, rimM * .46) * ink * smoothstep(-.012, .012, sw);
+float l2 = clamp((t2 - d) / max(wd * 2., .06) + .5, 0., 1.) * smoothstep(.03, .09, t2); l2 = mix(max(l2, lum * lum * .30), lum * .80, clamp(wd * 1.5 - .25, .56, .75)); l2 = max(l2, rimM * .46) * ink * smoothstep(-.012, .012, sw);
 vec3 moon = mix(hue[0], hue[1], smoothstep(.12, .85, P.x)) * (.85 + .35 * lit), g = mix(hue[2], hue[3], P.x * .7 + .3 * uv.y) + refl * f * 1.2;
 g = mix(g, vec3(.46,.20,.035), hx * .85); moon = mix(moon, vec3(1.75,1.12,.46), hx); g = mix(g, hue[4], rim * .5); float ga = mix(.42, .90, lit); ga = max(ga, rim * .7);
 float nk = clamp(max(l2, t * .75), 0., 1.); g = mix(g, moon, nk); col = mix(col, g * mix(ga, 1., nk), nt); a = mix(a, mix(ga, 1., nk), nt); }

@@ -1,6 +1,6 @@
 # Makes the public copy of website 1 for GitHub Pages: python3 build_github.py OUT
 # Left out: the admin, papers and manuals by other makers, real people's emails, and pages about student work.
-import re,json,gzip,base64,os,shutil,sys,pymupdf
+import time,re,json,gzip,base64,os,shutil,sys,pymupdf
 S='/home/claude/one/';O=sys.argv[1].rstrip('/')+'/'
 for n in os.listdir(O) if os.path.isdir(O) else []:
     if n!='.git': (shutil.rmtree if os.path.isdir(O+n) else os.remove)(O+n)
@@ -45,7 +45,8 @@ m=re.search(r"const LEFT = (/(?:[^/\\]|\\.)+/)i?",s);assert m,'LEFT'
 s=re.sub(r"(, )manuals: \['Reference manuals', '[^']*'\]",'',s,count=1)
 wr('site.js',s)
 # 3. not in search engines yet, and no way into an admin that is not here
-x=rd('index.html');x=sub(x,'<title>Roger Whitney</title>','<title>Roger Whitney</title>\n<meta name="robots" content="noindex, nofollow">');x=sub(x,"const admin = () => location.hash === '#admin'","const admin = () => false");x=sub(x,"if (location.hash !== '#admin') ","");wr('index.html',x)
+x=rd('index.html');x=sub(x,'<title>Roger Whitney</title>','<title>Roger Whitney</title>\n<meta name="robots" content="noindex, nofollow">');x=sub(x,"const admin = () => location.hash === '#admin'","const admin = () => false");x=sub(x,"if (location.hash !== '#admin') ","");x=sub(x,'e.src = s;',"e.src = s + '?v="+str(int(time.time()))+"';");wr('index.html',x)
 shutil.copy(O+'right.jpg',O+'left.jpg')  # the SDSU seal needs the university's permission
+wr('files/c/where.json','{}')
 open(O+'.nojekyll','w').close()
 print('left out',len(gone),'lectures,',len(out),'library files')
