@@ -56,6 +56,10 @@ os.makedirs(O+'source/site');os.makedirs(O+'source/admin')
 CODE=['site.js','world.js','kit.js','mix.js','live.js','rule.js','page.js','fonts.js','index.html','page.html']
 for f in CODE: shutil.move(O+f,O+'source/site/'+f)
 for f in ('admin.html','admin.js','edit.js','photo.js','cut-data.js','selfie_segmentation.js','selfie_segmentation_solution_simd_wasm_bin.js','mediapipe-LICENSE.txt'): shutil.copy(S+f,O+'source/admin/'+f)
+A=O+'source/admin/admin.js';a=open(A,encoding='utf8').read()
+a=sub(a,"return '/_blob/' + (await assets.upload(ownBlob(blob))).id;","const r = await assets.upload(ownBlob(blob)); return r.href || '/_blob/' + r.id;")
+for x in (r"/^\/_blob\//.test(",r"/^\/_blob/.test("): a=sub(a,x,r"/^\/_blob\/|\/object\/public\/website\//.test(",0)
+open(A,'w',encoding='utf8').write(a)
 shutil.copytree(K,O,dirs_exist_ok=True,ignore=shutil.ignore_patterns('node_modules','__pycache__'))
 if os.environ.get('ADDRESS'):
     w=json.loads(rd('source/website.json'));w['address']=os.environ['ADDRESS'];wr('source/website.json',json.dumps(w,indent=2,ensure_ascii=False)+'\n')

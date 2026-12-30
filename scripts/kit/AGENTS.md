@@ -24,6 +24,7 @@ Build and check before every commit. Commit the built files too, because GitHub 
 | `source/site/world.js` | The sky, water, light and portrait, drawn with three.js |
 | `source/site/kit.js`, `page.js`, `page.html` | Pages made of blocks, added in the admin |
 | `source/site/live.js`, `mix.js`, `rule.js`, `fonts.js` | Saved choices, changing looks, small rules, font list |
+| `source/site/cloud.js`, `supabase/setup.sql` | The connection to Supabase, and its security rules |
 | `source/admin/` | The admin |
 | `data.js` | The list of courses and files. Edit it directly |
 | `files/c/` | Lectures and assignments |
@@ -54,13 +55,21 @@ Use `--assignment`, `--syllabus` or `--other` for the other kinds. A new file ap
 
 **PDFs.** `files/c/map.json` gives, for each path, the PDF number, the first page (from 0) and the number of pages. The PDF is `files/c/<course position>-<number>.pdf`.
 
-## The admin
+## The admin and Supabase
 
-`npm run build:admin` adds the admin at `#admin`. It keeps its data in a database, through `db.doc(path).get()` and `.set()`, `db.collection(path)` and `assets.upload()`. Search `source/admin/admin.js` and `source/site/site.js` for `window.claude` to find where that database is connected.
+The professor signs in at `#admin` and changes the website himself. GitHub Pages can't store anything, so his changes are kept in Supabase.
 
-GitHub Pages has no database, so the admin can't save there until one is connected. Until then, use `npm run build`, which leaves the admin out.
+- `supabase/setup.sql` makes the storage and the security rules. Paste it into the SQL Editor in Supabase, change the email in it, and run it. It is safe to run again.
+- `source/website.json` holds `"storage"`: the project `"url"` and the publishable `"key"`. Fill in both, and `"address"`, then run `npm run build`. The build then adds the admin by itself. With no storage, the admin is left out.
+- `source/site/cloud.js` connects the two: sign in, forgotten password, reading, saving and uploading.
 
-Never put a password, secret key or service key in this project. Everyone can read it.
+How it is protected:
+- Visitors can read one row only, `site/home`, which is what the live website shows. Drafts and history can be read only by editors.
+- An editor is a signed-in person whose confirmed email is in the `editors` table. The rules are in the database, so hiding a button is never the protection.
+- The publishable key is made to be public. The secret key, the `service_role` key and the database password must never be in this project. The build stops if it sees a secret key.
+- Do not turn off row level security, and do not add a rule that lets visitors write.
+
+`npm run build:admin` builds the admin without storage, to look at its design only.
 
 ## How it should look and feel
 
